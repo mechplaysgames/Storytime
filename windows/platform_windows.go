@@ -1,0 +1,52 @@
+//go:build windows
+
+package main
+
+import (
+	"os"
+	"os/exec"
+	"path/filepath"
+	"syscall"
+	"unsafe"
+)
+
+func userDataDir() string {
+	base := os.Getenv("LOCALAPPDATA")
+	if base == "" {
+		base, _ = os.UserConfigDir()
+	}
+	return filepath.Join(base, "HomeLibrary")
+}
+
+// open the library in an app window of Edge (always on Windows 10/11), Chrome or Brave
+func openWindow(url string) {
+	roots := []string{os.Getenv("ProgramFiles(x86)"), os.Getenv("ProgramFiles"), os.Getenv("LOCALAPPDATA")}
+	rel := []string{
+		`Microsoft\Edge\Application\msedge.exe`,
+		`Google\Chrome\Application\chrome.exe`,
+		`BraveSoftware\Brave-Browser\Application\brave.exe`,
+	}
+	for _, r := range rel {
+		for _, root := range roots {
+			if root == "" {
+				continue
+			}
+			p := filepath.Join(root, r)
+			if _, err := os.Stat(p); err == nil {
+				cmd := exec.Command(p, "--app="+url)
+				if cmd.Start() == nil {
+					return
+				}
+			}
+		}
+	}
+	exec.Command("rundll32", "url.dll,FileProtocolHandler", url).Start()
+}
+
+func showError(msg string) {
+	user32 := syscall.NewLazyDLL("user32.dll")
+	box := user32.NewProc("MessageBoxW")
+	t, _ := syscall.UTF16PtrFromString(msg)
+	c, _ := syscall.UTF16PtrFromString("Home Library")
+	box.Call(0, uintptr(unsafe.Pointer(t)), uintptr(unsafe.Pointer(c)), 0x10)
+}

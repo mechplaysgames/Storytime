@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Home Library
+GenericName=Book Catalog
+Comment=Catalog your books, track your reading and discover what to read next
+Exec=AppRun
+Icon=home-library
+Categories=Office;Education;
+Keywords=books;library;reading;catalog;
+StartupWMClass=HomeLibrary
+Terminal=false

@@ -1,0 +1,305 @@
+#!/usr/bin/env python3
+"""Home Library for Linux: a small local server for the library page.
+
+It serves the page on 127.0.0.1 only, keeps your library in
+~/.local/share/home-library (db.json + blobs/), fetches book details and
+covers from the web on the page's behalf, and opens the page in an app
+window of a Chromium-family browser (or your default browser).
+It stops on its own a minute after the last library window closes.
+"""
+import json, os, sys, threading, time, uuid, re, shutil, subprocess, socket, urllib.request, urllib.error, ssl, secrets, zlib
+from http.cookies import SimpleCookie
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+from urllib.parse import urlparse, parse_qs
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "home-library")
+BLOBS = os.path.join(DATA, "blobs")
+DBFILE = os.path.join(DATA, "db.json")
+UA = "HomeLibrary/1.0 (personal book catalog)"
+ID_RE = re.compile(r"^[\w-]{8,64}$")
+
+os.makedirs(BLOBS, exist_ok=True)
+os.chmod(DATA, 0o700)
+
+
+def _token():
+    """A private random token kept in the user's own data folder: only their browser gets the cookie that opens the library."""
+    f = os.path.join(DATA, "token")
+    try:
+        t = open(f).read().strip()
+        if len(t) >= 32:
+            return t
+    except OSError:
+        pass
+    t = secrets.token_hex(24)
+    fd = os.open(f, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as fh:
+        fh.write(t)
+    return t
+
+
+TOKEN = _token()
+PORT_FILE = os.path.join(DATA, "port")
+PORT = 47321 + zlib.crc32(DATA.encode()) % 1500  # each user gets their own port, remembered between runs
+try:
+    _p = int(open(PORT_FILE).read().strip())
+    if 1024 < _p < 65536:
+        PORT = _p
+except (OSError, ValueError):
+    pass
+if os.environ.get("HOME_LIBRARY_PORT"):
+    PORT = int(os.environ["HOME_LIBRARY_PORT"])
+
+
+def cookie_name():
+    return "hl_%d" % PORT
+lock = threading.Lock()
+last_ping = time.time()
+
+
+def load_db():
+    try:
+        with open(DBFILE, encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return {}
+    except Exception:
+        # keep a damaged file aside rather than losing it
+        shutil.copy(DBFILE, DBFILE + ".damaged-%d" % int(time.time()))
+        return {}
+
+
+DB = load_db()
+
+
+def save_db():
+    tmp = DBFILE + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(DB, f, ensure_ascii=False)
+    os.replace(tmp, DBFILE)
+    # one dated copy per day, last 7 kept
+    day = time.strftime("%Y-%m-%d")
+    bdir = os.path.join(DATA, "daily-backups")
+    os.makedirs(bdir, exist_ok=True)
+    dst = os.path.join(bdir, "db-%s.json" % day)
+    if not os.path.exists(dst):
+        shutil.copy(DBFILE, dst)
+        for old in sorted(os.listdir(bdir))[:-7]:
+            try:
+                os.remove(os.path.join(bdir, old))
+            except OSError:
+                pass
+
+
+def web_get(url, binary):
+    if not url.startswith("https://"):
+        return 400, b"only https", "text/plain"
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
+    try:
+        with urllib.request.urlopen(req, timeout=25, context=ssl.create_default_context()) as r:
+            body = r.read(15 * 1024 * 1024)
+            return r.status, body, r.headers.get("Content-Type", "application/octet-stream")
+    except urllib.error.HTTPError as e:
+        return e.code, b"", "text/plain"
+    except Exception as e:
+        return 502, str(e).encode(), "text/plain"
+
+
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def handle_error(self, request, client_address):
+        pass
+
+
+class H(BaseHTTPRequestHandler):
+    server_version = "HomeLibrary/1.0"
+
+    def log_message(self, *a):
+        pass
+
+    def _ok_host(self):
+        return self.headers.get("Host", "") in ("127.0.0.1:%d" % PORT, "localhost:%d" % PORT)
+
+    def _authed(self):
+        c = SimpleCookie()
+        try:
+            c.load(self.headers.get("Cookie", ""))
+        except Exception:
+            return False
+        m = c.get(cookie_name())
+        return bool(m) and secrets.compare_digest(m.value, TOKEN)
+
+    def _api_ok(self):
+        # every API call carries this header (other web pages can't add it) and this user's cookie
+        return self._ok_host() and self.headers.get("X-Home-Library") == "1" and self._authed()
+
+    def _send(self, code, body=b"", ctype="application/json", extra=None):
+        if isinstance(body, str):
+            body = body.encode()
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        for k, v in (extra or {}).items():
+            self.send_header(k, v)
+        self.end_headers()
+        try:
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError):
+            pass  # the page moved on before the answer arrived
+
+    def _body(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        return self.rfile.read(n) if n else b""
+
+    def do_GET(self):
+        global last_ping
+        if not self._ok_host():
+            return self._send(403, "")
+        u = urlparse(self.path)
+        p = u.path
+        if p in ("/", "/index.html"):
+            t = (parse_qs(u.query).get("t") or [""])[0]
+            if t:
+                extra = {"Location": "/"}
+                if secrets.compare_digest(t, TOKEN):
+                    extra["Set-Cookie"] = "%s=%s; Path=/; HttpOnly; SameSite=Strict" % (cookie_name(), TOKEN)
+                return self._send(302, "", "text/plain", extra)
+            if not self._authed():
+                return self._send(403, '<!doctype html><meta charset="utf-8"><title>Home Library</title><body style="font:16px system-ui;margin:3em;max-width:34em">This library belongs to another account on this computer, or its window has expired. Open Home Library from its app icon to see your own library.</body>', "text/html; charset=utf-8")
+            with open(os.path.join(HERE, "index.html"), "rb") as f:
+                return self._send(200, f.read(), "text/html; charset=utf-8")
+        if p in ("/icon.png", "/shim.js"):
+            ct = "image/png" if p.endswith(".png") else "text/javascript; charset=utf-8"
+            with open(os.path.join(HERE, p[1:]), "rb") as f:
+                return self._send(200, f.read(), ct)
+        if p.startswith("/_blob/"):
+            if not self._authed():
+                return self._send(403, "")
+            bid = p[7:]
+            if not ID_RE.match(bid):
+                return self._send(404, "")
+            fp = os.path.join(BLOBS, bid)
+            if not os.path.exists(fp):
+                return self._send(404, "")
+            ct = "application/octet-stream"
+            meta = fp + ".type"
+            if os.path.exists(meta):
+                ct = open(meta).read().strip() or ct
+            with open(fp, "rb") as f:
+                return self._send(200, f.read(), ct, {"Cache-Control": "max-age=31536000, immutable"})
+        if not self._api_ok():
+            return self._send(403, "")
+        if p == "/api/ping":
+            last_ping = time.time()
+            return self._send(200, "{}")
+        if p == "/api/db":
+            with lock:
+                return self._send(200, json.dumps(DB, ensure_ascii=False))
+        if p == "/api/fetch":
+            q = parse_qs(u.query)
+            url = (q.get("url") or [""])[0]
+            code, body, ct = web_get(url, "bin" in q)
+            return self._send(code if code < 600 else 502, body, ct)
+        return self._send(404, "")
+
+    def do_POST(self):
+        if not self._api_ok():
+            return self._send(403, "")
+        p = urlparse(self.path).path
+        if p == "/api/db":
+            try:
+                ops = json.loads(self._body() or b"[]")
+            except Exception:
+                return self._send(400, "{}")
+            with lock:
+                for op in ops if isinstance(ops, list) else [ops]:
+                    path = str(op.get("path", ""))
+                    if not path or len(path) > 600:
+                        continue
+                    if op.get("op") == "delete":
+                        DB.pop(path, None)
+                    elif op.get("op") == "set":
+                        DB[path] = op.get("data")
+                save_db()
+            return self._send(200, "{}")
+        if p == "/_blob":
+            data = self._body()
+            if not data or len(data) > 25 * 1024 * 1024:
+                return self._send(400, "{}")
+            bid = uuid.uuid4().hex[:24]
+            with open(os.path.join(BLOBS, bid), "wb") as f:
+                f.write(data)
+            ct = self.headers.get("Content-Type") or "application/octet-stream"
+            with open(os.path.join(BLOBS, bid + ".type"), "w") as f:
+                f.write(ct)
+            return self._send(200, json.dumps({"id": bid, "url": "/_blob/" + bid}))
+        return self._send(404, "")
+
+
+def already_running():
+    """Is this user's own library server running? Another user's won't accept our token."""
+    try:
+        req = urllib.request.Request("http://127.0.0.1:%d/api/ping" % PORT, headers={"X-Home-Library": "1", "Cookie": "%s=%s" % (cookie_name(), TOKEN)})
+        with urllib.request.urlopen(req, timeout=2) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
+
+def open_window(url):
+    chromes = ["google-chrome-stable", "google-chrome", "chromium", "chromium-browser", "brave-browser", "brave",
+               "microsoft-edge", "microsoft-edge-stable", "vivaldi-stable", "vivaldi"]
+    for c in chromes:
+        if shutil.which(c):
+            subprocess.Popen([c, "--app=" + url, "--class=HomeLibrary"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+            return
+    if shutil.which("flatpak"):
+        try:
+            apps = subprocess.run(["flatpak", "list", "--app", "--columns=application"], capture_output=True, text=True, timeout=10).stdout.split()
+        except Exception:
+            apps = []
+        for a in ["com.google.Chrome", "org.chromium.Chromium", "com.brave.Browser", "com.microsoft.Edge",
+                  "io.github.ungoogled_software.ungoogled_chromium", "com.vivaldi.Vivaldi"]:
+            if a in apps:
+                subprocess.Popen(["flatpak", "run", a, "--app=" + url, "--class=HomeLibrary"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+                return
+    subprocess.Popen(["xdg-open", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+
+def main():
+    global last_ping, PORT
+    link = lambda: "http://127.0.0.1:%d/?t=%s" % (PORT, TOKEN)
+    if already_running():
+        if "--no-window" not in sys.argv:
+            open_window(link())
+        return
+    # our port, or the next free one if something else (or another user) holds it
+    srv = None
+    for _ in range(60):
+        try:
+            srv = Server(("127.0.0.1", PORT), H)
+            break
+        except OSError:
+            PORT = PORT + 1 if PORT < 49999 else 47321
+    if srv is None:
+        print("Home Library couldn't start: no free connection on this computer.", file=sys.stderr)
+        return
+    with open(PORT_FILE, "w") as f:
+        f.write(str(PORT))
+    url = link()
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    if "--no-window" not in sys.argv:
+        open_window(url)
+    last_ping = time.time() + 60  # time to start the browser
+    while True:
+        time.sleep(5)
+        if "--no-window" not in sys.argv and time.time() - last_ping > 75:
+            srv.shutdown()
+            return
+
+
+if __name__ == "__main__":
+    main()

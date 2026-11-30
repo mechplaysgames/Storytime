@@ -1,0 +1,340 @@
+// Home Library desktop app: a small local server for the library page.
+// It serves the page on 127.0.0.1 only, keeps the library in the user's
+// data folder (db.json + blobs/), fetches book details and covers from the
+// web on the page's behalf, and opens the page in an app window.
+// It quits on its own about a minute after the last library window closes.
+package main
+
+import (
+	"crypto/rand"
+	"embed"
+	"encoding/hex"
+	"encoding/json"
+	"hash/fnv"
+	"io"
+	"net"
+	"net/http"
+	"os"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
+//go:embed web/index.html web/shim.js web/icon.png
+var web embed.FS
+
+var (
+	port     = 47321
+	dataDir  string
+	blobDir  string
+	dbFile   string
+	mu       sync.Mutex
+	db       = map[string]json.RawMessage{}
+	lastPing = time.Now()
+	pingMu   sync.Mutex
+	idRe     = regexp.MustCompile(`^[\w-]{8,64}$`)
+	client   = &http.Client{Timeout: 25 * time.Second}
+	token    string // this user's secret: only their browser gets the cookie that opens the library
+)
+
+func cookieName() string { return "hl_" + strconv.Itoa(port) }
+
+func authed(r *http.Request) bool {
+	c, err := r.Cookie(cookieName())
+	return err == nil && token != "" && c.Value == token
+}
+
+// a private random token, kept in the user's own data folder
+func loadToken() string {
+	f := filepath.Join(dataDir, "token")
+	if b, err := os.ReadFile(f); err == nil && len(strings.TrimSpace(string(b))) >= 32 {
+		return strings.TrimSpace(string(b))
+	}
+	rb := make([]byte, 24)
+	rand.Read(rb)
+	t := hex.EncodeToString(rb)
+	os.WriteFile(f, []byte(t), 0o600)
+	return t
+}
+
+// each user gets their own port, remembered between runs
+func basePort() int {
+	h := fnv.New32a()
+	h.Write([]byte(dataDir))
+	return 47321 + int(h.Sum32()%1500)
+}
+
+const ua = "HomeLibrary/1.0 (personal book catalog)"
+
+func loadDB() {
+	b, err := os.ReadFile(dbFile)
+	if err != nil {
+		return
+	}
+	if json.Unmarshal(b, &db) != nil {
+		// keep a damaged file aside rather than losing it
+		os.WriteFile(dbFile+".damaged-"+strconv.FormatInt(time.Now().Unix(), 10), b, 0o600)
+		db = map[string]json.RawMessage{}
+	}
+}
+
+func saveDB() {
+	b, _ := json.Marshal(db)
+	tmp := dbFile + ".tmp"
+	if os.WriteFile(tmp, b, 0o600) == nil {
+		os.Rename(tmp, dbFile)
+	}
+	// one dated copy per day, last 7 kept
+	bdir := filepath.Join(dataDir, "daily-backups")
+	os.MkdirAll(bdir, 0o700)
+	dst := filepath.Join(bdir, "db-"+time.Now().Format("2006-01-02")+".json")
+	if _, err := os.Stat(dst); os.IsNotExist(err) {
+		os.WriteFile(dst, b, 0o600)
+		ents, _ := os.ReadDir(bdir)
+		names := []string{}
+		for _, e := range ents {
+			names = append(names, e.Name())
+		}
+		sort.Strings(names)
+		for len(names) > 7 {
+			os.Remove(filepath.Join(bdir, names[0]))
+			names = names[1:]
+		}
+	}
+}
+
+func okHost(r *http.Request) bool {
+	h := r.Host
+	return h == "127.0.0.1:"+strconv.Itoa(port) || h == "localhost:"+strconv.Itoa(port)
+}
+
+// every API call carries this header; other web pages can't add it without being refused
+func apiOK(r *http.Request) bool {
+	return okHost(r) && r.Header.Get("X-Home-Library") == "1" && authed(r)
+}
+
+func send(w http.ResponseWriter, code int, ctype string, body []byte) {
+	w.Header().Set("Content-Type", ctype)
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(code)
+	w.Write(body)
+}
+
+func handler(w http.ResponseWriter, r *http.Request) {
+	if !okHost(r) {
+		send(w, 403, "text/plain", nil)
+		return
+	}
+	p := r.URL.Path
+	switch {
+	case r.Method == "GET" && (p == "/" || p == "/index.html"):
+		if t := r.URL.Query().Get("t"); t != "" {
+			if t == token {
+				http.SetCookie(w, &http.Cookie{Name: cookieName(), Value: token, Path: "/", HttpOnly: true, SameSite: http.SameSiteStrictMode})
+			}
+			http.Redirect(w, r, "/", http.StatusFound)
+			return
+		}
+		if !authed(r) {
+			send(w, 403, "text/html; charset=utf-8", []byte(`<!doctype html><meta charset="utf-8"><title>Home Library</title><body style="font:16px system-ui;margin:3em;max-width:34em">This library belongs to another account on this computer, or its window has expired. Open Home Library from its program icon to see your own library.</body>`))
+			return
+		}
+		b, _ := web.ReadFile("web/index.html")
+		send(w, 200, "text/html; charset=utf-8", b)
+		return
+	case r.Method == "GET" && p == "/shim.js":
+		b, _ := web.ReadFile("web/shim.js")
+		send(w, 200, "text/javascript; charset=utf-8", b)
+		return
+	case r.Method == "GET" && (p == "/icon.png" || p == "/favicon.ico"):
+		b, _ := web.ReadFile("web/icon.png")
+		send(w, 200, "image/png", b)
+		return
+	case r.Method == "GET" && strings.HasPrefix(p, "/_blob/"):
+		if !authed(r) {
+			send(w, 403, "text/plain", nil)
+			return
+		}
+		id := p[7:]
+		if !idRe.MatchString(id) {
+			send(w, 404, "text/plain", nil)
+			return
+		}
+		b, err := os.ReadFile(filepath.Join(blobDir, id))
+		if err != nil {
+			send(w, 404, "text/plain", nil)
+			return
+		}
+		ct := "application/octet-stream"
+		if t, err := os.ReadFile(filepath.Join(blobDir, id+".type")); err == nil && len(t) > 0 {
+			ct = strings.TrimSpace(string(t))
+		}
+		w.Header().Set("Content-Type", ct)
+		w.Header().Set("Cache-Control", "max-age=31536000, immutable")
+		w.Write(b)
+		return
+	}
+	if !apiOK(r) {
+		send(w, 403, "text/plain", nil)
+		return
+	}
+	switch {
+	case p == "/api/ping":
+		pingMu.Lock()
+		lastPing = time.Now()
+		pingMu.Unlock()
+		send(w, 200, "application/json", []byte("{}"))
+	case p == "/api/db" && r.Method == "GET":
+		mu.Lock()
+		b, _ := json.Marshal(db)
+		mu.Unlock()
+		send(w, 200, "application/json", b)
+	case p == "/api/db" && r.Method == "POST":
+		var ops []struct {
+			Op   string          `json:"op"`
+			Path string          `json:"path"`
+			Data json.RawMessage `json:"data"`
+		}
+		body, _ := io.ReadAll(io.LimitReader(r.Body, 64<<20))
+		if json.Unmarshal(body, &ops) != nil {
+			send(w, 400, "application/json", []byte("{}"))
+			return
+		}
+		mu.Lock()
+		for _, op := range ops {
+			if op.Path == "" || len(op.Path) > 600 {
+				continue
+			}
+			if op.Op == "delete" {
+				delete(db, op.Path)
+			} else if op.Op == "set" {
+				db[op.Path] = op.Data
+			}
+		}
+		saveDB()
+		mu.Unlock()
+		send(w, 200, "application/json", []byte("{}"))
+	case p == "/_blob" && r.Method == "POST":
+		b, _ := io.ReadAll(io.LimitReader(r.Body, 25<<20+1))
+		if len(b) == 0 || len(b) > 25<<20 {
+			send(w, 400, "application/json", []byte("{}"))
+			return
+		}
+		rb := make([]byte, 12)
+		rand.Read(rb)
+		id := hex.EncodeToString(rb)
+		os.WriteFile(filepath.Join(blobDir, id), b, 0o600)
+		ct := r.Header.Get("Content-Type")
+		if ct == "" {
+			ct = "application/octet-stream"
+		}
+		os.WriteFile(filepath.Join(blobDir, id+".type"), []byte(ct), 0o600)
+		out, _ := json.Marshal(map[string]string{"id": id, "url": "/_blob/" + id})
+		send(w, 200, "application/json", out)
+	case p == "/api/fetch" && r.Method == "GET":
+		u := r.URL.Query().Get("url")
+		if !strings.HasPrefix(u, "https://") {
+			send(w, 400, "text/plain", []byte("only https"))
+			return
+		}
+		req, _ := http.NewRequest("GET", u, nil)
+		req.Header.Set("User-Agent", ua)
+		resp, err := client.Do(req)
+		if err != nil {
+			send(w, 502, "text/plain", []byte(err.Error()))
+			return
+		}
+		defer resp.Body.Close()
+		b, _ := io.ReadAll(io.LimitReader(resp.Body, 15<<20))
+		ct := resp.Header.Get("Content-Type")
+		if ct == "" {
+			ct = "application/octet-stream"
+		}
+		send(w, resp.StatusCode, ct, b)
+	default:
+		send(w, 404, "text/plain", nil)
+	}
+}
+
+// is this user's own library server already running? (another user's won't accept our token)
+func alreadyRunning() bool {
+	req, _ := http.NewRequest("GET", "http://127.0.0.1:"+strconv.Itoa(port)+"/api/ping", nil)
+	req.Header.Set("X-Home-Library", "1")
+	req.Header.Set("Host", "127.0.0.1:"+strconv.Itoa(port))
+	req.AddCookie(&http.Cookie{Name: cookieName(), Value: token})
+	c := &http.Client{Timeout: 2 * time.Second}
+	resp, err := c.Do(req)
+	if err != nil {
+		return false
+	}
+	resp.Body.Close()
+	return resp.StatusCode == 200
+}
+
+func main() {
+	noWindow := len(os.Args) > 1 && os.Args[1] == "--no-window"
+	dataDir = userDataDir()
+	blobDir = filepath.Join(dataDir, "blobs")
+	dbFile = filepath.Join(dataDir, "db.json")
+	os.MkdirAll(blobDir, 0o700)
+	token = loadToken()
+	portFile := filepath.Join(dataDir, "port")
+	port = basePort()
+	if b, err := os.ReadFile(portFile); err == nil {
+		if n, err := strconv.Atoi(strings.TrimSpace(string(b))); err == nil && n > 1024 && n < 65536 {
+			port = n
+		}
+	}
+	if v := os.Getenv("HOME_LIBRARY_PORT"); v != "" {
+		if n, err := strconv.Atoi(v); err == nil {
+			port = n
+		}
+	}
+	link := func() string { return "http://127.0.0.1:" + strconv.Itoa(port) + "/?t=" + token }
+
+	if alreadyRunning() {
+		if !noWindow {
+			openWindow(link())
+		}
+		return
+	}
+	// our port, or the next free one if something else (or another user) holds it
+	var ln net.Listener
+	var err error
+	for i := 0; i < 60; i++ {
+		if ln, err = net.Listen("tcp", "127.0.0.1:"+strconv.Itoa(port)); err == nil {
+			break
+		}
+		port++
+		if port > 49999 {
+			port = 47321
+		}
+	}
+	if ln == nil {
+		showError("Home Library couldn't start: no free connection on this computer.")
+		return
+	}
+	os.WriteFile(portFile, []byte(strconv.Itoa(port)), 0o600)
+	url := link()
+	loadDB()
+	go http.Serve(ln, http.HandlerFunc(handler))
+	if !noWindow {
+		openWindow(url)
+	}
+	pingMu.Lock()
+	lastPing = time.Now().Add(60 * time.Second) // time for the browser to start
+	pingMu.Unlock()
+	for {
+		time.Sleep(5 * time.Second)
+		pingMu.Lock()
+		idle := time.Since(lastPing)
+		pingMu.Unlock()
+		if !noWindow && idle > 75*time.Second {
+			return
+		}
+	}
+}
