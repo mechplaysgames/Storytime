@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Home Library</title>
+<title>Storytime</title>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -693,9 +693,9 @@ html[data-mode=dark] .scene .day{display:none!important}html[data-mode=dark] .sc
 <div class="scene" id="scene" aria-hidden="true" hidden></div>
 <header class="band"><div class="wrap">
  <div class="top">
-  <div><h1>Home Library</h1><p class="sub" id="sub">Every book you own, read, lend or want — on one shelf.</p></div>
+  <div><h1>Storytime</h1><p class="sub" id="sub">Every book you own, read, lend or want — on one shelf.</p></div>
   <div class="acts" id="editActs">
-   <button type="button" id="installBtn" class="pri" hidden title="Install Home Library as its own app on this computer">Install as app</button>
+   <button type="button" id="installBtn" class="pri" hidden title="Install Storytime as its own app on this computer">Install as app</button>
    <button type="button" class="srchbtn" id="srchBtn" aria-keyshortcuts="/ Control+K Meta+K"><span>Search or find books…</span><kbd>/</kbd></button>
    <button class="pri" id="addBtn">Add a book</button>
    <details class="more" id="moreMenu"><summary class="btn">More<span aria-hidden="true">▾</span></summary>
@@ -897,7 +897,7 @@ html[data-mode=dark] .scene .day{display:none!important}html[data-mode=dark] .sc
 
 <div class="modal" id="bak" role="dialog" aria-modal="true" aria-labelledby="bakTitle" style="z-index:26"><div class="card">
  <h2 id="bakTitle">Back up or restore</h2>
- <p class="hint">A backup holds every book with its progress, ratings and thoughts, plus your authors, publishers, Top 5, goals, theme and cover library. Restore it in any copy of Home Library, including the Linux app.</p>
+ <p class="hint">A backup holds every book with its progress, ratings and thoughts, plus your authors, publishers, Top 5, goals, theme and cover library. Restore it in any copy of Storytime, including the Linux app.</p>
  <label class="chk" style="display:flex;gap:8px;align-items:center;margin:12px 0"><input type="checkbox" id="bakImg" checked> Include cover images and photos (bigger file)</label>
  <div class="row" style="gap:10px;flex-wrap:wrap"><button type="button" class="pri" id="bakSave">Save backup file</button><button type="button" id="bakCopy">Copy backup</button>
   <span style="flex:1"></span><button type="button" id="bakOpen">Restore from a file…</button><button type="button" id="bakPaste">Restore from pasted text…</button></div>
@@ -951,7 +951,7 @@ html[data-mode=dark] .scene .day{display:none!important}html[data-mode=dark] .sc
 </div></div>
 
 <div class="modal" id="inst" role="dialog" aria-modal="true" aria-labelledby="instTitle" style="z-index:25"><div class="card" style="width:min(560px,100%)">
- <h2 id="instTitle">Install Home Library as an app</h2>
+ <h2 id="instTitle">Install Storytime as an app</h2>
  <div id="instBody"></div>
  <div class="row"><button type="button" id="instClose" style="margin-left:auto">Close</button></div>
 </div></div>
@@ -1660,7 +1660,7 @@ const BM=`(async()=>{const q=s=>[...document.querySelectorAll(s)];const o={_grab
  `const k=Math.min(1,600/bm.height,400/bm.width),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);`+
  `c.getContext('2d').drawImage(bm,0,0,c.width,c.height);if(c.width>40)o.cover=c.toDataURL('image/jpeg',.85)}catch(e){o.coverMissed=1}`+
  `const s=JSON.stringify(o);`+
- `navigator.clipboard.writeText(s).then(()=>alert('Book info copied'+(o.cover?' (with cover)':'')+'. Paste it into Home Library.'),()=>prompt('Copy this, then paste it into Home Library:',s))})()`;
+ `navigator.clipboard.writeText(s).then(()=>alert('Book info copied'+(o.cover?' (with cover)':'')+'. Paste it into Storytime.'),()=>prompt('Copy this, then paste it into Storytime:',s))})()`;
 $('bm').setAttribute('href','javascript:'+BM);
 $('bm').addEventListener('click',e=>{e.preventDefault();$('webState').textContent='Drag the button to your bookmarks bar, then click it on a book’s page.'});
 $('bmCopy').onclick=async()=>{try{await navigator.clipboard.writeText('javascript:'+BM);$('webState').textContent='Bookmarklet code copied.'}catch(e){$('webText').value='javascript:'+BM;$('webText').select();$('webState').textContent='Select and copy the code in the box.'}};
@@ -2729,7 +2729,7 @@ function renderClib(){
   :canDownload()?`<span>Fill the gaps:</span><select id="clibScope" aria-label="Which books"><option value="library">My library (${missLib} missing)</option><option value="all">Every book in the app (${missAll} missing)</option></select>
     <button type="button" class="pri sm" id="clibGo"${clibRunning?' hidden':''}>Download missing covers</button><button type="button" class="sm" id="clibHalt"${clibRunning?'':' hidden'}>Stop</button>
     <span class="hint">From Open Library and Google Books, on this computer.</span>`
-  :`<span>To fill the gaps automatically, use the installed Home Library app (<button type="button" class="lnk" id="clibInstall">how</button>). In a browser you can add covers with <button type="button" class="lnk" id="clibImport">Import covers</button> — they’re saved here too.</span>`;
+  :`<span>To fill the gaps automatically, use the installed Storytime app (<button type="button" class="lnk" id="clibInstall">how</button>). In a browser you can add covers with <button type="button" class="lnk" id="clibImport">Import covers</button> — they’re saved here too.</span>`;
  const q=nrm($('clibQ').value.trim()),show=$('clibShow').value;
  let items;
  if(show==='miss')items=all.filter(x=>!has(x)).map(x=>({...x,miss:true}));
@@ -3324,7 +3324,7 @@ let desk=null;const deskInfo={d:null,state:null,checked:false};
 function instExplain(){
  const s=deskInfo.state,ua=navigator.userAgent,inApp=/Electron|Claude/i.test(ua);
  if(s==='available')return null;
- if(s==='installed')return `<p><b>It’s already installed on this computer.</b> Open <b>Home Library</b> from your Applications folder, Launchpad or Dock (Mac), or the Start menu (Windows).</p>`;
+ if(s==='installed')return `<p><b>It’s already installed on this computer.</b> Open <b>Storytime</b> from your Applications folder, Launchpad or Dock (Mac), or the Start menu (Windows).</p>`;
  if(!deskInfo.checked)return `<p>Still checking whether this window can install apps… try again in a moment.</p>`;
  if(!deskInfo.d)return `<p><b>Desktop apps aren’t available for this account here.</b> Claude didn’t offer this page any install option, which usually means one of these:</p>
   <ul><li>You’re signed out, or using a web browser rather than the Claude desktop app.</li><li>Your Claude desktop app is an older version — update it (Claude menu → Check for Updates) and reopen this page.</li><li>On a Team or Enterprise plan, desktop apps may be switched off by your organization; an admin can turn them on.</li></ul>`;
@@ -3336,7 +3336,7 @@ function instExplain(){
 async function showInstall(){
  $('moreMenu').open=false;
  if(deskInfo.state==='available'&&deskInfo.d){const r=await deskInfo.d.install.request().catch(()=> 'failed');
-  if(r==='installed'){toast('Installing Home Library — it opens in its own window with its own icon.');$('installBtn').hidden=true;return}
+  if(r==='installed'){toast('Installing Storytime — it opens in its own window with its own icon.');$('installBtn').hidden=true;return}
   if(r==='cancelled')return;deskInfo.state=r==='unavailable'?'unavailable':'available'}
  $('instBody').innerHTML=instExplain()||'<p>The install didn’t go through. Try again from the Claude desktop app’s full page for this artifact.</p>';
  $('inst').classList.add('on');
@@ -3373,7 +3373,7 @@ function deskBadge(){if(!desk||!desk.app)return;const n=[...books.values()].filt
   const st=await d.install?.state().catch(()=> 'unavailable');deskInfo.state=st||'unavailable';
   if(st==='available'){const b=$('installBtn');b.hidden=false;b.onclick=async()=>{b.disabled=true;
    const r=await d.install.request().catch(()=> 'failed');b.disabled=false;
-   if(r==='installed'){b.hidden=true;toast('Installing Home Library — it opens in its own window with its own icon.')}else if(r==='failed'||r==='unavailable')toast('The app couldn’t be installed here. Try from the Claude desktop app.')}}
+   if(r==='installed'){b.hidden=true;toast('Installing Storytime — it opens in its own window with its own icon.')}else if(r==='failed'||r==='unavailable')toast('The app couldn’t be installed here. Try from the Claude desktop app.')}}
   return;
  }
  // inside the installed app's own window
@@ -3435,7 +3435,7 @@ function renderDl(){
  if(!canDownload()){
   $('dlFoot').hidden=false;$('dlGo').hidden=true;$('dlAllLbl').hidden=true;$('dlMsg').textContent='';
   const miss=[...books.entries()].filter(([,b])=>!b.cover);
-  body.innerHTML=`<div class="dlnote"><b>Automatic downloads work in the Home Library app.</b> A web page isn’t allowed to download pictures from other sites, but the installed app can — it fetches each cover on your computer and saves it to your library. ${$('installBtn').hidden?'Open this page in the Claude desktop app and choose <b>Install as app</b>.':'<button type="button" class="pri sm" id="dlInstall">Install as app</button>'}</div>
+  body.innerHTML=`<div class="dlnote"><b>Automatic downloads work in the Storytime app.</b> A web page isn’t allowed to download pictures from other sites, but the installed app can — it fetches each cover on your computer and saves it to your library. ${$('installBtn').hidden?'Open this page in the Claude desktop app and choose <b>Install as app</b>.':'<button type="button" class="pri sm" id="dlInstall">Install as app</button>'}</div>
    ${miss.length?`<p class="hint">Or find them yourself: open a link, save the cover image, then use <button type="button" class="lnk" id="dlToImport">Import covers</button> to add them all at once.</p>`+miss.slice(0,80).map(([,b])=>{const q=encodeURIComponent(b.title+(b.author?' '+b.author:''));
     return `<div class="dlman"><span><b>${esc(b.title)}</b>${b.author?' · '+esc(b.author):''}</span><span><a href="https://openlibrary.org/search?q=${q}" target="_blank" rel="noopener">Open Library ↗</a><a href="https://www.google.com/search?tbm=isch&q=${q}%20book%20cover" target="_blank" rel="noopener">Image search ↗</a></span></div>`}).join(''):'<p class="hint">Every book already has a cover.</p>'}`;
   return;
@@ -3511,7 +3511,7 @@ async function makeBackup(withImg){
    try{const r=await fetch('/_blob/'+id);if(!r.ok)continue;const b=await r.blob();o.blobs[id]=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)})}catch(e){}}}
  return JSON.stringify(o);
 }
-const bakName=()=>`home-library-backup-${new Date().toISOString().slice(0,10)}.json`;
+const bakName=()=>`storytime-backup-${new Date().toISOString().slice(0,10)}.json`;
 $('bakBtn').onclick=()=>{$('moreMenu').open=false;$('bakMsg').textContent='';$('bakText').hidden=true;$('bakGo').hidden=true;
  for(const id of ['bakOpen','bakPaste'])$(id).hidden=!canEdit;$('bak').classList.add('on')};
 $('bakClose').onclick=()=>$('bak').classList.remove('on');
@@ -3530,8 +3530,8 @@ $('bakFile').onchange=async()=>{const f=$('bakFile').files[0];$('bakFile').value
 $('bakPaste').onclick=()=>{$('bakText').hidden=false;$('bakText').value='';$('bakText').focus();$('bakGo').hidden=false;$('bakMsg').textContent='Paste the backup, then press Restore.'};
 $('bakGo').onclick=()=>restoreBackup($('bakText').value);
 async function restoreBackup(text){
- let o;try{o=JSON.parse(text)}catch(e){$('bakMsg').textContent='That isn’t a Home Library backup.';return}
- if(!o||o.app!=='home-library'||!o.books){$('bakMsg').textContent='That isn’t a Home Library backup.';return}
+ let o;try{o=JSON.parse(text)}catch(e){$('bakMsg').textContent='That isn’t a Storytime backup.';return}
+ if(!o||o.app!=='home-library'||!o.books){$('bakMsg').textContent='That isn’t a Storytime backup.';return}
  const nb=Object.keys(o.books).length;
  if(!confirm(`Restore ${nb} book${nb===1?'':'s'} from this backup (made ${String(o.at||'').slice(0,10)})?\n\nBooks, authors and publishers from the backup are added to this library; any with the same entry are replaced.`))return;
  $('bakGo').disabled=true;

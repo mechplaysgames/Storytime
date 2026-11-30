@@ -1,9 +1,9 @@
 #!/bin/sh
-# Home Library for Linux — starts the small local server and opens the library window.
+# Storytime for Linux — starts the small local server and opens the library window.
 HERE="$(dirname "$(readlink -f "$0")")"
 if ! command -v python3 >/dev/null 2>&1; then
-  msg="Home Library needs Python 3, which wasn't found on this computer."
-  command -v notify-send >/dev/null 2>&1 && notify-send "Home Library" "$msg"
+  msg="Storytime needs Python 3, which wasn't found on this computer."
+  command -v notify-send >/dev/null 2>&1 && notify-send "Storytime" "$msg"
   echo "$msg" >&2; exit 1
 fi
 exec python3 "$HERE/usr/share/home-library/server.py" "$@"

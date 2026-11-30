@@ -1,4 +1,4 @@
-/* Home Library for Linux: gives the page the same services it has inside Claude,
+/* Storytime for Linux: gives the page the same services it has inside Claude,
    backed by the small local server (server.py): storage, images, web lookups, downloads. */
 (() => {
   const H = { 'X-Home-Library': '1' };

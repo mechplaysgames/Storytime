@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Home Library for Linux: a small local server for the library page.
+"""Storytime for Linux: a small local server for the library page.
 
 It serves the page on 127.0.0.1 only, keeps your library in
 ~/.local/share/home-library (db.json + blobs/), fetches book details and
@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "home-library")
 BLOBS = os.path.join(DATA, "blobs")
 DBFILE = os.path.join(DATA, "db.json")
-UA = "HomeLibrary/1.0 (personal book catalog)"
+UA = "Storytime/1.0 (personal book catalog)"
 ID_RE = re.compile(r"^[\w-]{8,64}$")
 
 os.makedirs(BLOBS, exist_ok=True)
@@ -114,7 +114,7 @@ class Server(ThreadingHTTPServer):
 
 
 class H(BaseHTTPRequestHandler):
-    server_version = "HomeLibrary/1.0"
+    server_version = "Storytime/1.0"
 
     def log_message(self, *a):
         pass
@@ -168,7 +168,7 @@ class H(BaseHTTPRequestHandler):
                     extra["Set-Cookie"] = "%s=%s; Path=/; HttpOnly; SameSite=Strict" % (cookie_name(), TOKEN)
                 return self._send(302, "", "text/plain", extra)
             if not self._authed():
-                return self._send(403, '<!doctype html><meta charset="utf-8"><title>Home Library</title><body style="font:16px system-ui;margin:3em;max-width:34em">This library belongs to another account on this computer, or its window has expired. Open Home Library from its app icon to see your own library.</body>', "text/html; charset=utf-8")
+                return self._send(403, '<!doctype html><meta charset="utf-8"><title>Storytime</title><body style="font:16px system-ui;margin:3em;max-width:34em">This library belongs to another account on this computer, or its window has expired. Open Storytime from its app icon to see your own library.</body>', "text/html; charset=utf-8")
             with open(os.path.join(HERE, "index.html"), "rb") as f:
                 return self._send(200, f.read(), "text/html; charset=utf-8")
         if p in ("/icon.png", "/shim.js"):
@@ -254,7 +254,7 @@ def open_window(url):
                "microsoft-edge", "microsoft-edge-stable", "vivaldi-stable", "vivaldi"]
     for c in chromes:
         if shutil.which(c):
-            subprocess.Popen([c, "--app=" + url, "--class=HomeLibrary"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+            subprocess.Popen([c, "--app=" + url, "--class=Storytime"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
             return
     if shutil.which("flatpak"):
         try:
@@ -264,7 +264,7 @@ def open_window(url):
         for a in ["com.google.Chrome", "org.chromium.Chromium", "com.brave.Browser", "com.microsoft.Edge",
                   "io.github.ungoogled_software.ungoogled_chromium", "com.vivaldi.Vivaldi"]:
             if a in apps:
-                subprocess.Popen(["flatpak", "run", a, "--app=" + url, "--class=HomeLibrary"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+                subprocess.Popen(["flatpak", "run", a, "--app=" + url, "--class=Storytime"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
                 return
     subprocess.Popen(["xdg-open", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
 
@@ -285,7 +285,7 @@ def main():
         except OSError:
             PORT = PORT + 1 if PORT < 49999 else 47321
     if srv is None:
-        print("Home Library couldn't start: no free connection on this computer.", file=sys.stderr)
+        print("Storytime couldn't start: no free connection on this computer.", file=sys.stderr)
         return
     with open(PORT_FILE, "w") as f:
         f.write(str(PORT))

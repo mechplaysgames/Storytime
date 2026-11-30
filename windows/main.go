@@ -1,4 +1,4 @@
-// Home Library desktop app: a small local server for the library page.
+// Storytime desktop app: a small local server for the library page.
 // It serves the page on 127.0.0.1 only, keeps the library in the user's
 // data folder (db.json + blobs/), fetches book details and covers from the
 // web on the page's behalf, and opens the page in an app window.
@@ -68,7 +68,7 @@ func basePort() int {
 	return 47321 + int(h.Sum32()%1500)
 }
 
-const ua = "HomeLibrary/1.0 (personal book catalog)"
+const ua = "Storytime/1.0 (personal book catalog)"
 
 func loadDB() {
 	b, err := os.ReadFile(dbFile)
@@ -140,7 +140,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if !authed(r) {
-			send(w, 403, "text/html; charset=utf-8", []byte(`<!doctype html><meta charset="utf-8"><title>Home Library</title><body style="font:16px system-ui;margin:3em;max-width:34em">This library belongs to another account on this computer, or its window has expired. Open Home Library from its program icon to see your own library.</body>`))
+			send(w, 403, "text/html; charset=utf-8", []byte(`<!doctype html><meta charset="utf-8"><title>Storytime</title><body style="font:16px system-ui;margin:3em;max-width:34em">This library belongs to another account on this computer, or its window has expired. Open Storytime from its program icon to see your own library.</body>`))
 			return
 		}
 		b, _ := web.ReadFile("web/index.html")
@@ -315,7 +315,7 @@ func main() {
 		}
 	}
 	if ln == nil {
-		showError("Home Library couldn't start: no free connection on this computer.")
+		showError("Storytime couldn't start: no free connection on this computer.")
 		return
 	}
 	os.WriteFile(portFile, []byte(strconv.Itoa(port)), 0o600)
