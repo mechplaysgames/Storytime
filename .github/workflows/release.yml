@@ -36,7 +36,7 @@ jobs:
       - name: Build the Mac app
         run: ./build.sh mac
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: storytime-mac
           path: dist/Storytime-macOS.dmg
@@ -62,7 +62,7 @@ jobs:
       - name: Build the desktop app
         run: ./build.sh desktop
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: storytime-desktop
           path: dist/Storytime-Desktop-x86_64.AppImage
@@ -89,12 +89,12 @@ jobs:
           ./build.sh
           test -f dist/Storytime-x86_64.AppImage.zsync
 
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v7
         with:
           name: storytime-mac
           path: dist/
 
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v7
         with:
           name: storytime-desktop
           path: dist/
@@ -111,7 +111,7 @@ jobs:
             dist/Storytime-x86_64.AppImage dist/Storytime-x86_64.AppImage.zsync dist/Storytime-Desktop-x86_64.AppImage dist/Storytime.exe \
             dist/Storytime-macOS.dmg dist/SHA256SUMS.txt --clobber
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: storytime-builds
           path: dist/

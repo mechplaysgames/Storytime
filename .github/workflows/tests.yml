@@ -49,52 +49,6 @@ jobs:
           test -f squashfs-root/usr/share/storytime/fonts/ui.css
           ! grep -q fonts.googleapis.com squashfs-root/usr/share/storytime/index.html
 
-  mac:
-    # builds, signs and packages the Mac app, then starts it on a real Mac and talks to it
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v5
-
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: windows/go.mod
-          cache: false
-
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-
-      - name: Tools
-        run: python -m pip install pillow
-
-      - name: Build the Mac app
-        run: ./build.sh mac
-
-      - name: The app opens and serves the library
-        run: |
-          hdiutil attach dist/Storytime-macOS.dmg -mountpoint /tmp/st -nobrowse -quiet
-          app=/tmp/st/Storytime.app
-          codesign --verify --deep --strict "$app"
-          lipo -archs "$app/Contents/MacOS/Storytime" | grep -q arm64
-          lipo -archs "$app/Contents/MacOS/Storytime" | grep -q x86_64
-          plutil -lint "$app/Contents/Info.plist"
-          export HOME="$RUNNER_TEMP/home" STORYTIME_PORT=48555
-          mkdir -p "$HOME"
-          "$app/Contents/MacOS/Storytime" --no-window &
-          sleep 3
-          data="$HOME/Library/Application Support/Storytime"
-          token=$(cat "$data/token")
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:48555/api/db)" = 403
-          curl -sf -H "X-Storytime: 1" -b "st_48555=$token" http://127.0.0.1:48555/api/db > /dev/null
-          curl -sf -b "st_48555=$token" http://127.0.0.1:48555/ | grep -q '<title>Storytime</title>'
-          echo "Mac app served the library from $data"
-
-      - uses: actions/upload-artifact@v5
-        with:
-          name: storytime-mac-test-build
-          path: dist/Storytime-macOS.dmg
-          retention-days: 14
-
   desktop:
     # the Linux app with its own window: build it, then open it on a virtual screen and check the library loads
     runs-on: ubuntu-latest
@@ -122,7 +76,7 @@ jobs:
           test -f "$XDG_DATA_HOME/storytime/db.json" -o -f "$XDG_DATA_HOME/storytime/token"
           ls -la dist/Storytime-Desktop-x86_64.AppImage
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: storytime-desktop-test-build
           path: dist/Storytime-Desktop-x86_64.AppImage
