@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Rereads:** **↻ Read it again** on a finished book starts a new read from 0%, and the earlier one moves into the book's reading history. You can also add earlier reads by hand with their dates. Every read counts in Years, your goal and the calendar. StoryGraph imports bring in all your reads.
+- **Reading goal on the Library page:** a ring beside your stats shows how close you are to this year's goal and whether you're ahead or behind pace. Set it from there with **Set a goal**.
+- **Did not finish:** say why you stopped. The Did not finish tab shows where you stopped and your reason.
 - **Series:** books have a series and book number. The new **Library → Series** tab shows each series in order with your progress, what to read next, and gaps (you own #1 and #3, so #2 is missing). **Find the other books** looks the rest of the series up online (Wikidata, Google Books, Open Library), and you can add any of them to your TBR or wishlist from there. Goodreads titles like "Empire of Silence (The Sun Eater, #1)" and "Series:" lines in notes become series automatically. Sort the library by series too.
 - **Follow authors:** click **＋ Follow** on an author's page. New releases gets a **★ Your authors** tab with their books from the past year and everything announced, and their books are marked in the other tabs.
 - **Choose your cover:** in the book editor, **Find covers** gathers covers from Open Library (this ISBN and the book's other editions) and Google Books, shows them side by side with their size and source, and lets you pick the one you want. Repeats of the same picture are left out.

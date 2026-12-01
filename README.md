@@ -41,6 +41,7 @@ Each download's SHA-256 checksum is in `SHA256SUMS.txt` on the release page.
 - **Adding books:** type them in, drop in ebook files, paste a list, or search online. Details, genres and covers are filled in for you, and **Find covers** lets you pick from several cover options.
 - **Bring your library from Goodreads, StoryGraph or other apps:** choose your export under **More → Import a list**. Shelves, ratings, reviews and reading dates come across. (Goodreads: My Books → Import and export → Export library. StoryGraph: Manage account → Export StoryGraph library. Exports from other apps, such as Pagebound, work too when they're CSV files.)
 - **Discover lists**, recommendations, and a cover library.
+- **Reading goals and rereads:** set a yearly goal and see your pace on the Library page; log rereads with their own dates; note why you stopped a book you didn't finish.
 - **Series:** see each series in order, what to read next and which books you're missing, and find the rest of a series online.
 - **New releases:** the newest books in every genre, out now or coming soon, live from Google Books and Open Library. Follow your favourite authors to see their new and announced books in one place.
 

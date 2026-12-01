@@ -581,6 +581,16 @@ button.sm,.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
 /* five headline numbers */
 .stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:18px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .stat{padding:12px 16px;border-left:1px solid var(--line)}.stat:first-child{border-left:0}
+.sgoalc{display:flex!important;gap:10px;align-items:center;color:inherit;text-decoration:none}.sgoalc:hover{background:color-mix(in srgb,var(--acc) 6%,transparent)}
+.sgt{display:grid;min-width:0}.sgt b small{font:500 13px "Inter Tight",sans-serif;color:var(--mut)}.sgt span{font-size:12.5px;line-height:1.3}
+.gring{width:46px;height:46px;flex:none}.gring .gr0{fill:none;stroke:var(--line);stroke-width:5}.gring .gr1{fill:none;stroke:var(--acc);stroke-width:5;stroke-linecap:round}.gring .gr1.won{stroke:#2f7d4f}
+.gring text{font:600 11px "Inter Tight",sans-serif;fill:currentColor}
+.sgoal{display:block;font-size:12.5px;margin-top:2px}
+.rhist{grid-column:1/-1;display:grid;gap:6px;margin-top:4px}.rhist ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.rhist li{display:flex;gap:10px;align-items:center;font-size:14px}.rhist li .lnk{font-size:13px}
+.rhadd{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.rhadd label{font-size:12.5px}.rhadd input{width:auto}
+.dnfrow{grid-column:1/-1}
+.rrtag{font-size:11.5px;font-weight:600;color:var(--acc);margin-left:6px}
 .stat b{font-size:24px}.stat span{font-size:13px}
 .tabs{margin-top:16px}
 .subtabs{margin:2px 0 0}
@@ -1032,6 +1042,8 @@ body.reading{overflow:hidden}
    <div><label for="dStart">Started reading</label><input id="dStart" type="date"></div>
    <div><label for="dFin">Finished</label><input id="dFin" type="date"></div>
    <p class="hint" id="dHint">Set or change when you read it. Adding a finish date marks the book as read.</p>
+   <div class="dnfrow" id="dnfRow" hidden><label for="dnfWhy">Why did you stop? <span class="hint">(optional)</span></label><input id="dnfWhy" maxlength="300" autocomplete="off" placeholder="e.g. Too slow, not in the mood, lost interest in the middle"></div>
+   <div class="rhist" id="rHist"></div>
   </div>
   <div class="full"><label id="rateLbl">Your rating</label><div class="rate">
    <div class="rstar srow" style="--s:40px" id="rate" role="slider" tabindex="0" aria-labelledby="rateLbl" aria-valuemin="0" aria-valuemax="5"></div>
@@ -1378,7 +1390,14 @@ const clean=b=>(b=withSeries(b),{title:String(b.title||'').trim().slice(0,300),a
  location:String(b.location||'').trim().slice(0,120),format:String(b.format||'Hardcover').slice(0,20),lentTo:String(b.lentTo||'').trim().slice(0,80),
  rating:qr(b.rating),notes:String(b.notes||'').slice(0,4000),added:b.added||new Date().toISOString(),updated:new Date().toISOString(),
  cover:/^[A-Za-z0-9_-]{8,64}$/.test(String(b.cover||''))?String(b.cover):'',thoughts:cleanThoughts(b.thoughts),queue:Number.isFinite(Number(b.queue))&&b.queue!==null&&b.queue!==''?Number(b.queue):null,mode:b.mode==='percent'?'percent':'pages',progress:Math.max(0,Number(b.progress)||0),started:b.started||null,finished:b.finished||null,
+ reads:cleanReads(b.reads),dnfWhy:b.status==='dnf'?String(b.dnfWhy||'').trim().slice(0,300):'',
  meta:['pending','done'].includes(b.meta)?b.meta:'',gq:b.gq?1:0,file:cleanFile(b.file),pos:cleanPos(b.pos),bm:cleanMarks(b.bm),hl:cleanHls(b.hl),log:Array.isArray(b.log)?b.log.filter(x=>x&&x.d).slice(-400).map(x=>({d:String(x.d),p:Math.max(0,Math.min(100,Math.round(Number(x.p)||0)))})):[]});
+/* rereads: each earlier read keeps its own dates; the book's started/finished are the latest read */
+const ISO_D=/^\d{4}-\d{2}-\d{2}$/;
+const cleanReads=a=>Array.isArray(a)?a.filter(r=>r&&ISO_D.test(String(r.f||''))).slice(-100).map(r=>({s:ISO_D.test(String(r.s||''))&&String(r.s)<=String(r.f)?String(r.s):null,f:String(r.f)})).sort((x,y)=>x.f.localeCompare(y.f)):[];
+// every finished read of a book, oldest first: n is 1 for the first read, 2 for the first reread…
+function finishes(b){const r=(b.reads||[]).map((x,i)=>({s:x.s,f:x.f,n:i+1}));if(b.status==='read'&&b.finished)r.push({s:b.started||null,f:b.finished,n:r.length+1});return r}
+const nth=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');
 /* series: "Empire of Silence (The Sun Eater, #1)" and a "Series: The Sun Eater #1" line in the notes both become series fields */
 const SER_TITLE=/^(.+?)\s*\(([^()]+?),?\s+#\s*(\d+(?:\.\d+)?)\)\s*$/;
 const SER_NOTE=/^\s*Series:\s*(.+?)\s*(?:#\s*(\d+(?:\.\d+)?))?\s*$/im;
@@ -1465,9 +1484,20 @@ function stats(){
  const g={};own.forEach(b=>{if(b.genre)g[b.genre]=(g[b.genre]||0)+1});
  const top=Object.entries(g).sort((a,b)=>b[1]-a[1])[0];
  const rated=all.filter(b=>b.rating>0),avgR=rated.length?Math.round(rated.reduce((s,b)=>s+b.rating,0)/rated.length*100)/100:0;
- const yr=String(new Date().getFullYear()),thisYear=read.filter(b=>String(b.finished||'').startsWith(yr)).length;
- const items=[[own.length,'books'],[thisYear,'read in '+yr],[all.filter(b=>b.status==='reading').length,'reading now'],[all.filter(b=>b.status==='tbr').length,'to be read'],[avgR?avgR.toFixed(2)+' ★':'—','average rating']];
- $('stats').innerHTML=items.map(([v,l])=>`<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+ const yr=String(new Date().getFullYear()),thisYear=all.reduce((n,b)=>n+finishes(b).filter(r=>r.f.startsWith(yr)).length,0);
+ const goal=+goals[yr]||0;
+ const items=[[own.length,'books'],[thisYear,'read in '+yr,goal?goalRing(thisYear,goal,+yr):canEdit?'<button type="button" class="lnk sgoal" data-setgoal>Set a goal</button>':''],[all.filter(b=>b.status==='reading').length,'reading now'],[all.filter(b=>b.status==='tbr').length,'to be read'],[avgR?avgR.toFixed(2)+' ★':'—','average rating']];
+ $('stats').innerHTML=items.map(([v,l,x])=>x&&x.startsWith('<svg')?`<a class="stat sgoalc" href="#years" title="Your reading goal — open Years">${x}<span class="sgt"><b>${esc(v)}<small> of ${goal}</small></b><span>${esc(goalPace(thisYear,goal,+yr))}</span></span></a>`
+  :`<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span>${x||''}</div>`).join('');
+}
+// a ring that fills as you near the year's goal
+function goalRing(done,goal,Y){const f=Math.min(1,done/goal),r=19,c=2*Math.PI*r;
+ return `<svg class="gring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="${r}" class="gr0"/><circle cx="24" cy="24" r="${r}" class="gr1${done>=goal?' won':''}" stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 24 24)"/><text x="24" y="28" text-anchor="middle">${Math.round(f*100)}%</text></svg>`}
+function goalPace(done,goal,Y){
+ if(done>=goal)return 'Goal reached!';
+ const cur=new Date().getFullYear();if(Y<cur)return `${goal-done} short of the goal`;
+ const len=Y%4===0?366:365,doy=Math.ceil((Date.now()-new Date(Y,0,1))/864e5),ahead=Math.round(done-goal*doy/len);
+ return (ahead>0?`${ahead} ahead of pace`:ahead<0?`${-ahead} behind pace`:'right on pace')+` · ${goal-done} to go`
 }
 function view(){
  const q=$('q').value.trim().toLowerCase(),fs=$('fStatus').value,fg=$('fGenre').value,s=$('sort').value;
@@ -1519,7 +1549,7 @@ function render(){
  $('shelfCount').textContent=books.size?`Showing ${list.length} of ${books.size} books`:'An empty shelf, ready for your first book';
  $('rows').innerHTML=list.map(b=>`<tr data-id="${esc(b.id)}" tabindex="0"><td><div class="tcell"><div class="tcw${b.status==='wishlist'||b.status==='interested'?' wish':''}">${coverHTML(b,'tcv')}${(b.status==='reading'||(pct(b)>0&&pct(b)<100&&b.status!=='read'&&b.status!=='dnf'))?`<span class="tpct">${Math.round(pct(b))}%</span>`:''}</div><div><div class="t">${esc(b.title)}${b.file?'<button type="button" class="rdtag" data-read title="Read this book">📖 Read</button>':''}</div><div class="a">${b.series?`<span class="tser">${esc(serLabel(b))}</span> · `:''}${esc(b.author)}${b.thoughts&&b.thoughts.length?` · ${b.thoughts.length} thought${b.thoughts.length>1?'s':''}`:''}</div></div></div></td>
   <td>${esc(b.genre)}</td><td><span class="pill ${esc(b.status)}">${esc(STATUS[b.status])}${b.status==='lent'&&b.lentTo?' · '+esc(b.lentTo):''}${b.status==='reading'?' · '+pctTxt(b):''}</span>
-   ${b.status==='reading'||(b.status==='lent'&&pct(b)>0)?`<div class="bar"><i style="width:${pct(b).toFixed(1)}%"></i></div>`:''}${b.status==='read'&&b.finished?`<div class="a">Finished ${esc(fmtD(b.finished))}</div>`:''}</td>
+   ${b.status==='reading'||(b.status==='lent'&&pct(b)>0)?`<div class="bar"><i style="width:${pct(b).toFixed(1)}%"></i></div>`:''}${b.status==='read'&&b.finished?`<div class="a">Finished ${esc(fmtD(b.finished))}${(b.reads||[]).length?`<span class="rrtag">Read ${finishes(b).length}×</span>`:''}</div>`:''}${b.status==='reading'&&(b.reads||[]).length?`<div class="a">${esc(nth(b.reads.length+1))} read</div>`:''}${b.status==='dnf'?`<div class="a">Stopped at ${esc(progTxt(b))}${b.dnfWhy?' · '+esc(b.dnfWhy):''}</div>`:''}</td>
   <td>${b.rating?`<span class="stars" role="img" aria-label="${fmtR(b.rating)} out of 5 stars"><span class="srow" style="--s:16px">${starRow(b.rating)}</span><b>${fmtR(b.rating)}</b></span>`:''}</td>
   <td class="n">${esc(b.year??'')}</td><td class="n">${b.pages?esc(b.pages.toLocaleString()):''}</td><td>${esc(b.location)}</td></tr>`).join('');
  renderGrid(list);$('vCount').textContent=books.size?`${list.length} of ${books.size} book${books.size===1?'':'s'}`:'';
@@ -1815,6 +1845,7 @@ function openBook(id){
  $('dStart').max=$('dFin').max=today();$('dHint').classList.remove('err');
  $('dHint').textContent='Set or change when you read it. Adding a finish date marks the book as read.';
  rating=qr(b.rating);drawRate();toggleLent();pendingFile=null;rdDrawRow();
+ editReads=cleanReads(b.reads);rhAdding=false;$('dnfWhy').value=b.dnfWhy||'';drawHist();
  editCover=b.cover||'';$('cvMsg').textContent='Upload a photo or a saved image. You can also paste an image here.';
  {const lib=!editCover&&b.title&&COVERS.get(coverKey(b.title,b.author));if(lib&&lib.asset&&canEdit){editCover=lib.asset;$('cvMsg').textContent='Cover found in your cover library — save the book to keep it.'}}
  pmode=b.mode==='percent'?'percent':'pages';$('progress').value=Math.round(b.progress||0);syncProg();
@@ -1831,13 +1862,38 @@ function openBook(id){
  $('m').classList.add('on');setTimeout(()=>(canEdit?$('title'):$('cancel')).focus(),30);
 }
 const closeBook=()=>{$('m').classList.remove('on');editing=null};
+// reading history in the editor: earlier reads, with their dates, and a way to start again
+let editReads=[],rhAdding=false;
+function drawHist(){
+ const st=$('status').value,b=editing&&books.get(editing),cur=b&&b.status==='read'&&b.finished?{s:b.started,f:b.finished}:null;
+ $('dnfRow').hidden=st!=='dnf';
+ const span=r=>r.s&&r.s!==r.f?`${fmtD(r.s)} – ${fmtD(r.f)}`:`Finished ${fmtD(r.f)}`;
+ const all=[...editReads.map((r,i)=>({...r,i})),...(cur?[{...cur,cur:true}]:[])];
+ $('rHist').innerHTML=(all.length>1||editReads.length?`<label>Reading history</label><ul>${all.map((r,k)=>`<li><b>${nth(k+1)} read</b><span>${esc(span(r))}</span>${!r.cur&&canEdit?`<button type="button" class="lnk" data-rhdel="${r.i}">Remove</button>`:''}</li>`).join('')}</ul>`:'')
+  +(!canEdit?'':rhAdding?`<div class="rhadd"><div><label for="rhS">Started</label><input type="date" id="rhS" max="${today()}"></div><div><label for="rhF">Finished</label><input type="date" id="rhF" max="${today()}"></div><button type="button" class="sm pri" id="rhOk">Add this read</button><button type="button" class="sm" id="rhNo">Cancel</button></div>`
+   :`<div class="acts">${editing&&b&&b.status==='read'?'<button type="button" class="sm" id="rhAgain">↻ Read it again</button>':''}<button type="button" class="sm" id="rhAdd">＋ Add an earlier read</button></div>`);
+}
+$('status').addEventListener('change',drawHist);
+$('rHist').addEventListener('click',async e=>{
+ const t=e.target;
+ if(t.id==='rhAdd'){rhAdding=true;drawHist();$('rhF').focus();return}
+ if(t.id==='rhNo'){rhAdding=false;drawHist();return}
+ if(t.id==='rhOk'){const s=$('rhS').value||null,f=$('rhF').value;
+  if(!f){$('rhF').focus();return}if(s&&s>f){$('dHint').textContent='That read’s start is after its finish.';$('dHint').classList.add('err');return}
+  editReads=cleanReads([...editReads,{s,f}]);rhAdding=false;drawHist();$('dHint').classList.remove('err');$('dHint').textContent='Earlier read added. Save the book to keep it.';return}
+ const del=t.closest('[data-rhdel]');if(del){editReads.splice(+del.dataset.rhdel,1);drawHist();$('dHint').textContent='Read removed. Save the book to keep the change.';return}
+ if(t.id==='rhAgain'){const id=editing,b=books.get(id);if(!b)return;
+  // the finished read moves into the history; this one starts from the beginning today
+  const nb=clean({...b,reads:[...(b.reads||[]),{s:b.started||null,f:b.finished}],status:'reading',progress:0,started:today(),finished:null});
+  t.disabled=true;try{await put(id,nb);toast(`Started your ${nth(finishes(nb).length+1)} read of “${b.title}”.`,()=>put(id,b));openBook(id)}catch(err){t.disabled=false;toast('Could not save. Please try again.')}}
+});
 $('cancel').onclick=closeBook;
 $('m').addEventListener('click',e=>{if(e.target===$("m"))closeBook()});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('cvPick').classList.contains('on')){closeCvPick();return}if($('clib').classList.contains('on')){$('clib').classList.remove('on');return}if($('inst').classList.contains('on')){$('inst').classList.remove('on');return}if($('dl').classList.contains('on')){$('dl').classList.remove('on');return}if($('cov').classList.contains('on')){$('cov').classList.remove('on');return}if($('srch').classList.contains('on')){closeSearch();return}if($('ent').classList.contains('on')){closeEnt();return}if($('web').classList.contains('on')){$('web').classList.remove('on');return}if($('day').classList.contains('on')){$('day').classList.remove('on');dayOpen=null;return}closeBook();$('io').classList.remove('on')});
 $('f').addEventListener('submit',async e=>{
  e.preventDefault();if(!canEdit)return;
  const raw={};F.forEach(k=>raw[k]=$(k).value);raw.rating=rating;
- const old=editing&&books.get(editing);if(old){raw.added=old.added;raw.started=old.started;raw.finished=old.finished;raw.log=old.log;raw.thoughts=old.thoughts;raw.meta=old.meta;raw.gq=old.gq;raw.file=old.file;raw.pos=old.pos;raw.bm=old.bm;raw.hl=old.hl}
+ const old=editing&&books.get(editing);if(old){raw.added=old.added;raw.started=old.started;raw.finished=old.finished;raw.log=old.log;raw.thoughts=old.thoughts;raw.reads=old.reads;raw.dnfWhy=old.dnfWhy;raw.meta=old.meta;raw.gq=old.gq;raw.file=old.file;raw.pos=old.pos;raw.bm=old.bm;raw.hl=old.hl}
  if(!raw.file&&pendingFile)raw.file=pendingFile;
  raw.mode=pmode;raw.progress=$('progress').value;raw.cover=editCover;
  // moving a finished book back to "reading" or "on the shelf" starts it over
@@ -1862,6 +1918,7 @@ $('f').addEventListener('submit',async e=>{
   if(!b.started||b.started>df)b.started=ds||b.log[0]?.d||df;
  }
  if(ds)b.started=ds;
+ b={...b,reads:cleanReads(editReads),dnfWhy:b.status==='dnf'?$('dnfWhy').value.trim().slice(0,300):''};
  $('save').disabled=true;
  try{await put(id,b);pendingFile=null;closeBook();toast(old?'Saved changes.':`Added “${b.title}”.`)}
  catch(err){toast(err&&err.code==='quota_exceeded'?'The library is full — remove some books first.':'Could not save. Please try again.')}
@@ -1945,6 +2002,7 @@ function importRows(rows){
   let started=dt(g('started')),finished=dt(g('finished'));
   const spans=g('datesRead').split(/,\s*/).filter(Boolean);
   if(spans.length){const [s1,e1]=spans[spans.length-1].split(/\s*-\s*(?=\d{4})/);started=started||dt(s1);finished=finished||dt(e1)}
+  const reads=spans.slice(0,-1).map(sp=>{const [a,z]=sp.split(/\s*-\s*(?=\d{4})/);return {s:dt(a),f:dt(z)}}).filter(r=>r.f);
   const genre=g('genre')||g('shelves').split(/[,;]/).map(x=>x.trim()).find(x=>x&&!SHELF_SKIP.test(x))||'';
   const st=g('shelf').toLowerCase();
   const status=IMPORT_STATUS[st]||IMPORT_STATUS[st.replace(/_/g,'-')]||IMPORT_STATUS[st.replace(/[_-]+/g,' ')]||'unread';
@@ -1952,7 +2010,7 @@ function importRows(rows){
   const rec={series:g('series'),seriesN:g('seriesN'),title:g('title'),author:g('author'),isbn:isbnOk(g('isbn'))||isbnOk(g('isbn10')),year:g('year'),pages:g('pages'),publisher:g('publisher'),
    rating:g('rating'),status,genre:genre.replace(/-/g,' ').replace(/^\w/,c=>c.toUpperCase()).slice(0,60),
    notes:[plain(g('review')),plain(g('pnotes'))].filter(Boolean).join('\n\n'),location:g('location'),
-   started,finished:status==='read'||status==='dnf'?finished:null,progress:g('progress'),mode:g('mode'),
+   started,finished:status==='read'||status==='dnf'?finished:null,reads,progress:g('progress'),mode:g('mode'),
    format:importFormat(g('format'))||(source?'':undefined),added:added?added+'T12:00:00.000Z':undefined};
   if(!rec.format)delete rec.format;
   return rec}).filter(b=>b.title);
@@ -2151,13 +2209,13 @@ let calY=new Date().getFullYear(),calM=new Date().getMonth(),dayOpen=null;
 // date -> {bookId: {p, done, start}}
 function activity(){
  const a={};const add=(d,id,k,v)=>{if(!d)return;(a[d]=a[d]||{});(a[d][id]=a[d][id]||{})[k]=v};
- for(const [id,b] of books){(b.log||[]).forEach(x=>add(x.d,id,'p',x.p));add(b.finished,id,'done',true);add(b.started,id,'start',true)}
+ for(const [id,b] of books){(b.log||[]).forEach(x=>add(x.d,id,'p',x.p));add(b.finished,id,'done',true);add(b.started,id,'start',true);(b.reads||[]).forEach(r=>{add(r.f,id,'done',true);add(r.s,id,'start',true)})}
  return a;
 }
 // percent of a book read by the end of a day, and how much that day added
 function dayPct(b,key,v){
  const prev=new Date(key+'T12:00');prev.setDate(prev.getDate()-1);
- const p=v&&v.done?100:Math.round(pctAt(b,key)),before=Math.round(pctAt(b,ymd(prev)));
+ const p=v&&v.done?100:Math.round(pctAt(b,key)),before=(b.reads||[]).some(r=>r.f===ymd(prev))||(b.reads||[]).some(r=>r.s===key)?0:Math.round(pctAt(b,ymd(prev)));
  // books tracked by pages are shown as the page reached and pages read that day
  if(b.mode!=='percent'&&b.pages>0){const pg=Math.round(b.pages*p/100),pg0=Math.round(b.pages*before/100),g=Math.max(0,pg-pg0);
   return {p,gain:Math.max(0,p-before),short:`p.${pg}`,html:`<i class="pp">p.</i>${pg}`,long:`Page ${pg} of ${b.pages} by the end of the day`,more:g>0?`+${g} page${g===1?'':'s'} that day`:''}}
@@ -3017,11 +3075,23 @@ function typicalPages(){const k=[...books.values()].map(b=>b.pages).filter(n=>n>
 // a book's length: its page count, else Claude's estimate, else the library's typical length
 function lenOf(b,typ){return b.pages?{n:b.pages,est:false}:b.pagesEst?{n:b.pagesEst,est:true,src:'claude'}:{n:typ,est:true,src:'typical'}}
 // percent read as of the end of a date key (keys compare as strings; "2026-03-00" = before March)
-function pctAt(b,key){let p=0;for(const x of b.log||[])if(x.d<=key&&x.p>p)p=x.p;if(b.status==='read'&&b.finished&&b.finished<=key)p=100;return p}
-function pagesIn(b,from,to,typ){const d=pctAt(b,to)-pctAt(b,from);if(d<=0)return {n:0,est:false};const L=lenOf(b,typ);return {n:L.n*d/100,est:L.est}}
+// one period per read: [s, e) with its finish day f
+function periods(b){
+ const past=b.reads||[];
+ if(!past.length)return [{s:'0000',e:'9999',f:b.status==='read'?b.finished:null}];
+ const out=[];let prevF='0000';
+ for(const r of past){const s=r.s&&r.s>prevF?r.s:(prevF==='0000'?'0000':nextDay(prevF));out.push({s,f:r.f});prevF=r.f}
+ const cs=b.started&&b.started>prevF?b.started:nextDay(prevF);
+ out.push({s:cs,f:b.status==='read'?b.finished:null});
+ for(let i=0;i<out.length;i++)out[i].e=i+1<out.length?out[i+1].s:'9999';
+ return out}
+const nextDay=d=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+1);return ymd(x)};
+function pctIn(b,P,key){if(key<P.s)return 0;if(P.f&&P.f<=key)return 100;let p=0;for(const x of b.log||[])if(x.d>=P.s&&x.d<P.e&&x.d<=key&&x.p>p)p=x.p;return p}
+function pctAt(b,key){const ps=periods(b);let P=ps[0];for(const x of ps)if(x.s<=key)P=x;return pctIn(b,P,key)}
+function pagesIn(b,from,to,typ){let d=0;for(const P of periods(b))d+=Math.max(0,pctIn(b,P,to)-pctIn(b,P,from));if(d<=0)return {n:0,est:false};const L=lenOf(b,typ);return {n:L.n*d/100,est:L.est}}
 function yearStats(Y,typ){
  const from=`${Y-1}-12-31`,to=`${Y}-12-31`,all=[...books.entries()].map(([id,b])=>({id,...b}));
- const fin=all.filter(b=>b.status==='read'&&String(b.finished||'').startsWith(Y)).sort((a,b)=>a.finished.localeCompare(b.finished));
+ const fin=all.flatMap(b=>finishes(b).filter(r=>r.f.startsWith(Y)).map(r=>({...b,started:r.s,finished:r.f,readN:r.n}))).sort((a,b)=>a.finished.localeCompare(b.finished));
  let pages=0,est=false,estN=0;const months=MON.map(()=>({pages:0,books:0}));
  for(const b of all){const r=pagesIn(b,from,to,typ);if(r.n>0){pages+=r.n;if(r.est){est=true;estN++}}
   for(let m=0;m<12;m++){const mm=String(m+1).padStart(2,'0'),nx=m===11?`${Y}-12-31`:`${Y}-${String(m+2).padStart(2,'0')}-00`;months[m].pages+=pagesIn(b,`${Y}-${mm}-00`,nx,typ).n}}
@@ -3036,7 +3106,7 @@ const ap=(n,est)=>`${est?'<span class="approx">≈</span>':''}${Math.round(n).to
 function hbars(rows,max){return rows.length?rows.map(([nm,v,lbl])=>`<div class="hb"><span class="nm" title="${esc(nm)}">${esc(nm)}</span><span class="tr"><i style="width:${(v/max*100).toFixed(1)}%"></i></span><span class="v">${esc(lbl??v)}</span></div>`).join(''):'<p class="hint">Nothing yet.</p>'}
 function renderYears(){
  const typ=typicalPages(),cur=String(new Date().getFullYear());
- const ys=new Set([cur,yView]);for(const b of books.values()){if(b.finished)ys.add(String(b.finished).slice(0,4));(b.log||[]).forEach(x=>ys.add(x.d.slice(0,4)))}
+ const ys=new Set([cur,yView]);for(const b of books.values()){if(b.finished)ys.add(String(b.finished).slice(0,4));(b.log||[]).forEach(x=>ys.add(x.d.slice(0,4)));(b.reads||[]).forEach(r=>ys.add(r.f.slice(0,4)))}
  const years=[...ys].filter(y=>/^\d{4}$/.test(y)).sort();
  $('ySel').innerHTML=[...years].reverse().map(y=>`<option${y===yView?' selected':''}>${y}</option>`).join('');
  $('yPrev').disabled=years.indexOf(yView)<=0;$('yNext').disabled=years.indexOf(yView)>=years.length-1;
@@ -3074,7 +3144,7 @@ function renderYears(){
  $('yHigh').innerHTML=hl.length?hl.map(([l,b,v])=>`<div class="hl"><span>${l}</span><span><b>${esc(b.title)}</b> · ${v}</span></div>`).join(''):'<p class="hint">Finish a book this year to see highlights.</p>';
  // shelf of the year
  $('yShelfSub').textContent=st.fin.length?`In the order you finished them`:'';
- $('yShelf').innerHTML=st.fin.length?st.fin.map(b=>`<button type="button" data-id="${esc(b.id)}" title="${esc(b.title)}">${coverHTML(b)}<span>${esc(fmtD(b.finished).replace(/,\s*\d{4}$/,''))}</span></button>`).join('')
+ $('yShelf').innerHTML=st.fin.length?st.fin.map(b=>`<button type="button" data-id="${esc(b.id)}" title="${esc(b.title)}">${coverHTML(b)}<span>${esc(fmtD(b.finished).replace(/,\s*\d{4}$/,''))}${b.readN>1?' · reread':''}</span></button>`).join('')
   :`<p class="hint">No books finished in ${esc(yView)} yet. Books get a finish date when you mark them read.</p>`;
  // every year
  $('yAll').innerHTML=[...years].reverse().map(y=>{const s2=yearStats(+y,typ);if(!s2.fin.length&&!s2.pages)return '';
@@ -3085,11 +3155,12 @@ function renderYears(){
  $('yEst').innerHTML=(noLen||clEst)?`<span>≈ marks approximate figures.${clEst?` ${clEst} book${clEst>1?'s use':' uses'} Claude’s estimate of its length.`:''}${noLen?` ${noLen} book${noLen>1?'s have':' has'} no page count and ${noLen>1?'are':'is'} counted at a typical ${typ.toLocaleString()} pages.`:''}</span>${noLen&&canEdit&&sampleOK?'<button type="button" class="sm" id="estBtn">Estimate lengths with Claude</button>':''}`:'';
 }
 $('ySel').addEventListener('change',()=>{yView=$('ySel').value;goalEdit=false;renderYears()});
+$('stats').addEventListener('click',e=>{if(e.target.closest('[data-setgoal]')){yView=String(new Date().getFullYear());goalEdit=true;location.hash='#years';setTimeout(()=>{renderYears();$('goalIn')&&$('goalIn').focus()},60)}});
 $('yPrev').onclick=()=>{const o=[...$('ySel').options].map(x=>x.value).reverse(),i=o.indexOf(yView);if(i>0){yView=o[i-1];renderYears()}};
 $('yNext').onclick=()=>{const o=[...$('ySel').options].map(x=>x.value).reverse(),i=o.indexOf(yView);if(i<o.length-1){yView=o[i+1];renderYears()}};
 $('yShelf').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)openBook(b.dataset.id)});
 $('yAll').addEventListener('click',e=>{const r=e.target.closest('tr[data-y]');if(r){yView=r.dataset.y;renderYears();$('yrPage').scrollIntoView({block:'start'})}});
-async function saveGoals(next){const prev=goals;goals=next;renderYears();try{if(goalsRef)await goalsRef.set(goals);else localStorage.setItem(LS+'-goals',JSON.stringify(goals))}catch(e){goals=prev;renderYears();toast('Could not save the goal.')}}
+async function saveGoals(next){const prev=goals;goals=next;renderYears();stats();try{if(goalsRef)await goalsRef.set(goals);else localStorage.setItem(LS+'-goals',JSON.stringify(goals))}catch(e){goals=prev;renderYears();toast('Could not save the goal.')}}
 let goalEdit=false;
 $('yGoal').addEventListener('click',e=>{
  if(e.target.id==='goalSet'){const n=parseInt($('goalIn').value,10);if(n>0&&n<1000){goalEdit=false;saveGoals({...goals,[yView]:n})}else $('goalIn').focus()}
@@ -5493,7 +5564,7 @@ render();route();
  // each person who opens this page gets a private library of their own
  const P=`data/users/${uid}/lib/`;db={collection:n=>d.collection(P+n),doc:p=>d.doc(P+p)};col=db.collection('books');
  topRef=db.doc('meta/top5');nameRef=db.doc('meta/name');nameRef.onSnapshot(d=>{const n=d.exists&&d.data().name;if(n&&n!==appName&&$('appName').getAttribute('contenteditable')!=='true'){applyName(n);try{localStorage.setItem(LS+'-name',appName)}catch(e){}}},()=>{});rdRef=db.doc('meta/reader');rdRef.onSnapshot(d=>{if(d.exists){const x=d.data();delete x.at;const before=JSON.stringify(RS);RS={...RD_DEF,...x,wpm:RS.wpm};if(JSON.stringify(RS)!==before){try{localStorage.setItem(LS+'-reader',JSON.stringify(RS))}catch(e){}if(RD.open){rdApplyTheme();rdRelayout()}}}},()=>{});lookRef=db.doc('meta/look');lookRef.onSnapshot(d=>{const x=d.exists?d.data():{},l=x.look,m=x.mode;if(m&&m!==mode){applyMode(m);try{localStorage.setItem(LS+'-mode',m)}catch(e){}}if(l&&l!==look){applyLook(l);try{localStorage.setItem(LS+'-look',l)}catch(e){}}},()=>{});goalsRef=db.doc('meta/goals');
- goalsRef.onSnapshot(d=>{goals=d.exists?d.data():{};if(!$('yrPage').hidden)renderYears()},()=>{});
+ goalsRef.onSnapshot(d=>{goals=d.exists?d.data():{};stats();if(!$('yrPage').hidden)renderYears()},()=>{});
  db.collection('covers').onSnapshot(snap=>{COVERS.clear();snap.docs.forEach(x=>COVERS.set(x.id,x.data()));render();renderClib()},()=>{});
  db.collection('popular').onSnapshot(snap=>{POP.clear();for(const [k,v] of Object.entries(CURATED))POP.set(k,v);snap.docs.forEach(x=>POP.set(x.id,x.data()));renderDiscover();renderRecs()},()=>{});
  recsRef=db.doc('meta/recs');recsRef.onSnapshot(d=>{if(d.exists)recs={items:[],dismissed:[],...d.data()};renderRecs()},()=>{});
