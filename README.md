@@ -76,7 +76,7 @@ PDF and Kindle files can be added to the catalog but not read in the app. DRM-pr
 - A dated copy is kept each day for a week.
 - The app runs a small server that only your own computer can reach. A private key per user account keeps one person's library hidden from other accounts on the same computer.
 - Lookups go to **Open Library**, **Google Books** and **Wikipedia**. Only what you search for or the books you add are sent.
-- **Update notices:** once a day the desktop apps ask GitHub whether a newer release is out, and show a note if there is one. Nothing about you or your library is sent. Turn it off under **More → Update notices**.
+- **Update notices:** once a day the desktop apps ask GitHub whether a newer release is out, and show a note if there is one. Nothing about you or your library is sent. Untick **More → Update notices** to turn it off.
 - The fonts are built into the desktop apps, so nothing is loaded from Google Fonts.
 - There are no accounts, no tracking and no analytics.
 

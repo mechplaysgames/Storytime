@@ -537,7 +537,9 @@ button.sm,.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
 .more>summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .more .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:240px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.18);padding:6px;display:grid}
 .mi{all:unset;box-sizing:border-box;display:grid;padding:10px 12px;border-radius:8px;cursor:pointer;font-weight:600;font-size:15px}
-.mi small{font-weight:400;font-size:13px;color:var(--mut)}a.mi{color:inherit;text-decoration:none}
+.mi small{font-weight:400;font-size:13px;color:var(--mut)}
+.mi.mchk{grid-template-columns:auto 1fr;align-items:start;gap:10px}.mi.mchk span{display:grid}
+.mi.mchk input{all:revert;width:18px;height:18px;margin:2px 0 0;accent-color:var(--acc);cursor:pointer}a.mi{color:inherit;text-decoration:none}
 .dpager{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:22px}
 .dpager button{min-width:40px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 .dpager button[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.dpager button:disabled{opacity:.4;cursor:default}
@@ -808,7 +810,7 @@ body.reading{overflow:hidden}
      <button type="button" class="mi" id="covBtn" role="menuitem">Import covers<small>Images or ebooks, matched to your books</small></button>
      <button type="button" class="mi" id="exportBtn" role="menuitem">Export<small>Copy your catalog as CSV</small></button>
      <button type="button" class="mi" id="bakBtn" role="menuitem">Back up or restore<small>Everything in one file — move your library to another copy</small></button>
-     <button type="button" class="mi" id="updBtn" role="menuitem" hidden>Update notices<small id="updSub">On · checks GitHub once a day for a new version</small></button>
+     <label class="mi mchk" id="updBtn" role="menuitemcheckbox" hidden><input type="checkbox" id="updChk"><span>Update notices<small id="updSub">Checks GitHub once a day for a new version</small></span></label>
      <a class="mi" id="bugBtn" role="menuitem" href="https://github.com/mechplaysgames/Storytime/issues/new/choose" target="_blank" rel="noopener noreferrer">Report a problem<small>Opens a form on GitHub</small></a>
      <div class="mver">Storytime <span id="appVer"></span> · <a href="https://github.com/mechplaysgames/Storytime" target="_blank" rel="noopener noreferrer">Source &amp; downloads</a> · MIT</div>
     </div></details>
@@ -4916,7 +4918,7 @@ $('bugBtn').href='https://github.com/'+REPO+'/issues/new?template=bug.yml&versio
 const verNum=v=>String(v||'').replace(/^v/i,'').split(/[.+-]/).slice(0,3).map(n=>parseInt(n,10)||0);
 const newerVer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]>y[i]}return false};
 const updOn=()=>{try{return localStorage.getItem(LS+'-upd')!=='off'}catch(e){return true}};
-function updShow(){$('updSub').textContent=updOn()?'On · checks GitHub once a day for a new version':'Off · turn on to hear about new versions'}
+function updShow(){const on=updOn();$('updChk').checked=on;$('updBtn').setAttribute('aria-checked',on);$('updSub').textContent=on?'Checks GitHub once a day for a new version':'Off · tick to hear about new versions'}
 async function updCheck(force){
  if(!window.__STORYTIME_STANDALONE||!updOn())return;
  try{const last=+localStorage.getItem(LS+'-updlast')||0;if(!force&&Date.now()-last<864e5)return;localStorage.setItem(LS+'-updlast',String(Date.now()))}catch(e){}
@@ -4935,7 +4937,7 @@ async function updCheck(force){
 }
 if(window.__STORYTIME_STANDALONE){
  $('updBtn').hidden=false;updShow();
- $('updBtn').onclick=()=>{const on=!updOn();try{localStorage.setItem(LS+'-upd',on?'on':'off')}catch(e){}updShow();$('moreMenu').open=false;if(on)updCheck(true);else toast('Update notices are off.')};
+ $('updChk').addEventListener('change',()=>{const on=$('updChk').checked;try{localStorage.setItem(LS+'-upd',on?'on':'off')}catch(e){}updShow();if(on)updCheck(true);else toast('Update notices are off.')});
  setTimeout(()=>updCheck(false),8000);
 }
 
