@@ -10,13 +10,16 @@ Get the latest version from **[Releases](https://github.com/mechplaysgames/Story
 
 | | Download | Needs |
 |---|---|---|
-| **Linux** | `Storytime-x86_64.AppImage` | Python 3 and FUSE. Both are standard on most desktops, including Ubuntu, Fedora, Bazzite and SteamOS desktop mode. |
+| **Linux** (opens in your browser, ~3 MB) | `Storytime-x86_64.AppImage` | Python 3 and FUSE. Both are standard on most desktops, including Ubuntu, Fedora, Bazzite and SteamOS desktop mode. |
+| **Linux** (its own window, ~100 MB) *(coming in the next release)* | `Storytime-Desktop-x86_64.AppImage` | FUSE. Everything else is built in. |
 | **Windows 10/11** | `Storytime.exe` | Nothing. It opens in Microsoft Edge, which comes with Windows. |
 | **macOS 11 or later** | `Storytime-macOS.dmg` *(coming in the next release)* | Nothing. Runs on Apple Silicon and Intel Macs. It opens in its own window with Chrome, Edge or Brave, or in Safari. |
 
 No installer is needed. Your library is stored on your computer, not online.
 
-**Linux:** make the file executable, then double-click it, or run `chmod +x Storytime-x86_64.AppImage && ./Storytime-x86_64.AppImage`. It opens in an app window if you have Chrome, Chromium, Brave, Edge or Vivaldi, including Flatpak versions, and in your default browser otherwise. To add it to your app menu, use [Gear Lever](https://flathub.org/apps/it.mijorus.gearlever) or AppImageLauncher. Gear Lever can also update Storytime for you, because the AppImage carries its update information.
+**Linux:** make the file executable, then double-click it, or run `chmod +x Storytime-x86_64.AppImage && ./Storytime-x86_64.AppImage`. It opens in an app window if you have Chrome, Chromium, Brave, Edge or Vivaldi, including Flatpak versions, and in your default browser otherwise. Both Linux versions use the same library, so you can switch between them. The small one opens in a browser; the Desktop one is a normal program with its own window and taskbar icon.
+
+To add the small one to your app menu, run it once with `--install` (`--uninstall` takes it out again), or use [Gear Lever](https://flathub.org/apps/it.mijorus.gearlever) or AppImageLauncher. Gear Lever can also update Storytime for you, because the AppImage carries its update information.
 
 To open Storytime in a particular browser instead of your default one, run it once with `--browser` and the browser's name, for example `./Storytime-x86_64.AppImage --browser zen`. Zen, Firefox, LibreWolf, Floorp, Waterfox, Chrome, Chromium, Brave, Edge and Vivaldi are recognised, including Flatpak installs; any other browser works if you give its full command instead of a name. `--browser default` goes back to your default browser.
 

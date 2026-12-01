@@ -1,4 +1,4 @@
-# Builds the Linux AppImage, the Windows app and the Mac app. Publishing a GitHub
+# Builds the Linux AppImages (small, and with its own window), the Windows app and the Mac app. Publishing a GitHub
 # Release attaches them to it automatically; you can also run it by hand from the
 # Actions tab to get the builds as a downloadable artifact.
 name: Build and release
@@ -41,8 +41,34 @@ jobs:
           name: storytime-mac
           path: dist/Storytime-macOS.dmg
 
+  desktop:
+    # the Linux app with its own window
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: windows/go.mod
+          cache: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Bundle the fonts
+        run: python3 tools/fetch_fonts.py fonts
+
+      - name: Build the desktop app
+        run: ./build.sh desktop
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: storytime-desktop
+          path: dist/Storytime-Desktop-x86_64.AppImage
+
   build:
-    needs: mac
+    needs: [mac, desktop]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -68,8 +94,13 @@ jobs:
           name: storytime-mac
           path: dist/
 
+      - uses: actions/download-artifact@v5
+        with:
+          name: storytime-desktop
+          path: dist/
+
       - name: Checksums
-        run: cd dist && sha256sum Storytime-x86_64.AppImage Storytime.exe Storytime-macOS.dmg > SHA256SUMS.txt
+        run: cd dist && sha256sum Storytime-x86_64.AppImage Storytime-Desktop-x86_64.AppImage Storytime.exe Storytime-macOS.dmg > SHA256SUMS.txt
 
       - name: Attach to the release
         if: github.event_name == 'release'
@@ -77,7 +108,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release upload "${{ github.event.release.tag_name }}" \
-            dist/Storytime-x86_64.AppImage dist/Storytime-x86_64.AppImage.zsync dist/Storytime.exe \
+            dist/Storytime-x86_64.AppImage dist/Storytime-x86_64.AppImage.zsync dist/Storytime-Desktop-x86_64.AppImage dist/Storytime.exe \
             dist/Storytime-macOS.dmg dist/SHA256SUMS.txt --clobber
 
       - uses: actions/upload-artifact@v5

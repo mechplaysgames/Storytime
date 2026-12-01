@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Linux desktop app with its own window:** `Storytime-Desktop-x86_64.AppImage` opens Storytime as a normal program (own window and taskbar icon) instead of a browser tab. It shares the library with the small AppImage.
+- **Add to the app menu:** `Storytime-x86_64.AppImage --install` adds Storytime to your app menu with its icon; `--uninstall` removes it.
 - **Reading dates:** the book editor has Started and Finished dates you can set or change. A finish date marks the book as read, and the reading calendar moves to match.
 - **New releases tab:** the newest books in every genre, live from Google Books: out in the last four months or coming in the next four. Filter by genre, show only books out now or coming soon, sort by date, title or genre, and add any of them to your library. Checked again every 12 hours, or with "Check again". Covers download in the desktop apps, straight from Google Books. Fantasy books that are really love stories, and romances set in fantasy worlds, are sorted into Romantasy. Open Library is searched too, so the tab still works when Google Books is busy or refuses, and any error says what the site answered.
 - **Updates take effect straight away:** starting a new version of the desktop app now replaces an older copy that was still running in the background (before, the old version kept being shown), and open Storytime windows reload to the new version.

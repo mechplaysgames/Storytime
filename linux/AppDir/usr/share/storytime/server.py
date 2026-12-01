@@ -444,8 +444,42 @@ def save_browser(choice):
     print("Storytime will open in %s. Run with --browser default to undo." % choice)
 
 
+def install_menu(remove=False):
+    """--install: add Storytime to the app menu (with its icon); --uninstall: take it out again."""
+    share = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
+    desktop = os.path.join(share, "applications", "storytime.desktop")
+    icon = os.path.join(share, "icons", "hicolor", "256x256", "apps", "storytime.png")
+    if remove:
+        for f in (desktop, icon):
+            try:
+                os.remove(f)
+            except OSError:
+                pass
+        print("Storytime is no longer in your app menu.")
+        return
+    appimage = os.environ.get("APPIMAGE")
+    if not appimage:
+        print("Run this from the Storytime AppImage: ./Storytime-x86_64.AppImage --install")
+        return
+    os.makedirs(os.path.dirname(desktop), exist_ok=True)
+    os.makedirs(os.path.dirname(icon), exist_ok=True)
+    shutil.copyfile(os.path.join(HERE, "icon.png"), icon)
+    with open(desktop, "w") as f:
+        f.write("[Desktop Entry]\nType=Application\nName=Storytime\nGenericName=Book catalog\n"
+                "Comment=Catalog, reading tracker and e-reader for every book you own, read, lend or want\n"
+                "Exec=\"%s\" %%U\nIcon=storytime\nTerminal=false\nCategories=Office;Education;\n"
+                "Keywords=books;library;reading;ebook;epub;\nStartupWMClass=Storytime\n" % appimage.replace('"', '\\"'))
+    for cmd in (["update-desktop-database", os.path.dirname(desktop)], ["gtk-update-icon-cache", "-q", os.path.join(share, "icons", "hicolor")]):
+        if shutil.which(cmd[0]):
+            subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    print("Added Storytime to your app menu. If you move the AppImage, run --install again.")
+
+
 def main():
     global last_ping, PORT
+    if "--install" in sys.argv or "--uninstall" in sys.argv:
+        install_menu(remove="--uninstall" in sys.argv)
+        return
     if "--browser" in sys.argv:
         i = sys.argv.index("--browser")
         if i + 1 < len(sys.argv):

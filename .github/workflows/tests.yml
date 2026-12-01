@@ -94,3 +94,36 @@ jobs:
           name: storytime-mac-test-build
           path: dist/Storytime-macOS.dmg
           retention-days: 14
+
+  desktop:
+    # the Linux app with its own window: build it, then open it on a virtual screen and check the library loads
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: windows/go.mod
+          cache: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Build the desktop app
+        run: ./build.sh desktop
+
+      - name: It opens and shows the library
+        run: |
+          sudo apt-get update && sudo apt-get install -y xvfb
+          export XDG_DATA_HOME="$RUNNER_TEMP/data" STORYTIME_SMOKE=1 APPIMAGE_EXTRACT_AND_RUN=1
+          timeout 120 xvfb-run -a dist/Storytime-Desktop-x86_64.AppImage 2>&1 | tee run.log
+          grep -q "SMOKE OK" run.log
+          test -f "$XDG_DATA_HOME/storytime/db.json" -o -f "$XDG_DATA_HOME/storytime/token"
+          ls -la dist/Storytime-Desktop-x86_64.AppImage
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: storytime-desktop-test-build
+          path: dist/Storytime-Desktop-x86_64.AppImage
+          retention-days: 14
