@@ -1,0 +1,26 @@
+# Changelog
+
+## 1.0.0 (first public release)
+
+**Catalog**
+- Track books by status: reading, TBR, interested, read, on the shelf, wishlist, lent out, didn't finish.
+- Reading progress by pages or percentage, plus a reading calendar of covers.
+- Quarter-star ratings, thoughts tied to where you were in the book, and Top 5 lists (all time and per year).
+- Yearly stats for books and pages, with an estimate where page counts are missing.
+- Books page with a list or a grid of covers, filters, search and sort.
+- Authors and publishers pages, author bibliographies, and automatic author details. "King, Stephen" and "Stephen King" are recognised as the same author.
+- Add books by hand, from ebook files (EPUB, PDF, Kindle, TXT), from a list, or by searching online. Details and genres fill in automatically.
+- Discover lists, recommendations and a cover library.
+- Rename your library, back up and restore in one file, and choose from seven animated themes, each with day and night versions.
+
+**Reader**
+- Read EPUB and text files in the app. Dropping a file onto the app adds it ready to read.
+- Nine fonts, plus size, line spacing, margins, justification, hyphenation and paragraph style.
+- One-page, two-page and scroll layouts, with page colours and brightness.
+- Contents, search, bookmarks, highlights with notes, footnote pop-ups and read-aloud.
+- Time left in the chapter and the book. Your place syncs to your reading progress.
+- An optional list of phrases to hide from books.
+
+**Desktop apps**
+- Linux AppImage and Windows app with local storage, daily backups, direct online lookups and cover downloads.
+- Each user account gets its own private library.

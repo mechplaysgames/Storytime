@@ -1,0 +1,40 @@
+# Builds the Linux AppImage and the Windows app. Publishing a GitHub Release
+# attaches both to it automatically; you can also run it by hand from the
+# Actions tab to get the builds as a downloadable artifact.
+name: Build and release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: windows/go.mod
+
+      - name: Build both apps
+        run: |
+          ./build.sh
+          cd dist && sha256sum Storytime-x86_64.AppImage Storytime.exe > SHA256SUMS.txt
+
+      - name: Attach to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${{ github.event.release.tag_name }}" \
+            dist/Storytime-x86_64.AppImage dist/Storytime.exe dist/SHA256SUMS.txt --clobber
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: storytime-builds
+          path: dist/
