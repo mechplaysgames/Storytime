@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Updates take effect straight away:** starting a new version of the desktop app now replaces an older copy that was still running in the background (before, the old version kept being shown), and open Storytime windows reload to the new version.
 - **Discover pages:** 25 books a page, with page buttons under the grid.
 - **Choose a browser (Linux):** `--browser zen` (or firefox, librewolf, brave…) makes Storytime open in that browser instead of your default one.
 - **Covers on For You and Discover:** the desktop apps download real covers for recommended and popular books, working through whatever's on screen.

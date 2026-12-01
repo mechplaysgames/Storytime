@@ -209,12 +209,17 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		pingMu.Lock()
 		lastPing = time.Now()
 		pingMu.Unlock()
-		send(w, 200, "application/json", []byte("{}"))
+		send(w, 200, "application/json", []byte(`{"build":"`+buildID()+`"}`))
 	case p == "/api/db" && r.Method == "GET":
 		mu.Lock()
 		b, _ := json.Marshal(db)
 		mu.Unlock()
 		send(w, 200, "application/json", b)
+	case p == "/api/quit" && r.Method == "POST":
+		// a newer copy is taking over; every change is already saved
+		send(w, 200, "application/json", []byte("{}"))
+		go func() { time.Sleep(200 * time.Millisecond); os.Exit(0) }()
+		return
 	case p == "/api/db" && r.Method == "POST":
 		var ops []struct {
 			Op   string          `json:"op"`
@@ -283,6 +288,60 @@ func handler(w http.ResponseWriter, r *http.Request) {
 }
 
 // is this user's own library server already running? (another user's won't accept our token)
+// which version of the page this program carries
+var buildOnce sync.Once
+var buildVal string
+
+func buildID() string {
+	buildOnce.Do(func() {
+		b, _ := web.ReadFile("web/index.html")
+		h := fnv.New64a()
+		h.Write(b)
+		buildVal = strconv.FormatUint(h.Sum64(), 36)
+	})
+	return buildVal
+}
+
+// the build of this user's copy that is already running: ok=false if none is,
+// "" for an older version that doesn't say
+func runningBuild() (string, bool) {
+	req, _ := http.NewRequest("GET", "http://127.0.0.1:"+strconv.Itoa(port)+"/api/ping", nil)
+	req.Header.Set("X-Storytime", "1")
+	req.Header.Set("X-Home-Library", "1")
+	req.AddCookie(&http.Cookie{Name: cookieName(), Value: token})
+	c := &http.Client{Timeout: 2 * time.Second}
+	resp, err := c.Do(req)
+	if err != nil {
+		return "", false
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != 200 {
+		return "", false
+	}
+	var j struct {
+		Build string `json:"build"`
+	}
+	json.NewDecoder(io.LimitReader(resp.Body, 4096)).Decode(&j)
+	return j.Build, true
+}
+
+// a different version is still running (the app was just updated): ask it to stop so this one takes over
+func stopOldCopy() {
+	req, _ := http.NewRequest("POST", "http://127.0.0.1:"+strconv.Itoa(port)+"/api/quit", strings.NewReader("{}"))
+	req.Header.Set("X-Storytime", "1")
+	req.AddCookie(&http.Cookie{Name: cookieName(), Value: token})
+	c := &http.Client{Timeout: 2 * time.Second}
+	if resp, err := c.Do(req); err == nil {
+		resp.Body.Close()
+	}
+	for i := 0; i < 20; i++ {
+		if _, ok := runningBuild(); !ok {
+			return
+		}
+		time.Sleep(250 * time.Millisecond)
+	}
+}
+
 func alreadyRunning() bool {
 	req, _ := http.NewRequest("GET", "http://127.0.0.1:"+strconv.Itoa(port)+"/api/ping", nil)
 	req.Header.Set("X-Storytime", "1")
@@ -327,6 +386,9 @@ func main() {
 	}
 	link := func() string { return "http://127.0.0.1:" + strconv.Itoa(port) + "/?t=" + token }
 
+	if b, ok := runningBuild(); ok && b != buildID() {
+		stopOldCopy()
+	}
 	if alreadyRunning() {
 		if !noWindow {
 			openWindow(link())

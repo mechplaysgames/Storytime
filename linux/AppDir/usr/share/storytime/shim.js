@@ -106,6 +106,11 @@
   window.claude = { use: async (n) => { if (n === 'db') await load(); return NS[n] || null; } };
 
   // keep the local server running while this window is open
-  const ping = () => api('/api/ping').catch(() => { });
+  // keep the local server awake; if a newer version of Storytime has taken over, reload to get it
+  let build = null;
+  const ping = () => api('/api/ping').then(r => r.json()).then(j => {
+    const b = (j && j.build) || '';
+    if (build === null) build = b; else if (b && b !== build) location.reload();
+  }).catch(() => { });
   ping(); setInterval(ping, 20000);
 })();

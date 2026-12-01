@@ -211,7 +211,7 @@ class H(BaseHTTPRequestHandler):
             return self._send(403, "")
         if p == "/api/ping":
             last_ping = time.time()
-            return self._send(200, "{}")
+            return self._send(200, json.dumps({"build": BUILD}))
         if p == "/api/db":
             with lock:
                 return self._send(200, json.dumps(DB, ensure_ascii=False))
@@ -226,6 +226,11 @@ class H(BaseHTTPRequestHandler):
         if not self._api_ok():
             return self._send(403, "")
         p = urlparse(self.path).path
+        if p == "/api/quit":
+            # a newer copy is taking over
+            self._send(200, "{}")
+            threading.Thread(target=lambda: (time.sleep(0.2), os._exit(0)), daemon=True).start()
+            return
         if p == "/api/db":
             try:
                 ops = json.loads(self._body() or b"[]")
@@ -256,14 +261,82 @@ class H(BaseHTTPRequestHandler):
         return self._send(404, "")
 
 
-def already_running():
-    """Is this user's own library server running? Another user's won't accept our token."""
+def _build_id():
+    try:
+        import hashlib
+        with open(os.path.join(HERE, "index.html"), "rb") as f:
+            return hashlib.sha1(f.read() + open(__file__, "rb").read()).hexdigest()[:12]
+    except OSError:
+        return ""
+
+
+BUILD = _build_id()
+
+
+def running_build():
+    """The build of this user's library server that's already running: None if none is,
+    "" if it's an older version that doesn't say. Another user's won't accept our token."""
     try:
         req = urllib.request.Request("http://127.0.0.1:%d/api/ping" % PORT, headers={"X-Storytime": "1", "X-Home-Library": "1", "Cookie": "%s=%s" % (cookie_name(), TOKEN)})
         with urllib.request.urlopen(req, timeout=2) as r:
-            return r.status == 200
+            if r.status != 200:
+                return None
+            try:
+                return str(json.loads(r.read() or b"{}").get("build", ""))
+            except ValueError:
+                return ""
     except Exception:
-        return False
+        return None
+
+
+def already_running():
+    return running_build() is not None
+
+
+def stop_old_copy():
+    """A different version of Storytime is still running (say, the AppImage was just updated):
+    ask it to stop, or stop it, so this one takes over. It saves every change as it happens."""
+    asked = False
+    try:
+        req = urllib.request.Request("http://127.0.0.1:%d/api/quit" % PORT, data=b"{}", method="POST",
+                                     headers={"X-Storytime": "1", "Cookie": "%s=%s" % (cookie_name(), TOKEN)})
+        urllib.request.urlopen(req, timeout=2).close()
+        asked = True
+    except Exception:
+        pass
+    for _ in range(20 if asked else 0):
+        if running_build() is None:
+            return True
+        time.sleep(0.25)
+    # versions from before this existed: find their process (this user's, by its script path) and end it
+    import signal
+    # never this process or the ones that started it
+    mine, p = set(), os.getpid()
+    while p > 1 and p not in mine:
+        mine.add(p)
+        try:
+            p = int(open("/proc/%d/stat" % p).read().rsplit(")", 1)[1].split()[1])
+        except (OSError, ValueError, IndexError):
+            break
+    for pid in os.listdir("/proc"):
+        if not pid.isdigit() or int(pid) in mine:
+            continue
+        try:
+            if os.stat("/proc/" + pid).st_uid != os.getuid():
+                continue
+            cmd = open("/proc/%s/cmdline" % pid, "rb").read().split(b"\0")
+        except OSError:
+            continue
+        if any(c.endswith(b"/usr/share/storytime/server.py") or c.endswith(b"/usr/share/home-library/server.py") for c in cmd):
+            try:
+                os.kill(int(pid), signal.SIGTERM)
+            except OSError:
+                pass
+    for _ in range(20):
+        if running_build() is None:
+            return True
+        time.sleep(0.25)
+    return False
 
 
 # the browser Storytime opens in can be chosen: ~/.config/storytime/browser holds a name such as
@@ -378,7 +451,11 @@ def main():
         if i + 1 < len(sys.argv):
             save_browser(sys.argv[i + 1])
     link = lambda: "http://127.0.0.1:%d/?t=%s" % (PORT, TOKEN)
-    if already_running():
+    rb = running_build()
+    if rb is not None and rb != BUILD:
+        stop_old_copy()  # an older (or newer) version is still running: this one takes over
+        rb = running_build()
+    if rb is not None:
         if "--no-window" not in sys.argv:
             open_window(link())
         return
