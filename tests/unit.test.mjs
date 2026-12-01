@@ -270,3 +270,19 @@ test('genres are simplified onto the fixed list', () => {
   assert.equal(genreInText('A young woman and a possessed teddy bear… a stylish slasher, a rising star in Korean horror'), 'Horror');
   assert.equal(genreInText('No clues here at all.'), '');
 });
+
+test('new releases: fantasy with a love story at its heart is Romantasy', () => {
+  const { newGenre } = load(slice('const RT_LOVE=', 'async function patientGet('), ['newGenre']);
+  const cases = [
+    ['Fantasy', 'Fiction / Fantasy / Romance', 'The fae court awaits', 'Romantasy'],
+    ['Fantasy', 'Fiction / Fantasy / Epic', 'A young mage must stop the dark lord’s army before the last city falls.', 'Fantasy'],
+    ['Fantasy', 'Fiction / Fantasy / General', 'An enemies-to-lovers romantasy set in a cursed fae kingdom.', 'Romantasy'],
+    ['Fantasy', 'Fiction / Fantasy / General', 'She never expected to fall in love with the dragon prince in this steamy, slow-burn tale.', 'Romantasy'],
+    ['Fantasy', 'Fiction / Fantasy / General', 'Lovers of epic fantasy will devour this tale of war and gods.', 'Fantasy'],
+    ['Romance', 'Fiction / Romance / Contemporary', 'A grumpy baker and a sunshine florist in a small town.', 'Romance'],
+    ['Romance', 'Fiction / Romance / Paranormal', 'A witch and a wolf shifter.', 'Romantasy'],
+    ['Romance', 'Fiction / Romance / General', 'A witch on the run falls for the man hunting her.', 'Romantasy'],
+    ['Horror', 'Fiction / Horror', 'A haunted house and a family that won’t leave.', 'Horror'],
+  ];
+  for (const [g, cats, text, want] of cases) assert.equal(newGenre(g, cats, text), want, `${g}: ${text.slice(0, 40)} → ${want}`);
+});

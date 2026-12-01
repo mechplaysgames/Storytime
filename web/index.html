@@ -3015,13 +3015,23 @@ const NEW_Q=[['Fantasy','fantasy'],['Science fiction','science fiction'],['Horro
  ['Comics & graphic novels','comics & graphic novels'],['Poetry & drama','poetry'],['Biography & memoir','biography & autobiography'],['History','history'],
  ['Science & nature','science'],['Self-help & psychology','self-help'],['Other nonfiction','true crime'],['Other fiction','fiction']];
 let NEWREL={at:'',items:[]},nGenre='all',nPage=0,nBusy=false,nErr='';
-try{const x=JSON.parse(localStorage.getItem(LS+'-newrel2')||'null');if(x&&Array.isArray(x.items))NEWREL=x}catch(e){}
+try{const x=JSON.parse(localStorage.getItem(LS+'-newrel3')||'null');if(x&&Array.isArray(x.items))NEWREL=x}catch(e){}
 const dayKey=d=>d.toISOString().slice(0,10);
 // Open Library's subject names for the same genres
 const NEW_OL={'Fantasy':'fantasy','Science fiction':'science_fiction','Horror':'horror','Mystery & thriller':'thrillers','Romance':'romance','Romantasy':'romantasy','Historical fiction':'historical_fiction',
  'Literary fiction':'literary_fiction','Young adult':'young_adult_fiction',"Children's":'juvenile_fiction','Comics & graphic novels':'comics_&_graphic_novels','Poetry & drama':'poetry',
  'Biography & memoir':'biography','History':'history','Science & nature':'science','Self-help & psychology':'self-help','Other nonfiction':'true_crime','Other fiction':'fiction'};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// a fantasy book that's really a love story, or a romance in a fantasy world, is Romantasy
+const RT_LOVE=/\bromance\b|romantasy|love stor|enemies[- ]to[- ]lovers|lovers?\b|fated mates?|\bmate\b|slow[- ]burn|forbidden love|spicy|steamy|swoon|falls? (head over heels |madly )?in love|irresistible|seduc|desire|heart\b.*\b(fae|prince|king)/i;
+const RT_MAGIC=/\bfae\b|\bfaerie|\bfairy|dragons?|magic|\bwitch|sorcer|\brealm|kingdom|\bcurse|\bthrone|\bcourt of\b|\bimmortal|\bshifter|\bvampire|\bgods?\b|\bprophecy|\bheir\b/i;
+function newGenre(genre,cats,text){
+ const c=String(cats||''),t=String(text||'');
+ if(/romantasy|fantasy romance|romantic fantasy|romance\W+(\w+\W+){0,3}fantasy|fantasy\W+(\w+\W+){0,3}romance/i.test(c+' '+t))return 'Romantasy';
+ if(genre==='Fantasy'&&(/romance/i.test(c)||(t.match(new RegExp(RT_LOVE.source,'gi'))||[]).length>=2))return 'Romantasy';
+ if(genre==='Romance'&&(/fantasy|paranormal/i.test(c)||RT_MAGIC.test(t)))return 'Romantasy';
+ return genre;
+}
 // a fetch that tries again when the site is busy, and says what went wrong when it gives up
 async function patientGet(url,obj){
  let last=null;
@@ -3035,7 +3045,7 @@ async function fetchNew(){
  nBusy=true;nErr='';renderNew();
  const now=new Date(),from=dayKey(new Date(now-120*864e5)),to=dayKey(new Date(+now+120*864e5)),Y=now.getFullYear();
  const found=new Map();let gbOK=0,olOK=0,gbWhy='',olWhy='';
- const keep=(k,x)=>{const cur=found.get(k);if(!cur){found.set(k,x);return}for(const f of ['p','i','pub','desc','img'])if(!cur[f]&&x[f])cur[f]=x[f]};
+ const keep=(k,x)=>{const cur=found.get(k);if(!cur){found.set(k,x);return}for(const f of ['p','i','pub','desc','img'])if(!cur[f]&&x[f])cur[f]=x[f];if(x.g==='Romantasy')cur.g='Romantasy'};
  const okBook=t=>t&&!JUNK.test(t)&&!/\b(box ?set|collection set|books? \d+-\d+|bundle|omnibus)\b/i.test(t);
  // Google Books: the newest books on a subject, with exact release dates
  let gbFails=0;
@@ -3051,7 +3061,8 @@ async function fetchNew(){
     if(!v.description&&!(v.pageCount>60))continue;
     const ids=(v.industryIdentifiers||[]).map(x=>isbnOK(x.identifier)).filter(Boolean);
     const a=(v.authors||[]).slice(0,2).join(', ');
-    const g=genre==='Other fiction'?(canonGenre((v.categories||[]).join(' / '),v.description)||genre):genre;
+    const cats=(v.categories||[]).join(' / '),about=[t,v.subtitle,v.description].filter(Boolean).join(' ');
+    const g=newGenre(genre==='Other fiction'?(canonGenre(cats,v.description)||genre):genre,cats,about);
     keep(normT(t)+'|'+entKey(splitAuthors(a)[0]||''),{t,a,d,y:+d.slice(0,4),g,p:num(v.pageCount)||null,i:ids.find(x=>x.length===13)||ids[0]||'',pub:strip(v.publisher||''),desc:strip(v.description||'').slice(0,300),
      img:(L=>String(L.extraLarge||L.large||L.medium||L.thumbnail||'').replace(/^http:/,'https:').replace('&edge=curl',''))(v.imageLinks||{})});
    }gbFails=0}catch(e){gbWhy=whyFail(e);gbFails++}
@@ -3059,7 +3070,7 @@ async function fetchNew(){
  // Open Library: books on a subject first published this year or next, newest first
  const ol=async([genre])=>{
   const subj=NEW_OL[genre];if(!subj)return;
-  const url=`https://openlibrary.org/search.json?q=${encodeURIComponent(`subject_key:${subj} first_publish_year:[${Y-1} TO ${Y+1}]`)}&sort=new&limit=40&language=eng&fields=key,title,subtitle,author_name,first_publish_year,publish_date,cover_i,isbn,number_of_pages_median,publisher`;
+  const url=`https://openlibrary.org/search.json?q=${encodeURIComponent(`subject_key:${subj} first_publish_year:[${Y-1} TO ${Y+1}]`)}&sort=new&limit=40&language=eng&fields=key,title,subtitle,author_name,first_publish_year,publish_date,cover_i,isbn,number_of_pages_median,publisher,subject`;
   try{const j=jsonIn(textOf(await patientGet(url,`Return the raw JSON list of new ${subj} books`)),'docs');olOK++;
    for(const doc of (j&&j.docs)||[]){
     const t=strip(doc.title);if(!t||!okBook(t+' '+(doc.subtitle||''))||!(doc.author_name||[]).length)continue;
@@ -3069,7 +3080,7 @@ async function fetchNew(){
      .filter(d=>d&&d>=from&&d<=to).sort();
     const d=ds[ds.length-1];if(!d)continue;
     const a=(doc.author_name||[]).slice(0,2).join(', '),isbns=(doc.isbn||[]).map(isbnOK).filter(Boolean);
-    keep(normT(t)+'|'+entKey(splitAuthors(a)[0]||''),{t,a,d,y:+d.slice(0,4),g:genre,p:num(doc.number_of_pages_median)||null,i:isbns.find(x=>x.length===13)||isbns[0]||'',
+    keep(normT(t)+'|'+entKey(splitAuthors(a)[0]||''),{t,a,d,y:+d.slice(0,4),g:newGenre(genre,(doc.subject||[]).slice(0,30).join(' / '),[t,doc.subtitle].filter(Boolean).join(' ')),p:num(doc.number_of_pages_median)||null,i:isbns.find(x=>x.length===13)||isbns[0]||'',
      pub:strip((doc.publisher||[])[0]||''),desc:'',img:doc.cover_i?`https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg?default=false`:''});
    }}catch(e){olWhy=whyFail(e)}
  };
@@ -3077,7 +3088,7 @@ async function fetchNew(){
  const gq=NEW_Q.map(q=>()=>gb(q)),oq=Object.keys(NEW_OL).map(g=>()=>ol([g])),jobs=[];
  while(gq.length||oq.length){if(gq.length)jobs.push(gq.shift());if(oq.length)jobs.push(oq.shift())} // the two sites take turns
  await Promise.all([0,1,2].map(async()=>{while(jobs.length){await jobs.shift()();await sleep(200)}}));
- if(found.size){NEWREL={at:new Date().toISOString(),items:[...found.values()],src:[gbOK?'Google Books':'',olOK?'Open Library':''].filter(Boolean)};try{localStorage.setItem(LS+'-newrel2',JSON.stringify(NEWREL))}catch(e){}
+ if(found.size){NEWREL={at:new Date().toISOString(),items:[...found.values()],src:[gbOK?'Google Books':'',olOK?'Open Library':''].filter(Boolean)};try{localStorage.setItem(LS+'-newrel3',JSON.stringify(NEWREL))}catch(e){}
   if(!gbOK&&gbWhy)nErr=`Google Books didn’t answer (${gbWhy}), so these come from Open Library only.`;}
  else nErr=gbOK||olOK?'Neither Google Books nor Open Library listed any new releases just now.'
   :`Couldn’t get new releases: Google Books — ${gbWhy||'no answer'}; Open Library — ${olWhy||'no answer'}. Try “Check again” in a few minutes.`;
