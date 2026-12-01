@@ -3016,32 +3016,70 @@ const NEW_Q=[['Fantasy','fantasy'],['Science fiction','science fiction'],['Horro
 let NEWREL={at:'',items:[]},nGenre='all',nPage=0,nBusy=false,nErr='';
 try{const x=JSON.parse(localStorage.getItem(LS+'-newrel2')||'null');if(x&&Array.isArray(x.items))NEWREL=x}catch(e){}
 const dayKey=d=>d.toISOString().slice(0,10);
+// Open Library's subject names for the same genres
+const NEW_OL={'Fantasy':'fantasy','Science fiction':'science_fiction','Horror':'horror','Mystery & thriller':'thrillers','Romance':'romance','Historical fiction':'historical_fiction',
+ 'Literary fiction':'literary_fiction','Young adult':'young_adult_fiction',"Children's":'juvenile_fiction','Comics & graphic novels':'comics_&_graphic_novels','Poetry & drama':'poetry',
+ 'Biography & memoir':'biography','History':'history','Science & nature':'science','Self-help & psychology':'self-help','Other nonfiction':'true_crime','Other fiction':'fiction'};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// a fetch that tries again when the site is busy, and says what went wrong when it gives up
+async function patientGet(url,obj){
+ let last=null;
+ for(const wait of [0,1500]){if(wait)await sleep(wait);
+  try{return await webGet(url,obj)}catch(e){last=e;if(e&&/HTTP 4(0[0-4])/.test(String(e.message||'')))break}}
+ throw last||new Error('no answer');
+}
+const whyFail=e=>{const m=String(e&&(e.message||e.code)||'');return /429/.test(m)?'too many requests right now':/403/.test(m)?'it refused the request':/HTTP \d+/.test(m)?m.match(/HTTP \d+/)[0]:m?'no answer':'no answer'};
 async function fetchNew(){
  if(nBusy)return;if(!desk&&!mcpNS){nErr='Looking up new releases needs the desktop app, or the Parallel Search connector in Claude.';renderNew();return}
  nBusy=true;nErr='';renderNew();
- const now=new Date(),from=dayKey(new Date(now-120*864e5)),to=dayKey(new Date(+now+120*864e5));
- const found=new Map();let ok=0;
- const one=async([genre,subj])=>{
+ const now=new Date(),from=dayKey(new Date(now-120*864e5)),to=dayKey(new Date(+now+120*864e5)),Y=now.getFullYear();
+ const found=new Map();let gbOK=0,olOK=0,gbWhy='',olWhy='';
+ const keep=(k,x)=>{const cur=found.get(k);if(!cur){found.set(k,x);return}for(const f of ['p','i','pub','desc','img'])if(!cur[f]&&x[f])cur[f]=x[f]};
+ const okBook=t=>t&&!JUNK.test(t)&&!/\b(box ?set|collection set|books? \d+-\d+|bundle|omnibus)\b/i.test(t);
+ // Google Books: the newest books on a subject, with exact release dates
+ let gbFails=0;
+ const gb=async([genre,subj])=>{
+  if(gbFails>=3)return; // Google Books keeps refusing: stop asking it this time
   const url=`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent('subject:"'+subj+'"')}&orderBy=newest&maxResults=40&printType=books&langRestrict=en&fields=items(volumeInfo(title,subtitle,authors,publishedDate,categories,pageCount,description,industryIdentifiers,language,publisher,imageLinks))`;
-  try{const j=jsonIn(textOf(await webGet(url,`Return the raw JSON list of the newest ${subj} books`)),'items');ok++;
+  try{const j=jsonIn(textOf(await patientGet(url,`Return the raw JSON list of the newest ${subj} books`)),'items');gbOK++;
    for(const it of (j&&j.items)||[]){const v=it.volumeInfo||{};
     // a real new book: a full release date in the window, an author, and something to say about it
     const d=String(v.publishedDate||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d<from||d>to)continue;
     if(!(v.authors||[]).length||(v.language&&v.language!=='en'))continue;
-    const t=strip(v.title);if(!t||JUNK.test(t+' '+(v.subtitle||''))||/\b(box ?set|collection set|books? \d+-\d+|bundle|omnibus)\b/i.test(t))continue;
+    const t=strip(v.title);if(!okBook(t+' '+(v.subtitle||''))||!t)continue;
     if(!v.description&&!(v.pageCount>60))continue;
     const ids=(v.industryIdentifiers||[]).map(x=>isbnOK(x.identifier)).filter(Boolean);
-    const a=(v.authors||[]).slice(0,2).join(', '),k=normT(t)+'|'+entKey(splitAuthors(a)[0]||'');
+    const a=(v.authors||[]).slice(0,2).join(', ');
     const g=genre==='Other fiction'?(canonGenre((v.categories||[]).join(' / '),v.description)||genre):genre;
-    if(found.has(k))continue;
-    found.set(k,{t,a,d,y:+d.slice(0,4),g,p:num(v.pageCount)||null,i:ids.find(x=>x.length===13)||ids[0]||'',pub:strip(v.publisher||''),desc:strip(v.description||'').slice(0,300),
+    keep(normT(t)+'|'+entKey(splitAuthors(a)[0]||''),{t,a,d,y:+d.slice(0,4),g,p:num(v.pageCount)||null,i:ids.find(x=>x.length===13)||ids[0]||'',pub:strip(v.publisher||''),desc:strip(v.description||'').slice(0,300),
      img:(L=>String(L.extraLarge||L.large||L.medium||L.thumbnail||'').replace(/^http:/,'https:').replace('&edge=curl',''))(v.imageLinks||{})});
-   }}catch(e){if(e&&e.code==='rate_limited')nErr='The search is busy — try again in a minute.'}
+   }gbFails=0}catch(e){gbWhy=whyFail(e);gbFails++}
  };
- // a few at a time, so the sites aren't flooded
- const qs=[...NEW_Q];await Promise.all([0,1,2,3].map(async()=>{while(qs.length)await one(qs.shift())}));
- if(ok&&found.size){NEWREL={at:new Date().toISOString(),items:[...found.values()]};try{localStorage.setItem(LS+'-newrel2',JSON.stringify(NEWREL))}catch(e){}}
- else if(!nErr)nErr=ok?'Google Books didn’t return any new releases just now.':'Couldn’t reach Google Books. Check your connection and try again.';
+ // Open Library: books on a subject first published this year or next, newest first
+ const ol=async([genre])=>{
+  const subj=NEW_OL[genre];if(!subj)return;
+  const url=`https://openlibrary.org/search.json?q=${encodeURIComponent(`subject_key:${subj} first_publish_year:[${Y-1} TO ${Y+1}]`)}&sort=new&limit=40&language=eng&fields=key,title,subtitle,author_name,first_publish_year,publish_date,cover_i,isbn,number_of_pages_median,publisher`;
+  try{const j=jsonIn(textOf(await patientGet(url,`Return the raw JSON list of new ${subj} books`)),'docs');olOK++;
+   for(const doc of (j&&j.docs)||[]){
+    const t=strip(doc.title);if(!t||!okBook(t+' '+(doc.subtitle||''))||!(doc.author_name||[]).length)continue;
+    // the latest dated edition inside the window ("Nov 18, 2026", "November 2026")
+    const ds=(doc.publish_date||[]).map(x=>{const m=String(x).match(/^([A-Za-z]{3,9})\.?\s+(\d{1,2},\s+)?(\d{4})$/)||String(x).match(/^(\d{4})-(\d{2})(?:-(\d{2}))?$/);
+     if(!m)return '';const dt=/^\d/.test(m[1])?new Date(`${m[1]}-${m[2]}-${m[3]||'01'}T12:00`):new Date(`${m[1]} ${m[2]?parseInt(m[2]):1} ${m[3]} 12:00`);return isNaN(dt)?'':dayKey(dt)})
+     .filter(d=>d&&d>=from&&d<=to).sort();
+    const d=ds[ds.length-1];if(!d)continue;
+    const a=(doc.author_name||[]).slice(0,2).join(', '),isbns=(doc.isbn||[]).map(isbnOK).filter(Boolean);
+    keep(normT(t)+'|'+entKey(splitAuthors(a)[0]||''),{t,a,d,y:+d.slice(0,4),g:genre,p:num(doc.number_of_pages_median)||null,i:isbns.find(x=>x.length===13)||isbns[0]||'',
+     pub:strip((doc.publisher||[])[0]||''),desc:'',img:doc.cover_i?`https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg?default=false`:''});
+   }}catch(e){olWhy=whyFail(e)}
+ };
+ // two at a time, with a short pause, so neither site is flooded
+ const gq=NEW_Q.map(q=>()=>gb(q)),oq=Object.keys(NEW_OL).map(g=>()=>ol([g])),jobs=[];
+ while(gq.length||oq.length){if(gq.length)jobs.push(gq.shift());if(oq.length)jobs.push(oq.shift())} // the two sites take turns
+ await Promise.all([0,1,2].map(async()=>{while(jobs.length){await jobs.shift()();await sleep(200)}}));
+ if(found.size){NEWREL={at:new Date().toISOString(),items:[...found.values()],src:[gbOK?'Google Books':'',olOK?'Open Library':''].filter(Boolean)};try{localStorage.setItem(LS+'-newrel2',JSON.stringify(NEWREL))}catch(e){}
+  if(!gbOK&&gbWhy)nErr=`Google Books didn’t answer (${gbWhy}), so these come from Open Library only.`;}
+ else nErr=gbOK||olOK?'Neither Google Books nor Open Library listed any new releases just now.'
+  :`Couldn’t get new releases: Google Books — ${gbWhy||'no answer'}; Open Library — ${olWhy||'no answer'}. Try “Check again” in a few minutes.`;
  nBusy=false;renderNew();
 }
 function renderNew(){
@@ -3051,7 +3089,7 @@ function renderNew(){
  $('nRefresh').disabled=nBusy;$('nRefresh').textContent=nBusy?'Checking…':'Check again';
  $('nMsg').textContent=nBusy?'Looking up the newest books in every genre…':nErr;
  const all=NEWREL.items.map(b=>({...b,have:inLibrary({title:b.t,author:b.a})}));
- $('nSub').textContent=all.length?`${all.length} books out in the last four months or coming in the next four · live from Google Books${NEWREL.at?', checked '+fmtD(NEWREL.at.slice(0,10)):''}`:'';
+ $('nSub').textContent=all.length?`${all.length} books out in the last four months or coming in the next four · live from ${(NEWREL.src||['Google Books']).join(' and ')}${NEWREL.at?', checked '+fmtD(NEWREL.at.slice(0,10)):''}`:'';
  const counts={};all.forEach(b=>counts[b.g]=(counts[b.g]||0)+1);
  const gs=GENRES.filter(g=>counts[g]);
  if(nGenre!=='all'&&!counts[nGenre])nGenre='all';
