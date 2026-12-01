@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Search finds authors:** "Search online" now also finds authors on Open Library, with their life years, best-known book and number of works. Open one to see their details and every book they've written, with what you've read and buttons to add the rest. Authors already in your library are listed in search results too. Lesser-known and self-published authors are found through Google Books as well, and you can look up any name as an author even when no site lists them.
+- **Search finds authors:** "Search online" now also finds authors on Open Library, with their life years, best-known book and number of works. Open one to see their details and every book they've written, with what you've read and buttons to add the rest. Authors already in your library are listed in search results too. Lesser-known and self-published authors are found through Google Books as well, and you can look up any name as an author even when no site lists them. Misspelt names get "Did you mean…" suggestions ("Christopher Rucchio" finds Christopher Ruocchio).
 - **Calendar progress:** each cover on the calendar shows how far into the book you were by the end of that day: the page you'd reached for books tracked by pages, or a percentage. Tap a day to see how much that day added.
 - Calendar covers are the right size on phones again.
 - **Import from StoryGraph:** a StoryGraph export now brings across read status, star ratings (quarter stars included), reading dates, reviews, format and tags.

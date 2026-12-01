@@ -226,3 +226,12 @@ test('other apps\' exports: common column names and status words are understood'
   assert.equal(c.status, 'reading');
   assert.equal(c.started, '2024-04-01');
 });
+
+test('misspelt author names are recognised as close matches', () => {
+  const code = 'const nrm=s=>String(s||"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();' + slice('function nameSim(', '// a misspelt name');
+  const { nameSim } = load(code, ['nameSim']);
+  assert.ok(nameSim('Christopher Ruocchio', 'christopher rucchio') > 0.9);
+  assert.ok(nameSim('Ursula K. Le Guin', 'ursula le guin') > 0.72);
+  assert.ok(nameSim('Christopher Paolini', 'christopher rucchio') < 0.72);
+  assert.ok(nameSim('Stephen King', 'christopher rucchio') < 0.5);
+});
