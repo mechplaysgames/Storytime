@@ -11,9 +11,9 @@ Get the latest version from **[Releases](https://github.com/mechplaysgames/Story
 | | Download | Needs |
 |---|---|---|
 | **Linux** (opens in your browser, ~3 MB) | `Storytime-x86_64.AppImage` | Python 3 and FUSE. Both are standard on most desktops, including Ubuntu, Fedora, Bazzite and SteamOS desktop mode. |
-| **Linux** (its own window, ~100 MB) *(coming in the next release)* | `Storytime-Desktop-x86_64.AppImage` | FUSE. Everything else is built in. |
+| **Linux** (its own window, ~100 MB) | `Storytime-Desktop-x86_64.AppImage` | FUSE. Everything else is built in. |
 | **Windows 10/11** | `Storytime.exe` | Nothing. It opens in Microsoft Edge, which comes with Windows. |
-| **macOS 11 or later** | `Storytime-macOS.dmg` *(coming in the next release)* | Nothing. Runs on Apple Silicon and Intel Macs. It opens in its own window with Chrome, Edge or Brave, or in Safari. |
+| **macOS 11 or later** | `Storytime-macOS.dmg` | Nothing. Runs on Apple Silicon and Intel Macs. It opens in its own window with Chrome, Edge or Brave, or in Safari. |
 
 No installer is needed. Your library is stored on your computer, not online.
 

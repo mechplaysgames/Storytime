@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 (December 1, 2026)
 
 - **Rereads:** **↻ Read it again** on a finished book starts a new read from 0%, and the earlier one moves into the book's reading history. You can also add earlier reads by hand with their dates. Every read counts in Years, your goal and the calendar. StoryGraph imports bring in all your reads.
 - **Reading goal on the Library page:** a ring beside your stats shows how close you are to this year's goal and whether you're ahead or behind pace. Set it from there with **Set a goal**.
