@@ -24,8 +24,10 @@ import (
 	"time"
 )
 
-//go:embed web/index.html web/shim.js web/icon.png
+//go:embed web/index.html web/shim.js web/icon.png web/fonts
 var web embed.FS
+
+var fontRe = regexp.MustCompile(`^[\w-]{1,40}\.(woff2|css|txt)$`)
 
 var (
 	port     = 47321
@@ -41,7 +43,7 @@ var (
 	token    string // this user's secret: only their browser gets the cookie that opens the library
 )
 
-func cookieName() string { return "hl_" + strconv.Itoa(port) }
+func cookieName() string { return "st_" + strconv.Itoa(port) }
 
 func authed(r *http.Request) bool {
 	c, err := r.Cookie(cookieName())
@@ -114,7 +116,7 @@ func okHost(r *http.Request) bool {
 
 // every API call carries this header; other web pages can't add it without being refused
 func apiOK(r *http.Request) bool {
-	return okHost(r) && r.Header.Get("X-Home-Library") == "1" && authed(r)
+	return okHost(r) && r.Header.Get("X-Storytime") == "1" && authed(r)
 }
 
 func send(w http.ResponseWriter, code int, ctype string, body []byte) {
@@ -153,6 +155,26 @@ func handler(w http.ResponseWriter, r *http.Request) {
 	case r.Method == "GET" && (p == "/icon.png" || p == "/favicon.ico"):
 		b, _ := web.ReadFile("web/icon.png")
 		send(w, 200, "image/png", b)
+		return
+	case r.Method == "GET" && strings.HasPrefix(p, "/fonts/"):
+		name := p[7:]
+		ct := ""
+		switch {
+		case !fontRe.MatchString(name):
+		case strings.HasSuffix(name, ".woff2"):
+			ct = "font/woff2"
+		case strings.HasSuffix(name, ".css"):
+			ct = "text/css; charset=utf-8"
+		case strings.HasSuffix(name, ".txt"):
+			ct = "text/plain; charset=utf-8"
+		}
+		b, err := web.ReadFile("web/fonts/" + name)
+		if ct == "" || err != nil {
+			send(w, 404, "text/plain", nil)
+			return
+		}
+		w.Header().Set("Cache-Control", "max-age=604800")
+		send(w, 200, ct, b)
 		return
 	case r.Method == "GET" && strings.HasPrefix(p, "/_blob/"):
 		if !authed(r) {
@@ -263,7 +285,8 @@ func handler(w http.ResponseWriter, r *http.Request) {
 // is this user's own library server already running? (another user's won't accept our token)
 func alreadyRunning() bool {
 	req, _ := http.NewRequest("GET", "http://127.0.0.1:"+strconv.Itoa(port)+"/api/ping", nil)
-	req.Header.Set("X-Home-Library", "1")
+	req.Header.Set("X-Storytime", "1")
+	req.Header.Set("X-Home-Library", "1") // an older copy may still be running
 	req.Header.Set("Host", "127.0.0.1:"+strconv.Itoa(port))
 	req.AddCookie(&http.Cookie{Name: cookieName(), Value: token})
 	c := &http.Client{Timeout: 2 * time.Second}
@@ -278,6 +301,14 @@ func alreadyRunning() bool {
 func main() {
 	noWindow := len(os.Args) > 1 && os.Args[1] == "--no-window"
 	dataDir = userDataDir()
+	// the app's original name: carry an existing library over once
+	if old := legacyDataDir(); old != "" {
+		if _, err := os.Stat(dataDir); os.IsNotExist(err) {
+			if st, err := os.Stat(old); err == nil && st.IsDir() {
+				os.Rename(old, dataDir)
+			}
+		}
+	}
 	blobDir = filepath.Join(dataDir, "blobs")
 	dbFile = filepath.Join(dataDir, "db.json")
 	os.MkdirAll(blobDir, 0o700)
@@ -289,7 +320,7 @@ func main() {
 			port = n
 		}
 	}
-	if v := os.Getenv("HOME_LIBRARY_PORT"); v != "" {
+	if v := firstEnv("STORYTIME_PORT", "HOME_LIBRARY_PORT"); v != "" {
 		if n, err := strconv.Atoi(v); err == nil {
 			port = n
 		}
@@ -337,4 +368,13 @@ func main() {
 			return
 		}
 	}
+}
+
+func firstEnv(names ...string) string {
+	for _, n := range names {
+		if v := os.Getenv(n); v != "" {
+			return v
+		}
+	}
+	return ""
 }

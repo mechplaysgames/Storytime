@@ -24,3 +24,11 @@
 **Desktop apps**
 - Linux AppImage and Windows app with local storage, daily backups, direct online lookups and cover downloads.
 - Each user account gets its own private library.
+- Fonts are built in, so the apps don't contact Google Fonts.
+- Optional daily update notices, and AppImage update information for Gear Lever and AppImageUpdate.
+- "Report a problem" in the More menu opens a GitHub form with your version filled in.
+- Early builds called Home Library: your library and settings move across automatically.
+
+**Safety**
+- Limits on how big an ebook may unpack, so a damaged or booby-trapped file can't freeze the app.
+- Different authors who share a first and last name but have different middle initials (John A. Smith, John B. Smith) are no longer merged.

@@ -15,7 +15,7 @@ Get the latest version from **[Releases](https://github.com/mechplaysgames/Story
 
 No installer is needed. Your library is stored on your computer, not online.
 
-**Linux:** make the file executable, then double-click it, or run `chmod +x Storytime-x86_64.AppImage && ./Storytime-x86_64.AppImage`. It opens in an app window if you have Chrome, Chromium, Brave, Edge or Vivaldi, including Flatpak versions, and in your default browser otherwise. To add it to your app menu, use [Gear Lever](https://flathub.org/apps/it.mijorus.gearlever) or AppImageLauncher.
+**Linux:** make the file executable, then double-click it, or run `chmod +x Storytime-x86_64.AppImage && ./Storytime-x86_64.AppImage`. It opens in an app window if you have Chrome, Chromium, Brave, Edge or Vivaldi, including Flatpak versions, and in your default browser otherwise. To add it to your app menu, use [Gear Lever](https://flathub.org/apps/it.mijorus.gearlever) or AppImageLauncher. Gear Lever can also update Storytime for you, because the AppImage carries its update information.
 
 **Windows:** the app isn't code-signed yet, so the first time you run it Windows shows *"Windows protected your PC"*. Choose **More info → Run anyway**.
 
@@ -60,14 +60,16 @@ PDF and Kindle files can be added to the catalog but not read in the app. DRM-pr
 ## Your data and privacy
 
 - The desktop apps keep your library on your computer:
-  - **Linux:** `~/.local/share/home-library`
-  - **Windows:** `%LOCALAPPDATA%\HomeLibrary`
+  - **Linux:** `~/.local/share/storytime`
+  - **Windows:** `%LOCALAPPDATA%\Storytime`
 - A dated copy is kept each day for a week.
 - The app runs a small server that only your own computer can reach. A private key per user account keeps one person's library hidden from other accounts on the same computer.
 - Lookups go to **Open Library**, **Google Books** and **Wikipedia**. Only what you search for or the books you add are sent.
+- **Update notices:** once a day the desktop apps ask GitHub whether a newer release is out, and show a note if there is one. Nothing about you or your library is sent. Turn it off under **More → Update notices**.
+- The fonts are built into the desktop apps, so nothing is loaded from Google Fonts.
 - There are no accounts, no tracking and no analytics.
 
-*(The data folders still use the app's original name, Home Library, so existing libraries carry over.)*
+*(If you used an early build called Home Library, its data folder is moved here automatically the first time Storytime starts.)*
 
 ## A note on the Claude version
 
@@ -78,23 +80,34 @@ Storytime started as an app inside [Claude](https://claude.ai), and `web/index.h
 Requires **Python 3** and **Go 1.22+**. No internet connection is needed.
 
 ```sh
-./build.sh          # writes dist/Storytime-x86_64.AppImage and dist/Storytime.exe
+python3 tools/fetch_fonts.py fonts   # optional, needs internet: bundle the fonts
+./build.sh                           # writes dist/Storytime-x86_64.AppImage and dist/Storytime.exe
+node --test tests/*.test.mjs         # tests for the page's logic
+python3 -m unittest discover -s tests   # tests for the Linux server
 ```
+
+Without the `fonts` folder the apps still build, and load their fonts from Google Fonts instead. If `zsyncmake` is installed, the build also writes the `.zsync` file used for AppImage updates.
 
 ```
 web/index.html               the app: a single page
 web/blank.html               a shareable Claude copy where each person gets a private library
 web/curated.json             the built-in Discover lists
 linux/AppDir/                AppImage contents: launcher, desktop entry, icon,
-  usr/share/home-library/      server.py (local server) and shim.js (the page's bridge to it)
+  usr/share/storytime/         server.py (local server) and shim.js (the page's bridge to it)
 windows/                     the same local server in Go, with the page built in
 tools/make_standalone.py     web/index.html → the desktop page
 tools/make_blank.py          web/index.html → web/blank.html
 tools/mksqfs.py              a small SquashFS writer and AppImage assembler
+tools/fetch_fonts.py         downloads the fonts and their licences for bundling
+tests/                       automated tests, run on every push
 tools/appimage-runtime-x86_64   the AppImage type 2 runtime
 ```
 
-Publishing a GitHub Release runs `.github/workflows/release.yml`, which builds both apps and attaches them to the release.
+Every push runs the tests and a full build (`.github/workflows/tests.yml`). Publishing a GitHub Release runs `.github/workflows/release.yml`, which bundles the fonts, builds both apps and attaches them, with the `.zsync` update file and checksums, to the release.
+
+## Problems and ideas
+
+Use **More → Report a problem** in the app, which fills in your version for you, or [open an issue](https://github.com/mechplaysgames/Storytime/issues/new/choose).
 
 ## License
 

@@ -1,3 +1,3 @@
-module homelibrary
+module storytime
 
 go 1.24.7

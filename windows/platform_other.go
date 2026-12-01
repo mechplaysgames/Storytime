@@ -15,6 +15,15 @@ func userDataDir() string {
 		h, _ := os.UserHomeDir()
 		base = filepath.Join(h, ".local", "share")
 	}
+	return filepath.Join(base, "storytime")
+}
+
+func legacyDataDir() string {
+	base := os.Getenv("XDG_DATA_HOME")
+	if base == "" {
+		h, _ := os.UserHomeDir()
+		base = filepath.Join(h, ".local", "share")
+	}
 	return filepath.Join(base, "home-library")
 }
 

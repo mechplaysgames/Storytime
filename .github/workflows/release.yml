@@ -21,9 +21,16 @@ jobs:
         with:
           go-version-file: windows/go.mod
 
+      - name: Tools for update files
+        run: sudo apt-get update && sudo apt-get install -y zsync
+
+      - name: Bundle the fonts
+        run: python3 tools/fetch_fonts.py fonts
+
       - name: Build both apps
         run: |
           ./build.sh
+          test -f dist/Storytime-x86_64.AppImage.zsync
           cd dist && sha256sum Storytime-x86_64.AppImage Storytime.exe > SHA256SUMS.txt
 
       - name: Attach to the release
@@ -32,7 +39,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release upload "${{ github.event.release.tag_name }}" \
-            dist/Storytime-x86_64.AppImage dist/Storytime.exe dist/SHA256SUMS.txt --clobber
+            dist/Storytime-x86_64.AppImage dist/Storytime-x86_64.AppImage.zsync dist/Storytime.exe dist/SHA256SUMS.txt --clobber
 
       - uses: actions/upload-artifact@v4
         with:

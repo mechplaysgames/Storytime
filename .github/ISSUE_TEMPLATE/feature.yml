@@ -1,0 +1,16 @@
+name: Suggest an idea
+description: Something you'd like Storytime to do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: Describe what you'd like to be able to do, and why it would help.
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Examples from other apps, sketches or screenshots are welcome.

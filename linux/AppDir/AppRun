@@ -6,4 +6,4 @@ if ! command -v python3 >/dev/null 2>&1; then
   command -v notify-send >/dev/null 2>&1 && notify-send "Storytime" "$msg"
   echo "$msg" >&2; exit 1
 fi
-exec python3 "$HERE/usr/share/home-library/server.py" "$@"
+exec python3 "$HERE/usr/share/storytime/server.py" "$@"

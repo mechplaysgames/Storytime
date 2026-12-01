@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Minimal SquashFS 4.0 writer (gzip, no fragments, no xattrs) + AppImage assembly.
-usage: mksqfs.py <AppDir> <runtime-elf> <out.AppImage>"""
+usage: mksqfs.py <AppDir> <runtime-elf> <out.AppImage> [update-information]
+
+The optional update information (for example gh-releases-zsync|owner|repo|latest|App-x86_64.AppImage.zsync)
+is written into the runtime's .upd_info section, where AppImageUpdate and Gear Lever look for it."""
 import os, sys, stat, struct, zlib, time
 
 BLOCK = 131072
@@ -125,6 +128,24 @@ def build(root, mtime=None):
     return bytes(out) + b'\0' * pad
 
 
+def set_update_info(runtime, info):
+    """Write the update information into the runtime's .upd_info ELF section."""
+    d = bytearray(runtime)
+    shoff = struct.unpack_from('<Q', d, 0x28)[0]
+    shentsize, shnum, shstrndx = struct.unpack_from('<HHH', d, 0x3A)
+    secs = [struct.unpack_from('<IIQQQQIIQQ', d, shoff + i * shentsize) for i in range(shnum)]
+    names = secs[shstrndx][4]
+    for s in secs:
+        name = bytes(d[names + s[0]:names + s[0] + 16]).split(b'\0')[0]
+        if name == b'.upd_info':
+            raw = info.encode()
+            if len(raw) >= s[5]:
+                sys.exit('update information too long')
+            d[s[4]:s[4] + s[5]] = raw + b'\0' * (s[5] - len(raw))
+            return bytes(d)
+    sys.exit('runtime has no .upd_info section')
+
+
 def runtime_from(path):
     d = open(path, 'rb').read()
     shoff = struct.unpack('<Q', d[0x28:0x30])[0]
@@ -137,6 +158,8 @@ if __name__ == '__main__':
     appdir, rt, out = sys.argv[1:4]
     img = build(appdir)
     runtime = runtime_from(rt) if open(rt, 'rb').read(4) == b'\x7fELF' else open(rt, 'rb').read()
+    if len(sys.argv) > 4 and sys.argv[4]:
+        runtime = set_update_info(runtime, sys.argv[4])
     with open(out, 'wb') as f:
         f.write(runtime + img)
     os.chmod(out, 0o755)

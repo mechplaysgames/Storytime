@@ -2,7 +2,7 @@
 """Storytime for Linux: a small local server for the library page.
 
 It serves the page on 127.0.0.1 only, keeps your library in
-~/.local/share/home-library (db.json + blobs/), fetches book details and
+~/.local/share/storytime (db.json + blobs/), fetches book details and
 covers from the web on the page's behalf, and opens the page in an app
 window of a Chromium-family browser (or your default browser).
 It stops on its own a minute after the last library window closes.
@@ -13,11 +13,19 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "home-library")
+_BASE = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
+DATA = os.path.join(_BASE, "storytime")
+_OLD = os.path.join(_BASE, "home-library")  # the app's original name: carry an existing library over once
+if os.path.isdir(_OLD) and not os.path.exists(DATA):
+    try:
+        os.rename(_OLD, DATA)
+    except OSError:
+        pass
 BLOBS = os.path.join(DATA, "blobs")
 DBFILE = os.path.join(DATA, "db.json")
 UA = "Storytime/1.0 (personal book catalog)"
 ID_RE = re.compile(r"^[\w-]{8,64}$")
+FONT_RE = re.compile(r"^[\w-]{1,40}\.(woff2|css|txt)$")
 
 os.makedirs(BLOBS, exist_ok=True)
 os.chmod(DATA, 0o700)
@@ -48,12 +56,13 @@ try:
         PORT = _p
 except (OSError, ValueError):
     pass
-if os.environ.get("HOME_LIBRARY_PORT"):
-    PORT = int(os.environ["HOME_LIBRARY_PORT"])
+_envp = os.environ.get("STORYTIME_PORT") or os.environ.get("HOME_LIBRARY_PORT")
+if _envp:
+    PORT = int(_envp)
 
 
 def cookie_name():
-    return "hl_%d" % PORT
+    return "st_%d" % PORT
 lock = threading.Lock()
 last_ping = time.time()
 
@@ -133,7 +142,7 @@ class H(BaseHTTPRequestHandler):
 
     def _api_ok(self):
         # every API call carries this header (other web pages can't add it) and this user's cookie
-        return self._ok_host() and self.headers.get("X-Home-Library") == "1" and self._authed()
+        return self._ok_host() and self.headers.get("X-Storytime") == "1" and self._authed()
 
     def _send(self, code, body=b"", ctype="application/json", extra=None):
         if isinstance(body, str):
@@ -171,10 +180,18 @@ class H(BaseHTTPRequestHandler):
                 return self._send(403, '<!doctype html><meta charset="utf-8"><title>Storytime</title><body style="font:16px system-ui;margin:3em;max-width:34em">This library belongs to another account on this computer, or its window has expired. Open Storytime from its app icon to see your own library.</body>', "text/html; charset=utf-8")
             with open(os.path.join(HERE, "index.html"), "rb") as f:
                 return self._send(200, f.read(), "text/html; charset=utf-8")
-        if p in ("/icon.png", "/shim.js"):
-            ct = "image/png" if p.endswith(".png") else "text/javascript; charset=utf-8"
-            with open(os.path.join(HERE, p[1:]), "rb") as f:
+        if p in ("/icon.png", "/favicon.ico", "/shim.js"):
+            ct = "text/javascript; charset=utf-8" if p.endswith(".js") else "image/png"
+            with open(os.path.join(HERE, "shim.js" if p.endswith(".js") else "icon.png"), "rb") as f:
                 return self._send(200, f.read(), ct)
+        if p.startswith("/fonts/"):
+            name = p[7:]
+            fp = os.path.join(HERE, "fonts", name)
+            if not FONT_RE.match(name) or not os.path.isfile(fp):
+                return self._send(404, "")
+            ct = {"css": "text/css; charset=utf-8", "woff2": "font/woff2", "txt": "text/plain; charset=utf-8"}[name.rsplit(".", 1)[1]]
+            with open(fp, "rb") as f:
+                return self._send(200, f.read(), ct, {"Cache-Control": "max-age=604800"})
         if p.startswith("/_blob/"):
             if not self._authed():
                 return self._send(403, "")
@@ -242,7 +259,7 @@ class H(BaseHTTPRequestHandler):
 def already_running():
     """Is this user's own library server running? Another user's won't accept our token."""
     try:
-        req = urllib.request.Request("http://127.0.0.1:%d/api/ping" % PORT, headers={"X-Home-Library": "1", "Cookie": "%s=%s" % (cookie_name(), TOKEN)})
+        req = urllib.request.Request("http://127.0.0.1:%d/api/ping" % PORT, headers={"X-Storytime": "1", "X-Home-Library": "1", "Cookie": "%s=%s" % (cookie_name(), TOKEN)})
         with urllib.request.urlopen(req, timeout=2) as r:
             return r.status == 200
     except Exception:

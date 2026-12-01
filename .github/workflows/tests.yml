@@ -1,0 +1,49 @@
+# Runs the tests and a full build on every push and pull request.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: windows/go.mod
+
+      - name: Page logic (author names, ebook limits, version check)
+        run: node --test tests/*.test.mjs
+
+      - name: Linux server
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Font download works
+        run: python3 tools/fetch_fonts.py fonts
+
+      - name: Build both apps (with the fonts bundled)
+        run: ./build.sh
+
+      - name: Windows code checks
+        run: cd windows && GOOS=windows go vet ./... && go vet ./...
+
+      - name: AppImage opens and contains the app
+        run: |
+          cd "$RUNNER_TEMP"
+          "$GITHUB_WORKSPACE/dist/Storytime-x86_64.AppImage" --appimage-extract >/dev/null
+          for f in AppRun storytime.desktop storytime.png usr/share/storytime/server.py usr/share/storytime/shim.js usr/share/storytime/index.html; do
+            test -e "squashfs-root/$f" || { echo "missing $f"; exit 1; }
+          done
+          "$GITHUB_WORKSPACE/dist/Storytime-x86_64.AppImage" --appimage-updateinformation | grep -q '^gh-releases-zsync|mechplaysgames|Storytime|latest|'
+          test -f squashfs-root/usr/share/storytime/fonts/ui.css
+          ! grep -q fonts.googleapis.com squashfs-root/usr/share/storytime/index.html

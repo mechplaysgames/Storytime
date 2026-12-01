@@ -536,7 +536,7 @@ button.sm,.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
 .more>summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .more .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:240px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.18);padding:6px;display:grid}
 .mi{all:unset;box-sizing:border-box;display:grid;padding:10px 12px;border-radius:8px;cursor:pointer;font-weight:600;font-size:15px}
-.mi small{font-weight:400;font-size:13px;color:var(--mut)}
+.mi small{font-weight:400;font-size:13px;color:var(--mut)}a.mi{color:inherit;text-decoration:none}
 .mver{padding:10px 12px 4px;margin-top:4px;border-top:1px solid var(--line);font-size:12px;color:var(--mut)}.mver a{color:inherit}
 .mi:hover,.mi:focus-visible{background:var(--card)}
 /* five headline numbers */
@@ -799,6 +799,8 @@ body.reading{overflow:hidden}
      <button type="button" class="mi" id="covBtn" role="menuitem">Import covers<small>Images or ebooks, matched to your books</small></button>
      <button type="button" class="mi" id="exportBtn" role="menuitem">Export<small>Copy your catalog as CSV</small></button>
      <button type="button" class="mi" id="bakBtn" role="menuitem">Back up or restore<small>Everything in one file — move your library to another copy</small></button>
+     <button type="button" class="mi" id="updBtn" role="menuitem" hidden>Update notices<small id="updSub">On · checks GitHub once a day for a new version</small></button>
+     <a class="mi" id="bugBtn" role="menuitem" href="https://github.com/mechplaysgames/Storytime/issues/new/choose" target="_blank" rel="noopener noreferrer">Report a problem<small>Opens a form on GitHub</small></a>
      <div class="mver">Storytime <span id="appVer"></span> · <a href="https://github.com/mechplaysgames/Storytime" target="_blank" rel="noopener noreferrer">Source &amp; downloads</a> · MIT</div>
     </div></details>
   </div>
@@ -1137,7 +1139,10 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const STATUS={unread:'On the shelf',tbr:'To be read',reading:'Reading now',read:'Read',dnf:'Did not finish',interested:'Interested',wishlist:'Wishlist',lent:'Lent out'};
 const NOT_STARTED=['unread','tbr','interested','wishlist'];
 const CLOTH=['#7b2335','#1f4e5f','#5b3a6e','#2d5a3d','#8a5a1c','#34405e','#6e2f1f','#3f5f6b','#7a4e63','#4d4a1f','#24384f','#8c3b2a'];
-const LS='home-library-books';
+const LS='storytime-books';
+// the app's original name: move saved settings across once
+try{const old=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('home-library-books'))old.push(k)}
+ for(const k of old){const n='storytime-books'+k.slice(18);if(localStorage.getItem(n)===null)localStorage.setItem(n,localStorage.getItem(k));localStorage.removeItem(k)}}catch(e){}
 let books=new Map(), db=null, col=null, canEdit=true, editing=null, rating=0, toastT, undoFn=null;
 
 const hash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
@@ -1218,7 +1223,7 @@ function rebuildAuthorAliases(){
  for(const list of groups.values()){
   if(list.length<2)continue;
   // only merge when the middle initials agree (one may simply leave them out)
-  const mids=[...new Set(list.map(x=>x.mid).filter(Boolean))];if(mids.length>1&&!mids.every(m=>mids.some(n=>n.length>=m.length&&n.startsWith(m))))continue;
+  const mids=[...new Set(list.map(x=>x.mid).filter(Boolean))];if(mids.some(m=>mids.some(n=>!n.startsWith(m)&&!m.startsWith(n))))continue;
   const keep=[...list].sort((x,y)=>(!!y.rec-!!x.rec)||(y.books-x.books)||(y.name.length-x.name.length))[0];
   for(const x of list)if(x.k!==keep.k)AUTH_ALIAS.set(x.k,keep.k);
  }
@@ -2020,21 +2025,31 @@ $('webUse').onclick=()=>{
 /* ---------- ebook files: read the metadata inside EPUB, PDF and Kindle files ---------- */
 const EB_RE=/\.(epub|pdf|mobi|azw3?|prc|txt)$/i;
 // minimal zip reader (EPUBs are zips); inflates with the browser's own DecompressionStream
-function openZip(buf){
+// limits for ebook files, which are zip archives: real books stay far below these
+const ZIP_MAX_ENTRIES=20000,ZIP_MAX_FILE=64*1024*1024,ZIP_MAX_TOTAL=512*1024*1024;
+function openZip(buf,maxTotal=ZIP_MAX_TOTAL){
  const u=new Uint8Array(buf),dv=new DataView(buf);let e=-1;
  for(let i=u.length-22;i>=Math.max(0,u.length-70000);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}
- if(e<0)throw new Error('not a zip');
+ if(e<0)throw new Error('not a zip');let used=0;
  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const files=new Map(),td=new TextDecoder();
- for(let k=0;k<n&&dv.getUint32(p,true)===0x02014b50;k++){
+ if(n>ZIP_MAX_ENTRIES)throw new Error('too many files in this ebook');
+ for(let k=0;k<n&&p+46<=u.length&&dv.getUint32(p,true)===0x02014b50;k++){
   const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),usize=dv.getUint32(p+24,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
   files.set(td.decode(u.subarray(p+46,p+46+nl)),{method,csize,usize,off});p+=46+nl+xl+cl;
  }
  const find=name=>{if(files.has(name))return name;const l=name.toLowerCase();for(const k of files.keys())if(k.toLowerCase()===l)return k;return null};
  return {files,find,async read(name){
-  const k=find(name);if(!k)return null;const f=files.get(k),lo=f.off,start=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),raw=u.subarray(start,start+f.csize);
-  if(f.method===0)return raw.slice();
+  const k=find(name);if(!k)return null;const f=files.get(k),lo=f.off;
+  if(lo+30>u.length)throw new Error('damaged ebook');
+  const start=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),raw=u.subarray(start,start+f.csize);
+  if(f.method===0){if(raw.length>ZIP_MAX_FILE)throw new Error('a file in this ebook is too big');used+=raw.length;if(used>maxTotal)throw new Error('this ebook unpacks too big');return raw.slice()}
   if(f.method!==8||typeof DecompressionStream==='undefined')throw new Error('unsupported');
-  return new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  // unpack in pieces and stop early, so a booby-trapped file can't fill the memory
+  const rd=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;got+=value.length;used+=value.length;
+   if(got>ZIP_MAX_FILE||used>maxTotal){rd.cancel().catch(()=>{});throw new Error(got>ZIP_MAX_FILE?'a file in this ebook is too big':'this ebook unpacks too big')}
+   parts.push(value)}
+  const out=new Uint8Array(got);let o=0;for(const x of parts){out.set(x,o);o+=x.length}return out;
  }};
 }
 const xmlOf=bytes=>new DOMParser().parseFromString(new TextDecoder().decode(bytes),'application/xml');
@@ -3650,7 +3665,7 @@ function deskBadge(){if(!desk||!desk.app)return;const n=[...books.values()].filt
 const canDownload=()=>!!(desk&&desk.fs&&desk.childProcess);
 let dlTmp=null,dlRunning=false;
 function curl(args,ms=25000){return new Promise((res,rej)=>{let out='',done=false;
- const p=desk.childProcess.spawn('curl',['-fsSL','--max-time',String(Math.round(ms/1000)),'-A','HomeLibrary/1.0 (personal book catalog)',...args]);
+ const p=desk.childProcess.spawn('curl',['-fsSL','--max-time',String(Math.round(ms/1000)),'-A','Storytime/1.0 (personal book catalog)',...args]);
  const t=setTimeout(()=>{if(!done){done=true;p.kill().catch(()=>{});res({code:-1,out})}},ms+3000);
  p.stdout.on('data',c=>{out+=c});p.on('error',e=>{if(!done){done=true;clearTimeout(t);rej(e)}});
  p.on('close',code=>{if(!done){done=true;clearTimeout(t);res({code,out})}})})}
@@ -3662,7 +3677,7 @@ async function needFullAccess(){
 const magic=u=>u[0]===0xFF&&u[1]===0xD8?'image/jpeg':u[0]===0x89&&u[1]===0x50?'image/png':u[0]===0x47&&u[1]===0x49?'image/gif':(u[8]===0x57&&u[9]===0x45)?'image/webp':'';
 async function grabImage(url){
  if(!/^https:\/\//.test(url))return null;
- if(!dlTmp){const t=await desk.os.tmpdir();dlTmp=t.replace(/[\\/]+$/,'')+'/home-library-covers';await desk.fs.mkdir(dlTmp,{recursive:true}).catch(()=>{})}
+ if(!dlTmp){const t=await desk.os.tmpdir();dlTmp=t.replace(/[\\/]+$/,'')+'/storytime-covers';await desk.fs.mkdir(dlTmp,{recursive:true}).catch(()=>{})}
  const f=`${dlTmp}/c${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}.img`;
  const r=await curl(['-o',f,url]);if(r.code!==0){desk.fs.rm(f,{force:true}).catch(()=>{});return null}
  let b64='';try{b64=await desk.fs.readFile(f,'base64')}catch(e){return null}finally{desk.fs.rm(f,{force:true}).catch(()=>{})}
@@ -3818,7 +3833,7 @@ const RD_KEEP=new Set('a abbr address article aside b bdi bdo big blockquote br 
 const RD_DROP=new Set('script style link meta iframe object embed form input button select textarea video audio canvas noscript template base frame frameset applet head title math'.split(' '));
 const MIME={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',avif:'image/avif',bmp:'image/bmp'};
 async function epubBook(buf){
- const z=openZip(buf);
+ const z=openZip(buf,2048*1024*1024);
  const cont=await z.read('META-INF/container.xml');if(!cont)throw new Error('This EPUB is missing its table of contents file.');
  const opfPath=(byLocal(xmlOf(cont),'rootfile')[0]||{getAttribute:()=>null}).getAttribute('full-path');
  const opfBytes=opfPath&&await z.read(opfPath);if(!opfBytes)throw new Error('This EPUB is damaged.');
@@ -4363,7 +4378,7 @@ $('rdRemove').onclick=async()=>{if(editing&&books.get(editing)){const b=books.ge
 /* ---------- back up / restore ---------- */
 const BLOB_RE=/^[\w-]{8,64}$/;
 async function makeBackup(withImg){
- const o={app:'home-library',v:1,at:new Date().toISOString(),books:Object.fromEntries(books),authors:Object.fromEntries(ENT.authors.map),publishers:Object.fromEntries(ENT.publishers.map),
+ const o={app:'storytime',v:1,at:new Date().toISOString(),books:Object.fromEntries(books),authors:Object.fromEntries(ENT.authors.map),publishers:Object.fromEntries(ENT.publishers.map),
   covers:Object.fromEntries(COVERS),popular:Object.fromEntries([...POP].filter(([k])=>!/^curated-/.test(k))),meta:{top5:top,goals,recs,look:{look,mode},reader:RS,name:appName},blobs:{}};
  if(withImg){const ids=new Set();for(const b of books.values())if(b.cover&&BLOB_RE.test(b.cover))ids.add(b.cover);
   for(const c of COVERS.values())if(c.asset&&BLOB_RE.test(c.asset))ids.add(c.asset);
@@ -4378,7 +4393,7 @@ $('bakBtn').onclick=()=>{$('moreMenu').open=false;$('bakMsg').textContent='';$('
  for(const id of ['bakOpen','bakPaste'])$(id).hidden=!canEdit;$('bak').classList.add('on')};
 $('bakClose').onclick=()=>$('bak').classList.remove('on');
 $('bakSave').onclick=async()=>{$('bakSave').disabled=true;try{const j=await makeBackup($('bakImg').checked);
-  const dl=window.claude&&claude.use&&!window.__HL_STANDALONE?await claude.use('downloads').catch(()=>null):null;
+  const dl=window.claude&&claude.use&&!window.__STORYTIME_STANDALONE?await claude.use('downloads').catch(()=>null):null;
   if(dl){try{await dl.save({filename:bakName(),data:j});$('bakMsg').textContent=`Saved ${bakName()} (${(j.length/1048576).toFixed(1)} MB).`}catch(e){$('bakMsg').textContent='The file wasn’t saved. You can use Copy backup instead.'}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j],{type:'application/json'}));a.download=bakName();document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),60e3);$('bakMsg').textContent=`Saved ${bakName()} (${(j.length/1048576).toFixed(1)} MB) to your downloads.`}
@@ -4393,7 +4408,7 @@ $('bakPaste').onclick=()=>{$('bakText').hidden=false;$('bakText').value='';$('ba
 $('bakGo').onclick=()=>restoreBackup($('bakText').value);
 async function restoreBackup(text){
  let o;try{o=JSON.parse(text)}catch(e){$('bakMsg').textContent='That isn’t a Storytime backup.';return}
- if(!o||o.app!=='home-library'||!o.books){$('bakMsg').textContent='That isn’t a Storytime backup.';return}
+ if(!o||(o.app!=='storytime'&&o.app!=='home-library')||!o.books){$('bakMsg').textContent='That isn’t a Storytime backup.';return}
  const nb=Object.keys(o.books).length;
  if(!confirm(`Restore ${nb} book${nb===1?'':'s'} from this backup (made ${String(o.at||'').slice(0,10)})?\n\nBooks, authors and publishers from the backup are added to this library; any with the same entry are replaced.`))return;
  $('bakGo').disabled=true;
@@ -4423,6 +4438,37 @@ async function restoreBackup(text){
 /* ---------- version ---------- */
 const APP_VERSION='1.0.0';
 $('appVer').textContent=APP_VERSION;
+const REPO='mechplaysgames/Storytime';
+const PLATFORM=window.__STORYTIME_STANDALONE?(/Windows/.test(navigator.userAgent)?'Windows app':'Linux AppImage'):'Claude artifact';
+// "Report a problem" opens the bug form with the version and platform already filled in
+$('bugBtn').addEventListener('click',()=>{$('moreMenu').open=false});
+$('bugBtn').href='https://github.com/'+REPO+'/issues/new?template=bug.yml&version='+encodeURIComponent(APP_VERSION)+'&platform='+encodeURIComponent(PLATFORM);
+// update notices (desktop apps only): look at the latest GitHub release once a day; can be turned off
+const verNum=v=>String(v||'').replace(/^v/i,'').split(/[.+-]/).slice(0,3).map(n=>parseInt(n,10)||0);
+const newerVer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]>y[i]}return false};
+const updOn=()=>{try{return localStorage.getItem(LS+'-upd')!=='off'}catch(e){return true}};
+function updShow(){$('updSub').textContent=updOn()?'On · checks GitHub once a day for a new version':'Off · turn on to hear about new versions'}
+async function updCheck(force){
+ if(!window.__STORYTIME_STANDALONE||!updOn())return;
+ try{const last=+localStorage.getItem(LS+'-updlast')||0;if(!force&&Date.now()-last<864e5)return;localStorage.setItem(LS+'-updlast',String(Date.now()))}catch(e){}
+ try{
+  const r=await fetch('/api/fetch?url='+encodeURIComponent('https://api.github.com/repos/'+REPO+'/releases/latest'),{headers:{'X-Storytime':'1'}});
+  if(!r.ok){if(force)toast('Couldn’t reach GitHub to check for updates.');return}
+  const j=await r.json(),tag=j&&j.tag_name;
+  if(!tag||j.draft||j.prerelease)return;
+  if(!newerVer(tag,APP_VERSION)){if(force)toast('You have the latest version.');return}
+  let seen='';try{seen=localStorage.getItem(LS+'-updseen')||''}catch(e){}
+  if(!force&&seen===tag)return;
+  try{localStorage.setItem(LS+'-updseen',tag)}catch(e){}
+  const url=/^https:\/\/github\.com\//.test(j.html_url||'')?j.html_url:'https://github.com/'+REPO+'/releases/latest';
+  toastAct('Storytime '+tag.replace(/^v/i,'')+' is available.','Get it',()=>window.open(url,'_blank','noopener'));
+ }catch(e){if(force)toast('Couldn’t check for updates.')}
+}
+if(window.__STORYTIME_STANDALONE){
+ $('updBtn').hidden=false;updShow();
+ $('updBtn').onclick=()=>{const on=!updOn();try{localStorage.setItem(LS+'-upd',on?'on':'off')}catch(e){}updShow();$('moreMenu').open=false;if(on)updCheck(true);else toast('Update notices are off.')};
+ setTimeout(()=>updCheck(false),8000);
+}
 
 /* ---------- the library's name ---------- */
 const NAME_DEF='Storytime';

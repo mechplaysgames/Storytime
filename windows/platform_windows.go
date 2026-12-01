@@ -15,6 +15,14 @@ func userDataDir() string {
 	if base == "" {
 		base, _ = os.UserConfigDir()
 	}
+	return filepath.Join(base, "Storytime")
+}
+
+func legacyDataDir() string {
+	base := os.Getenv("LOCALAPPDATA")
+	if base == "" {
+		base, _ = os.UserConfigDir()
+	}
 	return filepath.Join(base, "HomeLibrary")
 }
 

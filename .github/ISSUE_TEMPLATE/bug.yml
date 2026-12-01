@@ -1,0 +1,44 @@
+name: Report a problem
+description: Something in Storytime doesn't work the way it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Please don't include anything private, such as your whole library export.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+      placeholder: |
+        1. I opened…
+        2. I clicked…
+        3. I expected… but instead…
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Storytime version
+      description: Shown at the bottom of the More menu.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Which version do you use?
+      description: Linux AppImage, Windows app or Claude artifact.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Computer and system
+      description: For example "Bazzite 41, KDE" or "Windows 11".
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Screenshots help. For a problem with one ebook, say what kind of file it is (EPUB, PDF…), but please don't attach books you don't have the right to share.

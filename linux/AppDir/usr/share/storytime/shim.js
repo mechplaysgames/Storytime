@@ -1,9 +1,9 @@
 /* Storytime for Linux: gives the page the same services it has inside Claude,
    backed by the small local server (server.py): storage, images, web lookups, downloads. */
 (() => {
-  const H = { 'X-Home-Library': '1' };
+  const H = { 'X-Storytime': '1' };
   const api = (p, o = {}) => fetch(p, { ...o, headers: { ...H, ...(o.headers || {}) } });
-  window.__HL_STANDALONE = true;
+  window.__STORYTIME_STANDALONE = true;
 
   // ---- storage: every document lives at a path; the server writes them to db.json ----
   let store = null, ready = null, pending = [], flushT = 0;
