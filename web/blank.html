@@ -1629,7 +1629,7 @@ function importFormat(v){
  return '';
 }
 function importRows(rows){
- const head=rows[0].map(h=>h.replace(/^﻿/,'').trim().toLowerCase());
+ const head=rows[0].map(h=>h.replace(/^\uFEFF/,'').trim().toLowerCase());
  const ix=(...names)=>{for(const n of names){const i=head.indexOf(n);if(i>=0)return i}return -1};
  const source=head.includes('read status')||head.includes('isbn/uid')||head.includes('star rating')?'StoryGraph':head.includes('exclusive shelf')||head.includes('book id')?'Goodreads':'';
  const m={title:ix('title'),author:ix('author','authors'),isbn:ix('isbn13','isbn','isbn/uid'),isbn10:ix('isbn'),year:ix('original publication year','year published','year'),
@@ -1661,7 +1661,7 @@ function importRows(rows){
 function toBooks(text){
  const t=text.trim();if(!t)return {source:'',books:[]};
  const rows=parseCSV(t);
- if(rows.length>1&&rows[0].some(h=>h.replace(/^﻿/,'').trim().toLowerCase()==='title')){const r=importRows(rows);return {source:r.source,books:r.books.map(clean)}}
+ if(rows.length>1&&rows[0].some(h=>h.replace(/^\uFEFF/,'').trim().toLowerCase()==='title')){const r=importRows(rows);return {source:r.source,books:r.books.map(clean)}}
  return {source:'',books:t.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const [title,author]=l.split(/\s+(?:—|–|-|by)\s+/i);return clean({title,author})}).filter(b=>b.title)};
 }
 $('importBtn').onclick=()=>{
