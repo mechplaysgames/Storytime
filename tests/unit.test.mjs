@@ -235,3 +235,30 @@ test('misspelt author names are recognised as close matches', () => {
   assert.ok(nameSim('Christopher Paolini', 'christopher rucchio') < 0.72);
   assert.ok(nameSim('Stephen King', 'christopher rucchio') < 0.5);
 });
+
+test('genres are simplified onto the fixed list', () => {
+  const { canonGenre, genreInText, GENRES } = load(slice('const GENRES=', 'const clean='), ['canonGenre', 'genreInText', 'GENRES']);
+  const cases = [
+    ['Horror', '', 'Horror'],
+    ['End of the world', '', 'Science fiction'],
+    ['General', 'Phenomenal bestselling horror. One hundred teenage boys… absolutely terrifying horror.', 'Horror'],
+    ['Fiction', 'a whip-smart tale of science-fiction horror, with monsters that attack memory', 'Horror'],
+    ['Fiction', '', 'Other fiction'],
+    ['Fiction / Science Fiction / Space Opera', '', 'Science fiction'],
+    ['Juvenile Fiction / Fantasy & Magic', '', "Children's"],
+    ['Cosy mystery', '', 'Mystery & thriller'],
+    ['True Crime', '', 'Other nonfiction'],
+    ['Historical fiction', '', 'Historical fiction'],
+    ['Biography & Autobiography / Literary', '', 'Biography & memoir'],
+    ['Young Adult Fiction', '', 'Young adult'],
+    ['Self-Help / Personal Growth', '', 'Self-help & psychology'],
+    ['History / Military / World War II', '', 'History'],
+    ['Science / Physics', '', 'Science & nature'],
+    ['Sci fi', '', 'Science fiction'],
+    ['', 'anything', ''],
+  ];
+  for (const [raw, notes, want] of cases) assert.equal(canonGenre(raw, notes), want, `${raw} → ${want}`);
+  for (const g of GENRES) assert.equal(canonGenre(g, 'a horror story'), g, `${g} stays as chosen`);
+  assert.equal(genreInText('A young woman and a possessed teddy bear… a stylish slasher, a rising star in Korean horror'), 'Horror');
+  assert.equal(genreInText('No clues here at all.'), '');
+});

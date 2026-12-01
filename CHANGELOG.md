@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Simpler genres:** every book now uses one of 18 genres (Fantasy, Science fiction, Horror, Mystery & thriller, Romance, Historical fiction, Literary fiction, Classics, Young adult, Children's, Comics & graphic novels, Poetry & drama, Other fiction, Biography & memoir, History, Science & nature, Self-help & psychology, Other nonfiction). Genres from websites, imports and Claude are turned into these, vague ones like "Fiction" or "General" are worked out from the book's description, and the book editor has a dropdown instead of free text. Existing books are converted once.
+- **Calendar:** "Add reading on this day" lists only books you're currently reading.
 - **Search finds authors:** "Search online" now also finds authors on Open Library, with their life years, best-known book and number of works. Open one to see their details and every book they've written, with what you've read and buttons to add the rest. Authors already in your library are listed in search results too. Lesser-known and self-published authors are found through Google Books as well, and you can look up any name as an author even when no site lists them. Misspelt names get "Did you mean…" suggestions ("Christopher Rucchio" finds Christopher Ruocchio).
 - **Calendar progress:** each cover on the calendar shows how far into the book you were by the end of that day: the page you'd reached for books tracked by pages, or a percentage. Tap a day to see how much that day added.
 - Calendar covers are the right size on phones again.

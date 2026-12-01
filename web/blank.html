@@ -945,7 +945,7 @@ body.reading{overflow:hidden}
   <div class="full fillrow" id="webRow"><span class="filllbl">Fill in details from</span><div class="acts"><button type="button" class="sm" id="netFill" hidden>The internet</button><button type="button" class="sm" id="webBtn">A web page</button><label class="btn filebtn sm"><input type="file" id="ebFile" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,application/epub+zip,application/pdf,application/x-mobipocket-ebook" hidden>An ebook file</label><button type="button" class="sm" id="aiBtn" hidden>Claude</button></div>
    <p class="hint fillmsg"><span id="webMsg"></span><span id="aiMsg"></span></p></div>
   <div id="aiRow" hidden></div>
-  <div><label for="genre">Genre</label><input id="genre" list="genres" autocomplete="off"><datalist id="genres"></datalist></div>
+  <div><label for="genre">Genre</label><select id="genre"></select><datalist id="genres"></datalist></div>
   <div><label for="status">Status</label><select id="status"></select></div>
   <div><label for="year">Year published</label><input id="year" type="number" inputmode="numeric"></div>
   <div><label for="pages">Pages</label><input id="pages" type="number" inputmode="numeric"></div>
@@ -1209,6 +1209,16 @@ function nameParts(name){
 }
 // books already on the shelf with "Last, First" authors are turned round once, in the background
 let tidyDone=false;
+// genres saved before the fixed list are moved onto it once; books with no genre get one from their description when it's clear
+let genresTidied=false;
+async function tidyGenres(){
+ if(genresTidied||!canEdit)return;genresTidied=true;
+ let done=false;try{done=localStorage.getItem(LS+'-genres2')==='1'}catch(e){}
+ const todo=[...books.entries()].map(([id,b])=>{const g=b.genre?canonGenre(b.genre,b.notes):(done?'':genreInText(b.notes));return [id,b,g]}).filter(([,b,g])=>g!==String(b.genre||''));
+ let n=0;for(const [id,b,g] of todo){try{await put(id,clean({...b,genre:g}));n++}catch(e){}if(db)await new Promise(r=>setTimeout(r,60))}
+ try{localStorage.setItem(LS+'-genres2','1')}catch(e){}
+ if(n)quietToast(`Simplified the genres on ${n} book${n===1?'':'s'}.`);
+}
 async function tidyExistingAuthors(){
  if(tidyDone||!canEdit)return;tidyDone=true;
  const todo=[...books.entries()].filter(([,b])=>b.author&&tidyAuthors(b.author)!==b.author);if(!todo.length)return;
@@ -1231,8 +1241,50 @@ function rebuildAuthorAliases(){
   for(const x of list)if(x.k!==keep.k)AUTH_ALIAS.set(x.k,keep.k);
  }
 }
+/* ---------- genres: one short, fixed list ----------
+   Anything a website, an export or Claude calls a genre is turned into one of these. */
+const GENRES=['Fantasy','Science fiction','Horror','Mystery & thriller','Romance','Historical fiction','Literary fiction','Classics','Young adult',"Children's",
+ 'Comics & graphic novels','Poetry & drama','Other fiction','Biography & memoir','History','Science & nature','Self-help & psychology','Other nonfiction'];
+// checked in order: the first match wins, so the specific comes before the general
+const GENRE_MAP=[
+ [/\btrue crime\b/,'Other nonfiction'],
+ [/graphic novel|\bcomics?\b|\bmanga\b/,'Comics & graphic novels'],
+ [/young adult|\bya\b|\bteen/,'Young adult'],
+ [/child|juvenile|picture book|middle grade|kids/,"Children's"],
+ [/\bpoe(m|try|ms)\b|\bdrama\b|\bplays?\b/,'Poetry & drama'],
+ [/memoir|biograph|autobiograph/,'Biography & memoir'],
+ [/self.?help|psycholog|personal (development|growth)|self.?improvement|mindful|motivation|habits|productivity/,'Self-help & psychology'],
+ [/\bclassics?\b/,'Classics'],
+ [/horror|ghost|supernatural|paranormal|occult|vampire|zombie|slasher|haunt|gothic|monster/,'Horror'],
+ [/historical (fiction|novel|romance)/,'Historical fiction'],
+ [/romanc|romantasy|love stor|chick lit/,'Romance'],
+ [/science.?fiction|sci.?fi|\bsf\b|space opera|dystop|apocalyp|end of the world|cyberpunk|time travel|\baliens?\b|robots?|first contact/,'Science fiction'],
+ [/fantasy|fairy|magic|dragons?|wizard|witch|myth|sword|fae\b/,'Fantasy'],
+ [/myster|thriller|crime|detective|suspense|noir|espionage|\bspy\b|cozy|cosy|murder|whodunit|legal fiction/,'Mystery & thriller'],
+ [/literary|contemporary|literature|family saga|domestic fiction/,'Literary fiction'],
+ [/histor|\bwars?\b|military/,'History'],
+ [/science|nature|physics|biology|astronom|mathemat|environment|animals|medicine|medical|technology|ecology|climate/,'Science & nature'],
+ [/business|econom|politic|philosoph|religio|spiritual|travel|cook|food|essays?|nonfiction|non-fiction|reference|\bart\b|music|sports?|health|education|social|language|law|parenting|humou?r/,'Other nonfiction'],
+ [/fiction|novels?|stories|short stor|general/,'Other fiction'],
+];
+const GENRE_SET=new Set(GENRES);
+// the strongest genre words in a description, for books whose genre says nothing ("Fiction", "General")
+function genreInText(t){
+ const text=String(t||'').toLowerCase();if(!text)return '';
+ const tally={};
+ for(const [re,g] of GENRE_MAP){if(/^Other/.test(g))continue;const n=(text.match(new RegExp(re.source,'g'))||[]).length;if(n)tally[g]=(tally[g]||0)+n}
+ const best=Object.entries(tally).sort((a,b)=>b[1]-a[1])[0];return best?best[0]:'';
+}
+function canonGenre(raw,text){
+ const r=String(raw||'').trim();if(!r)return '';
+ if(GENRE_SET.has(r))return r; // already one of ours (including a choice made in the app)
+ const l=r.toLowerCase();let g='';
+ for(const [re,name] of GENRE_MAP)if(re.test(l)){g=name;break}
+ if((!g||g==='Other fiction')&&text){const t=genreInText(text);if(t)g=t}
+ return g;
+}
 const clean=b=>({title:String(b.title||'').trim().slice(0,300),author:tidyAuthors(b.author).slice(0,200),isbn:String(b.isbn||'').replace(/[^\dXx]/g,'').slice(0,13),
- genre:String(b.genre||'').trim().slice(0,60),status:STATUS[b.status]?b.status:'unread',year:num(b.year),pages:num(b.pages),pagesEst:num(b.pagesEst),publisher:String(b.publisher||'').trim().slice(0,120),
+ genre:canonGenre(b.genre,b.notes),status:STATUS[b.status]?b.status:'unread',year:num(b.year),pages:num(b.pages),pagesEst:num(b.pagesEst),publisher:String(b.publisher||'').trim().slice(0,120),
  location:String(b.location||'').trim().slice(0,120),format:String(b.format||'Hardcover').slice(0,20),lentTo:String(b.lentTo||'').trim().slice(0,80),
  rating:qr(b.rating),notes:String(b.notes||'').slice(0,4000),added:b.added||new Date().toISOString(),updated:new Date().toISOString(),
  cover:/^[A-Za-z0-9_-]{8,64}$/.test(String(b.cover||''))?String(b.cover):'',thoughts:cleanThoughts(b.thoughts),queue:Number.isFinite(Number(b.queue))&&b.queue!==null&&b.queue!==''?Number(b.queue):null,mode:b.mode==='percent'?'percent':'pages',progress:Math.max(0,Number(b.progress)||0),started:b.started||null,finished:b.finished||null,
@@ -1298,7 +1350,7 @@ async function drop(id){
  if(col){await col.doc(id).delete()} else {books.delete(id);local.save();render()}
 }
 function useLocal(msg){
- col=null;booted=true;const saved=local.load();books=new Map(Object.entries(saved));setTimeout(autoMeta,1500);setTimeout(fillGenres,2500);setTimeout(tidyExistingAuthors,1200);
+ col=null;booted=true;const saved=local.load();books=new Map(Object.entries(saved));setTimeout(autoMeta,1500);setTimeout(fillGenres,2500);setTimeout(tidyExistingAuthors,1200);setTimeout(tidyGenres,1800);
  $('notice').textContent=msg;render();
 }
 
@@ -1349,7 +1401,8 @@ function render(){
  const genres=[...new Set([...books.values()].map(b=>b.genre).filter(Boolean))].sort();
  const fg=$('fGenre'),cur=fg.value;
  fg.innerHTML='<option value="">All genres</option>'+genres.map(g=>`<option${g===cur?' selected':''}>${esc(g)}</option>`).join('');
- $('genres').innerHTML=genres.map(g=>`<option value="${esc(g)}">`).join('');
+ const gsel=$('genre'),gcur=gsel.value;
+ gsel.innerHTML='<option value="">—</option>'+GENRES.map(g=>`<option>${esc(g)}</option>`).join('');gsel.value=GENRE_SET.has(gcur)?gcur:'';
  const list=view();
  const small=matchMedia('(max-width:600px)').matches;
  // face-out covers; a progress badge sits in the top-right corner of books in progress
@@ -1543,6 +1596,7 @@ $('cvPrev').addEventListener('drop',e=>{e.preventDefault();const f=[...e.dataTra
 function openBook(id){
  editing=id||null;const b=id?books.get(id):{status:'unread',format:'Hardcover'};
  F.forEach(k=>$(k).value=b[k]??'');if(!b.format)$('format').value='Hardcover';
+ $('genre').value=canonGenre(b.genre,b.notes); // an older free-text genre shows as its place on the list
  rating=qr(b.rating);drawRate();toggleLent();pendingFile=null;rdDrawRow();
  editCover=b.cover||'';$('cvMsg').textContent='Upload a photo or a saved image. You can also paste an image here.';
  {const lib=!editCover&&b.title&&COVERS.get(coverKey(b.title,b.author));if(lib&&lib.asset&&canEdit){editCover=lib.asset;$('cvMsg').textContent='Cover found in your cover library — save the book to keep it.'}}
@@ -1917,9 +1971,10 @@ function renderDay(){
    ${canEdit&&v.p!=null&&!v.done?'<button type="button" data-rm>Remove</button>':'<button type="button" data-open>Open</button>'}</div>`}).join('')
   :'<p class="hint">No reading logged on this day.</p>';
  $('dayAdd').hidden=!canEdit||key>today();
- const opts=[...books.entries()].filter(([id])=>!a[id]).sort((x,y)=>(x[1].status==='reading'?0:1)-(y[1].status==='reading'?0:1)||x[1].title.localeCompare(y[1].title));
- $('dayBook').innerHTML=opts.map(([id,b])=>`<option value="${esc(id)}">${esc(b.title)}${b.status==='reading'?' (reading now)':''}</option>`).join('');
- $('dayGo').disabled=!opts.length;
+ // only books you're reading now can be logged on a day
+ const opts=[...books.entries()].filter(([id,b])=>!a[id]&&b.status==='reading').sort((x,y)=>x[1].title.localeCompare(y[1].title));
+ $('dayBook').innerHTML=opts.length?opts.map(([id,b])=>`<option value="${esc(id)}">${esc(b.title)}</option>`).join(''):'<option value="">No other books being read</option>';
+ $('dayBook').disabled=!opts.length;$('dayGo').disabled=!opts.length;
 }
 // back-fill: mark a book as read on a past day, at the progress it had then
 $('dayGo').onclick=async()=>{
@@ -2983,7 +3038,7 @@ function popularPicks(recent){
  for(const l of popLists())for(const p of l.books){const k=recKey(p.t,p.a);if(seen.has(k)||dis.has(k)||inLibrary({title:p.t,author:p.a}))continue;seen.add(k);
   let score=0,best=null,bw=0;
   recent.forEach((b,i)=>{const w=(b.rating?Math.max(0,b.rating-2.5):1)*Math.pow(.88,i);let s2=0;
-   if(b.genre&&p.g&&(nrm(b.genre)===nrm(p.g)||(nrm(b.genre).length>5&&nrm(p.g).includes(nrm(b.genre)))))s2+=w; // same genre, or a narrower one of it
+   if(b.genre&&p.g&&b.genre===canonGenre(p.g))s2+=w; // same genre, or a narrower one of it
    if(splitAuthors(b.author).some(x=>splitAuthors(p.a).some(y=>entKey(x)===entKey(y))))s2+=2.5*w;
    score+=s2;if(s2>bw){bw=s2;best=b}});
   if(score<=0)continue;score+=1/(p.r+3)+(l.group==='live'?.15:0);
@@ -3543,7 +3598,7 @@ async function fillGenres(manual){
  try{for(let i=0;i<todo.length;i+=40){
   const chunk=todo.slice(i,i+40),got=new Map();
   if(s){
-   const p=`Give the main genre of each book below. Use one or two words in sentence case (e.g. "Science fiction", "Literary fiction", "Fantasy", "Mystery", "Historical fiction", "Romance", "Horror", "Nonfiction", "Memoir", "Poetry", "Classics", "Young adult").${known.length?` Prefer these genres already used in this library when one fits: ${known.join(', ')}.`:''} Use "" for a book you don't recognise and can't place from its title and author.
+   const p=`Give the main genre of each book below. Pick exactly one from this list: ${GENRES.join(', ')}. Use "" for a book you don't recognise and can't place from its title and author.
 ${chunk.map(([id,b],j)=>`${j}: ${b.title}${b.author?' — '+b.author:''}${b.year?' ('+b.year+')':''}`).join('\n')}
 Answer with JSON only: {"genres":[{"i":number,"genre":string}]}`;
    try{const r=typeof s.json==='function'?await s.json(p,{modelTier:'quick'}):JSON.parse((t=>t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))((await s(p,{modelTier:'quick'})).text));
@@ -4909,7 +4964,7 @@ render();route();
  col.onSnapshot(snap=>{
   books=new Map(snap.docs.map(x=>[x.id,x.data()]));
   if(!snap.metadata.fromCache){clearTimeout(timer);$('notice').textContent=canEdit?'Saved automatically and kept in sync across your devices.':''}
-  render();if(!snap.metadata.fromCache&&!booted){booted=true;autoAuthors();autoMeta();setTimeout(fillGenres,2500);setTimeout(tidyExistingAuthors,1200)}
+  render();if(!snap.metadata.fromCache&&!booted){booted=true;autoAuthors();autoMeta();setTimeout(fillGenres,2500);setTimeout(tidyExistingAuthors,1200);setTimeout(tidyGenres,1800)}
  },err=>{clearTimeout(timer);$('notice').textContent=err&&err.code==='revoked'?'':'Your library could not be loaded right now.'});
 })();
 }
