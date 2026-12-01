@@ -41,6 +41,9 @@ Each download's SHA-256 checksum is in `SHA256SUMS.txt` on the release page.
 - **Adding books:** type them in, drop in ebook files, paste a list, or search online. Details, genres and covers are filled in for you, and **Find covers** lets you pick from several cover options.
 - **Bring your library from Goodreads, StoryGraph, Calibre or other apps:** choose your export under **More → Import a list**. Shelves, ratings, reviews and reading dates come across. (Goodreads: My Books → Import and export → Export library. StoryGraph: Manage account → Export StoryGraph library. Calibre: Convert books → Create a catalog for the books in your calibre library → CSV. Exports from other apps, such as Pagebound, work too when they're CSV files.)
 - **Discover lists**, recommendations, and a cover library.
+- **Scan barcodes** with your webcam to add books, one or a whole shelf at a time.
+- **Share my year:** a picture of your year in books, ready to post.
+- **One library on two computers:** keep it in a Syncthing, Dropbox, Nextcloud or OneDrive folder (desktop apps).
 - **Tags:** your own labels on books, to filter and search by.
 - **Audiobooks:** track them by hours and minutes listened.
 - **Kindle highlights:** import My Clippings.txt and your highlights and notes appear on each book.
@@ -82,9 +85,11 @@ PDF and Kindle files can be added to the catalog but not read in the app. DRM-pr
   - **Linux:** `~/.local/share/storytime`
   - **Windows:** `%LOCALAPPDATA%\Storytime`
   - **Mac:** `~/Library/Application Support/Storytime`
-- A dated copy is kept each day for a week.
+  - Or in a folder you choose (**More → Library folder**), for example one a sync app shares with your other computers. The library then goes wherever that sync service keeps it.
+- A dated copy is kept each day for a week, always on the computer itself.
+- **Scan barcodes** uses your camera only while the scanner is open, and the picture never leaves your computer: Storytime reads the barcode itself.
 - The app runs a small server that only your own computer can reach. A private key per user account keeps one person's library hidden from other accounts on the same computer.
-- Lookups go to **Open Library**, **Google Books** and **Wikipedia**. Only what you search for or the books you add are sent.
+- Lookups go to **Open Library**, **Google Books**, **Wikipedia** and **Wikidata** (for series). Only what you search for or the books you add are sent.
 - **Update notices:** once a day the desktop apps ask GitHub whether a newer release is out, and show a note if there is one. Nothing about you or your library is sent. Untick **More → Update notices** to turn it off.
 - The fonts are built into the desktop apps, so nothing is loaded from Google Fonts.
 - There are no accounts, no tracking and no analytics.

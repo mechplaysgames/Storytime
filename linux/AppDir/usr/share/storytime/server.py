@@ -21,8 +21,29 @@ if os.path.isdir(_OLD) and not os.path.exists(DATA):
         os.rename(_OLD, DATA)
     except OSError:
         pass
-BLOBS = os.path.join(DATA, "blobs")
-DBFILE = os.path.join(DATA, "db.json")
+# the library itself (db.json + blobs/) can live in another folder, such as a Syncthing,
+# Dropbox or Nextcloud folder shared between computers; DATA/library-folder holds its path.
+# The token, port and daily backups always stay in DATA, on this computer.
+LIBPTR = os.path.join(DATA, "library-folder")
+LIB_MISSING = ""
+
+
+def _lib_dir():
+    global LIB_MISSING
+    try:
+        with open(LIBPTR, encoding="utf-8") as f:
+            p = f.read().strip()
+    except OSError:
+        return DATA
+    if p and os.path.isdir(p):
+        return p
+    LIB_MISSING = p  # e.g. a sync folder that isn't there right now: show the local library, and say so
+    return DATA
+
+
+LIB = _lib_dir()
+BLOBS = os.path.join(LIB, "blobs")
+DBFILE = os.path.join(LIB, "db.json")
 UA = "Storytime/1.0 (personal book catalog)"
 ID_RE = re.compile(r"^[\w-]{8,64}$")
 FONT_RE = re.compile(r"^[\w-]{1,40}\.(woff2|css|txt)$")
@@ -67,7 +88,21 @@ lock = threading.Lock()
 last_ping = time.time()
 
 
+DB_SIG = None   # size and time of db.json when we last read or wrote it
+EXT = 0         # goes up whenever db.json was changed by something else (another computer, via sync)
+
+
+def _sig():
+    try:
+        st = os.stat(DBFILE)
+        return (st.st_mtime_ns, st.st_size)
+    except OSError:
+        return None
+
+
 def load_db():
+    global DB_SIG
+    DB_SIG = _sig()
     try:
         with open(DBFILE, encoding="utf-8") as f:
             return json.load(f)
@@ -87,7 +122,9 @@ def save_db():
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(DB, f, ensure_ascii=False)
     os.replace(tmp, DBFILE)
-    # one dated copy per day, last 7 kept
+    global DB_SIG
+    DB_SIG = _sig()
+    # one dated copy per day, last 7 kept (on this computer, not in a shared folder)
     day = time.strftime("%Y-%m-%d")
     bdir = os.path.join(DATA, "daily-backups")
     os.makedirs(bdir, exist_ok=True)
@@ -99,6 +136,90 @@ def save_db():
                 os.remove(os.path.join(bdir, old))
             except OSError:
                 pass
+
+
+def fresh():
+    """If db.json was changed by something else since we last read it, read it again. Call with the lock held."""
+    global DB, EXT
+    s = _sig()
+    if s is not None and s != DB_SIG:
+        DB = load_db()
+        EXT += 1
+
+
+def lib_info():
+    n = sum(1 for k in DB if k.startswith("books/"))
+    return {"path": LIB, "default": DATA, "isDefault": LIB == DATA, "missing": LIB_MISSING, "books": n}
+
+
+def switch_library(path):
+    """Use the library in path from now on (path == DATA means the default)."""
+    global LIB, BLOBS, DBFILE, DB, EXT, LIB_MISSING
+    LIB = path
+    BLOBS = os.path.join(LIB, "blobs")
+    DBFILE = os.path.join(LIB, "db.json")
+    os.makedirs(BLOBS, exist_ok=True)
+    if path == DATA:
+        try:
+            os.remove(LIBPTR)
+        except OSError:
+            pass
+    else:
+        with open(LIBPTR, "w", encoding="utf-8") as f:
+            f.write(path)
+    LIB_MISSING = ""
+    DB = load_db()
+    EXT += 1
+
+
+def set_library(req):
+    """POST /api/library {path, mode}: mode "check" looks, "move" copies this library there, "use" opens the one there, "default" goes back."""
+    mode = req.get("mode") or "check"
+    if mode == "default":
+        if LIB != DATA:
+            switch_library(DATA)
+        return 200, lib_info()
+    path = os.path.abspath(os.path.expanduser(str(req.get("path") or "").strip()))
+    if not str(req.get("path") or "").strip():
+        return 400, {"error": "Type the folder's path."}
+    if os.path.exists(path) and not os.path.isdir(path):
+        return 400, {"error": "That's a file, not a folder."}
+    if not os.path.isdir(os.path.dirname(path)) and not os.path.isdir(path):
+        return 400, {"error": "That folder doesn't exist."}
+    existing = os.path.isfile(os.path.join(path, "db.json"))
+    count = 0
+    if existing:
+        try:
+            with open(os.path.join(path, "db.json"), encoding="utf-8") as f:
+                count = sum(1 for k in json.load(f) if k.startswith("books/"))
+        except Exception:
+            count = -1
+    if mode == "check":
+        return 200, {"path": path, "existing": existing, "books": count, "same": path == LIB}
+    if path == LIB:
+        return 200, lib_info()
+    try:
+        os.makedirs(os.path.join(path, "blobs"), exist_ok=True)
+        probe = os.path.join(path, ".storytime-write-test")
+        with open(probe, "w") as f:
+            f.write("ok")
+        os.remove(probe)
+    except OSError:
+        return 400, {"error": "Storytime can't save files in that folder."}
+    if mode == "move":
+        if existing:
+            return 409, {"error": "exists", "books": count}
+        # copy, don't move: the old folder keeps its copy until you delete it yourself
+        save_db()
+        shutil.copy2(DBFILE, os.path.join(path, "db.json"))
+        for name in os.listdir(BLOBS):
+            dst = os.path.join(path, "blobs", name)
+            if not os.path.exists(dst):
+                shutil.copy2(os.path.join(BLOBS, name), dst)
+    elif mode != "use":
+        return 400, {"error": "Unknown choice."}
+    switch_library(path)
+    return 200, lib_info()
 
 
 def web_get(url, binary):
@@ -211,10 +332,16 @@ class H(BaseHTTPRequestHandler):
             return self._send(403, "")
         if p == "/api/ping":
             last_ping = time.time()
-            return self._send(200, json.dumps({"build": BUILD}))
+            with lock:
+                fresh()
+                return self._send(200, json.dumps({"build": BUILD, "ext": EXT}))
         if p == "/api/db":
             with lock:
+                fresh()
                 return self._send(200, json.dumps(DB, ensure_ascii=False))
+        if p == "/api/library":
+            with lock:
+                return self._send(200, json.dumps(lib_info()))
         if p == "/api/fetch":
             q = parse_qs(u.query)
             url = (q.get("url") or [""])[0]
@@ -237,6 +364,7 @@ class H(BaseHTTPRequestHandler):
             except Exception:
                 return self._send(400, "{}")
             with lock:
+                fresh()  # changes synced in from another computer come first; ours go on top
                 for op in ops if isinstance(ops, list) else [ops]:
                     path = str(op.get("path", ""))
                     if not path or len(path) > 600:
@@ -247,6 +375,17 @@ class H(BaseHTTPRequestHandler):
                         DB[path] = op.get("data")
                 save_db()
             return self._send(200, "{}")
+        if p == "/api/library":
+            try:
+                req = json.loads(self._body() or b"{}")
+            except Exception:
+                return self._send(400, "{}")
+            with lock:
+                try:
+                    code, out = set_library(req if isinstance(req, dict) else {})
+                except OSError as e:
+                    code, out = 500, {"error": "Couldn't use that folder: %s" % (e.strerror or e)}
+            return self._send(code, json.dumps(out))
         if p == "/_blob":
             data = self._body()
             if not data or len(data) > 25 * 1024 * 1024:

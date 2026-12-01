@@ -319,3 +319,32 @@ test('series: titles and notes are read into series fields', () => {
   assert.equal(s.serKey('The Sun Eater Series'), s.serKey('Sun Eater'));
   assert.equal(s.serNum(2), '#2'); assert.equal(s.serNum(2.5), '#2.5');
 });
+
+test('barcodes: EAN-13 (ISBN) rows decode, forwards and backwards, blurred and uneven', () => {
+  const s = load(slice('const EAN_L=', 'let scanState='), ['decodeEAN']);
+  // an independent encoder: digits → modules (1 = bar)
+  const L = ['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
+  const G = L.map(p => [...p].map(c => c === '1' ? '0' : '1').reverse().join(''));
+  const R = L.map(p => [...p].map(c => c === '1' ? '0' : '1').join(''));
+  const FIRST = ['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+  const enc = code => { const d = [...code].map(Number); let m = '101';
+    for (let i = 0; i < 6; i++) m += (FIRST[d[0]][i] === 'L' ? L : G)[d[i + 1]];
+    m += '01010'; for (let i = 7; i < 13; i++) m += R[d[i]]; return m + '101'; };
+  const row = (code, px, opts = {}) => { const out = []; const quiet = 12 * px;
+    for (let i = 0; i < quiet; i++) out.push(235);
+    for (const c of enc(code)) for (let i = 0; i < px; i++) out.push(c === '1' ? 25 : 235);
+    for (let i = 0; i < quiet; i++) out.push(235);
+    let r = out.map((v, i) => v + (opts.noise ? ((i * 7919) % 23) - 11 : 0) + (opts.ramp ? i / out.length * 40 : 0));
+    if (opts.blur) r = r.map((_, i) => (r[Math.max(0, i - 1)] + r[i] + r[Math.min(r.length - 1, i + 1)]) / 3);
+    return Uint8Array.from(r.map(v => Math.max(0, Math.min(255, Math.round(v))))); };
+  for (const code of ['9780141439518', '9781635575637', '9790000000001'.slice(0, 12) + '0']) {
+    const ok = code.slice(0, 12) + (10 - [...code.slice(0, 12)].reduce((a, v, j) => a + v * (j % 2 ? 3 : 1), 0) % 10) % 10;
+    assert.equal(s.decodeEAN(row(ok, 3)), ok);
+    assert.equal(s.decodeEAN(row(ok, 3).reverse()), ok);
+    assert.equal(s.decodeEAN(row(ok, 4, { noise: true, blur: true, ramp: true })), ok);
+  }
+  // a wrong check digit, and plain noise, give nothing
+  const bad = row('9780141439519', 3);
+  assert.equal(s.decodeEAN(bad), '');
+  assert.equal(s.decodeEAN(Uint8Array.from({ length: 600 }, (_, i) => (i * 37) % 255)), '');
+});

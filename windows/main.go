@@ -41,7 +41,156 @@ var (
 	idRe     = regexp.MustCompile(`^[\w-]{8,64}$`)
 	client   = &http.Client{Timeout: 25 * time.Second}
 	token    string // this user's secret: only their browser gets the cookie that opens the library
+	// the library (db.json + blobs/) can live in another folder, such as a Syncthing, Dropbox or
+	// Nextcloud folder shared between computers; dataDir/library-folder holds its path.
+	// The token, port and daily backups always stay in dataDir, on this computer.
+	libDir     string
+	libMissing string
+	dbSig      string // size and time of db.json when we last read or wrote it
+	ext        int    // goes up whenever db.json was changed by something else (another computer, via sync)
 )
+
+func libPtr() string { return filepath.Join(dataDir, "library-folder") }
+
+func chooseLibDir() string {
+	b, err := os.ReadFile(libPtr())
+	if err != nil {
+		return dataDir
+	}
+	p := strings.TrimSpace(string(b))
+	if st, err := os.Stat(p); p != "" && err == nil && st.IsDir() {
+		return p
+	}
+	libMissing = p // e.g. a sync folder that isn't there right now: show the local library, and say so
+	return dataDir
+}
+
+func fileSig(f string) string {
+	st, err := os.Stat(f)
+	if err != nil {
+		return ""
+	}
+	return strconv.FormatInt(st.ModTime().UnixNano(), 10) + "/" + strconv.FormatInt(st.Size(), 10)
+}
+
+// if db.json was changed by something else since we last read it, read it again (call with mu held)
+func fresh() {
+	if s := fileSig(dbFile); s != "" && s != dbSig {
+		db = map[string]json.RawMessage{}
+		loadDB()
+		ext++
+	}
+}
+
+func libInfo() map[string]any {
+	n := 0
+	for k := range db {
+		if strings.HasPrefix(k, "books/") {
+			n++
+		}
+	}
+	return map[string]any{"path": libDir, "default": dataDir, "isDefault": libDir == dataDir, "missing": libMissing, "books": n}
+}
+
+func switchLibrary(path string) {
+	libDir = path
+	blobDir = filepath.Join(libDir, "blobs")
+	dbFile = filepath.Join(libDir, "db.json")
+	os.MkdirAll(blobDir, 0o700)
+	if path == dataDir {
+		os.Remove(libPtr())
+	} else {
+		os.WriteFile(libPtr(), []byte(path), 0o600)
+	}
+	libMissing = ""
+	db = map[string]json.RawMessage{}
+	loadDB()
+	ext++
+}
+
+func copyFile(src, dst string) error {
+	b, err := os.ReadFile(src)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(dst, b, 0o600)
+}
+
+// POST /api/library {path, mode}: "check" looks, "move" copies this library there, "use" opens the one there, "default" goes back
+func setLibrary(mode, raw string) (int, map[string]any) {
+	if mode == "" {
+		mode = "check"
+	}
+	if mode == "default" {
+		if libDir != dataDir {
+			switchLibrary(dataDir)
+		}
+		return 200, libInfo()
+	}
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return 400, map[string]any{"error": "Type the folder's path."}
+	}
+	if strings.HasPrefix(raw, "~") {
+		h, _ := os.UserHomeDir()
+		raw = filepath.Join(h, raw[1:])
+	}
+	path, _ := filepath.Abs(raw)
+	if st, err := os.Stat(path); err == nil && !st.IsDir() {
+		return 400, map[string]any{"error": "That's a file, not a folder."}
+	} else if err != nil {
+		if pst, perr := os.Stat(filepath.Dir(path)); perr != nil || !pst.IsDir() {
+			return 400, map[string]any{"error": "That folder doesn't exist."}
+		}
+	}
+	existing, count := false, 0
+	if b, err := os.ReadFile(filepath.Join(path, "db.json")); err == nil {
+		existing = true
+		other := map[string]json.RawMessage{}
+		if json.Unmarshal(b, &other) == nil {
+			for k := range other {
+				if strings.HasPrefix(k, "books/") {
+					count++
+				}
+			}
+		} else {
+			count = -1
+		}
+	}
+	if mode == "check" {
+		return 200, map[string]any{"path": path, "existing": existing, "books": count, "same": path == libDir}
+	}
+	if path == libDir {
+		return 200, libInfo()
+	}
+	if os.MkdirAll(filepath.Join(path, "blobs"), 0o700) != nil || os.WriteFile(filepath.Join(path, ".storytime-write-test"), []byte("ok"), 0o600) != nil {
+		return 400, map[string]any{"error": "Storytime can't save files in that folder."}
+	}
+	os.Remove(filepath.Join(path, ".storytime-write-test"))
+	switch mode {
+	case "move":
+		if existing {
+			return 409, map[string]any{"error": "exists", "books": count}
+		}
+		// copy, don't move: the old folder keeps its copy until you delete it yourself
+		saveDB()
+		if err := copyFile(dbFile, filepath.Join(path, "db.json")); err != nil {
+			return 500, map[string]any{"error": "Couldn't copy the library: " + err.Error()}
+		}
+		ents, _ := os.ReadDir(blobDir)
+		for _, e := range ents {
+			dst := filepath.Join(path, "blobs", e.Name())
+			if _, err := os.Stat(dst); os.IsNotExist(err) {
+				copyFile(filepath.Join(blobDir, e.Name()), dst)
+			}
+		}
+	case "use":
+	default:
+		return 400, map[string]any{"error": "Unknown choice."}
+	}
+	switchLibrary(path)
+	return 200, libInfo()
+}
 
 func cookieName() string { return "st_" + strconv.Itoa(port) }
 
@@ -73,6 +222,7 @@ func basePort() int {
 const ua = "Storytime/1.0 (personal book catalog)"
 
 func loadDB() {
+	dbSig = fileSig(dbFile)
 	b, err := os.ReadFile(dbFile)
 	if err != nil {
 		return
@@ -90,6 +240,7 @@ func saveDB() {
 	if os.WriteFile(tmp, b, 0o600) == nil {
 		os.Rename(tmp, dbFile)
 	}
+	dbSig = fileSig(dbFile)
 	// one dated copy per day, last 7 kept
 	bdir := filepath.Join(dataDir, "daily-backups")
 	os.MkdirAll(bdir, 0o700)
@@ -209,9 +360,31 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		pingMu.Lock()
 		lastPing = time.Now()
 		pingMu.Unlock()
-		send(w, 200, "application/json", []byte(`{"build":"`+buildID()+`"}`))
+		mu.Lock()
+		fresh()
+		e := ext
+		mu.Unlock()
+		send(w, 200, "application/json", []byte(`{"build":"`+buildID()+`","ext":`+strconv.Itoa(e)+`}`))
+	case p == "/api/library" && r.Method == "GET":
+		mu.Lock()
+		b, _ := json.Marshal(libInfo())
+		mu.Unlock()
+		send(w, 200, "application/json", b)
+	case p == "/api/library" && r.Method == "POST":
+		var req struct {
+			Path string `json:"path"`
+			Mode string `json:"mode"`
+		}
+		body, _ := io.ReadAll(io.LimitReader(r.Body, 1<<16))
+		json.Unmarshal(body, &req)
+		mu.Lock()
+		code, out := setLibrary(req.Mode, req.Path)
+		mu.Unlock()
+		b, _ := json.Marshal(out)
+		send(w, code, "application/json", b)
 	case p == "/api/db" && r.Method == "GET":
 		mu.Lock()
+		fresh()
 		b, _ := json.Marshal(db)
 		mu.Unlock()
 		send(w, 200, "application/json", b)
@@ -232,6 +405,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		mu.Lock()
+		fresh() // changes synced in from another computer come first; ours go on top
 		for _, op := range ops {
 			if op.Path == "" || len(op.Path) > 600 {
 				continue
@@ -368,8 +542,10 @@ func main() {
 			}
 		}
 	}
-	blobDir = filepath.Join(dataDir, "blobs")
-	dbFile = filepath.Join(dataDir, "db.json")
+	os.MkdirAll(dataDir, 0o700)
+	libDir = chooseLibDir()
+	blobDir = filepath.Join(libDir, "blobs")
+	dbFile = filepath.Join(libDir, "db.json")
 	os.MkdirAll(blobDir, 0o700)
 	token = loadToken()
 	portFile := filepath.Join(dataDir, "port")

@@ -579,6 +579,18 @@ button.sm,.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
 .rdates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}.rdates .hint{grid-column:1/-1;margin:0}.rdates .hint.err{color:var(--acc)}
 @media(max-width:520px){.rdates{grid-template-columns:minmax(0,1fr)}}
 .cvpick{max-width:880px;width:min(880px,94vw)}
+.libfcard{max-width:640px;width:min(640px,94vw)}.libpath{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.libpath code{font-size:14px;word-break:break-all;background:color-mix(in srgb,var(--ink) 6%,transparent);padding:4px 8px;border-radius:6px}
+.libwarn{color:#b3261e;font-weight:600}.libhelp{margin:6px 0 14px;font-size:14.5px}.libhelp summary{cursor:pointer;font-weight:600}.libhelp p{margin:8px 0}
+.librow{display:flex;gap:8px}.librow input{flex:1}.libres{margin:12px 0;font-size:14.5px}.libres .acts{margin-top:8px}
+.scancard{max-width:640px;width:min(640px,94vw)}
+.scanvid{position:relative;border-radius:12px;overflow:hidden;background:#111;aspect-ratio:4/3;margin:8px 0}.scanvid video{width:100%;height:100%;object-fit:cover;display:block}
+.scanbox{position:absolute;inset:28% 12%;border:3px solid rgba(255,255,255,.85);border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}.scanbox i{position:absolute;left:4%;right:4%;top:50%;height:2px;background:#ff4d5e;box-shadow:0 0 8px #ff4d5e;animation:scanln 1.6s ease-in-out infinite alternate}
+@keyframes scanln{from{top:20%}to{top:80%}}@media(prefers-reduced-motion:reduce){.scanbox i{animation:none}}
+.scanflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s}.scanflash.on{opacity:.55;transition:none}
+.scanmsg{min-height:1.4em;margin:4px 0;font-weight:600}.scanlist{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px;max-height:240px;overflow:auto}
+.scanlist li{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;font-size:14px}.scanlist .cv{width:44px}.scanlist .t{font-weight:600}.scanlist .a{color:var(--mut);font-size:13px}
+.sharecard{max-width:560px;width:min(560px,94vw)}.sharepv{margin:10px 0 14px;display:grid;place-items:center}.sharepv img{width:100%;max-width:420px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.25);background:#1b1424;aspect-ratio:4/5}
+.yrpage .tophead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.yrpage #yShare{margin-left:auto}
 .kinsum{margin:12px 0;font-size:14.5px}.kinsum ul{margin:6px 0 0;padding-left:18px;max-height:220px;overflow:auto}.kinsum li{margin:2px 0}.kinsum .miss{color:var(--mut)}
 .colhead .pickbtn{margin-left:auto}
 .pickcard{max-width:620px;width:min(620px,94vw)}
@@ -864,8 +876,10 @@ body.reading{overflow:hidden}
      <button type="button" class="mi" id="clibBtn" role="menuitem">Cover library<small>Every cover stored for any book</small></button>
      <button type="button" class="mi" id="dlBtn" role="menuitem">Download covers<small>Find covers online for your books</small></button>
      <button type="button" class="mi" id="covBtn" role="menuitem">Import covers<small>Images or ebooks, matched to your books</small></button>
+     <button type="button" class="mi" id="scanBtn" role="menuitem">Scan barcodes<small>Add books by holding them up to your camera</small></button>
      <button type="button" class="mi" id="kinBtn" role="menuitem">Import Kindle highlights<small>Your highlights and notes from My Clippings.txt</small></button>
      <button type="button" class="mi" id="exportBtn" role="menuitem">Export<small>Copy your catalog as CSV</small></button>
+     <button type="button" class="mi" id="libBtn" role="menuitem" hidden>Library folder<small>Keep your library in a synced folder to share it between computers</small></button>
      <button type="button" class="mi" id="bakBtn" role="menuitem">Back up or restore<small>Everything in one file — move your library to another copy</small></button>
      <label class="mi mchk" id="updBtn" role="menuitemcheckbox" hidden><input type="checkbox" id="updChk"><span>Update notices<small id="updSub">Checks GitHub once a day for a new version</small></span></label>
      <a class="mi" id="bugBtn" role="menuitem" href="https://github.com/mechplaysgames/Storytime/issues/new/choose" target="_blank" rel="noopener noreferrer">Report a problem<small>Opens a form on GitHub</small></a>
@@ -971,7 +985,7 @@ body.reading{overflow:hidden}
 </div></section>
 
 <section class="band yrpage" id="yrPage" hidden aria-labelledby="yrH"><div class="wrap">
- <div class="tophead"><h2 class="toptitle" id="yrH">Your year in books <span class="yrnav"><button type="button" id="yPrev" aria-label="Previous year">‹</button><select id="ySel" aria-label="Year"></select><button type="button" id="yNext" aria-label="Next year">›</button></span></h2></div>
+ <div class="tophead"><h2 class="toptitle" id="yrH">Your year in books <span class="yrnav"><button type="button" id="yPrev" aria-label="Previous year">‹</button><select id="ySel" aria-label="Year"></select><button type="button" id="yNext" aria-label="Next year">›</button></span></h2><button type="button" class="sm" id="yShare">✨ Share my year</button></div>
  <div class="yhero" id="yHero"></div>
  <div class="ygoal" id="yGoal"></div>
  <div class="ycard"><div class="ych"><h3>Month by month</h3><span class="hint">Pages read each month · books finished above each bar</span></div><div class="months" id="yMonths"></div></div>
@@ -1034,7 +1048,7 @@ body.reading{overflow:hidden}
     <div class="hint" id="cvMsg">Upload a photo or a saved image. You can also paste an image here.</div></div>
   </div>
   <div><div class="lblrow"><label for="author">Author</label><button type="button" class="lnk" data-entopen="authors">Author page</button></div><input id="author" autocomplete="off" list="authorList"><datalist id="authorList"></datalist></div>
-  <div><label for="isbn">ISBN</label><input id="isbn" inputmode="numeric" autocomplete="off"></div>
+  <div><div class="lblrow"><label for="isbn">ISBN</label><button type="button" class="lnk" id="isbnScan" title="Scan the barcode on the back of the book with your camera">📷 Scan barcode</button></div><input id="isbn" inputmode="numeric" autocomplete="off"></div>
   <div class="full fillrow" id="webRow"><span class="filllbl">Fill in details from</span><div class="acts"><button type="button" class="sm" id="netFill" hidden>The internet</button><button type="button" class="sm" id="webBtn">A web page</button><label class="btn filebtn sm"><input type="file" id="ebFile" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,application/epub+zip,application/pdf,application/x-mobipocket-ebook" hidden>An ebook file</label><button type="button" class="sm" id="aiBtn" hidden>Claude</button></div>
    <p class="hint fillmsg"><span id="webMsg"></span><span id="aiMsg"></span></p></div>
   <div id="aiRow" hidden></div>
@@ -1098,6 +1112,36 @@ body.reading{overflow:hidden}
  <textarea id="ioText" style="min-height:220px;font-size:14px"></textarea>
  <input type="file" id="ioFile" accept=".csv,text/csv,text/plain" style="margin-top:10px">
  <div class="row"><span class="hint" id="ioMsg"></span><div class="acts" style="margin-left:auto"><button type="button" id="ioClose">Close</button><button class="pri" type="button" id="ioGo">Import books</button></div></div>
+</div></div>
+
+<div class="modal" id="libf" role="dialog" aria-modal="true" aria-labelledby="libfH"><div class="card libfcard">
+ <h2 id="libfH">Library folder</h2>
+ <p class="hint">Your books, covers and ebooks are saved in this folder:</p>
+ <p class="libpath"><code id="libCur"></code> <span class="pill" id="libKind"></span></p>
+ <p class="libwarn" id="libWarn" hidden></p>
+ <details class="libhelp"><summary>Sharing your library between computers</summary>
+  <p>Put your library in a folder that a sync app keeps the same on each computer: <b>Syncthing</b>, <b>Nextcloud</b>, <b>Dropbox</b>, <b>OneDrive</b> or <b>Google Drive</b> for desktop. On the first computer, <b>move</b> your library into the synced folder. On the others, choose the same folder and <b>use the library that’s there</b>.</p>
+  <p>Changes appear on the other computer within a few seconds of the sync app copying them. Avoid changing books on two computers in the same minute: if both save at once, the sync app keeps one version and sets the other aside as a conflict copy.</p></details>
+ <label for="libPath">Folder</label>
+ <div class="librow"><input id="libPath" autocomplete="off" spellcheck="false"><button type="button" id="libCheck">Check folder</button></div>
+ <div class="libres" id="libRes" aria-live="polite"></div>
+ <div class="row"><button type="button" class="lnk" id="libDefault" hidden>Go back to the folder on this computer</button><div class="acts" style="margin-left:auto"><button type="button" id="libClose">Close</button></div></div>
+</div></div>
+
+<div class="modal" id="scan" role="dialog" aria-modal="true" aria-labelledby="scanH" style="z-index:31"><div class="card scancard">
+ <h2 id="scanH">Scan barcodes</h2>
+ <p class="hint" id="scanHint">Hold the barcode on the back of a book up to your camera, inside the frame. Keep it steady and well lit.</p>
+ <div class="scanvid"><video id="scanVid" playsinline muted></video><div class="scanbox" aria-hidden="true"><i></i></div><div class="scanflash" id="scanFlash"></div></div>
+ <p class="scanmsg" id="scanMsg" role="status"></p>
+ <ul class="scanlist" id="scanList"></ul>
+ <div class="row"><select id="scanSt" aria-label="Add scanned books as" style="width:auto"></select><div class="acts" style="margin-left:auto"><button type="button" id="scanClose">Close</button><button type="button" class="pri" id="scanAdd" disabled>Add to library</button></div></div>
+</div></div>
+
+<div class="modal" id="share" role="dialog" aria-modal="true" aria-labelledby="shareH"><div class="card sharecard">
+ <h2 id="shareH">Share my year</h2>
+ <p class="hint">A picture of your year in books, ready to post or send.</p>
+ <div class="sharepv"><img id="shareImg" alt="Your year in books"></div>
+ <div class="row"><span class="hint" id="shareMsg" aria-live="polite"></span><div class="acts" style="margin-left:auto"><button type="button" id="shareClose">Close</button><button type="button" id="shareCopy">Copy image</button><button type="button" class="pri" id="shareSave">Save image</button></div></div>
 </div></div>
 
 <div class="modal" id="kin" role="dialog" aria-modal="true" aria-labelledby="kinH"><div class="card">
@@ -2014,7 +2058,7 @@ $('rHist').addEventListener('click',async e=>{
 });
 $('cancel').onclick=closeBook;
 $('m').addEventListener('click',e=>{if(e.target===$("m"))closeBook()});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('kin').classList.contains('on')){$('kin').classList.remove('on');return}if($('pick').classList.contains('on')){$('pick').classList.remove('on');return}if($('cvPick').classList.contains('on')){closeCvPick();return}if($('clib').classList.contains('on')){$('clib').classList.remove('on');return}if($('inst').classList.contains('on')){$('inst').classList.remove('on');return}if($('dl').classList.contains('on')){$('dl').classList.remove('on');return}if($('cov').classList.contains('on')){$('cov').classList.remove('on');return}if($('srch').classList.contains('on')){closeSearch();return}if($('ent').classList.contains('on')){closeEnt();return}if($('web').classList.contains('on')){$('web').classList.remove('on');return}if($('day').classList.contains('on')){$('day').classList.remove('on');dayOpen=null;return}closeBook();$('io').classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('libf').classList.contains('on')){$('libf').classList.remove('on');return}if($('scan').classList.contains('on')){scanStop();return}if($('share').classList.contains('on')){$('share').classList.remove('on');return}if($('kin').classList.contains('on')){$('kin').classList.remove('on');return}if($('pick').classList.contains('on')){$('pick').classList.remove('on');return}if($('cvPick').classList.contains('on')){closeCvPick();return}if($('clib').classList.contains('on')){$('clib').classList.remove('on');return}if($('inst').classList.contains('on')){$('inst').classList.remove('on');return}if($('dl').classList.contains('on')){$('dl').classList.remove('on');return}if($('cov').classList.contains('on')){$('cov').classList.remove('on');return}if($('srch').classList.contains('on')){closeSearch();return}if($('ent').classList.contains('on')){closeEnt();return}if($('web').classList.contains('on')){$('web').classList.remove('on');return}if($('day').classList.contains('on')){$('day').classList.remove('on');dayOpen=null;return}closeBook();$('io').classList.remove('on')});
 $('f').addEventListener('submit',async e=>{
  e.preventDefault();if(!canEdit)return;
  const raw={};F.forEach(k=>raw[k]=$(k).value);raw.rating=rating;
@@ -2175,6 +2219,138 @@ $('ioGo').onclick=async()=>{
  catch(err){$('ioMsg').textContent=`Stopped after ${n} books: `+(err&&err.code==='quota_exceeded'?'the library is full.':'please try again in a moment.')}
  finally{$('ioGo').disabled=false}
 };
+/* ---------- library folder (desktop apps): keep the library in a synced folder ---------- */
+const libApi=async(method,body)=>{const r=await fetch('/api/library',{method,headers:{'X-Storytime':'1','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+ let j={};try{j=await r.json()}catch(e){}return {ok:r.ok,status:r.status,j}};
+let libInfoNow=null;
+async function libShow(){
+ const {j}=await libApi('GET');libInfoNow=j;
+ $('libCur').textContent=j.path||'';$('libKind').textContent=j.isDefault?'On this computer':'Shared folder';
+ $('libWarn').hidden=!j.missing;$('libWarn').textContent=j.missing?`Your library folder (${j.missing}) isn’t available right now, so this is the library saved on this computer. Check that the drive or sync folder is there, then reopen Storytime.`:'';
+ $('libDefault').hidden=!!j.isDefault;$('libRes').innerHTML='';
+ if(!$('libPath').value)$('libPath').placeholder=/Windows/.test(navigator.userAgent)?'e.g. C:\\Users\\you\\Dropbox\\Storytime':/Macintosh/.test(navigator.userAgent)?'e.g. ~/Dropbox/Storytime':'e.g. ~/Sync/Storytime';
+}
+async function libDo(mode){
+ const path=$('libPath').value.trim();$('libRes').textContent=mode==='check'?'Checking…':'Working…';
+ const {ok,status,j}=await libApi('POST',{path,mode});
+ if(!ok){$('libRes').textContent=status===409?'A library appeared in that folder. Check it again.':(j.error||'That didn’t work.');return}
+ if(mode==='check'){
+  if(j.same){$('libRes').textContent='That’s the folder you’re using now.';return}
+  const n=libInfoNow?libInfoNow.books:0;
+  $('libRes').innerHTML=j.existing
+   ?`<b>There’s already a Storytime library here${j.books>=0?` with ${j.books} book${j.books===1?'':'s'}`:''}.</b> Use it to see the same library as your other computer. Your current library (${n} book${n===1?'':'s'}) stays where it is, untouched.<div class="acts"><button type="button" class="pri" data-libgo="use">Use the library that’s there</button></div>`
+   :`<b>${esc(j.path)}</b> is ready. Your library (${n} book${n===1?'':'s'}, with its covers and ebooks) will be copied there and saved there from now on. The copy in the old folder stays as a backup until you delete it.<div class="acts"><button type="button" class="pri" data-libgo="move">Move my library here</button></div>`;
+  return}
+ $('libRes').textContent='Done. Reloading…';setTimeout(()=>location.reload(),400);
+}
+$('libBtn').onclick=()=>{$('moreMenu').open=false;$('libPath').value='';$('libf').classList.add('on');libShow().catch(()=>{$('libRes').textContent='Couldn’t reach the Storytime app.'})};
+$('libCheck').onclick=()=>libDo('check');
+$('libPath').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();libDo('check')}});
+$('libRes').addEventListener('click',e=>{const b=e.target.closest('[data-libgo]');if(b){b.disabled=true;libDo(b.dataset.libgo)}});
+$('libDefault').onclick=async()=>{$('libRes').textContent='Working…';const {ok,j}=await libApi('POST',{mode:'default'});if(ok){$('libRes').textContent='Done. Reloading…';setTimeout(()=>location.reload(),400)}else $('libRes').textContent=j.error||'That didn’t work.'};
+$('libClose').onclick=()=>$('libf').classList.remove('on');
+$('libf').addEventListener('click',e=>{if(e.target===$('libf'))$('libf').classList.remove('on')});
+// the desktop apps: show the menu item, and warn if the shared folder is missing
+if(window.__STORYTIME_STANDALONE){$('libBtn').hidden=false;
+ setTimeout(()=>libApi('GET').then(({j})=>{if(j&&j.missing)toast(`Your library folder isn’t available right now (${j.missing}). Showing the library saved on this computer.`)}).catch(()=>{}),1500)}
+// another computer changed the shared library: refresh, once nothing is open for editing
+window.addEventListener('storytime-library-changed',()=>{const go=()=>{if(document.querySelector('.modal.on')||!$('reader').hidden)return setTimeout(go,3000);location.reload()};go()});
+
+/* ---------- barcode scanning: the camera reads the ISBN (EAN-13) on the back of a book ---------- */
+// widths of the four bars/spaces of each digit, in modules; G codes are L codes reversed
+const EAN_L=['3211','2221','2122','1411','1132','1231','1114','1312','1213','3112'].map(x=>[...x].map(Number));
+const EAN_G=EAN_L.map(w=>[...w].reverse());
+const EAN_FIRST=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+// one row of brightness values → a valid EAN-13 string, or '' (the barcode may be upside down)
+function decodeEAN(row){return decodeEAN1(row)||decodeEAN1(Uint8Array.from(row).reverse())}
+function decodeEAN1(row){
+ const n=row.length;if(n<95)return '';
+ // threshold between the darkest and lightest parts of the row, smoothed a little
+ const sm=new Float32Array(n);for(let i=0;i<n;i++)sm[i]=(row[Math.max(0,i-1)]+2*row[i]+row[Math.min(n-1,i+1)])/4;
+ let lo=255,hi=0;for(const v of sm){if(v<lo)lo=v;if(v>hi)hi=v}if(hi-lo<40)return '';
+ const th=(lo+hi)/2,runs=[];let cur=sm[0]<th,w=0;
+ for(let i=0;i<n;i++){const d=sm[i]<th;if(d===cur)w++;else{runs.push([cur,w]);cur=d;w=1}}runs.push([cur,w]);
+ const near=(v,m,t)=>Math.abs(v-m)<=t;
+ for(let i=1;i+59<=runs.length;i++){
+  if(!runs[i][0])continue; // start on a bar
+  const r=runs.slice(i,i+59).map(x=>x[1]),total=r.reduce((a,b)=>a+b,0),mod=total/95;
+  if(mod<1)continue;
+  // quiet zone before, and the 1-1-1 guards at both ends and the 1-1-1-1-1 middle
+  if(runs[i-1][1]<mod*4)continue;
+  if(![0,1,2,27,28,29,30,31,56,57,58].every(k=>near(r[k],mod,mod*.75)))continue;
+  const digit=(ws,tbls)=>{const s=ws.reduce((a,b)=>a+b,0),nw=ws.map(x=>x*7/s);let best=null,bd=9;
+   for(const [tag,tbl] of tbls)tbl.forEach((p,d)=>{const e=p.reduce((a,v,j)=>a+Math.abs(v-nw[j]),0);if(e<bd){bd=e;best=[d,tag]}});return bd<1.6?best:null};
+  let par='',ds=[],ok=true;
+  for(let k=0;k<6&&ok;k++){const x=digit(r.slice(3+k*4,7+k*4),[['L',EAN_L],['G',EAN_G]]);if(!x)ok=false;else{ds.push(x[0]);par+=x[1]}}
+  for(let k=0;k<6&&ok;k++){const x=digit(r.slice(32+k*4,36+k*4),[['R',EAN_L]]);if(!x)ok=false;else ds.push(x[0])}
+  if(!ok)continue;
+  const first=EAN_FIRST.indexOf(par);if(first<0)continue;
+  const code=[first,...ds];const sum=code.slice(0,12).reduce((a,v,j)=>a+v*(j%2?3:1),0);
+  if((10-sum%10)%10!==code[12])continue;
+  return code.join('');
+ }
+ return '';
+}
+// many rows across the middle of the frame, both ways round
+function scanFrame(img,w,h){
+ const rows=[];for(let k=0;k<17;k++)rows.push(Math.round(h*(.3+.4*k/16)));
+ for(const y of rows){const row=new Uint8Array(w);for(let x=0;x<w;x++){const o=(y*w+x)*4;row[x]=(img[o]*299+img[o+1]*587+img[o+2]*114)/1000}
+  const a=decodeEAN(row);if(a)return a}
+ return '';
+}
+let scanState=null;
+async function scanStart(single){
+ scanState={single,stream:null,timer:0,last:'',hits:0,found:[]};
+ $('scanList').innerHTML='';$('scanMsg').textContent='';$('scanAdd').disabled=true;
+ $('scanSt').innerHTML=['unread','tbr','read','wishlist','interested'].map(k=>`<option value="${k}">Add as: ${esc(STATUS[k])}</option>`).join('');
+ $('scanH').textContent=single?'Scan the barcode':'Scan barcodes';$('scanAdd').hidden=$('scanSt').hidden=!!single||!canEdit;
+ $('scanHint').textContent=single?'Hold the barcode on the back of the book up to your camera, inside the frame.':'Hold each book’s barcode up to your camera, inside the frame. Every book you scan is listed below; add them all at once when you’re done.';
+ $('scan').classList.add('on');
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('scanMsg').textContent='This window can’t use a camera. Type the ISBN instead.';return}
+ try{scanState.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}},audio:false})}
+ catch(e){$('scanMsg').textContent=e&&e.name==='NotAllowedError'?'Storytime wasn’t allowed to use the camera. Allow it in your browser’s site settings, then try again.':e&&e.name==='NotFoundError'?'No camera found. Plug one in, or type the ISBN instead.':'The camera couldn’t be started.';return}
+ const v=$('scanVid');v.srcObject=scanState.stream;try{await v.play()}catch(e){}
+ const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+ const tick=()=>{if(!scanState||!scanState.stream)return;
+  if(v.videoWidth){const W=Math.min(960,v.videoWidth),H=Math.round(v.videoHeight*W/v.videoWidth);cv.width=W;cv.height=H;cx.drawImage(v,0,0,W,H);
+   const code=scanFrame(cx.getImageData(0,0,W,H).data,W,H);
+   // the same number twice in a row before trusting it
+   if(code){if(code===scanState.last)scanState.hits++;else{scanState.last=code;scanState.hits=1}if(scanState.hits===2)scanHit(code)}}
+  scanState.timer=setTimeout(tick,110)};
+ tick();
+}
+function scanStop(){if(scanState){clearTimeout(scanState.timer);if(scanState.stream)scanState.stream.getTracks().forEach(t=>t.stop());scanState.stream=null}$('scanVid').srcObject=null;$('scan').classList.remove('on')}
+async function scanHit(code){
+ const st=scanState;if(!st)return;
+ $('scanFlash').classList.add('on');setTimeout(()=>$('scanFlash').classList.remove('on'),60);
+ if(!/^97[89]/.test(code)){$('scanMsg').textContent=`That’s barcode ${code}, which isn’t a book’s ISBN. Look for the one starting 978 or 979.`;return}
+ if(st.single){$('scanMsg').textContent=`Got it: ISBN ${code}`;scanStop();$('isbn').value=code;$('isbn').dispatchEvent(new Event('input'));
+  if(!$('netFill').hidden&&!$('title').value.trim())$('netFill').click();else $('webMsg').textContent=`ISBN ${code} scanned.`;return}
+ if(st.found.some(f=>f.isbn===code)){$('scanMsg').textContent=`Already scanned ISBN ${code}.`;return}
+ const have=[...books.entries()].find(([,b])=>isbnOK(b.isbn||'')===code);
+ const it={isbn:code,title:'',author:'',have:have&&have[0],f:null,busy:!have&&(desk||mcpNS)};st.found.push(it);
+ $('scanMsg').textContent=have?`“${have[1].title}” is already in your library.`:`Scanned ISBN ${code}.`;drawScanList();
+ if(it.busy){try{const list=await netFind('isbn:'+code);it.f=list.find(x=>isbnOK(x.isbn||'')===code)||list[0]||null}catch(e){}it.busy=false;drawScanList()}
+}
+function drawScanList(){
+ const st=scanState;if(!st)return;
+ $('scanList').innerHTML=st.found.slice().reverse().map(it=>{const f=it.f,t=it.have?books.get(it.have).title:f?f.title:'',a=it.have?books.get(it.have).author:f?f.author:'';
+  return `<li>${coverHTML({title:t||'ISBN '+it.isbn,author:a})}<div><div class="t">${esc(t||(it.busy?'Looking it up…':'ISBN '+it.isbn))}</div><div class="a">${esc([a,'ISBN '+it.isbn].filter(Boolean).join(' · '))}</div></div><span class="hint" style="margin:0">${it.have?'In your library':''}</span></li>`}).join('');
+ $('scanAdd').disabled=!st.found.some(it=>!it.have);$('scanAdd').textContent=`Add ${st.found.filter(it=>!it.have).length||''} to library`.replace('  ',' ');
+}
+$('scanBtn').onclick=()=>{$('moreMenu').open=false;scanStart(false)};
+$('isbnScan').onclick=()=>scanStart(true);
+$('scanClose').onclick=scanStop;
+$('scan').addEventListener('click',e=>{if(e.target===$('scan'))scanStop()});
+$('scanAdd').onclick=async()=>{const st=scanState;if(!st||!canEdit)return;const status=$('scanSt').value;$('scanAdd').disabled=true;let n=0;
+ for(const it of st.found.filter(x=>!x.have)){const f=it.f||{};
+  const b=clean({title:f.title||('ISBN '+it.isbn),author:f.author||'',isbn:it.isbn,year:f.year,pages:f.pages,publisher:f.publisher,genre:f.genre,series:f.series,seriesN:f.seriesNumber,notes:f.description||'',status});
+  if(status==='tbr')b.queue=endOfQueue();
+  try{const id=newId();await put(id,b);it.have=id;n++}catch(e){}}
+ drawScanList();toast(`Added ${n} book${n===1?'':'s'} from the barcodes you scanned.`);
+ // books found by ISBN alone get their details filled in automatically
+ autoMeta()};
+
 /* ---------- Kindle highlights: My Clippings.txt → thoughts on the matching books ---------- */
 function parseClippings(text){
  const out=[];
@@ -3357,6 +3533,62 @@ function renderYears(){
  $('yEst').innerHTML=(noLen||clEst)?`<span>≈ marks approximate figures.${clEst?` ${clEst} book${clEst>1?'s use':' uses'} Claude’s estimate of its length.`:''}${noLen?` ${noLen} book${noLen>1?'s have':' has'} no page count and ${noLen>1?'are':'is'} counted at a typical ${typ.toLocaleString()} pages.`:''}</span>${noLen&&canEdit&&sampleOK?'<button type="button" class="sm" id="estBtn">Estimate lengths with Claude</button>':''}`:'';
 }
 $('ySel').addEventListener('change',()=>{yView=$('ySel').value;goalEdit=false;renderYears()});
+/* ---------- share my year: a 1080×1350 picture of the year ---------- */
+const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+function wrapText(c,t,x,y,w,lh,max){const words=String(t).split(/\s+/);let line='',n=0;
+ for(let i=0;i<words.length;i++){const test=line?line+' '+words[i]:words[i];
+  if(c.measureText(test).width>w&&line){if(n===max-1){while(line&&c.measureText(line+'…').width>w)line=line.slice(0,-1);c.fillText(line.replace(/[\s,.;:]+$/,'')+'…',x,y);return n+1}c.fillText(line,x,y);y+=lh;n++;line=words[i]}else line=test}
+ if(line){c.fillText(line,x,y);n++}return n}
+async function yearImage(Y){
+ const typ=typicalPages(),st=yearStats(Y,typ),W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+ const css=getComputedStyle(document.documentElement),acc=(css.getPropertyValue('--acc')||'#b0306a').trim()||'#b0306a';
+ const serif='"Young Serif", Georgia, serif',sans='"Inter Tight", system-ui, sans-serif';
+ try{await document.fonts.ready}catch(e){}
+ // night-sky background with a soft glow
+ const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#1a1230');g.addColorStop(.55,'#2a1838');g.addColorStop(1,'#120d1c');c.fillStyle=g;c.fillRect(0,0,W,H);
+ const rg=c.createRadialGradient(W*.8,H*.12,10,W*.8,H*.12,520);rg.addColorStop(0,'rgba(196,120,255,.28)');rg.addColorStop(1,'rgba(196,120,255,0)');c.fillStyle=rg;c.fillRect(0,0,W,H);
+ let seed=Y;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+ for(let i=0;i<120;i++){c.fillStyle=`rgba(255,255,255,${.15+rnd()*.5})`;c.beginPath();c.arc(rnd()*W,rnd()*H*.45,rnd()*1.6+.3,0,7);c.fill()}
+ const P=72;c.textBaseline='alphabetic';
+ c.fillStyle='rgba(255,255,255,.7)';c.font=`600 26px ${sans}`;c.fillText(String(appName||'Storytime').toUpperCase().split('').join(String.fromCharCode(8202)),P,P+20);
+ c.fillStyle='#fff';c.font=`86px ${serif}`;c.fillText(`My ${Y}`,P,P+130);c.fillText('in books',P,P+225);
+ // the three big numbers
+ const big=[[st.fin.length,st.fin.length===1?'book':'books'],[Math.round(st.pages).toLocaleString(),'pages'],[st.days,st.days===1?'reading day':'reading days']];
+ big.forEach(([v,l],i)=>{const x=P+i*320;c.fillStyle='#fff';c.font=`72px ${serif}`;c.fillText(String(v),x,P+360);c.fillStyle='rgba(255,255,255,.65)';c.font=`500 28px ${sans}`;c.fillText(l,x,P+402)});
+ // covers of the year, newest last, up to 12
+ const covs=st.fin.slice(-12),cw=150,ch=225,gap=(W-2*P-6*cw)/5,y0=P+460;
+ for(let i=0;i<covs.length;i++){const b=covs[i],x=P+(i%6)*(cw+gap),y=y0+Math.floor(i/6)*(ch+28);
+  c.save();c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=18;c.shadowOffsetY=8;c.fillStyle=colorOf(b);c.fillRect(x,y,cw,ch);c.restore();
+  const id=coverOf(b),img=id&&/^[\w-]{8,64}$/.test(id)?await loadImg('/_blob/'+id):null;
+  if(img){const r=Math.max(cw/img.width,ch/img.height),iw=img.width*r,ih=img.height*r;c.save();c.beginPath();c.rect(x,y,cw,ch);c.clip();c.drawImage(img,x+(cw-iw)/2,y+(ch-ih)/2,iw,ih);c.restore()}
+  else{c.fillStyle='rgba(255,255,255,.9)';c.font=`19px ${serif}`;wrapText(c,b.title,x+12,y+34,cw-24,23,4);c.fillStyle='rgba(255,255,255,.6)';c.font=`13px ${sans}`;wrapText(c,b.author,x+12,y+ch-16,cw-24,16,1)}}
+ if(!covs.length){c.fillStyle='rgba(255,255,255,.6)';c.font=`30px ${sans}`;c.fillText('No books finished yet. Plenty of year left!',P,y0+60)}
+ // a few highlights
+ const rows=covs.length>6?2:covs.length?1:1,y1=y0+rows*(ch+28)+40;
+ const au={};st.fin.forEach(b=>splitAuthors(b.author).forEach(a=>au[a]=(au[a]||0)+1));const topA=Object.entries(au).sort((a,b)=>b[1]-a[1])[0];
+ const fav=[...st.fin].filter(b=>b.rating).sort((a,b)=>b.rating-a.rating)[0],longest=[...st.fin].sort((a,b)=>lenOf(b,typ).n-lenOf(a,typ).n)[0];
+ const goal=+goals[String(Y)]||0;
+ const hl=[fav?['Favourite',`${fav.title} · ${fmtR(fav.rating)}★`]:null,st.genres[0]?['Top genre',st.genres[0][0]]:null,topA&&topA[1]>1?['Most-read author',`${topA[0]} · ${topA[1]} books`]:null,
+  longest&&st.fin.length>1?['Longest',`${longest.title} · ${lenOf(longest,typ).n.toLocaleString()} pages`]:null,goal?['Reading goal',st.fin.length>=goal?`${goal} books — reached! 🎉`:`${st.fin.length} of ${goal} books`]:null].filter(Boolean).slice(0,4);
+ hl.forEach(([k,v],i)=>{const y=y1+i*62;c.fillStyle=acc;c.fillRect(P,y-24,6,30);c.fillStyle='rgba(255,255,255,.6)';c.font=`500 24px ${sans}`;c.fillText(k,P+24,y);c.fillStyle='#fff';c.font=`600 30px ${sans}`;
+  let t=v;while(c.measureText(t).width>W-2*P-300&&t.length>4)t=t.slice(0,-2);if(t!==v)t=t.replace(/\s*\S?$/,'')+'…';c.fillText(t,P+300,y)});
+ c.fillStyle='rgba(255,255,255,.45)';c.font=`500 22px ${sans}`;c.textAlign='right';c.fillText(appName&&appName!=='Storytime'?'Made with Storytime':'',W-P,P+20);c.textAlign='left';
+ return cv;
+}
+let shareBlob=null;
+$('yShare').onclick=async()=>{$('share').classList.add('on');$('shareMsg').textContent='Drawing…';$('shareImg').removeAttribute('src');$('shareSave').disabled=$('shareCopy').disabled=true;
+ try{const cv=await yearImage(+yView);shareBlob=await new Promise(r=>cv.toBlob(r,'image/png'));$('shareImg').src=URL.createObjectURL(shareBlob);$('shareMsg').textContent='';$('shareSave').disabled=$('shareCopy').disabled=false;
+  $('shareCopy').hidden=!(navigator.clipboard&&window.ClipboardItem)}
+ catch(e){$('shareMsg').textContent='Couldn’t draw the picture.'}};
+const shareName=()=>`my-${yView}-in-books.png`;
+$('shareSave').onclick=async()=>{if(!shareBlob)return;
+ const dl=window.claude&&claude.use&&!window.__STORYTIME_STANDALONE?await claude.use('downloads').catch(()=>null):null;
+ if(dl){try{await dl.save({filename:shareName(),data:shareBlob});$('shareMsg').textContent=`Saved ${shareName()}.`;return}catch(e){}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(shareBlob);a.download=shareName();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60e3);
+ $('shareMsg').textContent=`Saved ${shareName()} to your downloads.`};
+$('shareCopy').onclick=async()=>{if(!shareBlob)return;try{await navigator.clipboard.write([new ClipboardItem({'image/png':shareBlob})]);$('shareMsg').textContent='Copied. Paste it into a post or message.'}catch(e){$('shareMsg').textContent='Copying images isn’t allowed here. Use Save image instead.'}};
+$('shareClose').onclick=()=>$('share').classList.remove('on');
+$('share').addEventListener('click',e=>{if(e.target===$('share'))$('share').classList.remove('on')});
 $('stats').addEventListener('click',e=>{if(e.target.closest('[data-setgoal]')){yView=String(new Date().getFullYear());goalEdit=true;location.hash='#years';setTimeout(()=>{renderYears();$('goalIn')&&$('goalIn').focus()},60)}});
 $('yPrev').onclick=()=>{const o=[...$('ySel').options].map(x=>x.value).reverse(),i=o.indexOf(yView);if(i>0){yView=o[i-1];renderYears()}};
 $('yNext').onclick=()=>{const o=[...$('ySel').options].map(x=>x.value).reverse(),i=o.indexOf(yView);if(i<o.length-1){yView=o[i+1];renderYears()}};

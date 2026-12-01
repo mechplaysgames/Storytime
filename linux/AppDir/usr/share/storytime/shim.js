@@ -107,10 +107,13 @@
 
   // keep the local server running while this window is open
   // keep the local server awake; if a newer version of Storytime has taken over, reload to get it
-  let build = null;
+  // and if the library changed on another computer (a shared sync folder), tell the page so it can refresh
+  let build = null, ext = null;
   const ping = () => api('/api/ping').then(r => r.json()).then(j => {
     const b = (j && j.build) || '';
     if (build === null) build = b; else if (b && b !== build) location.reload();
+    const x = j && j.ext;
+    if (ext === null || x === undefined) ext = x; else if (x !== ext && !pending.length) { ext = x; window.dispatchEvent(new Event('storytime-library-changed')); }
   }).catch(() => { });
-  ping(); setInterval(ping, 20000);
+  ping(); setInterval(ping, 15000);
 })();

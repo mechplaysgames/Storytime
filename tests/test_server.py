@@ -81,3 +81,73 @@ class ServerTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LibraryFolderTest(unittest.TestCase):
+    """The library can live in a shared (synced) folder; changes made there by another computer are picked up."""
+    @classmethod
+    def setUpClass(cls):
+        cls.home = tempfile.mkdtemp()
+        cls.sync = tempfile.mkdtemp()
+        cls.port = free_port()
+        env = dict(os.environ, XDG_DATA_HOME=cls.home, STORYTIME_PORT=str(cls.port))
+        cls.proc = subprocess.Popen([sys.executable, SERVER, "--no-window"], env=env,
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        for _ in range(50):
+            try:
+                socket.create_connection(("127.0.0.1", cls.port), timeout=0.2).close()
+                break
+            except OSError:
+                time.sleep(0.1)
+        cls.data = os.path.join(cls.home, "storytime")
+        with open(os.path.join(cls.data, "token")) as f:
+            cls.h = {"X-Storytime": "1", "Cookie": "st_%d=%s" % (cls.port, f.read().strip()), "Content-Type": "application/json"}
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.proc.terminate()
+        cls.proc.wait(5)
+        shutil.rmtree(cls.home, ignore_errors=True)
+        shutil.rmtree(cls.sync, ignore_errors=True)
+
+    def call(self, method, path, body=None):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        c.request(method, path, body=json.dumps(body) if body is not None else None, headers=self.h)
+        r = c.getresponse()
+        out = json.loads(r.read() or b"{}")
+        c.close()
+        return r.status, out
+
+    def test_move_use_sync_and_back(self):
+        self.call("POST", "/api/db", [{"op": "set", "path": "books/a", "data": {"title": "Mine"}}])
+        shared = os.path.join(self.sync, "Storytime")
+        st, out = self.call("POST", "/api/library", {"path": shared, "mode": "check"})
+        self.assertEqual((st, out["existing"]), (200, False))
+        st, out = self.call("POST", "/api/library", {"path": shared, "mode": "move"})
+        self.assertEqual((st, out["path"], out["books"]), (200, shared, 1))
+        self.assertTrue(os.path.isfile(os.path.join(shared, "db.json")))
+        self.assertTrue(os.path.isfile(os.path.join(self.data, "db.json")))  # the old copy stays
+        # moving onto a folder that already holds a library is refused
+        st, out = self.call("POST", "/api/library", {"path": self.data, "mode": "move"})
+        self.assertEqual((st, out.get("error")), (409, "exists"))
+        self.call("POST", "/api/library", {"path": shared, "mode": "use"})
+        # another computer writes to the shared db.json: the next read sees it, and ping says so
+        _, ping1 = self.call("GET", "/api/ping")
+        time.sleep(0.05)
+        with open(os.path.join(shared, "db.json")) as f:
+            d = json.load(f)
+        d["books/b"] = {"title": "From the laptop"}
+        with open(os.path.join(shared, "db.json"), "w") as f:
+            json.dump(d, f)
+        _, ping2 = self.call("GET", "/api/ping")
+        self.assertNotEqual(ping1["ext"], ping2["ext"])
+        _, db = self.call("GET", "/api/db")
+        self.assertIn("books/b", db)
+        # our own next change keeps theirs
+        self.call("POST", "/api/db", [{"op": "set", "path": "books/c", "data": {"title": "Also mine"}}])
+        with open(os.path.join(shared, "db.json")) as f:
+            self.assertEqual(sorted(json.load(f)), ["books/a", "books/b", "books/c"])
+        st, out = self.call("POST", "/api/library", {"path": os.path.join(self.sync, "missing", "deeper"), "mode": "check"})
+        self.assertEqual(st, 400)
+        st, out = self.call("POST", "/api/library", {"mode": "default"})
+        self.assertEqual((st, out["isDefault"], out["books"]), (200, True, 1))
