@@ -1146,7 +1146,79 @@ const starRow=r=>`<span class="sb"></span><span class="sf" style="width:${(r/5*1
 const clampP=v=>{const n=Number(v);return Number.isFinite(n)?Math.max(0,Math.min(100,Math.round(n*10)/10)):null};
 const cleanThoughts=t=>Array.isArray(t)?t.filter(x=>x&&String(x.text||'').trim()).slice(-300).map(x=>({id:String(x.id||newId()).replace(/[^\w-]/g,'').slice(0,40)||newId(),
  text:String(x.text).slice(0,4000),at:String(x.at||new Date().toISOString()).slice(0,40),p:clampP(x.p),page:num(x.page),edited:x.edited?String(x.edited).slice(0,40):undefined})):[];
-const clean=b=>({title:String(b.title||'').trim().slice(0,300),author:String(b.author||'').trim().slice(0,200),isbn:String(b.isbn||'').replace(/[^\dXx]/g,'').slice(0,13),
+const rawKey=name=>{const s=String(name||'').normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,90);return s||('n'+hash(String(name)).toString(36))};
+// the same author written different ways ("Ursula Le Guin" / "Ursula K. Le Guin") shares one key
+const AUTH_ALIAS=new Map();
+const entKey=name=>{const k=rawKey(name);return AUTH_ALIAS.get(k)||k};
+/* ---------- author names ----------
+   "King, Stephen" is one author, Stephen King; "Terry Pratchett, Neil Gaiman" is two. */
+const NAME_SUFFIX=/^(jr|sr|junior|senior|ii|iii|iv|v|phd|md|esq|obe|cbe|kbe)\.?$/i;
+const NAME_PARTICLE=/^(le|la|de|du|des|di|da|del|della|van|von|der|den|ter|ten|st|saint|al|el|bin|ibn|mac|mc|o)$/i;
+const nWords=x=>String(x).trim().split(/\s+/).filter(Boolean);
+const hasInitial=x=>nWords(x).some(w=>/^\p{L}\.?$/u.test(w)||/^(\p{L}\.){2,}$/u.test(w));
+function invertedPair(a,b){
+ const wa=nWords(a),wb=nWords(b);if(!wa.length||!wb.length||wa.length>3||wb.length>3)return false;
+ if(/\d/.test(a+b))return false;
+ return wa.length===1||wb.length===1||hasInitial(b)||NAME_PARTICLE.test(wa[0]);
+}
+function splitAuthors(str){
+ const out=[];
+ for(const chunk of String(str||'').split(/\s*(?:;|&|\band\b|\bwith\b|\/)\s*/i)){
+  const parts=chunk.split(',').map(x=>x.trim()).filter(Boolean);
+  for(let i=0;i<parts.length;i++){
+   const a=parts[i],b=parts[i+1];
+   if(b&&NAME_SUFFIX.test(b)){out.push(a+' '+b);i++;continue}
+   if(b&&invertedPair(a,b)){
+    const c=parts[i+2];
+    if(c&&NAME_SUFFIX.test(c)){out.push(`${b} ${a} ${c}`);i+=2}else{out.push(`${b} ${a}`);i++}
+    continue}
+   out.push(a)}
+ }
+ return out.map(x=>x.replace(/\s+/g,' ').trim()).filter(x=>x.length>1);
+}
+// a book's author line with "Last, First" turned round; anything else is left as written
+function tidyAuthors(str){
+ const s0=String(str||'').trim();if(!s0||!s0.includes(','))return s0;
+ const names=splitAuthors(s0);
+ const plain=s0.split(/\s*(?:;|,|&|\band\b|\bwith\b|\/)\s*/i).map(x=>x.trim()).filter(x=>x.length>1);
+ if(names.length===plain.length&&names.every((n,i)=>n===plain[i]))return s0;
+ return names.join(names.length===2?' & ':', ').replace(/, ([^,]+)$/,' & $1');
+}
+// first and last name with middle initials set aside, for spotting variants
+function nameParts(name){
+ let t=String(name).normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/\./g,'. ').toLowerCase().replace(/[^a-z\s'-]/g,' ').split(/\s+/).filter(Boolean).filter(w=>!NAME_SUFFIX.test(w));
+ if(t.length<2)return null;
+ let last=[t.pop()];while(t.length>1&&NAME_PARTICLE.test(t[t.length-1]))last.unshift(t.pop());
+ const first=t.shift(),mid=t;
+ if(first.length===1)return null; // "S. King" is too thin to match on
+ if(mid.some(w=>w.length>1))return {first,last:last.join(' '),mid:null};
+ return {first,last:last.join(' '),mid:mid.join('')};
+}
+// books already on the shelf with "Last, First" authors are turned round once, in the background
+let tidyDone=false;
+async function tidyExistingAuthors(){
+ if(tidyDone||!canEdit)return;tidyDone=true;
+ const todo=[...books.entries()].filter(([,b])=>b.author&&tidyAuthors(b.author)!==b.author);if(!todo.length)return;
+ const ex=todo[0][1].author;
+ for(const [id,b] of todo){try{await put(id,clean(b))}catch(e){}if(db)await new Promise(r=>setTimeout(r,60))}
+ quietToast(`Tidied ${todo.length} author name${todo.length===1?'':'s'} — e.g. “${ex}” is now “${tidyAuthors(ex)}”.`);
+}
+function rebuildAuthorAliases(){
+ AUTH_ALIAS.clear();
+ const groups=new Map(),seen=new Map();
+ const note=(nm,id)=>{const k=rawKey(nm);if(!seen.has(k))seen.set(k,{k,name:nm,books:0,rec:ENT.authors.map.get(k)});if(id)seen.get(k).books++};
+ for(const [id,b] of books)for(const nm of splitAuthors(b.author))note(nm,id);
+ for(const [k,r] of ENT.authors.map)if(!seen.has(k)&&r&&r.name)seen.set(k,{k,name:r.name,books:0,rec:r});
+ for(const e of seen.values()){const p=nameParts(e.name);if(!p||p.mid===null)continue;const g=p.first+'|'+p.last;if(!groups.has(g))groups.set(g,[]);groups.get(g).push({...e,mid:p.mid})}
+ for(const list of groups.values()){
+  if(list.length<2)continue;
+  // only merge when the middle initials agree (one may simply leave them out)
+  const mids=[...new Set(list.map(x=>x.mid).filter(Boolean))];if(mids.length>1&&!mids.every(m=>mids.some(n=>n.length>=m.length&&n.startsWith(m))))continue;
+  const keep=[...list].sort((x,y)=>(!!y.rec-!!x.rec)||(y.books-x.books)||(y.name.length-x.name.length))[0];
+  for(const x of list)if(x.k!==keep.k)AUTH_ALIAS.set(x.k,keep.k);
+ }
+}
+const clean=b=>({title:String(b.title||'').trim().slice(0,300),author:tidyAuthors(b.author).slice(0,200),isbn:String(b.isbn||'').replace(/[^\dXx]/g,'').slice(0,13),
  genre:String(b.genre||'').trim().slice(0,60),status:STATUS[b.status]?b.status:'unread',year:num(b.year),pages:num(b.pages),pagesEst:num(b.pagesEst),publisher:String(b.publisher||'').trim().slice(0,120),
  location:String(b.location||'').trim().slice(0,120),format:String(b.format||'Hardcover').slice(0,20),lentTo:String(b.lentTo||'').trim().slice(0,80),
  rating:qr(b.rating),notes:String(b.notes||'').slice(0,4000),added:b.added||new Date().toISOString(),updated:new Date().toISOString(),
@@ -1213,7 +1285,7 @@ async function drop(id){
  if(col){await col.doc(id).delete()} else {books.delete(id);local.save();render()}
 }
 function useLocal(msg){
- col=null;booted=true;const saved=local.load();books=new Map(Object.entries(saved));setTimeout(autoMeta,1500);setTimeout(fillGenres,2500);
+ col=null;booted=true;const saved=local.load();books=new Map(Object.entries(saved));setTimeout(autoMeta,1500);setTimeout(fillGenres,2500);setTimeout(tidyExistingAuthors,1200);
  $('notice').textContent=msg;render();
 }
 
@@ -2150,8 +2222,6 @@ const ENT_FIELDS={
  authors:[['born','Born (year)','number'],['died','Died (year)','number'],['from','From','text','e.g. Ohio, USA'],['known','Known for','text','Best-known books or series'],['website','Website','url','https://'],['bio','About','textarea','A few lines about them'],['notes','Your notes','textarea','Why you like them, what to read next…']],
  publishers:[['founded','Founded (year)','number'],['basedIn','Based in','text','e.g. London'],['parent','Part of','text','Parent company or group'],['website','Website','url','https://'],['bio','About','textarea','Imprints, what they’re known for'],['notes','Your notes','textarea','']]};
 let entKind='authors',entOpen=null;
-const entKey=name=>{const s=String(name||'').normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,90);return s||('n'+hash(String(name)).toString(36))};
-const splitAuthors=a=>String(a||'').split(/\s*(?:;|,|&|\band\b)\s*/i).map(x=>x.trim()).filter(x=>x.length>1);
 const namesOf=(kind,b)=>kind==='authors'?splitAuthors(b.author):(b.publisher&&b.publisher.trim()?[b.publisher.trim()]:[]);
 const yr=v=>{const n=parseInt(v,10);return n>0&&n<3000?n:null};
 const WKINDS={novel:'Novels',novella:'Novellas',collection:'Story collections',poetry:'Poetry',play:'Plays',nonfiction:'Non-fiction',children:'For children',other:'Other'};
@@ -2170,8 +2240,9 @@ async function entDrop(kind,id){if(db)await db.collection(kind).doc(id).delete()
 // every author/publisher: from books, plus records with no books yet
 function entIndex(kind){
  const idx=new Map();
+ if(kind==='authors')rebuildAuthorAliases();
  for(const [id,b] of books)for(const nm of namesOf(kind,b)){const k=entKey(nm);const e=idx.get(k)||{key:k,spell:{},books:[]};e.spell[nm]=(e.spell[nm]||0)+1;e.books.push(id);idx.set(k,e)}
- for(const [k,r] of ENT[kind].map){if(!idx.has(k))idx.set(k,{key:k,spell:{},books:[]})}
+ for(const [k,r] of ENT[kind].map){if(idx.has(k)||AUTH_ALIAS.has(k))continue;if(kind==='authors'&&r&&r.infoAt&&!r.fav&&!r.notes&&!r.photo&&!(r.works&&r.works.length))continue;idx.set(k,{key:k,spell:{},books:[]})}
  for(const e of idx.values()){const r=ENT[kind].map.get(e.key);e.rec=r||null;e.name=r&&r.name||Object.entries(e.spell).sort((a,b)=>b[1]-a[1])[0]?.[0]||e.key;
   const bs=e.books.map(id=>books.get(id)).filter(Boolean),rated=bs.filter(b=>b.rating>0);
   e.read=bs.filter(b=>b.status==='read').length;e.avg=rated.length?rated.reduce((s,b)=>s+b.rating,0)/rated.length:0;
@@ -4585,7 +4656,7 @@ render();route();
  col.onSnapshot(snap=>{
   books=new Map(snap.docs.map(x=>[x.id,x.data()]));
   if(!snap.metadata.fromCache){clearTimeout(timer);$('notice').textContent=canEdit?'Saved automatically and kept in sync across your devices.':''}
-  render();if(!snap.metadata.fromCache&&!booted){booted=true;autoAuthors();autoMeta();setTimeout(fillGenres,2500)}
+  render();if(!snap.metadata.fromCache&&!booted){booted=true;autoAuthors();autoMeta();setTimeout(fillGenres,2500);setTimeout(tidyExistingAuthors,1200)}
  },err=>{clearTimeout(timer);$('notice').textContent=err&&err.code==='revoked'?'':'Your library could not be loaded right now.'});
 })();
 }
