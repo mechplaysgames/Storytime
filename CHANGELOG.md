@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 (December 1, 2026)
 
 - **Use on your phone (desktop apps):** **More → Use on your phone** lets a phone or tablet on the same Wi-Fi open your library: turn it on and scan the QR code with the phone's camera. Off unless you turn it on; phones get in only through the pairing code, can't change the library folder or phone settings, and turning it off disconnects them all. On a phone, **Scan barcodes** reads the barcode from a photo.
 - **Kobo highlights:** **More → Import highlights** now reads a Kobo's `.kobo/KoboReader.sqlite` as well as a Kindle's My Clippings.txt. Highlights and your notes on them become thoughts on the matching books.
