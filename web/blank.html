@@ -2023,7 +2023,7 @@ async function ebookIntoForm(file){
  $('webMsg').textContent=n?`Read ${n} detail${n>1?'s':''} from the ${m.kind} file${m.pagesEstimated&&$('pages').value?' (page count estimated from its length)':''}. Check them before saving.`:'That file had no details the form was missing.';
  if(m.cover&&(!editCover||fresh))await uploadCover(m.cover,$('cvMsg'));
  // keep EPUB and text files with the book so they can be read here
- if(fileKind(file)&&canEdit){try{const rec=await uploadBookFile(file);if(rec){if(editing&&books.get(editing)&&!books.get(editing).file){const bb=books.get(editing);await put(editing,clean({...bb,file:rec}))}else if(!editing)pendingFile=rec;rdDrawRow()}}catch(e){}}
+ if(fileKind(file)&&canEdit){try{const rec=await uploadBookFile(file);if(rec){if(editing&&books.get(editing)&&!books.get(editing).file){const bb=books.get(editing);await put(editing,clean({...bb,file:rec}))}else if(!editing)pendingFile=rec;rdDrawRow()}}catch(e){$('webMsg').textContent+=' '+(e&&e.message||'The file couldn’t be kept for reading.')}}
  if(!fresh)return;$('title').focus();
 }
 $('netFill').onclick=netFillBook;
@@ -2035,17 +2035,17 @@ async function addEbooks(files){
  if(!canEdit){toast('Only people who can edit this library can add books.');return}
  if(files.length===1){openBook();await ebookIntoForm(files[0]);return}
  const have=new Set([...books.values()].map(b=>(b.title+'|'+b.author).toLowerCase()));
- let added=0,skipped=0,failed=[];
+ let added=0,skipped=0,failed=[],fileErr='';
  for(const [i,f] of files.entries()){
   toast(`Reading ${i+1} of ${files.length}: ${f.name}`);
   try{const m=await readEbook(f);const key=(m.title+'|'+m.author).toLowerCase();if(have.has(key)){skipped++;continue}
    let cover='';if(m.cover&&assets){try{cover=(await assets.upload(await toCoverBlob(m.cover),{type:'image/jpeg'})).id}catch(e){}}
-   let file=null;try{file=await uploadBookFile(f)}catch(e){}
+   let file=null;try{file=await uploadBookFile(f)}catch(e){fileErr=e&&e.message}
    const b=clean({...Object.fromEntries(EB_FIELDS.map(k=>[k,m[k]])),format:'E-book',status:'unread',cover,file});
    await put(newId(),b);have.add(key);added++;if(col)await new Promise(r=>setTimeout(r,150));
   }catch(e){failed.push(f.name)}
  }
- toast(`Added ${added} ebook${added===1?'':'s'}`+(skipped?` · ${skipped} already in your library`:'')+(failed.length?` · couldn’t read ${failed.length}`:'')+'.');
+ toast(`Added ${added} ebook${added===1?'':'s'}`+(skipped?` · ${skipped} already in your library`:'')+(failed.length?` · couldn’t read ${failed.length}`:'')+'.'+(fileErr?' '+fileErr:''));
 }
 $('ebMany').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';await addEbooks(fs)});
 // drag ebook files anywhere onto the page
@@ -3625,11 +3625,29 @@ let rdRef=null;
 // files: EPUB or plain text, kept with the book
 const READ_RE=/\.(epub|txt)$/i;
 const fileKind=(f)=>/\.epub$/i.test(f.name)||f.type==='application/epub+zip'?'epub':(/\.txt$/i.test(f.name)||f.type==='text/plain'?'txt':null);
+// Claude's file storage takes text but not EPUB, so an EPUB is stored as base64 text
+// behind a short header, and unpacked again when the book is opened.
+const EPUB_TAG='STORYTIME-EPUB-BASE64\n';
+const b64of=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
 async function uploadBookFile(f){
  const t=fileKind(f);if(!t||!assets)return null;
- if(f.size>60*1024*1024)throw new Error('That file is over 60 MB — too big to keep here.');
- const up=await assets.upload(f,{type:t==='epub'?'application/epub+zip':'text/plain'});
+ let blob;
+ if(t==='epub'){if(f.size>14.5*1024*1024)throw new Error('That EPUB is over 14 MB — too big to keep here.');
+  blob=new Blob([EPUB_TAG,b64of(new Uint8Array(await f.arrayBuffer()))],{type:'text/plain'})}
+ else{if(f.size>19*1024*1024)throw new Error('That text file is over 19 MB — too big to keep here.');
+  // stored as UTF-8 whatever its original encoding
+  const buf=await f.arrayBuffer();let txt=new TextDecoder('utf-8').decode(buf);if((txt.match(/\uFFFD/g)||[]).length>20)txt=new TextDecoder('windows-1252').decode(buf);
+  blob=new Blob([txt],{type:'text/plain'})}
+ let up;try{up=await assets.upload(blob,{type:'text/plain'})}
+ catch(e){throw new Error(e&&e.code==='too_large'?'That file is too big to keep here.':e&&e.code==='quota_or_state'?'Storage for this library is full.':'Couldn’t keep that file here'+(e&&e.code?` (${e.code})`:'')+'.')}
  return {id:up.id,type:t,name:String(f.name).slice(0,200),size:f.size};
+}
+// the stored bytes, unpacked if they were stored as base64 text
+async function bookFileBytes(file){
+ const r=await fetch('/_blob/'+file.id);if(!r.ok)throw new Error('The book file couldn’t be loaded.');
+ const buf=await r.arrayBuffer(),head=new TextDecoder().decode(new Uint8Array(buf,0,Math.min(buf.byteLength,EPUB_TAG.length)));
+ if(head!==EPUB_TAG)return buf;
+ const bin=atob(new TextDecoder().decode(new Uint8Array(buf,EPUB_TAG.length)).replace(/\s+/g,''));const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer;
 }
 const cleanFile=f=>f&&/^[A-Za-z0-9_-]{8,64}$/.test(String(f.id||''))&&['epub','txt'].includes(f.type)?{id:String(f.id),type:f.type,name:String(f.name||'').slice(0,200),size:Number(f.size)||0}:null;
 const cleanPos=p=>p&&Number.isFinite(Number(p.s))?{s:Math.max(0,Math.floor(Number(p.s))),f:Math.max(0,Math.min(1,Number(p.f)||0)),p:Math.max(0,Math.min(100,Number(p.p)||0))}:null;
@@ -3681,6 +3699,14 @@ async function epubBook(buf){
    const body=d.getElementsByTagName('body')[0]||d.documentElement;
    return {html:await rdSanitize(body,path,res),path}},
   async text(i){const b=await z.read(spine[i]);if(!b)return '';const d=new DOMParser().parseFromString(new TextDecoder().decode(b),'text/html');return (d.body&&d.body.textContent||'').replace(/\s+/g,' ')},
+  // when a book's own contents list is missing or thin, name each section from its opening line
+  async guessToc(){const out=[];
+   for(let i=0;i<spine.length;i++){const b=await z.read(spine[i]);if(!b)continue;const d=new DOMParser().parseFromString(new TextDecoder().decode(b),'text/html');if(!d.body)continue;
+    const all=(d.body.textContent||'').replace(/\s+/g,' ').trim();if(all.length<200&&i>0)continue;
+    const first=[...d.body.querySelectorAll('h1,h2,h3,h4,p,div')].map(e=>e.textContent.replace(/\s+/g,' ').trim()).find(t=>t);
+    const label=first&&first.length<=70?first:(all.length<200?(first||'Start').slice(0,70):'Section '+(out.length+1));
+    out.push({label,s:i,frag:'',depth:0})}
+   return out},
   close(){for(const u of urls.values())if(u)URL.revokeObjectURL(u)}};
 }
 async function rdSanitize(src,path,res){
@@ -3745,11 +3771,11 @@ async function openReader(id){
  $('rdTitle').textContent=b.title;$('rdSub').textContent=b.author||'';
  $('rdStage').innerHTML='<div class="rdload">Opening the book…</div>';rdApplyTheme();rdShowChrome(true);
  try{
-  const r=await fetch('/_blob/'+b.file.id);if(!r.ok)throw new Error('The book file couldn’t be loaded.');
-  const buf=await r.arrayBuffer();
+  const buf=await bookFileBytes(b.file);
   if(RD.doc&&RD.doc.close)RD.doc.close();
   RD.doc=b.file.type==='epub'?await epubBook(buf):txtBook(buf);
  }catch(e){$('rdStage').innerHTML=`<div class="rdload">${esc(e&&e.message||'This book couldn’t be opened.')}</div>`;return}
+ if(RD.doc.guessToc&&RD.doc.toc.length<Math.min(4,Math.ceil(RD.doc.spine.length/2))){try{const g=await RD.doc.guessToc();if(g.length>RD.doc.toc.length)RD.doc.toc=g}catch(e){}}
  RD.total=RD.doc.sizes.reduce((a,c)=>a+c,0);RD.cum=[];let c=0;for(const x of RD.doc.sizes){RD.cum.push(c);c+=x}
  // start where you left off: saved place, else the progress you'd logged
  let s=0,f=0;const p=cleanPos(b.pos);
