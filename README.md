@@ -2,7 +2,7 @@
 
 **A home for every book you own, read, lend or want: a catalog, reading tracker and e-reader in one.**
 
-![Storytime's Library page as a grid of covers, in the Galaxy theme](docs/library.png)
+![Storytime's Library page as a grid of covers, in the Galaxy theme](docs/library-1.1.png)
 
 ## Download
 
@@ -62,14 +62,14 @@ Attach an EPUB or text file to any book, or just drop the file onto the app, and
 
 PDF and Kindle files can be added to the catalog but not read in the app. DRM-protected books can't be opened.
 
-![The reader in two-page mode, showing the opening of Pride and Prejudice](docs/reader.png)
+![The reader in two-page mode, showing the opening of Pride and Prejudice](docs/reader-1.1.png)
 
 ### Make it yours
 - **Rename** your library to anything you like.
 - **Seven animated themes:** Beach, Forest, Mountains, Volcano, Patio, Campfire and Galaxy, each with day and night scenes. Or keep the plain Classic look.
 - **Back up or restore** everything in one file.
 
-![The Galaxy theme on the For you page, with the library renamed](docs/theme-galaxy.png)
+![The Galaxy theme on the For you page, with the library renamed](docs/theme-galaxy-1.1.png)
 
 ## Your data and privacy
 
