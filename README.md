@@ -2,7 +2,7 @@
 
 **A home for every book you own, read, lend or want: a catalog, reading tracker and e-reader in one.**
 
-![Storytime's library page](docs/library.png)
+![Storytime's Library page as a grid of covers, in the Galaxy theme](docs/library.png)
 
 ## Download
 
@@ -45,9 +45,7 @@ Each download's SHA-256 checksum is in `SHA256SUMS.txt` on the release page.
 - **Series:** see each series in order, what to read next and which books you're missing, and find the rest of a series online.
 - **New releases:** the newest books in every genre, out now or coming soon, live from Google Books and Open Library. Follow your favourite authors to see their new and announced books in one place.
 
-![Books as a grid of covers](docs/covers.png)
-
-![The Linux desktop app showing the library as covers, in the Galaxy theme](docs/desktop-library.png)
+![The New releases tab, with books sorted into genres](docs/new-releases.png)
 
 ![The Authors page in the Galaxy theme](docs/authors.png)
 
@@ -71,7 +69,7 @@ PDF and Kindle files can be added to the catalog but not read in the app. DRM-pr
 - **Seven animated themes:** Beach, Forest, Mountains, Volcano, Patio, Campfire and Galaxy, each with day and night scenes. Or keep the plain Classic look.
 - **Back up or restore** everything in one file.
 
-![The Galaxy theme at night](docs/theme-galaxy.png)
+![The Galaxy theme on the For you page, with the library renamed](docs/theme-galaxy.png)
 
 ## Your data and privacy
 
