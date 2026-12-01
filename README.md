@@ -45,6 +45,10 @@ Each download's SHA-256 checksum is in `SHA256SUMS.txt` on the release page.
 
 ![Books as a grid of covers](docs/covers.png)
 
+![The Linux desktop app showing the library as covers, in the Galaxy theme](docs/desktop-library.png)
+
+![The Authors page in the Galaxy theme](docs/authors.png)
+
 ### Built-in e-reader
 Attach an EPUB or text file to any book, or just drop the file onto the app, and read it right there.
 
