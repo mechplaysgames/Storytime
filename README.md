@@ -34,7 +34,7 @@ Each download's SHA-256 checksum is in `SHA256SUMS.txt` on the release page.
 - **A list or a grid of covers**, with search, genre filter and sort.
 - **Authors and publishers.** Author pages show bibliographies and details filled in automatically. "King, Stephen" and "Stephen King" are understood as the same author.
 - **Adding books:** type them in, drop in ebook files, paste a list, or search online. Details, genres and covers are filled in for you.
-- **Bring your library from Goodreads or StoryGraph:** choose your export under **More → Import a list**. Shelves, ratings, reviews and reading dates come across. (Goodreads: My Books → Import and export → Export library. StoryGraph: Manage account → Export StoryGraph library.)
+- **Bring your library from Goodreads, StoryGraph or other apps:** choose your export under **More → Import a list**. Shelves, ratings, reviews and reading dates come across. (Goodreads: My Books → Import and export → Export library. StoryGraph: Manage account → Export StoryGraph library. Exports from other apps, such as Pagebound, work too when they're CSV files.)
 - **Discover lists**, recommendations, and a cover library.
 
 ![Books as a grid of covers](docs/covers.png)

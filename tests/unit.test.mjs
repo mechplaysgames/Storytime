@@ -204,3 +204,25 @@ test('a plain list with only a Title column still imports', () => {
   assert.equal(books[0].status, 'unread');
   assert.equal(books[0].format, undefined);
 });
+
+test('other apps\' exports: common column names and status words are understood', () => {
+  const csv = 'Book Title,Author Name,ISBN_13,Status,Rating,Date Started,Date Finished,Reading Format,Page Count,Review\n' +
+    'The Lighthouse Ledger,Ada Testwright,9780123456786,finished,4.5,2024-02-20,2024-03-02,audio,320,Great.\n' +
+    'Second Book,Bea Example,,want_to_read,,,,digital,,\n' +
+    'Third Book,Cy Sample,,currently_reading,,2024-04-01,,print,,\n';
+  const { books } = imp.importRows(rowsOf(csv));
+  const [a, b, c] = books;
+  assert.equal(a.author, 'Ada Testwright');
+  assert.equal(a.isbn, '9780123456786');
+  assert.equal(a.status, 'read');
+  assert.equal(a.rating, '4.5');
+  assert.equal(a.started, '2024-02-20');
+  assert.equal(a.finished, '2024-03-02');
+  assert.equal(a.format, 'Audiobook');
+  assert.equal(a.pages, '320');
+  assert.equal(a.notes, 'Great.');
+  assert.equal(b.status, 'tbr');
+  assert.equal(b.format, 'E-book');
+  assert.equal(c.status, 'reading');
+  assert.equal(c.started, '2024-04-01');
+});
