@@ -204,7 +204,7 @@ td .bar{margin-top:6px;max-width:140px;height:5px}
 @media(max-width:600px){.coverrow{grid-template-columns:80px minmax(0,1fr)}.cvbox .cv{width:80px}}
 /* up next: TBR + interested */
 .spine.tbr::before{top:-7px;left:50%;right:auto;width:12px;height:12px;margin-left:-6px;background:#f1e6d8;border-radius:2px 2px 0 0;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
-.nextgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,3vw,40px)}
+.nextgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,3vw,40px)}.nextgrid.one{grid-template-columns:minmax(0,1fr)}
 .col h3{font:22px/1.1 "Young Serif",serif;margin:0}.col .colhead{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
 .col .lede{margin:0 0 12px}
 .quick{display:flex;gap:8px;margin-bottom:12px}.quick input{flex:1}
@@ -808,7 +808,7 @@ body.reading{overflow:hidden}
     </div></details>
   </div>
  </div>
- <nav class="tabs" aria-label="Pages"><a href="#library" id="navLib">Library</a><a href="#books" id="navBooks">Books</a><a href="#calendar" id="navCal">Calendar</a><a href="#for-you" id="navRec">For you</a><a href="#discover" id="navDisc">Discover</a><a href="#authors" id="navAuth">Authors</a><a href="#publishers" id="navPub">Publishers</a><a href="#years" id="navYears">Years</a><a href="#top-5" id="navTop">Top 5</a></nav>
+ <nav class="tabs" aria-label="Pages"><a href="#library" id="navLib">Library</a><a href="#calendar" id="navCal">Calendar</a><a href="#for-you" id="navRec">For you</a><a href="#discover" id="navDisc">Discover</a><a href="#authors" id="navAuth">Authors</a><a href="#publishers" id="navPub">Publishers</a><a href="#years" id="navYears">Years</a><a href="#top-5" id="navTop">Top 5</a></nav>
  <div class="stats lib" id="stats"></div>
 </div></header>
 
@@ -1457,7 +1457,7 @@ function pace(b){
 function renderReading(){
  const list=[...books.entries()].map(([id,b])=>({id,...b})).filter(b=>b.status==='reading')
   .sort((a,b)=>String(b.updated).localeCompare(String(a.updated)));
- $('readingBand').hidden=!list.length;if(!list.length){$('rlist').innerHTML='';return}
+ $('readingBand').hidden=!list.length;libPanels();if(!list.length){$('rlist').innerHTML='';return}
  const avg=Math.round(list.reduce((s,b)=>s+pct(b),0)/list.length);
  $('rSum').textContent=`${list.length} book${list.length>1?'s':''} on the go · ${avg}% average`;
  $('rlist').innerHTML=list.map(b=>{
@@ -3270,19 +3270,33 @@ function topText(kind){
  try{await navigator.clipboard.writeText(t);toast('Copied your list.')}catch(e){toast('Copy didn’t work in this browser.')}
 }));
 // pages: #library (default), #authors, #publishers, #top-5
+// which parts of the Library page each tab shows: Reading has the progress cards, TBR and Interested
+// their own lists with quick-add, All the shelf; the other tabs (and Reading with nothing on the go) the book list
+let curView='books';
+function libPanels(){
+ const on=curView==='books',t=libTab,rd=on&&t==='reading'&&!$('readingBand').hidden;
+ $('stats').classList.toggle('offpage',!on);
+ $('readingBand').classList.toggle('offpage',!(on&&t==='reading'));
+ $('caseBand').classList.toggle('offpage',!(on&&t==='library'));
+ $('nextBand').classList.toggle('offpage',!(on&&(t==='tbr'||t==='interested')));
+ $('tbrCol').classList.toggle('offpage',t!=='tbr');$('intCol').classList.toggle('offpage',t!=='interested');
+ $('nextGrid').classList.toggle('one',true);
+ document.querySelector('main.bookspg').classList.toggle('offpage',!on||t==='tbr'||t==='interested'||rd);
+}
 function route(){
  const h=location.hash,t=h.slice(1);
- const view=h==='#for-you'?'rec':h==='#discover'?'discover':h==='#top-5'?'top':h==='#years'?'years':h==='#authors'?'authors':h==='#publishers'?'publishers':h==='#calendar'?'cal':(h==='#books'||LTABS.some(x=>x[0]===t&&t!=='library'))?'books':'lib';
- // the book lists live on the Books page; #reading, #tbr and the rest open it filtered
- if(view==='books'){const nt=h==='#books'?'library':t;if(nt!==libTab||!route.done){libTab=nt;route.done=true;applyLibTab()}}
+ const view=h==='#for-you'?'rec':h==='#discover'?'discover':h==='#top-5'?'top':h==='#years'?'years':h==='#authors'?'authors':h==='#publishers'?'publishers':h==='#calendar'?'cal':'books';
+ // the Library page is home; #reading, #tbr and the other tabs open it on that tab
+ if(view==='books'){const nt=LTABS.some(x=>x[0]===t)?t:'library';if(nt!==libTab||!route.done){libTab=nt;route.done=true;applyLibTab()}}
  else if(!route.done){route.done=true;applyLibTab()}
- document.querySelectorAll('.lib').forEach(el=>el.classList.toggle('offpage',view!=='lib'));
+ curView=view;
  document.querySelectorAll('.books').forEach(el=>el.classList.toggle('offpage',view!=='books'));
+ libPanels();
  document.querySelectorAll('.calpg').forEach(el=>el.classList.toggle('offpage',view!=='cal'));
  if(view==='cal')renderCal();
  $('topPage').hidden=view!=='top';$('discPage').hidden=view!=='discover';$('recPage').hidden=view!=='rec';if(view==='rec')renderRecs();if(view==='discover')renderDiscover();$('yrPage').hidden=view!=='years';if(view==='years')renderYears();$('entPage').hidden=view!=='authors'&&view!=='publishers';
- $('navBooks').setAttribute('href',libTab&&libTab!=='library'?'#'+libTab:'#books');
- [['navLib','lib'],['navBooks','books'],['navCal','cal'],['navRec','rec'],['navDisc','discover'],['navAuth','authors'],['navPub','publishers'],['navYears','years'],['navTop','top']].forEach(([id,v])=>$(id).setAttribute('aria-current',v===view?'page':'false'));
+ $('navLib').setAttribute('href',libTab&&libTab!=='library'?'#'+libTab:'#library');
+ [['navLib','books'],['navCal','cal'],['navRec','rec'],['navDisc','discover'],['navAuth','authors'],['navPub','publishers'],['navYears','years'],['navTop','top']].forEach(([id,v])=>$(id).setAttribute('aria-current',v===view?'page':'false'));
  if(view==='top')renderTop();
  if(view==='authors'||view==='publishers'){if(entKind!==view){entKind=view;$('entQ').value='';$('entShow').value=''}renderEnt()}
 }
@@ -3298,7 +3312,7 @@ let libTab='library';
 function renderTabs(){
  const c={};for(const b of books.values())c[b.status]=(c[b.status]||0)+1;
  $('stabs').innerHTML=LTABS.filter(([k,,st])=>!st||c[st]||k===libTab||['reading','tbr','interested','read'].includes(k))
-  .map(([k,l,st])=>`<a href="#${k==='library'?'books':k}"${k===libTab?' aria-current="page"':''}>${esc(l)}<span>${st?(c[st]||0):books.size}</span></a>`).join('');
+  .map(([k,l,st])=>`<a href="#${k}"${k===libTab?' aria-current="page"':''}>${esc(l)}<span>${st?(c[st]||0):books.size}</span></a>`).join('');
  const cur=$('stabs').querySelector('[aria-current]');if(cur){const r=$('stabs'),o=cur.offsetLeft-r.offsetLeft;if(o<r.scrollLeft||o+cur.offsetWidth>r.scrollLeft+r.clientWidth)r.scrollLeft=Math.max(0,o-16)}
 }
 function applyLibTab(){
