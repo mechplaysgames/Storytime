@@ -13,6 +13,9 @@ curjs = json.dumps(json.load(open(cur, encoding='utf-8')), ensure_ascii=False).r
 rep("const POP=new Map();let popList='all';", "const CURATED=" + curjs + ";\nconst POP=new Map(Object.entries(CURATED));let popList='all';")
 rep(" db.collection('popular').onSnapshot(snap=>{POP.clear();snap.docs.forEach(x=>POP.set(x.id,x.data()));renderDiscover();renderRecs()},()=>{});",
     " db.collection('popular').onSnapshot(snap=>{POP.clear();for(const [k,v] of Object.entries(CURATED))POP.set(k,v);snap.docs.forEach(x=>POP.set(x.id,x.data()));renderDiscover();renderRecs()},()=>{});")
-rep(" if(u){const c=await u.canEdit();if(c===false){canEdit=false;$('editActs').querySelectorAll('#addBtn,#importBtn,#ebHead').forEach(b=>b.hidden=true);$('sub').textContent='Browse this library. Click any book for its catalog card.'}}\n if(!d){useLocal('Saved in this browser only — sign in to keep your library everywhere.');return}\n db=d;col=db.collection('books');",
-    " let uid=null;try{uid=u&&await u.id()}catch(e){}\n if(!d||!uid){useLocal('Saved in this browser only — sign in to keep your library everywhere.');return}\n // each person who opens this page gets a private library of their own\n const P=`data/users/${uid}/lib/`;db={collection:n=>d.collection(P+n),doc:p=>d.doc(P+p)};col=db.collection('books');")
+# everyone who opens the blank copy edits their own library, so the "view only" branch goes
+import re as _re
+m = _re.search(r" if\(u\)\{const c=await u\.canEdit\(\);.*?\n if\(!d\)\{useLocal\('Saved in this browser only — sign in to keep your library everywhere\.'\);return\}\n db=d;col=db\.collection\('books'\);", s, _re.S)
+assert m, 'sign-in block not found'
+s = s[:m.start()] + " let uid=null;try{uid=u&&await u.id()}catch(e){}\n if(!d||!uid){useLocal('Saved in this browser only — sign in to keep your library everywhere.');return}\n // each person who opens this page gets a private library of their own\n const P=`data/users/${uid}/lib/`;db={collection:n=>d.collection(P+n),doc:p=>d.doc(P+p)};col=db.collection('books');" + s[m.end():]
 open(out, 'w', encoding='utf-8').write(s)
