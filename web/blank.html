@@ -865,6 +865,7 @@ body.reading{overflow:hidden}
   <select id="dShow" aria-label="Show"><option value="">All books</option><option value="new">Not in my library</option><option value="have">In my library</option></select>
  </div>
  <p class="hint" id="dSrc"></p>
+ <p class="hint" id="dCv" aria-live="polite"></p>
  <div class="dgrid" id="dGrid"></div>
 </div></section>
 
@@ -2927,12 +2928,15 @@ function renderDiscover(){
    ${sort==='rank'&&popList!=='all'?`<span class="rk">${b.rank}</span>`:''}
    <button type="button" class="dcv"${own?' data-open':' tabindex="-1"'} aria-label="${esc(b.t+' by '+b.a)}">${coverHTML(own?{...own}:{title:b.t,author:b.a})}</button>
    <div class="t">${esc(b.t)}</div><div class="a">${esc(b.a)}</div>
-   <div class="meta">${[b.y,b.g,b.p?b.p+' pages':''].filter(Boolean).map(esc).join(' · ')}</div>
+   <div class="meta">${[b.y,canonGenre(b.g,b.d),b.p?b.p+' pages':''].filter(Boolean).map(esc).join(' · ')}</div>
    ${b.d?`<div class="blurb">${esc(b.d)}</div>`:''}
    ${own?`<div class="own"><span class="pill ${esc(own.status)}">${esc(STATUS[own.status])}${own.status==='reading'?' · '+pctTxt(own):''}</span>${own.rating?`<span class="stars"><span class="srow" style="--s:11px">${starRow(own.rating)}</span></span>`:''}</div>`
     :canEdit?`<select data-dadd aria-label="Add ${esc(b.t)} to your library"><option value="">+ Add…</option><option value="tbr">To be read</option><option value="interested">Interested</option><option value="wishlist">Wishlist</option><option value="unread">On my shelf</option><option value="read">I’ve read it</option></select>`:''}
   </div>`}).join('')+(items.length>240?`<p class="hint">Showing 240 of ${items.length} — search to narrow it down.</p>`:'')
   :'<div class="dempty">No books match.</div>';
+ {const shown=items.slice(0,240).filter(b=>!b.have).map(b=>({t:b.t,a:b.a,i:b.i||''})),lack=shown.filter(r=>!COVERS.has(coverKey(r.t,r.a))).length;
+  $('dCv').textContent=pc.run&&pc.page==='discPage'?`Downloading covers… ${pc.left} to go`:lack&&!canDownload()?`${lack} book${lack>1?'s':''} show a drawn cover. Real covers download automatically in the desktop apps.`:'';
+  pickCovers(shown,'discPage','dCv','#dGrid .dc')}
 }
 $('dLists').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){popList=b.dataset.l;renderDiscover()}});
 ['dQ','dSort','dShow'].forEach(k=>$(k).addEventListener('input',renderDiscover));
@@ -3051,7 +3055,7 @@ function recCard(r,i,set){
  return `<div class="dc" data-set="${set}" data-i="${i}" data-t="${esc(r.t)}" data-a="${esc(r.a)}" data-y="${r.y||''}" data-p="${r.p||''}" data-g="${esc(r.g||'')}" data-d="${esc(r.d||r.why||'')}">
   <span class="dcv" aria-hidden="true">${coverHTML({title:r.t,author:r.a})}</span>
   <div class="t">${esc(r.t)}</div><div class="a">${esc(r.a)}</div>
-  <div class="meta">${[r.y,r.g,r.p?r.p+' pages':''].filter(Boolean).map(esc).join(' · ')}</div>
+  <div class="meta">${[r.y,canonGenre(r.g,r.d||r.why),r.p?r.p+' pages':''].filter(Boolean).map(esc).join(' · ')}</div>
   ${r.because?`<span class="because" title="Because you read ${esc(r.because)}">Because you read ${esc(r.because)}</span>`:''}
   ${why?`<div class="why blurb">${esc(why)}</div>`:''}
   ${canEdit?`<select data-radd aria-label="Add ${esc(r.t)}"><option value="">+ Add…</option><option value="tbr">To be read</option><option value="interested">Interested</option><option value="wishlist">Wishlist</option><option value="read">I’ve read it</option></select>
@@ -3081,28 +3085,36 @@ function renderRecs(){
  // real covers for the picks: downloaded into the cover library, in the desktop apps
  const shown=[...ai.map(r=>({t:r.t,a:r.a,i:r.i||''})),...pop.map(r=>({t:r.t,a:r.a,i:r.i||''}))];
  const lack=shown.filter(r=>!COVERS.has(coverKey(r.t,r.a))).length;
- $('recCv').textContent=recCvLeft?`Downloading covers for these picks… ${recCvLeft} to go`:lack&&!canDownload()?`${lack} pick${lack>1?'s':''} show a drawn cover. Real covers download automatically in the desktop apps.`:'';
+ $('recCv').textContent=pc.run&&pc.page==='recPage'?`Downloading covers… ${pc.left} to go`:lack&&!canDownload()?`${lack} pick${lack>1?'s':''} show a drawn cover. Real covers download automatically in the desktop apps.`:'';
  recCovers(shown);
 }
-// fetch covers for For You picks one at a time, like author bibliographies do
-const recCvTried=new Set();let recCvRun=false,recCvLeft=0;
-async function recCovers(list){
- if(recCvRun||!canDownload()||!assets||!canEdit)return;
- const need=()=>list.filter(r=>!COVERS.has(coverKey(r.t,r.a))&&!recCvTried.has(coverKey(r.t,r.a)));
+// covers for books shown on For You and Discover: fetched one at a time into the cover library (desktop apps),
+// always working through whatever is on screen now
+const pcTried=new Set();const pc={run:false,list:[],page:'',status:'',sel:'',left:0};
+function pickCovers(list,page,status,sel){
+ Object.assign(pc,{list,page,status,sel});
+ if(pc.run||!canDownload()||!assets||!canEdit)return;
+ pcLoop();
+}
+async function pcLoop(){
+ const need=()=>pc.list.filter(r=>!COVERS.has(coverKey(r.t,r.a))&&!pcTried.has(coverKey(r.t,r.a)));
  let todo=need();if(!todo.length)return;
- recCvRun=true;
+ pc.run=true;
  try{if(await needFullAccess()!=='granted')return;
-  while(todo.length&&!$('recPage').hidden){
-   const r=todo[0],ck=coverKey(r.t,r.a);recCvTried.add(ck);recCvLeft=todo.length;$('recCv').textContent=`Downloading covers for these picks… ${recCvLeft} to go`;
+  while(todo.length&&!$(pc.page).hidden){
+   const r=todo[0],ck=coverKey(r.t,r.a);pcTried.add(ck);pc.left=todo.length;
+   const st=$(pc.status);if(st)st.textContent=`Downloading covers… ${pc.left} to go`;
    try{const f=await findCover({title:r.t,author:r.a,isbn:r.i});
     if(f){const up=await assets.upload(await toCoverBlob(f.blob),{type:'image/jpeg'});
      await coverPut(ck,{t:r.t,a:r.a,isbn:isbnOK(r.i)||'',asset:up.id,src:f.src.replace(/ \(ISBN\)/,''),at:new Date().toISOString()});
-     document.querySelectorAll('#recAi .dc,#recPop .dc').forEach(c=>{if(coverKey(c.dataset.t,c.dataset.a)===ck){const old=c.querySelector('.cv');if(old)old.outerHTML=coverHTML({title:r.t,author:r.a})}})}}
+     document.querySelectorAll(pc.sel).forEach(c=>{if(!c.dataset.id&&coverKey(c.dataset.t,c.dataset.a)===ck){const old=c.querySelector('.cv');if(old)old.outerHTML=coverHTML({title:r.t,author:r.a})}})}}
    catch(e){if(e&&e.code==='quota_or_state')break;if(/ENOENT|spawn|EPERM/i.test(String(e&&e.message||'')))break}
    todo=need();
   }
- }finally{recCvRun=false;recCvLeft=0;if(!$('recPage').hidden)renderRecs()}
+ }finally{pc.run=false;pc.left=0;const st=$(pc.status);if(st)st.textContent='';
+  if(need().length&&!$(pc.page).hidden)pcLoop()} // the list changed while finishing up
 }
+function recCovers(list){pickCovers(list,'recPage','recCv','#recAi .dc,#recPop .dc')}
 async function getRecs(){
  if(recBusy||!canEdit)return;const s=await claude.use('sample');if(!s)return;
  const {recent,dnf}=recentReads();if(!recent.length)return;
