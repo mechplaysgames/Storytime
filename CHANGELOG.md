@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Choose your cover:** in the book editor, **Find covers** gathers covers from Open Library (this ISBN and the book's other editions) and Google Books, shows them side by side with their size and source, and lets you pick the one you want. Repeats of the same picture are left out.
 - **Linux desktop app with its own window:** `Storytime-Desktop-x86_64.AppImage` opens Storytime as a normal program (own window and taskbar icon) instead of a browser tab. It shares the library with the small AppImage.
 - **Add to the app menu:** `Storytime-x86_64.AppImage --install` adds Storytime to your app menu with its icon; `--uninstall` removes it.
 - **Reading dates:** the book editor has Started and Finished dates you can set or change. A finish date marks the book as read, and the reading calendar moves to match.
