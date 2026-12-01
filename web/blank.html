@@ -578,8 +578,9 @@ td{padding:12px 10px}
 th{font-size:12.5px;text-transform:none}
 /* calendar: lighter */
 .day{min-height:106px}
-.day .covers .cv{width:46px;margin-left:-18px}
-@media(max-width:700px){.day{min-height:64px}.day .covers .cv{width:22px;margin-left:-3px}}
+.day .covers .cv{width:46px;margin-left:-6px}
+.day .cpct .pp{font-style:normal}
+@media(max-width:700px){.day{min-height:64px}.day .covers .cv{width:22px;margin-left:-3px}.day .cpct .pp{display:none}}
 .calkey{font-size:13px}
 /* book editor: one row of helpers */
 .fillrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
@@ -1868,7 +1869,11 @@ function activity(){
 function dayPct(b,key,v){
  const prev=new Date(key+'T12:00');prev.setDate(prev.getDate()-1);
  const p=v&&v.done?100:Math.round(pctAt(b,key)),before=Math.round(pctAt(b,ymd(prev)));
- return {p,gain:Math.max(0,p-before)};
+ // books tracked by pages are shown as the page reached and pages read that day
+ if(b.mode!=='percent'&&b.pages>0){const pg=Math.round(b.pages*p/100),pg0=Math.round(b.pages*before/100),g=Math.max(0,pg-pg0);
+  return {p,gain:Math.max(0,p-before),short:`p.${pg}`,html:`<i class="pp">p.</i>${pg}`,long:`Page ${pg} of ${b.pages} by the end of the day`,more:g>0?`+${g} page${g===1?'':'s'} that day`:''}}
+ const g=Math.max(0,p-before);
+ return {p,gain:g,short:`${p}%`,html:`${p}%`,long:`${p}% read by the end of the day`,more:g>0?`+${g}% that day`:''};
 }
 function renderCal(){
  const act=activity(),first=new Date(calY,calM,1),days=new Date(calY,calM+1,0).getDate(),lead=first.getDay(),t=today();
@@ -1885,8 +1890,8 @@ function renderCal(){
   // each cover carries how far into the book you were by the end of the day
   const shown=entries.slice(0,maxC).map(([id,v],i)=>{const b=books.get(id),pr=dayPct(b,key,v);
    return coverHTML(b,v.done?'done':'').replace('style="','style="--r:'+((hash(id+key)%7)-3)+'deg;').replace(/<\/div>$/,
-    `<span class="cpct" title="${esc(`${b.title}: ${pr.p}% read by the end of the day${pr.gain>0?` (+${pr.gain}% that day)`:''}`)}">${pr.p}%</span></div>`)});
-  const label=`${new Date(calY,calM,d).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}: `+(entries.length?entries.map(([id,v])=>{const b=books.get(id);return b.title+(v.done?' (finished)':` (${dayPct(b,key,v).p}% read)`)}).join(', '):'no reading logged');
+    `<span class="cpct" title="${esc(`${b.title}: ${pr.long}${pr.more?` (${pr.more})`:''}`)}">${pr.html}</span></div>`)});
+  const label=`${new Date(calY,calM,d).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}: `+(entries.length?entries.map(([id,v])=>{const b=books.get(id);return b.title+(v.done?' (finished)':` (${dayPct(b,key,v).short.replace(/^p\./,'page ')})`)}).join(', '):'no reading logged');
   cells.push(`<button class="day${key===t?' today':''}" data-d="${key}" aria-label="${esc(label)}"><span class="dn">${d}</span>${entries.length?`<span class="covers">${shown.join('')}${entries.length>maxC?`<span class="more">+${entries.length-maxC}</span>`:''}</span>`:''}</button>`);
  }
  while(cells.length%7)cells.push('<div class="day out" aria-hidden="true"></div>');
@@ -1907,7 +1912,7 @@ function renderDay(){
  const ids=Object.keys(a).filter(id=>books.has(id));
  $('dayList').innerHTML=ids.length?ids.map(id=>{const b=books.get(id),v=a[id];
   const pr=dayPct(b,key,v);
-  const what=[v.start?'Started':'',v.done?'Finished':`${pr.p}% read by the end of the day`,pr.gain>0&&!v.done?`+${pr.gain}% that day`:''].filter(Boolean).join(' · ');
+  const what=[v.start?'Started':'',v.done?'Finished':pr.long,!v.done?pr.more:''].filter(Boolean).join(' · ');
   return `<div class="dl" data-id="${esc(id)}">${coverHTML(b,v.done?'done':'')}<div><div class="t">${esc(b.title)}</div><div class="a">${esc(b.author)}</div><div class="hint">${esc(what)}</div></div>
    ${canEdit&&v.p!=null&&!v.done?'<button type="button" data-rm>Remove</button>':'<button type="button" data-open>Open</button>'}</div>`}).join('')
   :'<p class="hint">No reading logged on this day.</p>';

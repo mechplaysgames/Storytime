@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Calendar progress:** each cover on the calendar shows how far into the book you were by the end of that day. Tap a day to see how much that day added.
+- **Calendar progress:** each cover on the calendar shows how far into the book you were by the end of that day: the page you'd reached for books tracked by pages, or a percentage. Tap a day to see how much that day added.
 - Calendar covers are the right size on phones again.
 - **Import from StoryGraph:** a StoryGraph export now brings across read status, star ratings (quarter stars included), reading dates, reviews, format and tags.
 - **Exports from other apps** (such as Pagebound): common column names for titles, authors, statuses, ratings, start and finish dates and format are recognised.
