@@ -18,6 +18,8 @@ No installer is needed. Your library is stored on your computer, not online.
 
 **Linux:** make the file executable, then double-click it, or run `chmod +x Storytime-x86_64.AppImage && ./Storytime-x86_64.AppImage`. It opens in an app window if you have Chrome, Chromium, Brave, Edge or Vivaldi, including Flatpak versions, and in your default browser otherwise. To add it to your app menu, use [Gear Lever](https://flathub.org/apps/it.mijorus.gearlever) or AppImageLauncher. Gear Lever can also update Storytime for you, because the AppImage carries its update information.
 
+To open Storytime in a particular browser instead of your default one, run it once with `--browser` and the browser's name, for example `./Storytime-x86_64.AppImage --browser zen`. Zen, Firefox, LibreWolf, Floorp, Waterfox, Chrome, Chromium, Brave, Edge and Vivaldi are recognised, including Flatpak installs; any other browser works if you give its full command instead of a name. `--browser default` goes back to your default browser.
+
 **Windows:** the app isn't code-signed yet, so the first time you run it Windows shows *"Windows protected your PC"*. Choose **More info → Run anyway**.
 
 **Mac:** open the .dmg and drag Storytime into Applications. The app isn't notarized by Apple yet, so the first time you open it macOS says it can't check it for malware. Choose **Done**, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to Storytime. Storytime has no Dock icon; it runs quietly in the background while its window is open and stops on its own after you close it.

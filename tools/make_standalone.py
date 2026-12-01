@@ -11,6 +11,16 @@ s = s.replace('<head>', '<head>\n<script src="/shim.js"></script>', 1)
 s = s.replace('<title>Storytime</title>', '<title>Storytime</title>\n<link rel="icon" href="/icon.png">', 1)
 s = re.sub(r'<script type="application/json" id="claude-artifacts-manifest">.*?</script>\n?', '', s, flags=re.S)
 s = s.replace("'Saved automatically and kept in sync across your devices.'", "'Saved automatically on this computer.'")
+# the Discover lists ship inside the desktop page, as in the shareable Claude copy
+import json
+cur = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'web', 'curated.json')
+curjs = json.dumps(json.load(open(cur, encoding='utf-8')), ensure_ascii=False).replace('<', '\\u003c')
+for a, b in [("const POP=new Map();let popList='all';", "const CURATED=" + curjs + ";\nconst POP=new Map(Object.entries(CURATED));let popList='all';"),
+             (" db.collection('popular').onSnapshot(snap=>{POP.clear();snap.docs.forEach(x=>POP.set(x.id,x.data()));renderDiscover();renderRecs()},()=>{});",
+              " db.collection('popular').onSnapshot(snap=>{POP.clear();for(const [k,v] of Object.entries(CURATED))POP.set(k,v);snap.docs.forEach(x=>POP.set(x.id,x.data()));renderDiscover();renderRecs()},()=>{});")]:
+    if s.count(a) != 1:
+        sys.exit('make_standalone: could not add the Discover lists')
+    s = s.replace(a, b)
 if fonts and os.path.exists(os.path.join(fonts, 'ui.css')) and os.path.exists(os.path.join(fonts, 'reader.css')):
     s, n1 = re.subn(r'<link rel="preconnect" href="https://fonts\.googleapis\.com">\n<link href="https://fonts\.googleapis\.com/css2\?[^"]*" rel="stylesheet">',
                     '<link href="/fonts/ui.css" rel="stylesheet">', s, count=1)

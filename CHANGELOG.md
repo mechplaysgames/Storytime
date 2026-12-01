@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Choose a browser (Linux):** `--browser zen` (or firefox, librewolf, brave…) makes Storytime open in that browser instead of your default one.
+- **Covers on For You:** the desktop apps download real covers for the recommended books.
+- **Fix:** the desktop apps now include the Discover lists, so Discover and the popular picks on For You are no longer empty.
 - **One Library page:** the Books page is now Library and opens first. Its tabs hold everything that was on the old home page: Reading has the progress cards, TBR has the ordered queue with quick-add, Interested has its list with quick-add, and the stats sit above the tabs.
 - **Simpler genres:** every book now uses one of 18 genres (Fantasy, Science fiction, Horror, Mystery & thriller, Romance, Historical fiction, Literary fiction, Classics, Young adult, Children's, Comics & graphic novels, Poetry & drama, Other fiction, Biography & memoir, History, Science & nature, Self-help & psychology, Other nonfiction). Genres from websites, imports and Claude are turned into these, vague ones like "Fiction" or "General" are worked out from the book's description, and the book editor has a dropdown instead of free text. Existing books are converted once.
 - **Calendar:** "Add reading on this day" lists only books you're currently reading.

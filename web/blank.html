@@ -845,6 +845,7 @@ body.reading{overflow:hidden}
  <div class="tophead"><div><h2 class="toptitle" id="recH">For you</h2><p class="hint" id="recSub"></p></div>
   <div class="acts"><button type="button" class="pri" id="recGo" hidden>Get recommendations</button></div></div>
  <div class="recbasis" id="recBasis"></div>
+ <p class="hint" id="recCv" aria-live="polite"></p>
  <h3 class="rech" id="recAiH">Claude’s picks for you</h3>
  <p class="hint" id="recAiSub"></p>
  <div class="dgrid recgrid" id="recAi"></div>
@@ -2873,7 +2874,7 @@ const CURATED={"curated-bookclub": {"name": "Book club favourites", "group": "cu
 const POP=new Map(Object.entries(CURATED));let popList='all';
 try{for(const [k,v] of Object.entries(JSON.parse(localStorage.getItem(LS+'-popular')||'{}')))POP.set(k,v)}catch(e){}
 async function popPut(id,doc){if(db)await db.collection('popular').doc(id).set(doc);else{POP.set(id,doc);try{localStorage.setItem(LS+'-popular',JSON.stringify(Object.fromEntries(POP)))}catch(e){}renderDiscover()}}
-const cleanPop=(b,i)=>({t:strip(b.t||b.title).slice(0,300),a:strip(b.a||b.author).slice(0,200),y:yr(b.y??b.year),g:strip(b.g||b.genre||'').slice(0,60),p:num(b.p??b.pages)||null,d:strip(b.d||b.description||'').slice(0,300),i:isbnOK(b.i||b.isbn||'')||'',r:i+1});
+const cleanPop=(b,i)=>({t:strip(b.t||b.title).slice(0,300),a:strip(b.a||b.author).slice(0,200),y:yr(b.y??b.year),g:canonGenre(strip(b.g||b.genre||'').slice(0,60),b.d||b.description||''),p:num(b.p??b.pages)||null,d:strip(b.d||b.description||'').slice(0,300),i:isbnOK(b.i||b.isbn||'')||'',r:i+1});
 const LIVE=[
  ['live-week','Trending this week','https://openlibrary.org/trending/weekly.json?limit=40','works',1],
  ['live-year','Trending this year','https://openlibrary.org/trending/yearly.json?limit=50','works',2],
@@ -3077,6 +3078,30 @@ function renderRecs(){
  const pop=popularPicks(recent);
  $('recPopSub').textContent=popLists().length?(pop.length?'Popular books that match the genres and authors you’ve enjoyed lately.':'Nothing in the Discover lists matches your recent reads yet.'):'Discover lists aren’t loaded yet.';
  $('recPop').innerHTML=pop.map((r,i)=>recCard(r,i,'pop')).join('');
+ // real covers for the picks: downloaded into the cover library, in the desktop apps
+ const shown=[...ai.map(r=>({t:r.t,a:r.a,i:r.i||''})),...pop.map(r=>({t:r.t,a:r.a,i:r.i||''}))];
+ const lack=shown.filter(r=>!COVERS.has(coverKey(r.t,r.a))).length;
+ $('recCv').textContent=recCvLeft?`Downloading covers for these picks… ${recCvLeft} to go`:lack&&!canDownload()?`${lack} pick${lack>1?'s':''} show a drawn cover. Real covers download automatically in the desktop apps.`:'';
+ recCovers(shown);
+}
+// fetch covers for For You picks one at a time, like author bibliographies do
+const recCvTried=new Set();let recCvRun=false,recCvLeft=0;
+async function recCovers(list){
+ if(recCvRun||!canDownload()||!assets||!canEdit)return;
+ const need=()=>list.filter(r=>!COVERS.has(coverKey(r.t,r.a))&&!recCvTried.has(coverKey(r.t,r.a)));
+ let todo=need();if(!todo.length)return;
+ recCvRun=true;
+ try{if(await needFullAccess()!=='granted')return;
+  while(todo.length&&!$('recPage').hidden){
+   const r=todo[0],ck=coverKey(r.t,r.a);recCvTried.add(ck);recCvLeft=todo.length;$('recCv').textContent=`Downloading covers for these picks… ${recCvLeft} to go`;
+   try{const f=await findCover({title:r.t,author:r.a,isbn:r.i});
+    if(f){const up=await assets.upload(await toCoverBlob(f.blob),{type:'image/jpeg'});
+     await coverPut(ck,{t:r.t,a:r.a,isbn:isbnOK(r.i)||'',asset:up.id,src:f.src.replace(/ \(ISBN\)/,''),at:new Date().toISOString()});
+     document.querySelectorAll('#recAi .dc,#recPop .dc').forEach(c=>{if(coverKey(c.dataset.t,c.dataset.a)===ck){const old=c.querySelector('.cv');if(old)old.outerHTML=coverHTML({title:r.t,author:r.a})}})}}
+   catch(e){if(e&&e.code==='quota_or_state')break;if(/ENOENT|spawn|EPERM/i.test(String(e&&e.message||'')))break}
+   todo=need();
+  }
+ }finally{recCvRun=false;recCvLeft=0;if(!$('recPage').hidden)renderRecs()}
 }
 async function getRecs(){
  if(recBusy||!canEdit)return;const s=await claude.use('sample');if(!s)return;

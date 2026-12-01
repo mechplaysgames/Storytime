@@ -266,7 +266,77 @@ def already_running():
         return False
 
 
+# the browser Storytime opens in can be chosen: ~/.config/storytime/browser holds a name such as
+# "zen" or "firefox", or a full command; STORYTIME_BROWSER does the same for one run.
+# `Storytime-x86_64.AppImage --browser zen` saves the choice; `--browser default` clears it.
+BROWSER_FILE = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "storytime", "browser")
+# name: (programs to look for, Flatpak id, opens as an app window)
+KNOWN_BROWSERS = {
+    "zen": (["zen-browser", "zen"], "app.zen_browser.zen", False),
+    "firefox": (["firefox"], "org.mozilla.firefox", False),
+    "librewolf": (["librewolf"], "io.gitlab.librewolf-community", False),
+    "floorp": (["floorp"], "one.ablaze.floorp", False),
+    "waterfox": (["waterfox"], "net.waterfox.waterfox", False),
+    "chrome": (["google-chrome-stable", "google-chrome"], "com.google.Chrome", True),
+    "chromium": (["chromium", "chromium-browser"], "org.chromium.Chromium", True),
+    "brave": (["brave-browser", "brave"], "com.brave.Browser", True),
+    "edge": (["microsoft-edge-stable", "microsoft-edge"], "com.microsoft.Edge", True),
+    "vivaldi": (["vivaldi-stable", "vivaldi"], "com.vivaldi.Vivaldi", True),
+}
+
+
+def chosen_browser():
+    v = os.environ.get("STORYTIME_BROWSER", "").strip()
+    if not v:
+        try:
+            with open(BROWSER_FILE) as f:
+                v = next((l.strip() for l in f if l.strip() and not l.lstrip().startswith("#")), "")
+        except OSError:
+            v = ""
+    return v
+
+
+def flatpak_apps():
+    if not shutil.which("flatpak"):
+        return []
+    try:
+        return subprocess.run(["flatpak", "list", "--app", "--columns=application"], capture_output=True, text=True, timeout=10).stdout.split()
+    except Exception:
+        return []
+
+
+def launch(cmd):
+    try:
+        subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        return True
+    except OSError:
+        return False
+
+
+def open_chosen(choice, url):
+    """Open url in the browser the user picked. False if it can't be found."""
+    name = choice.lower()
+    if name in KNOWN_BROWSERS:
+        progs, fid, app = KNOWN_BROWSERS[name]
+        extra = ["--app=" + url, "--class=Storytime"] if app else ["--new-window", url]
+        for p in progs:
+            if shutil.which(p) and launch([p] + extra):
+                return True
+        if fid in flatpak_apps() and launch(["flatpak", "run", fid] + extra):
+            return True
+        return False
+    import shlex
+    try:
+        cmd = shlex.split(choice)
+    except ValueError:
+        return False
+    return bool(cmd) and (shutil.which(cmd[0]) is not None or os.path.isfile(cmd[0])) and launch(cmd + [url])
+
+
 def open_window(url):
+    choice = chosen_browser()
+    if choice and choice.lower() != "default" and open_chosen(choice, url):
+        return
     chromes = ["google-chrome-stable", "google-chrome", "chromium", "chromium-browser", "brave-browser", "brave",
                "microsoft-edge", "microsoft-edge-stable", "vivaldi-stable", "vivaldi"]
     for c in chromes:
@@ -286,8 +356,27 @@ def open_window(url):
     subprocess.Popen(["xdg-open", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
 
 
+def save_browser(choice):
+    """--browser NAME: remember which browser to open in (or "default" to forget it)."""
+    if choice.lower() == "default":
+        try:
+            os.remove(BROWSER_FILE)
+        except OSError:
+            pass
+        print("Storytime will open in your default browser.")
+        return
+    os.makedirs(os.path.dirname(BROWSER_FILE), exist_ok=True)
+    with open(BROWSER_FILE, "w") as f:
+        f.write(choice + "\n")
+    print("Storytime will open in %s. Run with --browser default to undo." % choice)
+
+
 def main():
     global last_ping, PORT
+    if "--browser" in sys.argv:
+        i = sys.argv.index("--browser")
+        if i + 1 < len(sys.argv):
+            save_browser(sys.argv[i + 1])
     link = lambda: "http://127.0.0.1:%d/?t=%s" % (PORT, TOKEN)
     if already_running():
         if "--no-window" not in sys.argv:
