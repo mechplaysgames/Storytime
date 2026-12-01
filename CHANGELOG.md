@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **What should I read next?** A button on the TBR tab picks a book for you. Narrow it by length (short, medium, long) or genre, include books already on your shelf, and keep rolling until one feels right. The next book in a series you've started, and the top of your TBR, come up more often. **Start reading** starts it straight away.
+- **Lending due dates:** add a **Due back** date when you lend a book. Overdue loans (and ones due in the next two days) show at the top of the Library page and in red on the Lent out tab, which sorts by due date.
+- **Import from Calibre:** a Calibre catalog (Convert books → Create a catalog → CSV) brings across authors, series and book numbers, ISBNs, publication years, publishers, ratings and formats.
+
 ## 1.1.0 (December 1, 2026)
 
 - **Rereads:** **↻ Read it again** on a finished book starts a new read from 0%, and the earlier one moves into the book's reading history. You can also add earlier reads by hand with their dates. Every read counts in Years, your goal and the calendar. StoryGraph imports bring in all your reads.

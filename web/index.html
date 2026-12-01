@@ -43,6 +43,10 @@
 .bookspg .tools .vbar{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.bookspg .vtog{width:max-content}.vcount{margin:0 0 0 auto!important}
 .bibline{margin-top:6px}
 .serrow{display:grid;grid-template-columns:1fr 130px;gap:14px}
+.lentrow{display:grid;grid-template-columns:1fr 150px;gap:14px}
+.pill.late{background:#b3261e;color:#fff}
+.loanwarn{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 0;padding:10px 14px;border-radius:12px;border:1px solid color-mix(in srgb,#b3261e 45%,var(--line));background:color-mix(in srgb,#b3261e 8%,transparent);font-size:14.5px}
+.loanwarn b{color:#b3261e}.loanwarn .lnk{font-size:14px}
 .gser{font-size:12px;color:var(--acc);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bgrid[data-gs=s] .gser{display:none}
 .tser{color:var(--acc);font-weight:600}
@@ -570,6 +574,12 @@ button.sm,.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
 .rdates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}.rdates .hint{grid-column:1/-1;margin:0}.rdates .hint.err{color:var(--acc)}
 @media(max-width:520px){.rdates{grid-template-columns:minmax(0,1fr)}}
 .cvpick{max-width:880px;width:min(880px,94vw)}
+.colhead .pickbtn{margin-left:auto}
+.pickcard{max-width:620px;width:min(620px,94vw)}
+.pickf{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 16px}.pickf select{width:auto}.plen{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.plen button{all:unset;cursor:pointer;padding:8px 13px;font:500 14px "Inter Tight",sans-serif;border-left:1px solid var(--line)}.plen button:first-child{border-left:0}.plen button[aria-pressed=true]{background:var(--acc);color:var(--accInk)}.plen button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.pickres{display:grid;grid-template-columns:120px 1fr;gap:18px;align-items:start;min-height:180px}.pickres .cv{width:120px}
+.pickres h3{margin:0 0 4px;font:24px/1.15 "Young Serif",serif}.pickres .why{color:var(--acc);font-weight:600;font-size:14px;margin-top:8px}
+.pickres.none{display:block;min-height:0}.pickacts{justify-content:flex-end;margin-top:18px}
 .cvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;margin:12px 0 18px;max-height:62vh;overflow:auto;padding:4px}
 .cvopt{all:unset;box-sizing:border-box;display:grid;gap:6px;cursor:pointer;border-radius:10px;padding:6px;border:2px solid transparent}
 .cvopt img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px;box-shadow:0 2px 10px rgb(0 0 0/.18);background:var(--card)}
@@ -840,7 +850,7 @@ body.reading{overflow:hidden}
    <details class="more" id="moreMenu"><summary class="btn">More<span aria-hidden="true">▾</span></summary>
     <div class="menu" role="menu">
      <label class="mi" id="ebHead" role="menuitem"><input type="file" id="ebMany" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,.txt,application/epub+zip,application/pdf,application/x-mobipocket-ebook,text/plain" multiple hidden>Add ebook files<small>EPUB, PDF, Kindle</small></label>
-     <button type="button" class="mi" id="importBtn" role="menuitem">Import a list<small>Goodreads, StoryGraph or any CSV</small></button>
+     <button type="button" class="mi" id="importBtn" role="menuitem">Import a list<small>Goodreads, StoryGraph, Calibre or any CSV</small></button>
      <button type="button" class="mi" id="installMi" role="menuitem">Install as app<small id="installMiSub">Its own window and icon on your computer</small></button>
      <button type="button" class="mi" id="renameBtn" role="menuitem">Rename<small>Call your library whatever you like</small></button>
      <button type="button" class="mi" id="themeBtn" role="menuitem">Theme<small>Beach, forest, mountains, volcano, patio, campfire, galaxy</small></button>
@@ -860,7 +870,7 @@ body.reading{overflow:hidden}
  <div class="stats lib" id="stats"></div>
 </div></header>
 
-<nav class="books subtabs" aria-label="Book lists"><div class="wrap"><div class="stab" id="stabs"></div></div></nav>
+<nav class="books subtabs" aria-label="Book lists"><div class="wrap"><div class="stab" id="stabs"></div><div class="loanwarn" id="loanWarn" role="status" hidden></div></div></nav>
 
 <section class="lib band rband" id="readingBand" hidden aria-labelledby="rTitle"><div class="wrap">
  <div class="rhead"><h2 id="rTitle">Currently reading</h2><span class="hint" id="rSum"></span></div>
@@ -876,7 +886,7 @@ body.reading{overflow:hidden}
 
 <section class="lib band nextband" id="nextBand" aria-label="Up next"><div class="wrap nextgrid" id="nextGrid">
  <div class="col" id="tbrCol">
-  <div class="colhead"><h3>To be read</h3><span class="hint" id="tbrCount"></span></div>
+  <div class="colhead"><h3>To be read</h3><span class="hint" id="tbrCount"></span><button type="button" class="sm pickbtn" id="pickBtn">🎲 What should I read next?</button></div>
   <form class="quick" id="tbrQuick"><input id="tbrIn" placeholder="Add to TBR: title — author" aria-label="Add a book to your TBR" autocomplete="off"><button class="pri">Add</button></form>
   <ol class="qlist" id="tbrList"></ol>
  </div>
@@ -987,7 +997,7 @@ body.reading{overflow:hidden}
   <select id="fGenre" aria-label="Filter by genre"><option value="">All genres</option></select>
   <select id="sort" aria-label="Sort">
    <option value="added">Recently added</option><option value="title">Title A–Z</option><option value="author">Author A–Z</option>
-   <option value="year">Year published</option><option value="rating">Rating: highest first</option><option value="ratingAsc">Rating: lowest first</option><option value="pages">Pages</option><option value="finished">Date finished</option><option value="series">Series</option>
+   <option value="year">Year published</option><option value="rating">Rating: highest first</option><option value="ratingAsc">Rating: lowest first</option><option value="pages">Pages</option><option value="finished">Date finished</option><option value="series">Series</option><option value="due">Due back</option>
   </select>
   <div class="vbar"><div class="vtog" role="group" aria-label="Show books as"><button type="button" data-bv="list" aria-pressed="true">☰ List</button><button type="button" data-bv="grid" aria-pressed="false">▦ Covers</button></div>
   <div class="vtog gsz" role="group" aria-label="Cover size" id="gSize" hidden><button type="button" data-gs="s" aria-label="Small covers" title="Small covers">S</button><button type="button" data-gs="m" aria-label="Medium covers" title="Medium covers">M</button><button type="button" data-gs="l" aria-label="Large covers" title="Large covers">L</button></div><span class="hint vcount" id="vCount"></span></div>
@@ -1029,7 +1039,7 @@ body.reading{overflow:hidden}
   <div><div class="lblrow"><label for="publisher">Publisher</label><button type="button" class="lnk" data-entopen="publishers">Publisher page</button></div><input id="publisher" autocomplete="off" list="pubList"><datalist id="pubList"></datalist></div>
   <div><label for="location">Shelf / location</label><input id="location" placeholder="e.g. Living room, top shelf" autocomplete="off"></div>
   <div><label for="format">Format</label><select id="format"><option>Hardcover</option><option>Paperback</option><option>E-book</option><option>Audiobook</option></select></div>
-  <div id="lentWrap"><label for="lentTo">Lent to</label><input id="lentTo" autocomplete="off"></div>
+  <div id="lentWrap" class="lentrow"><div><label for="lentTo">Lent to</label><input id="lentTo" autocomplete="off"></div><div><label for="lentDue">Due back</label><input id="lentDue" type="date"></div></div>
   <div class="full prog">
    <div class="phead"><label for="progress">Progress</label>
     <div class="seg" role="group" aria-label="Track by"><button type="button" data-mode="pages" aria-pressed="true">Pages</button><button type="button" data-mode="percent" aria-pressed="false">Percent</button></div></div>
@@ -1111,6 +1121,17 @@ body.reading{overflow:hidden}
  <div class="row"><button type="button" id="entDel">Delete record</button>
   <div class="acts" style="margin-left:auto"><button type="button" id="entAddBook">Add a book</button><button type="button" id="entClose">Close</button><button class="pri" id="entSave">Save</button></div></div>
 </form></div>
+
+<div class="modal" id="pick" role="dialog" aria-modal="true" aria-labelledby="pickH"><div class="card pickcard">
+ <h2 id="pickH">What should I read next?</h2>
+ <div class="pickf">
+  <div class="plen" role="group" aria-label="Length"><button type="button" data-plen="" aria-pressed="true">Any length</button><button type="button" data-plen="short" aria-pressed="false">Short</button><button type="button" data-plen="mid" aria-pressed="false">Medium</button><button type="button" data-plen="long" aria-pressed="false">Long</button></div>
+  <select id="pickGenre" aria-label="Genre"></select>
+  <label class="tog"><input type="checkbox" id="pickShelf"> Include books on my shelf</label>
+ </div>
+ <div class="pickres" id="pickRes" aria-live="polite"></div>
+ <div class="acts pickacts"><button type="button" id="pickClose">Close</button><button type="button" id="pickAgain">🎲 Another one</button><button type="button" class="pri" id="pickStart">Start reading</button></div>
+</div></div>
 
 <div class="modal" id="cvPick" role="dialog" aria-modal="true" aria-labelledby="cvPickH" style="z-index:30"><div class="card cvpick">
  <h2 id="cvPickH">Choose a cover</h2>
@@ -1387,11 +1408,15 @@ function canonGenre(raw,text){
 const clean=b=>(b=withSeries(b),{title:String(b.title||'').trim().slice(0,300),author:tidyAuthors(b.author).slice(0,200),isbn:String(b.isbn||'').replace(/[^\dXx]/g,'').slice(0,13),
  genre:canonGenre(b.genre,b.notes),status:STATUS[b.status]?b.status:'unread',year:num(b.year),pages:num(b.pages),pagesEst:num(b.pagesEst),publisher:String(b.publisher||'').trim().slice(0,120),
  series:String(b.series||'').trim().slice(0,120),seriesN:b.series&&b.seriesN!==''&&b.seriesN!=null&&Number.isFinite(Number(b.seriesN))&&Number(b.seriesN)>=0?Math.round(Number(b.seriesN)*10)/10:null,
+ lentDue:b.status==='lent'&&ISO_D.test(String(b.lentDue||''))?String(b.lentDue):'',
  location:String(b.location||'').trim().slice(0,120),format:String(b.format||'Hardcover').slice(0,20),lentTo:String(b.lentTo||'').trim().slice(0,80),
  rating:qr(b.rating),notes:String(b.notes||'').slice(0,4000),added:b.added||new Date().toISOString(),updated:new Date().toISOString(),
  cover:/^[A-Za-z0-9_-]{8,64}$/.test(String(b.cover||''))?String(b.cover):'',thoughts:cleanThoughts(b.thoughts),queue:Number.isFinite(Number(b.queue))&&b.queue!==null&&b.queue!==''?Number(b.queue):null,mode:b.mode==='percent'?'percent':'pages',progress:Math.max(0,Number(b.progress)||0),started:b.started||null,finished:b.finished||null,
  reads:cleanReads(b.reads),dnfWhy:b.status==='dnf'?String(b.dnfWhy||'').trim().slice(0,300):'',
  meta:['pending','done'].includes(b.meta)?b.meta:'',gq:b.gq?1:0,file:cleanFile(b.file),pos:cleanPos(b.pos),bm:cleanMarks(b.bm),hl:cleanHls(b.hl),log:Array.isArray(b.log)?b.log.filter(x=>x&&x.d).slice(-400).map(x=>({d:String(x.d),p:Math.max(0,Math.min(100,Math.round(Number(x.p)||0)))})):[]});
+/* lending: how many days a loan is overdue (0 or less: not yet due) */
+const loanLate=b=>b.status==='lent'&&b.lentDue?Math.round((new Date(today()+'T12:00')-new Date(b.lentDue+'T12:00'))/864e5):0;
+const loanTxt=b=>{const d=loanLate(b);return d>0?`Overdue by ${d} day${d>1?'s':''} (due ${fmtD(b.lentDue)})`:d===0?'Due back today':`Due back ${fmtD(b.lentDue)}`};
 /* rereads: each earlier read keeps its own dates; the book's started/finished are the latest read */
 const ISO_D=/^\d{4}-\d{2}-\d{2}$/;
 const cleanReads=a=>Array.isArray(a)?a.filter(r=>r&&ISO_D.test(String(r.f||''))).slice(-100).map(r=>({s:ISO_D.test(String(r.s||''))&&String(r.s)<=String(r.f)?String(r.s):null,f:String(r.f)})).sort((x,y)=>x.f.localeCompare(y.f)):[];
@@ -1505,7 +1530,7 @@ function view(){
  if(q)list=list.filter(b=>[b.title,b.author,b.isbn,b.notes,b.publisher,b.location,b.genre,b.lentTo,b.series].join(' ').toLowerCase().includes(q));
  if(fs)list=list.filter(b=>b.status===fs);
  if(fg)list=list.filter(b=>b.genre===fg);
- const by={series:(a,b)=>(!a.series)-(!b.series)||serKey(a.series).localeCompare(serKey(b.series))||(a.seriesN??999)-(b.seriesN??999)||a.title.localeCompare(b.title),title:(a,b)=>a.title.localeCompare(b.title),author:(a,b)=>(a.author.split(' ').pop()||'').localeCompare(b.author.split(' ').pop()||'')||a.title.localeCompare(b.title),
+ const by={due:(a,b)=>(!a.lentDue)-(!b.lentDue)||String(a.lentDue).localeCompare(String(b.lentDue))||a.title.localeCompare(b.title),series:(a,b)=>(!a.series)-(!b.series)||serKey(a.series).localeCompare(serKey(b.series))||(a.seriesN??999)-(b.seriesN??999)||a.title.localeCompare(b.title),title:(a,b)=>a.title.localeCompare(b.title),author:(a,b)=>(a.author.split(' ').pop()||'').localeCompare(b.author.split(' ').pop()||'')||a.title.localeCompare(b.title),
   year:(a,b)=>(b.year||0)-(a.year||0),rating:(a,b)=>(b.rating||-1)-(a.rating||-1)||a.title.localeCompare(b.title),ratingAsc:(a,b)=>(a.rating||9)-(b.rating||9)||a.title.localeCompare(b.title),pages:(a,b)=>(b.pages||0)-(a.pages||0),finished:(a,b)=>String(b.finished||'').localeCompare(String(a.finished||''))||a.title.localeCompare(b.title),added:(a,b)=>String(b.added).localeCompare(String(a.added))};
  return list.sort(by[s]||by.added);
 }
@@ -1548,7 +1573,7 @@ function render(){
  requestAnimationFrame(clampShelf);
  $('shelfCount').textContent=books.size?`Showing ${list.length} of ${books.size} books`:'An empty shelf, ready for your first book';
  $('rows').innerHTML=list.map(b=>`<tr data-id="${esc(b.id)}" tabindex="0"><td><div class="tcell"><div class="tcw${b.status==='wishlist'||b.status==='interested'?' wish':''}">${coverHTML(b,'tcv')}${(b.status==='reading'||(pct(b)>0&&pct(b)<100&&b.status!=='read'&&b.status!=='dnf'))?`<span class="tpct">${Math.round(pct(b))}%</span>`:''}</div><div><div class="t">${esc(b.title)}${b.file?'<button type="button" class="rdtag" data-read title="Read this book">📖 Read</button>':''}</div><div class="a">${b.series?`<span class="tser">${esc(serLabel(b))}</span> · `:''}${esc(b.author)}${b.thoughts&&b.thoughts.length?` · ${b.thoughts.length} thought${b.thoughts.length>1?'s':''}`:''}</div></div></div></td>
-  <td>${esc(b.genre)}</td><td><span class="pill ${esc(b.status)}">${esc(STATUS[b.status])}${b.status==='lent'&&b.lentTo?' · '+esc(b.lentTo):''}${b.status==='reading'?' · '+pctTxt(b):''}</span>
+  <td>${esc(b.genre)}</td><td><span class="pill ${esc(b.status)}${loanLate(b)>0?' late':''}">${esc(STATUS[b.status])}${b.status==='lent'&&b.lentTo?' · '+esc(b.lentTo):''}${b.status==='reading'?' · '+pctTxt(b):''}</span>${b.status==='lent'&&b.lentDue?`<div class="a">${esc(loanTxt(b))}</div>`:''}
    ${b.status==='reading'||(b.status==='lent'&&pct(b)>0)?`<div class="bar"><i style="width:${pct(b).toFixed(1)}%"></i></div>`:''}${b.status==='read'&&b.finished?`<div class="a">Finished ${esc(fmtD(b.finished))}${(b.reads||[]).length?`<span class="rrtag">Read ${finishes(b).length}×</span>`:''}</div>`:''}${b.status==='reading'&&(b.reads||[]).length?`<div class="a">${esc(nth(b.reads.length+1))} read</div>`:''}${b.status==='dnf'?`<div class="a">Stopped at ${esc(progTxt(b))}${b.dnfWhy?' · '+esc(b.dnfWhy):''}</div>`:''}</td>
   <td>${b.rating?`<span class="stars" role="img" aria-label="${fmtR(b.rating)} out of 5 stars"><span class="srow" style="--s:16px">${starRow(b.rating)}</span><b>${fmtR(b.rating)}</b></span>`:''}</td>
   <td class="n">${esc(b.year??'')}</td><td class="n">${b.pages?esc(b.pages.toLocaleString()):''}</td><td>${esc(b.location)}</td></tr>`).join('');
@@ -1561,6 +1586,7 @@ function render(){
  renderReading();
  renderNext();
  renderSeries();
+ renderLoans();
  deskBadge();
  if(!$('topPage').hidden)renderTop();
  if(!$('yrPage').hidden)renderYears();
@@ -1578,6 +1604,52 @@ function clampShelf(){const sh=$('shelf'),btn=$('shelfMore');const mobile=matchM
  btn.textContent=shelfOpen?'Show less':`Show all ${$('shelf').querySelectorAll('.fb').length} books`}
 document.addEventListener('click',e=>{if(e.target.id==='shelfMore'){shelfOpen=!shelfOpen;clampShelf();if(!shelfOpen)$('caseBand').scrollIntoView({block:'start'})}});
 
+/* ---------- what to read next: one pick from your TBR (and shelf), by length and genre ---------- */
+let pickLen='',pickCur=null,pickSeen=[];
+function pickPool(){
+ const typ=typicalPages(),g=$('pickGenre').value,sts=$('pickShelf').checked?['tbr','unread']:['tbr'];
+ return [...books.entries()].map(([id,b])=>({id,...b})).filter(b=>sts.includes(b.status)&&(!g||b.genre===g)&&(()=>{const n=b.pages||b.pagesEst||0;
+  return !pickLen||(n&&(pickLen==='short'?n<250:pickLen==='mid'?n>=250&&n<=450:n>450))})());
+}
+function pickWhy(b){
+ const tbr=tbrSorted(),i=tbr.findIndex(x=>x.id===b.id);
+ // the next book in a series you've started beats everything else
+ const g=b.series&&seriesGroups().find(x=>x.key===serKey(b.series));
+ if(g&&g.next&&g.next.own&&g.next.own.id===b.id&&g.read)return `Next in ${g.name}: you’ve read ${g.read} of ${g.total}.`;
+ if(i===0)return 'Top of your TBR.';
+ if(i>0)return `Number ${i+1} on your TBR.`;
+ const days=b.added?Math.round((Date.now()-new Date(b.added))/864e5):0;
+ return days>60?`On your shelf for ${days>=730?Math.floor(days/365)+' years':days>=365?'over a year':Math.round(days/30)+' months'}.`:'On your shelf.';
+}
+function drawPick(){
+ const pool=pickPool();
+ if(!pool.length){pickCur=null;$('pickRes').className='pickres none';$('pickRes').innerHTML=`<p class="hint">Nothing ${$('pickShelf').checked?'on your TBR or shelf':'on your TBR'} matches. ${$('pickShelf').checked?'':'Try including books on your shelf, or '}try another length or genre.</p>`;$('pickStart').disabled=$('pickAgain').disabled=true;return}
+ // series you're in the middle of, and the top of the TBR, come up more often
+ const w=b=>{let x=1;const g=b.series&&seriesGroups().find(s=>s.key===serKey(b.series));if(g&&g.read&&g.next&&g.next.own&&g.next.own.id===b.id)x+=3;const i=tbrSorted().findIndex(t=>t.id===b.id);if(i>=0&&i<3)x+=3-i;if(pickSeen.includes(b.id))x*=0.05;return x};
+ const tot=pool.reduce((s,b)=>s+w(b),0);let r=Math.random()*tot,b=pool[0];for(const x of pool){r-=w(x);if(r<=0){b=x;break}}
+ pickCur=b.id;pickSeen=[b.id,...pickSeen.filter(x=>x!==b.id)].slice(0,Math.max(1,pool.length-1));
+ $('pickRes').className='pickres';$('pickStart').disabled=$('pickAgain').disabled=false;$('pickAgain').disabled=pool.length<2;
+ $('pickRes').innerHTML=`${coverHTML(b)}<div><h3>${esc(b.title)}</h3><div class="hint" style="margin:0">${esc([b.author,b.series?serLabel(b):'',b.genre,(b.pages||b.pagesEst)?(b.pages||b.pagesEst)+' pages':''].filter(Boolean).join(' · '))}</div>
+  <div class="why">${esc(pickWhy(b))}</div><p><button type="button" class="lnk" data-pickopen>Open the book</button></p></div>`;
+}
+$('pickBtn').onclick=()=>{const gs=[...new Set([...books.values()].filter(b=>['tbr','unread'].includes(b.status)).map(b=>b.genre).filter(Boolean))].sort();
+ $('pickGenre').innerHTML='<option value="">Any genre</option>'+gs.map(g=>`<option>${esc(g)}</option>`).join('');
+ $('pickShelf').checked=![...books.values()].some(b=>b.status==='tbr');pickSeen=[];drawPick();$('pick').classList.add('on');$('pickStart').hidden=!canEdit};
+$('pick').addEventListener('click',e=>{if(e.target===$('pick'))$('pick').classList.remove('on');
+ const l=e.target.closest('[data-plen]');if(l){pickLen=l.dataset.plen;$('pick').querySelectorAll('[data-plen]').forEach(x=>x.setAttribute('aria-pressed',x===l));pickSeen=[];drawPick()}
+ if(e.target.closest('[data-pickopen]')&&pickCur){$('pick').classList.remove('on');openBook(pickCur)}});
+['pickGenre','pickShelf'].forEach(k=>$(k).addEventListener('change',()=>{pickSeen=[];drawPick()}));
+$('pickAgain').onclick=drawPick;$('pickClose').onclick=()=>$('pick').classList.remove('on');
+$('pickStart').onclick=()=>{const id=pickCur,b=id&&books.get(id);if(!b)return;$('pick').classList.remove('on');setStatus(id,'reading',{progress:0},`Started “${b.title}”. Enjoy!`)};
+
+/* ---------- loans that are overdue, or due in the next few days ---------- */
+function renderLoans(){
+ const late=[...books.entries()].map(([id,b])=>({id,...b})).filter(b=>b.status==='lent'&&b.lentDue&&loanLate(b)>=-2).sort((a,b)=>a.lentDue.localeCompare(b.lentDue));
+ const el=$('loanWarn');el.hidden=!late.length;if(!late.length){el.innerHTML='';return}
+ const over=late.filter(b=>loanLate(b)>0).length;
+ el.innerHTML=`<span>${over?`<b>${over} loan${over>1?'s are':' is'} overdue.</b>`:'<b>Due back soon:</b>'}</span>`+late.slice(0,4).map(b=>`<button type="button" class="lnk" data-loan="${esc(b.id)}">${esc(b.title)}</button><span class="hint" style="margin:0">${esc((b.lentTo?b.lentTo+' · ':'')+loanTxt(b).replace(/^Overdue by/,'overdue by').replace(/^Due back/,'due'))}</span>`).join(' ')+(late.length>4?`<a class="lnk" href="#lent">and ${late.length-4} more</a>`:'');
+}
+$('loanWarn').addEventListener('click',e=>{const b=e.target.closest('[data-loan]');if(b)openBook(b.dataset.loan)});
 /* ---------- series: your books in order, what's next, and the ones you don't have yet ---------- */
 const SER_NET={};try{Object.assign(SER_NET,JSON.parse(localStorage.getItem(LS+'-series1')||'{}'))}catch(e){}
 const serSave=()=>{try{localStorage.setItem(LS+'-series1',JSON.stringify(SER_NET))}catch(e){}};
@@ -1760,7 +1832,7 @@ $('rlist').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('
 /* ---------- editor ---------- */
 $('status').innerHTML=Object.entries(STATUS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 $('fStatus').innerHTML+=Object.entries(STATUS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
-const F=['title','author','isbn','genre','status','year','pages','series','seriesN','publisher','location','format','lentTo','notes'];
+const F=['title','author','isbn','genre','status','year','pages','series','seriesN','publisher','location','format','lentTo','lentDue','notes'];
 function drawRate(show){
  const v=show??rating,el=$('rate');
  el.innerHTML=starRow(v);
@@ -1889,7 +1961,7 @@ $('rHist').addEventListener('click',async e=>{
 });
 $('cancel').onclick=closeBook;
 $('m').addEventListener('click',e=>{if(e.target===$("m"))closeBook()});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('cvPick').classList.contains('on')){closeCvPick();return}if($('clib').classList.contains('on')){$('clib').classList.remove('on');return}if($('inst').classList.contains('on')){$('inst').classList.remove('on');return}if($('dl').classList.contains('on')){$('dl').classList.remove('on');return}if($('cov').classList.contains('on')){$('cov').classList.remove('on');return}if($('srch').classList.contains('on')){closeSearch();return}if($('ent').classList.contains('on')){closeEnt();return}if($('web').classList.contains('on')){$('web').classList.remove('on');return}if($('day').classList.contains('on')){$('day').classList.remove('on');dayOpen=null;return}closeBook();$('io').classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('pick').classList.contains('on')){$('pick').classList.remove('on');return}if($('cvPick').classList.contains('on')){closeCvPick();return}if($('clib').classList.contains('on')){$('clib').classList.remove('on');return}if($('inst').classList.contains('on')){$('inst').classList.remove('on');return}if($('dl').classList.contains('on')){$('dl').classList.remove('on');return}if($('cov').classList.contains('on')){$('cov').classList.remove('on');return}if($('srch').classList.contains('on')){closeSearch();return}if($('ent').classList.contains('on')){closeEnt();return}if($('web').classList.contains('on')){$('web').classList.remove('on');return}if($('day').classList.contains('on')){$('day').classList.remove('on');dayOpen=null;return}closeBook();$('io').classList.remove('on')});
 $('f').addEventListener('submit',async e=>{
  e.preventDefault();if(!canEdit)return;
  const raw={};F.forEach(k=>raw[k]=$(k).value);raw.rating=rating;
@@ -1972,7 +2044,7 @@ const SHELF_SKIP=/^(read|to-read|currently-reading|did-not-finish|dnf|paused|fav
 function importFormat(v){
  const f=String(v||'').toLowerCase();if(!f)return '';
  if(/audio/.test(f))return 'Audiobook';
- if(/kindle|e-?book|digital|nook|kobo|epub|pdf|tandem/.test(f))return 'E-book';
+ if(/kindle|e-?book|digital|nook|kobo|epub|pdf|tandem|mobi|azw/.test(f))return 'E-book';
  if(/paperback|mass market|trade/.test(f))return 'Paperback';
  if(/hardcover|hardback|board book|library binding/.test(f))return 'Hardcover';
  return '';
@@ -1981,10 +2053,10 @@ const importHead=h=>String(h||'').replace(/^\uFEFF/,'').trim().toLowerCase().rep
 function importRows(rows){
  const head=rows[0].map(importHead);
  const ix=(...names)=>{for(const n of names){const i=head.indexOf(n);if(i>=0)return i}return -1};
- const source=head.includes('read status')||head.includes('isbn/uid')||head.includes('star rating')?'StoryGraph':head.includes('exclusive shelf')||head.includes('book id')?'Goodreads':'';
+ const source=head.includes('read status')||head.includes('isbn/uid')||head.includes('star rating')?'StoryGraph':head.includes('exclusive shelf')||head.includes('book id')?'Goodreads':head.includes('title sort')||head.includes('author sort')||head.includes('series index')?'Calibre':'';
  const m={title:ix('title','book title'),author:ix('author','authors','author(s)','author name','author names','primary author'),
   isbn:ix('isbn13','isbn 13','isbn','isbn/uid','isbn10','isbn 10'),isbn10:ix('isbn','isbn10','isbn 10'),
-  year:ix('original publication year','year published','publication year','published year','year','published','publication date','release date'),
+  year:ix('original publication year','year published','publication year','published year','year','published','publication date','release date','pubdate'),identifiers:ix('identifiers'),formats:ix('formats'),
   pages:ix('number of pages','pages','page count','num pages','total pages'),publisher:ix('publisher'),
   rating:ix('my rating','star rating','rating','your rating','user rating','stars'),
   shelf:ix('exclusive shelf','read status','reading status','status','shelf'),
@@ -2007,13 +2079,18 @@ function importRows(rows){
   const st=g('shelf').toLowerCase();
   const status=IMPORT_STATUS[st]||IMPORT_STATUS[st.replace(/_/g,'-')]||IMPORT_STATUS[st.replace(/[_-]+/g,' ')]||'unread';
   const added=dt(g('added'));
-  const rec={series:g('series'),seriesN:g('seriesN'),title:g('title'),author:g('author'),isbn:isbnOk(g('isbn'))||isbnOk(g('isbn10')),year:g('year'),pages:g('pages'),publisher:g('publisher'),
+  // Calibre: "isbn:978…,goodreads:123" identifiers, ISO publication dates, ratings out of 10, "epub, pdf" formats
+  const idIsbn=(g('identifiers').match(/isbn:([\dXx-]{10,17})/i)||[])[1]||'';
+  const yv=g('year'),yy=/^\d{4}-\d\d/.test(yv)?yv.slice(0,4):yv;
+  const rec={series:g('series'),seriesN:g('seriesN'),title:g('title'),author:g('author'),isbn:isbnOk(g('isbn'))||isbnOk(g('isbn10'))||isbnOk(idIsbn),year:+yy>=1000?yy:(/^\d{4}$/.test(yy)?'':yy),pages:g('pages'),publisher:g('publisher'),
    rating:g('rating'),status,genre:genre.replace(/-/g,' ').replace(/^\w/,c=>c.toUpperCase()).slice(0,60),
    notes:[plain(g('review')),plain(g('pnotes'))].filter(Boolean).join('\n\n'),location:g('location'),
    started,finished:status==='read'||status==='dnf'?finished:null,reads,progress:g('progress'),mode:g('mode'),
-   format:importFormat(g('format'))||(source?'':undefined),added:added?added+'T12:00:00.000Z':undefined};
+   format:importFormat(g('format'))||importFormat(g('formats'))||(source?'':undefined),added:added?added+'T12:00:00.000Z':undefined};
   if(!rec.format)delete rec.format;
   return rec}).filter(b=>b.title);
+ // Calibre stores ratings out of 10 in some exports
+ if(source==='Calibre'&&books.some(b=>Number(b.rating)>5))books.forEach(b=>{if(b.rating)b.rating=Number(b.rating)/2});
  return {source,books};
 }
 function toBooks(text){
@@ -2024,7 +2101,7 @@ function toBooks(text){
 }
 $('importBtn').onclick=()=>{
  $('ioTitle').textContent='Import books';$('ioGo').hidden=false;$('ioFile').hidden=false;$('ioText').value='';$('ioText').readOnly=false;$('ioMsg').textContent='';
- $('ioHint').textContent='Choose a Goodreads export (My Books → Import and export → Export library) or a StoryGraph export (Manage account → Export StoryGraph library), and your shelves, ratings, reviews and dates come across. You can also paste any CSV with a Title column, or one book per line (“Title — Author”).';
+ $('ioHint').textContent='Choose a Goodreads export (My Books → Import and export → Export library), a StoryGraph export (Manage account → Export StoryGraph library) or a Calibre catalog (Convert books → Create a catalog → CSV), and your shelves, ratings, reviews and dates come across. You can also paste any CSV with a Title column, or one book per line (“Title — Author”).';
  $('io').classList.add('on');$('ioText').focus();
 };
 $('ioFile').addEventListener('change',async e=>{const f=e.target.files[0];if(f)$('ioText').value=await f.text()});
@@ -3866,7 +3943,7 @@ function applyLibTab(){
  const t=LTABS.find(x=>x[0]===libTab)||LTABS[0],all=t[0]==='library';
  $('fStatus').value=t[2]&&t[2][0]!=='#'?t[2]:'';
  // the list sorts by what matters for the tab, unless you've picked a sort yourself
- if(!userSorted)$('sort').value=libTab==='read'?'finished':libTab==='tbr'?'added':'added';
+ if(!userSorted)$('sort').value=libTab==='read'?'finished':libTab==='lent'?'due':libTab==='tbr'?'added':'added';
  render();
 }
 let userSorted=false;try{userSorted=!!localStorage.getItem(LS+'-sort')}catch(e){}
