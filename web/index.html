@@ -541,7 +541,7 @@ button.sm,.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
 .dpager{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:22px}
 .dpager button{min-width:40px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 .dpager button[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.dpager button:disabled{opacity:.4;cursor:default}
-.dpager .gap{color:var(--mut);padding:0 2px}.dpager .hint{margin-left:auto}
+.dpager .gap{color:var(--mut);padding:0 2px}.dc .rk.soon{width:auto;padding:0 8px;font-size:11px;background:var(--acc);color:var(--accInk)}.dpager .hint{margin-left:auto}
 .mver{padding:10px 12px 4px;margin-top:4px;border-top:1px solid var(--line);font-size:12px;color:var(--mut)}.mver a{color:inherit}
 .mi:hover,.mi:focus-visible{background:var(--card)}
 /* five headline numbers */
@@ -812,7 +812,7 @@ body.reading{overflow:hidden}
     </div></details>
   </div>
  </div>
- <nav class="tabs" aria-label="Pages"><a href="#library" id="navLib">Library</a><a href="#calendar" id="navCal">Calendar</a><a href="#for-you" id="navRec">For you</a><a href="#discover" id="navDisc">Discover</a><a href="#authors" id="navAuth">Authors</a><a href="#publishers" id="navPub">Publishers</a><a href="#years" id="navYears">Years</a><a href="#top-5" id="navTop">Top 5</a></nav>
+ <nav class="tabs" aria-label="Pages"><a href="#library" id="navLib">Library</a><a href="#calendar" id="navCal">Calendar</a><a href="#for-you" id="navRec">For you</a><a href="#discover" id="navDisc">Discover</a><a href="#new-releases" id="navNew">New releases</a><a href="#authors" id="navAuth">Authors</a><a href="#publishers" id="navPub">Publishers</a><a href="#years" id="navYears">Years</a><a href="#top-5" id="navTop">Top 5</a></nav>
  <div class="stats lib" id="stats"></div>
 </div></header>
 
@@ -856,6 +856,21 @@ body.reading{overflow:hidden}
  <h3 class="rech">From popular lists</h3>
  <p class="hint" id="recPopSub"></p>
  <div class="dgrid recgrid" id="recPop"></div>
+</div></section>
+
+<section class="band discpage" id="newPage" hidden aria-labelledby="newH"><div class="wrap">
+ <div class="tophead"><div><h2 class="toptitle" id="newH">New releases</h2><p class="hint" id="nSub"></p></div>
+  <div class="acts"><button type="button" id="nRefresh">Check again</button></div></div>
+ <p class="hint" id="nMsg" role="status"></p>
+ <div class="stab dlists" id="nGenres" role="tablist" aria-label="Genres"></div>
+ <div class="tools disctools">
+  <input class="q" id="nQ" type="search" placeholder="Search titles and authors…" aria-label="Search new releases">
+  <select id="nSort" aria-label="Sort"><option value="new">Newest first</option><option value="soon">Coming soon first</option><option value="title">Title A–Z</option><option value="genre">By genre</option></select>
+  <select id="nShow" aria-label="Show"><option value="">Out now and coming soon</option><option value="out">Out now</option><option value="soon">Coming soon</option></select>
+ </div>
+ <p class="hint" id="nCv" aria-live="polite"></p>
+ <div class="dgrid" id="nGrid"></div>
+ <nav class="dpager" id="nPager" aria-label="Pages"></nav>
 </div></section>
 
 <section class="band discpage" id="discPage" hidden aria-labelledby="discH"><div class="wrap">
@@ -2942,18 +2957,18 @@ function renderDiscover(){
     :canEdit?`<select data-dadd aria-label="Add ${esc(b.t)} to your library"><option value="">+ Add…</option><option value="tbr">To be read</option><option value="interested">Interested</option><option value="wishlist">Wishlist</option><option value="unread">On my shelf</option><option value="read">I’ve read it</option></select>`:''}
   </div>`}).join('')
   :'<div class="dempty">No books match.</div>';
- $('dPager').innerHTML=pages>1?dPagerHTML(pages,items.length):'';
+ $('dPager').innerHTML=pages>1?pagerHTML(dPage,pages,items.length):'';
  {const shown=pageItems.filter(b=>!b.have).map(b=>({t:b.t,a:b.a,i:b.i||''})),lack=shown.filter(r=>!COVERS.has(coverKey(r.t,r.a))).length;
   $('dCv').textContent=pc.run&&pc.page==='discPage'?`Downloading covers… ${pc.left} to go`:lack&&!canDownload()?`${lack} book${lack>1?'s':''} show a drawn cover. Real covers download automatically in the desktop apps.`:'';
   pickCovers(shown,'discPage','dCv','#dGrid .dc')}
 }
 // page buttons: first, last, and the pages around the current one
-function dPagerHTML(pages,total){
- const nums=[...new Set([0,pages-1,dPage-1,dPage,dPage+1].filter(n=>n>=0&&n<pages))].sort((a,b)=>a-b);
- let h=`<button type="button" data-dp="${dPage-1}"${dPage===0?' disabled':''} aria-label="Previous page">‹ Prev</button>`,last=-1;
- for(const n of nums){if(n>last+1)h+='<span class="gap">…</span>';h+=`<button type="button" data-dp="${n}"${n===dPage?' aria-current="page"':''}>${n+1}</button>`;last=n}
- h+=`<button type="button" data-dp="${dPage+1}"${dPage>=pages-1?' disabled':''} aria-label="Next page">Next ›</button>`;
- return h+`<span class="hint">${dPage*D_PER+1}–${Math.min(total,(dPage+1)*D_PER)} of ${total}</span>`;
+function pagerHTML(cur,pages,total){
+ const nums=[...new Set([0,pages-1,cur-1,cur,cur+1].filter(n=>n>=0&&n<pages))].sort((a,b)=>a-b);
+ let h=`<button type="button" data-dp="${cur-1}"${cur===0?' disabled':''} aria-label="Previous page">‹ Prev</button>`,last=-1;
+ for(const n of nums){if(n>last+1)h+='<span class="gap">…</span>';h+=`<button type="button" data-dp="${n}"${n===cur?' aria-current="page"':''}>${n+1}</button>`;last=n}
+ h+=`<button type="button" data-dp="${cur+1}"${cur>=pages-1?' disabled':''} aria-label="Next page">Next ›</button>`;
+ return h+`<span class="hint">${cur*D_PER+1}–${Math.min(total,(cur+1)*D_PER)} of ${total}</span>`;
 }
 $('dLists').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){popList=b.dataset.l;dPage=0;renderDiscover()}});
 ['dQ','dSort','dShow'].forEach(k=>$(k).addEventListener('input',()=>{dPage=0;renderDiscover()}));
@@ -2962,6 +2977,86 @@ $('dGrid').addEventListener('click',e=>{const c=e.target.closest('.dc');if(c&&e.
 $('dGrid').addEventListener('change',async e=>{const sel=e.target.closest('[data-dadd]');if(!sel||!sel.value||!canEdit)return;const c=sel.closest('.dc'),status=sel.value;
  const b=clean({title:c.dataset.t,author:c.dataset.a,year:c.dataset.y,pages:c.dataset.p,genre:c.dataset.g,isbn:c.dataset.i,notes:c.dataset.d,status});if(status==='tbr')b.queue=endOfQueue();
  sel.disabled=true;try{await put(newId(),b);toast(`Added “${b.title}” — ${STATUS[status]}.`)}catch(err){sel.disabled=false;toast('Could not add it.')}});
+
+/* ---------- New releases: the newest books in each genre, live from Google Books ----------
+   Books out in the last four months and those coming in the next four. Kept for 12 hours, then checked again. */
+const NEW_Q=[['Fantasy','fantasy'],['Science fiction','science fiction'],['Horror','horror'],['Mystery & thriller','thrillers'],['Mystery & thriller','mystery'],
+ ['Romance','romance'],['Historical fiction','historical fiction'],['Literary fiction','literary fiction'],['Young adult','young adult fiction'],["Children's",'juvenile fiction'],
+ ['Comics & graphic novels','comics & graphic novels'],['Poetry & drama','poetry'],['Biography & memoir','biography & autobiography'],['History','history'],
+ ['Science & nature','science'],['Self-help & psychology','self-help'],['Other nonfiction','true crime'],['Other fiction','fiction']];
+let NEWREL={at:'',items:[]},nGenre='all',nPage=0,nBusy=false,nErr='';
+try{const x=JSON.parse(localStorage.getItem(LS+'-newrel')||'null');if(x&&Array.isArray(x.items))NEWREL=x}catch(e){}
+const dayKey=d=>d.toISOString().slice(0,10);
+async function fetchNew(){
+ if(nBusy)return;if(!desk&&!mcpNS){nErr='Looking up new releases needs the desktop app, or the Parallel Search connector in Claude.';renderNew();return}
+ nBusy=true;nErr='';renderNew();
+ const now=new Date(),from=dayKey(new Date(now-120*864e5)),to=dayKey(new Date(+now+120*864e5));
+ const found=new Map();let ok=0;
+ const one=async([genre,subj])=>{
+  const url=`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent('subject:"'+subj+'"')}&orderBy=newest&maxResults=40&printType=books&langRestrict=en&fields=items(volumeInfo(title,subtitle,authors,publishedDate,categories,pageCount,description,industryIdentifiers,language,publisher))`;
+  try{const j=jsonIn(textOf(await webGet(url,`Return the raw JSON list of the newest ${subj} books`)),'items');ok++;
+   for(const it of (j&&j.items)||[]){const v=it.volumeInfo||{};
+    // a real new book: a full release date in the window, an author, and something to say about it
+    const d=String(v.publishedDate||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d<from||d>to)continue;
+    if(!(v.authors||[]).length||(v.language&&v.language!=='en'))continue;
+    const t=strip(v.title);if(!t||JUNK.test(t+' '+(v.subtitle||''))||/\b(box ?set|collection set|books? \d+-\d+|bundle|omnibus)\b/i.test(t))continue;
+    if(!v.description&&!(v.pageCount>60))continue;
+    const ids=(v.industryIdentifiers||[]).map(x=>isbnOK(x.identifier)).filter(Boolean);
+    const a=(v.authors||[]).slice(0,2).join(', '),k=normT(t)+'|'+entKey(splitAuthors(a)[0]||'');
+    const g=genre==='Other fiction'?(canonGenre((v.categories||[]).join(' / '),v.description)||genre):genre;
+    if(found.has(k))continue;
+    found.set(k,{t,a,d,y:+d.slice(0,4),g,p:num(v.pageCount)||null,i:ids.find(x=>x.length===13)||ids[0]||'',pub:strip(v.publisher||''),desc:strip(v.description||'').slice(0,300)});
+   }}catch(e){if(e&&e.code==='rate_limited')nErr='The search is busy — try again in a minute.'}
+ };
+ // a few at a time, so the sites aren't flooded
+ const qs=[...NEW_Q];await Promise.all([0,1,2,3].map(async()=>{while(qs.length)await one(qs.shift())}));
+ if(ok&&found.size){NEWREL={at:new Date().toISOString(),items:[...found.values()]};try{localStorage.setItem(LS+'-newrel',JSON.stringify(NEWREL))}catch(e){}}
+ else if(!nErr)nErr=ok?'Google Books didn’t return any new releases just now.':'Couldn’t reach Google Books. Check your connection and try again.';
+ nBusy=false;renderNew();
+}
+function renderNew(){
+ if($('newPage').hidden)return;
+ const today=dayKey(new Date());
+ if(!nBusy&&!nErr&&(!NEWREL.at||Date.now()-new Date(NEWREL.at)>12*3600e3)){fetchNew();return}
+ $('nRefresh').disabled=nBusy;$('nRefresh').textContent=nBusy?'Checking…':'Check again';
+ $('nMsg').textContent=nBusy?'Looking up the newest books in every genre…':nErr;
+ const all=NEWREL.items.map(b=>({...b,have:inLibrary({title:b.t,author:b.a})}));
+ $('nSub').textContent=all.length?`${all.length} books out in the last four months or coming in the next four · live from Google Books${NEWREL.at?', checked '+fmtD(NEWREL.at.slice(0,10)):''}`:'';
+ const counts={};all.forEach(b=>counts[b.g]=(counts[b.g]||0)+1);
+ const gs=GENRES.filter(g=>counts[g]);
+ if(nGenre!=='all'&&!counts[nGenre])nGenre='all';
+ $('nGenres').innerHTML=all.length?`<button type="button" role="tab" data-ng="all" aria-selected="${nGenre==='all'}">All<span>${all.length}</span></button>`+gs.map(g=>`<button type="button" role="tab" data-ng="${esc(g)}" aria-selected="${nGenre===g}">${esc(g)}<span>${counts[g]}</span></button>`).join(''):'';
+ const q=nrm($('nQ').value.trim()),show=$('nShow').value,sort=$('nSort').value;
+ let items=all.filter(b=>(nGenre==='all'||b.g===nGenre)&&(!q||nrm(b.t+' '+b.a).includes(q))&&(show!=='out'||b.d<=today)&&(show!=='soon'||b.d>today));
+ const by={new:(a,b)=>(a.d>today)-(b.d>today)||b.d.localeCompare(a.d),soon:(a,b)=>(b.d>today)-(a.d>today)||((a.d>today)?a.d.localeCompare(b.d):b.d.localeCompare(a.d)),
+  title:(a,b)=>a.t.localeCompare(b.t),genre:(a,b)=>GENRES.indexOf(a.g)-GENRES.indexOf(b.g)||b.d.localeCompare(a.d)};
+ items.sort(by[sort]||by.new);
+ const pages=Math.max(1,Math.ceil(items.length/D_PER));nPage=Math.min(Math.max(0,nPage),pages-1);
+ const pageItems=items.slice(nPage*D_PER,(nPage+1)*D_PER);
+ const when=d=>{const x=new Date(d+'T12:00');return (d>today?'Out ':'')+x.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})};
+ $('nGrid').innerHTML=pageItems.length?pageItems.map(b=>{const own=b.have&&books.get(b.have);
+  return `<div class="dc${own?' have':''}" data-t="${esc(b.t)}" data-a="${esc(b.a)}" data-y="${b.y||''}" data-p="${b.p||''}" data-g="${esc(b.g||'')}" data-i="${esc(b.i||'')}" data-d="${esc(b.desc||'')}" data-pub="${esc(b.pub||'')}"${own?` data-id="${esc(b.have)}"`:''}>
+   ${b.d>today?'<span class="rk soon">Soon</span>':''}
+   <button type="button" class="dcv"${own?' data-open':' tabindex="-1"'} aria-label="${esc(b.t+' by '+b.a)}">${coverHTML(own?{...own}:{title:b.t,author:b.a})}</button>
+   <div class="t">${esc(b.t)}</div><div class="a">${esc(b.a)}</div>
+   <div class="meta">${[when(b.d),b.g,b.p?b.p+' pages':''].filter(Boolean).map(esc).join(' · ')}</div>
+   ${b.desc?`<div class="blurb">${esc(b.desc)}</div>`:''}
+   ${own?`<div class="own"><span class="pill ${esc(own.status)}">${esc(STATUS[own.status])}</span></div>`
+    :canEdit?`<select data-nadd aria-label="Add ${esc(b.t)} to your library"><option value="">+ Add…</option><option value="tbr">To be read</option><option value="interested">Interested</option><option value="wishlist">Wishlist</option><option value="unread">On my shelf</option></select>`:''}
+  </div>`}).join(''):nBusy?'':`<div class="dempty">${all.length?'No new releases match.':'No new releases loaded yet.'}</div>`;
+ $('nPager').innerHTML=pages>1?pagerHTML(nPage,pages,items.length):'';
+ const shown=pageItems.filter(b=>!b.have).map(b=>({t:b.t,a:b.a,i:b.i||''})),lack=shown.filter(r=>!COVERS.has(coverKey(r.t,r.a))).length;
+ $('nCv').textContent=pc.run&&pc.page==='newPage'?`Downloading covers… ${pc.left} to go`:lack&&!canDownload()?`${lack} book${lack>1?'s':''} show a drawn cover. Real covers download automatically in the desktop apps.`:'';
+ pickCovers(shown,'newPage','nCv','#nGrid .dc');
+}
+$('nRefresh').onclick=()=>{nErr='';fetchNew()};
+$('nGenres').addEventListener('click',e=>{const b=e.target.closest('[data-ng]');if(b){nGenre=b.dataset.ng;nPage=0;renderNew()}});
+['nQ','nSort','nShow'].forEach(k=>$(k).addEventListener('input',()=>{nPage=0;renderNew()}));
+$('nPager').addEventListener('click',e=>{const b=e.target.closest('[data-dp]');if(!b||b.disabled)return;nPage=+b.dataset.dp;renderNew();$('nGenres').scrollIntoView({block:'start',behavior:'smooth'})});
+$('nGrid').addEventListener('click',e=>{const c=e.target.closest('.dc');if(c&&e.target.closest('[data-open]')&&c.dataset.id)openBook(c.dataset.id)});
+$('nGrid').addEventListener('change',async e=>{const sel=e.target.closest('[data-nadd]');if(!sel||!sel.value||!canEdit)return;const c=sel.closest('.dc'),status=sel.value;
+ const b=clean({title:c.dataset.t,author:c.dataset.a,year:c.dataset.y,pages:c.dataset.p,genre:c.dataset.g,isbn:c.dataset.i,publisher:c.dataset.pub,notes:c.dataset.d,status});if(status==='tbr')b.queue=endOfQueue();
+ sel.disabled=true;try{await put(newId(),b);toast(`Added “${b.title}” — ${STATUS[status]}.`);renderNew()}catch(err){sel.disabled=false;toast('Could not add it.')}});
 
 /* ---------- import covers: many images or ebooks, matched to books ---------- */
 let covItems=[];
@@ -3340,7 +3435,7 @@ function libPanels(){
 }
 function route(){
  const h=location.hash,t=h.slice(1);
- const view=h==='#for-you'?'rec':h==='#discover'?'discover':h==='#top-5'?'top':h==='#years'?'years':h==='#authors'?'authors':h==='#publishers'?'publishers':h==='#calendar'?'cal':'books';
+ const view=h==='#for-you'?'rec':h==='#discover'?'discover':h==='#new-releases'?'new':h==='#top-5'?'top':h==='#years'?'years':h==='#authors'?'authors':h==='#publishers'?'publishers':h==='#calendar'?'cal':'books';
  // the Library page is home; #reading, #tbr and the other tabs open it on that tab
  if(view==='books'){const nt=LTABS.some(x=>x[0]===t)?t:'library';if(nt!==libTab||!route.done){libTab=nt;route.done=true;applyLibTab()}}
  else if(!route.done){route.done=true;applyLibTab()}
@@ -3349,9 +3444,9 @@ function route(){
  libPanels();
  document.querySelectorAll('.calpg').forEach(el=>el.classList.toggle('offpage',view!=='cal'));
  if(view==='cal')renderCal();
- $('topPage').hidden=view!=='top';$('discPage').hidden=view!=='discover';$('recPage').hidden=view!=='rec';if(view==='rec')renderRecs();if(view==='discover')renderDiscover();$('yrPage').hidden=view!=='years';if(view==='years')renderYears();$('entPage').hidden=view!=='authors'&&view!=='publishers';
+ $('topPage').hidden=view!=='top';$('discPage').hidden=view!=='discover';$('newPage').hidden=view!=='new';if(view==='new')renderNew();$('recPage').hidden=view!=='rec';if(view==='rec')renderRecs();if(view==='discover')renderDiscover();$('yrPage').hidden=view!=='years';if(view==='years')renderYears();$('entPage').hidden=view!=='authors'&&view!=='publishers';
  $('navLib').setAttribute('href',libTab&&libTab!=='library'?'#'+libTab:'#library');
- [['navLib','books'],['navCal','cal'],['navRec','rec'],['navDisc','discover'],['navAuth','authors'],['navPub','publishers'],['navYears','years'],['navTop','top']].forEach(([id,v])=>$(id).setAttribute('aria-current',v===view?'page':'false'));
+ [['navLib','books'],['navCal','cal'],['navRec','rec'],['navDisc','discover'],['navNew','new'],['navAuth','authors'],['navPub','publishers'],['navYears','years'],['navTop','top']].forEach(([id,v])=>$(id).setAttribute('aria-current',v===view?'page':'false'));
  if(view==='top')renderTop();
  if(view==='authors'||view==='publishers'){if(entKind!==view){entKind=view;$('entQ').value='';$('entShow').value=''}renderEnt()}
 }
