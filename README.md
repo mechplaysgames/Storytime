@@ -28,7 +28,7 @@ Each download's SHA-256 checksum is in `SHA256SUMS.txt` on the release page.
 
 ### Catalog and reading tracker
 - **Statuses:** reading, to be read, interested, read, on the shelf, wishlist, lent out and didn't finish.
-- **Progress** by pages or percentage, with a **reading calendar** that shows covers on the days you read.
+- **Progress** by pages or percentage, with a **reading calendar** that shows the covers you read each day and how far into each book you'd got.
 - **Quarter-star ratings**, and **thoughts** that remember how far into the book you were.
 - **Top 5 lists**, all-time and per year, and **yearly stats** for books and pages read.
 - **A list or a grid of covers**, with search, genre filter and sort.
