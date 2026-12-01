@@ -1272,7 +1272,7 @@ function rebuildAuthorAliases(){
 }
 /* ---------- genres: one short, fixed list ----------
    Anything a website, an export or Claude calls a genre is turned into one of these. */
-const GENRES=['Fantasy','Science fiction','Horror','Mystery & thriller','Romance','Historical fiction','Literary fiction','Classics','Young adult',"Children's",
+const GENRES=['Fantasy','Romantasy','Science fiction','Horror','Mystery & thriller','Romance','Historical fiction','Literary fiction','Classics','Young adult',"Children's",
  'Comics & graphic novels','Poetry & drama','Other fiction','Biography & memoir','History','Science & nature','Self-help & psychology','Other nonfiction'];
 // checked in order: the first match wins, so the specific comes before the general
 const GENRE_MAP=[
@@ -1286,7 +1286,9 @@ const GENRE_MAP=[
  [/\bclassics?\b/,'Classics'],
  [/horror|ghost|supernatural|paranormal|occult|vampire|zombie|slasher|haunt|gothic|monster/,'Horror'],
  [/historical (fiction|novel|romance)/,'Historical fiction'],
- [/romanc|romantasy|love stor|chick lit/,'Romance'],
+ // romance in a fantasy world: its own genre, checked before plain romance and plain fantasy
+ [/romantasy|romantic fantasy|fantasy romance|romance\W+(\w+\W+){0,3}fantasy|fantasy\W+(\w+\W+){0,3}romance|fae romance|dragon romance/,'Romantasy'],
+ [/romanc|love stor|chick lit/,'Romance'],
  [/science.?fiction|sci.?fi|\bsf\b|space opera|dystop|apocalyp|end of the world|cyberpunk|time travel|\baliens?\b|robots?|first contact/,'Science fiction'],
  [/fantasy|fairy|magic|dragons?|wizard|witch|myth|sword|fae\b/,'Fantasy'],
  [/myster|thriller|crime|detective|suspense|noir|espionage|\bspy\b|cozy|cosy|murder|whodunit|legal fiction/,'Mystery & thriller'],
@@ -3009,14 +3011,14 @@ $('dGrid').addEventListener('change',async e=>{const sel=e.target.closest('[data
 /* ---------- New releases: the newest books in each genre, live from Google Books ----------
    Books out in the last four months and those coming in the next four. Kept for 12 hours, then checked again. */
 const NEW_Q=[['Fantasy','fantasy'],['Science fiction','science fiction'],['Horror','horror'],['Mystery & thriller','thrillers'],['Mystery & thriller','mystery'],
- ['Romance','romance'],['Historical fiction','historical fiction'],['Literary fiction','literary fiction'],['Young adult','young adult fiction'],["Children's",'juvenile fiction'],
+ ['Romance','romance'],['Romantasy','romantasy'],['Romantasy','fantasy romance'],['Historical fiction','historical fiction'],['Literary fiction','literary fiction'],['Young adult','young adult fiction'],["Children's",'juvenile fiction'],
  ['Comics & graphic novels','comics & graphic novels'],['Poetry & drama','poetry'],['Biography & memoir','biography & autobiography'],['History','history'],
  ['Science & nature','science'],['Self-help & psychology','self-help'],['Other nonfiction','true crime'],['Other fiction','fiction']];
 let NEWREL={at:'',items:[]},nGenre='all',nPage=0,nBusy=false,nErr='';
 try{const x=JSON.parse(localStorage.getItem(LS+'-newrel2')||'null');if(x&&Array.isArray(x.items))NEWREL=x}catch(e){}
 const dayKey=d=>d.toISOString().slice(0,10);
 // Open Library's subject names for the same genres
-const NEW_OL={'Fantasy':'fantasy','Science fiction':'science_fiction','Horror':'horror','Mystery & thriller':'thrillers','Romance':'romance','Historical fiction':'historical_fiction',
+const NEW_OL={'Fantasy':'fantasy','Science fiction':'science_fiction','Horror':'horror','Mystery & thriller':'thrillers','Romance':'romance','Romantasy':'romantasy','Historical fiction':'historical_fiction',
  'Literary fiction':'literary_fiction','Young adult':'young_adult_fiction',"Children's":'juvenile_fiction','Comics & graphic novels':'comics_&_graphic_novels','Poetry & drama':'poetry',
  'Biography & memoir':'biography','History':'history','Science & nature':'science','Self-help & psychology':'self-help','Other nonfiction':'true_crime','Other fiction':'fiction'};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));

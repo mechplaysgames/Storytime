@@ -255,6 +255,14 @@ test('genres are simplified onto the fixed list', () => {
     ['History / Military / World War II', '', 'History'],
     ['Science / Physics', '', 'Science & nature'],
     ['Sci fi', '', 'Science fiction'],
+    ['Romantasy', '', 'Romantasy'],
+    ['Fiction / Romance / Fantasy', '', 'Romantasy'],
+    ['Fiction / Fantasy / Romantic', '', 'Fantasy'],
+    ['Fantasy romance', '', 'Romantasy'],
+    ['Romantic fantasy', '', 'Romantasy'],
+    ['Fiction / Fantasy / Epic', '', 'Fantasy'],
+    ['Fiction / Romance / Contemporary', '', 'Romance'],
+    ['Fiction', 'a sweeping romantasy of dragon riders and forbidden love', 'Romantasy'],
     ['', 'anything', ''],
   ];
   for (const [raw, notes, want] of cases) assert.equal(canonGenre(raw, notes), want, `${raw} → ${want}`);
