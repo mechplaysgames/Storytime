@@ -542,6 +542,8 @@ button.sm,.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
 .dpager button{min-width:40px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 .dpager button[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.dpager button:disabled{opacity:.4;cursor:default}
 .dpager .gap{color:var(--mut);padding:0 2px}.dc .rk.soon{width:auto;padding:0 8px;font-size:11px;background:var(--acc);color:var(--accInk)}.dpager .hint{margin-left:auto}
+.rdates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}.rdates .hint{grid-column:1/-1;margin:0}.rdates .hint.err{color:var(--acc)}
+@media(max-width:520px){.rdates{grid-template-columns:minmax(0,1fr)}}
 .mver{padding:10px 12px 4px;margin-top:4px;border-top:1px solid var(--line);font-size:12px;color:var(--mut)}.mver a{color:inherit}
 .mi:hover,.mi:focus-visible{background:var(--card)}
 /* five headline numbers */
@@ -982,6 +984,11 @@ body.reading{overflow:hidden}
    <input id="progRange" type="range" min="0" max="100" aria-label="Progress slider">
    <div class="bar big"><i id="progBar"></i></div>
    <div class="hint" id="progInfo"></div>
+  </div>
+  <div class="full rdates">
+   <div><label for="dStart">Started reading</label><input id="dStart" type="date"></div>
+   <div><label for="dFin">Finished</label><input id="dFin" type="date"></div>
+   <p class="hint" id="dHint">Set or change when you read it. Adding a finish date marks the book as read.</p>
   </div>
   <div class="full"><label id="rateLbl">Your rating</label><div class="rate">
    <div class="rstar srow" style="--s:40px" id="rate" role="slider" tabindex="0" aria-labelledby="rateLbl" aria-valuemin="0" aria-valuemax="5"></div>
@@ -1619,6 +1626,9 @@ function openBook(id){
  editing=id||null;const b=id?books.get(id):{status:'unread',format:'Hardcover'};
  F.forEach(k=>$(k).value=b[k]??'');if(!b.format)$('format').value='Hardcover';
  $('genre').value=canonGenre(b.genre,b.notes); // an older free-text genre shows as its place on the list
+ $('dStart').value=b.started||'';$('dFin').value=b.status==='read'||b.status==='dnf'?(b.finished||''):'';
+ $('dStart').max=$('dFin').max=today();$('dHint').classList.remove('err');
+ $('dHint').textContent='Set or change when you read it. Adding a finish date marks the book as read.';
  rating=qr(b.rating);drawRate();toggleLent();pendingFile=null;rdDrawRow();
  editCover=b.cover||'';$('cvMsg').textContent='Upload a photo or a saved image. You can also paste an image here.';
  {const lib=!editCover&&b.title&&COVERS.get(coverKey(b.title,b.author));if(lib&&lib.asset&&canEdit){editCover=lib.asset;$('cvMsg').textContent='Cover found in your cover library — save the book to keep it.'}}
@@ -1648,7 +1658,25 @@ $('f').addEventListener('submit',async e=>{
  // moving a finished book back to "reading" or "on the shelf" starts it over
  const pv=Number(raw.progress)||0,pg=num(raw.pages);
  if(old&&old.status==='read'&&raw.status!=='read'&&(pmode==='percent'?pv>=100:(pg&&pv>=pg))){raw.progress=0;raw.finished=null;if(raw.status==='reading')raw.started=today()}
- const id=editing||newId(),b=withProgress(clean(raw),raw.progress,old||null);
+ // reading dates typed in the editor
+ const ds=$('dStart').value||'',df=$('dFin').value||'';
+ if(ds&&df&&df<ds){$('dHint').textContent='The finish date is before the start date.';$('dHint').classList.add('err');$('dFin').focus();return}
+ if(ds>today()||df>today()){$('dHint').textContent='Those dates are in the future.';$('dHint').classList.add('err');return}
+ raw.started=ds||null;
+ if(df){raw.finished=df;if(raw.status!=='dnf')raw.status='read'}
+ const id=editing||newId();let b=withProgress(clean(raw),raw.progress,old||null);
+ if(df&&b.status==='read'){
+  b.finished=df;
+  // the reading calendar follows: the day it was finished moves to the new date
+  const log=(b.log||[]).map(x=>{
+   if(old&&old.finished&&x.d===old.finished&&old.finished!==df&&x.p>=100)return {...x,d:df};
+   if(x.d===today()&&x.p>=100&&df!==today()&&!(old&&(old.log||[]).some(o=>o.d===today())))return {...x,d:df};
+   return x}).filter(x=>!(x.d>df));
+  const seen=new Map();for(const x of log)seen.set(x.d,Math.max(seen.get(x.d)||0,x.p));
+  b={...b,log:[...seen].map(([d,p])=>({d,p})).sort((x,y)=>x.d.localeCompare(y.d))};
+  if(!b.started||b.started>df)b.started=ds||b.log[0]?.d||df;
+ }
+ if(ds)b.started=ds;
  $('save').disabled=true;
  try{await put(id,b);pendingFile=null;closeBook();toast(old?'Saved changes.':`Added “${b.title}”.`)}
  catch(err){toast(err&&err.code==='quota_exceeded'?'The library is full — remove some books first.':'Could not save. Please try again.')}

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Reading dates:** the book editor has Started and Finished dates you can set or change. A finish date marks the book as read, and the reading calendar moves to match.
 - **New releases tab:** the newest books in every genre, live from Google Books: out in the last four months or coming in the next four. Filter by genre, show only books out now or coming soon, sort by date, title or genre, and add any of them to your library. Checked again every 12 hours, or with "Check again". Covers download in the desktop apps, straight from Google Books.
 - **Updates take effect straight away:** starting a new version of the desktop app now replaces an older copy that was still running in the background (before, the old version kept being shown), and open Storytime windows reload to the new version.
 - **Discover pages:** 25 books a page, with page buttons under the grid.
