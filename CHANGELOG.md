@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Import from StoryGraph:** a StoryGraph export now brings across read status, star ratings (quarter stars included), reading dates, reviews, format and tags.
+- **Better Goodreads import:** format, reviews and private notes, and genres from your shelves (skipping shelves like "favorites"). Books already in your library are recognised by ISBN as well as by title.
 - **Mac app:** a signed (ad hoc) `Storytime.app` for Apple Silicon and Intel Macs, delivered as a .dmg. Your library is kept in `~/Library/Application Support/Storytime`.
 
 ## 1.0.0 (first public release)

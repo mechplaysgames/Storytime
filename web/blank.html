@@ -789,7 +789,7 @@ body.reading{overflow:hidden}
    <details class="more" id="moreMenu"><summary class="btn">More<span aria-hidden="true">▾</span></summary>
     <div class="menu" role="menu">
      <label class="mi" id="ebHead" role="menuitem"><input type="file" id="ebMany" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,.txt,application/epub+zip,application/pdf,application/x-mobipocket-ebook,text/plain" multiple hidden>Add ebook files<small>EPUB, PDF, Kindle</small></label>
-     <button type="button" class="mi" id="importBtn" role="menuitem">Import a list<small>CSV or Goodreads export</small></button>
+     <button type="button" class="mi" id="importBtn" role="menuitem">Import a list<small>Goodreads, StoryGraph or any CSV</small></button>
      <button type="button" class="mi" id="installMi" role="menuitem">Install as app<small id="installMiSub">Its own window and icon on your computer</small></button>
      <button type="button" class="mi" id="renameBtn" role="menuitem">Rename<small>Call your library whatever you like</small></button>
      <button type="button" class="mi" id="themeBtn" role="menuitem">Theme<small>Beach, forest, mountains, volcano, patio, campfire, galaxy</small></button>
@@ -1614,37 +1614,70 @@ function parseCSV(t){
  if(cell||row.length){row.push(cell);rows.push(row)}
  return rows.filter(r=>r.some(x=>x.trim()));
 }
+// rows of a CSV (first row = headings) → plain book records. Understands Goodreads and
+// StoryGraph exports as they come, and any list with a Title column.
+const IMPORT_STATUS={'read':'read','currently-reading':'reading','currently reading':'reading','reading':'reading','paused':'reading',
+ 'to-read':'tbr','to read':'tbr','tbr':'tbr','want-to-read':'tbr','want to read':'tbr','interested':'interested','wishlist':'wishlist','unread':'unread',
+ 'on the shelf':'unread','lent':'lent','lent out':'lent','dnf':'dnf','did-not-finish':'dnf','did not finish':'dnf','abandoned':'dnf'};
+const SHELF_SKIP=/^(read|to-read|currently-reading|did-not-finish|dnf|paused|favou?rites?|owned|owned-books|books-i-own|my-books|kindle|ebooks?|audiobooks?|library|wishlist|tbr|\d{4}.*)$/i;
+function importFormat(v){
+ const f=String(v||'').toLowerCase();if(!f)return '';
+ if(/audio/.test(f))return 'Audiobook';
+ if(/kindle|e-?book|digital|nook|kobo|epub|pdf/.test(f))return 'E-book';
+ if(/paperback|mass market|trade/.test(f))return 'Paperback';
+ if(/hardcover|hardback|board book|library binding/.test(f))return 'Hardcover';
+ return '';
+}
+function importRows(rows){
+ const head=rows[0].map(h=>h.replace(/^﻿/,'').trim().toLowerCase());
+ const ix=(...names)=>{for(const n of names){const i=head.indexOf(n);if(i>=0)return i}return -1};
+ const source=head.includes('read status')||head.includes('isbn/uid')||head.includes('star rating')?'StoryGraph':head.includes('exclusive shelf')||head.includes('book id')?'Goodreads':'';
+ const m={title:ix('title'),author:ix('author','authors'),isbn:ix('isbn13','isbn','isbn/uid'),isbn10:ix('isbn'),year:ix('original publication year','year published','year'),
+  pages:ix('number of pages','pages'),publisher:ix('publisher'),rating:ix('my rating','star rating','rating'),shelf:ix('exclusive shelf','read status','status'),
+  genre:ix('genre'),shelves:ix('bookshelves','tags'),review:ix('my review','review','notes'),pnotes:ix('private notes'),location:ix('location','shelf location'),
+  added:ix('date added','added'),finished:ix('date read','last date read','finished'),datesRead:ix('dates read'),started:ix('started'),progress:ix('progress'),
+  mode:ix('mode'),format:ix('format','binding')};
+ const dt=v=>{const x=v&&new Date(String(v).replace(/\//g,'-'));return x&&!isNaN(x)?x.toISOString().slice(0,10):null};
+ const isbnOk=v=>{const d=String(v||'').replace(/[^\dXx]/g,'');return /^(\d{9}[\dXx]|\d{13})$/.test(d)?d:''};
+ const plain=h=>String(h||'').replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').trim();
+ const books=rows.slice(1).map(r=>{
+  const g=k=>m[k]>=0?String(r[m[k]]||'').replace(/^="?|"$/g,'').trim():'';
+  // StoryGraph keeps every reading as "start-end", newest last
+  let started=dt(g('started')),finished=dt(g('finished'));
+  const spans=g('datesRead').split(/,\s*/).filter(Boolean);
+  if(spans.length){const [s1,e1]=spans[spans.length-1].split(/\s*-\s*(?=\d{4})/);started=started||dt(s1);finished=finished||dt(e1)}
+  const genre=g('genre')||g('shelves').split(/[,;]/).map(x=>x.trim()).find(x=>x&&!SHELF_SKIP.test(x))||'';
+  const status=IMPORT_STATUS[g('shelf').toLowerCase()]||'unread';
+  const added=dt(g('added'));
+  const rec={title:g('title'),author:g('author'),isbn:isbnOk(g('isbn'))||isbnOk(g('isbn10')),year:g('year'),pages:g('pages'),publisher:g('publisher'),
+   rating:g('rating'),status,genre:genre.replace(/-/g,' ').replace(/^\w/,c=>c.toUpperCase()).slice(0,60),
+   notes:[plain(g('review')),plain(g('pnotes'))].filter(Boolean).join('\n\n'),location:g('location'),
+   started,finished:status==='read'||status==='dnf'?finished:null,progress:g('progress'),mode:g('mode'),
+   format:importFormat(g('format'))||(source?'':undefined),added:added?added+'T12:00:00.000Z':undefined};
+  if(!rec.format)delete rec.format;
+  return rec}).filter(b=>b.title);
+ return {source,books};
+}
 function toBooks(text){
- const t=text.trim();if(!t)return [];
- const rows=parseCSV(t),head=rows[0].map(h=>h.trim().toLowerCase());
- if(rows.length>1&&head.includes('title')){
-  const ix=(...names)=>{for(const n of names){const i=head.indexOf(n);if(i>=0)return i}return -1};
-  const m={title:ix('title'),author:ix('author','authors'),isbn:ix('isbn13','isbn'),year:ix('original publication year','year published','year'),
-   pages:ix('number of pages','pages'),publisher:ix('publisher'),rating:ix('my rating','rating'),shelf:ix('exclusive shelf','status'),
-   genre:ix('genre','bookshelves'),notes:ix('my review','notes','private notes'),location:ix('location','shelf location'),added:ix('date added','added'),finished:ix('date read','finished'),started:ix('started'),progress:ix('progress'),mode:ix('mode')};
-  const map={'read':'read','currently-reading':'reading','to-read':'tbr','tbr':'tbr','interested':'interested','want-to-read':'tbr','reading':'reading','wishlist':'wishlist','unread':'unread','lent':'lent','dnf':'dnf','did-not-finish':'dnf','abandoned':'dnf'};
-  return rows.slice(1).map(r=>{const g=k=>m[k]>=0?(r[m[k]]||'').replace(/^="?|"$/g,'').trim():'';
-   let added=g('added');const d=added&&new Date(added.replace(/\//g,'-'));
-   const dt=v=>{const x=v&&new Date(v.replace(/\//g,'-'));return x&&!isNaN(x)?x.toISOString().slice(0,10):null};
-   return clean({finished:dt(g('finished')),started:dt(g('started')),progress:g('progress'),mode:g('mode'),title:g('title'),author:g('author'),isbn:g('isbn'),year:g('year'),pages:g('pages'),publisher:g('publisher'),rating:g('rating'),
-    status:map[g('shelf').toLowerCase()]||'unread',genre:g('genre').split(/[,;]/)[0],notes:g('notes'),location:g('location'),added:d&&!isNaN(d)?d.toISOString():undefined})}).filter(b=>b.title);
- }
- return t.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const [title,author]=l.split(/\s+(?:—|–|-|by)\s+/i);return clean({title,author})}).filter(b=>b.title);
+ const t=text.trim();if(!t)return {source:'',books:[]};
+ const rows=parseCSV(t);
+ if(rows.length>1&&rows[0].some(h=>h.replace(/^﻿/,'').trim().toLowerCase()==='title')){const r=importRows(rows);return {source:r.source,books:r.books.map(clean)}}
+ return {source:'',books:t.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const [title,author]=l.split(/\s+(?:—|–|-|by)\s+/i);return clean({title,author})}).filter(b=>b.title)};
 }
 $('importBtn').onclick=()=>{
  $('ioTitle').textContent='Import books';$('ioGo').hidden=false;$('ioFile').hidden=false;$('ioText').value='';$('ioText').readOnly=false;$('ioMsg').textContent='';
- $('ioHint').textContent='Paste one book per line (“Title — Author”), or paste or choose a CSV with a Title column. A Goodreads export (My Books → Import and export) works as is.';
+ $('ioHint').textContent='Choose a Goodreads export (My Books → Import and export → Export library) or a StoryGraph export (Manage account → Export StoryGraph library), and your shelves, ratings, reviews and dates come across. You can also paste any CSV with a Title column, or one book per line (“Title — Author”).';
  $('io').classList.add('on');$('ioText').focus();
 };
 $('ioFile').addEventListener('change',async e=>{const f=e.target.files[0];if(f)$('ioText').value=await f.text()});
 $('ioClose').onclick=()=>$('io').classList.remove('on');
 $('ioGo').onclick=async()=>{
- const list=toBooks($('ioText').value);if(!list.length){$('ioMsg').textContent='No books found in that text.';return}
- const seen=new Set([...books.values()].map(b=>(b.title+'|'+b.author).toLowerCase()));
- const fresh=list.filter(b=>!seen.has((b.title+'|'+b.author).toLowerCase()));
+ const {source,books:list}=toBooks($('ioText').value);if(!list.length){$('ioMsg').textContent='No books found in that text.';return}
+ const key=b=>(b.title+'|'+b.author).toLowerCase(),seen=new Set([...books.values()].map(key)),isbns=new Set([...books.values()].map(b=>b.isbn).filter(Boolean));
+ const fresh=list.filter(b=>{if(seen.has(key(b))||(b.isbn&&isbns.has(b.isbn)))return false;seen.add(key(b));if(b.isbn)isbns.add(b.isbn);return true});
  $('ioGo').disabled=true;let n=0;
  try{for(const b of fresh){await put(newId(),b);n++;$('ioMsg').textContent=`Importing ${n} of ${fresh.length}…`;if(col)await new Promise(r=>setTimeout(r,120))}
-  $('io').classList.remove('on');toast(`Imported ${n} book${n===1?'':'s'}${list.length>fresh.length?` · skipped ${list.length-fresh.length} already on the shelf`:''}.`)}
+  $('io').classList.remove('on');toast(`Imported ${n} book${n===1?'':'s'}${source?' from '+source:''}${list.length>fresh.length?` · skipped ${list.length-fresh.length} already on the shelf`:''}.`)}
  catch(err){$('ioMsg').textContent=`Stopped after ${n} books: `+(err&&err.code==='quota_exceeded'?'the library is full.':'please try again in a moment.')}
  finally{$('ioGo').disabled=false}
 };

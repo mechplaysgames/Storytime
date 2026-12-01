@@ -140,3 +140,67 @@ test('Discover lists are well formed', () => {
     }
   }
 });
+
+// ---- importing Goodreads and StoryGraph exports ----
+const imp = load(slice('function parseCSV(', "$('importBtn').onclick="), ['parseCSV', 'importRows'],
+  // importRows only needs these from the rest of the page
+  '');
+const rowsOf = csv => imp.parseCSV(csv);
+
+test('Goodreads export: shelves, ratings, review, dates, ISBN and format come across', () => {
+  const csv = '﻿Book Id,Title,Author,Author l-f,Additional Authors,ISBN,ISBN13,My Rating,Average Rating,Publisher,Binding,Number of Pages,Year Published,Original Publication Year,Date Read,Date Added,Bookshelves,Bookshelves with positions,Exclusive Shelf,My Review,Spoiler,Private Notes,Read Count,Owned Copies\n' +
+    '1,The Lighthouse Ledger,Ada Testwright,"Testwright, Ada",,"=""0123456789""","=""9780123456786""",4,4.10,Example Press,Paperback,320,2019,2018,2024/03/02,2024/01/15,"favorites, mystery",,read,Loved it.<br/><br/>Would reread.,,Signed copy,1,1\n' +
+    '2,Second Book,Bea Example,"Example, Bea",,,,0,3.9,,Kindle Edition,200,2020,2020,,2024/02/01,to-read,,to-read,,,,0,0\n' +
+    '3,Third Book,Cy Sample,"Sample, Cy",,,,0,3.5,,Audible Audio,,2021,2021,,2024/02/02,"currently-reading, sci-fi",,currently-reading,,,,0,0\n';
+  const { source, books } = imp.importRows(rowsOf(csv));
+  assert.equal(source, 'Goodreads');
+  assert.equal(books.length, 3);
+  const [a, b, c] = books;
+  assert.equal(a.title, 'The Lighthouse Ledger');
+  assert.equal(a.author, 'Ada Testwright');
+  assert.equal(a.isbn, '9780123456786');
+  assert.equal(a.status, 'read');
+  assert.equal(a.rating, '4');
+  assert.equal(a.finished, '2024-03-02');
+  assert.equal(a.format, 'Paperback');
+  assert.equal(a.genre, 'Mystery');           // "favorites" is skipped
+  assert.equal(a.notes, 'Loved it.\n\nWould reread.\n\nSigned copy');
+  assert.equal(a.year, '2018');
+  assert.equal(b.status, 'tbr');
+  assert.equal(b.format, 'E-book');
+  assert.equal(b.finished, null);
+  assert.equal(c.status, 'reading');
+  assert.equal(c.format, 'Audiobook');
+  assert.equal(c.genre, 'Sci fi');
+});
+
+test('StoryGraph export: read status, star rating, dates read and review come across', () => {
+  const csv = 'Title,Authors,Contributors,ISBN/UID,Format,Read Status,Date Added,Last Date Read,Dates Read,Read Count,Moods,Pace,Character- or Plot-Driven?,Strong Character Development?,Loveable Characters?,Diverse Characters?,Flawed Characters?,Star Rating,Review,Content Warnings,Content Warning Description,Tags,Owned?\n' +
+    'The Lighthouse Ledger,Ada Testwright,,9780123456786,paperback,read,2024/01/15,2024/03/02,2024/02/20-2024/03/02,1,mysterious,medium,Plot,Yes,Yes,No,Yes,4.25,Clever and cosy.,,,"cosy-mystery, favorites",Yes\n' +
+    'Gave Up Book,Dee Person,,storygraph-uid-123,digital,did-not-finish,2024/02/01,,,0,,,,,,,,,,,,,No\n' +
+    'Next Up,"Eve One, Fay Two",,,audio,to-read,2024/02/03,,,0,,,,,,,,,,,,,No\n';
+  const { source, books } = imp.importRows(rowsOf(csv));
+  assert.equal(source, 'StoryGraph');
+  const [a, b, c] = books;
+  assert.equal(a.status, 'read');
+  assert.equal(a.rating, '4.25');
+  assert.equal(a.isbn, '9780123456786');
+  assert.equal(a.started, '2024-02-20');
+  assert.equal(a.finished, '2024-03-02');
+  assert.equal(a.notes, 'Clever and cosy.');
+  assert.equal(a.genre, 'Cosy mystery');
+  assert.equal(a.format, 'Paperback');
+  assert.equal(b.status, 'dnf');
+  assert.equal(b.isbn, '');                    // a StoryGraph id, not an ISBN
+  assert.equal(b.format, 'E-book');
+  assert.equal(c.status, 'tbr');
+  assert.equal(c.author, 'Eve One, Fay Two');
+  assert.equal(c.format, 'Audiobook');
+});
+
+test('a plain list with only a Title column still imports', () => {
+  const { source, books } = imp.importRows(rowsOf('Title,Author\nSome Book,Some One\n'));
+  assert.equal(source, '');
+  assert.equal(books[0].status, 'unread');
+  assert.equal(books[0].format, undefined);
+});
