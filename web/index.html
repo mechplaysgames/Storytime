@@ -193,17 +193,13 @@ td .bar{margin-top:6px;max-width:140px;height:5px}
 .day .covers .cv{width:56px;margin-left:-22px;transform:rotate(var(--r,0deg))}.day .covers .cv:first-child{margin-left:0}
 .day .covers .cv.done::before{content:"";position:absolute;right:0;top:0;width:0;height:0;border-style:solid;border-width:0 14px 14px 0;border-color:transparent var(--acc) transparent transparent;z-index:2}
 .day .more{font-size:12px;font-weight:600;color:var(--mut);align-self:center;margin-left:4px}
-.day .prog{display:grid;gap:3px;margin-top:auto}
-.day .pr{display:flex;align-items:center;gap:5px;font-size:11px;line-height:1;color:var(--mut)}.day .pr b{font-weight:600;min-width:3.2ch;text-align:right;font-variant-numeric:tabular-nums}
-.pb{flex:1;height:5px;border-radius:99px;background:color-mix(in srgb,var(--mut) 22%,transparent);overflow:hidden;display:block}
-.pb i{display:block;height:100%;background:var(--acc);border-radius:inherit}
-.dlpb{margin-top:6px;max-width:220px}
+.day .cpct{position:absolute;left:3px;bottom:3px;z-index:3;padding:2px 4px;border-radius:5px;background:rgb(0 0 0/.72);color:#fff;font:700 10px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .calkey{margin:10px 0 0}
 .daylist{display:grid;gap:12px;margin:6px 0 16px}
 .dl{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:14px;align-items:center}
 .dl .cv{width:54px}.dl .cv .ct{font-size:8px}
 .dayadd{border-top:1px solid var(--line);padding-top:14px}.dayadd select{flex:1;min-width:180px}
-@media(max-width:700px){.day{min-height:64px;padding:4px}.day .pr{font-size:9px;gap:3px}.day .pb{height:3px}.day .covers .cv{width:26px;margin-left:-16px}.day .covers .cv .ct,.day .covers .cv .ca{display:none}
+@media(max-width:700px){.day{min-height:64px;padding:4px}.day .cpct{left:1px;bottom:1px;padding:1px 2px;font-size:7px;border-radius:3px}.day .covers .cv{width:26px;margin-left:-16px}.day .covers .cv .ct,.day .covers .cv .ca{display:none}
  .cal .wd{padding:6px 4px;text-align:center;font-size:12px}.calm{min-width:0;font-size:18px}.day .more{font-size:11px}}
 @media(max-width:600px){.coverrow{grid-template-columns:80px minmax(0,1fr)}.cvbox .cv{width:80px}}
 /* up next: TBR + interested */
@@ -583,7 +579,7 @@ th{font-size:12.5px;text-transform:none}
 /* calendar: lighter */
 .day{min-height:106px}
 .day .covers .cv{width:46px;margin-left:-18px}
-@media(max-width:700px){.day{min-height:64px}.day .covers .cv{width:26px;margin-left:-16px}}
+@media(max-width:700px){.day{min-height:64px}.day .covers .cv{width:22px;margin-left:-3px}}
 .calkey{font-size:13px}
 /* book editor: one row of helpers */
 .fillrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
@@ -1886,12 +1882,12 @@ function renderCal(){
   const key=ymd(new Date(calY,calM,d)),entries=Object.entries(act[key]||{}).filter(([id])=>books.has(id));
   if(entries.length)readDays++;entries.forEach(([id,v])=>{if(v.done)done.add(id)});
   entries.sort((x,y)=>(y[1].done?1:0)-(x[1].done?1:0));
-  const shown=entries.slice(0,maxC).map(([id,v],i)=>coverHTML(books.get(id),v.done?'done':'').replace('style="','style="--r:'+((hash(id+key)%7)-3)+'deg;'));
-  // how far into each book you were by the end of the day, and how much that day added
-  const prog=entries.slice(0,small?1:maxC).map(([id,v])=>{const b=books.get(id),pr=dayPct(b,key,v);
-   return `<span class="pr" title="${esc(`${b.title}: ${pr.p}% read by the end of the day${pr.gain>0?` (+${pr.gain}% that day)`:''}`)}"><span class="pb"><i style="width:${pr.p}%;background:${colorOf(b)}"></i></span><b>${pr.p}%</b></span>`});
+  // each cover carries how far into the book you were by the end of the day
+  const shown=entries.slice(0,maxC).map(([id,v],i)=>{const b=books.get(id),pr=dayPct(b,key,v);
+   return coverHTML(b,v.done?'done':'').replace('style="','style="--r:'+((hash(id+key)%7)-3)+'deg;').replace(/<\/div>$/,
+    `<span class="cpct" title="${esc(`${b.title}: ${pr.p}% read by the end of the day${pr.gain>0?` (+${pr.gain}% that day)`:''}`)}">${pr.p}%</span></div>`)});
   const label=`${new Date(calY,calM,d).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}: `+(entries.length?entries.map(([id,v])=>{const b=books.get(id);return b.title+(v.done?' (finished)':` (${dayPct(b,key,v).p}% read)`)}).join(', '):'no reading logged');
-  cells.push(`<button class="day${key===t?' today':''}" data-d="${key}" aria-label="${esc(label)}"><span class="dn">${d}</span>${entries.length?`<span class="covers">${shown.join('')}${entries.length>maxC?`<span class="more">+${entries.length-maxC}</span>`:''}</span><span class="prog">${prog.join('')}</span>`:''}</button>`);
+  cells.push(`<button class="day${key===t?' today':''}" data-d="${key}" aria-label="${esc(label)}"><span class="dn">${d}</span>${entries.length?`<span class="covers">${shown.join('')}${entries.length>maxC?`<span class="more">+${entries.length-maxC}</span>`:''}</span>`:''}</button>`);
  }
  while(cells.length%7)cells.push('<div class="day out" aria-hidden="true"></div>');
  $('cal').innerHTML=wd.map(w=>`<div class="wd">${esc(w)}</div>`).join('')+cells.join('');
@@ -1912,7 +1908,7 @@ function renderDay(){
  $('dayList').innerHTML=ids.length?ids.map(id=>{const b=books.get(id),v=a[id];
   const pr=dayPct(b,key,v);
   const what=[v.start?'Started':'',v.done?'Finished':`${pr.p}% read by the end of the day`,pr.gain>0&&!v.done?`+${pr.gain}% that day`:''].filter(Boolean).join(' · ');
-  return `<div class="dl" data-id="${esc(id)}">${coverHTML(b,v.done?'done':'')}<div><div class="t">${esc(b.title)}</div><div class="a">${esc(b.author)}</div><div class="hint">${esc(what)}</div><span class="pb dlpb"><i style="width:${pr.p}%;background:${colorOf(b)}"></i></span></div>
+  return `<div class="dl" data-id="${esc(id)}">${coverHTML(b,v.done?'done':'')}<div><div class="t">${esc(b.title)}</div><div class="a">${esc(b.author)}</div><div class="hint">${esc(what)}</div></div>
    ${canEdit&&v.p!=null&&!v.done?'<button type="button" data-rm>Remove</button>':'<button type="button" data-open>Open</button>'}</div>`}).join('')
   :'<p class="hint">No reading logged on this day.</p>';
  $('dayAdd').hidden=!canEdit||key>today();
