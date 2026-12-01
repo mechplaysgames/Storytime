@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Mac app:** a signed (ad hoc) `Storytime.app` for Apple Silicon and Intel Macs, delivered as a .dmg. Your library is kept in `~/Library/Application Support/Storytime`.
+
 ## 1.0.0 (first public release)
 
 **Catalog**

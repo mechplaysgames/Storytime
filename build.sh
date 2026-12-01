@@ -1,9 +1,16 @@
 #!/bin/sh
-# Builds both desktop apps into dist/. Needs: python3, go (1.22+). No network needed.
+# Builds the desktop apps into dist/. Needs: python3, go (1.22+). No network needed.
 # To bundle the fonts, run `python3 tools/fetch_fonts.py fonts` once first (needs network).
+#
+#   ./build.sh          Linux AppImage and Windows exe (from any OS)
+#   ./build.sh mac      macOS app as a .dmg (on a Mac: needs Pillow, plus lipo, codesign
+#                       and hdiutil, which come with macOS and its command line tools)
 set -e
 cd "$(dirname "$0")"
+target="${1:-default}"
 mkdir -p dist
+
+# the desktop page, with the fonts if they were fetched
 python3 tools/make_standalone.py web/index.html linux/AppDir/usr/share/storytime/index.html fonts
 rm -rf linux/AppDir/usr/share/storytime/fonts windows/web/fonts
 mkdir -p windows/web/fonts
@@ -13,8 +20,33 @@ if [ -f fonts/ui.css ]; then
 else
   echo "no bundled fonts" > windows/web/fonts/none.txt   # go:embed needs at least one file
 fi
-cp linux/AppDir/usr/share/storytime/index.html windows/web/index.html 2>/dev/null || { mkdir -p windows/web; cp linux/AppDir/usr/share/storytime/index.html windows/web/index.html; }
+cp linux/AppDir/usr/share/storytime/index.html windows/web/index.html
 cp linux/AppDir/usr/share/storytime/shim.js linux/AppDir/usr/share/storytime/icon.png windows/web/
+
+if [ "$target" = "mac" ]; then
+  if [ "$(uname)" != "Darwin" ]; then
+    echo "The Mac app has to be signed and packaged on a Mac. GitHub's release build does this." >&2
+    exit 1
+  fi
+  version=$(sed -n "s/^const APP_VERSION='\([^']*\)'.*/\1/p" web/index.html)
+  tmp=$(mktemp -d)
+  # the Go server (in windows/) builds for both kinds of Mac; lipo joins them into one file
+  (cd windows && GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o "$tmp/st-arm64" .)
+  (cd windows && GOOS=darwin GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o "$tmp/st-amd64" .)
+  lipo -create -output "$tmp/Storytime" "$tmp/st-arm64" "$tmp/st-amd64"
+  mkdir -p "$tmp/dmg"
+  python3 tools/make_macapp.py "$tmp/Storytime" linux/AppDir/usr/share/storytime/icon.png "$version" "$tmp/dmg"
+  # an ad-hoc signature: free, and enough for Apple Silicon Macs to run it
+  codesign --force --deep --sign - "$tmp/dmg/Storytime.app"
+  codesign --verify --deep --strict "$tmp/dmg/Storytime.app"
+  ln -s /Applications "$tmp/dmg/Applications"
+  rm -f dist/Storytime-macOS.dmg
+  hdiutil create -volname Storytime -srcfolder "$tmp/dmg" -ov -format UDZO dist/Storytime-macOS.dmg >/dev/null
+  rm -rf "$tmp"
+  echo "Built dist/Storytime-macOS.dmg"
+  exit 0
+fi
+
 # Linux AppImage
 python3 tools/mksqfs.py linux/AppDir tools/appimage-runtime-x86_64 dist/Storytime-x86_64.AppImage \
   "gh-releases-zsync|mechplaysgames|Storytime|latest|Storytime-x86_64.AppImage.zsync"

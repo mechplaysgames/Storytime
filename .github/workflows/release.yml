@@ -1,5 +1,5 @@
-# Builds the Linux AppImage and the Windows app. Publishing a GitHub Release
-# attaches both to it automatically; you can also run it by hand from the
+# Builds the Linux AppImage, the Windows app and the Mac app. Publishing a GitHub
+# Release attaches them to it automatically; you can also run it by hand from the
 # Actions tab to get the builds as a downloadable artifact.
 name: Build and release
 
@@ -12,7 +12,37 @@ permissions:
   contents: write
 
 jobs:
+  mac:
+    # the Mac app is signed (ad hoc) and packaged on a Mac
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: windows/go.mod
+          cache: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Tools
+        run: python -m pip install pillow
+
+      - name: Bundle the fonts
+        run: python tools/fetch_fonts.py fonts
+
+      - name: Build the Mac app
+        run: ./build.sh mac
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: storytime-mac
+          path: dist/Storytime-macOS.dmg
+
   build:
+    needs: mac
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -28,11 +58,18 @@ jobs:
       - name: Bundle the fonts
         run: python3 tools/fetch_fonts.py fonts
 
-      - name: Build both apps
+      - name: Build the Linux and Windows apps
         run: |
           ./build.sh
           test -f dist/Storytime-x86_64.AppImage.zsync
-          cd dist && sha256sum Storytime-x86_64.AppImage Storytime.exe > SHA256SUMS.txt
+
+      - uses: actions/download-artifact@v5
+        with:
+          name: storytime-mac
+          path: dist/
+
+      - name: Checksums
+        run: cd dist && sha256sum Storytime-x86_64.AppImage Storytime.exe Storytime-macOS.dmg > SHA256SUMS.txt
 
       - name: Attach to the release
         if: github.event_name == 'release'
@@ -40,7 +77,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release upload "${{ github.event.release.tag_name }}" \
-            dist/Storytime-x86_64.AppImage dist/Storytime-x86_64.AppImage.zsync dist/Storytime.exe dist/SHA256SUMS.txt --clobber
+            dist/Storytime-x86_64.AppImage dist/Storytime-x86_64.AppImage.zsync dist/Storytime.exe \
+            dist/Storytime-macOS.dmg dist/SHA256SUMS.txt --clobber
 
       - uses: actions/upload-artifact@v5
         with:

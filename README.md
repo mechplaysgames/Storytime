@@ -12,12 +12,15 @@ Get the latest version from **[Releases](https://github.com/mechplaysgames/Story
 |---|---|---|
 | **Linux** | `Storytime-x86_64.AppImage` | Python 3 and FUSE. Both are standard on most desktops, including Ubuntu, Fedora, Bazzite and SteamOS desktop mode. |
 | **Windows 10/11** | `Storytime.exe` | Nothing. It opens in Microsoft Edge, which comes with Windows. |
+| **macOS 11 or later** | `Storytime-macOS.dmg` *(coming in the next release)* | Nothing. Runs on Apple Silicon and Intel Macs. It opens in its own window with Chrome, Edge or Brave, or in Safari. |
 
 No installer is needed. Your library is stored on your computer, not online.
 
 **Linux:** make the file executable, then double-click it, or run `chmod +x Storytime-x86_64.AppImage && ./Storytime-x86_64.AppImage`. It opens in an app window if you have Chrome, Chromium, Brave, Edge or Vivaldi, including Flatpak versions, and in your default browser otherwise. To add it to your app menu, use [Gear Lever](https://flathub.org/apps/it.mijorus.gearlever) or AppImageLauncher. Gear Lever can also update Storytime for you, because the AppImage carries its update information.
 
 **Windows:** the app isn't code-signed yet, so the first time you run it Windows shows *"Windows protected your PC"*. Choose **More info → Run anyway**.
+
+**Mac:** open the .dmg and drag Storytime into Applications. The app isn't notarized by Apple yet, so the first time you open it macOS says it can't check it for malware. Choose **Done**, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to Storytime. Storytime has no Dock icon; it runs quietly in the background while its window is open and stops on its own after you close it.
 
 Each download's SHA-256 checksum is in `SHA256SUMS.txt` on the release page.
 
@@ -62,6 +65,7 @@ PDF and Kindle files can be added to the catalog but not read in the app. DRM-pr
 - The desktop apps keep your library on your computer:
   - **Linux:** `~/.local/share/storytime`
   - **Windows:** `%LOCALAPPDATA%\Storytime`
+  - **Mac:** `~/Library/Application Support/Storytime`
 - A dated copy is kept each day for a week.
 - The app runs a small server that only your own computer can reach. A private key per user account keeps one person's library hidden from other accounts on the same computer.
 - Lookups go to **Open Library**, **Google Books** and **Wikipedia**. Only what you search for or the books you add are sent.
@@ -82,6 +86,7 @@ Requires **Python 3** and **Go 1.22+**. No internet connection is needed.
 ```sh
 python3 tools/fetch_fonts.py fonts   # optional, needs internet: bundle the fonts
 ./build.sh                           # writes dist/Storytime-x86_64.AppImage and dist/Storytime.exe
+./build.sh mac                       # on a Mac: writes dist/Storytime-macOS.dmg (needs Pillow)
 node --test tests/*.test.mjs         # tests for the page's logic
 python3 -m unittest discover -s tests   # tests for the Linux server
 ```
@@ -94,7 +99,8 @@ web/blank.html               a shareable Claude copy where each person gets a pr
 web/curated.json             the built-in Discover lists
 linux/AppDir/                AppImage contents: launcher, desktop entry, icon,
   usr/share/storytime/         server.py (local server) and shim.js (the page's bridge to it)
-windows/                     the same local server in Go, with the page built in
+windows/                     the same local server in Go, with the page built in (Windows and Mac)
+tools/make_macapp.py         builds Storytime.app around the Mac server
 tools/make_standalone.py     web/index.html → the desktop page
 tools/make_blank.py          web/index.html → web/blank.html
 tools/mksqfs.py              a small SquashFS writer and AppImage assembler
@@ -103,7 +109,7 @@ tests/                       automated tests, run on every push
 tools/appimage-runtime-x86_64   the AppImage type 2 runtime
 ```
 
-Every push runs the tests and a full build (`.github/workflows/tests.yml`). Publishing a GitHub Release runs `.github/workflows/release.yml`, which bundles the fonts, builds both apps and attaches them, with the `.zsync` update file and checksums, to the release.
+Every push runs the tests and full builds, including starting the Mac app on a real Mac (`.github/workflows/tests.yml`). Publishing a GitHub Release runs `.github/workflows/release.yml`, which bundles the fonts, builds all three apps (the Mac one on a Mac, where it is signed and packaged) and attaches them, with the `.zsync` update file and checksums, to the release.
 
 ## Problems and ideas
 

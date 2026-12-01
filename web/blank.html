@@ -4440,7 +4440,7 @@ async function restoreBackup(text){
 const APP_VERSION='1.0.0';
 $('appVer').textContent=APP_VERSION;
 const REPO='mechplaysgames/Storytime';
-const PLATFORM=window.__STORYTIME_STANDALONE?(/Windows/.test(navigator.userAgent)?'Windows app':'Linux AppImage'):'Claude artifact';
+const PLATFORM=window.__STORYTIME_STANDALONE?(/Windows/.test(navigator.userAgent)?'Windows app':/Macintosh|Mac OS X/.test(navigator.userAgent)?'Mac app':'Linux AppImage'):'Claude artifact';
 // "Report a problem" opens the bug form with the version and platform already filled in
 $('bugBtn').addEventListener('click',()=>{$('moreMenu').open=false});
 $('bugBtn').href='https://github.com/'+REPO+'/issues/new?template=bug.yml&version='+encodeURIComponent(APP_VERSION)+'&platform='+encodeURIComponent(PLATFORM);
