@@ -62,7 +62,7 @@ Attach an EPUB or text file to any book, or just drop the file onto the app, and
 
 PDF and Kindle files can be added to the catalog but not read in the app. DRM-protected books can't be opened.
 
-![The reader in two-page mode](docs/reader.png)
+![The reader in two-page mode, showing the opening of Pride and Prejudice](docs/reader.png)
 
 ### Make it yours
 - **Rename** your library to anything you like.
