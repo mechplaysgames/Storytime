@@ -21,6 +21,26 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden],.offpage{display:none!important}
+/* books page: list or a grid of covers */
+.vtog{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
+.vtog button{border:0;border-radius:0;background:none;color:var(--ink);padding:8px 12px;font:inherit;font-size:14px;cursor:pointer;margin:0}
+.vtog button+button{border-left:1px solid var(--line)}.vtog button[aria-pressed=true]{background:var(--acc);color:var(--accInk)}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--gw,150px),1fr));gap:26px 20px;margin-top:18px}
+.bgrid[data-gs=s]{--gw:108px}.bgrid[data-gs=m]{--gw:150px}.bgrid[data-gs=l]{--gw:205px}
+.gc{all:unset;display:grid;gap:7px;align-content:start;cursor:pointer;border-radius:8px;min-width:0}
+.gc:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
+.gcw{position:relative;transition:transform .18s ease}.gc:hover .gcw{transform:translateY(-3px)}
+.gcv{width:100%;box-shadow:inset 4px 0 0 rgba(0,0,0,.16),0 10px 18px -10px rgba(0,0,0,.45),0 2px 4px rgba(0,0,0,.12)}
+.gc.wish .gcv{opacity:.6;filter:saturate(.7)}.gc.dnf .gcv{filter:grayscale(.7)}
+.gpct{position:absolute;top:6px;right:6px;padding:1px 7px;border-radius:99px;background:var(--acc);color:var(--accInk);font:600 11.5px/1.6 "Inter Tight",sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.gbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(0,0,0,.25)}.gbar i{display:block;height:100%;background:var(--acc)}
+.gdone{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:#2f7d4f;color:#fff;display:grid;place-items:center;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.gread{position:absolute;left:6px;bottom:8px;border:0;border-radius:99px;padding:3px 9px;font:600 12px "Inter Tight",sans-serif;background:rgba(20,16,12,.78);color:#fff;cursor:pointer;opacity:0;transition:opacity .15s}
+.gc:hover .gread,.gc:focus-within .gread,.gread:focus-visible{opacity:1}@media(hover:none){.gread{opacity:1}}
+.gt{font-weight:600;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ga{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc .stars{font-size:12px}.bgrid[data-gs=s] .gt{font-size:12.5px}.bgrid[data-gs=s] .ga,.bgrid[data-gs=s] .stars{display:none}
+.bookspg .tools .vbar{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.bookspg .vtog{width:max-content}.vcount{margin:0 0 0 auto!important}
 .bibline{margin-top:6px}
 .tcell{display:flex;gap:14px;align-items:center}
 .tcw{position:relative;flex:none;width:46px}.tcw.wish .cv{opacity:.55;filter:saturate(.6)}
@@ -778,11 +798,11 @@ body.reading{overflow:hidden}
     </div></details>
   </div>
  </div>
- <nav class="tabs" aria-label="Pages"><a href="#library" id="navLib">Library</a><a href="#for-you" id="navRec">For you</a><a href="#discover" id="navDisc">Discover</a><a href="#authors" id="navAuth">Authors</a><a href="#publishers" id="navPub">Publishers</a><a href="#years" id="navYears">Years</a><a href="#top-5" id="navTop">Top 5</a></nav>
+ <nav class="tabs" aria-label="Pages"><a href="#library" id="navLib">Library</a><a href="#books" id="navBooks">Books</a><a href="#calendar" id="navCal">Calendar</a><a href="#for-you" id="navRec">For you</a><a href="#discover" id="navDisc">Discover</a><a href="#authors" id="navAuth">Authors</a><a href="#publishers" id="navPub">Publishers</a><a href="#years" id="navYears">Years</a><a href="#top-5" id="navTop">Top 5</a></nav>
  <div class="stats lib" id="stats"></div>
 </div></header>
 
-<nav class="lib subtabs" aria-label="Library sections"><div class="wrap"><div class="stab" id="stabs"></div></div></nav>
+<nav class="books subtabs" aria-label="Book lists"><div class="wrap"><div class="stab" id="stabs"></div></div></nav>
 
 <section class="lib band rband" id="readingBand" hidden aria-labelledby="rTitle"><div class="wrap">
  <div class="rhead"><h2 id="rTitle">Currently reading</h2><span class="hint" id="rSum"></span></div>
@@ -874,7 +894,7 @@ body.reading{overflow:hidden}
  <div id="yrList"></div>
 </div></section>
 
-<main class="lib band"><div class="wrap">
+<main class="books band bookspg"><div class="wrap">
  <p class="notice" id="notice">Opening your library…</p>
  <div class="tools">
   <input class="q" id="q" type="search" placeholder="Search title, author, ISBN, notes…" aria-label="Search">
@@ -884,12 +904,15 @@ body.reading{overflow:hidden}
    <option value="added">Recently added</option><option value="title">Title A–Z</option><option value="author">Author A–Z</option>
    <option value="year">Year published</option><option value="rating">Rating: highest first</option><option value="ratingAsc">Rating: lowest first</option><option value="pages">Pages</option><option value="finished">Date finished</option>
   </select>
+  <div class="vbar"><div class="vtog" role="group" aria-label="Show books as"><button type="button" data-bv="list" aria-pressed="true">☰ List</button><button type="button" data-bv="grid" aria-pressed="false">▦ Covers</button></div>
+  <div class="vtog gsz" role="group" aria-label="Cover size" id="gSize" hidden><button type="button" data-gs="s" aria-label="Small covers" title="Small covers">S</button><button type="button" data-gs="m" aria-label="Medium covers" title="Medium covers">M</button><button type="button" data-gs="l" aria-label="Large covers" title="Large covers">L</button></div><span class="hint vcount" id="vCount"></span></div>
  </div>
+ <div class="bgrid" id="bgrid" hidden></div>
  <table class="stack"><thead><tr><th>Book</th><th>Genre</th><th>Status</th><th class="sortable" id="rateTh" aria-sort="none">Rating <span class="arr" id="rateArr"></span></th><th class="n">Year</th><th class="n">Pages</th><th>Shelf</th></tr></thead><tbody id="rows"></tbody></table>
  <div class="empty" id="empty" hidden></div>
 </div></main>
 
-<section class="lib band calband" id="calBand" aria-labelledby="calTitle"><div class="wrap">
+<section class="calpg band calband" id="calBand" aria-labelledby="calTitle"><div class="wrap">
  <div class="calhead">
   <div><h2 id="calTitle">Reading calendar</h2><span class="hint" id="calSum"></span></div>
   <div class="acts calnav"><button type="button" id="calPrev" aria-label="Previous month">‹</button><span class="calm serif" id="calMonth"></span><button type="button" id="calNext" aria-label="Next month">›</button><button type="button" id="calToday">Today</button></div>
@@ -1216,6 +1239,24 @@ function view(){
   year:(a,b)=>(b.year||0)-(a.year||0),rating:(a,b)=>(b.rating||-1)-(a.rating||-1)||a.title.localeCompare(b.title),ratingAsc:(a,b)=>(a.rating||9)-(b.rating||9)||a.title.localeCompare(b.title),pages:(a,b)=>(b.pages||0)-(a.pages||0),finished:(a,b)=>String(b.finished||'').localeCompare(String(a.finished||''))||a.title.localeCompare(b.title),added:(a,b)=>String(b.added).localeCompare(String(a.added))};
  return list.sort(by[s]||by.added);
 }
+let bview='list',gsize='m';try{bview=localStorage.getItem(LS+'-bview')||'list';gsize=localStorage.getItem(LS+'-gsize')||'m'}catch(e){}
+function renderGrid(list){
+ const g=$('bgrid'),grid=bview==='grid';
+ g.hidden=!grid;$('rows').closest('table').hidden=grid;$('gSize').hidden=!grid;g.dataset.gs=gsize;
+ document.querySelectorAll('[data-bv]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bv===bview)));
+ document.querySelectorAll('[data-gs]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gs===gsize)));
+ if(!grid){g.innerHTML='';return}
+ g.innerHTML=list.map(b=>{const p=pct(b),inProg=b.status==='reading'||(p>0&&p<100&&b.status!=='read'&&b.status!=='dnf');
+  const cls=[b.status==='wishlist'||b.status==='interested'?'wish':'',b.status==='dnf'?'dnf':''].filter(Boolean).join(' ');
+  return `<div class="gc ${cls}" role="button" tabindex="0" data-id="${esc(b.id)}" aria-label="${esc(b.title+(b.author?' by '+b.author:'')+', '+STATUS[b.status]+(inProg?`, ${Math.round(p)}% read`:''))}">
+   <div class="gcw">${coverHTML(b,'gcv')}${inProg?`<span class="gpct">${Math.round(p)}%</span><span class="gbar"><i style="width:${p.toFixed(1)}%"></i></span>`:b.status==='read'?'<span class="gdone" title="Finished" aria-hidden="true">✓</span>':''}${b.file?'<button type="button" class="gread" data-read tabindex="0">📖 Read</button>':''}</div>
+   <div class="gt">${esc(b.title)}</div>${b.author?`<div class="ga">${esc(b.author)}</div>`:''}${b.rating?`<span class="stars" role="img" aria-label="${fmtR(b.rating)} out of 5 stars"><span class="srow" style="--s:13px">${starRow(b.rating)}</span></span>`:''}</div>`}).join('');
+}
+document.querySelector('.bookspg .tools').addEventListener('click',e=>{
+ const v=e.target.closest('[data-bv]');if(v){bview=v.dataset.bv;try{localStorage.setItem(LS+'-bview',bview)}catch(err){}render();return}
+ const z=e.target.closest('[data-gs]');if(z){gsize=z.dataset.gs;try{localStorage.setItem(LS+'-gsize',gsize)}catch(err){}renderGrid(view())}});
+$('bgrid').addEventListener('click',e=>{const c=e.target.closest('.gc');if(!c)return;if(e.target.closest('[data-read]')){e.stopPropagation();openReader(c.dataset.id);return}openBook(c.dataset.id)});
+$('bgrid').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('gc')){e.preventDefault();openBook(e.target.dataset.id)}});
 function render(){
  stats();
  {const sv=$('sort').value;$('rateArr').textContent=sv==='rating'?'▼':sv==='ratingAsc'?'▲':'';
@@ -1240,6 +1281,7 @@ function render(){
    ${b.status==='reading'||(b.status==='lent'&&pct(b)>0)?`<div class="bar"><i style="width:${pct(b).toFixed(1)}%"></i></div>`:''}${b.status==='read'&&b.finished?`<div class="a">Finished ${esc(fmtD(b.finished))}</div>`:''}</td>
   <td>${b.rating?`<span class="stars" role="img" aria-label="${fmtR(b.rating)} out of 5 stars"><span class="srow" style="--s:16px">${starRow(b.rating)}</span><b>${fmtR(b.rating)}</b></span>`:''}</td>
   <td class="n">${esc(b.year??'')}</td><td class="n">${b.pages?esc(b.pages.toLocaleString()):''}</td><td>${esc(b.location)}</td></tr>`).join('');
+ renderGrid(list);$('vCount').textContent=books.size?`${list.length} of ${books.size} book${books.size===1?'':'s'}`:'';
  const e=$('empty');
  e.hidden=list.length>0;
  renderTabs();
@@ -3005,12 +3047,18 @@ function topText(kind){
 }));
 // pages: #library (default), #authors, #publishers, #top-5
 function route(){
- const h=location.hash,view=h==='#for-you'?'rec':h==='#discover'?'discover':h==='#top-5'?'top':h==='#years'?'years':h==='#authors'?'authors':h==='#publishers'?'publishers':'lib';
- if(view==='lib'){const t=h.slice(1);const nt=LTABS.some(x=>x[0]===t)?t:'library';if(nt!==libTab||!route.done){libTab=nt;route.done=true;applyLibTab()}}
+ const h=location.hash,t=h.slice(1);
+ const view=h==='#for-you'?'rec':h==='#discover'?'discover':h==='#top-5'?'top':h==='#years'?'years':h==='#authors'?'authors':h==='#publishers'?'publishers':h==='#calendar'?'cal':(h==='#books'||LTABS.some(x=>x[0]===t&&t!=='library'))?'books':'lib';
+ // the book lists live on the Books page; #reading, #tbr and the rest open it filtered
+ if(view==='books'){const nt=h==='#books'?'library':t;if(nt!==libTab||!route.done){libTab=nt;route.done=true;applyLibTab()}}
+ else if(!route.done){route.done=true;applyLibTab()}
  document.querySelectorAll('.lib').forEach(el=>el.classList.toggle('offpage',view!=='lib'));
+ document.querySelectorAll('.books').forEach(el=>el.classList.toggle('offpage',view!=='books'));
+ document.querySelectorAll('.calpg').forEach(el=>el.classList.toggle('offpage',view!=='cal'));
+ if(view==='cal')renderCal();
  $('topPage').hidden=view!=='top';$('discPage').hidden=view!=='discover';$('recPage').hidden=view!=='rec';if(view==='rec')renderRecs();if(view==='discover')renderDiscover();$('yrPage').hidden=view!=='years';if(view==='years')renderYears();$('entPage').hidden=view!=='authors'&&view!=='publishers';
- $('navLib').setAttribute('href','#'+(libTab||'library'));
- [['navLib','lib'],['navRec','rec'],['navDisc','discover'],['navAuth','authors'],['navPub','publishers'],['navYears','years'],['navTop','top']].forEach(([id,v])=>$(id).setAttribute('aria-current',v===view?'page':'false'));
+ $('navBooks').setAttribute('href',libTab&&libTab!=='library'?'#'+libTab:'#books');
+ [['navLib','lib'],['navBooks','books'],['navCal','cal'],['navRec','rec'],['navDisc','discover'],['navAuth','authors'],['navPub','publishers'],['navYears','years'],['navTop','top']].forEach(([id,v])=>$(id).setAttribute('aria-current',v===view?'page':'false'));
  if(view==='top')renderTop();
  if(view==='authors'||view==='publishers'){if(entKind!==view){entKind=view;$('entQ').value='';$('entShow').value=''}renderEnt()}
 }
@@ -3026,20 +3074,12 @@ let libTab='library';
 function renderTabs(){
  const c={};for(const b of books.values())c[b.status]=(c[b.status]||0)+1;
  $('stabs').innerHTML=LTABS.filter(([k,,st])=>!st||c[st]||k===libTab||['reading','tbr','interested','read'].includes(k))
-  .map(([k,l,st])=>`<a href="#${k}"${k===libTab?' aria-current="page"':''}>${esc(l)}<span>${st?(c[st]||0):books.size}</span></a>`).join('');
+  .map(([k,l,st])=>`<a href="#${k==='library'?'books':k}"${k===libTab?' aria-current="page"':''}>${esc(l)}<span>${st?(c[st]||0):books.size}</span></a>`).join('');
  const cur=$('stabs').querySelector('[aria-current]');if(cur){const r=$('stabs'),o=cur.offsetLeft-r.offsetLeft;if(o<r.scrollLeft||o+cur.offsetWidth>r.scrollLeft+r.clientWidth)r.scrollLeft=Math.max(0,o-16)}
 }
 function applyLibTab(){
  const t=LTABS.find(x=>x[0]===libTab)||LTABS[0],all=t[0]==='library';
  $('fStatus').value=t[2];
- $('readingBand').classList.toggle('tabhide',!(all||libTab==='reading'));
- $('nextBand').classList.toggle('tabhide',!(all||libTab==='tbr'||libTab==='interested'));
- $('tbrCol').classList.toggle('tabhide',libTab==='interested');$('intCol').classList.toggle('tabhide',libTab==='tbr');
- const focus=libTab==='tbr'||libTab==='interested';
- $('nextGrid').classList.toggle('one',focus);
- // on the TBR / Interested tabs the list itself leads; elsewhere it sits under the shelf
- if(focus)$('caseBand').before($('nextBand'));else $('caseBand').after($('nextBand'));
- $('calBand').classList.toggle('tabhide',!(all||libTab==='reading'||libTab==='read'));
  // the list sorts by what matters for the tab, unless you've picked a sort yourself
  if(!userSorted)$('sort').value=libTab==='read'?'finished':libTab==='tbr'?'added':'added';
  render();
