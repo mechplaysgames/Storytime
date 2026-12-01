@@ -722,6 +722,7 @@ body.reading{overflow:hidden}
 .rng button{border:1px solid var(--rd-line);background:none;color:inherit;border-radius:8px;padding:4px 8px;cursor:pointer}
 .pagec{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.pagec button{display:grid;gap:2px;justify-items:center;font-size:11.5px;padding:8px 4px}.pagec span{font:20px Georgia,serif}
 .tog{display:flex;gap:8px;align-items:center;cursor:pointer}.tog input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--rd-acc,var(--acc))}
+.rdset textarea{width:100%;box-sizing:border-box;background:none;color:inherit;border:1px solid var(--rd-line);border-radius:8px;padding:8px;font:inherit;font-size:14px;resize:vertical}
 .rdset select{background:none;color:inherit;border:1px solid var(--rd-line);border-radius:8px;padding:6px}
 .rdpanel{position:absolute;top:55px;bottom:0;left:0;width:min(380px,92vw);z-index:7;background:var(--rd-bg,var(--bg));border-right:1px solid var(--rd-line);display:grid;grid-template-rows:auto 1fr;box-shadow:12px 0 30px -18px rgba(0,0,0,.35)}
 .rdtabs{display:flex;align-items:center;gap:2px;padding:6px;border-bottom:1px solid var(--rd-line)}
@@ -2014,7 +2015,8 @@ async function readEbook(file){
  else if(/BOOKMOBI|TEXtREAd/.test(head))m=readMobi(buf);
  else if(/\.txt$/i.test(file.name)||file.type==='text/plain'){const w=(new TextDecoder().decode(buf).match(/\S+/g)||[]).length;m={kind:'text',pages:w>2000?Math.round(w/275):null,pagesEstimated:true}}
  else throw new Error('Not an EPUB, PDF, Kindle or text file.');
- const fn=fromFilename(file.name);
+ const fn=fromFilename(stripName(file.name.replace(/\.[a-z0-9]+$/i,''))+(file.name.match(/\.[a-z0-9]+$/i)||[''])[0]);
+ for(const k of ['title','author','publisher','notes','series','description'])if(typeof m[k]==='string')m[k]=stripName(m[k]);
  if(!m.title){m.title=fn.title;m.titleFromName=true}if(!m.author&&fn.author&&m.titleFromName)m.author=fn.author;
  m.title=strip(m.title).slice(0,300);m.author=strip(m.author).replace(/\s*;\s*/g,', ').slice(0,200);
  if(m.series&&!m.notes)m.notes='Series: '+m.series;else if(m.series)m.notes='Series: '+m.series+'\n'+m.notes;
@@ -3642,8 +3644,15 @@ $('ebMany').addEventListener('change',()=>{$('moreMenu').open=false});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('moreMenu').open){$('moreMenu').open=false;$('moreMenu').querySelector('summary').focus()}});
 
 /* ---------- the reader: read EPUB and text files right here ---------- */
-const RD_DEF={font:'literata',size:19,lh:1.6,margin:7,align:'justify',hyph:true,indent:true,layout:'auto',theme:'paper',bright:100,wpm:250,rate:1,voice:''};
+const RD_DEF={strip:'OceanofPDF.com',font:'literata',size:19,lh:1.6,margin:7,align:'justify',hyph:true,indent:true,layout:'auto',theme:'paper',bright:100,wpm:250,rate:1,voice:''};
 let RS={...RD_DEF};try{Object.assign(RS,JSON.parse(localStorage.getItem(LS+'-reader')||'{}'))}catch(e){}
+// text removed from every book: each phrase also catches "www." / "https://" in front of it
+function stripRes(){const ps=String(RS.strip||'').split('\n').map(x=>x.trim()).filter(x=>x.length>=3).slice(0,40);
+ return ps.map(p=>new RegExp('(?:https?:\\/\\/)?(?:www\\.)?'+p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'))}
+const stripText=t=>{let o=String(t||'');const rs=stripRes();if(!rs.some(re=>(re.lastIndex=0,re.test(o))))return o;for(const re of rs){re.lastIndex=0;o=o.replace(re,'')}
+ return o.replace(/[(\[{<]\s*[)\]}>]/g,'').replace(/ {2,}/g,' ').replace(/ ([.,;:!?])/g,'$1')};
+// for names and details: also tidy the gaps the phrase leaves behind
+const stripName=t=>stripText(t).replace(/^[_\s]+|[_\s]+$/g,'').replace(/[_\s]*[-–—|:]+[_\s]*$/,'').replace(/^[_\s]*[-–—|:]+[_\s]*/,'').replace(/_{2,}/g,'_').replace(/\s{2,}/g,' ').trim();
 const RD_FONTS={literata:['Literata','"Literata",Georgia,serif'],georgia:['Georgia','Georgia,"Times New Roman",serif'],palatino:['Palatino','"Palatino Linotype",Palatino,"Book Antiqua","URW Palladio L",serif'],
  charter:['Charter','Charter,"Bitstream Charter","Sitka Text",Cambria,serif'],merri:['Merriweather','"Merriweather",Georgia,serif'],atkinson:['Atkinson Hyperlegible','"Atkinson Hyperlegible",Verdana,sans-serif'],
  inter:['Inter','"Inter",system-ui,sans-serif'],system:['System sans','system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif'],mono:['Monospace','"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace']};
@@ -3674,7 +3683,7 @@ async function uploadBookFile(f){
   blob=new Blob([txt],{type:'text/plain'})}
  let up;try{up=await assets.upload(blob,{type:'text/plain'})}
  catch(e){throw new Error(e&&e.code==='too_large'?'That file is too big to keep here.':e&&e.code==='quota_or_state'?'Storage for this library is full.':'Couldn’t keep that file here'+(e&&e.code?` (${e.code})`:'')+'.')}
- return {id:up.id,type:t,name:String(f.name).slice(0,200),size:f.size};
+ return {id:up.id,type:t,name:(stripName(String(f.name).replace(/\.[a-z0-9]+$/i,''))||'book')+(String(f.name).match(/\.[a-z0-9]+$/i)||[''])[0],size:f.size};
 }
 // the stored bytes, unpacked if they were stored as base64 text
 async function bookFileBytes(file){
@@ -3722,10 +3731,11 @@ async function epubBook(buf){
    const walk=(el,depth)=>{for(const np of el.children){if(np.localName!=='navPoint')continue;const lab=byLocal(np,'text')[0],c=byLocal(np,'content')[0];
      if(c){const h=c.getAttribute('src')||'';toc.push({label:(lab?lab.textContent:'').replace(/\s+/g,' ').trim(),path:joinPath(nb,h),frag:h.includes('#')?decodeURIComponent(h.split('#')[1]):'',depth})}walk(np,depth+1)}};
    const nm=byLocal(d,'navMap')[0];if(nm)walk(nm,0)}}}
- toc=toc.filter(t=>t.label).map(t=>({...t,s:spine.indexOf(t.path)})).filter(t=>t.s>=0);
+ toc=toc.map(t=>({...t,label:stripName(t.label)})).filter(t=>t.label).map(t=>({...t,s:spine.indexOf(t.path)})).filter(t=>t.s>=0);
  const urls=new Map();
  const res=async path=>{if(urls.has(path))return urls.get(path);const b=await z.read(path);if(!b){urls.set(path,'');return ''}
   const ext=(path.split('.').pop()||'').toLowerCase();const u=URL.createObjectURL(new Blob([b],{type:MIME[ext]||'application/octet-stream'}));urls.set(path,u);return u};
+ res.strip=true;
  return {kind:'epub',spine,sizes,toc,
   async chapter(i){const path=spine[i],b=await z.read(path);if(!b)return {html:document.createElement('div'),path};
    let txt=new TextDecoder().decode(b),d=new DOMParser().parseFromString(txt,'application/xhtml+xml');
@@ -3736,8 +3746,8 @@ async function epubBook(buf){
   // when a book's own contents list is missing or thin, name each section from its opening line
   async guessToc(){const out=[];
    for(let i=0;i<spine.length;i++){const b=await z.read(spine[i]);if(!b)continue;const d=new DOMParser().parseFromString(new TextDecoder().decode(b),'text/html');if(!d.body)continue;
-    const all=(d.body.textContent||'').replace(/\s+/g,' ').trim();if(all.length<200&&i>0)continue;
-    const first=[...d.body.querySelectorAll('h1,h2,h3,h4,p,div')].map(e=>e.textContent.replace(/\s+/g,' ').trim()).find(t=>t);
+    const all=stripText(d.body.textContent||'').replace(/\s+/g,' ').trim();if(all.length<200&&i>0)continue;
+    const first=[...d.body.querySelectorAll('h1,h2,h3,h4,p,div')].map(e=>stripName(e.textContent.replace(/\s+/g,' ').trim())).find(t=>t);
     const label=first&&first.length<=70?first:(all.length<200?(first||'Start').slice(0,70):'Section '+(out.length+1));
     out.push({label,s:i,frag:'',depth:0})}
    return out},
@@ -3748,7 +3758,7 @@ async function rdSanitize(src,path,res){
  const out=document.createElement('div'),waits=[];
  const copy=(node,into)=>{
   for(const n of [...node.childNodes]){
-   if(n.nodeType===3){into.append(document.createTextNode(n.nodeValue));continue}
+   if(n.nodeType===3){const t=res.strip?stripText(n.nodeValue):n.nodeValue;if(t)into.append(document.createTextNode(t));continue}
    if(n.nodeType!==1)continue;
    const tag=n.localName.toLowerCase();
    if(RD_DROP.has(tag))continue;
@@ -3763,14 +3773,18 @@ async function rdSanitize(src,path,res){
     const et=n.getAttribute('epub:type')||n.getAttributeNS('http://www.idpf.org/2007/ops','type')||n.getAttribute('role')||'';if(et)el.dataset.et=et;
     for(const a of ['lang','dir','colspan','rowspan','title','alt','start','reversed'])if(n.getAttribute(a)!=null)el.setAttribute(a,n.getAttribute(a));
     if(tag==='img'){const s=n.getAttribute('src');if(s&&!/^[a-z]+:/i.test(s))waits.push(res(joinPath(dir,s)).then(u=>{if(u)el.src=u}));el.alt=n.getAttribute('alt')||'';el.loading='eager'}
-    if(tag==='a'){const h=n.getAttribute('href');if(h){if(/^https:\/\//i.test(h)){el.href=h;el.target='_blank';el.rel='noopener noreferrer'}
+    if(tag==='a'){const h=n.getAttribute('href');if(h&&res.strip&&stripText(h)!==h){copy(n,into);continue}
+     if(h){if(/^https:\/\//i.test(h)){el.href=h;el.target='_blank';el.rel='noopener noreferrer'}
       else if(!/^[a-z]+:/i.test(h)){const [p,f]=h.split('#');el.dataset.link=(p?joinPath(dir,p):path)+'#'+(f?decodeURIComponent(f):'')}}}
     const cls=(n.getAttribute('class')||'').toLowerCase();
     if(/\b(center|centered|centre)\b/.test(cls))el.classList.add('c');if(/\b(right)\b/.test(cls))el.classList.add('r');
     if(/\b(smallcaps|small-caps|sc)\b/.test(cls))el.classList.add('sc');if(/\b(italic|ital)\b/.test(cls))el.classList.add('it');if(/\b(bold)\b/.test(cls))el.classList.add('bd');}
    into.append(el);if(tag!=='image')copy(n,el);
   }};
- copy(src,out);await Promise.all(waits);return out;
+ copy(src,out);await Promise.all(waits);
+ // paragraphs left empty once a phrase is removed go too
+ if(res.strip)for(const el of [...out.querySelectorAll('p,div,span,a,h1,h2,h3,h4,h5,h6,li,center')].reverse())if(!el.textContent.trim()&&!el.querySelector('img,svg,br,hr,table'))el.remove();
+ return out;
 }
 function txtBook(buf){
  let t=new TextDecoder('utf-8').decode(buf);if((t.match(/\uFFFD/g)||[]).length>20)t=new TextDecoder('windows-1252').decode(buf);
@@ -3788,7 +3802,7 @@ function txtBook(buf){
  return {kind:'txt',spine:parts.map((_,i)=>'t'+i),sizes:parts.map(p=>p.text.length),toc:parts.map((p,i)=>({label:p.title,s:i,frag:'',depth:0})),
   async chapter(i){const p=parts[i],div=document.createElement('div');
    const paras=blankLines?p.text.split(/\n\s*\n/):p.text.split('\n');
-   paras.forEach((x,k)=>{const s=x.replace(/\s*\n\s*/g,' ').trim();if(!s)return;const el=document.createElement(k===0&&/^(chapter|book|part|prologue|epilogue|preface|introduction|letter|[IVXLC]{1,7}\.?)\b/i.test(s)&&s.length<90?'h2':'p');el.textContent=s;div.append(el)});
+   paras.forEach((x,k)=>{const s=stripText(x).replace(/\s*\n\s*/g,' ').trim();if(!s)return;const el=document.createElement(k===0&&/^(chapter|book|part|prologue|epilogue|preface|introduction|letter|[IVXLC]{1,7}\.?)\b/i.test(s)&&s.length<90?'h2':'p');el.textContent=s;div.append(el)});
    return {html:div,path:'t'+i}},
   async text(i){return parts[i].text.replace(/\s+/g,' ')},close(){}};
 }
@@ -4138,9 +4152,10 @@ function rdRenderSettings(){
   <div class="rng"><span aria-hidden="true">☼</span><input type="range" min="35" max="100" step="1" value="${RS.bright}" data-r="bright" aria-label="Brightness"><output>${RS.bright}%</output></div></div>
  ${v.length?`<div class="rdsetg"><span class="lab">Read aloud</span><select data-voice aria-label="Voice"><option value="">Default voice</option>${v.map(x=>`<option value="${esc(x.voiceURI)}"${x.voiceURI===RS.voice?' selected':''}>${esc(x.name)} (${esc(x.lang)})</option>`).join('')}</select>
   <div class="rng"><span>Speed</span><input type="range" min="0.6" max="2" step="0.1" value="${RS.rate}" data-r="rate" aria-label="Reading speed"><output>${(RS.rate||1).toFixed(1)}×</output></div></div>`:''}
+ <div class="rdsetg"><span class="lab">Remove text from books</span><textarea data-strip rows="3" placeholder="One phrase per line" aria-label="Text to remove from books, one phrase per line">${esc(RS.strip||'')}</textarea><span class="hint" style="margin:0;font-size:12.5px">Hidden wherever it appears in a book, its contents and its file name. One per line.</span></div>
  <div class="row"><button type="button" class="lnk" data-reset>Reset to defaults</button></div>`;
 }
-let rdRelayT=0;
+let rdRelayT=0,rdStripT=0;
 async function rdRelayout(keep=true){
  if(!RD.flow)return;const off=keep?rdPageStartOffset():0;
  RD.root.querySelector('style').textContent=rdCSS();await rdLayout();
@@ -4157,12 +4172,13 @@ $('rdSet').addEventListener('click',e=>{
  if(t.dataset.indent){rdSet('indent',t.dataset.indent==='1',true);rdRenderSettings();return}
  if(t.dataset.pt){rdSet('theme',t.dataset.pt);return}
  if(t.dataset.step){const [k,d]=t.dataset.step.split(':');rdSet(k,Math.max(12,Math.min(36,RS[k]+Number(d))),true);rdRenderSettings();return}
- if('reset' in t.dataset){const w=RS.wpm;RS={...RD_DEF,wpm:w};rdSaveSettings();rdApplyTheme();rdRelayout();rdRenderSettings();return}
+ if('reset' in t.dataset){const w=RS.wpm,st=RS.strip;RS={...RD_DEF,wpm:w,strip:st};rdSaveSettings();rdApplyTheme();rdRelayout();rdRenderSettings();return}
 });
 $('rdSet').addEventListener('input',e=>{const r=e.target.closest('[data-r]');
  if(r){const k=r.dataset.r,v=Number(r.value);const o=r.parentElement.querySelector('output');
   if(o)o.textContent=k==='size'?v+'px':k==='lh'?v.toFixed(2):k==='rate'?v.toFixed(1)+'×':v+'%';rdSet(k,v);return}
  if(e.target.matches('[data-hyph]'))rdSet('hyph',e.target.checked,true);
+ if(e.target.matches('[data-strip]')){RS.strip=e.target.value.slice(0,2000);rdSaveSettings();clearTimeout(rdStripT);rdStripT=setTimeout(()=>{if(RD.open&&RD.flow){const f=RD.f;rdLoadChapter(RD.s,{f})}},700)}
  if(e.target.matches('[data-voice]'))rdSet('voice',e.target.value)});
 $('rdSet').addEventListener('change',e=>{if(e.target.matches('[data-voice]'))rdSet('voice',e.target.value)});
 try{speechSynthesis.onvoiceschanged=()=>{if(!$('rdSet').hidden)rdRenderSettings()}}catch(e){}
@@ -4215,7 +4231,7 @@ let pendingFile=null;
 function rdDrawRow(){
  const b=editing&&books.get(editing),f=(b&&b.file)||pendingFile;
  $('rdRow').hidden=!canEdit&&!f;
- $('rdFileTxt').textContent=f?`${f.name||'Book file'} · ${f.type==='epub'?'EPUB':'Text'} · ${(f.size/1048576).toFixed(1)} MB`:'Attach the EPUB or text file to read this book here.';
+ $('rdFileTxt').textContent=f?`${stripName(f.name||'')||'Book file'} · ${f.type==='epub'?'EPUB':'Text'} · ${(f.size/1048576).toFixed(1)} MB`:'Attach the EPUB or text file to read this book here.';
  $('rdOpen').hidden=!(b&&b.file);$('rdRemove').hidden=!f||!canEdit;$('rdAttachL').hidden=!canEdit;
  $('rdAttachL').firstChild.textContent=f?'Replace file':'Attach file';
 }
