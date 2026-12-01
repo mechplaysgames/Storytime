@@ -2466,7 +2466,7 @@ function renderWorks(opening){
  const when=rec.worksAt?new Date(rec.worksAt).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'';
  $('worksSub').innerHTML=`${ws.length} work${ws.length===1?'':'s'}${rec.worksMore?' (their best-known; they wrote more)':''} · ${owned.length} in your library · ${read.length} read
   <div class="wbar"><i style="width:${ws.length?(read.length/ws.length*100).toFixed(1):0}%"></i></div>
-  ${rec.worksSrc==='Open Library'?`<span class="live">Live</span>From Open Library via Parallel${when?', '+esc(when):''} — English-language editions; Claude sorted them by kind and series.`:`Compiled by Claude${when?' on '+esc(when):''} from what it knows — it can miss very recent or obscure titles.`} ${canEdit?'<button type="button" class="lnk" data-wlook>Look up again</button>':''}${bibLine(k,name,ws)}`;
+  ${rec.worksSrc==='Open Library'||rec.worksSrc==='Google Books'?`<span class="live">Live</span>From ${esc(rec.worksSrc)}${when?', '+esc(when):''}${sampleOK?' — Claude sorted them by kind and series.':'.'}`:`Compiled by Claude${when?' on '+esc(when):''} from what it knows — it can miss very recent or obscure titles.`} ${canEdit?'<button type="button" class="lnk" data-wlook>Look up again</button>':''}${bibLine(k,name,ws)}`;
  bibCovers(k,name,ws);
  const shown=ws.filter(w=>wFilter==='all'||(wFilter==='have'?w.id:!w.id));
  const groups=Object.keys(WKINDS).map(k2=>[k2,shown.filter(w=>w.k===k2).sort((a,b)=>(a.y||9999)-(b.y||9999)||a.t.localeCompare(b.t))]).filter(g=>g[1].length);
@@ -2539,6 +2539,8 @@ async function netWorks(name,s){
   try{const rr=typeof s.json==='function'?await s.json(p,{modelTier:'quick'}):JSON.parse((t=>t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))((await s(p,{modelTier:'quick'})).text));
    list=((rr&&rr.works)||[]).filter(w=>w&&w.title&&!JUNK.test(w.title)).map(w=>({title:strip(w.title),year:yr(w.year),pages:num(w.pages)||null,isbn:'',kind:'novel'}))}catch(e){}
  }
+ let src='Open Library';
+ if(!list.length){try{list=await gbWorks(name);src='Google Books'}catch(e){}}
  if(!list.length)throw {code:'empty'};
  // Claude sorts the live list into kinds and series, and drops anything that isn't really their book (box sets, other authors)
  if(s&&list.length){
@@ -2549,13 +2551,31 @@ Answer with JSON only: {"items":[{"i":number,"kind":"novel"|"novella"|"collectio
    list=list.map((w,i)=>{const x=by.get(i);if(!x)return w;if(x.drop)return null;return {...w,kind:WKINDS[x.kind]?x.kind:w.kind,series:strip(x.series||''),seriesNumber:Number(x.seriesNumber)>0?Number(x.seriesNumber):0}}).filter(Boolean);
   }catch(e){}
  }
- return list.sort((a,b)=>(a.year||9999)-(b.year||9999)).slice(0,200);
+ const out=list.sort((a,b)=>(a.year||9999)-(b.year||9999)).slice(0,200);out.src=src;return out;
+}
+// an author's books from Google Books, which lists many self-published and small-press titles Open Library doesn't
+const GB_AUTH=new Map();
+async function gbAuthorBooks(q){
+ const url=`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent('inauthor:"'+q+'"')}&maxResults=40&printType=books&fields=items(volumeInfo(title,subtitle,authors,publishedDate,pageCount,categories,industryIdentifiers,language))`;
+ const j=jsonIn(textOf(await webGet(url,`Return the raw JSON list of books by the author ${q}`)),'items');
+ return ((j&&j.items)||[]).map(it=>it.volumeInfo||{}).filter(v=>v.title&&(v.authors||[]).length);
+}
+async function gbWorks(name){
+ const ak=entKey(name),words=nrm(name).split(/\s+/).filter(Boolean);
+ const vols=GB_AUTH.get(ak)||await gbAuthorBooks(name);
+ const seen=new Map();
+ for(const v of vols){if(!(v.authors||[]).some(a=>entKey(a)===ak||words.every(w=>nrm(a).includes(w))))continue;
+  const t=strip(v.title);if(!t||JUNK.test(t+' '+(v.subtitle||'')))continue;const nk=normT(t);
+  const ids=(v.industryIdentifiers||[]).map(x=>isbnOK(x.identifier)).filter(Boolean);
+  const w={title:t,year:yearOf(v.publishedDate),pages:num(v.pageCount)||null,isbn:ids.find(x=>x.length===13)||ids[0]||'',kind:kindGuess(v.categories||[])};
+  const prev=seen.get(nk);if(!prev||(w.year&&(!prev.year||w.year<prev.year)))seen.set(nk,{...prev,...w,pages:w.pages||prev&&prev.pages,isbn:w.isbn||prev&&prev.isbn})}
+ return [...seen.values()];
 }
 async function lookupWorks(k,name){
  if(worksBusy.has(k))return;const s=sampleOK?await claude.use('sample'):null;if(!s&&!mcpNS)return;
  worksBusy.add(k);renderWorks();
  let works=null,src='',more=false,msg='';
- if(mcpNS){try{works=await netWorks(name,s);src='Open Library'}catch(e){msg=e&&e.code==='empty'?`Open Library had no English-language books listed for ${name}.`:netErr(e);if(s)msg+=' Used Claude’s knowledge instead.'}}
+ if(mcpNS){try{works=await netWorks(name,s);src=works.src||'Open Library'}catch(e){msg=e&&e.code==='empty'?`Open Library and Google Books had no English-language books listed for ${name}.`:netErr(e);if(s)msg+=' Used Claude’s knowledge instead.'}}
  if(!works&&s){
   const e=entIndex('authors').get(k),titles=((e&&e.books)||[]).map(id=>books.get(id)?.title).filter(Boolean).slice(0,10);
   const prompt=`List the published books by the author ${name}${titles.length?` (the author of ${titles.join('; ')})`:''} that are available in English — written in English or published in English translation.
@@ -3404,7 +3424,7 @@ $('sChips').addEventListener('click',e=>{const b=e.target.closest('[data-unchip]
  $('sIn').value=q.replace(/\s{2,}/g,' ').trim();runSearch();$('sIn').focus()});
 $('sRes').addEventListener('click',async e=>{
  const ex=e.target.closest('[data-ex]');if(ex){$('sIn').value=ex.dataset.ex;runSearch();$('sIn').focus();return}
- const na=e.target.closest('[data-nauth]');if(na){const a=anet.list&&anet.list[+na.dataset.nauth];if(a)openAuthorFromSearch(a.name,a);return}
+ const na=e.target.closest('[data-nauth]');if(na){if(na.dataset.nauth==='-1'){openAuthorFromSearch(titleCase($('sIn').value.trim()));return}const a=anet.list&&anet.list[+na.dataset.nauth];if(a)openAuthorFromSearch(a.name,a);return}
  const en=e.target.closest('[data-ent]');if(en){closeSearch();location.hash='#'+en.dataset.ent;setTimeout(()=>openEnt(en.dataset.ent,en.dataset.key),30);return}
  const bk=e.target.closest('[data-book]');if(bk){const id=bk.dataset.book,tid=bk.dataset.th;closeSearch();openBook(id);
   if(tid)setTimeout(()=>{const el=$('th-'+tid);if(el){el.scrollIntoView({block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)}},80);return}
@@ -3585,22 +3605,42 @@ async function netFindUI(){
 // authors anywhere, from Open Library's author index: name, life years, best-known book, how many works
 let anet={q:'',list:null,busy:false};
 async function netAuthors(q){
- const url=`https://openlibrary.org/search/authors.json?q=${encodeURIComponent(q)}&limit=12`;
- const j=jsonIn(textOf(await netCall('web_fetch',{url,objective:`Return the raw JSON list of authors matching "${q}"`})),'docs');
- if(!j)return [];
- const seen=new Set();
- return (j.docs||[]).filter(d=>d&&d.name&&(d.work_count||0)>0).sort((a,b)=>(b.work_count||0)-(a.work_count||0))
-  .filter(d=>{const k=entKey(d.name);if(seen.has(k))return false;seen.add(k);return true}).slice(0,5)
-  .map(d=>({name:strip(d.name),born:String(d.birth_date||'').match(/\d{4}/)?.[0]||'',died:String(d.death_date||'').match(/\d{4}/)?.[0]||'',
-   top:strip(d.top_work||''),works:d.work_count||0,subjects:(d.top_subjects||[]).slice(0,3).map(strip).filter(Boolean)}));
+ const words=nrm(q).split(/\s+/).filter(w=>w.length>1);
+ const nameFits=n=>{const x=nrm(n);return words.length&&words.every(w=>x.includes(w))};
+ const olURL=`https://openlibrary.org/search/authors.json?q=${encodeURIComponent(q)}&limit=12`;
+ const [ol,gb]=await Promise.allSettled([netCall('web_fetch',{url:olURL,objective:`Return the raw JSON list of authors matching "${q}"`}),gbAuthorBooks(q)]);
+ const out=new Map();
+ const keyOf=n=>{const p=nameParts(n);return p?p.first+'|'+p.last:entKey(n)};
+ if(ol.status==='fulfilled'){const j=jsonIn(textOf(ol.value),'docs');
+  for(const d of (j&&j.docs)||[]){if(!d||!d.name)continue;
+   // authors with no works counted are kept only when their name really is what was typed
+   if(!(d.work_count>0)&&!nameFits(d.name))continue;
+   const k=keyOf(d.name);if(out.has(k))continue;
+   out.set(k,{name:strip(d.name),born:String(d.birth_date||'').match(/\d{4}/)?.[0]||'',died:String(d.death_date||'').match(/\d{4}/)?.[0]||'',
+    top:strip(d.top_work||''),works:d.work_count||0,subjects:(d.top_subjects||[]).slice(0,3).map(strip).filter(Boolean),src:['Open Library']})}}
+ if(gb.status==='fulfilled'){
+  const by=new Map();
+  for(const v of gb.value)for(const a of v.authors||[]){if(!nameFits(a))continue;const k=keyOf(a);const g=by.get(k)||{name:strip(a),books:[]};g.books.push(v);by.set(k,g)}
+  for(const [k,g] of by){const titles=[...new Set(g.books.map(v=>normT(v.title)))],ys=g.books.map(v=>yearOf(v.publishedDate)).filter(Boolean).sort();
+   const cats=[...new Set(g.books.flatMap(v=>v.categories||[]).map(strip))].slice(0,3);
+   GB_AUTH.set(entKey(g.name),g.books);
+   const cur=out.get(k);
+   if(cur){cur.src.push('Google Books');if(!cur.top)cur.top=strip(g.books[0].title);if(!cur.subjects.length)cur.subjects=cats;cur.works=Math.max(cur.works,titles.length)}
+   else out.set(k,{name:g.name,born:'',died:'',top:strip(g.books[0].title),works:titles.length,subjects:cats,src:['Google Books'],
+    span:ys.length?(ys[0]===ys[ys.length-1]?String(ys[0]):`${ys[0]}–${ys[ys.length-1]}`):''})}
+ }
+ if(ol.status==='rejected'&&gb.status==='rejected')throw ol.reason;
+ // closest names first, then the most prolific
+ return [...out.values()].sort((a,b)=>(nameFits(b.name)-nameFits(a.name))||b.works-a.works).slice(0,6);
 }
 function authorNetHTML(q){
  if(anet.q!==q)return '';
  if(anet.busy)return '<p class="hint">Looking for authors…</p>';
- if(!anet.list||!anet.list.length)return '';
+ // nobody found under that name: still offer to look them up as an author
+ if(!anet.list||!anet.list.length)return /^[\p{L}][\p{L}.'\- ]{2,60}$/u.test(q)&&q.trim().includes(' ')?`<h4><span>Authors</span></h4><button type="button" class="sr" data-nauth="-1">${avHTML('authors',{key:entKey(q),name:q}).replace('class="av','style="width:40px;height:40px;font-size:15px" class="av')}<div><div class="t">${esc(q)}</div><div class="a">No author by this name on Open Library or Google Books. Try looking up their books anyway.</div></div><div class="side"><span class="lnk">Look up as an author →</span></div></button>`:'';
  const idx=entIndex('authors');
- return `<h4><span>Authors · ${anet.list.length}</span><span>Open Library</span></h4>`+anet.list.map((a,i)=>{const k=entKey(a.name),e=idx.get(k);
-  const life=a.born?`${a.born}–${a.died||''}`:'';
+ return `<h4><span>Authors · ${anet.list.length}</span><span>Open Library + Google Books</span></h4>`+anet.list.map((a,i)=>{const k=entKey(a.name),e=idx.get(k);
+  const life=a.born?`${a.born}–${a.died||''}`:a.span?`Books ${a.span}`:'';
   return `<button type="button" class="sr" data-nauth="${i}">${avHTML('authors',{key:k,name:a.name,rec:e&&e.rec}).replace('class="av','style="width:40px;height:40px;font-size:15px" class="av')}<div><div class="t">${esc(a.name)}</div>
    <div class="a">${esc([life,a.top?'Best known for '+a.top:''].filter(Boolean).join(' · '))}</div>${a.subjects.length?`<div class="snip">${esc(a.subjects.join(' · '))}</div>`:''}</div>
    <div class="side"><span>${a.works.toLocaleString()} work${a.works===1?'':'s'}</span>${e&&e.books.length?`<span class="pill read">${e.books.length} in your library</span>`:''}<span class="lnk">See their works →</span></div></button>`}).join('');
