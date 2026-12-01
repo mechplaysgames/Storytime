@@ -41,6 +41,7 @@ Each download's SHA-256 checksum is in `SHA256SUMS.txt` on the release page.
 - **Adding books:** type them in, drop in ebook files, paste a list, or search online. Details, genres and covers are filled in for you, and **Find covers** lets you pick from several cover options.
 - **Bring your library from Goodreads, StoryGraph, Calibre or other apps:** choose your export under **More → Import a list**. Shelves, ratings, reviews and reading dates come across. (Goodreads: My Books → Import and export → Export library. StoryGraph: Manage account → Export StoryGraph library. Calibre: Convert books → Create a catalog for the books in your calibre library → CSV. Exports from other apps, such as Pagebound, work too when they're CSV files.)
 - **Discover lists**, recommendations, and a cover library.
+- **Reading timer, challenges, moods and pace:** time your reading sessions and see your speed, set challenges like "5 classics this year", and describe books by mood.
 - **Tidy up:** find and merge duplicates, change many books at once, and print a list of any shelf.
 - **Keyboard shortcuts** for everything common (press ?).
 - **Scan barcodes** with your webcam to add books, one or a whole shelf at a time.

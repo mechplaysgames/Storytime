@@ -205,6 +205,8 @@ test('StoryGraph export: read status, star rating, dates read and review come ac
   assert.equal(a.started, '2024-02-20');
   assert.equal(a.finished, '2024-03-02');
   assert.equal(a.notes, 'Clever and cosy.');
+  assert.equal(a.moods, 'mysterious');           // moods and pace come across too
+  assert.equal(a.pace, 'medium');
   assert.equal(a.genre, 'Cosy mystery');
   assert.deepEqual(a.tags, []);                 // the shelf that became the genre isn't repeated as a tag
   assert.equal(a.format, 'Paperback');

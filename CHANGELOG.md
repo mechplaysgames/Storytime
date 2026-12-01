@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Reading timer:** **⏱ Start timer** on a book you're reading (or press T). A small clock counts while you read, even if you close Storytime. When you stop, say how far you got and the session is logged. Reading cards show your speed ("~95 pages/hour"), and the calendar and Years show the time you spent.
+- **Reading challenges:** the Years tab has challenges beyond a book count: books in a genre, with a tag or by an author, long or short books, different genres, different authors, books in a series and rereads, each with a progress bar.
+- **Moods and pace:** mark a book adventurous, dark, funny, hopeful, tense and so on (up to five), and slow, medium or fast. They show in the list, search finds them, StoryGraph imports bring them across, and **What should I read next?** can pick by mood or pace.
 - **Find duplicates:** **More → Find duplicates** spots books entered twice (the same ISBN, or the same title and author) and merges them into one, keeping everything from both: progress, ratings, notes, thoughts, tags, reading history, covers and ebooks. Or mark a pair as **Keep both**.
 - **Change many books at once:** **☑ Select** above the list (or press X on a book), tick the books, then set their status, genre, tags or shelf, or remove them, all with one Undo.
 - **Print a list:** **More → Print a list** prints your library, TBR, wishlist or whatever's shown, with the columns you choose (author, series, year, pages, ISBN, status, shelf, rating, tags, tick boxes). Choose Save as PDF for a PDF.
