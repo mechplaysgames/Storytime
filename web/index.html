@@ -2985,7 +2985,7 @@ const NEW_Q=[['Fantasy','fantasy'],['Science fiction','science fiction'],['Horro
  ['Comics & graphic novels','comics & graphic novels'],['Poetry & drama','poetry'],['Biography & memoir','biography & autobiography'],['History','history'],
  ['Science & nature','science'],['Self-help & psychology','self-help'],['Other nonfiction','true crime'],['Other fiction','fiction']];
 let NEWREL={at:'',items:[]},nGenre='all',nPage=0,nBusy=false,nErr='';
-try{const x=JSON.parse(localStorage.getItem(LS+'-newrel')||'null');if(x&&Array.isArray(x.items))NEWREL=x}catch(e){}
+try{const x=JSON.parse(localStorage.getItem(LS+'-newrel2')||'null');if(x&&Array.isArray(x.items))NEWREL=x}catch(e){}
 const dayKey=d=>d.toISOString().slice(0,10);
 async function fetchNew(){
  if(nBusy)return;if(!desk&&!mcpNS){nErr='Looking up new releases needs the desktop app, or the Parallel Search connector in Claude.';renderNew();return}
@@ -2993,7 +2993,7 @@ async function fetchNew(){
  const now=new Date(),from=dayKey(new Date(now-120*864e5)),to=dayKey(new Date(+now+120*864e5));
  const found=new Map();let ok=0;
  const one=async([genre,subj])=>{
-  const url=`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent('subject:"'+subj+'"')}&orderBy=newest&maxResults=40&printType=books&langRestrict=en&fields=items(volumeInfo(title,subtitle,authors,publishedDate,categories,pageCount,description,industryIdentifiers,language,publisher))`;
+  const url=`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent('subject:"'+subj+'"')}&orderBy=newest&maxResults=40&printType=books&langRestrict=en&fields=items(volumeInfo(title,subtitle,authors,publishedDate,categories,pageCount,description,industryIdentifiers,language,publisher,imageLinks))`;
   try{const j=jsonIn(textOf(await webGet(url,`Return the raw JSON list of the newest ${subj} books`)),'items');ok++;
    for(const it of (j&&j.items)||[]){const v=it.volumeInfo||{};
     // a real new book: a full release date in the window, an author, and something to say about it
@@ -3005,12 +3005,13 @@ async function fetchNew(){
     const a=(v.authors||[]).slice(0,2).join(', '),k=normT(t)+'|'+entKey(splitAuthors(a)[0]||'');
     const g=genre==='Other fiction'?(canonGenre((v.categories||[]).join(' / '),v.description)||genre):genre;
     if(found.has(k))continue;
-    found.set(k,{t,a,d,y:+d.slice(0,4),g,p:num(v.pageCount)||null,i:ids.find(x=>x.length===13)||ids[0]||'',pub:strip(v.publisher||''),desc:strip(v.description||'').slice(0,300)});
+    found.set(k,{t,a,d,y:+d.slice(0,4),g,p:num(v.pageCount)||null,i:ids.find(x=>x.length===13)||ids[0]||'',pub:strip(v.publisher||''),desc:strip(v.description||'').slice(0,300),
+     img:(L=>String(L.extraLarge||L.large||L.medium||L.thumbnail||'').replace(/^http:/,'https:').replace('&edge=curl',''))(v.imageLinks||{})});
    }}catch(e){if(e&&e.code==='rate_limited')nErr='The search is busy — try again in a minute.'}
  };
  // a few at a time, so the sites aren't flooded
  const qs=[...NEW_Q];await Promise.all([0,1,2,3].map(async()=>{while(qs.length)await one(qs.shift())}));
- if(ok&&found.size){NEWREL={at:new Date().toISOString(),items:[...found.values()]};try{localStorage.setItem(LS+'-newrel',JSON.stringify(NEWREL))}catch(e){}}
+ if(ok&&found.size){NEWREL={at:new Date().toISOString(),items:[...found.values()]};try{localStorage.setItem(LS+'-newrel2',JSON.stringify(NEWREL))}catch(e){}}
  else if(!nErr)nErr=ok?'Google Books didn’t return any new releases just now.':'Couldn’t reach Google Books. Check your connection and try again.';
  nBusy=false;renderNew();
 }
@@ -3045,7 +3046,7 @@ function renderNew(){
     :canEdit?`<select data-nadd aria-label="Add ${esc(b.t)} to your library"><option value="">+ Add…</option><option value="tbr">To be read</option><option value="interested">Interested</option><option value="wishlist">Wishlist</option><option value="unread">On my shelf</option></select>`:''}
   </div>`}).join(''):nBusy?'':`<div class="dempty">${all.length?'No new releases match.':'No new releases loaded yet.'}</div>`;
  $('nPager').innerHTML=pages>1?pagerHTML(nPage,pages,items.length):'';
- const shown=pageItems.filter(b=>!b.have).map(b=>({t:b.t,a:b.a,i:b.i||''})),lack=shown.filter(r=>!COVERS.has(coverKey(r.t,r.a))).length;
+ const shown=pageItems.filter(b=>!b.have).map(b=>({t:b.t,a:b.a,i:b.i||'',img:b.img||''})),lack=shown.filter(r=>!COVERS.has(coverKey(r.t,r.a))).length;
  $('nCv').textContent=pc.run&&pc.page==='newPage'?`Downloading covers… ${pc.left} to go`:lack&&!canDownload()?`${lack} book${lack>1?'s':''} show a drawn cover. Real covers download automatically in the desktop apps.`:'';
  pickCovers(shown,'newPage','nCv','#nGrid .dc');
 }
@@ -3217,7 +3218,9 @@ async function pcLoop(){
   while(todo.length&&!$(pc.page).hidden){
    const r=todo[0],ck=coverKey(r.t,r.a);pcTried.add(ck);pc.left=todo.length;
    const st=$(pc.status);if(st)st.textContent=`Downloading covers… ${pc.left} to go`;
-   try{const f=await findCover({title:r.t,author:r.a,isbn:r.i});
+   try{let f=null;
+    if(r.img){const img=await grabImage(r.img.replace(/([?&])zoom=\d/,'$1zoom=1'));if(img)f={blob:img,src:'Google Books'}}
+    if(!f)f=await findCover({title:r.t,author:r.a,isbn:r.i});
     if(f){const up=await assets.upload(await toCoverBlob(f.blob),{type:'image/jpeg'});
      await coverPut(ck,{t:r.t,a:r.a,isbn:isbnOK(r.i)||'',asset:up.id,src:f.src.replace(/ \(ISBN\)/,''),at:new Date().toISOString()});
      document.querySelectorAll(pc.sel).forEach(c=>{if(!c.dataset.id&&coverKey(c.dataset.t,c.dataset.a)===ck){const old=c.querySelector('.cv');if(old)old.outerHTML=coverHTML({title:r.t,author:r.a})}})}}
