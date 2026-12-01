@@ -538,6 +538,10 @@ button.sm,.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
 .more .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:240px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.18);padding:6px;display:grid}
 .mi{all:unset;box-sizing:border-box;display:grid;padding:10px 12px;border-radius:8px;cursor:pointer;font-weight:600;font-size:15px}
 .mi small{font-weight:400;font-size:13px;color:var(--mut)}a.mi{color:inherit;text-decoration:none}
+.dpager{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:22px}
+.dpager button{min-width:40px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.dpager button[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.dpager button:disabled{opacity:.4;cursor:default}
+.dpager .gap{color:var(--mut);padding:0 2px}.dpager .hint{margin-left:auto}
 .mver{padding:10px 12px 4px;margin-top:4px;border-top:1px solid var(--line);font-size:12px;color:var(--mut)}.mver a{color:inherit}
 .mi:hover,.mi:focus-visible{background:var(--card)}
 /* five headline numbers */
@@ -867,6 +871,7 @@ body.reading{overflow:hidden}
  <p class="hint" id="dSrc"></p>
  <p class="hint" id="dCv" aria-live="polite"></p>
  <div class="dgrid" id="dGrid"></div>
+ <nav class="dpager" id="dPager" aria-label="Pages"></nav>
 </div></section>
 
 <section class="band entpage" id="entPage" hidden aria-labelledby="entH"><div class="wrap">
@@ -2871,6 +2876,7 @@ $('yEst').addEventListener('click',async e=>{
 /* ---------- Discover: a shared database of popular books ----------
    One document per list in the "popular" collection: {name, group:"live"|"curated", src, updated, order, books:[{t,a,y,g,p,d,i}]}.
    Curated lists are written once (by Claude); live lists come from Open Library through Parallel. */
+let dPage=0;const D_PER=25; // Discover shows 25 books a page
 const POP=new Map();let popList='all';
 try{for(const [k,v] of Object.entries(JSON.parse(localStorage.getItem(LS+'-popular')||'{}')))POP.set(k,v)}catch(e){}
 async function popPut(id,doc){if(db)await db.collection('popular').doc(id).set(doc);else{POP.set(id,doc);try{localStorage.setItem(LS+'-popular',JSON.stringify(Object.fromEntries(POP)))}catch(e){}renderDiscover()}}
@@ -2922,7 +2928,10 @@ function renderDiscover(){
  const by={rank:(a,b)=>a.rank-b.rank,title:(a,b)=>a.t.localeCompare(b.t),new:(a,b)=>(b.y||0)-(a.y||0),old:(a,b)=>(a.y||9999)-(b.y||9999)};
  items.sort(by[sort]||by.rank);
  if(!lists.length){$('dGrid').innerHTML=`<div class="dempty">${mcpNS&&canEdit?'No lists yet. Press <b>Refresh live lists</b> to pull what’s popular from Open Library.':'No popular-book lists yet.'+(canEdit&&!mcpNS?' Connect the free Parallel Search connector to pull live lists from Open Library.':'')}</div>`;return}
- $('dGrid').innerHTML=items.length?items.slice(0,240).map((b,i)=>{const own=b.have&&books.get(b.have);
+ // 25 books a page
+ const pages=Math.max(1,Math.ceil(items.length/D_PER));dPage=Math.min(Math.max(0,dPage),pages-1);
+ const pageItems=items.slice(dPage*D_PER,(dPage+1)*D_PER);
+ $('dGrid').innerHTML=items.length?pageItems.map((b,i)=>{const own=b.have&&books.get(b.have);
   return `<div class="dc${own?' have':''}" data-t="${esc(b.t)}" data-a="${esc(b.a)}" data-y="${b.y||''}" data-p="${b.p||''}" data-g="${esc(b.g||'')}" data-i="${esc(b.i||'')}" data-d="${esc(b.d||'')}"${own?` data-id="${esc(b.have)}"`:''}>
    ${sort==='rank'&&popList!=='all'?`<span class="rk">${b.rank}</span>`:''}
    <button type="button" class="dcv"${own?' data-open':' tabindex="-1"'} aria-label="${esc(b.t+' by '+b.a)}">${coverHTML(own?{...own}:{title:b.t,author:b.a})}</button>
@@ -2931,14 +2940,24 @@ function renderDiscover(){
    ${b.d?`<div class="blurb">${esc(b.d)}</div>`:''}
    ${own?`<div class="own"><span class="pill ${esc(own.status)}">${esc(STATUS[own.status])}${own.status==='reading'?' · '+pctTxt(own):''}</span>${own.rating?`<span class="stars"><span class="srow" style="--s:11px">${starRow(own.rating)}</span></span>`:''}</div>`
     :canEdit?`<select data-dadd aria-label="Add ${esc(b.t)} to your library"><option value="">+ Add…</option><option value="tbr">To be read</option><option value="interested">Interested</option><option value="wishlist">Wishlist</option><option value="unread">On my shelf</option><option value="read">I’ve read it</option></select>`:''}
-  </div>`}).join('')+(items.length>240?`<p class="hint">Showing 240 of ${items.length} — search to narrow it down.</p>`:'')
+  </div>`}).join('')
   :'<div class="dempty">No books match.</div>';
- {const shown=items.slice(0,240).filter(b=>!b.have).map(b=>({t:b.t,a:b.a,i:b.i||''})),lack=shown.filter(r=>!COVERS.has(coverKey(r.t,r.a))).length;
+ $('dPager').innerHTML=pages>1?dPagerHTML(pages,items.length):'';
+ {const shown=pageItems.filter(b=>!b.have).map(b=>({t:b.t,a:b.a,i:b.i||''})),lack=shown.filter(r=>!COVERS.has(coverKey(r.t,r.a))).length;
   $('dCv').textContent=pc.run&&pc.page==='discPage'?`Downloading covers… ${pc.left} to go`:lack&&!canDownload()?`${lack} book${lack>1?'s':''} show a drawn cover. Real covers download automatically in the desktop apps.`:'';
   pickCovers(shown,'discPage','dCv','#dGrid .dc')}
 }
-$('dLists').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){popList=b.dataset.l;renderDiscover()}});
-['dQ','dSort','dShow'].forEach(k=>$(k).addEventListener('input',renderDiscover));
+// page buttons: first, last, and the pages around the current one
+function dPagerHTML(pages,total){
+ const nums=[...new Set([0,pages-1,dPage-1,dPage,dPage+1].filter(n=>n>=0&&n<pages))].sort((a,b)=>a-b);
+ let h=`<button type="button" data-dp="${dPage-1}"${dPage===0?' disabled':''} aria-label="Previous page">‹ Prev</button>`,last=-1;
+ for(const n of nums){if(n>last+1)h+='<span class="gap">…</span>';h+=`<button type="button" data-dp="${n}"${n===dPage?' aria-current="page"':''}>${n+1}</button>`;last=n}
+ h+=`<button type="button" data-dp="${dPage+1}"${dPage>=pages-1?' disabled':''} aria-label="Next page">Next ›</button>`;
+ return h+`<span class="hint">${dPage*D_PER+1}–${Math.min(total,(dPage+1)*D_PER)} of ${total}</span>`;
+}
+$('dLists').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){popList=b.dataset.l;dPage=0;renderDiscover()}});
+['dQ','dSort','dShow'].forEach(k=>$(k).addEventListener('input',()=>{dPage=0;renderDiscover()}));
+$('dPager').addEventListener('click',e=>{const b=e.target.closest('[data-dp]');if(!b||b.disabled)return;dPage=+b.dataset.dp;renderDiscover();$('dLists').scrollIntoView({block:'start',behavior:'smooth'})});
 $('dGrid').addEventListener('click',e=>{const c=e.target.closest('.dc');if(c&&e.target.closest('[data-open]')&&c.dataset.id)openBook(c.dataset.id)});
 $('dGrid').addEventListener('change',async e=>{const sel=e.target.closest('[data-dadd]');if(!sel||!sel.value||!canEdit)return;const c=sel.closest('.dc'),status=sel.value;
  const b=clean({title:c.dataset.t,author:c.dataset.a,year:c.dataset.y,pages:c.dataset.p,genre:c.dataset.g,isbn:c.dataset.i,notes:c.dataset.d,status});if(status==='tbr')b.queue=endOfQueue();

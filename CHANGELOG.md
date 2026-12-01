@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Discover pages:** 25 books a page, with page buttons under the grid.
 - **Choose a browser (Linux):** `--browser zen` (or firefox, librewolf, brave…) makes Storytime open in that browser instead of your default one.
 - **Covers on For You and Discover:** the desktop apps download real covers for recommended and popular books, working through whatever's on screen.
 - **Fix:** the desktop apps now include the Discover lists, so Discover and the popular picks on For You are no longer empty.
