@@ -1096,7 +1096,7 @@ body.reading{overflow:hidden}
  <div class="row"><span class="hint" id="dayMsg"></span><button type="button" id="dayClose" style="margin-left:auto">Close</button></div>
 </div></div>
 
-<div class="dropzone" id="dropzone" hidden><div>Drop ebooks to add them, or cover images to import<br><span>EPUB · PDF · Kindle · JPG · PNG</span></div></div>
+<div class="dropzone" id="dropzone" hidden><div>Drop ebooks to add them — EPUB and text files are ready to read right away<br><span>EPUB · TXT · PDF · Kindle · or cover images: JPG · PNG</span></div></div>
 
 <div class="dragbar" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
@@ -1463,11 +1463,20 @@ try{const s=localStorage.getItem(LS+'-sort');if(s)$('sort').value=s}catch(e){}
 $('sort').addEventListener('change',()=>{try{localStorage.setItem(LS+'-sort',$('sort').value)}catch(e){}});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(render,150)});
 
+let actFn=null;
 function toast(msg,undo){
- clearTimeout(toastT);$('toastMsg').textContent=msg;undoFn=undo||null;$('toastBtn').hidden=!undo;
+ clearTimeout(toastT);$('toastMsg').textContent=msg;undoFn=undo||null;actFn=null;$('toastBtn').textContent='Undo';$('toastBtn').hidden=!undo;
  $('toast').classList.add('on');toastT=setTimeout(()=>$('toast').classList.remove('on'),undo?7000:3200);
 }
-$('toastBtn').onclick=async()=>{const f=undoFn;undoFn=null;$('toast').classList.remove('on');if(f){try{await f();toast('Restored.')}catch(e){toast('Could not undo.')}}};
+// background notes don't push aside a note that's waiting for a click
+const quietToast=msg=>{if(actFn&&$('toast').classList.contains('on'))return;toast(msg)};
+// a note with a button that does something (rather than undoing)
+function toastAct(msg,label,fn){
+ clearTimeout(toastT);$('toastMsg').textContent=msg;undoFn=null;actFn=fn;$('toastBtn').textContent=label;$('toastBtn').hidden=false;
+ $('toast').classList.add('on');toastT=setTimeout(()=>$('toast').classList.remove('on'),10000);
+}
+$('toastBtn').onclick=async()=>{if(actFn){const f=actFn;actFn=null;$('toast').classList.remove('on');f();return}
+ const f=undoFn;undoFn=null;$('toast').classList.remove('on');if(f){try{await f();toast('Restored.')}catch(e){toast('Could not undo.')}}};
 
 /* ---------- import / export ---------- */
 function parseCSV(t){
@@ -2029,11 +2038,36 @@ async function ebookIntoForm(file){
 $('netFill').onclick=netFillBook;
 $('ebFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)await ebookIntoForm(f)});
 // many files: add each as an e-book on the shelf
+// EPUB and text files go straight onto the shelf, ready to read; a book you already have gets the file
+async function addReadable(files){
+ const done=[],errs=[];
+ for(const [i,f] of files.entries()){
+  toast(files.length>1?`Reading ${i+1} of ${files.length}: ${f.name}`:`Opening ${f.name}…`);
+  let m;try{m=await readEbook(f)}catch(e){errs.push(f.name);continue}
+  const sameAuthor=b=>!m.author||!b.author||splitAuthors(b.author).some(a=>splitAuthors(m.author).some(x=>entKey(x)===entKey(a)));
+  const hit=[...books.entries()].find(([,b])=>normT(b.title)===normT(m.title)&&sameAuthor(b));
+  if(hit&&hit[1].file){done.push({id:hit[0],title:hit[1].title,had:true});continue}
+  let file=null;try{file=await uploadBookFile(f)}catch(e){errs.push(`${f.name} (${e&&e.message||'couldn’t be kept'})`);continue}
+  if(hit){const [id,b]=hit;await put(id,clean({...b,file,pos:null,format:b.format||'E-book'}));done.push({id,title:b.title,attached:true});continue}
+  let cover='';if(m.cover&&assets){try{cover=(await assets.upload(await toCoverBlob(m.cover),{type:'image/jpeg'})).id}catch(e){}}
+  const id=newId();await put(id,clean({...Object.fromEntries(EB_FIELDS.map(k=>[k,m[k]])),format:'E-book',status:'unread',cover,file}));done.push({id,title:m.title,added:true});
+  if(col)await new Promise(r=>setTimeout(r,150));
+ }
+ const bad=errs.length?` Couldn’t open ${errs.join(', ')}.`:'';
+ if(done.length===1){const d=done[0];
+  toastAct((d.added?`Added “${d.title}” — ready to read.`:d.attached?`“${d.title}” was already on your shelf — it’s ready to read now.`:`“${d.title}” is already on your shelf and ready to read.`)+bad,'📖 Read now',()=>openReader(d.id))}
+ else if(done.length){const a=done.filter(d=>d.added).length;toastAct(`${done.length} books ready to read${a&&a<done.length?` (${a} new)`:''}.`+bad,`📖 Read “${done[0].title.slice(0,24)}”`,()=>openReader(done[0].id))}
+ else toast(bad.trim()||'Nothing to add.');
+}
 async function addEbooks(files){
  files=[...files].filter(f=>EB_RE.test(f.name)||/epub|pdf|mobipocket|text\/plain/.test(f.type));
- if(!files.length){toast('Those aren’t EPUB, PDF or Kindle files.');return}
+ if(!files.length){toast('Those aren’t EPUB, PDF, Kindle or text files.');return}
  if(!canEdit){toast('Only people who can edit this library can add books.');return}
- if(files.length===1){openBook();await ebookIntoForm(files[0]);return}
+ // readable files are added and ready to open; the rest (PDF, Kindle) work as before
+ const readable=assets?files.filter(f=>fileKind(f)):[],rest=files.filter(f=>!readable.includes(f));
+ if(readable.length){await addReadable(readable);if(!rest.length)return}
+ files=rest;
+ if(files.length===1&&!readable.length){openBook();await ebookIntoForm(files[0]);return}
  const have=new Set([...books.values()].map(b=>(b.title+'|'+b.author).toLowerCase()));
  let added=0,skipped=0,failed=[],fileErr='';
  for(const [i,f] of files.entries()){
@@ -3275,8 +3309,8 @@ async function runMeta(){
  }}finally{
   metaRun=false;
   if(metaLog.length){const L=metaLog;metaLog=[];const filled=L.filter(x=>x.n);
-   if(L.length===1)toast(filled.length?`Filled in ${L[0].n} detail${L[0].n>1?'s':''} for “${L[0].t}” from ${L[0].src||'the web'}.`:`Couldn’t find more details for “${L[0].t}”.`);
-   else toast(`Filled in details for ${filled.length} of ${L.length} new books.`)}
+   if(L.length===1)quietToast(filled.length?`Filled in ${L[0].n} detail${L[0].n>1?'s':''} for “${L[0].t}” from ${L[0].src||'the web'}.`:`Couldn’t find more details for “${L[0].t}”.`);
+   else quietToast(`Filled in details for ${filled.length} of ${L.length} new books.`)}
  }
 }
 /* ---------- genres for books already in the library ----------
@@ -3290,7 +3324,7 @@ async function fillGenres(manual){
  if(!s&&!desk&&!mcpNS){if(manual)toast('Looking up genres needs Claude or the Parallel connector.');return}
  genreRun=true;$('genreBtn').disabled=true;let n=0,done=0,stop='';
  const known=[...new Set([...books.values()].map(b=>String(b.genre||'').trim()).filter(Boolean))].sort();
- if(manual||todo.length>2)toast(`Looking up genres for ${todo.length} book${todo.length>1?'s':''}…`);
+ if(manual||todo.length>2)(manual?toast:quietToast)(`Looking up genres for ${todo.length} book${todo.length>1?'s':''}…`);
  try{for(let i=0;i<todo.length;i+=40){
   const chunk=todo.slice(i,i+40),got=new Map();
   if(s){
@@ -3309,7 +3343,7 @@ Answer with JSON only: {"genres":[{"i":number,"genre":string}]}`;
    done++;if(g)n++;if(db)await new Promise(r=>setTimeout(r,60))}
   if(stop)break;
  }}finally{genreRun=false;$('genreBtn').disabled=false}
- if(manual||todo.length>2||n)toast(stop||(n?`Added a genre to ${n} of ${todo.length} book${todo.length>1?'s':''}.`+(done>n?` ${done-n} couldn’t be placed.`:''):'Couldn’t find genres for those books.'));
+ if(manual||todo.length>2||n)(manual?toast:quietToast)(stop||(n?`Added a genre to ${n} of ${todo.length} book${todo.length>1?'s':''}.`+(done>n?` ${done-n} couldn’t be placed.`:''):'Couldn’t find genres for those books.'));
 }
 $('genreBtn').onclick=()=>fillGenres(true);
 async function netFind(q){
