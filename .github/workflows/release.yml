@@ -15,11 +15,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v6
         with:
           go-version-file: windows/go.mod
+          cache: false
 
       - name: Tools for update files
         run: sudo apt-get update && sudo apt-get install -y zsync
@@ -41,7 +42,7 @@ jobs:
           gh release upload "${{ github.event.release.tag_name }}" \
             dist/Storytime-x86_64.AppImage dist/Storytime-x86_64.AppImage.zsync dist/Storytime.exe dist/SHA256SUMS.txt --clobber
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: storytime-builds
           path: dist/
