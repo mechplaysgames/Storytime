@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Series:** books have a series and book number. The new **Library → Series** tab shows each series in order with your progress, what to read next, and gaps (you own #1 and #3, so #2 is missing). **Find the other books** looks the rest of the series up online (Wikidata, Google Books, Open Library), and you can add any of them to your TBR or wishlist from there. Goodreads titles like "Empire of Silence (The Sun Eater, #1)" and "Series:" lines in notes become series automatically. Sort the library by series too.
+- **Follow authors:** click **＋ Follow** on an author's page. New releases gets a **★ Your authors** tab with their books from the past year and everything announced, and their books are marked in the other tabs.
 - **Choose your cover:** in the book editor, **Find covers** gathers covers from Open Library (this ISBN and the book's other editions) and Google Books, shows them side by side with their size and source, and lets you pick the one you want. Repeats of the same picture are left out.
 - **Linux desktop app with its own window:** `Storytime-Desktop-x86_64.AppImage` opens Storytime as a normal program (own window and taskbar icon) instead of a browser tab. It shares the library with the small AppImage.
 - **Add to the app menu:** `Storytime-x86_64.AppImage --install` adds Storytime to your app menu with its icon; `--uninstall` removes it.

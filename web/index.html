@@ -42,6 +42,25 @@
 .gc .stars{font-size:12px}.bgrid[data-gs=s] .gt{font-size:12.5px}.bgrid[data-gs=s] .ga,.bgrid[data-gs=s] .stars{display:none}
 .bookspg .tools .vbar{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.bookspg .vtog{width:max-content}.vcount{margin:0 0 0 auto!important}
 .bibline{margin-top:6px}
+.serrow{display:grid;grid-template-columns:1fr 130px;gap:14px}
+.gser{font-size:12px;color:var(--acc);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bgrid[data-gs=s] .gser{display:none}
+.tser{color:var(--acc);font-weight:600}
+.serlist{display:grid;gap:16px;margin-top:18px}
+.sercard{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--card);display:grid;gap:12px}
+.serhead{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.serhead h3{margin:0;font-size:20px}.serhead .hint{margin:0}
+.serhead .acts{margin-left:auto}
+.serbar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}.serbar i{display:block;height:100%;background:var(--acc)}
+.serrowb{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 8px}
+.sbk{all:unset;box-sizing:border-box;width:92px;flex:none;display:grid;gap:4px;cursor:pointer;position:relative}
+.sbk .cv{width:92px}.sbk .t{font-size:12px;line-height:1.25;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sbk .st{font-size:11px;color:var(--mut)}.sbk:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px}
+.sbk.miss{cursor:default}.sbk.miss .ph{width:92px;aspect-ratio:2/3;border:2px dashed var(--line);border-radius:6px;display:grid;place-items:center;color:var(--mut);font:600 20px "Inter Tight",sans-serif;text-align:center}
+.sbk.done .cv{opacity:.55}.sbk.miss .cv{opacity:.5;filter:grayscale(.4)}.sbk .n{position:absolute;right:5px;top:5px;padding:0 6px;border-radius:99px;background:rgba(20,16,12,.78);color:#fff;font:600 11px/1.6 "Inter Tight",sans-serif;z-index:1}
+.sbk select{font-size:11.5px;padding:3px 4px}
+.sernext{font-size:14.5px}.sernext b{color:var(--acc)}
+.sertools{display:grid;grid-template-columns:1fr minmax(180px,260px);gap:10px;align-items:center;margin-top:8px}.sertools>*{margin:0}
+@media(max-width:600px){.serrow{grid-template-columns:1fr 100px}.sertools{grid-template-columns:1fr}}
 .tcell{display:flex;gap:14px;align-items:center}
 .tcw{position:relative;flex:none;width:46px}.tcw.wish .cv{opacity:.55;filter:saturate(.6)}
 .tcv{width:46px;box-shadow:inset 3px 0 0 rgba(0,0,0,.18),0 3px 6px -2px rgba(0,0,0,.4)}
@@ -269,6 +288,10 @@ td .bar{margin-top:6px;max-width:140px;height:5px}
 .ec .nm{font-weight:600;font-size:17px;line-height:1.25}
 .ec .mt{font-size:13px;color:var(--mut)}
 .ec .fav{position:absolute;top:8px;right:10px;color:var(--acc);font-size:15px}
+.ec .folpill{position:absolute;bottom:8px;right:10px;font:600 11px/1.7 "Inter Tight",sans-serif;padding:0 8px;border-radius:99px;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
+.folmark{color:var(--acc);font-weight:600}
+#entFol[aria-pressed=true]{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.nfol{border:1px dashed var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
 .ec .strip{display:flex;gap:3px;margin-top:8px}.ec .strip .cv{width:22px}.ec .strip .cv .ct,.ec .strip .cv .ca{display:none}
 .av{width:56px;height:56px;border-radius:50%;background:var(--c,#4a3122);color:#fff;display:grid;place-items:center;font:20px/1 "Young Serif",serif;overflow:hidden;flex:none;position:relative}
 .av.pub{border-radius:12px}
@@ -856,6 +879,14 @@ body.reading{overflow:hidden}
 
 
 
+<section class="lib band serband offpage" id="serBand" aria-labelledby="serH"><div class="wrap">
+ <div class="tophead"><div><h2 class="toptitle" id="serH">Series</h2><p class="hint" id="serSub"></p></div></div>
+ <div class="sertools"><input id="serQ" type="search" placeholder="Search series…" aria-label="Search series" autocomplete="off">
+  <select id="serShow" aria-label="Show"><option value="">All series</option><option value="going">Started, not finished</option><option value="new">Not started</option><option value="done">Finished</option></select></div>
+ <p class="hint" id="serMsg" aria-live="polite"></p>
+ <div class="serlist" id="serList"></div>
+</div></section>
+
 <section class="band recpage" id="recPage" hidden aria-labelledby="recH"><div class="wrap">
  <div class="tophead"><div><h2 class="toptitle" id="recH">For you</h2><p class="hint" id="recSub"></p></div>
   <div class="acts"><button type="button" class="pri" id="recGo" hidden>Get recommendations</button></div></div>
@@ -874,6 +905,7 @@ body.reading{overflow:hidden}
   <div class="acts"><button type="button" id="nRefresh">Check again</button></div></div>
  <p class="hint" id="nMsg" role="status"></p>
  <div class="stab dlists" id="nGenres" role="tablist" aria-label="Genres"></div>
+ <div class="nfol hint" id="nFol" hidden></div>
  <div class="tools disctools">
   <input class="q" id="nQ" type="search" placeholder="Search titles and authors…" aria-label="Search new releases">
   <select id="nSort" aria-label="Sort"><option value="new">Newest first</option><option value="soon">Coming soon first</option><option value="title">Title A–Z</option><option value="genre">By genre</option></select>
@@ -906,7 +938,7 @@ body.reading{overflow:hidden}
  <div class="tools enttools">
   <input class="q" id="entQ" type="search" placeholder="Search names, places, notes…" aria-label="Search">
   <select id="entSort" aria-label="Sort"><option value="books">Most books</option><option value="name">Name A–Z</option><option value="rating">Highest rated</option><option value="read">Most read</option></select>
-  <select id="entShow" aria-label="Show"><option value="">Everyone</option><option value="fav">Favourites</option><option value="rec">With a record</option><option value="none">No books yet</option></select>
+  <select id="entShow" aria-label="Show"><option value="">Everyone</option><option value="fav">Favourites</option><option value="fol">Following</option><option value="rec">With a record</option><option value="none">No books yet</option></select>
  </div>
  <div class="entgrid" id="entGrid"></div>
 </div></section>
@@ -945,7 +977,7 @@ body.reading{overflow:hidden}
   <select id="fGenre" aria-label="Filter by genre"><option value="">All genres</option></select>
   <select id="sort" aria-label="Sort">
    <option value="added">Recently added</option><option value="title">Title A–Z</option><option value="author">Author A–Z</option>
-   <option value="year">Year published</option><option value="rating">Rating: highest first</option><option value="ratingAsc">Rating: lowest first</option><option value="pages">Pages</option><option value="finished">Date finished</option>
+   <option value="year">Year published</option><option value="rating">Rating: highest first</option><option value="ratingAsc">Rating: lowest first</option><option value="pages">Pages</option><option value="finished">Date finished</option><option value="series">Series</option>
   </select>
   <div class="vbar"><div class="vtog" role="group" aria-label="Show books as"><button type="button" data-bv="list" aria-pressed="true">☰ List</button><button type="button" data-bv="grid" aria-pressed="false">▦ Covers</button></div>
   <div class="vtog gsz" role="group" aria-label="Cover size" id="gSize" hidden><button type="button" data-gs="s" aria-label="Small covers" title="Small covers">S</button><button type="button" data-gs="m" aria-label="Medium covers" title="Medium covers">M</button><button type="button" data-gs="l" aria-label="Large covers" title="Large covers">L</button></div><span class="hint vcount" id="vCount"></span></div>
@@ -982,6 +1014,8 @@ body.reading{overflow:hidden}
   <div><label for="status">Status</label><select id="status"></select></div>
   <div><label for="year">Year published</label><input id="year" type="number" inputmode="numeric"></div>
   <div><label for="pages">Pages</label><input id="pages" type="number" inputmode="numeric"></div>
+  <div class="serrow full"><div><label for="series">Series</label><input id="series" autocomplete="off" list="seriesList" placeholder="e.g. The Sun Eater"><datalist id="seriesList"></datalist></div>
+   <div><label for="seriesN">Book number</label><input id="seriesN" type="number" inputmode="decimal" min="0" step="0.5" placeholder="1"></div></div>
   <div><div class="lblrow"><label for="publisher">Publisher</label><button type="button" class="lnk" data-entopen="publishers">Publisher page</button></div><input id="publisher" autocomplete="off" list="pubList"><datalist id="pubList"></datalist></div>
   <div><label for="location">Shelf / location</label><input id="location" placeholder="e.g. Living room, top shelf" autocomplete="off"></div>
   <div><label for="format">Format</label><select id="format"><option>Hardcover</option><option>Paperback</option><option>E-book</option><option>Audiobook</option></select></div>
@@ -1050,7 +1084,7 @@ body.reading{overflow:hidden}
   <div class="entname"><label for="entName" id="entKindLbl">Name</label><input id="entName" required autocomplete="off">
    <p class="hint" id="entRename" hidden><label class="chk"><input type="checkbox" id="entRenameBooks" checked><span id="entRenameTxt"></span></label></p>
    <div class="acts" style="margin-top:8px"><label class="btn filebtn sm" id="entPhotoLbl"><input type="file" id="entPhoto" accept="image/*" hidden><span id="entPhotoTxt">Add photo</span></label><button type="button" class="sm" id="entPhotoRm" hidden>Remove</button>
-    <button type="button" class="sm" id="entFav" aria-pressed="false">☆ Favourite</button><button type="button" class="sm" id="entAI" hidden>Look up details</button></div>
+    <button type="button" class="sm" id="entFav" aria-pressed="false">☆ Favourite</button><button type="button" class="sm" id="entFol" aria-pressed="false" title="Their newest books show up under New releases → Your authors">＋ Follow</button><button type="button" class="sm" id="entAI" hidden>Look up details</button></div>
    <p class="hint" id="entMsg"></p></div></div>
  <div class="entstats" id="entStats"></div>
  <div class="grid" id="entFields"></div>
@@ -1256,6 +1290,14 @@ function nameParts(name){
 let tidyDone=false;
 // genres saved before the fixed list are moved onto it once; books with no genre get one from their description when it's clear
 let genresTidied=false;
+// once: series written into titles ("… (The Sun Eater, #1)") or notes ("Series: …") move into the series fields
+let seriesTidied=false;
+async function tidySeries(){
+ if(seriesTidied||!canEdit)return;seriesTidied=true;
+ const todo=[...books.entries()].filter(([,b])=>!b.series&&(SER_TITLE.test(b.title||'')||SER_NOTE.test(b.notes||'')));
+ let n=0;for(const [id,b] of todo){try{await put(id,clean(b));n++}catch(e){}if(db)await new Promise(r=>setTimeout(r,60))}
+ if(n)quietToast(`Found the series for ${n} book${n===1?'':'s'}. See them under Library → Series.`);
+}
 async function tidyGenres(){
  if(genresTidied||!canEdit)return;genresTidied=true;
  let done=false;try{done=localStorage.getItem(LS+'-genres2')==='1'}catch(e){}
@@ -1330,12 +1372,26 @@ function canonGenre(raw,text){
  if((!g||g==='Other fiction')&&text){const t=genreInText(text);if(t)g=t}
  return g;
 }
-const clean=b=>({title:String(b.title||'').trim().slice(0,300),author:tidyAuthors(b.author).slice(0,200),isbn:String(b.isbn||'').replace(/[^\dXx]/g,'').slice(0,13),
+const clean=b=>(b=withSeries(b),{title:String(b.title||'').trim().slice(0,300),author:tidyAuthors(b.author).slice(0,200),isbn:String(b.isbn||'').replace(/[^\dXx]/g,'').slice(0,13),
  genre:canonGenre(b.genre,b.notes),status:STATUS[b.status]?b.status:'unread',year:num(b.year),pages:num(b.pages),pagesEst:num(b.pagesEst),publisher:String(b.publisher||'').trim().slice(0,120),
+ series:String(b.series||'').trim().slice(0,120),seriesN:b.series&&b.seriesN!==''&&b.seriesN!=null&&Number.isFinite(Number(b.seriesN))&&Number(b.seriesN)>=0?Math.round(Number(b.seriesN)*10)/10:null,
  location:String(b.location||'').trim().slice(0,120),format:String(b.format||'Hardcover').slice(0,20),lentTo:String(b.lentTo||'').trim().slice(0,80),
  rating:qr(b.rating),notes:String(b.notes||'').slice(0,4000),added:b.added||new Date().toISOString(),updated:new Date().toISOString(),
  cover:/^[A-Za-z0-9_-]{8,64}$/.test(String(b.cover||''))?String(b.cover):'',thoughts:cleanThoughts(b.thoughts),queue:Number.isFinite(Number(b.queue))&&b.queue!==null&&b.queue!==''?Number(b.queue):null,mode:b.mode==='percent'?'percent':'pages',progress:Math.max(0,Number(b.progress)||0),started:b.started||null,finished:b.finished||null,
  meta:['pending','done'].includes(b.meta)?b.meta:'',gq:b.gq?1:0,file:cleanFile(b.file),pos:cleanPos(b.pos),bm:cleanMarks(b.bm),hl:cleanHls(b.hl),log:Array.isArray(b.log)?b.log.filter(x=>x&&x.d).slice(-400).map(x=>({d:String(x.d),p:Math.max(0,Math.min(100,Math.round(Number(x.p)||0)))})):[]});
+/* series: "Empire of Silence (The Sun Eater, #1)" and a "Series: The Sun Eater #1" line in the notes both become series fields */
+const SER_TITLE=/^(.+?)\s*\(([^()]+?),?\s+#\s*(\d+(?:\.\d+)?)\)\s*$/;
+const SER_NOTE=/^\s*Series:\s*(.+?)\s*(?:#\s*(\d+(?:\.\d+)?))?\s*$/im;
+function withSeries(b){
+ if(!b||typeof b!=='object')return b;let o=b;
+ const t=String(b.title||'').match(SER_TITLE);
+ if(t&&t[1].trim()){o={...o,title:t[1].trim()};if(!String(o.series||'').trim())o.series=t[2].trim().replace(/^(.*), The$/,'The $1'),o.seriesN=t[3]}
+ const n=String(b.notes||'').match(SER_NOTE);
+ if(n){o={...o,notes:String(b.notes).replace(SER_NOTE,'').replace(/^\s*\n/,'').trim()};if(!String(o.series||'').trim())o.series=n[1].replace(/[,;:]\s*$/,'').trim(),o.seriesN=n[2]??o.seriesN}
+ return o}
+const serKey=s=>nrm(s).replace(/^the\s+/,'').replace(/\s+(series|saga|trilogy|cycle|sequence|chronicles?)$/,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const serNum=n=>n==null?'':'#'+(Number.isInteger(n)?n:n.toFixed(1).replace(/\.0$/,''));
+const serLabel=b=>b.series?b.series+(b.seriesN!=null?' '+serNum(b.seriesN):''):'';
 /* progress: stored as pages read or percent, depending on the book's mode */
 const pct=b=>{if(b.status==='read')return 100;const p=Number(b.progress)||0;
  return Math.max(0,Math.min(100,b.mode==='percent'?p:(b.pages?p/b.pages*100:0)))};
@@ -1397,7 +1453,7 @@ async function drop(id){
  if(col){await col.doc(id).delete()} else {books.delete(id);local.save();render()}
 }
 function useLocal(msg){
- col=null;booted=true;const saved=local.load();books=new Map(Object.entries(saved));setTimeout(autoMeta,1500);setTimeout(fillGenres,2500);setTimeout(tidyExistingAuthors,1200);setTimeout(tidyGenres,1800);
+ col=null;booted=true;const saved=local.load();books=new Map(Object.entries(saved));setTimeout(autoMeta,1500);setTimeout(fillGenres,2500);setTimeout(tidyExistingAuthors,1200);setTimeout(tidyGenres,1800);setTimeout(tidySeries,2200);
  $('notice').textContent=msg;render();
 }
 
@@ -1416,10 +1472,10 @@ function stats(){
 function view(){
  const q=$('q').value.trim().toLowerCase(),fs=$('fStatus').value,fg=$('fGenre').value,s=$('sort').value;
  let list=[...books.entries()].map(([id,b])=>({id,...b}));
- if(q)list=list.filter(b=>[b.title,b.author,b.isbn,b.notes,b.publisher,b.location,b.genre,b.lentTo].join(' ').toLowerCase().includes(q));
+ if(q)list=list.filter(b=>[b.title,b.author,b.isbn,b.notes,b.publisher,b.location,b.genre,b.lentTo,b.series].join(' ').toLowerCase().includes(q));
  if(fs)list=list.filter(b=>b.status===fs);
  if(fg)list=list.filter(b=>b.genre===fg);
- const by={title:(a,b)=>a.title.localeCompare(b.title),author:(a,b)=>(a.author.split(' ').pop()||'').localeCompare(b.author.split(' ').pop()||'')||a.title.localeCompare(b.title),
+ const by={series:(a,b)=>(!a.series)-(!b.series)||serKey(a.series).localeCompare(serKey(b.series))||(a.seriesN??999)-(b.seriesN??999)||a.title.localeCompare(b.title),title:(a,b)=>a.title.localeCompare(b.title),author:(a,b)=>(a.author.split(' ').pop()||'').localeCompare(b.author.split(' ').pop()||'')||a.title.localeCompare(b.title),
   year:(a,b)=>(b.year||0)-(a.year||0),rating:(a,b)=>(b.rating||-1)-(a.rating||-1)||a.title.localeCompare(b.title),ratingAsc:(a,b)=>(a.rating||9)-(b.rating||9)||a.title.localeCompare(b.title),pages:(a,b)=>(b.pages||0)-(a.pages||0),finished:(a,b)=>String(b.finished||'').localeCompare(String(a.finished||''))||a.title.localeCompare(b.title),added:(a,b)=>String(b.added).localeCompare(String(a.added))};
  return list.sort(by[s]||by.added);
 }
@@ -1434,7 +1490,7 @@ function renderGrid(list){
   const cls=[b.status==='wishlist'||b.status==='interested'?'wish':'',b.status==='dnf'?'dnf':''].filter(Boolean).join(' ');
   return `<div class="gc ${cls}" role="button" tabindex="0" data-id="${esc(b.id)}" aria-label="${esc(b.title+(b.author?' by '+b.author:'')+', '+STATUS[b.status]+(inProg?`, ${Math.round(p)}% read`:''))}">
    <div class="gcw">${coverHTML(b,'gcv')}${inProg?`<span class="gpct">${Math.round(p)}%</span><span class="gbar"><i style="width:${p.toFixed(1)}%"></i></span>`:b.status==='read'?'<span class="gdone" title="Finished" aria-hidden="true">✓</span>':''}${b.file?'<button type="button" class="gread" data-read tabindex="0">📖 Read</button>':''}</div>
-   <div class="gt">${esc(b.title)}</div>${b.author?`<div class="ga">${esc(b.author)}</div>`:''}${b.rating?`<span class="stars" role="img" aria-label="${fmtR(b.rating)} out of 5 stars"><span class="srow" style="--s:13px">${starRow(b.rating)}</span></span>`:''}</div>`}).join('');
+   <div class="gt">${esc(b.title)}</div>${b.series?`<div class="gser" title="${esc(serLabel(b))}">${esc(serLabel(b))}</div>`:''}${b.author?`<div class="ga">${esc(b.author)}</div>`:''}${b.rating?`<span class="stars" role="img" aria-label="${fmtR(b.rating)} out of 5 stars"><span class="srow" style="--s:13px">${starRow(b.rating)}</span></span>`:''}</div>`}).join('');
 }
 document.querySelector('.bookspg .tools').addEventListener('click',e=>{
  const v=e.target.closest('[data-bv]');if(v){bview=v.dataset.bv;try{localStorage.setItem(LS+'-bview',bview)}catch(err){}render();return}
@@ -1461,7 +1517,7 @@ function render(){
   :Array.from({length:10},()=>`<div class="slot"><div class="ghost"></div></div>`).join('');
  requestAnimationFrame(clampShelf);
  $('shelfCount').textContent=books.size?`Showing ${list.length} of ${books.size} books`:'An empty shelf, ready for your first book';
- $('rows').innerHTML=list.map(b=>`<tr data-id="${esc(b.id)}" tabindex="0"><td><div class="tcell"><div class="tcw${b.status==='wishlist'||b.status==='interested'?' wish':''}">${coverHTML(b,'tcv')}${(b.status==='reading'||(pct(b)>0&&pct(b)<100&&b.status!=='read'&&b.status!=='dnf'))?`<span class="tpct">${Math.round(pct(b))}%</span>`:''}</div><div><div class="t">${esc(b.title)}${b.file?'<button type="button" class="rdtag" data-read title="Read this book">📖 Read</button>':''}</div><div class="a">${esc(b.author)}${b.thoughts&&b.thoughts.length?` · ${b.thoughts.length} thought${b.thoughts.length>1?'s':''}`:''}</div></div></div></td>
+ $('rows').innerHTML=list.map(b=>`<tr data-id="${esc(b.id)}" tabindex="0"><td><div class="tcell"><div class="tcw${b.status==='wishlist'||b.status==='interested'?' wish':''}">${coverHTML(b,'tcv')}${(b.status==='reading'||(pct(b)>0&&pct(b)<100&&b.status!=='read'&&b.status!=='dnf'))?`<span class="tpct">${Math.round(pct(b))}%</span>`:''}</div><div><div class="t">${esc(b.title)}${b.file?'<button type="button" class="rdtag" data-read title="Read this book">📖 Read</button>':''}</div><div class="a">${b.series?`<span class="tser">${esc(serLabel(b))}</span> · `:''}${esc(b.author)}${b.thoughts&&b.thoughts.length?` · ${b.thoughts.length} thought${b.thoughts.length>1?'s':''}`:''}</div></div></div></td>
   <td>${esc(b.genre)}</td><td><span class="pill ${esc(b.status)}">${esc(STATUS[b.status])}${b.status==='lent'&&b.lentTo?' · '+esc(b.lentTo):''}${b.status==='reading'?' · '+pctTxt(b):''}</span>
    ${b.status==='reading'||(b.status==='lent'&&pct(b)>0)?`<div class="bar"><i style="width:${pct(b).toFixed(1)}%"></i></div>`:''}${b.status==='read'&&b.finished?`<div class="a">Finished ${esc(fmtD(b.finished))}</div>`:''}</td>
   <td>${b.rating?`<span class="stars" role="img" aria-label="${fmtR(b.rating)} out of 5 stars"><span class="srow" style="--s:16px">${starRow(b.rating)}</span><b>${fmtR(b.rating)}</b></span>`:''}</td>
@@ -1474,6 +1530,7 @@ function render(){
  e.textContent=books.size?($('q').value||$('fGenre').value?'No books match these filters.':LTAB_EMPTY[libTab]||'No books match these filters.'):(canEdit?'Your catalog is empty. Add a book, or import a list or a Goodreads export.':'This library has no books yet.');
  renderReading();
  renderNext();
+ renderSeries();
  deskBadge();
  if(!$('topPage').hidden)renderTop();
  if(!$('yrPage').hidden)renderYears();
@@ -1490,6 +1547,116 @@ function clampShelf(){const sh=$('shelf'),btn=$('shelfMore');const mobile=matchM
  const over=!mobile&&(shelfOpen||sh.scrollHeight>sh.clientHeight+4);btn.hidden=!over;
  btn.textContent=shelfOpen?'Show less':`Show all ${$('shelf').querySelectorAll('.fb').length} books`}
 document.addEventListener('click',e=>{if(e.target.id==='shelfMore'){shelfOpen=!shelfOpen;clampShelf();if(!shelfOpen)$('caseBand').scrollIntoView({block:'start'})}});
+
+/* ---------- series: your books in order, what's next, and the ones you don't have yet ---------- */
+const SER_NET={};try{Object.assign(SER_NET,JSON.parse(localStorage.getItem(LS+'-series1')||'{}'))}catch(e){}
+const serSave=()=>{try{localStorage.setItem(LS+'-series1',JSON.stringify(SER_NET))}catch(e){}};
+let serBusy=new Set();
+function seriesGroups(){
+ const g=new Map();
+ for(const [id,b] of books){if(!b.series)continue;const k=serKey(b.series);if(!k)continue;
+  const e=g.get(k)||{key:k,names:{},authors:{},books:[]};e.names[b.series]=(e.names[b.series]||0)+1;
+  const a=splitAuthors(b.author)[0];if(a)e.authors[a]=(e.authors[a]||0)+1;e.books.push({id,...b});g.set(k,e)}
+ const top=o=>Object.entries(o).sort((x,y)=>y[1]-x[1])[0]?.[0]||'';
+ for(const e of g.values()){e.name=top(e.names);e.author=top(e.authors);
+  e.books.sort((x,y)=>(x.seriesN??999)-(y.seriesN??999)||(x.year||9999)-(y.year||9999)||x.title.localeCompare(y.title));
+  // the books you don't have: from a series look-up, and from the author's list of works
+  const own=new Set(e.books.map(b=>normT(b.title))),ownN=new Set(e.books.map(b=>b.seriesN).filter(n=>n!=null)),miss=new Map();
+  const addMiss=(t,n,y,src)=>{const k=normT(t);if(!t||own.has(k)||(n!=null&&ownN.has(n)))return;const cur=miss.get(k);if(!cur||(cur.n==null&&n!=null))miss.set(k,{t,n:n??(cur&&cur.n)??null,y:y||(cur&&cur.y)||null,src})};
+  const net=SER_NET[e.key];if(net)for(const x of net.items||[])addMiss(x.t,x.n,x.y,net.src);
+  const rec=e.author&&ENT.authors.map.get(entKey(e.author));
+  for(const w of (rec&&rec.works)||[])if(w.s&&serKey(w.s)===e.key)addMiss(w.t,w.n,w.y,'works');
+  e.missing=[...miss.values()].sort((x,y)=>(x.n??999)-(y.n??999)||(x.y||9999)-(y.y||9999));
+  // numbered gaps nobody has told us about yet (you own 1 and 3: 2 is missing)
+  const nums=[...ownN,...e.missing.map(m=>m.n).filter(n=>n!=null)].filter(n=>Number.isInteger(n)&&n>0),max=nums.length?Math.max(...nums):0;
+  for(let n=1;n<max;n++)if(!nums.includes(n))e.missing.push({t:'',n,y:null,src:'gap'});
+  e.missing.sort((x,y)=>(x.n??999)-(y.n??999));
+  e.read=e.books.filter(b=>b.status==='read').length;
+  e.total=Math.max(e.books.length+e.missing.length,max);
+  // what to read next: the first one in order you haven't finished, owned or not
+  const all=[...e.books.map(b=>({own:b,n:b.seriesN})),...e.missing.map(m=>({miss:m,n:m.n}))].sort((x,y)=>(x.n??999)-(y.n??999));
+  e.started=e.books.some(b=>b.status==='read'||b.status==='reading'||pct(b)>0);
+  e.next=all.find(x=>x.own?!['read','dnf'].includes(x.own.status):x.miss.t)||null;
+  e.done=e.read>0&&!e.next;
+ }
+ return [...g.values()];
+}
+function renderSeries(){
+ const dl=$('seriesList');if(dl)dl.innerHTML=[...new Set([...books.values()].map(b=>b.series).filter(Boolean))].sort().map(x=>`<option value="${esc(x)}">`).join('');
+ if($('serBand').classList.contains('offpage'))return;
+ const all=seriesGroups(),q=nrm($('serQ').value.trim()),show=$('serShow').value;
+ $('serSub').textContent=all.length?`${all.length} series · ${all.filter(e=>e.done).length} finished · ${all.filter(e=>e.started&&!e.done).length} on the go`:'';
+ let list=all.filter(e=>(!q||nrm(e.name+' '+e.author+' '+e.books.map(b=>b.title).join(' ')).includes(q))&&(!show||(show==='done'?e.done:show==='going'?e.started&&!e.done:!e.started)));
+ list.sort((a,b)=>(b.started&&!b.done)-(a.started&&!a.done)||a.done-b.done||a.name.localeCompare(b.name));
+ const stTxt=b=>b.status==='reading'?`Reading · ${Math.round(pct(b))}%`:STATUS[b.status];
+ $('serList').innerHTML=list.length?list.map(e=>{
+  const nx=e.next,busy=serBusy.has(e.key),net=SER_NET[e.key];
+  const nextTxt=e.done?'You’ve read every book here. ✓':!nx?'':nx.own?`${nx.own.status==='reading'?'Reading now':'Next up'}: <b>${esc(serNum(nx.n)||'')}</b> ${esc(nx.own.title)} <span class="hint">· ${esc(STATUS[nx.own.status])}</span>`
+   :`Next up: <b>${esc(serNum(nx.n)||'')}</b> ${esc(nx.miss.t)} <span class="hint">· not in your library yet</span>`;
+  const items=[...e.books.map(b=>({b,n:b.seriesN})),...e.missing.map(m=>({m,n:m.n}))].sort((x,y)=>(x.n??999)-(y.n??999));
+  return `<div class="sercard" data-ser="${esc(e.key)}">
+   <div class="serhead"><h3 class="serif">${esc(e.name)}</h3><p class="hint">${esc([e.author,`${e.read} of ${e.total} read`,e.books.length<e.total?`${e.books.length} in your library`:''].filter(Boolean).join(' · '))}</p>
+    <div class="acts">${(desk||mcpNS)?`<button type="button" class="sm" data-serlook${busy?' disabled':''}>${busy?'Looking…':net?'Look again online':'Find the other books'}</button>`:''}</div></div>
+   <div class="serbar" aria-hidden="true"><i style="width:${e.total?Math.round(e.read/e.total*100):0}%"></i></div>
+   ${nextTxt?`<div class="sernext">${nextTxt}</div>`:''}
+   <div class="serrowb">${items.map(x=>x.b?`<button type="button" class="sbk${x.b.status==='read'?' done':''}" data-id="${esc(x.b.id)}" aria-label="${esc((serNum(x.n)?serNum(x.n)+' ':'')+x.b.title+', '+STATUS[x.b.status])}">${x.n!=null?`<span class="n">${esc(serNum(x.n))}</span>`:''}${coverHTML(x.b)}<span class="t">${esc(x.b.title)}</span><span class="st">${esc(stTxt(x.b))}</span></button>`
+    :`<div class="sbk miss" data-t="${esc(x.m.t)}" data-a="${esc(e.author)}" data-n="${x.n??''}" data-y="${x.m.y||''}">${x.m.t?coverHTML({title:x.m.t,author:e.author}):`<div class="ph">${esc(serNum(x.n))}</div>`}${x.m.t&&x.n!=null?`<span class="n">${esc(serNum(x.n))}</span>`:''}<span class="t">${esc(x.m.t||'Missing')}</span><span class="st">${x.m.t?(x.m.y?esc(x.m.y)+' · ':'')+'Not in library':'You don’t have this one'}</span>
+     ${x.m.t&&canEdit?`<select data-seradd aria-label="Add ${esc(x.m.t)}"><option value="">+ Add…</option><option value="tbr">To be read</option><option value="wishlist">Wishlist</option><option value="interested">Interested</option><option value="unread">On my shelf</option></select>`:''}</div>`).join('')}</div>
+   ${net&&net.note?`<p class="hint">${esc(net.note)}</p>`:''}
+  </div>`}).join('')
+  :`<div class="topempty">${all.length?'No series match.':'No series yet. Add the series name and book number to a book (in the book editor) and its series appears here. Goodreads imports fill them in for you.'}</div>`;
+ const shown=list.flatMap(e=>e.missing.filter(m=>m.t).map(m=>({t:m.t,a:e.author,i:'',img:''})));
+ if(shown.length)pickCovers(shown,'serBand','serMsg','#serList .sbk.miss');
+}
+['serQ','serShow'].forEach(k=>$(k).addEventListener('input',renderSeries));
+$('serList').addEventListener('click',e=>{const b=e.target.closest('.sbk[data-id]');if(b){openBook(b.dataset.id);return}
+ const l=e.target.closest('[data-serlook]');if(l){const k=l.closest('.sercard').dataset.ser,g=seriesGroups().find(x=>x.key===k);if(g)lookupSeries(g)}});
+$('serList').addEventListener('change',async e=>{const sel=e.target.closest('[data-seradd]');if(!sel||!sel.value||!canEdit)return;
+ const c=sel.closest('.sbk'),g=seriesGroups().find(x=>x.key===sel.closest('.sercard').dataset.ser);if(!g)return;const status=sel.value;
+ const b=clean({title:c.dataset.t,author:g.author,series:g.name,seriesN:c.dataset.n,year:c.dataset.y,status});if(status==='tbr')b.queue=endOfQueue();
+ sel.disabled=true;try{await put(newId(),b);toast(`Added “${b.title}” — ${STATUS[status]}.`)}catch(err){sel.disabled=false;toast('Could not add it.')}});
+const WORDN={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,first:1,second:2,third:3,fourth:4,fifth:5,sixth:6,seventh:7,eighth:8,ninth:9,tenth:10};
+// the whole series online: Wikidata knows the order of well-known series; Google Books and Open Library fill in the rest
+async function lookupSeries(g){
+ if(serBusy.has(g.key))return;serBusy.add(g.key);renderSeries();
+ const found=new Map(),srcs=new Set(),last=nrm(g.author).split(/\s+/).pop()||'';
+ const add=(t,n,y,src)=>{t=strip(t).replace(SER_TITLE,'$1').replace(/\s*[:(]\s*(a novel|book \w+|volume \w+|the \w+ (series|saga|trilogy))\)?\s*$/i,'').trim();if(!t||t.length>150)return;
+  if(serKey(t)===g.key||/\b(box(ed)? ?set|collection|books? \d+\s*[-–&]\s*\d+|omnibus|bundle|trilogy|series)\b/i.test(t))return;
+  const k=normT(t),cur=found.get(k);if(!cur){found.set(k,{t,n:n??null,y:y||null});srcs.add(src)}else{if(cur.n==null&&n!=null)cur.n=n;if(!cur.y&&y)cur.y=y}};
+ const numIn=(txt)=>{const sk=g.key.split(' ').filter(w=>w.length>2);const T=nrm(txt);if(!sk.length||!sk.every(w=>T.includes(w)))return undefined;
+  const m=T.match(new RegExp(`(?:book|volume|vol\\.?|part|#)\\s*(\\d{1,2}(?:\\.5)?|${Object.keys(WORDN).join('|')})\\b`))||T.match(new RegExp(`\\b(${Object.keys(WORDN).filter(w=>/st$|nd$|rd$|th$/.test(w)).join('|')}) (?:book|novel|volume|installment|instalment)`));
+  return m?(WORDN[m[1]]??Number(m[1])):null};
+ try{
+  // 1. Wikidata: the series item, then every work that's part of it with its number
+  try{const sr=jsonIn(textOf(await webGet(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(g.name)}&language=en&type=item&limit=10&format=json`,`Return the raw JSON search results for ${g.name}`)),'search');
+   const cands=((sr&&sr.search)||[]).filter(x=>/series|saga|trilogy|sequence|cycle|novels/i.test(x.description||'')&&(!last||nrm(x.description||'').includes(last)||serKey(x.label||'')===g.key));
+   const pick=cands.find(x=>!last||nrm(x.description||'').includes(last))||cands[0];
+   if(pick&&/^Q\d+$/.test(pick.id)){
+    const q=`SELECT ?item ?itemLabel ?ord (MIN(?date) AS ?d) WHERE { ?item p:P179 ?st . ?st ps:P179 wd:${pick.id} . OPTIONAL { ?st pq:P1545 ?ord } OPTIONAL { ?item wdt:P577 ?date } SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } } GROUP BY ?item ?itemLabel ?ord LIMIT 80`;
+    const r=jsonIn(textOf(await webGet(`https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(q)}`,`Return the raw JSON results of this Wikidata query`)),'results');
+    for(const x of (r&&r.results&&r.results.bindings)||[]){const t=x.itemLabel&&x.itemLabel.value;if(!t||/^Q\d+$/.test(t))continue;
+     const n=x.ord&&Number(x.ord.value);add(t,Number.isFinite(n)&&n>=0?n:null,x.d?yr(String(x.d.value).slice(0,4)):null,'Wikidata')}}
+  }catch(e){}
+  // 2. Google Books: the author's books that call themselves part of the series
+  try{const j=jsonIn(textOf(await webGet(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent('"'+g.name.replace(/^the\s+/i,'')+'"'+(g.author?' inauthor:"'+g.author+'"':''))}&maxResults=40&printType=books&langRestrict=en&fields=items(volumeInfo(title,subtitle,authors,publishedDate,description,seriesInfo))`,`Return the raw JSON book search results for the ${g.name} series`)),'items');
+   for(const it of (j&&j.items)||[]){const v=it.volumeInfo||{};if(g.author&&!(v.authors||[]).some(a=>entKey(a)===entKey(g.author)||nrm(a).includes(last)))continue;
+    const n=numIn([v.title,v.subtitle].filter(Boolean).join(' '))??numIn(String(v.description||'').slice(0,400));
+    const si=v.seriesInfo&&v.seriesInfo.bookDisplayNumber;
+    if(n===undefined&&!si)continue;add(v.title,si?Number(si):n,yr(String(v.publishedDate||'').slice(0,4)),'Google Books')}
+  }catch(e){}
+  // 3. Open Library: titles shaped like "Name (Series #2)"
+  try{const j=jsonIn(textOf(await webGet(`https://openlibrary.org/search.json?q=${encodeURIComponent(g.name.replace(/^the\s+/i,''))}${g.author?'&author='+encodeURIComponent(g.author):''}&limit=40&fields=title,subtitle,first_publish_year`,`Return the raw JSON search results for the ${g.name} series`)),'docs');
+   for(const d of (j&&j.docs)||[]){const n=numIn([d.title,d.subtitle].filter(Boolean).join(' '));if(n===undefined)continue;add(d.title,n,d.first_publish_year,'Open Library')}
+  }catch(e){}
+  const items=[...found.values()];
+  // the books you own count as found, so they aren't listed twice under a slightly different title
+  SER_NET[g.key]={at:new Date().toISOString(),items,src:[...srcs].join(' + '),
+   note:items.length?`Found ${items.length} book${items.length>1?'s':''} in this series on ${[...srcs].join(' and ')}.`:'Couldn’t find more of this series online. You can add the others yourself.'};
+  serSave();
+  // fill in missing numbers on books you own when the look-up knows them
+  if(canEdit)for(const b of g.books){if(b.seriesN!=null)continue;const hit=found.get(normT(b.title));if(hit&&hit.n!=null){try{await put(b.id,clean({...books.get(b.id),seriesN:hit.n}))}catch(e){}}}
+ }finally{serBusy.delete(g.key);renderSeries()}
+}
 
 /* ---------- reading now: completion tracker ---------- */
 const DAY=864e5;
@@ -1563,7 +1730,7 @@ $('rlist').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('
 /* ---------- editor ---------- */
 $('status').innerHTML=Object.entries(STATUS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 $('fStatus').innerHTML+=Object.entries(STATUS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
-const F=['title','author','isbn','genre','status','year','pages','publisher','location','format','lentTo','notes'];
+const F=['title','author','isbn','genre','status','year','pages','series','seriesN','publisher','location','format','lentTo','notes'];
 function drawRate(show){
  const v=show??rating,el=$('rate');
  el.innerHTML=starRow(v);
@@ -1768,7 +1935,7 @@ function importRows(rows){
   location:ix('location','shelf location'),added:ix('date added','added','added at','added on','created at'),
   finished:ix('date read','last date read','finished','date finished','finish date','finished at','finished on','date completed','completed','end date','read date'),
   datesRead:ix('dates read'),started:ix('started','date started','start date','started at','started on'),progress:ix('progress'),
-  mode:ix('mode'),format:ix('format','binding','edition format','reading format','read format')};
+  mode:ix('mode'),format:ix('format','binding','edition format','reading format','read format'),series:ix('series','series name'),seriesN:ix('seriesn','series number','series index','series #','number in series','book number')};
  const dt=v=>{const x=v&&new Date(String(v).replace(/\//g,'-'));return x&&!isNaN(x)?x.toISOString().slice(0,10):null};
  const isbnOk=v=>{const d=String(v||'').replace(/[^\dXx]/g,'');return /^(\d{9}[\dXx]|\d{13})$/.test(d)?d:''};
  const plain=h=>String(h||'').replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').trim();
@@ -1782,7 +1949,7 @@ function importRows(rows){
   const st=g('shelf').toLowerCase();
   const status=IMPORT_STATUS[st]||IMPORT_STATUS[st.replace(/_/g,'-')]||IMPORT_STATUS[st.replace(/[_-]+/g,' ')]||'unread';
   const added=dt(g('added'));
-  const rec={title:g('title'),author:g('author'),isbn:isbnOk(g('isbn'))||isbnOk(g('isbn10')),year:g('year'),pages:g('pages'),publisher:g('publisher'),
+  const rec={series:g('series'),seriesN:g('seriesN'),title:g('title'),author:g('author'),isbn:isbnOk(g('isbn'))||isbnOk(g('isbn10')),year:g('year'),pages:g('pages'),publisher:g('publisher'),
    rating:g('rating'),status,genre:genre.replace(/-/g,' ').replace(/^\w/,c=>c.toUpperCase()).slice(0,60),
    notes:[plain(g('review')),plain(g('pnotes'))].filter(Boolean).join('\n\n'),location:g('location'),
    started,finished:status==='read'||status==='dnf'?finished:null,progress:g('progress'),mode:g('mode'),
@@ -1815,7 +1982,7 @@ $('ioGo').onclick=async()=>{
  finally{$('ioGo').disabled=false}
 };
 $('exportBtn').onclick=async()=>{
- const cols=['title','author','isbn','genre','status','mode','progress','started','finished','rating','year','pages','publisher','format','location','lentTo','notes','added'];
+ const cols=['title','author','series','seriesN','isbn','genre','status','mode','progress','started','finished','rating','year','pages','publisher','format','location','lentTo','notes','added'];
  const q=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
  const csv=[cols.join(','),...view().map(b=>cols.map(c=>q(b[c])).join(','))].join('\n');
  $('ioTitle').textContent='Export';$('ioGo').hidden=true;$('ioFile').hidden=true;$('ioText').value=csv;$('ioText').readOnly=true;
@@ -2428,7 +2595,7 @@ const yr=v=>{const n=parseInt(v,10);return n>0&&n<3000?n:null};
 const WKINDS={novel:'Novels',novella:'Novellas',collection:'Story collections',poetry:'Poetry',play:'Plays',nonfiction:'Non-fiction',children:'For children',other:'Other'};
 const cleanWorks=w=>Array.isArray(w)?w.filter(x=>x&&String(x.t||x.title||'').trim()).slice(0,300).map(x=>({t:String(x.t||x.title).trim().slice(0,200),y:yr(x.y??x.year),e:yr(x.e??x.englishYear),
  k:WKINDS[x.k||x.kind]?(x.k||x.kind):'other',s:String(x.s||x.series||'').trim().slice(0,80),n:Number(x.n||x.seriesNumber)>0?Math.round(Number(x.n||x.seriesNumber)*10)/10:null,o:String(x.o||x.originalTitle||'').trim().slice(0,200),p:num(x.p||x.pages)||null,i:isbnOK(x.i||x.isbn||'')||''})):[];
-const cleanEnt=(kind,r)=>{const o={name:String(r.name||'').trim().slice(0,160),fav:!!r.fav,photo:/^[A-Za-z0-9_-]{8,64}$/.test(String(r.photo||''))?String(r.photo):'',updated:new Date().toISOString()};
+const cleanEnt=(kind,r)=>{const o={name:String(r.name||'').trim().slice(0,160),fav:!!r.fav,follow:kind==='authors'&&!!r.follow,photo:/^[A-Za-z0-9_-]{8,64}$/.test(String(r.photo||''))?String(r.photo):'',updated:new Date().toISOString()};
  if(kind==='authors'){o.infoAt=String(r.infoAt||'').slice(0,40);o.infoSrc=String(r.infoSrc||'').slice(0,60);o.wiki=/^https:\/\/[a-z]{2,3}\.wikipedia\.org\//.test(String(r.wiki||''))?String(r.wiki).slice(0,300):''}
  if(kind==='authors'&&Array.isArray(r.works)){o.works=cleanWorks(r.works);o.worksAt=String(r.worksAt||'').slice(0,40);o.worksMore=!!r.worksMore;o.worksSrc=String(r.worksSrc||'').slice(0,60)}
  for(const [k,,t] of ENT_FIELDS[kind])o[k]=t==='number'?yr(r[k]):String(r[k]||'').trim().slice(0,t==='textarea'?3000:200);
@@ -2443,7 +2610,7 @@ function entIndex(kind){
  const idx=new Map();
  if(kind==='authors')rebuildAuthorAliases();
  for(const [id,b] of books)for(const nm of namesOf(kind,b)){const k=entKey(nm);const e=idx.get(k)||{key:k,spell:{},books:[]};e.spell[nm]=(e.spell[nm]||0)+1;e.books.push(id);idx.set(k,e)}
- for(const [k,r] of ENT[kind].map){if(idx.has(k)||AUTH_ALIAS.has(k))continue;if(kind==='authors'&&r&&r.infoAt&&!r.fav&&!r.notes&&!r.photo&&!(r.works&&r.works.length))continue;idx.set(k,{key:k,spell:{},books:[]})}
+ for(const [k,r] of ENT[kind].map){if(idx.has(k)||AUTH_ALIAS.has(k))continue;if(kind==='authors'&&r&&r.infoAt&&!r.fav&&!r.follow&&!r.notes&&!r.photo&&!(r.works&&r.works.length))continue;idx.set(k,{key:k,spell:{},books:[]})}
  for(const e of idx.values()){const r=ENT[kind].map.get(e.key);e.rec=r||null;e.name=r&&r.name||Object.entries(e.spell).sort((a,b)=>b[1]-a[1])[0]?.[0]||e.key;
   const bs=e.books.map(id=>books.get(id)).filter(Boolean),rated=bs.filter(b=>b.rating>0);
   e.read=bs.filter(b=>b.status==='read').length;e.avg=rated.length?rated.reduce((s,b)=>s+b.rating,0)/rated.length:0;
@@ -2457,7 +2624,7 @@ function renderEnt(){
  $('entH').textContent=E.Many;$('entNew').textContent='New '+E.one;$('entNew').hidden=!canEdit;
  const q=$('entQ').value.trim().toLowerCase(),show=$('entShow').value,sort=$('entSort').value;
  let list=idx.filter(e=>!q||[e.name,...Object.keys(e.spell),e.rec&&Object.values(e.rec).join(' ')].join(' ').toLowerCase().includes(q));
- if(show==='fav')list=list.filter(e=>e.rec&&e.rec.fav);else if(show==='rec')list=list.filter(e=>e.rec);else if(show==='none')list=list.filter(e=>!e.books.length);
+ if(show==='fav')list=list.filter(e=>e.rec&&e.rec.fav);else if(show==='fol')list=list.filter(e=>e.rec&&e.rec.follow);else if(show==='rec')list=list.filter(e=>e.rec);else if(show==='none')list=list.filter(e=>!e.books.length);
  const by={books:(a,b)=>b.books.length-a.books.length||a.name.localeCompare(b.name),name:(a,b)=>(kind==='authors'?(a.name.split(' ').pop()||'').localeCompare(b.name.split(' ').pop()||''):0)||a.name.localeCompare(b.name),
   rating:(a,b)=>(b.avg||-1)-(a.avg||-1)||b.books.length-a.books.length,read:(a,b)=>b.read-a.read||b.pagesRead-a.pagesRead};
  list.sort((a,b)=>((b.rec&&b.rec.fav)?1:0)-((a.rec&&a.rec.fav)?1:0)||by[sort](a,b));
@@ -2468,7 +2635,7 @@ function renderEnt(){
   const covers=e.books.slice(0,6).map(id=>coverHTML(books.get(id))).join('');
   return `<button type="button" class="ec" data-key="${esc(e.key)}">${avHTML(kind,e)}<div><div class="nm">${esc(e.name)}</div>
    <div class="mt">${e.books.length} book${e.books.length===1?'':'s'}${e.read?` · ${e.read} read`:''}${e.avg?` · ${e.avg.toFixed(2)} ★`:''}</div>${sub?`<div class="mt">${esc(sub)}</div>`:''}
-   ${covers?`<div class="strip">${covers}</div>`:''}</div>${r.fav?'<span class="fav" aria-label="Favourite">★</span>':''}</button>`}).join('')
+   ${covers?`<div class="strip">${covers}</div>`:''}</div>${r.fav?'<span class="fav" aria-label="Favourite">★</span>':''}${r.follow?'<span class="folpill">Following</span>':''}</button>`}).join('')
   :`<div class="topempty">${idx.length?'Nobody matches.':`No ${E.Many.toLowerCase()} yet. They appear here as soon as a book names them.`}</div>`;
 }
 function renderEntAll(){
@@ -2503,6 +2670,8 @@ function drawEntHead(){
  const k=entOpen.kind,name=$('entName').value||'?';
  $('entAv').outerHTML=avHTML(k,{key:entOpen.key||entKey(name),name,rec:{photo:entPhoto}},true).replace('<div class="av','<div id="entAv" class="av');
  $('entPhotoRm').hidden=!entPhoto||!canEdit;
+ {const r=ENT.authors.map.get(entOpen.key||entKey(name)),on=k==='authors'&&!!(r&&r.follow);
+  $('entFol').hidden=k!=='authors'||!canEdit;$('entFol').setAttribute('aria-pressed',on);$('entFol').textContent=on?'✓ Following':'＋ Follow'}
  $('entFav').setAttribute('aria-pressed',entFavV);$('entFav').textContent=(entFavV?'★':'☆')+' Favourite';$('entFav').hidden=!canEdit&&!entFavV;
 }
 function renderEntBooks(){
@@ -2522,6 +2691,13 @@ function renderEntBooks(){
 }
 $('entName').addEventListener('input',()=>{drawEntHead();renderEntBooks()});
 $('entFav').onclick=()=>{if(!canEdit)return;entFavV=!entFavV;drawEntHead()};
+// following saves straight away: it's a choice about New releases, not part of the record you're editing
+$('entFol').onclick=async()=>{if(!canEdit||!entOpen||entOpen.kind!=='authors')return;const name=($('entName').value||entOpen.origName||'').trim();if(!name)return;
+ const key=entOpen.key||entKey(name),cur=ENT.authors.map.get(key)||{name},on=!cur.follow;
+ $('entFol').disabled=true;
+ try{await entPut('authors',key,cleanEnt('authors',{...cur,name:cur.name||name,follow:on}));if(!entOpen.key&&entOpen)entOpen.key=key;drawEntHead();
+  toast(on?`Following ${name}. Their new books appear under New releases → Your authors.`:`Stopped following ${name}.`);if(on)fetchFollowed([key])}
+ catch(e){toast('Could not save that.')}finally{$('entFol').disabled=false}};
 $('entPhoto').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!assets)return;$('entMsg').textContent='Uploading…';
  try{entPhoto=(await assets.upload(await toCoverBlob(f),{type:'image/jpeg'})).id;drawEntHead();$('entMsg').textContent='Added. Save to keep it.'}catch(err){$('entMsg').textContent='The image could not be uploaded.'}});
 $('entPhotoRm').onclick=()=>{entPhoto='';drawEntHead()};
@@ -2540,7 +2716,7 @@ $('entForm').addEventListener('submit',async ev=>{
  ev.preventDefault();if(!canEdit||!entOpen)return;
  const {kind,key:oldKey}=entOpen,name=$('entName').value.trim();if(!name)return;
  const cur=ENT[kind].map.get(oldKey||entKey(name))||{};
- const newKey=entKey(name),raw={name,photo:entPhoto,fav:entFavV,works:cur.works,worksAt:cur.worksAt,worksMore:cur.worksMore,worksSrc:cur.worksSrc,infoAt:cur.infoAt,infoSrc:cur.infoSrc,wiki:cur.wiki};for(const [k] of ENT_FIELDS[kind])raw[k]=$('ef-'+k).value;
+ const newKey=entKey(name),raw={name,photo:entPhoto,fav:entFavV,follow:cur.follow,works:cur.works,worksAt:cur.worksAt,worksMore:cur.worksMore,worksSrc:cur.worksSrc,infoAt:cur.infoAt,infoSrc:cur.infoSrc,wiki:cur.wiki};for(const [k] of ENT_FIELDS[kind])raw[k]=$('ef-'+k).value;
  const target=ENT[kind].map.get(newKey);let rec=cleanEnt(kind,raw);
  if(oldKey&&newKey!==oldKey&&target){for(const k in target)if(!rec[k]&&target[k])rec[k]=target[k]} // merging into an existing record keeps its details
  $('entSave').disabled=true;$('entMsg').textContent='Saving…';
@@ -3031,6 +3207,35 @@ const NEW_Q=[['Fantasy','fantasy'],['Fantasy','fantasy epic'],['Science fiction'
  ['Comics & graphic novels','comics & graphic novels'],['Poetry & drama','poetry'],['Biography & memoir','biography & autobiography'],['History','history'],
  ['Science & nature','science'],['Self-help & psychology','self-help'],['Other nonfiction','true crime'],['Other fiction','fiction']];
 let NEWREL={at:'',items:[]},nGenre='all',nPage=0,nBusy=false,nErr='';
+// the newest books by authors you follow, looked up one author at a time
+let FOL={};try{FOL=JSON.parse(localStorage.getItem(LS+'-newfol1')||'{}')||{}}catch(e){}
+const folBusy=new Set();
+const followed=()=>[...ENT.authors.map].filter(([,r])=>r&&r.follow).map(([k,r])=>({key:k,name:r.name}));
+function olDay(x){const m=String(x).match(/^([A-Za-z]{3,9})\.?\s+(\d{1,2},\s+)?(\d{4})$/)||String(x).match(/^(\d{4})-(\d{2})(?:-(\d{2}))?$/)||String(x).match(/^(\d{4})$/);
+ if(!m)return '';if(m.length===2)return m[1]+'-01-01';const dt=/^\d/.test(m[1])?new Date(`${m[1]}-${m[2]}-${m[3]||'01'}T12:00`):new Date(`${m[1]} ${m[2]?parseInt(m[2]):1} ${m[3]} 12:00`);return isNaN(dt)?'':dayKey(dt)}
+async function fetchFollowed(keys){
+ if(!desk&&!mcpNS)return;
+ const list=followed().filter(a=>(!keys||keys.includes(a.key))&&!folBusy.has(a.key));if(!list.length)return;
+ list.forEach(a=>folBusy.add(a.key));if(!$('newPage').hidden)renderNew();
+ const now=new Date(),from=dayKey(new Date(now-365*864e5)),to=dayKey(new Date(+now+540*864e5));
+ const one=async a=>{const found=new Map(),me=entKey(a.name);let ok=0;
+  const keep=(k,x)=>{const cur=found.get(k);if(!cur){found.set(k,x);return}for(const f of ['p','i','pub','desc','img','g'])if(!cur[f]&&x[f])cur[f]=x[f];if(x.d>cur.d)cur.d=x.d};
+  try{const j=jsonIn(textOf(await patientGet(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent('inauthor:"'+a.name+'"')}&orderBy=newest&maxResults=40&printType=books&langRestrict=en&fields=items(volumeInfo(title,subtitle,authors,publishedDate,categories,pageCount,description,industryIdentifiers,language,publisher,imageLinks))`,`Return the raw JSON list of the newest books by ${a.name}`)),'items');ok++;
+   for(const it of (j&&j.items)||[]){const v=it.volumeInfo||{};if(!(v.authors||[]).some(x=>entKey(x)===me))continue;if(v.language&&v.language!=='en')continue;
+    const d=olDay(v.publishedDate||'');if(!d||d<from||d>to)continue;const t=strip(v.title);if(!t||JUNK.test(t)||/\b(box ?set|bundle|omnibus|books? \d+-\d+)\b/i.test(t+' '+(v.subtitle||'')))continue;
+    const ids=(v.industryIdentifiers||[]).map(x=>isbnOK(x.identifier)).filter(Boolean),cats=(v.categories||[]).join(' / ');
+    keep(normT(t),{t,a:(v.authors||[]).slice(0,2).join(', '),d,y:+d.slice(0,4),g:newGenre(canonGenre(cats,v.description)||'',cats,[t,v.description].join(' '))||'',p:num(v.pageCount)||null,i:ids.find(x=>x.length===13)||ids[0]||'',pub:strip(v.publisher||''),desc:strip(v.description||'').slice(0,300),
+     img:(L=>String(L.extraLarge||L.large||L.medium||L.thumbnail||'').replace(/^http:/,'https:').replace('&edge=curl',''))(v.imageLinks||{}),fol:me})}}catch(e){}
+  try{const j=jsonIn(textOf(await patientGet(`https://openlibrary.org/search.json?author=${encodeURIComponent(a.name)}&sort=new&limit=40&language=eng&fields=title,subtitle,author_name,publish_date,cover_i,isbn,number_of_pages_median,publisher,subject`,`Return the raw JSON list of the newest books by ${a.name}`)),'docs');ok++;
+   for(const doc of (j&&j.docs)||[]){if(!(doc.author_name||[]).some(x=>entKey(x)===me))continue;const t=strip(doc.title);if(!t||JUNK.test(t))continue;
+    const ds=(doc.publish_date||[]).map(olDay).filter(d=>d&&d>=from&&d<=to).sort(),d=ds[ds.length-1];if(!d)continue;
+    const isbns=(doc.isbn||[]).map(isbnOK).filter(Boolean);
+    keep(normT(t),{t,a:(doc.author_name||[]).slice(0,2).join(', '),d,y:+d.slice(0,4),g:canonGenre((doc.subject||[]).slice(0,20).join(' / '),'')||'',p:num(doc.number_of_pages_median)||null,i:isbns.find(x=>x.length===13)||isbns[0]||'',pub:strip((doc.publisher||[])[0]||''),desc:'',
+     img:doc.cover_i?`https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg?default=false`:'',fol:me})}}catch(e){}
+  if(ok)FOL[a.key]={at:new Date().toISOString(),name:a.name,items:[...found.values()]};else FOL[a.key]={...(FOL[a.key]||{items:[]}),err:1,at:new Date().toISOString()};
+  folBusy.delete(a.key);try{localStorage.setItem(LS+'-newfol1',JSON.stringify(FOL))}catch(e){}if(!$('newPage').hidden)renderNew()};
+ const q=[...list];await Promise.all([0,1].map(async()=>{while(q.length){await one(q.shift());await sleep(250)}}));
+}
 try{const x=JSON.parse(localStorage.getItem(LS+'-newrel4')||'null');if(x&&Array.isArray(x.items))NEWREL=x}catch(e){}
 const dayKey=d=>d.toISOString().slice(0,10);
 // Open Library's subject names for the same genres
@@ -3124,14 +3329,26 @@ function renderNew(){
  if(!nBusy&&!nErr&&(!NEWREL.at||Date.now()-new Date(NEWREL.at)>12*3600e3)){fetchNew();return}
  $('nRefresh').disabled=nBusy;$('nRefresh').textContent=nBusy?'Checking…':'Check again';
  $('nMsg').textContent=nBusy?'Looking up the newest books in every genre…':nErr;
- const all=NEWREL.items.map(b=>({...b,have:inLibrary({title:b.t,author:b.a})}));
+ // authors you follow: refresh their lists twice a day
+ const fols=followed(),fk=new Set(fols.map(a=>a.key));
+ {const stale=fols.filter(a=>!folBusy.has(a.key)&&(!FOL[a.key]||Date.now()-new Date(FOL[a.key].at)>12*3600e3)).map(a=>a.key);if(stale.length&&(desk||mcpNS))setTimeout(()=>fetchFollowed(stale),0)}
+ const isFol=b=>splitAuthors(b.a).some(x=>fk.has(entKey(x)));
+ const all=NEWREL.items.map(b=>({...b,fol:isFol(b),have:inLibrary({title:b.t,author:b.a})}));
+ const folMap=new Map();for(const b of all)if(b.fol)folMap.set(normT(b.t),b);
+ for(const a of fols)for(const b of (FOL[a.key]&&FOL[a.key].items)||[]){const k=normT(b.t);if(!folMap.has(k))folMap.set(k,{...b,fol:true,have:inLibrary({title:b.t,author:b.a})})}
+ const folAll=[...folMap.values()];
  $('nSub').textContent=all.length?`${all.length} books out in the last four months or coming in the next four · live from ${(NEWREL.src||['Google Books']).join(' and ')}${NEWREL.at?', checked '+fmtD(NEWREL.at.slice(0,10)):''}`:'';
  const counts={};all.forEach(b=>counts[b.g]=(counts[b.g]||0)+1);
  const gs=GENRES.filter(g=>counts[g]);
- if(nGenre!=='all'&&!counts[nGenre])nGenre='all';
- $('nGenres').innerHTML=all.length?`<button type="button" role="tab" data-ng="all" aria-selected="${nGenre==='all'}">All<span>${all.length}</span></button>`+gs.map(g=>`<button type="button" role="tab" data-ng="${esc(g)}" aria-selected="${nGenre===g}">${esc(g)}<span>${counts[g]}</span></button>`).join(''):'';
+ if(nGenre!=='all'&&nGenre!=='fol'&&!counts[nGenre])nGenre='all';
+ $('nGenres').innerHTML=`<button type="button" role="tab" data-ng="fol" aria-selected="${nGenre==='fol'}">★ Your authors<span>${folAll.length}</span></button>`+(all.length?`<button type="button" role="tab" data-ng="all" aria-selected="${nGenre==='all'}">All<span>${all.length}</span></button>`+gs.map(g=>`<button type="button" role="tab" data-ng="${esc(g)}" aria-selected="${nGenre===g}">${esc(g)}<span>${counts[g]}</span></button>`).join(''):'');
+ const fb=[...folBusy].length;
+ $('nFol').hidden=nGenre!=='fol';
+ $('nFol').innerHTML=nGenre!=='fol'?'':fols.length?`<b>Following ${fols.length} author${fols.length>1?'s':''}:</b> ${fols.map(a=>`<button type="button" class="lnk" data-folopen="${esc(a.key)}">${esc(a.name)}</button>${FOL[a.key]&&FOL[a.key].items&&!folBusy.has(a.key)?` <span class="hint">(${FOL[a.key].items.length})</span>`:''}`).join(', ')}.
+   ${fb?`<span class="hint">Checking ${fb} author${fb>1?'s':''}…</span>`:'<span class="hint">Their books from the past year and everything announced. Follow more from any author’s page.</span>'}`
+  :`<b>Follow the authors you love</b> and their newest books — out now and announced — gather here. Open an author (the Authors tab, or search for any author) and click <b>＋ Follow</b>.`;
  const q=nrm($('nQ').value.trim()),show=$('nShow').value,sort=$('nSort').value;
- let items=all.filter(b=>(nGenre==='all'||b.g===nGenre)&&(!q||nrm(b.t+' '+b.a).includes(q))&&(show!=='out'||b.d<=today)&&(show!=='soon'||b.d>today));
+ let items=(nGenre==='fol'?folAll:all).filter(b=>(nGenre==='all'||nGenre==='fol'||b.g===nGenre)&&(!q||nrm(b.t+' '+b.a).includes(q))&&(show!=='out'||b.d<=today)&&(show!=='soon'||b.d>today));
  const by={new:(a,b)=>(a.d>today)-(b.d>today)||b.d.localeCompare(a.d),soon:(a,b)=>(b.d>today)-(a.d>today)||((a.d>today)?a.d.localeCompare(b.d):b.d.localeCompare(a.d)),
   title:(a,b)=>a.t.localeCompare(b.t),genre:(a,b)=>GENRES.indexOf(a.g)-GENRES.indexOf(b.g)||b.d.localeCompare(a.d)};
  items.sort(by[sort]||by.new);
@@ -3142,18 +3359,19 @@ function renderNew(){
   return `<div class="dc${own?' have':''}" data-t="${esc(b.t)}" data-a="${esc(b.a)}" data-y="${b.y||''}" data-p="${b.p||''}" data-g="${esc(b.g||'')}" data-i="${esc(b.i||'')}" data-d="${esc(b.desc||'')}" data-pub="${esc(b.pub||'')}"${own?` data-id="${esc(b.have)}"`:''}>
    ${b.d>today?'<span class="rk soon">Soon</span>':''}
    <button type="button" class="dcv"${own?' data-open':' tabindex="-1"'} aria-label="${esc(b.t+' by '+b.a)}">${coverHTML(own?{...own}:{title:b.t,author:b.a})}</button>
-   <div class="t">${esc(b.t)}</div><div class="a">${esc(b.a)}</div>
+   <div class="t">${esc(b.t)}</div><div class="a">${esc(b.a)}${b.fol&&nGenre!=='fol'?' <span class="folmark">· following</span>':''}</div>
    <div class="meta">${[when(b.d),b.g,b.p?b.p+' pages':''].filter(Boolean).map(esc).join(' · ')}</div>
    ${b.desc?`<div class="blurb">${esc(b.desc)}</div>`:''}
    ${own?`<div class="own"><span class="pill ${esc(own.status)}">${esc(STATUS[own.status])}</span></div>`
     :canEdit?`<select data-nadd aria-label="Add ${esc(b.t)} to your library"><option value="">+ Add…</option><option value="tbr">To be read</option><option value="interested">Interested</option><option value="wishlist">Wishlist</option><option value="unread">On my shelf</option></select>`:''}
-  </div>`}).join(''):nBusy?'':`<div class="dempty">${all.length?'No new releases match.':'No new releases loaded yet.'}</div>`;
+  </div>`}).join(''):nBusy?'':`<div class="dempty">${nGenre==='fol'?(fols.length?(fb?'':'Nothing from your authors in the past year or announced yet.'):''):all.length?'No new releases match.':'No new releases loaded yet.'}</div>`;
  $('nPager').innerHTML=pages>1?pagerHTML(nPage,pages,items.length):'';
  const shown=pageItems.filter(b=>!b.have).map(b=>({t:b.t,a:b.a,i:b.i||'',img:b.img||''})),lack=shown.filter(r=>!COVERS.has(coverKey(r.t,r.a))).length;
  $('nCv').textContent=pc.run&&pc.page==='newPage'?`Downloading covers… ${pc.left} to go`:lack&&!canDownload()?`${lack} book${lack>1?'s':''} show a drawn cover. Real covers download automatically in the desktop apps.`:'';
  pickCovers(shown,'newPage','nCv','#nGrid .dc');
 }
-$('nRefresh').onclick=()=>{nErr='';fetchNew()};
+$('nRefresh').onclick=()=>{nErr='';fetchNew();fetchFollowed()};
+$('nFol').addEventListener('click',e=>{const b=e.target.closest('[data-folopen]');if(b)openEnt('authors',b.dataset.folopen)});
 $('nGenres').addEventListener('click',e=>{const b=e.target.closest('[data-ng]');if(b){nGenre=b.dataset.ng;nPage=0;renderNew()}});
 ['nQ','nSort','nShow'].forEach(k=>$(k).addEventListener('input',()=>{nPage=0;renderNew()}));
 $('nPager').addEventListener('click',e=>{const b=e.target.closest('[data-dp]');if(!b||b.disabled)return;nPage=+b.dataset.dp;renderNew();$('nGenres').scrollIntoView({block:'start',behavior:'smooth'})});
@@ -3318,7 +3536,7 @@ async function pcLoop(){
  let todo=need();if(!todo.length)return;
  pc.run=true;
  try{if(await needFullAccess()!=='granted')return;
-  while(todo.length&&!$(pc.page).hidden){
+  while(todo.length&&!$(pc.page).hidden&&!$(pc.page).classList.contains('offpage')){
    const r=todo[0],ck=coverKey(r.t,r.a);pcTried.add(ck);pc.left=todo.length;
    const st=$(pc.status);if(st)st.textContent=`Downloading covers… ${pc.left} to go`;
    try{let f=null;
@@ -3537,7 +3755,8 @@ function libPanels(){
  $('nextBand').classList.toggle('offpage',!(on&&(t==='tbr'||t==='interested')));
  $('tbrCol').classList.toggle('offpage',t!=='tbr');$('intCol').classList.toggle('offpage',t!=='interested');
  $('nextGrid').classList.toggle('one',true);
- document.querySelector('main.bookspg').classList.toggle('offpage',!on||t==='tbr'||t==='interested'||rd);
+ $('serBand').classList.toggle('offpage',!(on&&t==='series'));
+ document.querySelector('main.bookspg').classList.toggle('offpage',!on||t==='tbr'||t==='interested'||t==='series'||rd);
 }
 function route(){
  const h=location.hash,t=h.slice(1);
@@ -3560,20 +3779,21 @@ addEventListener('hashchange',route);
 
 /* ---------- library tabs ---------- */
 // each tab is a #name view of the Library page: it sets the status filter and shows the panels that fit
-const LTABS=[['library','All',''],['reading','Reading','reading'],['tbr','TBR','tbr'],['interested','Interested','interested'],['read','Read','read'],
+const LTABS=[['library','All',''],['reading','Reading','reading'],['tbr','TBR','tbr'],['interested','Interested','interested'],['read','Read','read'],['series','Series','#series'],
  ['shelf','On the shelf','unread'],['wishlist','Wishlist','wishlist'],['lent','Lent out','lent'],['dnf','Did not finish','dnf']];
 const LTAB_EMPTY={reading:'You’re not reading anything right now. Start something from your TBR!',tbr:'Your TBR is empty — add a title above or promote one from Interested.',
  interested:'Nothing here yet. Add books you’re curious about above.',read:'No finished books yet.',shelf:'No unread books on your shelf.',wishlist:'Your wishlist is empty.',lent:'You haven’t lent any books out.',dnf:'You’ve finished everything you started. Impressive.'};
 let libTab='library';
 function renderTabs(){
  const c={};for(const b of books.values())c[b.status]=(c[b.status]||0)+1;
+ c['#series']=seriesGroups().length;
  $('stabs').innerHTML=LTABS.filter(([k,,st])=>!st||c[st]||k===libTab||['reading','tbr','interested','read'].includes(k))
   .map(([k,l,st])=>`<a href="#${k}"${k===libTab?' aria-current="page"':''}>${esc(l)}<span>${st?(c[st]||0):books.size}</span></a>`).join('');
  const cur=$('stabs').querySelector('[aria-current]');if(cur){const r=$('stabs'),o=cur.offsetLeft-r.offsetLeft;if(o<r.scrollLeft||o+cur.offsetWidth>r.scrollLeft+r.clientWidth)r.scrollLeft=Math.max(0,o-16)}
 }
 function applyLibTab(){
  const t=LTABS.find(x=>x[0]===libTab)||LTABS[0],all=t[0]==='library';
- $('fStatus').value=t[2];
+ $('fStatus').value=t[2]&&t[2][0]!=='#'?t[2]:'';
  // the list sorts by what matters for the tab, unless you've picked a sort yourself
  if(!userSorted)$('sort').value=libTab==='read'?'finished':libTab==='tbr'?'added':'added';
  render();
@@ -5281,7 +5501,7 @@ render();route();
  col.onSnapshot(snap=>{
   books=new Map(snap.docs.map(x=>[x.id,x.data()]));
   if(!snap.metadata.fromCache){clearTimeout(timer);$('notice').textContent=canEdit?'Saved automatically and kept in sync across your devices.':''}
-  render();if(!snap.metadata.fromCache&&!booted){booted=true;autoAuthors();autoMeta();setTimeout(fillGenres,2500);setTimeout(tidyExistingAuthors,1200);setTimeout(tidyGenres,1800)}
+  render();if(!snap.metadata.fromCache&&!booted){booted=true;autoAuthors();autoMeta();setTimeout(fillGenres,2500);setTimeout(tidyExistingAuthors,1200);setTimeout(tidyGenres,1800);setTimeout(tidySeries,2200)}
  },err=>{clearTimeout(timer);$('notice').textContent=err&&err.code==='revoked'?'':'Your library could not be loaded right now.'});
 })();
 }

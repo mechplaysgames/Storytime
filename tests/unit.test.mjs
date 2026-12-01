@@ -286,3 +286,18 @@ test('new releases: fantasy with a love story at its heart is Romantasy', () => 
   ];
   for (const [g, cats, text, want] of cases) assert.equal(newGenre(g, cats, text), want, `${g}: ${text.slice(0, 40)} → ${want}`);
 });
+
+test('series: titles and notes are read into series fields', () => {
+  const s = load(slice('const SER_TITLE', '/* progress: stored'), ['withSeries', 'serKey', 'serNum'],
+    "const nrm=s=>String(s??'').normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();");
+  assert.deepEqual(s.withSeries({ title: 'Empire of Silence (The Sun Eater, #1)' }), { title: 'Empire of Silence', series: 'The Sun Eater', seriesN: '1' });
+  assert.deepEqual(s.withSeries({ title: 'Small Gods (Discworld, #13)' }), { title: 'Small Gods', series: 'Discworld', seriesN: '13' });
+  assert.equal(s.withSeries({ title: 'The Expanse (Leviathan Wakes, #0.5)' }).seriesN, '0.5');
+  const n = s.withSeries({ title: 'Demon in White', notes: 'Series: The Sun Eater #3\nGreat cover' });
+  assert.equal(n.series, 'The Sun Eater'); assert.equal(n.seriesN, '3'); assert.equal(n.notes, 'Great cover');
+  // a series typed in by hand wins; a title in brackets without a number is left alone
+  assert.equal(s.withSeries({ title: 'X (Saga, #2)', series: 'Mine' }).series, 'Mine');
+  assert.equal(s.withSeries({ title: 'Dune (40th Anniversary Edition)' }).title, 'Dune (40th Anniversary Edition)');
+  assert.equal(s.serKey('The Sun Eater Series'), s.serKey('Sun Eater'));
+  assert.equal(s.serNum(2), '#2'); assert.equal(s.serNum(2.5), '#2.5');
+});
