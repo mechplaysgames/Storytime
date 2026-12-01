@@ -51,6 +51,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
 h1,h2,.serif{font-family:"Young Serif",Georgia,serif;font-weight:400}
 h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;text-wrap:balance}
+#appName.can{cursor:text;border-radius:8px;outline:none;transition:background .15s}#appName.can:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+#appName[contenteditable=true]{background:color-mix(in srgb,var(--acc) 10%,transparent);box-shadow:0 0 0 2px var(--acc);padding:0 6px;margin-left:-6px}
 h2{font-size:24px;margin:0 0 12px}
 .band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
@@ -778,7 +780,7 @@ body.reading{overflow:hidden}
 <div class="scene" id="scene" aria-hidden="true" hidden></div>
 <header class="band"><div class="wrap">
  <div class="top">
-  <div><h1>Storytime</h1><p class="sub" id="sub">Every book you own, read, lend or want — on one shelf.</p></div>
+  <div><h1 id="appName" class="can" title="Click to rename">Storytime</h1><p class="sub" id="sub">Every book you own, read, lend or want — on one shelf.</p></div>
   <div class="acts" id="editActs">
    <button type="button" id="installBtn" class="pri" hidden title="Install Storytime as its own app on this computer">Install as app</button>
    <button type="button" class="srchbtn" id="srchBtn" aria-keyshortcuts="/ Control+K Meta+K"><span>Search or find books…</span><kbd>/</kbd></button>
@@ -788,6 +790,7 @@ body.reading{overflow:hidden}
      <label class="mi" id="ebHead" role="menuitem"><input type="file" id="ebMany" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,.txt,application/epub+zip,application/pdf,application/x-mobipocket-ebook,text/plain" multiple hidden>Add ebook files<small>EPUB, PDF, Kindle</small></label>
      <button type="button" class="mi" id="importBtn" role="menuitem">Import a list<small>CSV or Goodreads export</small></button>
      <button type="button" class="mi" id="installMi" role="menuitem">Install as app<small id="installMiSub">Its own window and icon on your computer</small></button>
+     <button type="button" class="mi" id="renameBtn" role="menuitem">Rename<small>Call your library whatever you like</small></button>
      <button type="button" class="mi" id="themeBtn" role="menuitem">Theme<small>Beach, forest, mountains, volcano, patio, campfire, galaxy</small></button>
      <button type="button" class="mi" id="genreBtn" role="menuitem" hidden>Fill in missing genres<small>Look up a genre for every book without one</small></button>
      <button type="button" class="mi" id="clibBtn" role="menuitem">Cover library<small>Every cover stored for any book</small></button>
@@ -4359,7 +4362,7 @@ $('rdRemove').onclick=async()=>{if(editing&&books.get(editing)){const b=books.ge
 const BLOB_RE=/^[\w-]{8,64}$/;
 async function makeBackup(withImg){
  const o={app:'home-library',v:1,at:new Date().toISOString(),books:Object.fromEntries(books),authors:Object.fromEntries(ENT.authors.map),publishers:Object.fromEntries(ENT.publishers.map),
-  covers:Object.fromEntries(COVERS),popular:Object.fromEntries([...POP].filter(([k])=>!/^curated-/.test(k))),meta:{top5:top,goals,recs,look:{look,mode},reader:RS},blobs:{}};
+  covers:Object.fromEntries(COVERS),popular:Object.fromEntries([...POP].filter(([k])=>!/^curated-/.test(k))),meta:{top5:top,goals,recs,look:{look,mode},reader:RS,name:appName},blobs:{}};
  if(withImg){const ids=new Set();for(const b of books.values())if(b.cover&&BLOB_RE.test(b.cover))ids.add(b.cover);
   for(const c of COVERS.values())if(c.asset&&BLOB_RE.test(c.asset))ids.add(c.asset);
   for(const k of ['authors','publishers'])for(const r of ENT[k].map.values())if(r.photo&&BLOB_RE.test(r.photo))ids.add(r.photo);
@@ -4406,6 +4409,7 @@ async function restoreBackup(text){
   const m=o.meta||{};
   if(m.top5)jobs.push(async()=>{setTop(m.top5);if(topRef)await topRef.set(top);else{try{localStorage.setItem(TOPKEY,JSON.stringify(top))}catch(e){}}});
   if(m.goals)jobs.push(async()=>{goals=m.goals;if(goalsRef)await goalsRef.set(goals)});
+  if(m.name)jobs.push(async()=>saveName(m.name));
   if(m.reader)jobs.push(async()=>{RS={...RD_DEF,...m.reader};rdSaveSettings()});
   if(m.look&&m.look.mode)jobs.push(async()=>applyMode(m.look.mode,true));
   if(m.look&&m.look.look)jobs.push(async()=>applyLook(m.look.look,true));
@@ -4413,6 +4417,34 @@ async function restoreBackup(text){
   $('bakMsg').textContent=`Restored ${nb} book${nb===1?'':'s'}${ids.length?` and ${Object.keys(map).length} image${Object.keys(map).length===1?'':'s'}`:''}.`;$('bakText').hidden=true;$('bakGo').hidden=true;render();
  }finally{$('bakGo').disabled=false}
 }
+
+/* ---------- the library's name ---------- */
+const NAME_DEF='Storytime';
+let appName=NAME_DEF,nameRef=null;try{appName=localStorage.getItem(LS+'-name')||NAME_DEF}catch(e){}
+function applyName(n){
+ appName=String(n||'').replace(/\s+/g,' ').trim().slice(0,60)||NAME_DEF;
+ const h=$('appName');if(h.getAttribute('contenteditable')!=='true')h.textContent=appName;
+ document.title=appName;
+ try{if(desk&&desk.window&&desk.window.setOptions)desk.window.setOptions({title:appName}).catch(()=>{})}catch(e){}
+}
+async function saveName(n){
+ applyName(n);try{localStorage.setItem(LS+'-name',appName)}catch(e){}
+ if(nameRef&&canEdit)try{await nameRef.set({name:appName,at:new Date().toISOString()})}catch(e){}
+}
+function startRename(){
+ if(!canEdit)return;const h=$('appName');if(h.getAttribute('contenteditable')==='true')return;
+ h.setAttribute('contenteditable','true');h.setAttribute('role','textbox');h.setAttribute('aria-label','Library name');h.focus();
+ const r=document.createRange();r.selectNodeContents(h);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);
+ const before=appName;
+ const done=keep=>{h.removeEventListener('keydown',key);h.removeEventListener('blur',blur);h.setAttribute('contenteditable','false');h.removeAttribute('role');h.removeAttribute('aria-label');
+  if(keep){const v=h.textContent.replace(/\s+/g,' ').trim();saveName(v);if(v&&v!==before)toast(`Renamed to “${appName}”.`,()=>saveName(before));else if(!v)toast('Back to “'+NAME_DEF+'”.')}else applyName(before)};
+ const key=e=>{if(e.key==='Enter'){e.preventDefault();done(true)}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done(false)}};
+ const blur=()=>done(true);
+ h.addEventListener('keydown',key);h.addEventListener('blur',blur);
+}
+$('appName').addEventListener('click',startRename);
+$('renameBtn').onclick=()=>{$('moreMenu').open=false;startRename()};
+applyName(appName);
 
 /* ---------- themes ---------- */
 const LOOKS=[['classic','Classic','Walnut shelves and oxblood'],['beach','Beach','Sun, surf and sand'],['forest','Forest','Pines and deep greens'],['mountains','Mountains','Snowy ridges and cool blues'],
@@ -4642,10 +4674,10 @@ render();route();
  assets=a;drawCoverPrev();
  if(s){$('aiBtn').hidden=false;sampleOK=true;renderRecs()}
  $('genreBtn').hidden=!(s||mc);
- if(u){const c=await u.canEdit();if(c===false){canEdit=false;$('editActs').querySelectorAll('#addBtn,#importBtn,#ebHead').forEach(b=>b.hidden=true);$('sub').textContent='Browse this library. Click any book for its catalog card.'}}
+ if(u){const c=await u.canEdit();if(c===false){canEdit=false;$('appName').classList.remove('can');$('appName').removeAttribute('title');$('renameBtn').hidden=true;$('editActs').querySelectorAll('#addBtn,#importBtn,#ebHead').forEach(b=>b.hidden=true);$('sub').textContent='Browse this library. Click any book for its catalog card.'}}
  if(!d){useLocal('Saved in this browser only — sign in to keep your library everywhere.');return}
  db=d;col=db.collection('books');
- topRef=db.doc('meta/top5');rdRef=db.doc('meta/reader');rdRef.onSnapshot(d=>{if(d.exists){const x=d.data();delete x.at;const before=JSON.stringify(RS);RS={...RD_DEF,...x,wpm:RS.wpm};if(JSON.stringify(RS)!==before){try{localStorage.setItem(LS+'-reader',JSON.stringify(RS))}catch(e){}if(RD.open){rdApplyTheme();rdRelayout()}}}},()=>{});lookRef=db.doc('meta/look');lookRef.onSnapshot(d=>{const x=d.exists?d.data():{},l=x.look,m=x.mode;if(m&&m!==mode){applyMode(m);try{localStorage.setItem(LS+'-mode',m)}catch(e){}}if(l&&l!==look){applyLook(l);try{localStorage.setItem(LS+'-look',l)}catch(e){}}},()=>{});goalsRef=db.doc('meta/goals');
+ topRef=db.doc('meta/top5');nameRef=db.doc('meta/name');nameRef.onSnapshot(d=>{const n=d.exists&&d.data().name;if(n&&n!==appName&&$('appName').getAttribute('contenteditable')!=='true'){applyName(n);try{localStorage.setItem(LS+'-name',appName)}catch(e){}}},()=>{});rdRef=db.doc('meta/reader');rdRef.onSnapshot(d=>{if(d.exists){const x=d.data();delete x.at;const before=JSON.stringify(RS);RS={...RD_DEF,...x,wpm:RS.wpm};if(JSON.stringify(RS)!==before){try{localStorage.setItem(LS+'-reader',JSON.stringify(RS))}catch(e){}if(RD.open){rdApplyTheme();rdRelayout()}}}},()=>{});lookRef=db.doc('meta/look');lookRef.onSnapshot(d=>{const x=d.exists?d.data():{},l=x.look,m=x.mode;if(m&&m!==mode){applyMode(m);try{localStorage.setItem(LS+'-mode',m)}catch(e){}}if(l&&l!==look){applyLook(l);try{localStorage.setItem(LS+'-look',l)}catch(e){}}},()=>{});goalsRef=db.doc('meta/goals');
  goalsRef.onSnapshot(d=>{goals=d.exists?d.data():{};if(!$('yrPage').hidden)renderYears()},()=>{});
  db.collection('covers').onSnapshot(snap=>{COVERS.clear();snap.docs.forEach(x=>COVERS.set(x.id,x.data()));render();renderClib()},()=>{});
  db.collection('popular').onSnapshot(snap=>{POP.clear();snap.docs.forEach(x=>POP.set(x.id,x.data()));renderDiscover();renderRecs()},()=>{});
