@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Find duplicates:** **More → Find duplicates** spots books entered twice (the same ISBN, or the same title and author) and merges them into one, keeping everything from both: progress, ratings, notes, thoughts, tags, reading history, covers and ebooks. Or mark a pair as **Keep both**.
+- **Change many books at once:** **☑ Select** above the list (or press X on a book), tick the books, then set their status, genre, tags or shelf, or remove them, all with one Undo.
+- **Print a list:** **More → Print a list** prints your library, TBR, wishlist or whatever's shown, with the columns you choose (author, series, year, pages, ISBN, status, shelf, rating, tags, tick boxes). Choose Save as PDF for a PDF.
+- **Keyboard shortcuts:** N adds a book, / searches, J and K move through the list, E or Enter opens a book, X selects, R picks what to read next, S scans barcodes, G then L/C/N/Y/A jumps between pages, and ? lists them all.
 - **Scan barcodes:** hold a book's barcode up to your webcam. **More → Scan barcodes** catalogues a whole shelf: each book is looked up by its ISBN and listed, and you add them all at once. In the book editor, **📷 Scan barcode** fills in the ISBN and the book's details. Storytime reads the barcode itself, so it works on Linux and Windows too.
 - **Share my year:** **✨ Share my year** on the Years tab makes a picture of your year in books (books, pages, reading days, your covers, favourite, top genre, most-read author, longest book and your goal) to save or copy.
 - **Library folder (desktop apps):** **More → Library folder** keeps your library in any folder, such as a Syncthing, Nextcloud, Dropbox, OneDrive or Google Drive folder, so two computers share one library. Move your library there on one computer and use the library that's there on the other. Changes made on one show up on the other within seconds of the sync app copying them. The old folder keeps its copy, and if the shared folder isn't available Storytime says so and shows the library saved on the computer.

@@ -579,6 +579,24 @@ button.sm,.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
 .rdates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}.rdates .hint{grid-column:1/-1;margin:0}.rdates .hint.err{color:var(--acc)}
 @media(max-width:520px){.rdates{grid-template-columns:minmax(0,1fr)}}
 .cvpick{max-width:880px;width:min(880px,94vw)}
+.dupcard{max-width:820px;width:min(820px,95vw)}.duplist{display:grid;gap:14px;max-height:62vh;overflow:auto;margin:10px 0}
+.dupg{border:1px solid var(--line);border-radius:12px;padding:12px 14px}.dupg .why{font-size:13px;color:var(--mut);margin-bottom:8px}
+.dupbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.dupb{display:grid;grid-template-columns:48px 1fr;gap:10px;font-size:13.5px;line-height:1.35}.dupb .cv{width:48px}.dupb b{font-size:14.5px}
+.dupg .acts{margin-top:10px;justify-content:flex-end}
+.prtcard{max-width:600px;width:min(600px,94vw)}.prtgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.prtgrid .full{grid-column:1/-1}.prtcols{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:4px}.prtcols label{font-weight:500;display:flex;gap:6px;align-items:center}
+.keyscard{max-width:560px;width:min(560px,94vw)}.keyl{display:grid;grid-template-columns:max-content 1fr;gap:9px 18px;margin:12px 0;font-size:15px}.keyl dt{white-space:nowrap}.keyl dd{margin:0}
+kbd{font:600 12.5px "Inter Tight",sans-serif;padding:1px 7px;border-radius:6px;border:1px solid var(--line);border-bottom-width:2px;background:var(--card)}
+#printArea{display:none}
+@media print{body.printing>*:not(#printArea){display:none!important}body.printing #printArea{display:block;color:#000;background:#fff;font:11pt/1.35 Georgia,serif}
+ #printArea h1{font:22pt Georgia,serif;margin:0 0 2pt}#printArea .sub{color:#555;margin:0 0 12pt;font-size:10pt}#printArea table{width:100%;border-collapse:collapse}
+ #printArea th{text-align:left;font:600 9pt system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#555;border-bottom:1.5pt solid #000;padding:4pt 6pt}
+ #printArea td{padding:4pt 6pt;border-bottom:.5pt solid #ccc;vertical-align:top}#printArea tr{break-inside:avoid}#printArea td.n{text-align:right;white-space:nowrap}#printArea .box{width:12pt}#printArea .box i{display:inline-block;width:9pt;height:9pt;border:1pt solid #000}}
+.selbox{width:18px;height:18px;margin:0 2px 0 0;accent-color:var(--acc);flex:none;cursor:pointer}
+.gc .selbox{position:absolute;left:8px;top:8px;z-index:2;width:22px;height:22px}
+tr.sel td,.gc.sel .gcv{background:color-mix(in srgb,var(--acc) 9%,transparent)}.gc.sel .gcv{outline:3px solid var(--acc);outline-offset:2px}
+.bulkbar{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:20;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.22);width:max-content;max-width:96vw}
+.bulkbar b{white-space:nowrap}.bulkbar select,.bulkbar input{width:auto;padding:5px 8px;font-size:13.5px;min-height:0;height:34px}.bulkbar input{width:120px}.bulkbar select{width:140px;flex:none}.bulkbar .sm{height:34px;padding:0 10px;font-size:13.5px}.bulkbar .sep{width:1px;align-self:stretch;background:var(--line)}
+tr.kfocus,.gc.kfocus{outline:2px solid var(--acc);outline-offset:-2px}
 .libfcard{max-width:640px;width:min(640px,94vw)}.libpath{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.libpath code{font-size:14px;word-break:break-all;background:color-mix(in srgb,var(--ink) 6%,transparent);padding:4px 8px;border-radius:6px}
 .libwarn{color:#b3261e;font-weight:600}.libhelp{margin:6px 0 14px;font-size:14.5px}.libhelp summary{cursor:pointer;font-weight:600}.libhelp p{margin:8px 0}
 .librow{display:flex;gap:8px}.librow input{flex:1}.libres{margin:12px 0;font-size:14.5px}.libres .acts{margin-top:8px}
@@ -857,6 +875,7 @@ body.reading{overflow:hidden}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<div id="printArea" aria-hidden="true"></div>
 <div class="scene" id="scene" aria-hidden="true" hidden></div>
 <header class="band"><div class="wrap">
  <div class="top">
@@ -876,6 +895,9 @@ body.reading{overflow:hidden}
      <button type="button" class="mi" id="clibBtn" role="menuitem">Cover library<small>Every cover stored for any book</small></button>
      <button type="button" class="mi" id="dlBtn" role="menuitem">Download covers<small>Find covers online for your books</small></button>
      <button type="button" class="mi" id="covBtn" role="menuitem">Import covers<small>Images or ebooks, matched to your books</small></button>
+     <button type="button" class="mi" id="dupBtn" role="menuitem">Find duplicates<small>The same book entered twice, merged into one</small></button>
+     <button type="button" class="mi" id="printBtn" role="menuitem">Print a list<small>Your shelf, TBR or wishlist, on paper or as a PDF</small></button>
+     <button type="button" class="mi" id="keysBtn" role="menuitem">Keyboard shortcuts<small>Press ? any time</small></button>
      <button type="button" class="mi" id="scanBtn" role="menuitem">Scan barcodes<small>Add books by holding them up to your camera</small></button>
      <button type="button" class="mi" id="kinBtn" role="menuitem">Import Kindle highlights<small>Your highlights and notes from My Clippings.txt</small></button>
      <button type="button" class="mi" id="exportBtn" role="menuitem">Export<small>Copy your catalog as CSV</small></button>
@@ -1021,7 +1043,7 @@ body.reading{overflow:hidden}
    <option value="added">Recently added</option><option value="title">Title A–Z</option><option value="author">Author A–Z</option>
    <option value="year">Year published</option><option value="rating">Rating: highest first</option><option value="ratingAsc">Rating: lowest first</option><option value="pages">Pages</option><option value="finished">Date finished</option><option value="series">Series</option><option value="due">Due back</option>
   </select>
-  <div class="vbar"><div class="vtog" role="group" aria-label="Show books as"><button type="button" data-bv="list" aria-pressed="true">☰ List</button><button type="button" data-bv="grid" aria-pressed="false">▦ Covers</button></div>
+  <div class="vbar"><button type="button" class="sm" id="selTog" aria-pressed="false" title="Select books to change many at once">☑ Select</button><div class="vtog" role="group" aria-label="Show books as"><button type="button" data-bv="list" aria-pressed="true">☰ List</button><button type="button" data-bv="grid" aria-pressed="false">▦ Covers</button></div>
   <div class="vtog gsz" role="group" aria-label="Cover size" id="gSize" hidden><button type="button" data-gs="s" aria-label="Small covers" title="Small covers">S</button><button type="button" data-gs="m" aria-label="Medium covers" title="Medium covers">M</button><button type="button" data-gs="l" aria-label="Large covers" title="Large covers">L</button></div><span class="hint vcount" id="vCount"></span></div>
  </div>
  <div class="bgrid" id="bgrid" hidden></div>
@@ -1112,6 +1134,52 @@ body.reading{overflow:hidden}
  <textarea id="ioText" style="min-height:220px;font-size:14px"></textarea>
  <input type="file" id="ioFile" accept=".csv,text/csv,text/plain" style="margin-top:10px">
  <div class="row"><span class="hint" id="ioMsg"></span><div class="acts" style="margin-left:auto"><button type="button" id="ioClose">Close</button><button class="pri" type="button" id="ioGo">Import books</button></div></div>
+</div></div>
+
+<div class="bulkbar" id="bulkBar" role="toolbar" aria-label="Change the selected books" hidden>
+ <b id="bulkN">0 selected</b><button type="button" class="lnk" id="bulkAll">Select all shown</button><span class="sep"></span>
+ <select id="bulkSt" aria-label="Set status"></select>
+ <select id="bulkGenre" aria-label="Set genre"></select>
+ <input id="bulkTag" placeholder="Tag" aria-label="Tag" autocomplete="off"><button type="button" class="sm" id="bulkTagAdd">Add tag</button><button type="button" class="sm" id="bulkTagRm">Remove tag</button>
+ <input id="bulkLoc" placeholder="Shelf / location" aria-label="Shelf or location" autocomplete="off"><button type="button" class="sm" id="bulkLocSet">Set</button>
+ <span class="sep"></span><button type="button" class="sm" id="bulkDel">Remove</button><button type="button" class="sm pri" id="bulkDone">Done</button>
+</div>
+
+<div class="modal" id="dup" role="dialog" aria-modal="true" aria-labelledby="dupH"><div class="card dupcard">
+ <h2 id="dupH">Find duplicates</h2>
+ <p class="hint" id="dupSub"></p>
+ <div class="duplist" id="dupList"></div>
+ <div class="row"><span class="hint" id="dupMsg" aria-live="polite"></span><div class="acts" style="margin-left:auto"><button type="button" id="dupClose">Close</button><button type="button" class="pri" id="dupAll" hidden>Merge all</button></div></div>
+</div></div>
+
+<div class="modal" id="prt" role="dialog" aria-modal="true" aria-labelledby="prtH"><div class="card prtcard">
+ <h2 id="prtH">Print a list</h2>
+ <div class="prtgrid">
+  <div><label for="prtList">Books</label><select id="prtList"></select></div>
+  <div><label for="prtSort">Order</label><select id="prtSort"><option value="title">By title</option><option value="author">By author</option><option value="series">By series</option><option value="shown">As shown in the library</option></select></div>
+  <div class="full"><label for="prtTitle">Heading</label><input id="prtTitle" autocomplete="off"></div>
+  <div class="full"><span class="lab">Show</span><div class="prtcols" id="prtCols"></div></div>
+ </div>
+ <p class="hint">Choose <b>Save as PDF</b> as the printer to get a PDF instead.</p>
+ <div class="row"><span class="hint" id="prtMsg"></span><div class="acts" style="margin-left:auto"><button type="button" id="prtClose">Close</button><button type="button" class="pri" id="prtGo">Print</button></div></div>
+</div></div>
+
+<div class="modal" id="keys" role="dialog" aria-modal="true" aria-labelledby="keysH"><div class="card keyscard">
+ <h2 id="keysH">Keyboard shortcuts</h2>
+ <dl class="keyl">
+  <dt><kbd>N</kbd></dt><dd>Add a book</dd>
+  <dt><kbd>/</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>Search books and authors</dd>
+  <dt><kbd>J</kbd> <kbd>K</kbd></dt><dd>Next and previous book in the list</dd>
+  <dt><kbd>Enter</kbd> or <kbd>E</kbd></dt><dd>Open the book</dd>
+  <dt><kbd>X</kbd></dt><dd>Select the book (for changing many at once)</dd>
+  <dt><kbd>R</kbd></dt><dd>What should I read next?</dd>
+  <dt><kbd>S</kbd></dt><dd>Scan barcodes</dd>
+  <dt><kbd>T</kbd></dt><dd>Start or stop the reading timer</dd>
+  <dt><kbd>G</kbd> then <kbd>L</kbd> <kbd>C</kbd> <kbd>N</kbd> <kbd>Y</kbd> <kbd>A</kbd></dt><dd>Go to Library, Calendar, New releases, Years, Authors</dd>
+  <dt><kbd>?</kbd></dt><dd>This list</dd>
+  <dt><kbd>Esc</kbd></dt><dd>Close whatever is open</dd>
+ </dl>
+ <div class="row"><div class="acts" style="margin-left:auto"><button type="button" id="keysClose">Close</button></div></div>
 </div></div>
 
 <div class="modal" id="libf" role="dialog" aria-modal="true" aria-labelledby="libfH"><div class="card libfcard">
@@ -1621,14 +1689,14 @@ function renderGrid(list){
  if(!grid){g.innerHTML='';return}
  g.innerHTML=list.map(b=>{const p=pct(b),inProg=b.status==='reading'||(p>0&&p<100&&b.status!=='read'&&b.status!=='dnf');
   const cls=[b.status==='wishlist'||b.status==='interested'?'wish':'',b.status==='dnf'?'dnf':''].filter(Boolean).join(' ');
-  return `<div class="gc ${cls}" role="button" tabindex="0" data-id="${esc(b.id)}" aria-label="${esc(b.title+(b.author?' by '+b.author:'')+', '+STATUS[b.status]+(inProg?`, ${Math.round(p)}% read`:''))}">
-   <div class="gcw">${coverHTML(b,'gcv')}${inProg?`<span class="gpct">${Math.round(p)}%</span><span class="gbar"><i style="width:${p.toFixed(1)}%"></i></span>`:b.status==='read'?'<span class="gdone" title="Finished" aria-hidden="true">✓</span>':''}${b.file?'<button type="button" class="gread" data-read tabindex="0">📖 Read</button>':''}</div>
+  return `<div class="gc ${cls}${selMode&&selIds.has(b.id)?' sel':''}" role="button" tabindex="0" data-id="${esc(b.id)}" aria-label="${esc(b.title+(b.author?' by '+b.author:'')+', '+STATUS[b.status]+(inProg?`, ${Math.round(p)}% read`:''))}">
+   <div class="gcw">${selMode?`<input type="checkbox" class="selbox" data-sel tabindex="-1" aria-label="Select ${esc(b.title)}"${selIds.has(b.id)?' checked':''}>`:''}${coverHTML(b,'gcv')}${inProg?`<span class="gpct">${Math.round(p)}%</span><span class="gbar"><i style="width:${p.toFixed(1)}%"></i></span>`:b.status==='read'?'<span class="gdone" title="Finished" aria-hidden="true">✓</span>':''}${b.file?'<button type="button" class="gread" data-read tabindex="0">📖 Read</button>':''}</div>
    <div class="gt">${esc(b.title)}</div>${b.series?`<div class="gser" title="${esc(serLabel(b))}">${esc(serLabel(b))}</div>`:''}${b.author?`<div class="ga">${esc(b.author)}</div>`:''}${b.rating?`<span class="stars" role="img" aria-label="${fmtR(b.rating)} out of 5 stars"><span class="srow" style="--s:13px">${starRow(b.rating)}</span></span>`:''}</div>`}).join('');
 }
 document.querySelector('.bookspg .tools').addEventListener('click',e=>{
  const v=e.target.closest('[data-bv]');if(v){bview=v.dataset.bv;try{localStorage.setItem(LS+'-bview',bview)}catch(err){}render();return}
  const z=e.target.closest('[data-gs]');if(z){gsize=z.dataset.gs;try{localStorage.setItem(LS+'-gsize',gsize)}catch(err){}renderGrid(view())}});
-$('bgrid').addEventListener('click',e=>{const c=e.target.closest('.gc');if(!c)return;if(e.target.closest('[data-read]')){e.stopPropagation();openReader(c.dataset.id);return}openBook(c.dataset.id)});
+$('bgrid').addEventListener('click',e=>{const c=e.target.closest('.gc');if(!c)return;if(selMode){e.preventDefault();toggleSel(c.dataset.id);return}if(e.target.closest('[data-read]')){e.stopPropagation();openReader(c.dataset.id);return}openBook(c.dataset.id)});
 $('bgrid').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('gc')){e.preventDefault();openBook(e.target.dataset.id)}});
 function render(){
  stats();
@@ -1652,12 +1720,12 @@ function render(){
   :Array.from({length:10},()=>`<div class="slot"><div class="ghost"></div></div>`).join('');
  requestAnimationFrame(clampShelf);
  $('shelfCount').textContent=books.size?`Showing ${list.length} of ${books.size} books`:'An empty shelf, ready for your first book';
- $('rows').innerHTML=list.map(b=>`<tr data-id="${esc(b.id)}" tabindex="0"><td><div class="tcell"><div class="tcw${b.status==='wishlist'||b.status==='interested'?' wish':''}">${coverHTML(b,'tcv')}${(b.status==='reading'||(pct(b)>0&&pct(b)<100&&b.status!=='read'&&b.status!=='dnf'))?`<span class="tpct">${Math.round(pct(b))}%</span>`:''}</div><div><div class="t">${esc(b.title)}${b.file?'<button type="button" class="rdtag" data-read title="Read this book">📖 Read</button>':''}</div><div class="a">${b.series?`<span class="tser">${esc(serLabel(b))}</span> · `:''}${esc(b.author)}${b.thoughts&&b.thoughts.length?` · ${b.thoughts.length} thought${b.thoughts.length>1?'s':''}`:''}</div>${(b.tags||[]).length?`<div class="ttags">${b.tags.map(t=>`<button type="button" class="tagc" data-tag="${esc(t)}" title="Show books tagged ${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}</div></div></td>
+ $('rows').innerHTML=list.map(b=>`<tr data-id="${esc(b.id)}" tabindex="0"${selMode&&selIds.has(b.id)?' class="sel"':''}><td><div class="tcell">${selMode?`<input type="checkbox" class="selbox" data-sel tabindex="-1" aria-label="Select ${esc(b.title)}"${selIds.has(b.id)?' checked':''}>`:''}<div class="tcw${b.status==='wishlist'||b.status==='interested'?' wish':''}">${coverHTML(b,'tcv')}${(b.status==='reading'||(pct(b)>0&&pct(b)<100&&b.status!=='read'&&b.status!=='dnf'))?`<span class="tpct">${Math.round(pct(b))}%</span>`:''}</div><div><div class="t">${esc(b.title)}${b.file?'<button type="button" class="rdtag" data-read title="Read this book">📖 Read</button>':''}</div><div class="a">${b.series?`<span class="tser">${esc(serLabel(b))}</span> · `:''}${esc(b.author)}${b.thoughts&&b.thoughts.length?` · ${b.thoughts.length} thought${b.thoughts.length>1?'s':''}`:''}</div>${(b.tags||[]).length?`<div class="ttags">${b.tags.map(t=>`<button type="button" class="tagc" data-tag="${esc(t)}" title="Show books tagged ${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}</div></div></td>
   <td>${esc(b.genre)}</td><td><span class="pill ${esc(b.status)}${loanLate(b)>0?' late':''}">${esc(STATUS[b.status])}${b.status==='lent'&&b.lentTo?' · '+esc(b.lentTo):''}${b.status==='reading'?' · '+pctTxt(b):''}</span>${b.status==='lent'&&b.lentDue?`<div class="a">${esc(loanTxt(b))}</div>`:''}
    ${b.status==='reading'||(b.status==='lent'&&pct(b)>0)?`<div class="bar"><i style="width:${pct(b).toFixed(1)}%"></i></div>`:''}${b.status==='read'&&b.finished?`<div class="a">Finished ${esc(fmtD(b.finished))}${(b.reads||[]).length?`<span class="rrtag">Read ${finishes(b).length}×</span>`:''}</div>`:''}${b.status==='reading'&&(b.reads||[]).length?`<div class="a">${esc(nth(b.reads.length+1))} read</div>`:''}${b.status==='dnf'?`<div class="a">Stopped at ${esc(progTxt(b))}${b.dnfWhy?' · '+esc(b.dnfWhy):''}</div>`:''}</td>
   <td>${b.rating?`<span class="stars" role="img" aria-label="${fmtR(b.rating)} out of 5 stars"><span class="srow" style="--s:16px">${starRow(b.rating)}</span><b>${fmtR(b.rating)}</b></span>`:''}</td>
   <td class="n">${esc(b.year??'')}</td><td class="n">${b.pages?esc(b.pages.toLocaleString()):b.mins?esc(hm(b.mins)):''}</td><td>${esc(b.location)}</td></tr>`).join('');
- renderGrid(list);$('vCount').textContent=books.size?`${list.length} of ${books.size} book${books.size===1?'':'s'}`:'';
+ renderGrid(list);drawBulk();$('vCount').textContent=books.size?`${list.length} of ${books.size} book${books.size===1?'':'s'}`:'';
  const e=$('empty');
  e.hidden=list.length>0;
  renderTabs();
@@ -2058,7 +2126,7 @@ $('rHist').addEventListener('click',async e=>{
 });
 $('cancel').onclick=closeBook;
 $('m').addEventListener('click',e=>{if(e.target===$("m"))closeBook()});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('libf').classList.contains('on')){$('libf').classList.remove('on');return}if($('scan').classList.contains('on')){scanStop();return}if($('share').classList.contains('on')){$('share').classList.remove('on');return}if($('kin').classList.contains('on')){$('kin').classList.remove('on');return}if($('pick').classList.contains('on')){$('pick').classList.remove('on');return}if($('cvPick').classList.contains('on')){closeCvPick();return}if($('clib').classList.contains('on')){$('clib').classList.remove('on');return}if($('inst').classList.contains('on')){$('inst').classList.remove('on');return}if($('dl').classList.contains('on')){$('dl').classList.remove('on');return}if($('cov').classList.contains('on')){$('cov').classList.remove('on');return}if($('srch').classList.contains('on')){closeSearch();return}if($('ent').classList.contains('on')){closeEnt();return}if($('web').classList.contains('on')){$('web').classList.remove('on');return}if($('day').classList.contains('on')){$('day').classList.remove('on');dayOpen=null;return}closeBook();$('io').classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;for(const m of ['dup','prt','keys'])if($(m).classList.contains('on')){$(m).classList.remove('on');return}if(selMode&&!document.querySelector('.modal.on')){selMode=false;selIds.clear();render();return}if($('libf').classList.contains('on')){$('libf').classList.remove('on');return}if($('scan').classList.contains('on')){scanStop();return}if($('share').classList.contains('on')){$('share').classList.remove('on');return}if($('kin').classList.contains('on')){$('kin').classList.remove('on');return}if($('pick').classList.contains('on')){$('pick').classList.remove('on');return}if($('cvPick').classList.contains('on')){closeCvPick();return}if($('clib').classList.contains('on')){$('clib').classList.remove('on');return}if($('inst').classList.contains('on')){$('inst').classList.remove('on');return}if($('dl').classList.contains('on')){$('dl').classList.remove('on');return}if($('cov').classList.contains('on')){$('cov').classList.remove('on');return}if($('srch').classList.contains('on')){closeSearch();return}if($('ent').classList.contains('on')){closeEnt();return}if($('web').classList.contains('on')){$('web').classList.remove('on');return}if($('day').classList.contains('on')){$('day').classList.remove('on');dayOpen=null;return}closeBook();$('io').classList.remove('on')});
 $('f').addEventListener('submit',async e=>{
  e.preventDefault();if(!canEdit)return;
  const raw={};F.forEach(k=>raw[k]=$(k).value);raw.rating=rating;
@@ -2099,8 +2167,8 @@ $('delBtn').onclick=async()=>{
  try{await drop(id);closeBook();toast(`Removed “${b.title}”.`,()=>put(id,b))}catch(e){toast('Could not remove it. Please try again.')}
 };
 $('shelf').addEventListener('click',e=>{const s=e.target.closest('.fb');if(s)openBook(s.dataset.id)});
-$('rows').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(!r)return;if(e.target.closest('[data-read]')){e.stopPropagation();openReader(r.dataset.id);return}openBook(r.dataset.id)});
-$('rows').addEventListener('keydown',e=>{if(e.key==='Enter'){const r=e.target.closest('tr[data-id]');if(r)openBook(r.dataset.id)}});
+$('rows').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(!r)return;if(selMode){e.preventDefault();toggleSel(r.dataset.id);return}if(e.target.closest('[data-read]')){e.stopPropagation();openReader(r.dataset.id);return}openBook(r.dataset.id)});
+$('rows').addEventListener('keydown',e=>{if(e.key==='Enter'&&!selMode){const r=e.target.closest('tr[data-id]');if(r)openBook(r.dataset.id)}});
 $('addBtn').onclick=()=>openBook();
 ['q','fStatus','fGenre','fTag','sort'].forEach(id=>$(id).addEventListener('input',render));
 // clicking a tag on a book shows every book with that tag
@@ -2219,6 +2287,149 @@ $('ioGo').onclick=async()=>{
  catch(err){$('ioMsg').textContent=`Stopped after ${n} books: `+(err&&err.code==='quota_exceeded'?'the library is full.':'please try again in a moment.')}
  finally{$('ioGo').disabled=false}
 };
+/* ---------- bulk edit: select many books and change them together ---------- */
+let selMode=false;const selIds=new Set();
+function toggleSel(id,on){if(on??!selIds.has(id))selIds.add(id);else selIds.delete(id);render()}
+function drawBulk(){
+ $('selTog').hidden=!canEdit;$('selTog').setAttribute('aria-pressed',selMode);$('selTog').textContent=selMode?'☑ Selecting…':'☑ Select';
+ for(const id of [...selIds])if(!books.has(id))selIds.delete(id);
+ $('bulkBar').hidden=!selMode;if(!selMode)return;
+ const n=selIds.size;$('bulkN').textContent=`${n} selected`;
+ $('bulkSt').innerHTML='<option value="">Set status…</option>'+Object.entries(STATUS).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
+ $('bulkGenre').innerHTML='<option value="">Set genre…</option>'+GENRES.map(g=>`<option>${esc(g)}</option>`).join('');
+ $('bulkBar').querySelectorAll('select,input,button:not(#bulkDone):not(#bulkAll)').forEach(x=>x.disabled=!n);
+}
+async function bulkApply(fn,msg){
+ const ids=[...selIds].filter(id=>books.has(id));if(!ids.length)return;
+ const olds=ids.map(id=>[id,books.get(id)]);let n=0;
+ for(const [id,b] of olds){const nb=fn(b);if(!nb)continue;try{await put(id,clean(nb));n++}catch(e){}if(col)await new Promise(r=>setTimeout(r,80))}
+ toast(msg(n),async()=>{for(const [id,b] of olds)await put(id,b)});
+}
+$('selTog').onclick=()=>{selMode=!selMode;if(!selMode)selIds.clear();render()};
+$('bulkDone').onclick=()=>{selMode=false;selIds.clear();render()};
+$('bulkAll').onclick=()=>{const all=view().map(b=>b.id),every=all.every(id=>selIds.has(id));all.forEach(id=>every?selIds.delete(id):selIds.add(id));render()};
+$('bulkSt').onchange=()=>{const st=$('bulkSt').value;if(!st)return;bulkApply(b=>{const x={...b,status:st};if(st==='read'&&!b.finished)x.finished=today();if(st==='tbr'&&b.queue==null)x.queue=endOfQueue();return x},n=>`Moved ${n} book${n===1?'':'s'} to ${STATUS[st]}.`)};
+$('bulkGenre').onchange=()=>{const g=$('bulkGenre').value;if(!g)return;bulkApply(b=>({...b,genre:g}),n=>`Set the genre of ${n} book${n===1?'':'s'} to ${g}.`)};
+$('bulkTagAdd').onclick=()=>{const t=cleanTags($('bulkTag').value);if(!t.length){$('bulkTag').focus();return}bulkApply(b=>({...b,tags:cleanTags([...(b.tags||[]),...t])}),n=>`Tagged ${n} book${n===1?'':'s'} “${t.join(', ')}”.`)};
+$('bulkTagRm').onclick=()=>{const t=cleanTags($('bulkTag').value).map(x=>x.toLowerCase());if(!t.length){$('bulkTag').focus();return}bulkApply(b=>(b.tags||[]).some(x=>t.includes(x.toLowerCase()))?{...b,tags:(b.tags||[]).filter(x=>!t.includes(x.toLowerCase()))}:null,n=>`Removed the tag from ${n} book${n===1?'':'s'}.`)};
+$('bulkLocSet').onclick=()=>{const l=$('bulkLoc').value.trim();bulkApply(b=>({...b,location:l}),n=>l?`Moved ${n} book${n===1?'':'s'} to “${l}”.`:`Cleared the shelf on ${n} book${n===1?'':'s'}.`)};
+$('bulkTag').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('bulkTagAdd').click()}});
+$('bulkLoc').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('bulkLocSet').click()}});
+$('bulkDel').onclick=async()=>{const ids=[...selIds].filter(id=>books.has(id));if(!ids.length)return;
+ const olds=ids.map(id=>[id,books.get(id)]);let n=0;for(const [id] of olds){try{await drop(id);n++}catch(e){}if(col)await new Promise(r=>setTimeout(r,80))}
+ selIds.clear();render();toast(`Removed ${n} book${n===1?'':'s'}.`,async()=>{for(const [id,b] of olds)await put(id,b)})};
+
+/* ---------- duplicates: the same book entered twice ---------- */
+const DUP_OK=LS+'-dupok';
+const dupKeep=()=>{try{return new Set(JSON.parse(localStorage.getItem(DUP_OK)||'[]'))}catch(e){return new Set()}};
+function dupGroups(){
+ const all=[...books.entries()],parent=new Map(all.map(([id])=>[id,id])),find=x=>{while(parent.get(x)!==x)x=parent.get(x);return x},join=(a,b)=>parent.set(find(a),find(b));
+ const why=new Map(),seen=new Map();
+ const link=(key,id,w)=>{if(!key)return;const o=seen.get(key);if(o){join(o,id);why.set(find(id),w)}else seen.set(key,id)};
+ for(const [id,b] of all){const ib=isbnOK(b.isbn||'');if(ib)link('i:'+ib,id,'Same ISBN');
+  const t=normT(b.title);if(t.length>1)link('t:'+t+'|'+entKey(splitAuthors(b.author)[0]||''),id,'Same title and author')}
+ const g=new Map();for(const [id] of all){const r=find(id);(g.get(r)||g.set(r,[]).get(r)).push(id)}
+ const ok=dupKeep();
+ return [...g.entries()].filter(([,ids])=>ids.length>1&&!ok.has([...ids].sort().join('|'))).map(([r,ids])=>({ids,why:why.get(r)||'Same title and author'}));
+}
+const STATUS_RANK={read:7,reading:6,dnf:5,lent:4,tbr:3,unread:2,wishlist:1,interested:0};
+const bookScore=b=>Object.values(b).filter(v=>v!==''&&v!=null&&!(Array.isArray(v)&&!v.length)).length+(b.thoughts||[]).length+(b.log||[]).length+(b.cover?3:0)+(b.file?5:0);
+function mergeBooks(a,b){
+ const o={...a};
+ for(const k of ['title','author','isbn','year','pages','pagesEst','publisher','genre','series','seriesN','location','format','lentTo','lentDue','cover','file','mins','rating','pos','queue','notes'])if((o[k]==null||o[k]==='')&&b[k]!=null&&b[k]!=='')o[k]=b[k];
+ if((STATUS_RANK[b.status]??0)>(STATUS_RANK[a.status]??0)){o.status=b.status;if(b.mode===a.mode||!a.progress){o.mode=b.mode;o.progress=b.progress}}
+ if(a.mode===b.mode)o.progress=Math.max(a.progress||0,b.progress||0);
+ if(a.notes&&b.notes&&a.notes.trim()!==b.notes.trim())o.notes=a.notes+'\n\n'+b.notes;
+ const uniq=(arr,key)=>{const s=new Set();return arr.filter(x=>{const k=key(x);if(s.has(k))return false;s.add(k);return true})};
+ o.thoughts=uniq([...(a.thoughts||[]),...(b.thoughts||[])],t=>t.text.trim());
+ o.tags=cleanTags([...(a.tags||[]),...(b.tags||[])]);
+ o.reads=uniq([...(a.reads||[]),...(b.reads||[])],r=>r.f);
+ o.bm=uniq([...(a.bm||[]),...(b.bm||[])],x=>x.id);o.hl=uniq([...(a.hl||[]),...(b.hl||[])],x=>x.id);
+ const lg=new Map();for(const x of [...(a.log||[]),...(b.log||[])])lg.set(x.d,Math.max(lg.get(x.d)||0,x.p));o.log=[...lg].map(([d,p])=>({d,p})).sort((x,y)=>x.d.localeCompare(y.d));
+ const mn=(x,y)=>x&&y?(x<y?x:y):x||y,mx=(x,y)=>x&&y?(x>y?x:y):x||y;
+ o.started=mn(a.started,b.started);o.finished=o.status==='read'||o.status==='dnf'?mx(a.finished,b.finished):null;o.added=mn(a.added,b.added);
+ return o;
+}
+async function mergeGroup(ids){
+ const bs=ids.map(id=>[id,books.get(id)]).filter(x=>x[1]).sort((x,y)=>bookScore(y[1])-bookScore(x[1]));if(bs.length<2)return 0;
+ let m=bs[0][1];for(const [,b] of bs.slice(1))m=mergeBooks(m,b);
+ await put(bs[0][0],clean(m));for(const [id] of bs.slice(1)){await drop(id);if(col)await new Promise(r=>setTimeout(r,80))}
+ return bs.length-1;
+}
+function drawDups(){
+ const gs=dupGroups();
+ $('dupSub').textContent=gs.length?`${gs.length} book${gs.length===1?' seems':'s seem'} to be in your library more than once. Merging keeps everything from both: progress, ratings, thoughts, tags, reading history and covers.`:'No duplicates found. Every book is in your library once.';
+ $('dupAll').hidden=!gs.length||!canEdit;
+ $('dupList').innerHTML=gs.map(g=>`<div class="dupg" data-ids="${esc(g.ids.join(' '))}"><div class="why">${esc(g.why)}</div><div class="dupbs">${g.ids.map(id=>{const b=books.get(id);
+  return `<div class="dupb">${coverHTML(b)}<div><b>${esc(b.title)}</b><br>${esc(b.author||'')}<br><span class="hint" style="margin:0">${esc([STATUS[b.status],b.format,b.isbn?'ISBN '+b.isbn:'',b.added?'added '+fmtD(String(b.added).slice(0,10)):''].filter(Boolean).join(' · '))}</span></div></div>`}).join('')}</div>
+  ${canEdit?`<div class="acts"><button type="button" class="sm" data-dupkeep>Keep both</button><button type="button" class="sm pri" data-dupmerge>Merge</button></div>`:''}</div>`).join('');
+}
+$('dupBtn').onclick=()=>{$('moreMenu').open=false;$('dupMsg').textContent='';drawDups();$('dup').classList.add('on')};
+$('dupClose').onclick=()=>$('dup').classList.remove('on');
+$('dup').addEventListener('click',async e=>{if(e.target===$('dup')){$('dup').classList.remove('on');return}
+ const g=e.target.closest('.dupg');if(!g)return;const ids=g.dataset.ids.split(' ');
+ if(e.target.closest('[data-dupkeep]')){const ok=dupKeep();ok.add([...ids].sort().join('|'));try{localStorage.setItem(DUP_OK,JSON.stringify([...ok]))}catch(err){}drawDups();return}
+ if(e.target.closest('[data-dupmerge]')){e.target.disabled=true;try{await mergeGroup(ids);$('dupMsg').textContent='Merged.'}catch(err){$('dupMsg').textContent='Couldn’t merge those.'}drawDups()}});
+$('dupAll').onclick=async()=>{$('dupAll').disabled=true;let n=0;try{for(const g of dupGroups())n+=await mergeGroup(g.ids)}finally{$('dupAll').disabled=false}$('dupMsg').textContent=`Merged ${n} duplicate${n===1?'':'s'}.`;drawDups()};
+
+/* ---------- print a list ---------- */
+const PRT_COLS=[['author','Author',1],['series','Series',0],['year','Year',0],['pages','Pages',0],['isbn','ISBN',0],['status','Status',1],['location','Shelf',0],['rating','Rating',0],['tags','Tags',0],['box','Tick box',0]];
+$('printBtn').onclick=()=>{$('moreMenu').open=false;
+ const c={};for(const b of books.values())c[b.status]=(c[b.status]||0)+1;
+ $('prtList').innerHTML=`<option value="view">What’s shown in the library now (${view().length})</option><option value="all">Whole library (${books.size})</option>`+Object.entries(STATUS).filter(([k])=>c[k]).map(([k,v])=>`<option value="${k}">${esc(v)} (${c[k]})</option>`).join('');
+ let saved={};try{saved=JSON.parse(localStorage.getItem(LS+'-prtcols')||'{}')}catch(e){}
+ $('prtCols').innerHTML=PRT_COLS.map(([k,l,d])=>`<label><input type="checkbox" data-pc="${k}"${(saved[k]??d)?' checked':''}> ${l}</label>`).join('');
+ const sync=()=>{const v=$('prtList').value;$('prtTitle').value=`${appName||'Storytime'} — ${v==='view'?'My books':v==='all'?'Whole library':STATUS[v]}`};sync();$('prtList').onchange=sync;
+ $('prtMsg').textContent='';$('prt').classList.add('on')};
+$('prtClose').onclick=()=>$('prt').classList.remove('on');
+$('prt').addEventListener('click',e=>{if(e.target===$('prt'))$('prt').classList.remove('on')});
+$('prtGo').onclick=()=>{
+ const v=$('prtList').value,cols=[...$('prtCols').querySelectorAll('[data-pc]')].filter(x=>x.checked).map(x=>x.dataset.pc);
+ try{localStorage.setItem(LS+'-prtcols',JSON.stringify(Object.fromEntries(PRT_COLS.map(([k])=>[k,cols.includes(k)]))))}catch(e){}
+ let list=v==='view'?view():[...books.entries()].map(([id,b])=>({id,...b})).filter(b=>v==='all'||b.status===v);
+ const so=$('prtSort').value,last=a=>(splitAuthors(a)[0]||'').split(' ').pop()||'';
+ if(so==='title')list.sort((a,b)=>a.title.replace(/^(the|a|an)\s+/i,'').localeCompare(b.title.replace(/^(the|a|an)\s+/i,'')));
+ else if(so==='author')list.sort((a,b)=>last(a.author).localeCompare(last(b.author))||(a.series||'').localeCompare(b.series||'')||(a.seriesN??0)-(b.seriesN??0)||a.title.localeCompare(b.title));
+ else if(so==='series')list.sort((a,b)=>(!a.series)-(!b.series)||serKey(a.series||'').localeCompare(serKey(b.series||''))||(a.seriesN??0)-(b.seriesN??0)||a.title.localeCompare(b.title));
+ const cell={author:b=>esc(b.author||''),series:b=>esc(serLabel(b)),year:b=>esc(b.year??''),pages:b=>b.pages?b.pages.toLocaleString():b.mins?esc(hm(b.mins)):'',isbn:b=>esc(b.isbn||''),status:b=>esc(STATUS[b.status]+(b.status==='lent'&&b.lentTo?' · '+b.lentTo:'')),
+  location:b=>esc(b.location||''),rating:b=>b.rating?'★'.repeat(Math.floor(b.rating))+(b.rating%1?' '+fmtR(b.rating):''):'',tags:b=>esc((b.tags||[]).join(', ')),box:()=>'<i></i>'};
+ const num=new Set(['year','pages']),head={box:''};
+ $('printArea').innerHTML=`<h1>${esc($('prtTitle').value)}</h1><p class="sub">${list.length} book${list.length===1?'':'s'} · ${esc(fmtD(today()))}</p>
+  <table><thead><tr>${cols.includes('box')?'<th class="box"></th>':''}<th>Title</th>${cols.filter(c=>c!=='box').map(c=>`<th${num.has(c)?' class="n"':''}>${esc(head[c]??PRT_COLS.find(x=>x[0]===c)[1])}</th>`).join('')}</tr></thead>
+  <tbody>${list.map(b=>`<tr>${cols.includes('box')?`<td class="box">${cell.box()}</td>`:''}<td>${esc(b.title)}</td>${cols.filter(c=>c!=='box').map(c=>`<td${num.has(c)?' class="n"':''}>${cell[c](b)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+ $('prt').classList.remove('on');document.body.classList.add('printing');
+ const done=()=>{document.body.classList.remove('printing');removeEventListener('afterprint',done)};addEventListener('afterprint',done);
+ try{window.print()}catch(e){done();toast('Printing isn’t available in this window.')}
+ setTimeout(()=>{if(document.body.classList.contains('printing')&&!matchMedia('print').matches)done()},60e3);
+};
+
+/* ---------- keyboard shortcuts ---------- */
+$('keysBtn').onclick=()=>{$('moreMenu').open=false;$('keys').classList.add('on')};
+$('keysClose').onclick=()=>$('keys').classList.remove('on');
+$('keys').addEventListener('click',e=>{if(e.target===$('keys'))$('keys').classList.remove('on')});
+let kGo=0;
+document.addEventListener('keydown',e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey)return;
+ const a=document.activeElement,typing=/INPUT|TEXTAREA|SELECT/.test(a?.tagName||'')||a?.isContentEditable;
+ if(typing||document.querySelector('.modal.on')||!$('reader').hidden||$('moreMenu').open)return;
+ const k=e.key;
+ if(kGo&&Date.now()-kGo<1500){kGo=0;const to={l:'#library',c:'#calendar',n:'#new-releases',y:'#years',a:'#authors',d:'#discover',f:'#for-you',p:'#publishers'}[k.toLowerCase()];if(to){e.preventDefault();location.hash=to}return}
+ if(k==='g'){kGo=Date.now();return}
+ if(k==='?'){e.preventDefault();$('keys').classList.add('on');return}
+ if(k==='n'&&canEdit){e.preventDefault();openBook();return}
+ if(k==='s'&&canEdit){e.preventDefault();scanStart(false);return}
+ if(k==='r'){e.preventDefault();$('pickBtn').click();return}
+ if(k==='t'&&typeof timerToggle==='function'){e.preventDefault();timerToggle();return}
+ if(['j','k','e','x','Enter'].includes(k)&&curView==='books'){
+  const items=[...document.querySelectorAll(bview==='grid'?'#bgrid .gc':'#rows tr[data-id]')].filter(x=>x.offsetParent);if(!items.length)return;
+  let i=items.findIndex(x=>x.classList.contains('kfocus'));
+  if(k==='j'||k==='k'){e.preventDefault();items.forEach(x=>x.classList.remove('kfocus'));i=k==='j'?Math.min(items.length-1,i+1):Math.max(0,i<0?0:i-1);
+   const el=items[i];el.classList.add('kfocus');el.focus({preventScroll:true});el.scrollIntoView({block:'nearest'});return}
+  const cur=items[i]||(a&&a.closest&&a.closest('[data-id]'));if(!cur||!cur.dataset.id)return;
+  if(k==='x'&&canEdit){e.preventDefault();if(!selMode){selMode=true}toggleSel(cur.dataset.id);requestAnimationFrame(()=>{const el=document.querySelector(`${bview==='grid'?'#bgrid .gc':'#rows tr'}[data-id="${CSS.escape(cur.dataset.id)}"]`);if(el){el.classList.add('kfocus');el.focus({preventScroll:true})}});return}
+  if(k==='e'||(k==='Enter'&&!selMode&&a===document.body)){e.preventDefault();openBook(cur.dataset.id)}}
+});
+
 /* ---------- library folder (desktop apps): keep the library in a synced folder ---------- */
 const libApi=async(method,body)=>{const r=await fetch('/api/library',{method,headers:{'X-Storytime':'1','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
  let j={};try{j=await r.json()}catch(e){}return {ok:r.ok,status:r.status,j}};
