@@ -7,6 +7,11 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Attach the builds to this existing release (for example v1.2.0). Leave empty to only build."
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -68,7 +73,10 @@ jobs:
           path: dist/Storytime-Desktop-x86_64.AppImage
 
   build:
+    # GitHub's Mac machines are sometimes all busy: the Linux and Windows downloads go out anyway,
+    # and re-running the failed Mac job later adds the Mac app (this job re-runs with it).
     needs: [mac, desktop]
+    if: always() && needs.desktop.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -90,6 +98,7 @@ jobs:
           test -f dist/Storytime-x86_64.AppImage.zsync
 
       - uses: actions/download-artifact@v7
+        if: needs.mac.result == 'success'
         with:
           name: storytime-mac
           path: dist/
@@ -100,16 +109,17 @@ jobs:
           path: dist/
 
       - name: Checksums
-        run: cd dist && sha256sum Storytime-x86_64.AppImage Storytime-Desktop-x86_64.AppImage Storytime.exe Storytime-macOS.dmg > SHA256SUMS.txt
+        run: cd dist && sha256sum $(ls Storytime-x86_64.AppImage Storytime-Desktop-x86_64.AppImage Storytime.exe Storytime-macOS.dmg 2>/dev/null) > SHA256SUMS.txt
 
       - name: Attach to the release
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' || inputs.tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
-          gh release upload "${{ github.event.release.tag_name }}" \
-            dist/Storytime-x86_64.AppImage dist/Storytime-x86_64.AppImage.zsync dist/Storytime-Desktop-x86_64.AppImage dist/Storytime.exe \
-            dist/Storytime-macOS.dmg dist/SHA256SUMS.txt --clobber
+          files="dist/Storytime-x86_64.AppImage dist/Storytime-x86_64.AppImage.zsync dist/Storytime-Desktop-x86_64.AppImage dist/Storytime.exe dist/SHA256SUMS.txt"
+          if [ -f dist/Storytime-macOS.dmg ]; then files="$files dist/Storytime-macOS.dmg"; else echo "::warning::No Mac app this time (no Mac machine was free). Re-run the failed Mac job to add it."; fi
+          gh release upload "$TAG" $files --clobber
 
       - uses: actions/upload-artifact@v6
         with:

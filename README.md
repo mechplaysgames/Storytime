@@ -134,7 +134,7 @@ tests/                       automated tests, run on every push
 tools/appimage-runtime-x86_64   the AppImage type 2 runtime
 ```
 
-Every push runs the tests and the Linux and Windows builds (`.github/workflows/tests.yml`). The Mac app is built and started on a real Mac only when Mac-related files change, or when you run the **Mac** workflow yourself from the Actions tab (`.github/workflows/mac.yml`), because GitHub's Mac machines are often busy. If a release's Mac build fails because no Mac machine was free, re-run that job. Publishing a GitHub Release runs `.github/workflows/release.yml`, which bundles the fonts, builds all three apps (the Mac one on a Mac, where it is signed and packaged) and attaches them, with the `.zsync` update file and checksums, to the release.
+Every push runs the tests and the Linux and Windows builds (`.github/workflows/tests.yml`). The Mac app is built and started on a real Mac only when Mac-related files change, or when you run the **Mac** workflow yourself from the Actions tab (`.github/workflows/mac.yml`), because GitHub's Mac machines are often busy. If no Mac machine is free when a release is published, the Linux and Windows downloads are attached anyway; re-run the failed Mac job from the Actions tab to add the Mac app. Publishing a GitHub Release runs `.github/workflows/release.yml`, which bundles the fonts, builds all three apps (the Mac one on a Mac, where it is signed and packaged) and attaches them, with the `.zsync` update file and checksums, to the release.
 
 ## Problems and ideas
 
