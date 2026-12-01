@@ -607,6 +607,10 @@ tr.sel td,.gc.sel .gcv{background:color-mix(in srgb,var(--acc) 9%,transparent)}.
 .bulkbar{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:20;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.22);width:max-content;max-width:96vw}
 .bulkbar b{white-space:nowrap}.bulkbar select,.bulkbar input{width:auto;padding:5px 8px;font-size:13.5px;min-height:0;height:34px}.bulkbar input{width:120px}.bulkbar select{width:140px;flex:none}.bulkbar .sm{height:34px;padding:0 10px;font-size:13.5px}.bulkbar .sep{width:1px;align-self:stretch;background:var(--line)}
 tr.kfocus,.gc.kfocus{outline:2px solid var(--acc);outline-offset:-2px}
+.phonecard{max-width:560px;width:min(560px,94vw)}.phonetog{margin:12px 0;font-size:15.5px}.phonewarn{font-size:13.5px}
+.phoneqr{display:grid;grid-template-columns:200px 1fr;gap:18px;align-items:center;margin:10px 0}.phoneqr svg{width:200px;height:200px;background:#fff;border-radius:10px;padding:6px;box-sizing:border-box}
+.phoneqr ol{margin:0;padding-left:20px;font-size:14.5px}.phoneqr li{margin:4px 0}.phonelink{font-size:12.5px;word-break:break-all;color:var(--mut)}
+@media(max-width:520px){.phoneqr{grid-template-columns:1fr;justify-items:center}}
 .libfcard{max-width:640px;width:min(640px,94vw)}.libpath{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.libpath code{font-size:14px;word-break:break-all;background:color-mix(in srgb,var(--ink) 6%,transparent);padding:4px 8px;border-radius:6px}
 .libwarn{color:#b3261e;font-weight:600}.libhelp{margin:6px 0 14px;font-size:14.5px}.libhelp summary{cursor:pointer;font-weight:600}.libhelp p{margin:8px 0}
 .librow{display:flex;gap:8px}.librow input{flex:1}.libres{margin:12px 0;font-size:14.5px}.libres .acts{margin-top:8px}
@@ -615,10 +619,12 @@ tr.kfocus,.gc.kfocus{outline:2px solid var(--acc);outline-offset:-2px}
 .scanbox{position:absolute;inset:28% 12%;border:3px solid rgba(255,255,255,.85);border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}.scanbox i{position:absolute;left:4%;right:4%;top:50%;height:2px;background:#ff4d5e;box-shadow:0 0 8px #ff4d5e;animation:scanln 1.6s ease-in-out infinite alternate}
 @keyframes scanln{from{top:20%}to{top:80%}}@media(prefers-reduced-motion:reduce){.scanbox i{animation:none}}
 .scanflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s}.scanflash.on{opacity:.55;transition:none}
+.scanphoto{display:flex;justify-content:center;margin:10px 0;padding:14px;font-size:16px}
 .scanmsg{min-height:1.4em;margin:4px 0;font-weight:600}.scanlist{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px;max-height:240px;overflow:auto}
 .scanlist li{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;font-size:14px}.scanlist .cv{width:44px}.scanlist .t{font-weight:600}.scanlist .a{color:var(--mut);font-size:13px}
 .sharecard{max-width:560px;width:min(560px,94vw)}.sharepv{margin:10px 0 14px;display:grid;place-items:center}.sharepv img{width:100%;max-width:420px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.25);background:#1b1424;aspect-ratio:4/5}
 .yrpage .tophead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.yrpage #yShare{margin-left:auto}
+.kinwhere{margin:4px 0 8px;padding-left:20px}.kinwhere li{margin:3px 0}
 .kinsum{margin:12px 0;font-size:14.5px}.kinsum ul{margin:6px 0 0;padding-left:18px;max-height:220px;overflow:auto}.kinsum li{margin:2px 0}.kinsum .miss{color:var(--mut)}
 .colhead .pickbtn{margin-left:auto}
 .pickcard{max-width:620px;width:min(620px,94vw)}
@@ -909,8 +915,9 @@ body.reading{overflow:hidden}
      <button type="button" class="mi" id="printBtn" role="menuitem">Print a list<small>Your shelf, TBR or wishlist, on paper or as a PDF</small></button>
      <button type="button" class="mi" id="keysBtn" role="menuitem">Keyboard shortcuts<small>Press ? any time</small></button>
      <button type="button" class="mi" id="scanBtn" role="menuitem">Scan barcodes<small>Add books by holding them up to your camera</small></button>
-     <button type="button" class="mi" id="kinBtn" role="menuitem">Import Kindle highlights<small>Your highlights and notes from My Clippings.txt</small></button>
+     <button type="button" class="mi" id="kinBtn" role="menuitem">Import highlights<small>From a Kindle or Kobo e-reader</small></button>
      <button type="button" class="mi" id="exportBtn" role="menuitem">Export<small>Copy your catalog as CSV</small></button>
+     <button type="button" class="mi" id="phoneBtn" role="menuitem" hidden>Use on your phone<small>Open your library on a phone or tablet on the same Wi-Fi</small></button>
      <button type="button" class="mi" id="libBtn" role="menuitem" hidden>Library folder<small>Keep your library in a synced folder to share it between computers</small></button>
      <button type="button" class="mi" id="bakBtn" role="menuitem">Back up or restore<small>Everything in one file — move your library to another copy</small></button>
      <label class="mi mchk" id="updBtn" role="menuitemcheckbox" hidden><input type="checkbox" id="updChk"><span>Update notices<small id="updSub">Checks GitHub once a day for a new version</small></span></label>
@@ -1202,6 +1209,15 @@ body.reading{overflow:hidden}
  <div class="row"><div class="acts" style="margin-left:auto"><button type="button" id="keysClose">Close</button></div></div>
 </div></div>
 
+<div class="modal" id="phone" role="dialog" aria-modal="true" aria-labelledby="phoneH"><div class="card phonecard">
+ <h2 id="phoneH">Use on your phone</h2>
+ <p class="hint">Open your library on a phone or tablet that’s on the same Wi-Fi as this computer. Everything stays on your computer; the phone just looks at it.</p>
+ <label class="tog phonetog"><input type="checkbox" id="phoneOn"> <b>Let phones on this Wi-Fi open my library</b></label>
+ <div id="phoneBody"></div>
+ <p class="hint phonewarn">Only turn this on at home or on another network you trust: the connection between your phone and computer isn’t encrypted. Turning it off disconnects every phone.</p>
+ <div class="row"><span class="hint" id="phoneMsg" aria-live="polite"></span><div class="acts" style="margin-left:auto"><button type="button" id="phoneClose">Close</button></div></div>
+</div></div>
+
 <div class="modal" id="libf" role="dialog" aria-modal="true" aria-labelledby="libfH"><div class="card libfcard">
  <h2 id="libfH">Library folder</h2>
  <p class="hint">Your books, covers and ebooks are saved in this folder:</p>
@@ -1220,6 +1236,7 @@ body.reading{overflow:hidden}
  <h2 id="scanH">Scan barcodes</h2>
  <p class="hint" id="scanHint">Hold the barcode on the back of a book up to your camera, inside the frame. Keep it steady and well lit.</p>
  <div class="scanvid"><video id="scanVid" playsinline muted></video><div class="scanbox" aria-hidden="true"><i></i></div><div class="scanflash" id="scanFlash"></div></div>
+ <label class="btn scanphoto" id="scanPhotoL" hidden><input type="file" id="scanPhoto" accept="image/*" capture="environment" hidden>📷 Take a photo of the barcode</label>
  <p class="scanmsg" id="scanMsg" role="status"></p>
  <ul class="scanlist" id="scanList"></ul>
  <div class="row"><select id="scanSt" aria-label="Add scanned books as" style="width:auto"></select><div class="acts" style="margin-left:auto"><button type="button" id="scanClose">Close</button><button type="button" class="pri" id="scanAdd" disabled>Add to library</button></div></div>
@@ -1233,9 +1250,11 @@ body.reading{overflow:hidden}
 </div></div>
 
 <div class="modal" id="kin" role="dialog" aria-modal="true" aria-labelledby="kinH"><div class="card">
- <h2 id="kinH">Import Kindle highlights</h2>
- <p class="hint">Connect your Kindle to this computer with a USB cable and choose <b>documents/My Clippings.txt</b> on it. Each highlight and note becomes a thought on the matching book, at its place in the book when the Kindle recorded a page.</p>
- <input type="file" id="kinFile" accept=".txt,text/plain">
+ <h2 id="kinH">Import highlights</h2>
+ <p class="hint">Connect your e-reader to this computer with a USB cable, then choose:</p>
+ <ul class="hint kinwhere"><li><b>Kindle:</b> <code>documents/My Clippings.txt</code></li><li><b>Kobo:</b> <code>.kobo/KoboReader.sqlite</code> (a hidden folder: in the file chooser press <kbd>Ctrl</kbd> <kbd>H</kbd> on Linux, or <kbd>Cmd</kbd> <kbd>Shift</kbd> <kbd>.</kbd> on a Mac, to see it)</li></ul>
+ <p class="hint">Each highlight and note becomes a thought on the matching book.</p>
+ <input type="file" id="kinFile" accept=".txt,text/plain,.sqlite,.db,application/x-sqlite3">
  <div id="kinSum" class="kinsum" aria-live="polite"></div>
  <label class="tog" id="kinAddL" hidden><input type="checkbox" id="kinAdd" checked> <span id="kinAddT"></span></label>
  <div class="row"><span class="hint" id="kinMsg"></span><div class="acts" style="margin-left:auto"><button type="button" id="kinClose">Close</button><button class="pri" type="button" id="kinGo" disabled>Import highlights</button></div></div>
@@ -2168,7 +2187,7 @@ $('rHist').addEventListener('click',async e=>{
 });
 $('cancel').onclick=closeBook;
 $('m').addEventListener('click',e=>{if(e.target===$("m"))closeBook()});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;for(const m of ['dup','prt','keys'])if($(m).classList.contains('on')){$(m).classList.remove('on');return}if(selMode&&!document.querySelector('.modal.on')){selMode=false;selIds.clear();render();return}if($('libf').classList.contains('on')){$('libf').classList.remove('on');return}if($('scan').classList.contains('on')){scanStop();return}if($('share').classList.contains('on')){$('share').classList.remove('on');return}if($('kin').classList.contains('on')){$('kin').classList.remove('on');return}if($('pick').classList.contains('on')){$('pick').classList.remove('on');return}if($('cvPick').classList.contains('on')){closeCvPick();return}if($('clib').classList.contains('on')){$('clib').classList.remove('on');return}if($('inst').classList.contains('on')){$('inst').classList.remove('on');return}if($('dl').classList.contains('on')){$('dl').classList.remove('on');return}if($('cov').classList.contains('on')){$('cov').classList.remove('on');return}if($('srch').classList.contains('on')){closeSearch();return}if($('ent').classList.contains('on')){closeEnt();return}if($('web').classList.contains('on')){$('web').classList.remove('on');return}if($('day').classList.contains('on')){$('day').classList.remove('on');dayOpen=null;return}closeBook();$('io').classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('phone').classList.contains('on')){$('phone').classList.remove('on');return}for(const m of ['dup','prt','keys'])if($(m).classList.contains('on')){$(m).classList.remove('on');return}if(selMode&&!document.querySelector('.modal.on')){selMode=false;selIds.clear();render();return}if($('libf').classList.contains('on')){$('libf').classList.remove('on');return}if($('scan').classList.contains('on')){scanStop();return}if($('share').classList.contains('on')){$('share').classList.remove('on');return}if($('kin').classList.contains('on')){$('kin').classList.remove('on');return}if($('pick').classList.contains('on')){$('pick').classList.remove('on');return}if($('cvPick').classList.contains('on')){closeCvPick();return}if($('clib').classList.contains('on')){$('clib').classList.remove('on');return}if($('inst').classList.contains('on')){$('inst').classList.remove('on');return}if($('dl').classList.contains('on')){$('dl').classList.remove('on');return}if($('cov').classList.contains('on')){$('cov').classList.remove('on');return}if($('srch').classList.contains('on')){closeSearch();return}if($('ent').classList.contains('on')){closeEnt();return}if($('web').classList.contains('on')){$('web').classList.remove('on');return}if($('day').classList.contains('on')){$('day').classList.remove('on');dayOpen=null;return}closeBook();$('io').classList.remove('on')});
 $('f').addEventListener('submit',async e=>{
  e.preventDefault();if(!canEdit)return;
  const raw={};F.forEach(k=>raw[k]=$(k).value);raw.rating=rating;
@@ -2512,6 +2531,81 @@ document.addEventListener('keydown',e=>{
   if(k==='e'||(k==='Enter'&&!selMode&&a===document.body)){e.preventDefault();openBook(cur.dataset.id)}}
 });
 
+/* ---------- QR codes (byte mode, error correction M, versions 1–10) ---------- */
+function qrMatrix(text){
+ const data=[...new TextEncoder().encode(text)];
+ const ECC=[0,10,16,26,18,24,16,18,22,22,26],BLK=[0,1,1,1,2,2,4,4,4,5,5];
+ const raw=v=>{let r=(16*v+128)*v+64;if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36}return r};
+ const cap=v=>Math.floor(raw(v)/8)-ECC[v]*BLK[v];
+ let ver=1;for(;ver<=10;ver++)if(4+(ver<10?8:16)+data.length*8<=cap(ver)*8)break;if(ver>10)throw new Error('too long');
+ // the bit stream: mode, length, bytes, terminator, padding
+ const bits=[],put=(v,n)=>{for(let i=n-1;i>=0;i--)bits.push(v>>>i&1)};
+ put(4,4);put(data.length,ver<10?8:16);data.forEach(b=>put(b,8));
+ const dc=cap(ver);put(0,Math.min(4,dc*8-bits.length));while(bits.length%8)bits.push(0);
+ const cw=[];for(let i=0;i<bits.length;i+=8)cw.push(parseInt(bits.slice(i,i+8).join(''),2));for(let p=0xEC;cw.length<dc;p^=0xEC^0x11)cw.push(p);
+ // Reed–Solomon error correction over GF(256)
+ const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z&255};
+ const ecLen=ECC[ver],div=new Array(ecLen).fill(0);div[ecLen-1]=1;let root=1;
+ for(let i=0;i<ecLen;i++){for(let j=0;j<ecLen;j++){div[j]=mul(div[j],root);if(j+1<ecLen)div[j]^=div[j+1]}root=mul(root,2)}
+ const rem=d=>{const r=new Array(ecLen).fill(0);for(const b of d){const f=b^r.shift();r.push(0);div.forEach((c,i)=>r[i]^=mul(c,f))}return r};
+ const nb=BLK[ver],rawCw=Math.floor(raw(ver)/8),nShort=nb-rawCw%nb,shortLen=Math.floor(rawCw/nb),blocks=[];
+ for(let i=0,k=0;i<nb;i++){const d=cw.slice(k,k+shortLen-ecLen+(i<nShort?0:1));k+=d.length;const e=rem(d);if(i<nShort)d.push(0);blocks.push(d.concat(e))}
+ const all=[];for(let i=0;i<blocks[0].length;i++)blocks.forEach((b,j)=>{if(i!==shortLen-ecLen||j>=nShort)all.push(b[i])});
+ // the grid: finders, timing, alignment, version, dark module
+ const n=ver*4+17,m=[...Array(n)].map(()=>new Array(n).fill(false)),fn=[...Array(n)].map(()=>new Array(n).fill(false));
+ const set=(x,y,d)=>{m[y][x]=d;fn[y][x]=true};
+ for(let i=0;i<n;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+ const finder=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const x=cx+dx,y=cy+dy,d=Math.max(Math.abs(dx),Math.abs(dy));if(x>=0&&x<n&&y>=0&&y<n)set(x,y,d!==2&&d!==4)}};
+ finder(3,3);finder(n-4,3);finder(3,n-4);
+ if(ver>1){const na=Math.floor(ver/7)+2,step=Math.ceil((ver*4+4)/(na*2-2))*2,pos=[6];for(let p=n-7;pos.length<na;p-=step)pos.splice(1,0,p);
+  for(let i=0;i<na;i++)for(let j=0;j<na;j++){if((i===0&&j===0)||(i===0&&j===na-1)||(i===na-1&&j===0))continue;
+   for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(pos[i]+dx,pos[j]+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}}
+ const format=mask=>{let d=(0<<3)|mask,r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=((d<<10)|r)^0x5412,bit=i=>(b>>>i&1)===1;
+  for(let i=0;i<=5;i++)set(8,i,bit(i));set(8,7,bit(6));set(8,8,bit(7));set(7,8,bit(8));for(let i=9;i<15;i++)set(14-i,8,bit(i));
+  for(let i=0;i<8;i++)set(n-1-i,8,bit(i));for(let i=8;i<15;i++)set(8,n-15+i,bit(i));set(8,n-8,true)};
+ format(0);
+ if(ver>=7){let r=ver;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);const b=(ver<<12)|r;for(let i=0;i<18;i++){const d=(b>>>i&1)===1,a=n-11+i%3,c=Math.floor(i/3);set(a,c,d);set(c,a,d)}}
+ // the data, in the zigzag
+ let i=0;for(let right=n-1;right>=1;right-=2){if(right===6)right=5;for(let v=0;v<n;v++)for(let j=0;j<2;j++){const x=right-j,up=((right+1)&2)===0,y=up?n-1-v:v;
+  if(!fn[y][x]&&i<all.length*8){m[y][x]=(all[i>>>3]>>>(7-(i&7))&1)===1;i++}}}
+ // the mask that leaves the fewest confusing patterns
+ const masks=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+ const apply=k=>{for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!fn[y][x]&&masks[k](x,y))m[y][x]=!m[y][x]};
+ // the standard penalty: long runs, 2×2 blocks, finder-like patterns (the edge counts as light) and dark/light balance
+ const penalty=()=>{let p=0,dark=0;
+  const addH=(len,h)=>{if(h[0]===0)len+=n;h.pop();h.unshift(len)};
+  const count=h=>{const k=h[1],core=k>0&&h[2]===k&&h[3]===k*3&&h[4]===k&&h[5]===k;return (core&&h[0]>=k*4&&h[6]>=k?1:0)+(core&&h[6]>=k*4&&h[0]>=k?1:0)};
+  for(let a=0;a<2;a++)for(let i=0;i<n;i++){let rc=false,rl=0;const h=[0,0,0,0,0,0,0];
+   for(let j=0;j<n;j++){const c=a?m[j][i]:m[i][j];if(c===rc){rl++;if(rl===5)p+=3;else if(rl>5)p++}else{addH(rl,h);if(!rc)p+=count(h)*40;rc=c;rl=1}}
+   if(rc){addH(rl,h);rl=0}rl+=n;addH(rl,h);p+=count(h)*40}
+  for(let y=0;y<n-1;y++)for(let x=0;x<n-1;x++){const c=m[y][x];if(c===m[y][x+1]&&c===m[y+1][x]&&c===m[y+1][x+1])p+=3}
+  for(const r of m)for(const c of r)if(c)dark++;p+=(Math.ceil(Math.abs(dark*20-n*n*10)/(n*n))-1)*10;return p};
+ let best=0,bp=Infinity;for(let k=0;k<8;k++){apply(k);format(k);const p=penalty();if(p<bp){bp=p;best=k}apply(k)}
+ apply(best);format(best);
+ return m;
+}
+function qrSVG(text){const m=qrMatrix(text),n=m.length,q=4;let d='';
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(m[y][x])d+=`M${x+q},${y+q}h1v1h-1z`;
+ return `<svg viewBox="0 0 ${n+2*q} ${n+2*q}" role="img" aria-label="QR code" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`}
+
+/* ---------- use on your phone (desktop apps) ---------- */
+const phoneApi=async(method,body)=>{const r=await fetch('/api/phone',{method,headers:{'X-Storytime':'1','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});let j={};try{j=await r.json()}catch(e){}return {ok:r.ok,j}};
+function drawPhone(j){
+ $('phoneOn').checked=!!j.on;$('phoneMsg').textContent='';
+ if(!j.on){$('phoneBody').innerHTML='';return}
+ if(!j.links||!j.links.length){$('phoneBody').innerHTML='<p class="libwarn">This computer doesn’t seem to be on a Wi-Fi or home network right now.</p>';return}
+ const link=j.links[0];
+ $('phoneBody').innerHTML=`<div class="phoneqr">${qrSVG(link)}<ol><li>Connect your phone to the same Wi-Fi as this computer.</li><li>Point your phone’s camera at the code and open the link.</li><li>Add it to your home screen for one-tap access (in the browser’s share menu).</li></ol></div>
+  <p class="phonelink">Or type: ${esc(link)}</p>${j.links.length>1?`<p class="hint">If that doesn’t work, this computer has other addresses too: ${j.links.slice(1).map(esc).join(', ')}</p>`:''}
+  <p class="hint">Keep Storytime open on this computer while you use it on your phone. If your phone can’t connect, your computer’s firewall may be blocking it: allow port ${j.port}.</p>`;
+}
+$('phoneBtn').onclick=async()=>{$('moreMenu').open=false;$('phone').classList.add('on');$('phoneBody').innerHTML='';try{drawPhone((await phoneApi('GET')).j)}catch(e){$('phoneMsg').textContent='Couldn’t reach the Storytime app.'}};
+$('phoneOn').onchange=async()=>{const on=$('phoneOn').checked;$('phoneOn').disabled=true;
+ try{const {ok,j}=await phoneApi('POST',{on});if(!ok){$('phoneMsg').textContent=j.error||'That didn’t work.';$('phoneOn').checked=false}else{drawPhone(j);if(!on)$('phoneMsg').textContent='Turned off. Phones are disconnected.'}}
+ catch(e){$('phoneMsg').textContent='Couldn’t reach the Storytime app.'}finally{$('phoneOn').disabled=false}};
+$('phoneClose').onclick=()=>$('phone').classList.remove('on');
+$('phone').addEventListener('click',e=>{if(e.target===$('phone'))$('phone').classList.remove('on')});
+
 /* ---------- library folder (desktop apps): keep the library in a synced folder ---------- */
 const libApi=async(method,body)=>{const r=await fetch('/api/library',{method,headers:{'X-Storytime':'1','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
  let j={};try{j=await r.json()}catch(e){}return {ok:r.ok,status:r.status,j}};
@@ -2544,7 +2638,9 @@ $('libDefault').onclick=async()=>{$('libRes').textContent='Working…';const {ok
 $('libClose').onclick=()=>$('libf').classList.remove('on');
 $('libf').addEventListener('click',e=>{if(e.target===$('libf'))$('libf').classList.remove('on')});
 // the desktop apps: show the menu item, and warn if the shared folder is missing
-if(window.__STORYTIME_STANDALONE){$('libBtn').hidden=false;
+// on a phone, the computer-only settings stay on the computer
+const REMOTE=!!window.__STORYTIME_STANDALONE&&!/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname);
+if(window.__STORYTIME_STANDALONE&&!REMOTE){$('libBtn').hidden=false;$('phoneBtn').hidden=false;
  setTimeout(()=>libApi('GET').then(({j})=>{if(j&&j.missing)toast(`Your library folder isn’t available right now (${j.missing}). Showing the library saved on this computer.`)}).catch(()=>{}),1500)}
 // another computer changed the shared library: refresh, once nothing is open for editing
 window.addEventListener('storytime-library-changed',()=>{const go=()=>{if(document.querySelector('.modal.on')||!$('reader').hidden)return setTimeout(go,3000);location.reload()};go()});
@@ -2599,7 +2695,11 @@ async function scanStart(single){
  $('scanH').textContent=single?'Scan the barcode':'Scan barcodes';$('scanAdd').hidden=$('scanSt').hidden=!!single||!canEdit;
  $('scanHint').textContent=single?'Hold the barcode on the back of the book up to your camera, inside the frame.':'Hold each book’s barcode up to your camera, inside the frame. Every book you scan is listed below; add them all at once when you’re done.';
  $('scan').classList.add('on');
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('scanMsg').textContent='This window can’t use a camera. Type the ISBN instead.';return}
+ $('scanPhotoL').hidden=true;$('scanVid').parentElement.hidden=false;
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+  // phones reach Storytime over plain http, where live camera isn't allowed: a photo works instead
+  $('scanVid').parentElement.hidden=true;$('scanPhotoL').hidden=false;
+  $('scanHint').textContent=single?'Take a photo of the barcode on the back of the book, close up and in focus.':'Take a photo of each book’s barcode, close up and in focus. Every book is listed below; add them all at once when you’re done.';return}
  try{scanState.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}},audio:false})}
  catch(e){$('scanMsg').textContent=e&&e.name==='NotAllowedError'?'Storytime wasn’t allowed to use the camera. Allow it in your browser’s site settings, then try again.':e&&e.name==='NotFoundError'?'No camera found. Plug one in, or type the ISBN instead.':'The camera couldn’t be started.';return}
  const v=$('scanVid');v.srcObject=scanState.stream;try{await v.play()}catch(e){}
@@ -2612,6 +2712,18 @@ async function scanStart(single){
   scanState.timer=setTimeout(tick,110)};
  tick();
 }
+// a still photo: rows across the whole picture, and turned on its side in case the barcode was upright
+async function scanImage(file){
+ const bm=await createImageBitmap(file),cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+ for(const rot of [0,90]){const W0=rot?bm.height:bm.width,H0=rot?bm.width:bm.height,k=Math.min(1,1600/W0),W=Math.round(W0*k),H=Math.round(H0*k);
+  cv.width=W;cv.height=H;cx.save();if(rot){cx.translate(W,0);cx.rotate(Math.PI/2)}cx.drawImage(bm,0,0,rot?H:W,rot?W:H);cx.restore();
+  const img=cx.getImageData(0,0,W,H).data;
+  for(let k2=0;k2<60;k2++){const y=Math.round(H*(.05+.9*k2/59)),row=new Uint8Array(W);for(let x=0;x<W;x++){const o=(y*W+x)*4;row[x]=(img[o]*299+img[o+1]*587+img[o+2]*114)/1000}
+   const c=decodeEAN(row);if(c)return c}}
+ return '';
+}
+$('scanPhoto').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!scanState)return;$('scanMsg').textContent='Reading the barcode…';
+ try{const code=await scanImage(f);if(code)scanHit(code);else $('scanMsg').textContent='Couldn’t read a barcode in that photo. Try again closer, with the barcode filling most of the picture.'}catch(err){$('scanMsg').textContent='Couldn’t open that photo.'}});
 function scanStop(){if(scanState){clearTimeout(scanState.timer);if(scanState.stream)scanState.stream.getTracks().forEach(t=>t.stop());scanState.stream=null}$('scanVid').srcObject=null;$('scan').classList.remove('on')}
 async function scanHit(code){
  const st=scanState;if(!st)return;
@@ -2644,6 +2756,56 @@ $('scanAdd').onclick=async()=>{const st=scanState;if(!st||!canEdit)return;const 
  // books found by ISBN alone get their details filled in automatically
  autoMeta()};
 
+/* ---------- a small SQLite file reader (enough to read a Kobo's KoboReader.sqlite) ---------- */
+function sqliteTables(buf){
+ const dv=new DataView(buf.buffer,buf.byteOffset,buf.byteLength);
+ if(String.fromCharCode(...buf.slice(0,15))!=='SQLite format 3')throw new Error('not sqlite');
+ let ps=dv.getUint16(16);if(ps===1)ps=65536;const U=ps-buf[20],td=new TextDecoder();
+ const pageOff=n=>(n-1)*ps;
+ const varint=(o)=>{let v=0;for(let i=0;i<8;i++){const b=buf[o+i];v=v*128+(b&127);if(!(b&128))return [v,o+i+1]}return [v*256+buf[o+8],o+9]};
+ // all the rows of a table b-tree: [rowid, payload bytes]
+ function rows(root,out=[]){
+  const stack=[root];
+  while(stack.length){const pg=stack.pop(),base=pageOff(pg),h=base+(pg===1?100:0),type=buf[h],n=dv.getUint16(h+3),hdr=type===5||type===2?12:8;
+   if(type===5){for(let i=0;i<n;i++)stack.push(dv.getUint32(base+dv.getUint16(h+hdr+i*2)));stack.push(dv.getUint32(h+8));continue}
+   if(type!==13)continue;
+   for(let i=0;i<n;i++){let o=base+dv.getUint16(h+hdr+i*2);let P,rowid;[P,o]=varint(o);[rowid,o]=varint(o);
+    const X=U-35,M=Math.floor((U-12)*32/255)-23,K=M+(P-M)%(U-4),local=P<=X?P:(K<=X?K:M);
+    const pay=new Uint8Array(P);pay.set(buf.subarray(o,o+local));
+    if(P>local){let got=local,ov=dv.getUint32(o+local);while(ov&&got<P){const ob=pageOff(ov),take=Math.min(U-4,P-got);pay.set(buf.subarray(ob+4,ob+4+take),got);got+=take;ov=dv.getUint32(ob)}}
+    out.push([rowid,pay])}}
+  return out;
+ }
+ const record=pay=>{let hs;const v=[];const dvp=new DataView(pay.buffer,pay.byteOffset,pay.byteLength);
+  let p=0;[hs,p]=(()=>{let x=0,i=0;for(;i<9;i++){const b=pay[i];x=x*128+(b&127);if(!(b&128))break}return [x,i+1]})();
+  const types=[];while(p<hs){let x=0,i=0;for(;i<9;i++){const b=pay[p+i];x=x*128+(b&127);if(!(b&128))break}types.push(x);p+=i+1}
+  let d=hs;for(const t of types){
+   if(t===0){v.push(null)}else if(t>=1&&t<=6){const len=[0,1,2,3,4,6,8][t];let x=0;for(let i=0;i<len;i++)x=x*256+pay[d+i];if(pay[d]&128)x-=Math.pow(2,8*len);v.push(x);d+=len}
+   else if(t===7){v.push(dvp.getFloat64(d));d+=8}else if(t===8||t===9){v.push(t-8)}
+   else if(t>=12&&t%2===0){const len=(t-12)/2;v.push(pay.slice(d,d+len));d+=len}
+   else if(t>=13){const len=(t-13)/2;v.push(td.decode(pay.subarray(d,d+len)));d+=len}}
+  return v};
+ // the schema: name → {root, columns}
+ const tables={};
+ for(const [,pay] of rows(1)){const [type,name,,root,sql]=record(pay);if(type!=='table'||!sql)continue;
+  const body=sql.slice(sql.indexOf('(')+1,sql.lastIndexOf(')')),cols=[];let depth=0,cur='';
+  for(const ch of body){if(ch==='('||ch==='[')depth++;if(ch===')'||ch===']')depth--;if(ch===','&&depth===0){cols.push(cur);cur=''}else cur+=ch}cols.push(cur);
+  const names=cols.map(c=>c.trim()).filter(c=>c&&!/^(primary|unique|check|foreign|constraint)\b/i.test(c)).map(c=>{const m=c.match(/^("([^"]+)"|`([^`]+)`|\[([^\]]+)\]|(\S+))\s*(.*)$/);return {name:m[2]||m[3]||m[4]||m[5],ipk:/^integer\s+primary\s+key/i.test(m[6]||'')}});
+  tables[name]={root,cols:names}}
+ return {names:Object.keys(tables),read:name=>{const t=tables[name];if(!t)return [];return rows(t.root).map(([rowid,pay])=>{const v=record(pay),o={};t.cols.forEach((c,i)=>o[c.name]=c.ipk&&v[i]==null?rowid:v[i]??null);return o})}};
+}
+// Kobo: Bookmark rows (Text = highlight, Annotation = your note) joined to the book's title and author
+function readKobo(buf){
+ const db=sqliteTables(buf);if(!db.names.includes('Bookmark')||!db.names.includes('content'))throw new Error('not a Kobo database');
+ const vols=new Map();for(const c of db.read('content'))if(String(c.ContentType)==='6')vols.set(c.ContentID,{title:c.Title||c.BookTitle||'',author:c.Attribution||''});
+ const out=[];
+ for(const b of db.read('Bookmark')){const text=String(b.Text||'').trim(),note=String(b.Annotation||'').trim();if(!text&&!note)continue;if(b.Hidden==='true'||b.Hidden===1)continue;
+  const v=vols.get(b.VolumeID);if(!v||!v.title)continue;
+  const d=new Date(b.DateCreated||'');
+  out.push({title:v.title,author:tidyAuthors(String(v.author).replace(/\s*;\s*/g,', ')),kind:text?'highlight':'note',text,note,page:null,loc:null,at:isNaN(d)?new Date().toISOString():d.toISOString(),_sort:String(b.DateCreated||'')})}
+ return out.sort((a,b)=>a.title.localeCompare(b.title)||a._sort.localeCompare(b._sort)).map(({_sort,...x})=>x);
+}
+
 /* ---------- Kindle highlights: My Clippings.txt → thoughts on the matching books ---------- */
 function parseClippings(text){
  const out=[];
@@ -2666,6 +2828,7 @@ function parseClippings(text){
 function clippingThoughts(list,b){
  const th=[];
  for(const c of list){
+  if(c.note!==undefined){const p=c.p!=null?clampP(c.p):c.page&&b.pages?clampP(c.page/b.pages*100):null;th.push({id:newId(),text:(c.text?`“${c.text}”`:'')+(c.text&&c.note?`\n\nMy note: ${c.note}`:c.note||''),at:c.at,p,page:c.page||null});continue}
   const last=th[th.length-1];
   if(c.kind==='note'&&last&&last._loc&&c.loc&&Math.abs(c.loc-last._loc)<=3&&!last._note){last.text+=`\n\nMy note: ${c.text}`;last._note=1;continue}
   const p=c.page&&b.pages?clampP(c.page/b.pages*100):null;
@@ -2684,10 +2847,13 @@ $('kinBtn').onclick=()=>{$('moreMenu').open=false;kinData=null;$('kinFile').valu
 $('kinClose').onclick=()=>$('kin').classList.remove('on');
 $('kin').addEventListener('click',e=>{if(e.target===$('kin'))$('kin').classList.remove('on')});
 $('kinFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
- const list=parseClippings(await f.text());
- if(!list.length){$('kinSum').textContent='No highlights or notes found in that file. Choose My Clippings.txt from your Kindle’s documents folder.';$('kinGo').disabled=true;return}
+ const buf=new Uint8Array(await f.arrayBuffer()),isDb=String.fromCharCode(...buf.slice(0,15))==='SQLite format 3';
+ let list=[];
+ if(isDb){try{list=readKobo(buf)}catch(err){$('kinSum').textContent='Couldn’t read that Kobo file. Eject the Kobo safely from your computer first (so it finishes saving), then try again.';$('kinGo').disabled=true;return}}
+ else list=parseClippings(new TextDecoder().decode(buf));
+ if(!list.length){$('kinSum').textContent=isDb?'No highlights or notes found on this Kobo.':'No highlights or notes found in that file. Choose My Clippings.txt from your Kindle’s documents folder.';$('kinGo').disabled=true;return}
  kinData=kinGroups(list);const have=kinData.filter(g=>g.id),miss=kinData.filter(g=>!g.id);
- const hs=list.filter(c=>c.kind==='highlight').length,ns=list.length-hs;
+ const hs=list.filter(c=>c.kind==='highlight'||c.text).length,ns=list.filter(c=>c.kind==='note'||c.note).length;
  $('kinSum').innerHTML=`<b>${hs} highlight${hs===1?'':'s'}${ns?` and ${ns} note${ns===1?'':'s'}`:''} from ${kinData.length} book${kinData.length===1?'':'s'}.</b><ul>${kinData.sort((a,b)=>(!a.id)-(!b.id)||b.items.length-a.items.length).map(g=>`<li class="${g.id?'':'miss'}">${esc(g.title)}${g.author?' · '+esc(g.author):''} — ${g.items.length}${g.id?'':' · not in your library'}</li>`).join('')}</ul>`;
  $('kinAddL').hidden=!miss.length;$('kinAddL').style.display=miss.length?'':'none';$('kinAddT').textContent=`Also add the ${miss.length} book${miss.length===1?'':'s'} that ${miss.length===1?'isn’t':'aren’t'} in your library yet`;
  $('kinGo').disabled=!canEdit;$('kinMsg').textContent=have.length?'':'None of these books are in your library yet.'});
@@ -2697,8 +2863,9 @@ $('kinGo').onclick=async()=>{if(!kinData||!canEdit)return;$('kinGo').disabled=tr
    let id=g.id,b=id&&books.get(id);
    if(!b){if(!addMiss)continue;id=newId();b=clean({title:g.title,author:g.author,status:'unread',format:'E-book'});newB++}
    // skip highlights already on the book (importing the same file twice adds nothing)
-   const seen=new Set((b.thoughts||[]).map(t=>t.text.replace(/\n\nMy note:[\s\S]*$/,'')));
-   const fresh=clippingThoughts(g.items,b).filter(t=>!seen.has(t.text.replace(/\n\nMy note:[\s\S]*$/,'')));
+   const hk=t=>t.text.slice(0,3900).replace(/\n\nMy note:[\s\S]*$/,''); // thoughts are kept to 4,000 characters
+   const seen=new Set((b.thoughts||[]).map(hk));
+   const fresh=clippingThoughts(g.items,b).filter(t=>!seen.has(hk(t)));
    if(!fresh.length&&b===books.get(id))continue;
    await put(id,clean({...b,thoughts:[...(b.thoughts||[]),...fresh]}));books_++;added+=fresh.length;
    $('kinMsg').textContent=`Importing… ${books_} book${books_===1?'':'s'}`;if(col)await new Promise(r=>setTimeout(r,120))}

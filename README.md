@@ -46,10 +46,11 @@ Each download's SHA-256 checksum is in `SHA256SUMS.txt` on the release page.
 - **Keyboard shortcuts** for everything common (press ?).
 - **Scan barcodes** with your webcam to add books, one or a whole shelf at a time.
 - **Share my year:** a picture of your year in books, ready to post.
+- **Use it on your phone:** open your library on a phone or tablet on the same Wi-Fi by scanning a QR code (desktop apps).
 - **One library on two computers:** keep it in a Syncthing, Dropbox, Nextcloud or OneDrive folder (desktop apps).
 - **Tags:** your own labels on books, to filter and search by.
 - **Audiobooks:** track them by hours and minutes listened.
-- **Kindle highlights:** import My Clippings.txt and your highlights and notes appear on each book.
+- **Kindle and Kobo highlights:** import them and your highlights and notes appear on each book.
 - **What should I read next?** Let Storytime pick from your TBR, by length or genre.
 - **Lending:** note who has a book and when it's due back; overdue loans are flagged.
 - **Reading goals and rereads:** set a yearly goal and see your pace on the Library page; log rereads with their own dates; note why you stopped a book you didn't finish.
@@ -91,7 +92,7 @@ PDF and Kindle files can be added to the catalog but not read in the app. DRM-pr
   - Or in a folder you choose (**More → Library folder**), for example one a sync app shares with your other computers. The library then goes wherever that sync service keeps it.
 - A dated copy is kept each day for a week, always on the computer itself.
 - **Scan barcodes** uses your camera only while the scanner is open, and the picture never leaves your computer: Storytime reads the barcode itself.
-- The app runs a small server that only your own computer can reach. A private key per user account keeps one person's library hidden from other accounts on the same computer.
+- The app runs a small server that only your own computer can reach, unless you turn on **Use on your phone**: then phones on your Wi-Fi that scan its pairing code can reach it too, until you turn it off. A private key per user account keeps one person's library hidden from other accounts on the same computer.
 - Lookups go to **Open Library**, **Google Books**, **Wikipedia** and **Wikidata** (for series). Only what you search for or the books you add are sent.
 - **Update notices:** once a day the desktop apps ask GitHub whether a newer release is out, and show a note if there is one. Nothing about you or your library is sent. Untick **More → Update notices** to turn it off.
 - The fonts are built into the desktop apps, so nothing is loaded from Google Fonts.

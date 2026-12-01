@@ -6,8 +6,11 @@
 package main
 
 import (
+	"context"
 	"crypto/rand"
+	"crypto/subtle"
 	"embed"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"hash/fnv"
@@ -195,8 +198,128 @@ func setLibrary(mode, raw string) (int, map[string]any) {
 func cookieName() string { return "st_" + strconv.Itoa(port) }
 
 func authed(r *http.Request) bool {
+	if isLAN(r) {
+		phoneMu.Lock()
+		defer phoneMu.Unlock()
+		c, err := r.Cookie("stl_" + strconv.Itoa(lanPort))
+		return err == nil && phone.On && phone.Secret != "" && subtle.ConstantTimeCompare([]byte(c.Value), []byte(phone.Secret)) == 1
+	}
 	c, err := r.Cookie(cookieName())
 	return err == nil && token != "" && c.Value == token
+}
+
+// ---- phones and tablets on the same Wi-Fi (off unless turned on in Storytime) ----
+// A second listener on the local network, separate from the one only this computer can reach.
+// A phone gets in by opening the pairing link (a QR code shown on the computer) once; turning
+// the feature off replaces the secret, which disconnects every phone.
+type lanKey struct{}
+
+var (
+	phoneMu sync.Mutex
+	phone   struct {
+		On     bool   `json:"on"`
+		Secret string `json:"secret"`
+		Port   int    `json:"port"`
+	}
+	lanSrv  *http.Server
+	lanPort int
+	lanHost = regexp.MustCompile(`^(\d+\.\d+\.\d+\.\d+|[A-Za-z0-9-]+\.local):(\d+)$`)
+)
+
+func isLAN(r *http.Request) bool { v, _ := r.Context().Value(lanKey{}).(bool); return v }
+
+func phoneFile() string { return filepath.Join(dataDir, "phone.json") }
+
+func savePhone() {
+	b, _ := json.Marshal(phone)
+	os.WriteFile(phoneFile(), b, 0o600)
+}
+
+func privateIP(ip net.IP) bool {
+	ip4 := ip.To4()
+	if ip4 == nil {
+		return false
+	}
+	return ip4[0] == 10 || (ip4[0] == 172 && ip4[1] >= 16 && ip4[1] <= 31) || (ip4[0] == 192 && ip4[1] == 168) || (ip4[0] == 100 && ip4[1] >= 64 && ip4[1] <= 127)
+}
+
+// this computer's addresses on the local network, the likeliest first
+func lanIPs() []string {
+	out := []string{}
+	if c, err := net.Dial("udp", "10.255.255.255:1"); err == nil { // sends nothing: just asks which address would be used
+		if a, ok := c.LocalAddr().(*net.UDPAddr); ok && privateIP(a.IP) {
+			out = append(out, a.IP.String())
+		}
+		c.Close()
+	}
+	addrs, _ := net.InterfaceAddrs()
+	for _, a := range addrs {
+		if n, ok := a.(*net.IPNet); ok && privateIP(n.IP) {
+			s := n.IP.To4().String()
+			dup := false
+			for _, o := range out {
+				dup = dup || o == s
+			}
+			if !dup {
+				out = append(out, s)
+			}
+		}
+	}
+	return out
+}
+
+func lanStart() bool { // call with phoneMu held
+	if lanSrv != nil {
+		return true
+	}
+	if phone.Secret == "" {
+		b := make([]byte, 24)
+		rand.Read(b)
+		phone.Secret = base64.RawURLEncoding.EncodeToString(b)
+	}
+	first := phone.Port
+	if first == 0 {
+		first = port + 1000
+	}
+	cands := []int{first}
+	for i := 0; i < 40; i++ {
+		cands = append(cands, port+1001+i)
+	}
+	for _, pt := range cands {
+		if pt <= 1024 || pt >= 65536 {
+			continue
+		}
+		ln, err := net.Listen("tcp", "0.0.0.0:"+strconv.Itoa(pt))
+		if err != nil {
+			continue
+		}
+		lanPort, phone.Port = pt, pt
+		lanSrv = &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			handler(w, r.WithContext(context.WithValue(r.Context(), lanKey{}, true)))
+		})}
+		go lanSrv.Serve(ln)
+		return true
+	}
+	return false
+}
+
+func lanStop() { // call with phoneMu held
+	if lanSrv != nil {
+		s := lanSrv
+		go s.Close()
+	}
+	lanSrv, lanPort = nil, 0
+}
+
+func phoneInfo() map[string]any { // call with phoneMu held
+	ips := lanIPs()
+	links := []string{}
+	if phone.On && lanPort != 0 {
+		for _, ip := range ips {
+			links = append(links, "http://"+ip+":"+strconv.Itoa(lanPort)+"/pair/"+phone.Secret)
+		}
+	}
+	return map[string]any{"on": phone.On && lanPort != 0, "port": lanPort, "ips": ips, "links": links}
 }
 
 // a private random token, kept in the user's own data folder
@@ -261,6 +384,11 @@ func saveDB() {
 }
 
 func okHost(r *http.Request) bool {
+	if isLAN(r) {
+		// an address (192.168.1.20:port) or a name.local, on the phone listener's port: not some other site's name
+		m := lanHost.FindStringSubmatch(r.Host)
+		return m != nil && m[2] == strconv.Itoa(lanPort)
+	}
 	h := r.Host
 	return h == "127.0.0.1:"+strconv.Itoa(port) || h == "localhost:"+strconv.Itoa(port)
 }
@@ -283,6 +411,35 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p := r.URL.Path
+	if isLAN(r) {
+		const page = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Storytime</title><body style="font:17px system-ui;margin:2em;max-width:30em">`
+		if strings.HasPrefix(p, "/pair/") {
+			phoneMu.Lock()
+			ok := phone.On && phone.Secret != "" && subtle.ConstantTimeCompare([]byte(p[6:]), []byte(phone.Secret)) == 1
+			sec, lp := phone.Secret, lanPort
+			phoneMu.Unlock()
+			if ok {
+				http.SetCookie(w, &http.Cookie{Name: "stl_" + strconv.Itoa(lp), Value: sec, Path: "/", MaxAge: 34560000, HttpOnly: true, SameSite: http.SameSiteLaxMode})
+				http.Redirect(w, r, "/", http.StatusFound)
+				return
+			}
+			send(w, 403, "text/html; charset=utf-8", []byte(page+`This link has expired. On your computer, open Storytime, then <b>More → Use on your phone</b>, and scan the new code.</body>`))
+			return
+		}
+		if p == "/api/library" || p == "/api/phone" || p == "/api/quit" {
+			send(w, 403, "text/plain", nil)
+			return
+		}
+		if r.Method == "GET" && (p == "/" || p == "/index.html") {
+			if !authed(r) {
+				send(w, 403, "text/html; charset=utf-8", []byte(page+`To open your library on this phone, go to your computer, open Storytime, choose <b>More → Use on your phone</b>, and scan the code with this phone’s camera.</body>`))
+				return
+			}
+			b, _ := web.ReadFile("web/index.html")
+			send(w, 200, "text/html; charset=utf-8", b)
+			return
+		}
+	}
 	switch {
 	case r.Method == "GET" && (p == "/" || p == "/index.html"):
 		if t := r.URL.Query().Get("t"); t != "" {
@@ -365,6 +522,35 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		e := ext
 		mu.Unlock()
 		send(w, 200, "application/json", []byte(`{"build":"`+buildID()+`","ext":`+strconv.Itoa(e)+`}`))
+	case p == "/api/phone" && r.Method == "GET":
+		phoneMu.Lock()
+		b, _ := json.Marshal(phoneInfo())
+		phoneMu.Unlock()
+		send(w, 200, "application/json", b)
+	case p == "/api/phone" && r.Method == "POST":
+		var req struct {
+			On bool `json:"on"`
+		}
+		body, _ := io.ReadAll(io.LimitReader(r.Body, 1<<12))
+		json.Unmarshal(body, &req)
+		phoneMu.Lock()
+		if req.On {
+			phone.On = true
+			if !lanStart() {
+				phone.On = false
+				phoneMu.Unlock()
+				send(w, 500, "application/json", []byte(`{"error":"Couldn't open a connection for phones on this computer."}`))
+				return
+			}
+		} else {
+			phone.On = false
+			phone.Secret = "" // every phone has to scan a new code next time
+			lanStop()
+		}
+		savePhone()
+		b, _ := json.Marshal(phoneInfo())
+		phoneMu.Unlock()
+		send(w, 200, "application/json", b)
 	case p == "/api/library" && r.Method == "GET":
 		mu.Lock()
 		b, _ := json.Marshal(libInfo())
@@ -591,6 +777,14 @@ func main() {
 	url := link()
 	loadDB()
 	go http.Serve(ln, http.HandlerFunc(handler))
+	if b, err := os.ReadFile(phoneFile()); err == nil {
+		json.Unmarshal(b, &phone)
+	}
+	if phone.On {
+		phoneMu.Lock()
+		lanStart()
+		phoneMu.Unlock()
+	}
 	if !noWindow {
 		openWindow(url)
 	}

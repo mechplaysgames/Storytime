@@ -350,3 +350,20 @@ test('barcodes: EAN-13 (ISBN) rows decode, forwards and backwards, blurred and u
   assert.equal(s.decodeEAN(bad), '');
   assert.equal(s.decodeEAN(Uint8Array.from({ length: 600 }, (_, i) => (i * 37) % 255)), '');
 });
+
+test('Kobo: highlights and notes are read from KoboReader.sqlite', () => {
+  const k = load(slice('function sqliteTables(', '/* ---------- Kindle highlights:'), ['sqliteTables', 'readKobo'], 'const tidyAuthors = x => x;');
+  const buf = new Uint8Array(readFileSync(new URL('./fixtures/kobo-sample.sqlite', import.meta.url)));
+  const list = k.readKobo(buf);
+  assert.equal(list.length, 152);                                   // 150 + the long one + the note; the hidden one is skipped
+  const long = list.find(x => x.text.startsWith('Long '));
+  assert.equal(long.text.length, 6005);                             // spills onto overflow pages
+  assert.equal(long.note, 'A note on the long one');
+  assert.equal(long.title, 'The Lighthouse Ledger');
+  assert.equal(long.author, 'Ada Testwright');
+  const note = list.find(x => x.note === 'Only a note');
+  assert.equal(note.kind, 'note');
+  assert.equal(note.title, 'Second Book');
+  assert.ok(!list.some(x => x.text === 'Hidden one'));
+  assert.throws(() => k.readKobo(new TextEncoder().encode('not a database at all, just text')));
+});

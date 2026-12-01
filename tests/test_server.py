@@ -151,3 +151,44 @@ class LibraryFolderTest(unittest.TestCase):
         self.assertEqual(st, 400)
         st, out = self.call("POST", "/api/library", {"mode": "default"})
         self.assertEqual((st, out["isDefault"], out["books"]), (200, True, 1))
+
+
+class PhoneTest(LibraryFolderTest):
+    """Phones on the Wi-Fi: off by default, in only through the pairing link, never the computer-only settings."""
+    def lan(self, port, path, cookie=None, method="GET", host="192.168.1.50", body=None):
+        c = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+        h = {"Host": "%s:%d" % (host, port), "X-Storytime": "1"}
+        if cookie:
+            h["Cookie"] = cookie
+        c.request(method, path, body=body, headers=h)
+        r = c.getresponse()
+        r.read()
+        c.close()
+        return r
+
+    def test_move_use_sync_and_back(self):
+        pass  # covered by LibraryFolderTest
+
+    def test_pairing_and_limits(self):
+        st, info = self.call("GET", "/api/phone")
+        self.assertFalse(info["on"])
+        st, info = self.call("POST", "/api/phone", {"on": True})
+        port = info["port"]
+        with open(os.path.join(self.data, "phone.json")) as f:
+            secret = json.load(f)["secret"]
+        self.assertEqual(self.lan(port, "/").status, 403)                     # not paired yet
+        self.assertEqual(self.lan(port, "/pair/wrong").status, 403)
+        r = self.lan(port, "/pair/" + secret)
+        self.assertEqual(r.status, 302)
+        cookie = r.getheader("Set-Cookie").split(";")[0]
+        self.assertEqual(self.lan(port, "/", cookie).status, 200)
+        self.assertEqual(self.lan(port, "/api/db", cookie).status, 200)
+        self.assertEqual(self.lan(port, "/api/library", cookie).status, 403)   # computer-only
+        self.assertEqual(self.lan(port, "/api/phone", cookie, "POST", body=b'{"on":false}').status, 403)
+        self.assertEqual(self.lan(port, "/api/quit", cookie, "POST").status, 403)
+        self.assertEqual(self.lan(port, "/api/db", cookie, host="evil.example").status, 403)
+        self.assertEqual(self.lan(port, "/api/db", self.h["Cookie"]).status, 403)   # the computer's own key doesn't work here
+        self.call("POST", "/api/phone", {"on": False})
+        time.sleep(0.3)
+        with self.assertRaises(OSError):
+            self.lan(port, "/api/db", cookie)

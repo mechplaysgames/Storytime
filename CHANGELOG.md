@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Use on your phone (desktop apps):** **More → Use on your phone** lets a phone or tablet on the same Wi-Fi open your library: turn it on and scan the QR code with the phone's camera. Off unless you turn it on; phones get in only through the pairing code, can't change the library folder or phone settings, and turning it off disconnects them all. On a phone, **Scan barcodes** reads the barcode from a photo.
+- **Kobo highlights:** **More → Import highlights** now reads a Kobo's `.kobo/KoboReader.sqlite` as well as a Kindle's My Clippings.txt. Highlights and your notes on them become thoughts on the matching books.
 - **Reading timer:** **⏱ Start timer** on a book you're reading (or press T). A small clock counts while you read, even if you close Storytime. When you stop, say how far you got and the session is logged. Reading cards show your speed ("~95 pages/hour"), and the calendar and Years show the time you spent.
 - **Reading challenges:** the Years tab has challenges beyond a book count: books in a genre, with a tag or by an author, long or short books, different genres, different authors, books in a series and rereads, each with a progress bar.
 - **Moods and pace:** mark a book adventurous, dark, funny, hopeful, tense and so on (up to five), and slow, medium or fast. They show in the list, search finds them, StoryGraph imports bring them across, and **What should I read next?** can pick by mood or pace.

@@ -236,6 +236,88 @@ def web_get(url, binary):
         return 502, str(e).encode(), "text/plain"
 
 
+# ---- phones and tablets on the same Wi-Fi (off unless turned on in Storytime) ----
+# A second listener on the local network, separate from the one only this computer can reach.
+# A phone gets in by opening the pairing link (a QR code shown on the computer) once; turning
+# the feature off replaces the secret, which disconnects every phone.
+PHONE_FILE = os.path.join(DATA, "phone.json")
+PHONE = {"on": False, "secret": "", "port": 0}
+LAN = {"srv": None, "port": 0}
+try:
+    with open(PHONE_FILE, encoding="utf-8") as _f:
+        PHONE.update(json.load(_f))
+except (OSError, ValueError):
+    pass
+
+
+def save_phone():
+    tmp = PHONE_FILE + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(PHONE, f)
+    os.chmod(tmp, 0o600)
+    os.replace(tmp, PHONE_FILE)
+
+
+def _private(ip):
+    a = [int(x) for x in ip.split(".")]
+    return a[0] == 10 or (a[0] == 172 and 16 <= a[1] <= 31) or (a[0] == 192 and a[1] == 168) or (a[0] == 100 and 64 <= a[1] <= 127)
+
+
+def lan_ips():
+    """This computer's addresses on the local network, the likeliest first."""
+    ips = []
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(("10.255.255.255", 1))  # sends nothing: just asks which address would be used
+        ips.append(s.getsockname()[0])
+        s.close()
+    except OSError:
+        pass
+    try:
+        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+            ips.append(info[4][0])
+    except OSError:
+        pass
+    out = []
+    for ip in ips:
+        if re.match(r"^\d+\.\d+\.\d+\.\d+$", ip) and _private(ip) and ip not in out:
+            out.append(ip)
+    return out
+
+
+def lan_start():
+    if LAN["srv"]:
+        return True
+    if not PHONE.get("secret"):
+        PHONE["secret"] = secrets.token_urlsafe(24)
+    for port in [PHONE.get("port") or PORT + 1000] + [PORT + 1001 + i for i in range(40)]:
+        if not 1024 < port < 65536:
+            continue
+        try:
+            srv = Server(("0.0.0.0", port), LanH)
+        except OSError:
+            continue
+        LAN.update(srv=srv, port=port)
+        PHONE["port"] = port
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        return True
+    return False
+
+
+def lan_stop():
+    srv = LAN["srv"]
+    LAN.update(srv=None, port=0)
+    if srv:
+        threading.Thread(target=lambda: (srv.shutdown(), srv.server_close()), daemon=True).start()
+
+
+def phone_info():
+    ips = lan_ips()
+    port = LAN["port"]
+    links = ["http://%s:%d/pair/%s" % (ip, port, PHONE["secret"]) for ip in ips] if PHONE.get("on") and port else []
+    return {"on": bool(PHONE.get("on")) and bool(port), "port": port, "ips": ips, "links": links}
+
+
 class Server(ThreadingHTTPServer):
     daemon_threads = True
 
@@ -284,12 +366,26 @@ class H(BaseHTTPRequestHandler):
         n = int(self.headers.get("Content-Length") or 0)
         return self.rfile.read(n) if n else b""
 
+    lan = False
+
     def do_GET(self):
         global last_ping
         if not self._ok_host():
             return self._send(403, "")
         u = urlparse(self.path)
         p = u.path
+        if self.lan:
+            if p.startswith("/pair/"):
+                if PHONE.get("on") and PHONE.get("secret") and secrets.compare_digest(p[6:], PHONE["secret"]):
+                    return self._send(302, "", "text/plain", {"Location": "/", "Set-Cookie": "stl_%d=%s; Path=/; Max-Age=34560000; HttpOnly; SameSite=Lax" % (LAN["port"], PHONE["secret"])})
+                return self._send(403, '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Storytime</title><body style="font:17px system-ui;margin:2em;max-width:30em">This link has expired. On your computer, open Storytime, then <b>More → Use on your phone</b>, and scan the new code.</body>', "text/html; charset=utf-8")
+            if p in ("/api/library", "/api/phone"):
+                return self._send(403, "")
+        if p in ("/", "/index.html") and self.lan:
+            if not self._authed():
+                return self._send(403, '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Storytime</title><body style="font:17px system-ui;margin:2em;max-width:30em">To open your library on this phone, go to your computer, open Storytime, choose <b>More → Use on your phone</b>, and scan the code with this phone’s camera.</body>', "text/html; charset=utf-8")
+            with open(os.path.join(HERE, "index.html"), "rb") as f:
+                return self._send(200, f.read(), "text/html; charset=utf-8")
         if p in ("/", "/index.html"):
             t = (parse_qs(u.query).get("t") or [""])[0]
             if t:
@@ -342,6 +438,8 @@ class H(BaseHTTPRequestHandler):
         if p == "/api/library":
             with lock:
                 return self._send(200, json.dumps(lib_info()))
+        if p == "/api/phone":
+            return self._send(200, json.dumps(phone_info()))
         if p == "/api/fetch":
             q = parse_qs(u.query)
             url = (q.get("url") or [""])[0]
@@ -353,6 +451,24 @@ class H(BaseHTTPRequestHandler):
         if not self._api_ok():
             return self._send(403, "")
         p = urlparse(self.path).path
+        if self.lan and p in ("/api/quit", "/api/library", "/api/phone"):
+            return self._send(403, "")
+        if p == "/api/phone":
+            try:
+                req = json.loads(self._body() or b"{}")
+            except Exception:
+                return self._send(400, "{}")
+            if req.get("on"):
+                PHONE["on"] = True
+                if not lan_start():
+                    PHONE["on"] = False
+                    return self._send(500, json.dumps({"error": "Couldn't open a connection for phones on this computer."}))
+            else:
+                PHONE["on"] = False
+                PHONE["secret"] = ""  # every phone has to scan a new code next time
+                lan_stop()
+            save_phone()
+            return self._send(200, json.dumps(phone_info()))
         if p == "/api/quit":
             # a newer copy is taking over
             self._send(200, "{}")
@@ -614,6 +730,26 @@ def install_menu(remove=False):
     print("Added Storytime to your app menu. If you move the AppImage, run --install again.")
 
 
+class LanH(H):
+    """The same app for phones on the local network, with its own pairing cookie and without the computer-only settings."""
+    lan = True
+
+    def _ok_host(self):
+        # an address (192.168.1.20:port) or a name.local, on the phone listener's port: not some other site's name
+        host = self.headers.get("Host", "")
+        m = re.match(r"^(\d+\.\d+\.\d+\.\d+|[A-Za-z0-9-]+\.local):(\d+)$", host)
+        return bool(m) and int(m.group(2)) == LAN["port"]
+
+    def _authed(self):
+        c = SimpleCookie()
+        try:
+            c.load(self.headers.get("Cookie", ""))
+        except Exception:
+            return False
+        m = c.get("stl_%d" % LAN["port"])
+        return bool(PHONE.get("on")) and bool(PHONE.get("secret")) and bool(m) and secrets.compare_digest(m.value, PHONE["secret"])
+
+
 def main():
     global last_ping, PORT
     if "--install" in sys.argv or "--uninstall" in sys.argv:
@@ -647,6 +783,8 @@ def main():
         f.write(str(PORT))
     url = link()
     threading.Thread(target=srv.serve_forever, daemon=True).start()
+    if PHONE.get("on"):
+        lan_start()
     if "--no-window" not in sys.argv:
         open_window(url)
     last_ping = time.time() + 60  # time to start the browser
