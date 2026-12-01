@@ -44,6 +44,11 @@
 .bibline{margin-top:6px}
 .serrow{display:grid;grid-template-columns:1fr 130px;gap:14px}
 .lentrow{display:grid;grid-template-columns:1fr 150px;gap:14px}
+.tagc{all:unset;box-sizing:border-box;display:inline-block;font:500 12px/1.7 "Inter Tight",sans-serif;padding:0 8px;border-radius:99px;background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc);margin:3px 4px 0 0;cursor:pointer}.tagc:focus-visible{outline:2px solid var(--acc)}
+.tagc.add{background:transparent;border:1px dashed var(--line);color:var(--mut);padding:0 7px}.tagc.add:hover{color:var(--acc);border-color:var(--acc)}
+.tagsug{margin-top:4px}.ttags{margin-top:2px}
+.tools.hastags{grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr))}
+@media(max-width:760px){.tools.hastags{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .pill.late{background:#b3261e;color:#fff}
 .loanwarn{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 0;padding:10px 14px;border-radius:12px;border:1px solid color-mix(in srgb,#b3261e 45%,var(--line));background:color-mix(in srgb,#b3261e 8%,transparent);font-size:14.5px}
 .loanwarn b{color:#b3261e}.loanwarn .lnk{font-size:14px}
@@ -574,6 +579,7 @@ button.sm,.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
 .rdates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}.rdates .hint{grid-column:1/-1;margin:0}.rdates .hint.err{color:var(--acc)}
 @media(max-width:520px){.rdates{grid-template-columns:minmax(0,1fr)}}
 .cvpick{max-width:880px;width:min(880px,94vw)}
+.kinsum{margin:12px 0;font-size:14.5px}.kinsum ul{margin:6px 0 0;padding-left:18px;max-height:220px;overflow:auto}.kinsum li{margin:2px 0}.kinsum .miss{color:var(--mut)}
 .colhead .pickbtn{margin-left:auto}
 .pickcard{max-width:620px;width:min(620px,94vw)}
 .pickf{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 16px}.pickf select{width:auto}.plen{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.plen button{all:unset;cursor:pointer;padding:8px 13px;font:500 14px "Inter Tight",sans-serif;border-left:1px solid var(--line)}.plen button:first-child{border-left:0}.plen button[aria-pressed=true]{background:var(--acc);color:var(--accInk)}.plen button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
@@ -858,6 +864,7 @@ body.reading{overflow:hidden}
      <button type="button" class="mi" id="clibBtn" role="menuitem">Cover library<small>Every cover stored for any book</small></button>
      <button type="button" class="mi" id="dlBtn" role="menuitem">Download covers<small>Find covers online for your books</small></button>
      <button type="button" class="mi" id="covBtn" role="menuitem">Import covers<small>Images or ebooks, matched to your books</small></button>
+     <button type="button" class="mi" id="kinBtn" role="menuitem">Import Kindle highlights<small>Your highlights and notes from My Clippings.txt</small></button>
      <button type="button" class="mi" id="exportBtn" role="menuitem">Export<small>Copy your catalog as CSV</small></button>
      <button type="button" class="mi" id="bakBtn" role="menuitem">Back up or restore<small>Everything in one file — move your library to another copy</small></button>
      <label class="mi mchk" id="updBtn" role="menuitemcheckbox" hidden><input type="checkbox" id="updChk"><span>Update notices<small id="updSub">Checks GitHub once a day for a new version</small></span></label>
@@ -995,6 +1002,7 @@ body.reading{overflow:hidden}
   <input class="q" id="q" type="search" placeholder="Search title, author, ISBN, notes…" aria-label="Search">
   <select id="fStatus" aria-label="Filter by status" hidden><option value="">All statuses</option></select>
   <select id="fGenre" aria-label="Filter by genre"><option value="">All genres</option></select>
+  <select id="fTag" aria-label="Filter by tag" hidden><option value="">All tags</option></select>
   <select id="sort" aria-label="Sort">
    <option value="added">Recently added</option><option value="title">Title A–Z</option><option value="author">Author A–Z</option>
    <option value="year">Year published</option><option value="rating">Rating: highest first</option><option value="ratingAsc">Rating: lowest first</option><option value="pages">Pages</option><option value="finished">Date finished</option><option value="series">Series</option><option value="due">Due back</option>
@@ -1042,8 +1050,8 @@ body.reading{overflow:hidden}
   <div id="lentWrap" class="lentrow"><div><label for="lentTo">Lent to</label><input id="lentTo" autocomplete="off"></div><div><label for="lentDue">Due back</label><input id="lentDue" type="date"></div></div>
   <div class="full prog">
    <div class="phead"><label for="progress">Progress</label>
-    <div class="seg" role="group" aria-label="Track by"><button type="button" data-mode="pages" aria-pressed="true">Pages</button><button type="button" data-mode="percent" aria-pressed="false">Percent</button></div></div>
-   <div class="pin"><input id="progress" type="number" inputmode="numeric" min="0"><span id="progUnit" class="hint"></span></div>
+    <div class="seg" role="group" aria-label="Track by"><button type="button" data-mode="pages" aria-pressed="true">Pages</button><button type="button" data-mode="percent" aria-pressed="false">Percent</button><button type="button" data-mode="time" aria-pressed="false" title="For audiobooks: hours and minutes listened">Time</button></div></div>
+   <div class="pin"><input id="progress" type="number" inputmode="numeric" min="0"><span id="minsWrap" hidden><span class="hint">of</span><input id="mins" inputmode="numeric" placeholder="11:30" aria-label="Audiobook length, hours and minutes" style="width:8ch"></span><span id="progUnit" class="hint"></span></div>
    <input id="progRange" type="range" min="0" max="100" aria-label="Progress slider">
    <div class="bar big"><i id="progBar"></i></div>
    <div class="hint" id="progInfo"></div>
@@ -1059,6 +1067,7 @@ body.reading{overflow:hidden}
    <div class="rstar srow" style="--s:40px" id="rate" role="slider" tabindex="0" aria-labelledby="rateLbl" aria-valuemin="0" aria-valuemax="5"></div>
    <span class="rval" id="rateVal"></span><button type="button" id="rateClear">Clear</button>
    <span class="hint" id="rateHint">Click or drag across the stars — each star splits into quarters. Arrow keys work too.</span></div></div>
+  <div class="full"><label for="tags">Tags <span class="hint">· your own labels, separated by commas</span></label><input id="tags" autocomplete="off" placeholder="e.g. book club, signed copy, summer 2026"><div class="tagsug" id="tagSug"></div></div>
   <div class="full"><label for="notes">Notes</label><textarea id="notes" placeholder="Where you got it, favourite quotes, who recommended it…"></textarea></div>
   <div class="full thoughts" id="thSec">
    <div class="phead"><label for="thText" style="font-size:17px">Thoughts <span class="hint" id="thCount"></span></label>
@@ -1089,6 +1098,15 @@ body.reading{overflow:hidden}
  <textarea id="ioText" style="min-height:220px;font-size:14px"></textarea>
  <input type="file" id="ioFile" accept=".csv,text/csv,text/plain" style="margin-top:10px">
  <div class="row"><span class="hint" id="ioMsg"></span><div class="acts" style="margin-left:auto"><button type="button" id="ioClose">Close</button><button class="pri" type="button" id="ioGo">Import books</button></div></div>
+</div></div>
+
+<div class="modal" id="kin" role="dialog" aria-modal="true" aria-labelledby="kinH"><div class="card">
+ <h2 id="kinH">Import Kindle highlights</h2>
+ <p class="hint">Connect your Kindle to this computer with a USB cable and choose <b>documents/My Clippings.txt</b> on it. Each highlight and note becomes a thought on the matching book, at its place in the book when the Kindle recorded a page.</p>
+ <input type="file" id="kinFile" accept=".txt,text/plain">
+ <div id="kinSum" class="kinsum" aria-live="polite"></div>
+ <label class="tog" id="kinAddL" hidden><input type="checkbox" id="kinAdd" checked> <span id="kinAddT"></span></label>
+ <div class="row"><span class="hint" id="kinMsg"></span><div class="acts" style="margin-left:auto"><button type="button" id="kinClose">Close</button><button class="pri" type="button" id="kinGo" disabled>Import highlights</button></div></div>
 </div></div>
 
 <div class="modal" id="bak" role="dialog" aria-modal="true" aria-labelledby="bakTitle" style="z-index:26"><div class="card">
@@ -1270,7 +1288,7 @@ const fmtR=r=>r?(Number.isInteger(r)?r.toFixed(0):String(r)):'';
 const starRow=r=>`<span class="sb"></span><span class="sf" style="width:${(r/5*100).toFixed(2)}%"></span>`;
 const clampP=v=>{const n=Number(v);return Number.isFinite(n)?Math.max(0,Math.min(100,Math.round(n*10)/10)):null};
 const cleanThoughts=t=>Array.isArray(t)?t.filter(x=>x&&String(x.text||'').trim()).slice(-300).map(x=>({id:String(x.id||newId()).replace(/[^\w-]/g,'').slice(0,40)||newId(),
- text:String(x.text).slice(0,4000),at:String(x.at||new Date().toISOString()).slice(0,40),p:clampP(x.p),page:num(x.page),edited:x.edited?String(x.edited).slice(0,40):undefined})):[];
+ text:String(x.text).slice(0,4000),at:String(x.at||new Date().toISOString()).slice(0,40),p:x.p==null||x.p===''?null:clampP(x.p),page:num(x.page),edited:x.edited?String(x.edited).slice(0,40):undefined})):[];
 const rawKey=name=>{const s=String(name||'').normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,90);return s||('n'+hash(String(name)).toString(36))};
 // the same author written different ways ("Ursula Le Guin" / "Ursula K. Le Guin") shares one key
 const AUTH_ALIAS=new Map();
@@ -1408,12 +1426,18 @@ function canonGenre(raw,text){
 const clean=b=>(b=withSeries(b),{title:String(b.title||'').trim().slice(0,300),author:tidyAuthors(b.author).slice(0,200),isbn:String(b.isbn||'').replace(/[^\dXx]/g,'').slice(0,13),
  genre:canonGenre(b.genre,b.notes),status:STATUS[b.status]?b.status:'unread',year:num(b.year),pages:num(b.pages),pagesEst:num(b.pagesEst),publisher:String(b.publisher||'').trim().slice(0,120),
  series:String(b.series||'').trim().slice(0,120),seriesN:b.series&&b.seriesN!==''&&b.seriesN!=null&&Number.isFinite(Number(b.seriesN))&&Number(b.seriesN)>=0?Math.round(Number(b.seriesN)*10)/10:null,
+ tags:cleanTags(b.tags),
  lentDue:b.status==='lent'&&ISO_D.test(String(b.lentDue||''))?String(b.lentDue):'',
  location:String(b.location||'').trim().slice(0,120),format:String(b.format||'Hardcover').slice(0,20),lentTo:String(b.lentTo||'').trim().slice(0,80),
  rating:qr(b.rating),notes:String(b.notes||'').slice(0,4000),added:b.added||new Date().toISOString(),updated:new Date().toISOString(),
- cover:/^[A-Za-z0-9_-]{8,64}$/.test(String(b.cover||''))?String(b.cover):'',thoughts:cleanThoughts(b.thoughts),queue:Number.isFinite(Number(b.queue))&&b.queue!==null&&b.queue!==''?Number(b.queue):null,mode:b.mode==='percent'?'percent':'pages',progress:Math.max(0,Number(b.progress)||0),started:b.started||null,finished:b.finished||null,
+ cover:/^[A-Za-z0-9_-]{8,64}$/.test(String(b.cover||''))?String(b.cover):'',thoughts:cleanThoughts(b.thoughts),queue:Number.isFinite(Number(b.queue))&&b.queue!==null&&b.queue!==''?Number(b.queue):null,mode:['percent','time'].includes(b.mode)?b.mode:'pages',mins:num(b.mins)>0&&num(b.mins)<100000?num(b.mins):null,progress:Math.max(0,Number(b.progress)||0),started:b.started||null,finished:b.finished||null,
  reads:cleanReads(b.reads),dnfWhy:b.status==='dnf'?String(b.dnfWhy||'').trim().slice(0,300):'',
  meta:['pending','done'].includes(b.meta)?b.meta:'',gq:b.gq?1:0,file:cleanFile(b.file),pos:cleanPos(b.pos),bm:cleanMarks(b.bm),hl:cleanHls(b.hl),log:Array.isArray(b.log)?b.log.filter(x=>x&&x.d).slice(-400).map(x=>({d:String(x.d),p:Math.max(0,Math.min(100,Math.round(Number(x.p)||0)))})):[]});
+/* tags: your own labels ("book club", "signed copy"); "a, b" or ["a","b"] */
+function cleanTags(t){const out=[],seen=new Set();
+ for(let x of (Array.isArray(t)?t:String(t||'').split(/[,;\n]/))){x=String(x).replace(/^#/,'').replace(/\s+/g,' ').trim().slice(0,40);const k=x.toLowerCase();if(x&&!seen.has(k)){seen.add(k);out.push(x)}}
+ return out.slice(0,20)}
+const allTags=()=>{const c=new Map();for(const b of books.values())for(const t of b.tags||[]){const k=t.toLowerCase(),e=c.get(k)||{t,n:0};e.n++;c.set(k,e)}return [...c.values()].sort((a,b)=>b.n-a.n||a.t.localeCompare(b.t))};
 /* lending: how many days a loan is overdue (0 or less: not yet due) */
 const loanLate=b=>b.status==='lent'&&b.lentDue?Math.round((new Date(today()+'T12:00')-new Date(b.lentDue+'T12:00'))/864e5):0;
 const loanTxt=b=>{const d=loanLate(b);return d>0?`Overdue by ${d} day${d>1?'s':''} (due ${fmtD(b.lentDue)})`:d===0?'Due back today':`Due back ${fmtD(b.lentDue)}`};
@@ -1438,9 +1462,18 @@ const serNum=n=>n==null?'':'#'+(Number.isInteger(n)?n:n.toFixed(1).replace(/\.0$
 const serLabel=b=>b.series?b.series+(b.seriesN!=null?' '+serNum(b.seriesN):''):'';
 /* progress: stored as pages read or percent, depending on the book's mode */
 const pct=b=>{if(b.status==='read')return 100;const p=Number(b.progress)||0;
- return Math.max(0,Math.min(100,b.mode==='percent'?p:(b.pages?p/b.pages*100:0)))};
+ return Math.max(0,Math.min(100,b.mode==='percent'?p:b.mode==='time'?(b.mins?p/b.mins*100:0):(b.pages?p/b.pages*100:0)))};
 const pctTxt=b=>Math.round(pct(b))+'%';
-const progTxt=b=>b.mode==='percent'?`${Math.round(b.progress||0)}%`:(b.pages?`p. ${b.progress||0} of ${b.pages}`:`p. ${b.progress||0}`);
+const progTxt=b=>b.mode==='percent'?`${Math.round(b.progress||0)}%`:b.mode==='time'?(b.mins?`${hm(b.progress||0)} of ${hm(b.mins)}`:`${hm(b.progress||0)} in`):(b.pages?`p. ${b.progress||0} of ${b.pages}`:`p. ${b.progress||0}`);
+// audiobook times: minutes ↔ "4h 12m"; typed as "4:12", "4h 12m", "45m" or plain minutes
+const hm=m=>{m=Math.max(0,Math.round(m||0));const h=Math.floor(m/60),r=m%60;return h?(r?`${h}h ${r}m`:`${h}h`):`${r}m`};
+const hmc=m=>{m=Math.max(0,Math.round(m||0));return `${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`};
+function parseHM(v){const s=String(v??'').trim().toLowerCase();if(!s)return 0;
+ let m=s.match(/^(\d+):(\d{1,2})(?::\d{1,2})?$/);if(m)return +m[1]*60+ +m[2];
+ m=s.match(/^(?:(\d+(?:\.\d+)?)\s*h(?:ours?|rs?)?)?\s*(?:(\d+)\s*m(?:in(?:utes?|s)?)?)?$/);if(m&&(m[1]||m[2]))return Math.round((+m[1]||0)*60+(+m[2]||0));
+ const n=parseFloat(s);return Number.isFinite(n)?Math.round(n):0}
+const capOf=b=>b.mode==='percent'?100:b.mode==='time'?(b.mins||Infinity):(b.pages||Infinity);
+const fullOf=b=>b.mode==='percent'?100:b.mode==='time'?(b.mins||b.progress):(b.pages||b.progress);
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const colorOf=b=>CLOTH[hash((b.title||'')+(b.author||''))%CLOTH.length];
 // a book's cover: the uploaded image, or a drawn cloth cover with its title
@@ -1453,14 +1486,14 @@ document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&
 const fmtD=d=>{if(!d)return '';const x=new Date(d+(d.length===10?'T12:00':''));return isNaN(x)?'':x.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})};
 /* apply progress rules: clamp, auto-start, auto-finish, log the day's reading */
 function withProgress(b,value,prev){
- const n={...b};const cap=n.mode==='percent'?100:(n.pages||Infinity);
+ const n={...b};const cap=capOf(n);
  n.progress=Math.max(0,Math.min(cap,Math.round(Number(value)||0)));
  const raw=pct({...n,status:'x'}),moved=!prev||n.progress!==Math.round(prev.progress||0);
  // lowering progress on a finished book re-opens it
  if(n.status==='read'&&prev&&prev.status==='read'&&moved&&raw<100)n.status='reading';
  if(n.progress>0&&raw<100&&NOT_STARTED.includes(n.status))n.status='reading';
  if(raw>=100&&n.status!=='lent')n.status='read';
- if(n.status==='read'){n.progress=n.mode==='percent'?100:(n.pages||n.progress);if(!n.finished)n.finished=today()}
+ if(n.status==='read'){n.progress=fullOf(n);if(!n.finished)n.finished=today()}
  else n.finished=null;
  if(n.status==='reading'&&!n.started)n.started=today();
  const log=(n.log||[]).filter(x=>x.d!==today()).sort((a,b)=>a.d.localeCompare(b.d));const pr=Math.round(pct(n));
@@ -1525,9 +1558,10 @@ function goalPace(done,goal,Y){
  return (ahead>0?`${ahead} ahead of pace`:ahead<0?`${-ahead} behind pace`:'right on pace')+` · ${goal-done} to go`
 }
 function view(){
- const q=$('q').value.trim().toLowerCase(),fs=$('fStatus').value,fg=$('fGenre').value,s=$('sort').value;
+ const q=$('q').value.trim().toLowerCase(),fs=$('fStatus').value,fg=$('fGenre').value,ft=$('fTag').value.toLowerCase(),s=$('sort').value;
  let list=[...books.entries()].map(([id,b])=>({id,...b}));
- if(q)list=list.filter(b=>[b.title,b.author,b.isbn,b.notes,b.publisher,b.location,b.genre,b.lentTo,b.series].join(' ').toLowerCase().includes(q));
+ if(ft)list=list.filter(b=>(b.tags||[]).some(t=>t.toLowerCase()===ft));
+ if(q)list=list.filter(b=>[b.title,b.author,b.isbn,b.notes,b.publisher,b.location,b.genre,b.lentTo,b.series,...(b.tags||[])].join(' ').toLowerCase().includes(q));
  if(fs)list=list.filter(b=>b.status===fs);
  if(fg)list=list.filter(b=>b.genre===fg);
  const by={due:(a,b)=>(!a.lentDue)-(!b.lentDue)||String(a.lentDue).localeCompare(String(b.lentDue))||a.title.localeCompare(b.title),series:(a,b)=>(!a.series)-(!b.series)||serKey(a.series).localeCompare(serKey(b.series))||(a.seriesN??999)-(b.seriesN??999)||a.title.localeCompare(b.title),title:(a,b)=>a.title.localeCompare(b.title),author:(a,b)=>(a.author.split(' ').pop()||'').localeCompare(b.author.split(' ').pop()||'')||a.title.localeCompare(b.title),
@@ -1557,6 +1591,8 @@ function render(){
  {const sv=$('sort').value;$('rateArr').textContent=sv==='rating'?'▼':sv==='ratingAsc'?'▲':'';
   $('rateTh').setAttribute('aria-sort',sv==='rating'?'descending':sv==='ratingAsc'?'ascending':'none')}
  const genres=[...new Set([...books.values()].map(b=>b.genre).filter(Boolean))].sort();
+ {const tg=allTags(),ft=$('fTag'),tc=ft.value;ft.hidden=!tg.length&&!tc;ft.closest('.tools').classList.toggle('hastags',!ft.hidden);
+  ft.innerHTML='<option value="">All tags</option>'+tg.map(x=>`<option value="${esc(x.t)}"${x.t.toLowerCase()===tc.toLowerCase()?' selected':''}>${esc(x.t)} (${x.n})</option>`).join('')+(tc&&!tg.some(x=>x.t.toLowerCase()===tc.toLowerCase())?`<option selected>${esc(tc)}</option>`:'')}
  const fg=$('fGenre'),cur=fg.value;
  fg.innerHTML='<option value="">All genres</option>'+genres.map(g=>`<option${g===cur?' selected':''}>${esc(g)}</option>`).join('');
  const gsel=$('genre'),gcur=gsel.value;
@@ -1572,17 +1608,17 @@ function render(){
   :Array.from({length:10},()=>`<div class="slot"><div class="ghost"></div></div>`).join('');
  requestAnimationFrame(clampShelf);
  $('shelfCount').textContent=books.size?`Showing ${list.length} of ${books.size} books`:'An empty shelf, ready for your first book';
- $('rows').innerHTML=list.map(b=>`<tr data-id="${esc(b.id)}" tabindex="0"><td><div class="tcell"><div class="tcw${b.status==='wishlist'||b.status==='interested'?' wish':''}">${coverHTML(b,'tcv')}${(b.status==='reading'||(pct(b)>0&&pct(b)<100&&b.status!=='read'&&b.status!=='dnf'))?`<span class="tpct">${Math.round(pct(b))}%</span>`:''}</div><div><div class="t">${esc(b.title)}${b.file?'<button type="button" class="rdtag" data-read title="Read this book">📖 Read</button>':''}</div><div class="a">${b.series?`<span class="tser">${esc(serLabel(b))}</span> · `:''}${esc(b.author)}${b.thoughts&&b.thoughts.length?` · ${b.thoughts.length} thought${b.thoughts.length>1?'s':''}`:''}</div></div></div></td>
+ $('rows').innerHTML=list.map(b=>`<tr data-id="${esc(b.id)}" tabindex="0"><td><div class="tcell"><div class="tcw${b.status==='wishlist'||b.status==='interested'?' wish':''}">${coverHTML(b,'tcv')}${(b.status==='reading'||(pct(b)>0&&pct(b)<100&&b.status!=='read'&&b.status!=='dnf'))?`<span class="tpct">${Math.round(pct(b))}%</span>`:''}</div><div><div class="t">${esc(b.title)}${b.file?'<button type="button" class="rdtag" data-read title="Read this book">📖 Read</button>':''}</div><div class="a">${b.series?`<span class="tser">${esc(serLabel(b))}</span> · `:''}${esc(b.author)}${b.thoughts&&b.thoughts.length?` · ${b.thoughts.length} thought${b.thoughts.length>1?'s':''}`:''}</div>${(b.tags||[]).length?`<div class="ttags">${b.tags.map(t=>`<button type="button" class="tagc" data-tag="${esc(t)}" title="Show books tagged ${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}</div></div></td>
   <td>${esc(b.genre)}</td><td><span class="pill ${esc(b.status)}${loanLate(b)>0?' late':''}">${esc(STATUS[b.status])}${b.status==='lent'&&b.lentTo?' · '+esc(b.lentTo):''}${b.status==='reading'?' · '+pctTxt(b):''}</span>${b.status==='lent'&&b.lentDue?`<div class="a">${esc(loanTxt(b))}</div>`:''}
    ${b.status==='reading'||(b.status==='lent'&&pct(b)>0)?`<div class="bar"><i style="width:${pct(b).toFixed(1)}%"></i></div>`:''}${b.status==='read'&&b.finished?`<div class="a">Finished ${esc(fmtD(b.finished))}${(b.reads||[]).length?`<span class="rrtag">Read ${finishes(b).length}×</span>`:''}</div>`:''}${b.status==='reading'&&(b.reads||[]).length?`<div class="a">${esc(nth(b.reads.length+1))} read</div>`:''}${b.status==='dnf'?`<div class="a">Stopped at ${esc(progTxt(b))}${b.dnfWhy?' · '+esc(b.dnfWhy):''}</div>`:''}</td>
   <td>${b.rating?`<span class="stars" role="img" aria-label="${fmtR(b.rating)} out of 5 stars"><span class="srow" style="--s:16px">${starRow(b.rating)}</span><b>${fmtR(b.rating)}</b></span>`:''}</td>
-  <td class="n">${esc(b.year??'')}</td><td class="n">${b.pages?esc(b.pages.toLocaleString()):''}</td><td>${esc(b.location)}</td></tr>`).join('');
+  <td class="n">${esc(b.year??'')}</td><td class="n">${b.pages?esc(b.pages.toLocaleString()):b.mins?esc(hm(b.mins)):''}</td><td>${esc(b.location)}</td></tr>`).join('');
  renderGrid(list);$('vCount').textContent=books.size?`${list.length} of ${books.size} book${books.size===1?'':'s'}`:'';
  const e=$('empty');
  e.hidden=list.length>0;
  renderTabs();
  $('rows').closest('table').classList.toggle('noloc',!list.some(b=>b.location));
- e.textContent=books.size?($('q').value||$('fGenre').value?'No books match these filters.':LTAB_EMPTY[libTab]||'No books match these filters.'):(canEdit?'Your catalog is empty. Add a book, or import a list or a Goodreads export.':'This library has no books yet.');
+ e.textContent=books.size?($('q').value||$('fGenre').value||$('fTag').value?'No books match these filters.':LTAB_EMPTY[libTab]||'No books match these filters.'):(canEdit?'Your catalog is empty. Add a book, or import a list or a Goodreads export.':'This library has no books yet.');
  renderReading();
  renderNext();
  renderSeries();
@@ -1768,7 +1804,7 @@ function pace(b){
  if(!(days>=2))return null; // need a couple of days before a pace means anything
  const perDay=p/days,left=(100-p)/perDay,e=new Date(Date.now()+left*DAY);
  const eta=`${e.getFullYear()}-${String(e.getMonth()+1).padStart(2,'0')}-${String(e.getDate()).padStart(2,'0')}`;
- return {days,perDay,eta,pagesDay:b.pages?perDay/100*b.pages:null};
+ return {days,perDay,eta,pagesDay:b.mode!=='time'&&b.pages?perDay/100*b.pages:null,minsDay:b.mode==='time'&&b.mins?perDay/100*b.mins:null};
 }
 function renderReading(){
  const list=[...books.entries()].map(([id,b])=>({id,...b})).filter(b=>b.status==='reading')
@@ -1778,34 +1814,36 @@ function renderReading(){
  $('rSum').textContent=`${list.length} book${list.length>1?'s':''} on the go · ${avg}% average`;
  $('rlist').innerHTML=list.map(b=>{
   const p=pct(b),pc=pace(b),c=CLOTH[hash(b.title+b.author)%CLOTH.length];
-  const left=b.mode==='pages'&&b.pages?`${(b.pages-(b.progress||0)).toLocaleString()} pages to go`:`${Math.round(100-p)}% to go`;
+  const left=b.mode==='pages'&&b.pages?`${(b.pages-(b.progress||0)).toLocaleString()} pages to go`:b.mode==='time'&&b.mins?`${hm(b.mins-(b.progress||0))} to go`:`${Math.round(100-p)}% to go`;
   const short=d=>{const x=new Date(d+'T12:00');return isNaN(x)?'':x.toLocaleDateString(undefined,{month:'short',day:'numeric'})};
-  const meta=[progTxt(b),pc&&p<100&&pc.pagesDay?`~${Math.max(1,Math.round(pc.pagesDay))} pages/day`:'',pc&&p<100?`done ~${short(pc.eta)}`:left].filter(Boolean);
+  const meta=[progTxt(b),pc&&p<100&&pc.pagesDay?`~${Math.max(1,Math.round(pc.pagesDay))} pages/day`:'',pc&&p<100&&pc.minsDay?`~${hm(Math.max(1,pc.minsDay))}/day`:'',pc&&p<100?`done ~${short(pc.eta)}`:left].filter(Boolean);
   const log=(b.log||[]).slice(-20);
-  const step=b.mode==='percent'?[5,10]:[10,25];
+  const step=b.mode==='percent'?[5,10]:b.mode==='time'?[30,60]:[10,25];
   return `<article class="rc" data-id="${esc(b.id)}" style="--c:${c}">
    <div class="rtop"><div class="rcv" data-open style="cursor:pointer">${coverHTML(b)}<span class="pct">${Math.round(p)}%</span></div><div class="rinfo"><div class="t" data-open>${esc(b.title)}</div><div class="a">${esc(b.author)}</div>
    <div class="bar"><i style="width:${p.toFixed(1)}%"></i></div>
    <div class="rmeta">${meta.map(esc).join(' · ')}</div>
 </div></div>
    ${canEdit?`<div class="rform rprog">
-    <label class="unit">${b.mode==='percent'?'At':'Page'}<input type="number" min="0" inputmode="numeric" value="${Math.round(b.progress||0)}" aria-label="${b.mode==='percent'?'Percent read':'Current page'}" data-v>${b.mode==='percent'?'%':''}</label>
+    ${b.mode==='time'?`<label class="unit">At<input type="text" inputmode="numeric" value="${hmc(b.progress||0)}" placeholder="h:mm" aria-label="Time listened, hours and minutes" data-v style="width:7ch"></label>`
+     :`<label class="unit">${b.mode==='percent'?'At':'Page'}<input type="number" min="0" inputmode="numeric" value="${Math.round(b.progress||0)}" aria-label="${b.mode==='percent'?'Percent read':'Current page'}" data-v>${b.mode==='percent'?'%':''}</label>`}
     <button type="button" data-go>Update</button>
-    <button type="button" data-add="${step[0]}">+${step[0]}${b.mode==='percent'?'%':''}</button>
+    <button type="button" data-add="${step[0]}">+${b.mode==='time'?hm(step[0]):step[0]}${b.mode==='percent'?'%':''}</button>
    </div>
-   <div class="rlinks">${b.file?'<button type="button" class="lnk" data-read><b>📖 Keep reading</b></button>':''}<button type="button" class="lnk" data-th>Add a thought</button><button type="button" class="lnk" data-m="${b.mode==='percent'?'pages':'percent'}">Track by ${b.mode==='percent'?'pages':'%'}</button><button type="button" class="lnk" data-dnf>Didn’t finish</button><button type="button" class="pri sm" data-done>Finished</button></div>`:''}
+   <div class="rlinks">${b.file?'<button type="button" class="lnk" data-read><b>📖 Keep reading</b></button>':''}<button type="button" class="lnk" data-th>Add a thought</button>${['pages','percent',...(b.format==='Audiobook'||b.mins||b.mode==='time'?['time']:[])].filter(m=>m!==b.mode).slice(0,b.format==='Audiobook'?2:1).map(m=>`<button type="button" class="lnk" data-m="${m}">Track by ${m==='percent'?'%':m}</button>`).join('')}<button type="button" class="lnk" data-dnf>Didn’t finish</button><button type="button" class="pri sm" data-done>Finished</button></div>`:''}
   </article>`}).join('');
 }
 const convert=(b,mode)=>{ // keep the same position when switching units
  if(mode===b.mode)return b.progress||0;
- if(!b.pages)return mode==='percent'?0:0;
- return mode==='percent'?Math.round((b.progress||0)/b.pages*100):Math.round((b.progress||0)/100*b.pages);
+ const p=pct({...b,status:'x'});
+ return mode==='percent'?Math.round(p):mode==='time'?(b.mins?Math.round(p/100*b.mins):0):(b.pages?Math.round(p/100*b.pages):0);
 };
 async function setProgress(id,value,mode){
  const old=books.get(id);if(!old)return;
  const base=clean({...old,mode:mode||old.mode});
  if(mode&&mode!==old.mode)value=convert(old,mode);
  if(mode==='pages'&&!old.pages){toast('Add the page count first — tap the title to edit the book.');return}
+ if(mode==='time'&&!old.mins){toast('Add the audiobook’s length first — tap the title to edit the book.');return}
  const nb=withProgress(base,value,old);
  try{await put(id,nb);
   if(nb.status==='read'&&old.status!=='read')toast(`Finished “${nb.title}” — nicely done.`,()=>put(id,old));
@@ -1816,7 +1854,8 @@ $('rlist').addEventListener('click',e=>{
  if(e.target.closest('[data-open]'))return openBook(id);
  if(e.target.closest('[data-read]'))return openReader(id);
  const m=e.target.closest('[data-m]');if(m)return setProgress(id,b.progress,m.dataset.m);
- if(e.target.closest('[data-go]'))return setProgress(id,card.querySelector('[data-v]').value);
+ const rv=()=>{const v=card.querySelector('[data-v]').value;return b.mode==='time'?parseHM(v):v};
+ if(e.target.closest('[data-go]'))return setProgress(id,rv());
  const a=e.target.closest('[data-add]');if(a)return setProgress(id,(b.progress||0)+Number(a.dataset.add));
  if(e.target.closest('[data-done]'))return markDone(id);
  if(e.target.closest('[data-dnf]'))return setStatus(id,'dnf',{},`Moved “${b.title}” to Did not finish — your progress is kept.`);
@@ -1824,10 +1863,10 @@ $('rlist').addEventListener('click',e=>{
 });
 async function markDone(id){
  const old=books.get(id);if(!old)return;
- const nb=withProgress(clean({...old,status:'read'}),old.mode==='percent'?100:(old.pages||old.progress),old);
+ const nb=withProgress(clean({...old,status:'read'}),fullOf(old),old);
  try{await put(id,nb);toast(`Finished “${nb.title}” — nicely done.`,()=>put(id,old))}catch(e){toast('Could not save. Please try again.')}
 }
-$('rlist').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-v]')){const id=e.target.closest('.rc').dataset.id;setProgress(id,e.target.value)}});
+$('rlist').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-v]')){const id=e.target.closest('.rc').dataset.id,b=books.get(id);setProgress(id,b&&b.mode==='time'?parseHM(e.target.value):e.target.value)}});
 
 /* ---------- editor ---------- */
 $('status').innerHTML=Object.entries(STATUS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
@@ -1860,26 +1899,34 @@ $('rateTh').addEventListener('click',()=>{$('sort').value=$('sort').value==='rat
 const toggleLent=()=>{$('lentWrap').style.visibility=$('status').value==='lent'?'visible':'hidden'};
 $('status').addEventListener('change',toggleLent);
 let pmode='pages';
+// the progress box holds pages, a percentage, or (audiobooks) hours:minutes
+const progVal=()=>pmode==='time'?parseHM($('progress').value):(Number($('progress').value)||0);
+const setProgVal=v=>{$('progress').type=pmode==='time'?'text':'number';$('progress').value=pmode==='time'?hmc(v):Math.round(v||0)};
 function syncProg(from){
- const pages=num($('pages').value),r=$('progRange');
- r.max=pmode==='percent'?100:(pages||100);
- r.disabled=!canEdit||(pmode==='pages'&&!pages);
- if(from==='range')$('progress').value=r.value;else r.value=Number($('progress').value)||0;
- const v=Number($('progress').value)||0,p=pmode==='percent'?Math.min(100,v):(pages?Math.min(100,v/pages*100):0);
+ const pages=num($('pages').value),mins=parseHM($('mins').value),r=$('progRange'),T=pmode==='time';
+ $('progress').type=T?'text':'number';$('progress').placeholder=T?'h:mm':'';$('progress').style.width=T?'8ch':'';$('minsWrap').hidden=!T;
+ r.max=pmode==='percent'?100:T?(mins||100):(pages||100);
+ r.disabled=!canEdit||(pmode==='pages'&&!pages)||(T&&!mins);
+ if(from==='range')setProgVal(Number(r.value));else r.value=progVal();
+ const v=progVal(),p=pmode==='percent'?Math.min(100,v):T?(mins?Math.min(100,v/mins*100):0):(pages?Math.min(100,v/pages*100):0);
  $('progBar').style.width=p.toFixed(1)+'%';
- $('progUnit').textContent=pmode==='percent'?'% read':(pages?`of ${pages.toLocaleString()} pages · ${Math.round(p)}%`:'pages read · add the page count to see a percentage');
- $('progress').setAttribute('aria-label',pmode==='percent'?'Percent read':'Current page');
+ $('progUnit').textContent=pmode==='percent'?'% read':T?(mins?`listened · ${Math.round(p)}%`:'listened · add the audiobook’s length (hours:minutes)'):(pages?`of ${pages.toLocaleString()} pages · ${Math.round(p)}%`:'pages read · add the page count to see a percentage');
+ $('progress').setAttribute('aria-label',pmode==='percent'?'Percent read':T?'Time listened, hours and minutes':'Current page');
  document.querySelectorAll('.prog .seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===pmode));
 }
 document.querySelector('.prog .seg').addEventListener('click',e=>{
  const m=e.target.closest('[data-mode]')?.dataset.mode;if(!m||m===pmode||!canEdit)return;
- const pages=num($('pages').value),v=Number($('progress').value)||0;
- $('progress').value=pages?(m==='percent'?Math.round(v/pages*100):Math.round(v/100*pages)):(m==='percent'?0:0);
- pmode=m;syncProg();
+ const pages=num($('pages').value),mins=parseHM($('mins').value),v=progVal();
+ // keep the same place: work out the percentage, then express it in the new unit
+ const p=pmode==='percent'?v:pmode==='time'?(mins?v/mins*100:0):(pages?v/pages*100:0);
+ pmode=m;setProgVal(m==='percent'?p:m==='time'?(mins?p/100*mins:0):(pages?p/100*pages:0));syncProg();
 });
 $('progress').addEventListener('input',()=>syncProg());
 $('progRange').addEventListener('input',()=>syncProg('range'));
 $('pages').addEventListener('input',()=>syncProg());
+$('mins').addEventListener('input',()=>syncProg());
+// a new audiobook is tracked by time
+$('format').addEventListener('change',()=>{if($('format').value==='Audiobook'&&pmode==='pages'&&!progVal()){pmode='time';syncProg()}});
 
 /* ---------- covers ---------- */
 let assets=null,editCover='';
@@ -1917,10 +1964,11 @@ function openBook(id){
  $('dStart').max=$('dFin').max=today();$('dHint').classList.remove('err');
  $('dHint').textContent='Set or change when you read it. Adding a finish date marks the book as read.';
  rating=qr(b.rating);drawRate();toggleLent();pendingFile=null;rdDrawRow();
+ $('tags').value=(b.tags||[]).join(', ');drawTagSug();
  editReads=cleanReads(b.reads);rhAdding=false;$('dnfWhy').value=b.dnfWhy||'';drawHist();
  editCover=b.cover||'';$('cvMsg').textContent='Upload a photo or a saved image. You can also paste an image here.';
  {const lib=!editCover&&b.title&&COVERS.get(coverKey(b.title,b.author));if(lib&&lib.asset&&canEdit){editCover=lib.asset;$('cvMsg').textContent='Cover found in your cover library — save the book to keep it.'}}
- pmode=b.mode==='percent'?'percent':'pages';$('progress').value=Math.round(b.progress||0);syncProg();
+ pmode=['percent','time'].includes(b.mode)?b.mode:'pages';$('mins').value=b.mins?hmc(b.mins):'';setProgVal(b.progress||0);syncProg();
  const pc=id&&b.status==='reading'&&pace(b);
  $('progInfo').textContent=[b.started?'Started '+fmtD(b.started):'',b.finished?'Finished '+fmtD(b.finished):'',
   pc?`On pace to finish around ${fmtD(pc.eta)}`:'',!id?'Track by page number or by percentage; reaching the end marks the book as read.':''].filter(Boolean).join(' · ');
@@ -1934,6 +1982,11 @@ function openBook(id){
  $('m').classList.add('on');setTimeout(()=>(canEdit?$('title'):$('cancel')).focus(),30);
 }
 const closeBook=()=>{$('m').classList.remove('on');editing=null};
+// tags you've used before, one click to add
+function drawTagSug(){const have=new Set(cleanTags($('tags').value).map(t=>t.toLowerCase()));
+ $('tagSug').innerHTML=canEdit?allTags().filter(x=>!have.has(x.t.toLowerCase())).slice(0,12).map(x=>`<button type="button" class="tagc add" data-tadd="${esc(x.t)}">＋ ${esc(x.t)}</button>`).join(''):''}
+$('tags').addEventListener('input',drawTagSug);
+$('tagSug').addEventListener('click',e=>{const b=e.target.closest('[data-tadd]');if(!b)return;$('tags').value=cleanTags([...cleanTags($('tags').value),b.dataset.tadd]).join(', ');drawTagSug()});
 // reading history in the editor: earlier reads, with their dates, and a way to start again
 let editReads=[],rhAdding=false;
 function drawHist(){
@@ -1961,16 +2014,17 @@ $('rHist').addEventListener('click',async e=>{
 });
 $('cancel').onclick=closeBook;
 $('m').addEventListener('click',e=>{if(e.target===$("m"))closeBook()});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('pick').classList.contains('on')){$('pick').classList.remove('on');return}if($('cvPick').classList.contains('on')){closeCvPick();return}if($('clib').classList.contains('on')){$('clib').classList.remove('on');return}if($('inst').classList.contains('on')){$('inst').classList.remove('on');return}if($('dl').classList.contains('on')){$('dl').classList.remove('on');return}if($('cov').classList.contains('on')){$('cov').classList.remove('on');return}if($('srch').classList.contains('on')){closeSearch();return}if($('ent').classList.contains('on')){closeEnt();return}if($('web').classList.contains('on')){$('web').classList.remove('on');return}if($('day').classList.contains('on')){$('day').classList.remove('on');dayOpen=null;return}closeBook();$('io').classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('kin').classList.contains('on')){$('kin').classList.remove('on');return}if($('pick').classList.contains('on')){$('pick').classList.remove('on');return}if($('cvPick').classList.contains('on')){closeCvPick();return}if($('clib').classList.contains('on')){$('clib').classList.remove('on');return}if($('inst').classList.contains('on')){$('inst').classList.remove('on');return}if($('dl').classList.contains('on')){$('dl').classList.remove('on');return}if($('cov').classList.contains('on')){$('cov').classList.remove('on');return}if($('srch').classList.contains('on')){closeSearch();return}if($('ent').classList.contains('on')){closeEnt();return}if($('web').classList.contains('on')){$('web').classList.remove('on');return}if($('day').classList.contains('on')){$('day').classList.remove('on');dayOpen=null;return}closeBook();$('io').classList.remove('on')});
 $('f').addEventListener('submit',async e=>{
  e.preventDefault();if(!canEdit)return;
  const raw={};F.forEach(k=>raw[k]=$(k).value);raw.rating=rating;
  const old=editing&&books.get(editing);if(old){raw.added=old.added;raw.started=old.started;raw.finished=old.finished;raw.log=old.log;raw.thoughts=old.thoughts;raw.reads=old.reads;raw.dnfWhy=old.dnfWhy;raw.meta=old.meta;raw.gq=old.gq;raw.file=old.file;raw.pos=old.pos;raw.bm=old.bm;raw.hl=old.hl}
  if(!raw.file&&pendingFile)raw.file=pendingFile;
- raw.mode=pmode;raw.progress=$('progress').value;raw.cover=editCover;
+ raw.tags=cleanTags($('tags').value);
+ raw.mode=pmode;raw.progress=progVal();raw.mins=parseHM($('mins').value)||null;raw.cover=editCover;
  // moving a finished book back to "reading" or "on the shelf" starts it over
  const pv=Number(raw.progress)||0,pg=num(raw.pages);
- if(old&&old.status==='read'&&raw.status!=='read'&&(pmode==='percent'?pv>=100:(pg&&pv>=pg))){raw.progress=0;raw.finished=null;if(raw.status==='reading')raw.started=today()}
+ const mn=raw.mins;if(old&&old.status==='read'&&raw.status!=='read'&&(pmode==='percent'?pv>=100:pmode==='time'?(mn&&pv>=mn):(pg&&pv>=pg))){raw.progress=0;raw.finished=null;if(raw.status==='reading')raw.started=today()}
  // reading dates typed in the editor
  const ds=$('dStart').value||'',df=$('dFin').value||'';
  if(ds&&df&&df<ds){$('dHint').textContent='The finish date is before the start date.';$('dHint').classList.add('err');$('dFin').focus();return}
@@ -2004,7 +2058,9 @@ $('shelf').addEventListener('click',e=>{const s=e.target.closest('.fb');if(s)ope
 $('rows').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(!r)return;if(e.target.closest('[data-read]')){e.stopPropagation();openReader(r.dataset.id);return}openBook(r.dataset.id)});
 $('rows').addEventListener('keydown',e=>{if(e.key==='Enter'){const r=e.target.closest('tr[data-id]');if(r)openBook(r.dataset.id)}});
 $('addBtn').onclick=()=>openBook();
-['q','fStatus','fGenre','sort'].forEach(id=>$(id).addEventListener('input',render));
+['q','fStatus','fGenre','fTag','sort'].forEach(id=>$(id).addEventListener('input',render));
+// clicking a tag on a book shows every book with that tag
+$('rows').addEventListener('click',e=>{const t=e.target.closest('[data-tag]');if(!t)return;e.stopPropagation();$('fTag').value=t.dataset.tag;if($('fTag').value!==t.dataset.tag){$('fTag').insertAdjacentHTML('beforeend',`<option>${esc(t.dataset.tag)}</option>`);$('fTag').value=t.dataset.tag}render();$('fTag').scrollIntoView({block:'nearest'})},true);
 try{const s=localStorage.getItem(LS+'-sort');if(s)$('sort').value=s}catch(e){}
 $('sort').addEventListener('change',()=>{try{localStorage.setItem(LS+'-sort',$('sort').value)}catch(e){}});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(render,150)});
@@ -2075,7 +2131,10 @@ function importRows(rows){
   const spans=g('datesRead').split(/,\s*/).filter(Boolean);
   if(spans.length){const [s1,e1]=spans[spans.length-1].split(/\s*-\s*(?=\d{4})/);started=started||dt(s1);finished=finished||dt(e1)}
   const reads=spans.slice(0,-1).map(sp=>{const [a,z]=sp.split(/\s*-\s*(?=\d{4})/);return {s:dt(a),f:dt(z)}}).filter(r=>r.f);
-  const genre=g('genre')||g('shelves').split(/[,;]/).map(x=>x.trim()).find(x=>x&&!SHELF_SKIP.test(x))||'';
+  const shelves=g('shelves').split(/[,;]/).map(x=>x.trim()).filter(x=>x&&!SHELF_SKIP.test(x));
+  const genre=g('genre')||shelves[0]||'';
+  // shelves (Goodreads), tags (StoryGraph, Calibre) become your tags; ones that are just the genre are left out
+  const tagsIn=shelves.filter(x=>x!==genre).map(x=>x.replace(/-/g,' ')).filter(x=>!(GENRE_SET.has(canonGenre(x,''))&&canonGenre(x,'').toLowerCase()===x.toLowerCase()));
   const st=g('shelf').toLowerCase();
   const status=IMPORT_STATUS[st]||IMPORT_STATUS[st.replace(/_/g,'-')]||IMPORT_STATUS[st.replace(/[_-]+/g,' ')]||'unread';
   const added=dt(g('added'));
@@ -2085,7 +2144,7 @@ function importRows(rows){
   const rec={series:g('series'),seriesN:g('seriesN'),title:g('title'),author:g('author'),isbn:isbnOk(g('isbn'))||isbnOk(g('isbn10'))||isbnOk(idIsbn),year:+yy>=1000?yy:(/^\d{4}$/.test(yy)?'':yy),pages:g('pages'),publisher:g('publisher'),
    rating:g('rating'),status,genre:genre.replace(/-/g,' ').replace(/^\w/,c=>c.toUpperCase()).slice(0,60),
    notes:[plain(g('review')),plain(g('pnotes'))].filter(Boolean).join('\n\n'),location:g('location'),
-   started,finished:status==='read'||status==='dnf'?finished:null,reads,progress:g('progress'),mode:g('mode'),
+   tags:tagsIn,started,finished:status==='read'||status==='dnf'?finished:null,reads,progress:g('progress'),mode:g('mode'),
    format:importFormat(g('format'))||importFormat(g('formats'))||(source?'':undefined),added:added?added+'T12:00:00.000Z':undefined};
   if(!rec.format)delete rec.format;
   return rec}).filter(b=>b.title);
@@ -2116,10 +2175,73 @@ $('ioGo').onclick=async()=>{
  catch(err){$('ioMsg').textContent=`Stopped after ${n} books: `+(err&&err.code==='quota_exceeded'?'the library is full.':'please try again in a moment.')}
  finally{$('ioGo').disabled=false}
 };
+/* ---------- Kindle highlights: My Clippings.txt → thoughts on the matching books ---------- */
+function parseClippings(text){
+ const out=[];
+ for(const block of String(text).replace(/\uFEFF/g,'').split(/\r?\n?==========\r?\n?/)){
+  const lines=block.split(/\r?\n/).map(l=>l.trim());while(lines.length&&!lines[0])lines.shift();
+  if(lines.length<2)continue;
+  const head=lines[0],meta=lines[1],body=lines.slice(2).join('\n').trim();
+  const kind=/your\s+note|\bnote\b/i.test(meta)?'note':/highlight/i.test(meta)?'highlight':'';
+  if(!kind||!body)continue; // bookmarks have no text
+  // "Title (Last, First)" — the author is in the last brackets
+  const m=head.match(/^(.*)\(([^()]*)\)\s*$/);let title=(m?m[1]:head).trim(),author=m?m[2].trim():'';
+  if(/;/.test(author))author=author.split(';').map(a=>tidyAuthors(a)).join(', ');else author=tidyAuthors(author);
+  const page=+(meta.match(/page\s+(\d+)/i)||[])[1]||null,loc=+(meta.match(/location\s+(\d+)/i)||[])[1]||null;
+  const d=new Date((meta.match(/added on\s+(?:\w+,\s*)?(.+)$/i)||[])[1]||'');
+  out.push({title,author,kind,page,loc,at:isNaN(d)?new Date().toISOString():d.toISOString(),text:body});
+ }
+ return out;
+}
+// one thought per highlight; a note right after a highlight at the same place joins it
+function clippingThoughts(list,b){
+ const th=[];
+ for(const c of list){
+  const last=th[th.length-1];
+  if(c.kind==='note'&&last&&last._loc&&c.loc&&Math.abs(c.loc-last._loc)<=3&&!last._note){last.text+=`\n\nMy note: ${c.text}`;last._note=1;continue}
+  const p=c.page&&b.pages?clampP(c.page/b.pages*100):null;
+  th.push({id:newId(),text:c.kind==='note'?c.text:`“${c.text}”`,at:c.at,p,page:c.page||null,_loc:c.loc});
+ }
+ return th.map(({_loc,_note,...t})=>t);
+}
+let kinData=null;
+function kinGroups(list){
+ const g=new Map();
+ for(const c of list){const k=normT(c.title)+'|'+entKey(splitAuthors(c.author)[0]||'');const e=g.get(k)||{title:c.title.replace(/\s*\((?:[^()]*(?:book|#|series|vol)[^()]*)\)\s*$/i,'').trim(),author:c.author,items:[]};e.items.push(c);g.set(k,e)}
+ for(const e of g.values())e.id=matchBook({title:e.title,author:e.author})?.id||null;
+ return [...g.values()];
+}
+$('kinBtn').onclick=()=>{$('moreMenu').open=false;kinData=null;$('kinFile').value='';$('kinSum').innerHTML='';$('kinMsg').textContent='';$('kinGo').disabled=true;$('kinAddL').hidden=true;$('kinAddL').style.display='none';$('kin').classList.add('on')};
+$('kinClose').onclick=()=>$('kin').classList.remove('on');
+$('kin').addEventListener('click',e=>{if(e.target===$('kin'))$('kin').classList.remove('on')});
+$('kinFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
+ const list=parseClippings(await f.text());
+ if(!list.length){$('kinSum').textContent='No highlights or notes found in that file. Choose My Clippings.txt from your Kindle’s documents folder.';$('kinGo').disabled=true;return}
+ kinData=kinGroups(list);const have=kinData.filter(g=>g.id),miss=kinData.filter(g=>!g.id);
+ const hs=list.filter(c=>c.kind==='highlight').length,ns=list.length-hs;
+ $('kinSum').innerHTML=`<b>${hs} highlight${hs===1?'':'s'}${ns?` and ${ns} note${ns===1?'':'s'}`:''} from ${kinData.length} book${kinData.length===1?'':'s'}.</b><ul>${kinData.sort((a,b)=>(!a.id)-(!b.id)||b.items.length-a.items.length).map(g=>`<li class="${g.id?'':'miss'}">${esc(g.title)}${g.author?' · '+esc(g.author):''} — ${g.items.length}${g.id?'':' · not in your library'}</li>`).join('')}</ul>`;
+ $('kinAddL').hidden=!miss.length;$('kinAddL').style.display=miss.length?'':'none';$('kinAddT').textContent=`Also add the ${miss.length} book${miss.length===1?'':'s'} that ${miss.length===1?'isn’t':'aren’t'} in your library yet`;
+ $('kinGo').disabled=!canEdit;$('kinMsg').textContent=have.length?'':'None of these books are in your library yet.'});
+$('kinGo').onclick=async()=>{if(!kinData||!canEdit)return;$('kinGo').disabled=true;
+ let books_=0,added=0,newB=0;const addMiss=$('kinAdd').checked;
+ try{for(const g of kinData){
+   let id=g.id,b=id&&books.get(id);
+   if(!b){if(!addMiss)continue;id=newId();b=clean({title:g.title,author:g.author,status:'unread',format:'E-book'});newB++}
+   // skip highlights already on the book (importing the same file twice adds nothing)
+   const seen=new Set((b.thoughts||[]).map(t=>t.text.replace(/\n\nMy note:[\s\S]*$/,'')));
+   const fresh=clippingThoughts(g.items,b).filter(t=>!seen.has(t.text.replace(/\n\nMy note:[\s\S]*$/,'')));
+   if(!fresh.length&&b===books.get(id))continue;
+   await put(id,clean({...b,thoughts:[...(b.thoughts||[]),...fresh]}));books_++;added+=fresh.length;
+   $('kinMsg').textContent=`Importing… ${books_} book${books_===1?'':'s'}`;if(col)await new Promise(r=>setTimeout(r,120))}
+  $('kin').classList.remove('on');
+  toast(added?`Added ${added} highlight${added===1?'':'s'} and notes to ${books_} book${books_===1?'':'s'}${newB?` (${newB} new to your library)`:''}. Open a book to see them under Thoughts.`:'Those highlights are already in your library.')}
+ catch(err){$('kinMsg').textContent='Stopped: '+(err&&err.code==='quota_exceeded'?'the library is full.':'please try again.')}
+ finally{$('kinGo').disabled=false}};
+
 $('exportBtn').onclick=async()=>{
- const cols=['title','author','series','seriesN','isbn','genre','status','mode','progress','started','finished','rating','year','pages','publisher','format','location','lentTo','notes','added'];
+ const cols=['title','author','series','seriesN','isbn','genre','tags','status','mode','progress','started','finished','rating','year','pages','publisher','format','location','lentTo','notes','added'];
  const q=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
- const csv=[cols.join(','),...view().map(b=>cols.map(c=>q(b[c])).join(','))].join('\n');
+ const csv=[cols.join(','),...view().map(b=>cols.map(c=>q(c==='tags'?(b.tags||[]).join('; '):b[c])).join(','))].join('\n');
  $('ioTitle').textContent='Export';$('ioGo').hidden=true;$('ioFile').hidden=true;$('ioText').value=csv;$('ioText').readOnly=true;
  $('ioHint').textContent='Your catalog as CSV (the books currently shown). It is being copied to your clipboard; you can also select the text below.';
  $('io').classList.add('on');
@@ -2217,8 +2339,9 @@ $('tbrList').addEventListener('drop',e=>{e.preventDefault();if(!dragId)return;co
 let thSort='place',thEditing=null;
 // where the reader is right now, from the form (so unsaved progress counts too)
 function formPlace(){
- const pages=num($('pages').value),v=Number($('progress').value)||0;
+ const pages=num($('pages').value),v=progVal();
  if(pmode==='percent')return {p:clampP(v),page:pages?Math.round(v/100*pages):null};
+ if(pmode==='time'){const mins=parseHM($('mins').value);return {p:mins?clampP(v/mins*100):null,page:null}}
  return {p:pages?clampP(v/pages*100):null,page:Math.round(v)};
 }
 const usePages=()=>!!num($('pages').value)&&pmode==='pages';
@@ -2296,6 +2419,8 @@ function dayPct(b,key,v){
  // books tracked by pages are shown as the page reached and pages read that day
  if(b.mode!=='percent'&&b.pages>0){const pg=Math.round(b.pages*p/100),pg0=Math.round(b.pages*before/100),g=Math.max(0,pg-pg0);
   return {p,gain:Math.max(0,p-before),short:`p.${pg}`,html:`<i class="pp">p.</i>${pg}`,long:`Page ${pg} of ${b.pages} by the end of the day`,more:g>0?`+${g} page${g===1?'':'s'} that day`:''}}
+ if(b.mode==='time'&&b.mins>0){const t=Math.round(b.mins*(v&&v.done?100:pctAt(b,key))/100),g=Math.max(0,t-Math.round(b.mins*before/100));
+  return {p,gain:Math.max(0,p-before),short:hm(t),html:hm(t),long:`${hm(t)} of ${hm(b.mins)} listened by the end of the day`,more:g>0?`+${hm(g)} that day`:''}}
  const g=Math.max(0,p-before);
  return {p,gain:g,short:`${p}%`,html:`${p}%`,long:`${p}% read by the end of the day`,more:g>0?`+${g}% that day`:''};
 }
@@ -5038,7 +5163,7 @@ async function rdSavePos(final){
  if(key===RD.lastSaved&&!final)return;RD.lastSaved=key;
  let nb=clean({...b,pos});
  const ov=pos.p;
- if(b.status!=='read'&&ov>pct(b)+.05&&ov<100){const v=b.mode==='percent'||!b.pages?ov:Math.round(ov/100*b.pages);nb=withProgress(clean({...nb,mode:b.pages?b.mode:'percent'}),b.mode==='percent'||!b.pages?Math.round(ov):v,b)}
+ if(b.status!=='read'&&ov>pct(b)+.05&&ov<100){const md=b.mode==='time'?(b.mins?'time':'percent'):b.mode==='percent'||!b.pages?'percent':'pages';nb=withProgress(clean({...nb,mode:md}),md==='percent'?Math.round(ov):md==='time'?Math.round(ov/100*b.mins):Math.round(ov/100*b.pages),b)}
  try{await put(RD.id,nb)}catch(e){}
 }
 

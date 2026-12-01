@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Tags:** give books your own labels ("book club", "signed copy", "summer 2026") in the book editor, with one-click suggestions from tags you've used. Filter the library by tag, click a tag on a book to see the rest, and search finds tags too. Goodreads shelves and StoryGraph and Calibre tags import as tags.
+- **Audiobooks by time:** track an audiobook as hours and minutes listened ("4h 32m of 16h 10m") instead of pages or percent. Type times as 4:32 or 4h 32m. The reading card, calendar and pace ("~45m/day") follow. New audiobooks are tracked by time automatically.
+- **Kindle highlights:** **More → Import Kindle highlights** reads My Clippings.txt from your Kindle. Each highlight becomes a thought on the matching book, at its page; your notes join the highlight they belong to. Books that aren't in your library yet can be added too, and importing the same file again adds nothing twice.
 - **What should I read next?** A button on the TBR tab picks a book for you. Narrow it by length (short, medium, long) or genre, include books already on your shelf, and keep rolling until one feels right. The next book in a series you've started, and the top of your TBR, come up more often. **Start reading** starts it straight away.
 - **Lending due dates:** add a **Due back** date when you lend a book. Overdue loans (and ones due in the next two days) show at the top of the Library page and in red on the Lent out tab, which sorts by due date.
 - **Import from Calibre:** a Calibre catalog (Convert books → Create a catalog → CSV) brings across authors, series and book numbers, ISBNs, publication years, publishers, ratings and formats.

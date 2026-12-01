@@ -41,6 +41,9 @@ Each download's SHA-256 checksum is in `SHA256SUMS.txt` on the release page.
 - **Adding books:** type them in, drop in ebook files, paste a list, or search online. Details, genres and covers are filled in for you, and **Find covers** lets you pick from several cover options.
 - **Bring your library from Goodreads, StoryGraph, Calibre or other apps:** choose your export under **More → Import a list**. Shelves, ratings, reviews and reading dates come across. (Goodreads: My Books → Import and export → Export library. StoryGraph: Manage account → Export StoryGraph library. Calibre: Convert books → Create a catalog for the books in your calibre library → CSV. Exports from other apps, such as Pagebound, work too when they're CSV files.)
 - **Discover lists**, recommendations, and a cover library.
+- **Tags:** your own labels on books, to filter and search by.
+- **Audiobooks:** track them by hours and minutes listened.
+- **Kindle highlights:** import My Clippings.txt and your highlights and notes appear on each book.
 - **What should I read next?** Let Storytime pick from your TBR, by length or genre.
 - **Lending:** note who has a book and when it's due back; overdue loans are flagged.
 - **Reading goals and rereads:** set a yearly goal and see your pace on the Library page; log rereads with their own dates; note why you stopped a book you didn't finish.

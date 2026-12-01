@@ -143,8 +143,8 @@ test('Discover lists are well formed', () => {
 
 // ---- importing Goodreads and StoryGraph exports ----
 const imp = load(slice('function parseCSV(', "$('importBtn').onclick="), ['parseCSV', 'importRows'],
-  // importRows only needs these from the rest of the page
-  '');
+  // importRows only needs these from the rest of the page: the genre list, so shelves that are only a genre aren't kept as tags
+  "const GENRE_SET=new Set(['Mystery & thriller','Science fiction','Fantasy']);const canonGenre=g=>({mystery:'Mystery & thriller','sci fi':'Science fiction',fantasy:'Fantasy'})[String(g).toLowerCase()]||'';");
 const rowsOf = csv => imp.parseCSV(csv);
 
 test('Goodreads export: shelves, ratings, review, dates, ISBN and format come across', () => {
@@ -172,6 +172,23 @@ test('Goodreads export: shelves, ratings, review, dates, ISBN and format come ac
   assert.equal(c.status, 'reading');
   assert.equal(c.format, 'Audiobook');
   assert.equal(c.genre, 'Sci fi');
+  // shelves become tags, except ones that are only a genre
+  assert.deepEqual(a.tags, []);
+  assert.deepEqual(c.tags, []);
+});
+
+test('Calibre catalog: tags, series number, ISBN from identifiers, year, rating out of 10', () => {
+  const csv = 'author_sort,authors,formats,identifiers,isbn,pubdate,publisher,rating,series,series_index,tags,title,title_sort\n' +
+    '"Testwright, Ada",Ada Testwright,"epub, mobi","isbn:9780123456786,goodreads:1",,2018-07-03T04:00:00+00:00,Example Press,8,The Ledgers,2.0,"Fantasy, book club",The Lighthouse Ledger,Lighthouse Ledger\n';
+  const { source, books: [a] } = imp.importRows(rowsOf(csv));
+  assert.equal(source, 'Calibre');
+  assert.equal(a.isbn, '9780123456786');
+  assert.equal(a.year, '2018');
+  assert.equal(a.rating, 4);
+  assert.equal(a.series, 'The Ledgers');
+  assert.equal(a.seriesN, '2.0');
+  assert.equal(a.format, 'E-book');
+  assert.deepEqual(a.tags, ['book club']);
 });
 
 test('StoryGraph export: read status, star rating, dates read and review come across', () => {
@@ -189,6 +206,7 @@ test('StoryGraph export: read status, star rating, dates read and review come ac
   assert.equal(a.finished, '2024-03-02');
   assert.equal(a.notes, 'Clever and cosy.');
   assert.equal(a.genre, 'Cosy mystery');
+  assert.deepEqual(a.tags, []);                 // the shelf that became the genre isn't repeated as a tag
   assert.equal(a.format, 'Paperback');
   assert.equal(b.status, 'dnf');
   assert.equal(b.isbn, '');                    // a StoryGraph id, not an ISBN
