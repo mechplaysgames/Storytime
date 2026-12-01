@@ -181,7 +181,8 @@ class PhoneTest(LibraryFolderTest):
         r = self.lan(port, "/pair/" + secret)
         self.assertEqual(r.status, 302)
         cookie = r.getheader("Set-Cookie").split(";")[0]
-        self.assertEqual(self.lan(port, "/", cookie).status, 200)
+        page_built = os.path.isfile(os.path.join(os.path.dirname(SERVER), "index.html"))
+        self.assertEqual(self.lan(port, "/", cookie).status, 200 if page_built else 500)  # tests can run before the page is built
         self.assertEqual(self.lan(port, "/api/db", cookie).status, 200)
         self.assertEqual(self.lan(port, "/api/library", cookie).status, 403)   # computer-only
         self.assertEqual(self.lan(port, "/api/phone", cookie, "POST", body=b'{"on":false}').status, 403)

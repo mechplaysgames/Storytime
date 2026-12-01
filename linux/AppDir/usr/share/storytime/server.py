@@ -384,8 +384,11 @@ class H(BaseHTTPRequestHandler):
         if p in ("/", "/index.html") and self.lan:
             if not self._authed():
                 return self._send(403, '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Storytime</title><body style="font:17px system-ui;margin:2em;max-width:30em">To open your library on this phone, go to your computer, open Storytime, choose <b>More → Use on your phone</b>, and scan the code with this phone’s camera.</body>', "text/html; charset=utf-8")
-            with open(os.path.join(HERE, "index.html"), "rb") as f:
-                return self._send(200, f.read(), "text/html; charset=utf-8")
+            try:
+                with open(os.path.join(HERE, "index.html"), "rb") as f:
+                    return self._send(200, f.read(), "text/html; charset=utf-8")
+            except OSError:
+                return self._send(500, "Storytime's page is missing from this copy.", "text/plain; charset=utf-8")
         if p in ("/", "/index.html"):
             t = (parse_qs(u.query).get("t") or [""])[0]
             if t:
