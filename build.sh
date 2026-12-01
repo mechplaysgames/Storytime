@@ -5,6 +5,7 @@
 #   ./build.sh          Linux AppImage and Windows exe (from any OS)
 #   ./build.sh desktop  Linux app with its own window, as Storytime-Desktop-x86_64.AppImage
 #                       (needs Node and npm, and internet the first time)
+#   ./build.sh desktop-update FILE   put the newest Storytime into an existing Desktop AppImage
 #   ./build.sh mac      macOS app as a .dmg (on a Mac: needs Pillow, plus lipo, codesign
 #                       and hdiutil, which come with macOS and its command line tools)
 set -e
@@ -24,6 +25,21 @@ else
 fi
 cp linux/AppDir/usr/share/storytime/index.html windows/web/index.html
 cp linux/AppDir/usr/share/storytime/shim.js linux/AppDir/usr/share/storytime/icon.png windows/web/
+
+if [ "$target" = "desktop-update" ]; then
+  # Put the newest Storytime into an existing Desktop AppImage without rebuilding Electron
+  # (no internet needed): ./build.sh desktop-update path/to/Storytime-Desktop-x86_64.AppImage
+  src="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"
+  tmp=$(mktemp -d)
+  (cd windows && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o "$tmp/storytime-server" .)
+  (cd "$tmp" && "$src" --appimage-extract >/dev/null)
+  cp "$tmp/storytime-server" "$tmp/squashfs-root/resources/storytime-server"
+  python3 tools/mksqfs.py "$tmp/squashfs-root" tools/appimage-runtime-x86_64 dist/Storytime-Desktop-x86_64.AppImage \
+    "gh-releases-zsync|mechplaysgames|Storytime|latest|Storytime-Desktop-x86_64.AppImage.zsync"
+  rm -rf "$tmp"
+  echo "Updated dist/Storytime-Desktop-x86_64.AppImage"
+  exit 0
+fi
 
 if [ "$target" = "desktop" ]; then
   # Linux app with its own window (Electron around the same local server). Needs Node and npm.
