@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.4 (December 2, 2026)
 
 - **Getting ready for Flathub:** a Flatpak build recipe and store listing in `flatpak/`, built and checked with Flathub's own tools on every change. The Flatpak shares its library with the AppImages (`~/.local/share/storytime`), leaves updates to your software centre, and explains how to give it access to a synced library folder.
 - The fonts are now part of the source code (`fonts/`), so every build includes them without downloading anything.
