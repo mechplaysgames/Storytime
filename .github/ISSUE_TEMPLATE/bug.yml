@@ -22,7 +22,7 @@ body:
     attributes:
       label: Storytime version
       description: Shown at the bottom of the More menu.
-      placeholder: "1.2.1"
+      placeholder: "1.2.2"
     validations:
       required: true
   - type: input

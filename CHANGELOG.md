@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.2 (December 2, 2026)
 
 - **Desktop app stops ignoring clicks after fast clicking:** a quick click on a cover, link or text could start a tiny drag, and on Wayland desktops (such as Bazzite's KDE) a stuck drag left the window ignoring the mouse. Only things meant to be dragged, like the TBR queue, can be dragged now.
 - **Desktop app saves downloads straight to your Downloads folder** (backups, exports, Share my year) instead of opening a Save window, which on some desktops opened behind Storytime and made it look frozen. Files with the same name get (2), (3) and so on.
