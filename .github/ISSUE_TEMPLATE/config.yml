@@ -3,3 +3,6 @@ contact_links:
   - name: Download the latest version
     url: https://github.com/mechplaysgames/Storytime/releases/latest
     about: Check whether a newer version already fixes your problem.
+  - name: Ask a question or share an idea
+    url: https://github.com/mechplaysgames/Storytime/discussions
+    about: Questions, tips, ideas and showing off your library go in Discussions.

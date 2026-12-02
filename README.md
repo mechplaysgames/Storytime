@@ -155,7 +155,7 @@ Every push runs the tests and the Linux and Windows builds (`.github/workflows/t
 
 ## Problems and ideas
 
-Use **More → Report a problem** in the app, which fills in your version for you, or [open an issue](https://github.com/mechplaysgames/Storytime/issues/new/choose). To report a security problem privately, see [SECURITY.md](SECURITY.md).
+Use **More → Report a problem** in the app, which fills in your version for you, or [open an issue](https://github.com/mechplaysgames/Storytime/issues/new/choose). Questions, ideas and tips are welcome in [Discussions](https://github.com/mechplaysgames/Storytime/discussions). To report a security problem privately, see [SECURITY.md](SECURITY.md).
 
 Want to help? [CONTRIBUTING.md](CONTRIBUTING.md) explains how the code is laid out and how to test a change. Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
 

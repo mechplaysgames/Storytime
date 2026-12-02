@@ -10,6 +10,8 @@ Please don't put your whole library or personal notes in an issue. If an import 
 
 For a security problem, see [SECURITY.md](SECURITY.md) instead of opening a public issue.
 
+For a question, an idea you want to talk through first, or to show how you use Storytime, start a thread in [Discussions](https://github.com/mechplaysgames/Storytime/discussions).
+
 ## Changing the code
 
 ```
