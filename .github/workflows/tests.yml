@@ -26,6 +26,9 @@ jobs:
       - name: web/index.html is built from web/src
         run: python3 tools/join.py --check
 
+      - name: Website and demo build
+        run: python3 tools/make_site.py /tmp/site
+
       - name: Page logic (author names, ebook limits, version check)
         run: node --test tests/*.test.mjs
 

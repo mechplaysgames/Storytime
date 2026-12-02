@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storytime: catalog, track and read your books</title>
+<meta name="description" content="A free, open-source book catalog, reading tracker and e-reader that keeps your library on your own computer. For Linux, Windows and Mac. No account, no tracking, works offline.">
+<meta property="og:title" content="Storytime: catalog, track and read your books">
+<meta property="og:description" content="A free, open-source book catalog, reading tracker and e-reader that keeps your library on your own computer.">
+<meta property="og:image" content="https://mechplaysgames.github.io/Storytime/shots/preview.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="fonts/ui.css">
+<style>
+:root{--paper:#fbf6ef;--card:#fffdf9;--ink:#1d1713;--mut:#6b5d52;--line:#e8ddd0;--wine:#9c2341;--wine-d:#7c1a33;--gold:#f3c06b;--night:#2b2118;
+ --serif:'Young Serif',Georgia,serif;--sans:'Inter Tight',system-ui,-apple-system,'Segoe UI',sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--wine)}
+img{max-width:100%;display:block}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
+.brand{display:flex;align-items:center;gap:10px;font:24px var(--serif);color:var(--ink);text-decoration:none}
+.brand img{width:36px;height:36px;border-radius:9px}
+nav.links{display:flex;gap:22px;font-weight:500}
+nav.links a{color:var(--ink);text-decoration:none}
+nav.links a:hover{color:var(--wine)}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center;padding:48px 0 32px}
+h1{font:clamp(40px,5.4vw,64px)/1.06 var(--serif);margin:0 0 18px;letter-spacing:-.01em}
+.lede{font-size:20px;color:var(--mut);margin:0 0 28px;max-width:34em}
+.btns{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:999px;font:600 16px var(--sans);text-decoration:none;border:2px solid var(--wine);transition:transform .12s,background .12s}
+.btn:hover{transform:translateY(-1px)}
+.btn.pri{background:var(--wine);color:#fff}
+.btn.pri:hover{background:var(--wine-d);border-color:var(--wine-d)}
+.btn.sec{color:var(--wine);background:transparent}
+.small{font-size:14px;color:var(--mut);margin-top:14px}
+.small a{color:var(--mut)}
+.shot{height:auto;border-radius:14px;box-shadow:0 1px 2px rgba(43,33,24,.08),0 18px 48px -12px rgba(43,33,24,.35);border:1px solid var(--line);background:#fff}
+.hero .shot{transform:rotate(.6deg);aspect-ratio:16/10;object-fit:cover;object-position:top}
+.trust{display:flex;flex-wrap:wrap;gap:10px 26px;justify-content:center;padding:26px 0 8px;color:var(--mut);font-weight:500}
+.trust span::before{content:'✓ ';color:var(--wine);font-weight:700}
+section{padding:64px 0}
+h2{font:clamp(30px,3.6vw,42px)/1.15 var(--serif);margin:0 0 14px}
+.kicker{font:600 13px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--wine);margin:0 0 10px}
+.feat{display:grid;grid-template-columns:1fr 1.15fr;gap:52px;align-items:center}
+.feat.flip{grid-template-columns:1.15fr 1fr}
+.feat.flip .txt{order:2}
+.feat ul{padding:0;margin:18px 0 0;list-style:none}
+.feat li{padding:7px 0 7px 30px;position:relative}
+.feat li::before{content:'';position:absolute;left:4px;top:15px;width:12px;height:12px;border-radius:3px;background:var(--gold);transform:rotate(45deg)}
+.band{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.band .card{background:var(--paper)}
+.card h3{font:21px var(--serif);margin:0 0 6px}
+.card p{margin:0;color:var(--mut);font-size:16px}
+.dark{background:var(--night);color:#f6eee4}
+.dark h2{color:#fff}
+.dark .kicker{color:var(--gold)}
+.dark a{color:var(--gold)}
+.dark .card{background:#36291f;border-color:#4a3a2d}
+.dark .card p{color:#d9cbbd}
+.dl{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:28px}
+.dl .card{display:flex;flex-direction:column;gap:10px}
+.dl .card.here{outline:3px solid var(--wine);outline-offset:-1px}
+.dl .os{font:22px var(--serif)}
+.dl .need{font-size:15px;color:var(--mut);flex:1}
+.dl .btn{justify-content:center}
+.dl .alt{font-size:14px}
+details.how{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 22px}
+details.how summary{cursor:pointer;font-weight:600}
+details.how p{margin:.7em 0}
+code{background:#f1e7da;padding:1px 6px;border-radius:5px;font-size:.9em}
+.demo-cta{display:flex;flex-wrap:wrap;gap:28px;align-items:center;justify-content:space-between}
+footer{padding:36px 0 52px;color:var(--mut);font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+footer nav{display:flex;flex-wrap:wrap;gap:18px}
+footer a{color:var(--mut)}
+@media (max-width:860px){
+ .hero,.feat,.feat.flip{grid-template-columns:1fr;gap:30px}
+ .feat.flip .txt{order:0}
+ .grid3,.dl{grid-template-columns:1fr}
+ nav.links{display:none}
+ section{padding:48px 0}
+ .hero{padding-top:20px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="top">
+  <a class="brand" href="./"><img src="icon.png" alt="">Storytime</a>
+  <nav class="links" aria-label="Sections"><a href="#features">Features</a><a href="demo/">Live demo</a><a href="#privacy">Privacy</a><a href="#download">Download</a><a href="https://github.com/mechplaysgames/Storytime">GitHub</a></nav>
+ </header>
+
+ <div class="hero">
+  <div>
+   <h1>Catalog, track and read your books.</h1>
+   <p class="lede">Storytime keeps your whole reading life in one place, on your own computer. Free and open source, with no account, no tracking, and it works offline.</p>
+   <div class="btns">
+    <a class="btn pri" id="dlMain" href="#download">Download Storytime</a>
+    <a class="btn sec" href="demo/">Try the live demo</a>
+   </div>
+   <p class="small" id="dlNote">For Linux, Windows and Mac. <a href="#download">All downloads</a></p>
+  </div>
+  <img class="shot" src="shots/library.webp" alt="Storytime's library: reading stats and a goal along the top, and a grid of book covers" width="1600" height="1000">
+ </div>
+ <div class="trust"><span>Free and open source</span><span>No account</span><span>Works offline</span><span>Imports from Goodreads and StoryGraph</span></div>
+</div>
+
+<section id="features">
+ <div class="wrap feat">
+  <div class="txt">
+   <p class="kicker">Catalog</p>
+   <h2>Every book you own, read, lend or want</h2>
+   <p>Bring your whole shelf in quickly, and keep it tidy.</p>
+   <ul>
+    <li>Scan barcodes with your webcam, or a photo on your phone</li>
+    <li>Import from Goodreads, StoryGraph, Calibre or any spreadsheet</li>
+    <li>Details and covers filled in from Open Library and Google Books</li>
+    <li>Track loans, find duplicates, edit many books at once, print any shelf</li>
+   </ul>
+  </div>
+  <img class="shot" src="shots/book.webp" alt="Editing a book: cover, author, ISBN with a barcode scanner, genre, status, series and more" width="1600" height="1000" loading="lazy">
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap feat flip">
+  <div class="txt">
+   <p class="kicker">Read</p>
+   <h2>A reader built in, with your notes beside the page</h2>
+   <ul>
+    <li>Read EPUB and text files, with themes and adjustable type</li>
+    <li>Bring in your Kindle and Kobo highlights as notes on each book</li>
+    <li>Time your reading sessions and see how fast you read</li>
+   </ul>
+  </div>
+  <img class="shot" src="img/reader-1.1.png" alt="The built-in reader showing a page of Pride and Prejudice" width="1600" height="1000" loading="lazy">
+ </div>
+</section>
+
+<section>
+ <div class="wrap feat">
+  <div class="txt">
+   <p class="kicker">Track</p>
+   <h2>See your reading life take shape</h2>
+   <ul>
+    <li>Yearly goals and challenges, with a pace that tells you if you're on track</li>
+    <li>A reading calendar, rereads, and books you didn't finish (and why)</li>
+    <li>Series in order, and full bibliographies for the authors you follow</li>
+    <li>New releases from your authors, and a picture of your year in books to share</li>
+   </ul>
+  </div>
+  <img class="shot" src="shots/years.webp" alt="Your year in books: books finished, pages read, reading days, a goal and challenges" width="1600" height="1000" loading="lazy">
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap demo-cta">
+  <div>
+   <p class="kicker">Try it now</p>
+   <h2>Take it for a spin, no download needed</h2>
+   <p style="margin:0;color:var(--mut);max-width:36em">The live demo is the real app, filled with classic books. Add your own, change anything you like: it all stays in your browser.</p>
+  </div>
+  <a class="btn pri" href="demo/">Open the live demo</a>
+ </div>
+</section>
+
+<section id="privacy" class="dark">
+ <div class="wrap">
+  <p class="kicker">Privacy</p>
+  <h2>Your library stays yours</h2>
+  <div class="grid3">
+   <div class="card"><h3>On your computer</h3><p>Your books, notes and reading history are a file on your own computer. There's no account and no server of ours.</p></div>
+   <div class="card"><h3>Nothing tracked</h3><p>No analytics, no ads. The only things Storytime looks up online are book details and covers, from Open Library, Google Books and Wikidata.</p></div>
+   <div class="card"><h3>Yours to take</h3><p>Back up to a single file, export to a spreadsheet, or keep your library in a synced folder to share it between computers.</p></div>
+  </div>
+  <p style="margin-top:22px">Read exactly what leaves your computer, and when, in the <a href="https://github.com/mechplaysgames/Storytime/blob/main/PRIVACY.md">privacy page</a>.</p>
+ </div>
+</section>
+
+<section id="download">
+ <div class="wrap">
+  <p class="kicker">Download</p>
+  <h2>Get Storytime</h2>
+  <p style="color:var(--mut);margin:0">Free, with no installer needed. <span id="verTxt"></span></p>
+  <div class="dl">
+   <div class="card" data-os="linux">
+    <div class="os">Linux</div>
+    <p class="need">A single file. Works on Ubuntu, Fedora, Bazzite, SteamOS desktop mode and more.</p>
+    <a class="btn pri" href="https://github.com/mechplaysgames/Storytime/releases/latest/download/Storytime-Desktop-x86_64.AppImage">Download AppImage</a>
+    <span class="alt">~100 MB, its own window. Or the <a href="https://github.com/mechplaysgames/Storytime/releases/latest/download/Storytime-x86_64.AppImage">small version</a> (~3 MB) that opens in your browser.</span>
+   </div>
+   <div class="card" data-os="windows">
+    <div class="os">Windows</div>
+    <p class="need">Windows 10 or 11. Nothing else needed.</p>
+    <a class="btn pri" href="https://github.com/mechplaysgames/Storytime/releases/latest/download/Storytime.exe">Download for Windows</a>
+    <span class="alt">Opens in Microsoft Edge, which comes with Windows.</span>
+   </div>
+   <div class="card" data-os="mac">
+    <div class="os">Mac</div>
+    <p class="need">macOS 11 or later, on Apple Silicon or Intel.</p>
+    <a class="btn pri" href="https://github.com/mechplaysgames/Storytime/releases/latest/download/Storytime-macOS.dmg">Download for Mac</a>
+    <span class="alt">Open the .dmg and drag Storytime into Applications.</span>
+   </div>
+  </div>
+  <details class="how">
+   <summary>First time opening it? Your system may ask you to confirm</summary>
+   <p><b>Linux:</b> make the file executable, then double-click it, or run <code>chmod +x Storytime-Desktop-x86_64.AppImage</code>. <a href="https://flathub.org/apps/it.mijorus.gearlever">Gear Lever</a> can add it to your app menu and keep it up to date.</p>
+   <p><b>Windows:</b> Storytime isn't code-signed yet, so Windows shows "Windows protected your PC" the first time. Choose <b>More info → Run anyway</b>.</p>
+   <p><b>Mac:</b> Storytime isn't notarized by Apple yet, so macOS says it can't check it for malware. Choose <b>Done</b>, then go to <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b> next to Storytime.</p>
+   <p>Every release lists its files' checksums in <code>SHA256SUMS.txt</code> on the <a href="https://github.com/mechplaysgames/Storytime/releases/latest">release page</a>.</p>
+  </details>
+ </div>
+</section>
+
+<footer>
+ <div class="wrap">
+  <span>Storytime is free software under the MIT licence, made by <a href="https://github.com/mechplaysgames">mechplaysgames</a> with a lot of help from Claude.</span>
+  <nav aria-label="More"><a href="https://github.com/mechplaysgames/Storytime">Source code</a><a href="https://github.com/mechplaysgames/Storytime/blob/main/CHANGELOG.md">What's new</a><a href="https://github.com/mechplaysgames/Storytime/blob/main/PRIVACY.md">Privacy</a><a href="https://github.com/mechplaysgames/Storytime/issues/new/choose">Report a problem</a></nav>
+ </div>
+</footer>
+
+<script>
+// point the main button at the right download for this computer
+(() => {
+  const ua = navigator.userAgent, p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+  const phone = /Android|iPhone|iPad|iPod/i.test(ua) || (navigator.maxTouchPoints > 1 && /Mac/i.test(p));
+  const os = phone ? '' : /Win/i.test(p + ua) ? 'windows' : /Mac/i.test(p + ua) ? 'mac' : /Linux|X11|CrOS/i.test(p + ua) ? 'linux' : '';
+  const names = { linux: 'Linux', windows: 'Windows', mac: 'Mac' };
+  const card = os && document.querySelector('.dl [data-os="' + os + '"]');
+  if (card) {
+    card.classList.add('here');
+    const a = document.getElementById('dlMain');
+    a.href = card.querySelector('a.btn').href;
+    a.textContent = 'Download for ' + names[os];
+    document.getElementById('dlNote').innerHTML = 'Also for ' + Object.keys(names).filter(k => k !== os).map(k => names[k]).join(' and ') + '. <a href="#download">All downloads</a>';
+  } else if (phone) {
+    document.getElementById('dlNote').innerHTML = 'Storytime runs on computers. On your phone, open your library over Wi-Fi from the desktop app, or <a href="demo/">try the demo</a>.';
+  }
+  // the latest version number, from GitHub
+  fetch('https://api.github.com/repos/mechplaysgames/Storytime/releases/latest').then(r => r.ok ? r.json() : null).then(j => {
+    if (j && /^v?[\d.]+$/.test(j.tag_name || '')) document.getElementById('verTxt').textContent = 'Latest version: ' + j.tag_name.replace(/^v/, '') + '.';
+  }).catch(() => { });
+})();
+</script>
+</body>
+</html>

@@ -2,6 +2,8 @@
 
 **Catalog, track and read your books.**
 
+**[Website](https://mechplaysgames.github.io/Storytime/)** · **[Try the live demo](https://mechplaysgames.github.io/Storytime/demo/)** (no download needed) · **[Download](https://github.com/mechplaysgames/Storytime/releases/latest)**
+
 Storytime keeps your whole reading life in one place, on your own computer. Catalog the books you own by scanning their barcodes or importing from Goodreads, StoryGraph or Calibre. Track what you're reading, rereads, goals and yearly stats. Follow series and favourite authors, with their full bibliographies and new releases. Read EPUBs in the built-in reader, and bring in your Kindle and Kobo highlights. No account, no tracking, and it works offline.
 
 ![Storytime's Library page as a grid of covers, in the Galaxy theme](docs/library-1.1.png)
@@ -126,6 +128,8 @@ Without the `fonts` folder the apps still build, and load their fonts from Googl
 ```
 web/src/                     the app's source, by feature: page/ (the HTML around it all),
   css/ and js/, joined in the order listed in web/src/order.txt
+site/                        the website's home page, its screenshots, and the demo's
+                               browser-only storage and sample library (site/demo/)
 web/index.html               the app as one page, built from web/src by tools/join.py
                                (committed, so it runs in Claude straight from the repository)
 web/blank.html               a shareable Claude copy where each person gets a private library
@@ -135,6 +139,7 @@ linux/AppDir/                AppImage contents: launcher, desktop entry, icon,
 windows/                     the same local server in Go, with the page built in (Windows and Mac)
 tools/make_macapp.py         builds Storytime.app around the Mac server
 tools/join.py                web/src → web/index.html (--check: is it up to date?)
+tools/make_site.py           site/ + the app → the website and live demo (GitHub Pages)
 tools/make_standalone.py     web/index.html → the desktop page
 tools/make_blank.py          web/index.html → web/blank.html
 tools/mksqfs.py              a small SquashFS writer and AppImage assembler

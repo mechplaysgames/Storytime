@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **A website and live demo:** [mechplaysgames.github.io/Storytime](https://mechplaysgames.github.io/Storytime/) has screenshots, features and download buttons that pick the right file for your computer. The [live demo](https://mechplaysgames.github.io/Storytime/demo/) is the real app running in your browser, with a sample library of classic books; your changes stay in your browser. Both are rebuilt from the app on every change (`tools/make_site.py`, `.github/workflows/pages.yml`).
+
 ## 1.2.4 (December 2, 2026)
 
 - **Getting ready for Flathub:** a Flatpak build recipe and store listing in `flatpak/`, built and checked with Flathub's own tools on every change. The Flatpak shares its library with the AppImages (`~/.local/share/storytime`), leaves updates to your software centre, and explains how to give it access to a synced library folder.
