@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Dates follow your own clock:** the backup file name and New releases' "out now" used UTC's date, so in the evening in the Americas they showed tomorrow. Imported dates written like "2024-3-4" or "March 4, 2024" could land a day early east of UTC; they now keep their day everywhere.
+- **Years on phones:** the all-years table scrolls inside its card instead of pushing the whole page sideways.
+- **Escape closes Back up or restore,** like the other windows.
+- **Goodreads and StoryGraph imports keep a "favorites" shelf** as a tag (it's still never used as the genre).
+- **Reader:** closing it while it was re-flowing the page (for example right after resizing the window) caused a hidden error.
+
 ## 1.2.2 (December 2, 2026)
 
 - **Desktop app stops ignoring clicks after fast clicking:** a quick click on a cover, link or text could start a tiny drag, and on Wayland desktops (such as Bazzite's KDE) a stuck drag left the window ignoring the mouse. Only things meant to be dragged, like the TBR queue, can be dragged now.

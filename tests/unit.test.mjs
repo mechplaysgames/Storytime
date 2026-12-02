@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { deflateRawSync } from 'node:zlib';
+import { execFileSync } from 'node:child_process';
 
 const page = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
 
@@ -163,7 +164,7 @@ test('Goodreads export: shelves, ratings, review, dates, ISBN and format come ac
   assert.equal(a.rating, '4');
   assert.equal(a.finished, '2024-03-02');
   assert.equal(a.format, 'Paperback');
-  assert.equal(a.genre, 'Mystery');           // "favorites" is skipped
+  assert.equal(a.genre, 'Mystery');           // "favorites" is never the genre
   assert.equal(a.notes, 'Loved it.\n\nWould reread.\n\nSigned copy');
   assert.equal(a.year, '2018');
   assert.equal(b.status, 'tbr');
@@ -172,8 +173,8 @@ test('Goodreads export: shelves, ratings, review, dates, ISBN and format come ac
   assert.equal(c.status, 'reading');
   assert.equal(c.format, 'Audiobook');
   assert.equal(c.genre, 'Sci fi');
-  // shelves become tags, except ones that are only a genre
-  assert.deepEqual(a.tags, []);
+  // shelves become tags, except ones that are only a genre; a favourites shelf is kept
+  assert.deepEqual(a.tags, ['favorites']);
   assert.deepEqual(c.tags, []);
 });
 
@@ -208,7 +209,7 @@ test('StoryGraph export: read status, star rating, dates read and review come ac
   assert.equal(a.moods, 'mysterious');           // moods and pace come across too
   assert.equal(a.pace, 'medium');
   assert.equal(a.genre, 'Cosy mystery');
-  assert.deepEqual(a.tags, []);                 // the shelf that became the genre isn't repeated as a tag
+  assert.deepEqual(a.tags, ['favorites']);      // the shelf that became the genre isn't repeated as a tag
   assert.equal(a.format, 'Paperback');
   assert.equal(b.status, 'dnf');
   assert.equal(b.isbn, '');                    // a StoryGraph id, not an ISBN
@@ -366,4 +367,17 @@ test('Kobo: highlights and notes are read from KoboReader.sqlite', () => {
   assert.equal(note.title, 'Second Book');
   assert.ok(!list.some(x => x.text === 'Hidden one'));
   assert.throws(() => k.readKobo(new TextEncoder().encode('not a database at all, just text')));
+});
+
+// the import's date reader, taken from the page as written
+const dtSrc = () => { const i = page.indexOf(' const dt=v=>{'), j = page.indexOf('return isNaN(x)?null:dayKey(x)};', i); return page.slice(i + ' const dt='.length, j + 'return isNaN(x)?null:dayKey(x)}'.length); };
+test('import dates keep their day in any time zone', () => {
+  for (const tz of ['America/New_York', 'Europe/Berlin', 'Asia/Tokyo', 'Pacific/Kiritimati', 'Pacific/Pago_Pago']) {
+    const out = execFileSync(process.execPath, ['-e', `
+      process.env.TZ=${JSON.stringify(tz)};
+      const m=${JSON.stringify(dtSrc())};const dayKey=d=>\`\${d.getFullYear()}-\${String(d.getMonth()+1).padStart(2,'0')}-\${String(d.getDate()).padStart(2,'0')}\`;
+      const dt=eval('('+m+')');
+      console.log(JSON.stringify(['2024/03/14','2024-3-4','2024-03-14T00:00:00+00:00','March 4, 2024','2024/13/40',''].map(dt)))`], { env: { ...process.env, TZ: tz } }).toString().trim();
+    assert.deepEqual(JSON.parse(out), ['2024-03-14', '2024-03-04', '2024-03-14', '2024-03-04', null, null], tz);
+  }
 });

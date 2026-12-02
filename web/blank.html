@@ -897,6 +897,7 @@ body.reading{overflow:hidden}
 .mgh{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);padding:10px 12px 4px}
 .more .mi{padding:7px 12px;font-size:14px}.more .mi small{font-size:12px;line-height:1.35}
 @media (max-width:760px){.mgrid{grid-template-columns:1fr}.more .menu{position:fixed;left:10px;right:10px;top:auto;bottom:auto;margin-top:6px;min-width:0}}
+.ycard>.scroll{overflow-x:auto;overflow-y:visible;max-width:100%}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -2234,7 +2235,7 @@ $('rHist').addEventListener('click',async e=>{
 });
 $('cancel').onclick=closeBook;
 $('m').addEventListener('click',e=>{if(e.target===$("m"))closeBook()});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('phone').classList.contains('on')){$('phone').classList.remove('on');return}for(const m of ['dup','prt','keys'])if($(m).classList.contains('on')){$(m).classList.remove('on');return}if(selMode&&!document.querySelector('.modal.on')){selMode=false;selIds.clear();render();return}if($('libf').classList.contains('on')){$('libf').classList.remove('on');return}if($('scan').classList.contains('on')){scanStop();return}if($('share').classList.contains('on')){$('share').classList.remove('on');return}if($('kin').classList.contains('on')){$('kin').classList.remove('on');return}if($('pick').classList.contains('on')){$('pick').classList.remove('on');return}if($('cvPick').classList.contains('on')){closeCvPick();return}if($('clib').classList.contains('on')){$('clib').classList.remove('on');return}if($('inst').classList.contains('on')){$('inst').classList.remove('on');return}if($('dl').classList.contains('on')){$('dl').classList.remove('on');return}if($('cov').classList.contains('on')){$('cov').classList.remove('on');return}if($('srch').classList.contains('on')){closeSearch();return}if($('ent').classList.contains('on')){closeEnt();return}if($('web').classList.contains('on')){$('web').classList.remove('on');return}if($('day').classList.contains('on')){$('day').classList.remove('on');dayOpen=null;return}closeBook();$('io').classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('phone').classList.contains('on')){$('phone').classList.remove('on');return}for(const m of ['dup','prt','keys'])if($(m).classList.contains('on')){$(m).classList.remove('on');return}if(selMode&&!document.querySelector('.modal.on')){selMode=false;selIds.clear();render();return}if($('libf').classList.contains('on')){$('libf').classList.remove('on');return}if($('bak').classList.contains('on')){$('bak').classList.remove('on');return}if($('scan').classList.contains('on')){scanStop();return}if($('share').classList.contains('on')){$('share').classList.remove('on');return}if($('kin').classList.contains('on')){$('kin').classList.remove('on');return}if($('pick').classList.contains('on')){$('pick').classList.remove('on');return}if($('cvPick').classList.contains('on')){closeCvPick();return}if($('clib').classList.contains('on')){$('clib').classList.remove('on');return}if($('inst').classList.contains('on')){$('inst').classList.remove('on');return}if($('dl').classList.contains('on')){$('dl').classList.remove('on');return}if($('cov').classList.contains('on')){$('cov').classList.remove('on');return}if($('srch').classList.contains('on')){closeSearch();return}if($('ent').classList.contains('on')){closeEnt();return}if($('web').classList.contains('on')){$('web').classList.remove('on');return}if($('day').classList.contains('on')){$('day').classList.remove('on');dayOpen=null;return}closeBook();$('io').classList.remove('on')});
 $('f').addEventListener('submit',async e=>{
  e.preventDefault();if(!canEdit)return;
  const raw={};F.forEach(k=>raw[k]=$(k).value);raw.rating=rating;
@@ -2343,7 +2344,10 @@ function importRows(rows){
   finished:ix('date read','last date read','finished','date finished','finish date','finished at','finished on','date completed','completed','end date','read date'),
   datesRead:ix('dates read'),started:ix('started','date started','start date','started at','started on'),progress:ix('progress'),
   mode:ix('mode'),format:ix('format','binding','edition format','reading format','read format'),series:ix('series','series name'),moods:ix('moods','mood'),pace:ix('pace'),seriesN:ix('seriesn','series number','series index','series #','number in series','book number')};
- const dt=v=>{const x=v&&new Date(String(v).replace(/\//g,'-'));return x&&!isNaN(x)?x.toISOString().slice(0,10):null};
+ // dates as written: "2024/03/14", "2024-3-4", "2024-03-14T00:00:00+00:00" keep their day in every time zone
+ const dt=v=>{const t=String(v||'').trim();if(!t)return null;const m=t.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
+  if(m){const y=+m[1],mo=+m[2],da=+m[3];return mo>=1&&mo<=12&&da>=1&&da<=31?`${m[1]}-${String(mo).padStart(2,'0')}-${String(da).padStart(2,'0')}`:null}
+  const x=new Date(t);return isNaN(x)?null:dayKey(x)};
  const isbnOk=v=>{const d=String(v||'').replace(/[^\dXx]/g,'');return /^(\d{9}[\dXx]|\d{13})$/.test(d)?d:''};
  const plain=h=>String(h||'').replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').trim();
  const books=rows.slice(1).map(r=>{
@@ -2353,10 +2357,11 @@ function importRows(rows){
   const spans=g('datesRead').split(/,\s*/).filter(Boolean);
   if(spans.length){const [s1,e1]=spans[spans.length-1].split(/\s*-\s*(?=\d{4})/);started=started||dt(s1);finished=finished||dt(e1)}
   const reads=spans.slice(0,-1).map(sp=>{const [a,z]=sp.split(/\s*-\s*(?=\d{4})/);return {s:dt(a),f:dt(z)}}).filter(r=>r.f);
-  const shelves=g('shelves').split(/[,;]/).map(x=>x.trim()).filter(x=>x&&!SHELF_SKIP.test(x));
+  const shelvesAll=g('shelves').split(/[,;]/).map(x=>x.trim()).filter(Boolean),shelves=shelvesAll.filter(x=>!SHELF_SKIP.test(x));
   const genre=g('genre')||shelves[0]||'';
   // shelves (Goodreads), tags (StoryGraph, Calibre) become your tags; ones that are just the genre are left out
-  const tagsIn=shelves.filter(x=>x!==genre).map(x=>x.replace(/-/g,' ')).filter(x=>!(GENRE_SET.has(canonGenre(x,''))&&canonGenre(x,'').toLowerCase()===x.toLowerCase()));
+  // a favourites shelf is never the genre, but it is worth keeping as a tag
+  const tagsIn=shelvesAll.filter(x=>x!==genre&&(!SHELF_SKIP.test(x)||/^favou?rites?$/i.test(x))).map(x=>x.replace(/-/g,' ')).filter(x=>!(GENRE_SET.has(canonGenre(x,''))&&canonGenre(x,'').toLowerCase()===x.toLowerCase()));
   const st=g('shelf').toLowerCase();
   const status=IMPORT_STATUS[st]||IMPORT_STATUS[st.replace(/_/g,'-')]||IMPORT_STATUS[st.replace(/[_-]+/g,' ')]||'unread';
   const added=dt(g('added'));
@@ -4303,7 +4308,7 @@ async function fetchFollowed(keys){
  const q=[...list];await Promise.all([0,1].map(async()=>{while(q.length){await one(q.shift());await sleep(250)}}));
 }
 try{const x=JSON.parse(localStorage.getItem(LS+'-newrel4')||'null');if(x&&Array.isArray(x.items))NEWREL=x}catch(e){}
-const dayKey=d=>d.toISOString().slice(0,10);
+const dayKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; // the local date, not UTC's
 // Open Library's subject names for the same genres
 const NEW_OL={'Fantasy':'fantasy','Science fiction':'science_fiction','Horror':'horror','Mystery & thriller':'thrillers','Romance':'romance','Romantasy':'romantasy','Historical fiction':'historical_fiction',
  'Literary fiction':'literary_fiction','Young adult':'young_adult_fiction',"Children's":'juvenile_fiction','Comics & graphic novels':'comics_&_graphic_novels','Poetry & drama':'poetry',
@@ -5797,7 +5802,7 @@ async function openReader(id){
 function rdFromOverall(x){const t=x*RD.total;let s=0;for(let i=0;i<RD.cum.length;i++)if(RD.cum[i]<=t)s=i;return [s,Math.max(0,Math.min(0.999,(t-RD.cum[s])/(RD.doc.sizes[s]||1)))]}
 const rdOverall=()=>RD.total?Math.min(1,(RD.cum[RD.s]+RD.f*RD.doc.sizes[RD.s])/RD.total):0;
 function closeReader(){
- if(!RD.open)return;rdSpeakStop();rdSavePos(true);RD.open=false;
+ if(!RD.open)return;clearTimeout(rdRelayT);rdSpeakStop();rdSavePos(true);RD.open=false;
  rdEl().hidden=true;document.body.classList.remove('reading');$('rdStage').innerHTML='';
  if(RD.doc&&RD.doc.close)RD.doc.close();RD.doc=null;
  try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
@@ -6120,6 +6125,7 @@ let rdRelayT=0,rdStripT=0;
 async function rdRelayout(keep=true){
  if(!RD.flow)return;const off=keep?rdPageStartOffset():0;
  RD.root.querySelector('style').textContent=rdCSS();await rdLayout();
+ if(!RD.open||!RD.doc)return; // closed while laying out
  if(keep)rdGoOffset(off);rdUpdateChrome()}
 function rdSet(k,v,instant){RS[k]=v;rdSaveSettings();
  if(k==='theme'||k==='bright'){rdApplyTheme();if(k==='theme')rdRenderSettings();return}
@@ -6219,7 +6225,7 @@ async function makeBackup(withImg){
    try{const r=await fetch('/_blob/'+id);if(!r.ok)continue;const b=await r.blob();o.blobs[id]=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)})}catch(e){}}}
  return JSON.stringify(o);
 }
-const bakName=()=>`storytime-backup-${new Date().toISOString().slice(0,10)}.json`;
+const bakName=()=>`storytime-backup-${today()}.json`;
 $('bakBtn').onclick=()=>{$('moreMenu').open=false;$('bakMsg').textContent='';$('bakText').hidden=true;$('bakGo').hidden=true;
  for(const id of ['bakOpen','bakPaste'])$(id).hidden=!canEdit;$('bak').classList.add('on')};
 $('bakClose').onclick=()=>$('bak').classList.remove('on');
