@@ -888,6 +888,15 @@ body.reading{overflow:hidden}
 .rdrow>div{flex:1;min-width:180px}.rdrow .hint{margin:2px 0 0}
 .rdtag{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--acc);cursor:pointer;margin-left:6px;vertical-align:middle}
 .morer{display:flex;justify-content:center;padding:14px 0;grid-column:1/-1;flex-basis:100%;width:100%}tr.morer td{text-align:center;padding:14px 0}tr.morer:hover{background:none}
+/* More menu: grouped, in columns where there's room */
+.more .menu{display:block;max-height:calc(100vh - 120px);max-height:calc(100dvh - 120px);overflow:auto;overscroll-behavior:contain;padding:8px}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(220px,1fr));gap:4px 10px}
+@media (min-width:1100px){.mgrid{grid-template-columns:repeat(4,minmax(228px,1fr))}}
+.mgrp{display:grid;align-content:start}
+.mgrp:not(:has(.mi:not([hidden]))){display:none}
+.mgh{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);padding:10px 12px 4px}
+.more .mi{padding:7px 12px;font-size:14px}.more .mi small{font-size:12px;line-height:1.35}
+@media (max-width:760px){.mgrid{grid-template-columns:1fr}.more .menu{position:fixed;left:10px;right:10px;top:auto;bottom:auto;margin-top:6px;min-width:0}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -903,26 +912,36 @@ body.reading{overflow:hidden}
    <button class="pri" id="addBtn">Add a book</button>
    <details class="more" id="moreMenu"><summary class="btn">More<span aria-hidden="true">▾</span></summary>
     <div class="menu" role="menu">
-     <label class="mi" id="ebHead" role="menuitem"><input type="file" id="ebMany" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,.txt,application/epub+zip,application/pdf,application/x-mobipocket-ebook,text/plain" multiple hidden>Add ebook files<small>EPUB, PDF, Kindle</small></label>
-     <button type="button" class="mi" id="importBtn" role="menuitem">Import a list<small>Goodreads, StoryGraph, Calibre or any CSV</small></button>
-     <button type="button" class="mi" id="installMi" role="menuitem">Install as app<small id="installMiSub">Its own window and icon on your computer</small></button>
-     <button type="button" class="mi" id="renameBtn" role="menuitem">Rename<small>Call your library whatever you like</small></button>
-     <button type="button" class="mi" id="themeBtn" role="menuitem">Theme<small>Beach, forest, mountains, volcano, patio, campfire, galaxy</small></button>
-     <button type="button" class="mi" id="genreBtn" role="menuitem" hidden>Fill in missing genres<small>Look up a genre for every book without one</small></button>
-     <button type="button" class="mi" id="clibBtn" role="menuitem">Cover library<small>Every cover stored for any book</small></button>
-     <button type="button" class="mi" id="dlBtn" role="menuitem">Download covers<small>Find covers online for your books</small></button>
-     <button type="button" class="mi" id="covBtn" role="menuitem">Import covers<small>Images or ebooks, matched to your books</small></button>
-     <button type="button" class="mi" id="dupBtn" role="menuitem">Find duplicates<small>The same book entered twice, merged into one</small></button>
-     <button type="button" class="mi" id="printBtn" role="menuitem">Print a list<small>Your shelf, TBR or wishlist, on paper or as a PDF</small></button>
-     <button type="button" class="mi" id="keysBtn" role="menuitem">Keyboard shortcuts<small>Press ? any time</small></button>
-     <button type="button" class="mi" id="scanBtn" role="menuitem">Scan barcodes<small>Add books by holding them up to your camera</small></button>
-     <button type="button" class="mi" id="kinBtn" role="menuitem">Import highlights<small>From a Kindle or Kobo e-reader</small></button>
-     <button type="button" class="mi" id="exportBtn" role="menuitem">Export<small>Copy your catalog as CSV</small></button>
-     <button type="button" class="mi" id="phoneBtn" role="menuitem" hidden>Use on your phone<small>Open your library on a phone or tablet on the same Wi-Fi</small></button>
-     <button type="button" class="mi" id="libBtn" role="menuitem" hidden>Library folder<small>Keep your library in a synced folder to share it between computers</small></button>
-     <button type="button" class="mi" id="bakBtn" role="menuitem">Back up or restore<small>Everything in one file — move your library to another copy</small></button>
-     <label class="mi mchk" id="updBtn" role="menuitemcheckbox" hidden><input type="checkbox" id="updChk"><span>Update notices<small id="updSub">Checks GitHub once a day for a new version</small></span></label>
-     <a class="mi" id="bugBtn" role="menuitem" href="https://github.com/mechplaysgames/Storytime/issues/new/choose" target="_blank" rel="noopener noreferrer">Report a problem<small>Opens a form on GitHub</small></a>
+     <div class="mgrid">
+      <div class="mgrp" role="group" aria-labelledby="mg0"><div class="mgh" id="mg0">Add books</div>
+       <button type="button" class="mi" id="scanBtn" role="menuitem">Scan barcodes<small>Hold books up to your camera</small></button>
+       <button type="button" class="mi" id="importBtn" role="menuitem">Import a list<small>Goodreads, StoryGraph, Calibre, CSV</small></button>
+       <label class="mi" id="ebHead" role="menuitem"><input type="file" id="ebMany" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,.txt,application/epub+zip,application/pdf,application/x-mobipocket-ebook,text/plain" multiple hidden>Add ebook files<small>EPUB, PDF, Kindle</small></label>
+       <button type="button" class="mi" id="kinBtn" role="menuitem">Import highlights<small>From a Kindle or Kobo</small></button>
+      </div>
+      <div class="mgrp" role="group" aria-labelledby="mg1"><div class="mgh" id="mg1">Tidy up</div>
+       <button type="button" class="mi" id="dupBtn" role="menuitem">Find duplicates<small>Merge books entered twice</small></button>
+       <button type="button" class="mi" id="genreBtn" role="menuitem" hidden>Fill in missing genres<small>For books that have none</small></button>
+       <button type="button" class="mi" id="dlBtn" role="menuitem">Download covers<small>Find covers online</small></button>
+       <button type="button" class="mi" id="covBtn" role="menuitem">Import covers<small>From images or ebooks</small></button>
+       <button type="button" class="mi" id="clibBtn" role="menuitem">Cover library<small>Every cover you’ve stored</small></button>
+      </div>
+      <div class="mgrp" role="group" aria-labelledby="mg2"><div class="mgh" id="mg2">Save &amp; share</div>
+       <button type="button" class="mi" id="bakBtn" role="menuitem">Back up or restore<small>Everything in one file</small></button>
+       <button type="button" class="mi" id="exportBtn" role="menuitem">Export as CSV<small>Open it in a spreadsheet</small></button>
+       <button type="button" class="mi" id="printBtn" role="menuitem">Print a list<small>On paper or as a PDF</small></button>
+       <button type="button" class="mi" id="phoneBtn" role="menuitem" hidden>Use on your phone<small>Open it on the same Wi-Fi</small></button>
+       <button type="button" class="mi" id="libBtn" role="menuitem" hidden>Library folder<small>Share it between computers</small></button>
+      </div>
+      <div class="mgrp" role="group" aria-labelledby="mg3"><div class="mgh" id="mg3">Settings &amp; help</div>
+       <button type="button" class="mi" id="themeBtn" role="menuitem">Theme<small>Beach, forest, galaxy and more</small></button>
+       <button type="button" class="mi" id="renameBtn" role="menuitem">Rename<small>Name your library</small></button>
+       <button type="button" class="mi" id="installMi" role="menuitem">Install as app<small id="installMiSub">Its own window and icon</small></button>
+       <label class="mi mchk" id="updBtn" role="menuitemcheckbox" hidden><input type="checkbox" id="updChk"><span>Update notices<small id="updSub">Checks GitHub once a day</small></span></label>
+       <button type="button" class="mi" id="keysBtn" role="menuitem">Keyboard shortcuts<small>Press ? any time</small></button>
+       <a class="mi" id="bugBtn" role="menuitem" href="https://github.com/mechplaysgames/Storytime/issues/new/choose" target="_blank" rel="noopener noreferrer">Report a problem<small>Opens a form on GitHub</small></a>
+      </div>
+     </div>
      <div class="mver">Storytime <span id="appVer"></span> · <a href="https://github.com/mechplaysgames/Storytime" target="_blank" rel="noopener noreferrer">Source &amp; downloads</a> · MIT</div>
     </div></details>
   </div>
@@ -5577,6 +5596,9 @@ document.addEventListener('click',e=>{const m=$('moreMenu');if(m.open&&!m.contai
 $('moreMenu').addEventListener('click',e=>{if(e.target.closest('.mi')&&!e.target.closest('label'))$('moreMenu').open=false});
 $('ebMany').addEventListener('change',()=>{$('moreMenu').open=false});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('moreMenu').open){$('moreMenu').open=false;$('moreMenu').querySelector('summary').focus()}});
+$('moreMenu').addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key)||!$('moreMenu').open)return;
+ const it=[...$('moreMenu').querySelectorAll('.menu .mi')].filter(x=>x.offsetParent),i=it.indexOf(document.activeElement.closest('.mi'));if(!it.length)return;e.preventDefault();
+ const n=e.key==='Home'?0:e.key==='End'?it.length-1:e.key==='ArrowDown'?(i+1)%it.length:(i<=0?it.length-1:i-1);it[n].tabIndex=0;it[n].focus()});
 
 /* ---------- the reader: read EPUB and text files right here ---------- */
 const RD_DEF={strip:'',font:'literata',size:19,lh:1.6,margin:7,align:'justify',hyph:true,indent:true,layout:'auto',theme:'paper',bright:100,wpm:250,rate:1,voice:''};
@@ -6252,7 +6274,7 @@ $('bugBtn').href='https://github.com/'+REPO+'/issues/new?template=bug.yml&versio
 const verNum=v=>String(v||'').replace(/^v/i,'').split(/[.+-]/).slice(0,3).map(n=>parseInt(n,10)||0);
 const newerVer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]>y[i]}return false};
 const updOn=()=>{try{return localStorage.getItem(LS+'-upd')!=='off'}catch(e){return true}};
-function updShow(){const on=updOn();$('updChk').checked=on;$('updBtn').setAttribute('aria-checked',on);$('updSub').textContent=on?'Checks GitHub once a day for a new version':'Off · tick to hear about new versions'}
+function updShow(){const on=updOn();$('updChk').checked=on;$('updBtn').setAttribute('aria-checked',on);$('updSub').textContent=on?'Checks GitHub once a day':'Off · tick to turn on'}
 async function updCheck(force){
  if(!window.__STORYTIME_STANDALONE||!updOn())return;
  try{const last=+localStorage.getItem(LS+'-updlast')||0;if(!force&&Date.now()-last<864e5)return;localStorage.setItem(LS+'-updlast',String(Date.now()))}catch(e){}
@@ -6531,7 +6553,7 @@ render();route();
  assets=a;drawCoverPrev();
  if(s){$('aiBtn').hidden=false;sampleOK=true;renderRecs()}
  $('genreBtn').hidden=!(s||mc);
- if(u){const c=await u.canEdit();if(c===false){canEdit=false;$('appName').classList.remove('can');$('appName').removeAttribute('title');$('renameBtn').hidden=true;$('editActs').querySelectorAll('#addBtn,#importBtn,#ebHead').forEach(b=>b.hidden=true);$('sub').textContent='Browse this library. Click any book for its catalog card.'}}
+ if(u){const c=await u.canEdit();if(c===false){canEdit=false;$('appName').classList.remove('can');$('appName').removeAttribute('title');$('renameBtn').hidden=true;$('editActs').querySelectorAll('#addBtn,#importBtn,#ebHead,#scanBtn,#kinBtn,#dupBtn,#genreBtn,#dlBtn,#covBtn').forEach(b=>b.hidden=true);$('sub').textContent='Browse this library. Click any book for its catalog card.'}}
  if(!d){useLocal('Saved in this browser only — sign in to keep your library everywhere.');return}
  db=d;col=db.collection('books');
  topRef=db.doc('meta/top5');nameRef=db.doc('meta/name');nameRef.onSnapshot(d=>{const n=d.exists&&d.data().name;if(n&&n!==appName&&$('appName').getAttribute('contenteditable')!=='true'){applyName(n);try{localStorage.setItem(LS+'-name',appName)}catch(e){}}},()=>{});rdRef=db.doc('meta/reader');rdRef.onSnapshot(d=>{if(d.exists){const x=d.data();delete x.at;const before=JSON.stringify(RS);RS={...RD_DEF,...x,wpm:RS.wpm};if(JSON.stringify(RS)!==before){try{localStorage.setItem(LS+'-reader',JSON.stringify(RS))}catch(e){}if(RD.open){rdApplyTheme();rdRelayout()}}}},()=>{});lookRef=db.doc('meta/look');lookRef.onSnapshot(d=>{const x=d.exists?d.data():{},l=x.look,m=x.mode;if(m&&m!==mode){applyMode(m);try{localStorage.setItem(LS+'-mode',m)}catch(e){}}if(l&&l!==look){applyLook(l);try{localStorage.setItem(LS+'-look',l)}catch(e){}}},()=>{});goalsRef=db.doc('meta/goals');

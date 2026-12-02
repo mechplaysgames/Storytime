@@ -4,6 +4,7 @@
 
 - **Faster with big libraries:** tested with 5,000 books. The list, cover grid, shelf and TBR queue now show 200 books at a time and add more as you scroll (or press J past the end), instead of drawing every book at once. A burst of saves redraws once, pages that aren't showing aren't redrawn, and checks for "already in your library" no longer compare every book one by one. With 5,000 books, typing a search, sorting, switching tabs and opening a book went from 1–4 seconds to under a quarter of a second; the library opens in under a second.
 - The keyboard highlight (J/K) stays on its book when the list redraws in the background.
+- **Tidier More menu:** its 20 items are grouped under Add books, Tidy up, Save & share and Settings & help, laid out in columns on wider screens, with one-line descriptions. It fits on screen (it used to run off the bottom), scrolls if it ever doesn't, and the arrow keys move through it. People viewing a shared library no longer see tools that would change it.
 - `tools/make_big_library.py` makes a large made-up library for testing.
 
 ## 1.2.0 (December 1, 2026)
