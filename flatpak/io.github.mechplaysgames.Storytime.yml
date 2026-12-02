@@ -3,12 +3,12 @@
 # The copy submitted to Flathub is the same, except its first source points at a release tag.
 id: io.github.mechplaysgames.Storytime
 runtime: org.freedesktop.Platform
-runtime-version: '25.08'
+runtime-version: '26.08'
 sdk: org.freedesktop.Sdk
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.golang
 base: org.electronjs.Electron2.BaseApp
-base-version: '25.08'
+base-version: '26.08'
 command: storytime
 separate-locales: false
 

@@ -35,6 +35,8 @@ jobs:
           manifest-path: flatpak/io.github.mechplaysgames.Storytime.yml
           cache-key: flatpak-builder-${{ github.sha }}
           upload-artifact: true
+          # Flathub copies the listing's screenshots to its own servers while building
+          mirror-screenshots-url: https://dl.flathub.org/media
 
       - name: Flathub's checks (manifest, listing and build)
         run: |
