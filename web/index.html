@@ -581,6 +581,7 @@ button.sm,.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
 .mi small{font-weight:400;font-size:13px;color:var(--mut)}
 .mi.mchk{grid-template-columns:auto 1fr;align-items:start;gap:10px}.mi.mchk span{display:grid}
 .mi.mchk input{all:revert;width:18px;height:18px;margin:2px 0 0;accent-color:var(--acc);cursor:pointer}a.mi{color:inherit;text-decoration:none}
+.mi.msel select{all:revert;margin-top:4px;font:inherit;font-size:13px;max-width:100%}
 .dpager{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:22px}
 .dpager button{min-width:40px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 .dpager button[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.dpager button:disabled{opacity:.4;cursor:default}
@@ -935,6 +936,7 @@ body.reading{overflow:hidden}
       </div>
       <div class="mgrp" role="group" aria-labelledby="mg3"><div class="mgh" id="mg3">Settings &amp; help</div>
        <button type="button" class="mi" id="themeBtn" role="menuitem">Theme<small>Beach, forest, galaxy and more</small></button>
+       <label class="mi msel" id="langMi" role="menuitem">Language<small><select id="langSel" data-noi18n aria-label="Language"></select></small></label>
        <button type="button" class="mi" id="renameBtn" role="menuitem">Rename<small>Name your library</small></button>
        <button type="button" class="mi" id="installMi" role="menuitem">Install as app<small id="installMiSub">Its own window and icon</small></button>
        <label class="mi mchk" id="updBtn" role="menuitemcheckbox" hidden><input type="checkbox" id="updChk"><span>Update notices<small id="updSub">Checks GitHub once a day</small></span></label>
@@ -1341,7 +1343,7 @@ body.reading{overflow:hidden}
 <div id="reader" class="reader" hidden role="dialog" aria-modal="true" aria-label="Reader">
  <div class="rdbar rdtop">
   <button type="button" class="rdib" id="rdClose" aria-label="Close the book" title="Close (Esc)">←</button>
-  <div class="rdt"><b id="rdTitle"></b><span id="rdSub"></span></div>
+  <div class="rdt"><b id="rdTitle" data-noi18n></b><span id="rdSub" data-noi18n></span></div>
   <button type="button" class="rdib" data-panel="toc" aria-pressed="false" title="Contents (T)" aria-label="Contents">☰</button>
   <button type="button" class="rdib" data-panel="search" aria-pressed="false" title="Search (/)" aria-label="Search">⌕</button>
   <button type="button" class="rdib" data-panel="notes" aria-pressed="false" title="Highlights &amp; notes" aria-label="Highlights and notes">✎</button>
@@ -1354,13 +1356,13 @@ body.reading{overflow:hidden}
  <div class="rdset" id="rdSet" hidden></div>
  <div class="rdmain">
   <button type="button" class="rdnav prev" id="rdPrevBtn" aria-label="Previous page">‹</button>
-  <div class="rdstage" id="rdStage" tabindex="-1"></div>
+  <div class="rdstage" id="rdStage" data-noi18n tabindex="-1"></div>
   <div class="rdspine" id="rdSpine" hidden aria-hidden="true"></div>
   <button type="button" class="rdnav next" id="rdNextBtn" aria-label="Next page">›</button>
   <div class="rddim" aria-hidden="true"></div>
  </div>
  <div class="rdbar rdbot">
-  <span class="rdchap" id="rdChap"></span>
+  <span class="rdchap" id="rdChap" data-noi18n></span>
   <input type="range" id="rdSlider" min="0" max="1000" value="0" aria-label="Place in the book">
   <span class="rdpct" id="rdPct">0%</span>
   <div class="rdinfo"><span id="rdPageInfo"></span><span id="rdTime"></span></div>
@@ -1440,6 +1442,278 @@ body.reading{overflow:hidden}
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
 <script>
+// Translations. The page is written in English; when another language is chosen, this swaps the
+// words on screen as they appear. Each language is a file in web/src/lang/ that fills in
+// I18N_LANGS[code] = {name, strings, patterns}:
+//   strings:  {"English text": "translation"}, matched against whole pieces of text
+//   patterns: {"Show {n} more": "Mostrar {} más"}. In the English, {} stands for any text, {n} for a
+//             number and {d} for something with a digit in it, like a date; use {n} and {d} wherever
+//             you can, so a book title can't be mistaken for the pattern. In the translation, {} fills
+//             in the pieces in order, or {1} {2} … pick them by place.
+// Book titles, authors, notes and anything else people typed are left alone: only text that
+// matches an entry exactly is changed, and the reader's pages, inputs and [data-noi18n] are skipped.
+const I18N_LANGS={};
+const I18N=(()=>{
+ const KEY='storytime-lang',ATTRS=['placeholder','title','aria-label','alt','data-tip'];
+ let lang='en',dict=null,pats=[],byWord=new Map(),obs=null,busy=false;
+ const done=new WeakMap();   // text node → the text we last put there (so our own change isn't redone)
+ const norm=s=>s.replace(/\s+/g,' ').trim();
+ const pick=()=>{let v='';try{v=localStorage.getItem(KEY)||''}catch(e){}
+  if(v)return v;const n=(navigator.language||'en').slice(0,2).toLowerCase();return I18N_LANGS[n]?n:'en'};
+ function compile(p){
+  // "Show {n} more" → /^Show (\d[\d.,]*) more$/ ; words outside the {} index it for a quick lookup
+  const CAP={'{}':'(.+?)','{n}':'(\\d[\\d.,\\u00a0\\u202f]*)','{d}':'(.*?\\d.*?)'};
+  const parts=p.split(/\{[nd]?\}/),caps=p.match(/\{[nd]?\}/g)||[];
+  const re=new RegExp('^'+parts.map((x,i)=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+(i<caps.length?CAP[caps[i]]:'')).join('')+'$');
+  const w=(parts.join(' ').toLowerCase().match(/[a-z’']{3,}/g)||[]).sort((a,b)=>b.length-a.length)[0]||'';
+  return {re,w};
+ }
+ function load(code){
+  const L=I18N_LANGS[code];dict=null;pats=[];byWord=new Map();
+  if(!L||code==='en')return;
+  dict=new Map(Object.entries(L.strings||{}).map(([k,v])=>[norm(k),v]));
+  for(const [k,v] of Object.entries(L.patterns||{})){const c=compile(norm(k));c.to=v;c.len=k.replace(/\{[nd]?\}/g,'').length;pats.push(c);
+   if(!byWord.has(c.w))byWord.set(c.w,[]);byWord.get(c.w).push(c)}
+ }
+ function fill(to,caps){let i=0;return to.replace(/\{(\d*|n|d)\}/g,(_,n)=>{const c=caps[/\d/.test(n)?+n-1:i++];return c==null?'':c})}
+ // translate one piece of text, or return null when there's nothing for it
+ const memo=new Map();   // text seen before → its translation (or null), so long lists are quick
+ function tr(s,deep=0){
+  if(!dict)return null;const k=norm(s);if(!k||!/[A-Za-z]/.test(k))return null;
+  const hit=dict.get(k);if(hit!=null)return hit;
+  if(deep>2)return null;
+  if(!deep){if(memo.has(k))return memo.get(k);if(memo.size>20000)memo.clear();const r=match(k,0);memo.set(k,r);return r}
+  return match(k,deep);
+ }
+ function match(k,deep){
+  // the most specific pattern wins: try the ones with the most fixed text first
+  const cand=[];for(const w of new Set([...(k.toLowerCase().match(/[a-z’']{3,}/g)||[]),''])){const l=byWord.get(w);if(l)cand.push(...l)}
+  cand.sort((a,b)=>b.len-a.len);
+  {for(const p of cand){const m=p.re.exec(k);if(!m)continue;
+    // a piece that is itself something to translate (a status, a month) is translated too
+    const caps=m.slice(1).map(c=>{const t=tr(c,deep+1);return t==null?c:t});
+    return fill(p.to,caps)}}
+  return null;
+ }
+ // places whose text is never translated: the reader's pages, code, inputs and anything marked data-noi18n
+ const SKIPSEL='[data-noi18n],script,style,textarea,code,pre,svg,canvas,video,audio,iframe,[contenteditable]:not([contenteditable=false])';
+ const ATTRSEL=ATTRS.map(a=>`[${a}]`).join(',')+',input[type=button],input[type=submit]';
+ const skip=el=>!el||!!el.closest(SKIPSEL);
+ function textNode(n){
+  const v=n.nodeValue;if(done.get(n)===v)return;
+  const t=tr(v);if(t==null){done.delete(n);return}
+  // an <option> without a value uses its text as the value: keep the English there so the app still finds it
+  const o=n.parentElement;if(o&&o.nodeName==='OPTION'&&!o.hasAttribute('value'))o.setAttribute('value',o.value);
+  const m=/^(\s*)[\s\S]*?(\s*)$/.exec(v),out=m[1]+t+m[2];done.set(n,out);if(out!==v)n.nodeValue=out;
+ }
+ function attrs(el){
+  for(const a of ATTRS){const v=el.getAttribute(a);if(!v)continue;const t=tr(v);if(t!=null&&t!==v)el.setAttribute(a,t)}
+  if(el.nodeName==='INPUT'&&(el.type==='button'||el.type==='submit')&&el.value){const t=tr(el.value);if(t!=null)el.value=t}
+ }
+ function walk(root){
+  if(root.nodeType===3){if(!skip(root.parentElement))textNode(root);return}
+  if(root.nodeType!==1||skip(root))return;
+  const inner=!!root.querySelector(SKIPSEL);   // only check each node's ancestors when there's something to skip
+  attrs(root);for(const el of root.querySelectorAll(ATTRSEL))if(!inner||!skip(el))attrs(el);
+  const it=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  for(let n=it.nextNode();n;n=it.nextNode()){if(!/[A-Za-z]/.test(n.nodeValue))continue;if(inner&&skip(n.parentElement))continue;textNode(n)}
+ }
+ function onMut(list){
+  if(busy)return;busy=true;
+  try{for(const m of list){
+   if(m.type==='childList')m.addedNodes.forEach(walk);
+   else if(m.type==='characterData'){if(!skip(m.target.parentElement))textNode(m.target)}
+   else if(m.type==='attributes'&&!skip(m.target)){const v=m.target.getAttribute(m.attributeName);if(v){const t=tr(v);if(t!=null&&t!==v)m.target.setAttribute(m.attributeName,t)}}
+  }}finally{obs.takeRecords();busy=false}
+ }
+ function start(){
+  lang=pick();load(lang);
+  document.documentElement.lang=lang;
+  if(!dict)return;
+  walk(document.body);const tt=tr(document.title);if(tt)document.title=tt;
+  obs=new MutationObserver(onMut);
+  obs.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS});
+ }
+ queueMicrotask(start);
+ return {
+  get lang(){return lang},
+  // the locale for dates: the chosen language, or the computer's own when it's English
+  get locale(){const l=dict?lang:pick();return l==='en'||!I18N_LANGS[l]?undefined:l},
+  t:s=>{const r=tr(String(s));return r==null?s:r},
+  list:()=>[['en','English'],...Object.entries(I18N_LANGS).map(([k,L])=>[k,L.name])],
+  set(code){try{code==='auto'?localStorage.removeItem(KEY):localStorage.setItem(KEY,code)}catch(e){}location.reload()},
+  chosen(){try{return localStorage.getItem(KEY)||'auto'}catch(e){return 'auto'}},
+  // for tests and for finding text that still needs translating
+  _tr:tr,_load:load,
+ };
+})();
+const _t=I18N.t;
+// Spanish. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
+// (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
+I18N_LANGS.es={name:"Español",
+strings:{
+// ── pages and the top of the screen
+"Library":"Biblioteca","Calendar":"Calendario","For you":"Para ti","Discover":"Descubrir","New releases":"Novedades","Authors":"Autores","Publishers":"Editoriales","Years":"Años","Series":"Series","Storytime":"Storytime",
+"My library":"Mi biblioteca","Every book you own, read, lend or want — on one shelf.":"Todos los libros que tienes, lees, prestas o quieres, en una sola estantería.",
+"Add a book":"Añadir un libro","More":"Más","Search":"Buscar","Search (/)":"Buscar (/)","Search books and authors":"Buscar libros y autores","Search books and authors…":"Buscar libros y autores…","Search your library":"Buscar en tu biblioteca",
+"Search your library, or find any book or author — title, author, topic…":"Busca en tu biblioteca o encuentra cualquier libro o autor: título, autor, tema…","Close search":"Cerrar la búsqueda",
+"Demo: your changes are saved in this browser only.":"Demo: tus cambios se guardan solo en este navegador.","Start over":"Empezar de nuevo","Get Storytime":"Consigue Storytime",
+"Pages":"Páginas","Sections":"Secciones",
+// ── the More menu
+"Add books":"Añadir libros","Scan barcodes":"Escanear códigos de barras","Hold books up to your camera":"Muestra los libros a tu cámara","Import a list":"Importar una lista","Goodreads, StoryGraph, Calibre, CSV":"Goodreads, StoryGraph, Calibre, CSV",
+"Add ebook files":"Añadir libros electrónicos","EPUB, PDF, Kindle":"EPUB, PDF, Kindle","Import highlights":"Importar subrayados","From a Kindle or Kobo":"De un Kindle o Kobo",
+"Tidy up":"Ordenar","Find duplicates":"Buscar duplicados","Merge books entered twice":"Une libros añadidos dos veces","Fill in missing genres":"Completar géneros que faltan","For books that have none":"Para libros sin género",
+"Download covers":"Descargar portadas","Find covers online":"Busca portadas en internet","Import covers":"Importar portadas","From images or ebooks":"De imágenes o libros electrónicos","Cover library":"Biblioteca de portadas","Every cover you’ve stored":"Todas las portadas que has guardado",
+"Save & share":"Guardar y compartir","Back up or restore":"Copia de seguridad","Everything in one file":"Todo en un archivo","Export as CSV":"Exportar como CSV","Open it in a spreadsheet":"Ábrelo en una hoja de cálculo","Print a list":"Imprimir una lista","On paper or as a PDF":"En papel o como PDF",
+"Use on your phone":"Usar en el móvil","Open it on the same Wi-Fi":"Ábrelo en la misma red wifi","Library folder":"Carpeta de la biblioteca","Share it between computers":"Compártela entre ordenadores",
+"Settings & help":"Ajustes y ayuda","Theme":"Tema","Beach, forest, galaxy and more":"Playa, bosque, galaxia y más","Language":"Idioma","Automatic":"Automático","Rename":"Cambiar nombre","Name your library":"Ponle nombre a tu biblioteca",
+"Install as app":"Instalar como app","Its own window and icon":"Con su propia ventana e icono","Update notices":"Avisos de actualización","Checks GitHub once a day":"Consulta GitHub una vez al día","Keyboard shortcuts":"Atajos de teclado","Press ? any time":"Pulsa ? cuando quieras",
+"Report a problem":"Informar de un problema","Opens a form on GitHub":"Abre un formulario en GitHub","Source & downloads":"Código y descargas","· MIT":"· MIT",
+// ── statuses and filters
+"On the shelf":"En la estantería","To be read":"Por leer","to be read":"por leer","Reading now":"Leyendo ahora","reading now":"leyendo ahora","Read":"Leído","Did not finish":"No terminado","Didn’t finish":"No lo terminé","Interested":"Me interesa","Wishlist":"Lista de deseos","Lent out":"Prestado","Lent":"Prestado","DNF":"Abandonado",
+"All":"Todos","TBR":"Pendientes","Reading":"Leyendo","All books":"Todos los libros","All genres":"Todos los géneros","All tags":"Todas las etiquetas","All series":"Todas las series","All statuses":"Todos los estados","Any length":"Cualquier extensión","Any mood":"Cualquier tono","Any genre":"Cualquier género",
+"Filter by genre":"Filtrar por género","Filter by status":"Filtrar por estado","Filter by tag":"Filtrar por etiqueta","Recently added":"Añadidos recientemente","Title A–Z":"Título A–Z","Author A–Z":"Autor A–Z","Name A–Z":"Nombre A–Z","Rating: highest first":"Valoración: más alta primero","Rating: lowest first":"Valoración: más baja primero",
+"Search title, author, ISBN, notes…":"Buscar título, autor, ISBN, notas…","Search titles and authors…":"Buscar títulos y autores…","No books match these filters.":"Ningún libro coincide con estos filtros.","No books yet":"Aún no hay libros",
+"☑ Select":"☑ Seleccionar","☰ List":"☰ Lista","▦ Covers":"▦ Portadas","List":"Lista","Covers":"Portadas","Shelf":"Estantería","Bookshelf":"Estantería","Cover size":"Tamaño de portada","Small covers":"Portadas pequeñas","Medium covers":"Portadas medianas","Large covers":"Portadas grandes","Show books as":"Mostrar libros como",
+"books":"libros","pages":"páginas","average rating":"valoración media","reading days":"días de lectura","pages read":"páginas leídas","books finished":"libros terminados","on average":"de media","pages a day":"páginas al día","average length":"extensión media","pages per finished book":"páginas por libro terminado","covers stored":"portadas guardadas","timed reading":"lectura cronometrada","from your logged progress":"según tu progreso registrado",
+"Select books to change many at once":"Selecciona libros para cambiar varios a la vez","Select the book (for changing many at once)":"Seleccionar el libro (para cambiar varios a la vez)","Select all shown":"Seleccionar los mostrados","Change the selected books":"Cambiar los libros seleccionados","Set status":"Cambiar estado","Set genre":"Cambiar género","Set status…":"Cambiar estado…","Set genre…":"Cambiar género…","Add tag":"Añadir etiqueta","Remove tag":"Quitar etiqueta","Remove from library":"Quitar de la biblioteca",
+"Book":"Libro","Title":"Título","Author":"Autor","Genre":"Género","Status":"Estado","Rating":"Valoración","Year":"Año","Shelf / location":"Estantería / ubicación","Progress":"Progreso","Tags":"Etiquetas","Tag":"Etiqueta","Format":"Formato","Publisher":"Editorial","Notes":"Notas","Order":"Orden","Name":"Nombre","Time":"Tiempo","Page":"Página","Percent":"Porcentaje",
+"Not rated":"Sin valorar","Not started":"Sin empezar","Untitled":"Sin título","Hardcover":"Tapa dura","Paperback":"Tapa blanda","E-book":"Libro electrónico","Audiobook":"Audiolibro",
+// ── the book editor
+"Edit book":"Editar libro","Edit":"Editar","Save book":"Guardar libro","Save":"Guardar","Cancel":"Cancelar","Delete":"Eliminar","Close":"Cerrar","Done":"Hecho","Remove":"Quitar","Change":"Cambiar","Choose":"Elegir","Clear":"Borrar","Undo":"Deshacer","Add":"Añadir","Set":"Fijar","Update":"Actualizar","Restore":"Restaurar","Export":"Exportar","Import":"Importar","Print":"Imprimir","Show":"Mostrar","Start":"Empezar","Stop":"Parar","Today":"Hoy",
+"Add cover image":"Añadir portada","Find covers":"Buscar portadas","Remove cover":"Quitar portada","Upload a photo or a saved image. You can also paste an image here.":"Sube una foto o una imagen guardada. También puedes pegar una imagen aquí.","Choose a cover":"Elige una portada","Use this cover":"Usar esta portada","Add photo":"Añadir foto",
+"Author page":"Página del autor","Publisher page":"Página de la editorial","Fill in details from":"Completar datos desde","The internet":"Internet","A web page":"Una página web","An ebook file":"Un libro electrónico","Look up details":"Buscar datos","Use these details":"Usar estos datos","Use these":"Usar estos","Read details":"Leer datos",
+"Year published":"Año de publicación","Book number":"Número del libro","e.g. The Sun Eater":"p. ej. The Sun Eater","e.g. Living room, top shelf":"p. ej. Salón, balda de arriba","Shelf or location":"Estantería o ubicación","· your own labels, separated by commas":"· tus propias etiquetas, separadas por comas",
+"Track by":"Seguir por","Track by %":"Seguir por %","Track by page number or by percentage; reaching the end marks the book as read.":"Sigue por número de página o por porcentaje; al llegar al final, el libro se marca como leído.","Current page":"Página actual","% through":"% leído","% read":"% leído","For audiobooks: hours and minutes listened":"Para audiolibros: horas y minutos escuchados","Audiobook length, hours and minutes":"Duración del audiolibro, horas y minutos",
+"Started reading":"Empezado","Date finished":"Terminado el","Set or change when you read it. Adding a finish date marks the book as read.":"Indica o cambia cuándo lo leíste. Añadir una fecha de fin marca el libro como leído.","＋ Add an earlier read":"＋ Añadir una lectura anterior","＋ reread":"＋ relectura","Rereads":"Relecturas",
+"Your rating":"Tu valoración","Click or drag across the stars — each star splits into quarters. Arrow keys work too.":"Haz clic o arrastra sobre las estrellas; cada una se divide en cuartos. También funcionan las flechas.","Why did you stop?":"¿Por qué lo dejaste?","e.g. Too slow, not in the mood, lost interest in the middle":"p. ej. Muy lento, no era el momento, perdí el interés a mitad",
+"Lent to":"Prestado a","Due back":"Devolución","Thoughts":"Reflexiones","Add a thought":"Añadir una reflexión","Add thought":"Añadir reflexión","Save the book first, then add thoughts as you read.":"Guarda primero el libro y luego añade reflexiones mientras lees.","Order thoughts":"Ordenar reflexiones","By place in book":"Por lugar en el libro","Written at":"Escrita en","Where your thoughts sit in the book":"Dónde están tus reflexiones en el libro",
+"No thoughts yet. Jot one down whenever something strikes you — it’ll be pinned to where you are in the book.":"Aún no hay reflexiones. Apunta una cuando algo te llame la atención: quedará fijada donde vas del libro.",
+"Read in Storytime":"Leer en Storytime","Attach file":"Adjuntar archivo","Remove file":"Quitar archivo","Attach the EPUB or text file to read this book here.":"Adjunta el archivo EPUB o de texto para leer este libro aquí.","Start reading":"Empezar a leer","📖 Read":"📖 Leer","Open the book":"Abrir el libro",
+"Mark as finished":"Marcar como terminado","↻ Read it again":"↻ Volver a leerlo","⏱ Start timer":"⏱ Iniciar cronómetro","Start or stop the reading timer":"Iniciar o parar el cronómetro de lectura","Highlights":"Subrayados","Highlights & notes":"Subrayados y notas","Highlights and notes":"Subrayados y notas",
+"Scan the barcode on the back of the book with your camera":"Escanea el código de barras de la contraportada con tu cámara","📷 Scan barcode":"📷 Escanear código","📷 Take a photo of the barcode":"📷 Hacer una foto del código","ISBN":"ISBN","(optional)":"(opcional)","Why it’s here (optional)":"Por qué está aquí (opcional)",
+"Add as: Interested":"Añadir como: Me interesa","Add as: On the shelf":"Añadir como: En la estantería","Add as: Read":"Añadir como: Leído","Add as: To be read":"Añadir como: Por leer","Add as: Wishlist":"Añadir como: Lista de deseos","Add to library":"Añadir a la biblioteca","In library":"En la biblioteca","In my library":"En mi biblioteca","In your library":"En tu biblioteca","Not in my library":"No está en mi biblioteca","You don’t have this one":"No tienes este",
+"Add: title — author":"Añadir: título — autor","Add to TBR: title — author":"Añadir a pendientes: título — autor","Add a book to your TBR":"Añadir un libro a tus pendientes","Add a book you're interested in":"Añade un libro que te interese","Up next":"A continuación","Next up:":"Siguiente:","Move up":"Subir","Move down":"Bajar",
+// ── stats strip and library notices
+"Goal:":"Objetivo:","Your reading goal — open Years":"Tu objetivo de lectura: abrir Años","Keep going":"Sigue así","Nice reading!":"¡Buena lectura!","Showing":"Mostrando",
+// ── calendar
+"Reading calendar":"Calendario de lectura","Previous month":"Mes anterior","Next month":"Mes siguiente","Add reading on this day":"Añadir lectura en este día","Don’t log this":"No registrar esto",
+"A cover appears on every day you logged progress. A red corner means you finished the book that day. Click a day to see it or add reading.":"Aparece una portada cada día que registraste progreso. Una esquina roja indica que terminaste el libro ese día. Haz clic en un día para verlo o añadir lectura.",
+"Mon":"lun","Tue":"mar","Wed":"mié","Thu":"jue","Fri":"vie","Sat":"sáb","Sun":"dom",
+"Jan":"ene","Feb":"feb","Mar":"mar","Apr":"abr","May":"may","Jun":"jun","Jul":"jul","Aug":"ago","Sep":"sep","Oct":"oct","Nov":"nov","Dec":"dic",
+// ── for you, discover, new releases
+"What should I read next?":"¿Qué leo ahora?","🎲 What should I read next?":"🎲 ¿Qué leo ahora?","🎲 Another one":"🎲 Otro","Not for me":"No es para mí","I’ve read it":"Ya lo he leído","Get recommendations":"Ver recomendaciones","Claude’s picks for you":"Lo que Claude elige para ti","Suggested from your ratings.":"Sugerencias según tus valoraciones.",
+"Popular books that match the genres and authors you’ve enjoyed lately.":"Libros populares que encajan con los géneros y autores que te han gustado últimamente.","Your taste lately:":"Tus gustos últimamente:","Your recent reads":"Tus lecturas recientes","Mood":"Tono","Pace":"Ritmo","Length":"Extensión","Short":"Corto","Medium":"Medio","Long":"Largo","Slow":"Lento","Fast":"Rápido",
+"challenging":"exigente","informative":"informativo","inspiring":"inspirador","lighthearted":"desenfadado","relaxing":"relajante","sad":"triste","funny":"divertido","hopeful":"esperanzador","dark":"oscuro","tense":"tenso","emotional":"emotivo","reflective":"reflexivo","adventurous":"aventurero","mysterious":"misterioso",
+"Book lists":"Listas de libros","Lists":"Listas","This list":"Esta lista","From popular lists":"De listas populares","Refresh live lists":"Actualizar listas en vivo","Every list together. Live lists come from Open Library; the rest were compiled by Claude.":"Todas las listas juntas. Las listas en vivo vienen de Open Library; las demás las preparó Claude.",
+"Search popular books":"Buscar libros populares","Most popular first":"Más populares primero","Highest rated":"Mejor valorados","Top rated":"Mejor valorados","Newest":"Más nuevos","Newest first":"Más nuevos primero","Oldest first":"Más antiguos primero","Coming soon first":"Próximos primero","Latest":"Más recientes",
+"All-time classics":"Clásicos de siempre","Book club favourites":"Favoritos de los clubes de lectura","Children’s favourites":"Favoritos infantiles","Modern literary fiction":"Ficción literaria moderna","Big ideas & history":"Grandes ideas e historia","Long books":"Libros largos","Short books":"Libros cortos","Written works in English":"Obras escritas en inglés","Everyone":"Todos",
+"Search new releases":"Buscar novedades","Out now":"Ya a la venta","Coming soon":"Próximamente","Out now and coming soon":"A la venta y próximamente","★ Your authors":"★ Tus autores","Looking up the newest books in every genre…":"Buscando los libros más nuevos de cada género…","Their newest books show up under New releases → Your authors":"Sus libros más nuevos aparecen en Novedades → Tus autores",
+// genres
+"Classics":"Clásicos","Classic":"Clásico","Fantasy":"Fantasía","Science fiction":"Ciencia ficción","Mystery & thriller":"Misterio y suspense","Horror":"Terror","Romance":"Romántica","Romantasy":"Romantasía","Romance & romantasy":"Romántica y romantasía","Children's":"Infantil","Historical fiction":"Ficción histórica","Literary fiction":"Ficción literaria","Young adult":"Juvenil",
+"Self-help & psychology":"Autoayuda y psicología","Biography & memoir":"Biografía y memorias","Memoir & biography":"Memorias y biografía","Comics & graphic novels":"Cómics y novela gráfica","Poetry & drama":"Poesía y teatro","Other fiction":"Otra ficción","Other nonfiction":"Otra no ficción","History":"Historia","Science":"Ciencia","Philosophy":"Filosofía","Poetry":"Poesía","Adventure":"Aventura","Mystery":"Misterio","Biography":"Biografía","Non-fiction":"No ficción",
+// ── authors and publishers
+"New author":"Nuevo autor","New publisher":"Nueva editorial","Search names, places, notes…":"Buscar nombres, lugares, notas…","Following":"Siguiendo","＋ Follow":"＋ Seguir","Show works":"Ver obras","With a record":"Con ficha","Different authors":"Autores distintos","Most books":"Más libros","Most read":"Más leídos","Delete record":"Eliminar ficha",
+"No publishers yet. They appear here as soon as a book names them.":"Aún no hay editoriales. Aparecen aquí en cuanto un libro indica una.",
+// ── years
+"Your year in books":"Tu año en libros","Previous year":"Año anterior","Next year":"Año siguiente","✨ Share my year":"✨ Compartir mi año","Share my year":"Compartir mi año","Month by month":"Mes a mes","Pages read each month · books finished above each bar":"Páginas leídas cada mes · libros terminados sobre cada barra",
+"Challenges":"Retos","Set yourself a challenge for the year":"Ponte un reto para el año","＋ Add challenge":"＋ Añadir reto","Kind of challenge":"Tipo de reto","Target":"Meta","Books in a genre":"Libros de un género","Books by an author":"Libros de un autor","Books in a series":"Libros de una serie","Books with a tag":"Libros con una etiqueta","Different genres":"Géneros distintos","How many":"Cuántos",
+"Genres":"Géneros","Most-read authors":"Autores más leídos","Your ratings":"Tus valoraciones","Longest":"El más largo","Shortest":"El más corto","Quickest read":"Lectura más rápida","First of the year":"El primero del año","Top genre":"Género principal","Favourite":"Favorito","Most-read author":"Autor más leído","Reading goal":"Objetivo de lectura","Avg length":"Extensión media","Avg rating":"Valoración media",
+"In the order you finished them":"En el orden en que los terminaste","Finished this year":"Terminados este año","All time":"Siempre","Every year":"Todos los años","Show books tagged reread":"Ver libros con la etiqueta relectura",
+"A picture of your year in books, ready to post or send.":"Una imagen de tu año en libros, lista para publicar o enviar.","Add “Made with Storytime” along the bottom":"Añadir «Hecho con Storytime» abajo","Drawing…":"Dibujando…","Save image":"Guardar imagen","Copy image":"Copiar imagen","Copy as text":"Copiar como texto",
+"in books":"en libros","book":"libro","reading day":"día de lectura","No books finished yet. Plenty of year left!":"Aún no has terminado ningún libro. ¡Queda mucho año!","Made with Storytime · mechplaysgames.github.io/Storytime":"Hecho con Storytime · mechplaysgames.github.io/Storytime",
+// ── top 5 and search
+"Top 5":"Top 5","Pick my own":"Elegir los míos","Finished":"Terminado",
+// ── reader
+"Reader":"Lector","Close the book":"Cerrar el libro","Close (Esc)":"Cerrar (Esc)","Read aloud":"Leer en voz alta","Full screen":"Pantalla completa","Full screen (F)":"Pantalla completa (F)","Text and layout":"Texto y diseño","Text and layout settings":"Ajustes de texto y diseño","Bookmark this page":"Marcar esta página","Bookmark this page (B)":"Marcar esta página (B)","Bookmarks":"Marcadores",
+"Contents":"Índice","Contents (T)":"Índice (T)","Close panel":"Cerrar panel","Place in the book":"Lugar en el libro","Place in book":"Lugar en el libro","Previous page":"Página anterior","Next page":"Página siguiente","You’ve reached the end.":"Has llegado al final.","How was it?":"¿Qué tal?","Progress slider":"Barra de progreso",
+"Layout":"Diseño","Font":"Letra","Heading":"Título","Day or night":"Día o noche","☀︎ Day":"☀︎ Día","☾ Night":"☾ Noche","Match my computer":"Como mi ordenador","Light":"Claro",
+// ── themes
+"Changes the colours throughout the library and adds a scene across the top. Every theme has a day and a night version — pick one, or let it follow your computer’s light or dark setting.":"Cambia los colores de toda la biblioteca y añade una escena arriba. Cada tema tiene versión de día y de noche: elige una o deja que siga el modo claro u oscuro de tu ordenador.",
+"Beach":"Playa","Forest":"Bosque","Galaxy":"Galaxia","Mountains":"Montañas","Volcano":"Volcán","Campfire":"Hoguera","Patio":"Patio","Sun, surf and sand":"Sol, olas y arena","Pines and deep greens":"Pinos y verdes intensos","Nebulae, planets and stardust":"Nebulosas, planetas y polvo de estrellas","Snowy ridges and cool blues":"Cumbres nevadas y azules fríos","Smouldering reds and basalt":"Rojos ardientes y basalto","Stars, embers and woodsmoke":"Estrellas, brasas y humo de leña","String lights and terracotta":"Guirnaldas de luces y terracota","Walnut shelves and oxblood":"Estantes de nogal y granate",
+// ── dialogs: backup, import, export, covers
+"A backup holds every book with its progress, ratings and thoughts, plus your authors, publishers, Top 5, goals, theme and cover library. Restore it in any copy of Storytime, including the Linux app.":"Una copia de seguridad guarda cada libro con su progreso, valoraciones y reflexiones, además de tus autores, editoriales, Top 5, objetivos, tema y biblioteca de portadas. Restáurala en cualquier copia de Storytime, incluida la app de Linux.",
+"Save backup file":"Guardar copia","Copy backup":"Copiar copia","Restore from a file…":"Restaurar desde un archivo…","Restore from pasted text…":"Restaurar desde texto pegado…","Include cover images, photos and book files (bigger file)":"Incluir portadas, fotos y archivos de libros (archivo más grande)",
+"Import books":"Importar libros","Choose files":"Elegir archivos","or drop them here":"o suéltalos aquí","or":"o",
+"Choose a Goodreads export (My Books → Import and export → Export library), a StoryGraph export (Manage account → Export StoryGraph library) or a Calibre catalog (Convert books → Create a catalog → CSV), and your shelves, ratings, reviews and dates come across. You can also paste any CSV with a Title column, or one book per line (“Title — Author”).":"Elige una exportación de Goodreads (My Books → Import and export → Export library), de StoryGraph (Manage account → Export StoryGraph library) o un catálogo de Calibre (Convert books → Create a catalog → CSV), y se traerán tus estanterías, valoraciones, reseñas y fechas. También puedes pegar cualquier CSV con una columna Title, o un libro por línea («Título — Autor»).",
+"Your catalog as CSV (the books currently shown). It is being copied to your clipboard; you can also select the text below.":"Tu catálogo en CSV (los libros mostrados ahora). Se está copiando al portapapeles; también puedes seleccionar el texto de abajo.","Copied to clipboard.":"Copiado al portapapeles.",
+"Save as PDF":"Guardar como PDF","as the printer to get a PDF instead.":"como impresora para obtener un PDF.","As shown in the library":"Como en la biblioteca","By title":"Por título","By author":"Por autor","By genre":"Por género","By series":"Por serie","Tick box":"Casilla",
+"Covers found":"Portadas encontradas","Search covers…":"Buscar portadas…","Search the cover library":"Buscar en la biblioteca de portadas","No covers stored yet.":"Aún no hay portadas guardadas.","Still missing a cover":"Aún sin portada","your books with a cover":"tus libros con portada","every book in the app":"cada libro de la app",
+"One cover per book, shared everywhere in the app — your shelf, Discover, For you, author pages and search. Covers you add to any book are saved here automatically, and new books pick them up.":"Una portada por libro, compartida en toda la app: tu estantería, Descubrir, Para ti, páginas de autor y búsqueda. Las portadas que añades a un libro se guardan aquí y los libros nuevos las usan.",
+"Also look for books that already have a cover":"Buscar también libros que ya tienen portada","Replace covers my books already have":"Reemplazar las portadas que ya tienen mis libros","Replace fields I’ve already filled":"Reemplazar los campos que ya he rellenado","Automatic downloads work in the Storytime app.":"Las descargas automáticas funcionan en la app de Storytime.",
+"No duplicates found. Every book is in your library once.":"No hay duplicados. Cada libro está una sola vez en tu biblioteca.","Merge all":"Unir todos","Every book already has a genre.":"Todos los libros tienen ya género.",
+"Drop ebooks to add them — EPUB and text files are ready to read right away":"Suelta libros electrónicos para añadirlos: los EPUB y archivos de texto se pueden leer al momento","EPUB · TXT · PDF · Kindle · or cover images: JPG · PNG":"EPUB · TXT · PDF · Kindle · o imágenes de portada: JPG · PNG",
+"Connect your e-reader to this computer with a USB cable, then choose:":"Conecta tu lector electrónico a este ordenador con un cable USB y elige:","Kindle:":"Kindle:","Kobo:":"Kobo:","Each highlight and note becomes a thought on the matching book.":"Cada subrayado y nota se convierte en una reflexión del libro correspondiente.","(a hidden folder: in the file chooser press":"(una carpeta oculta: en el selector de archivos pulsa","on a Mac, to see it)":"en un Mac, para verla)","on Linux, or":"en Linux, o",
+"Hold each book’s barcode up to your camera, inside the frame. Every book you scan is listed below; add them all at once when you’re done.":"Muestra el código de barras de cada libro a la cámara, dentro del marco. Cada libro escaneado aparece abajo; añádelos todos a la vez al terminar.","Hold the barcode on the back of a book up to your camera, inside the frame. Keep it steady and well lit.":"Muestra a la cámara el código de barras de la contraportada, dentro del marco. Mantenlo quieto y bien iluminado.","Add scanned books as":"Añadir los libros escaneados como","No camera found. Plug one in, or type the ISBN instead.":"No se encontró ninguna cámara. Conecta una o escribe el ISBN.","to add them all at once.":"para añadirlos todos a la vez.",
+"Get details from a web page":"Obtener datos de una página web","Grab book info":"Tomar datos del libro","Open the book’s page on any site and click":"Abre la página del libro en cualquier web y haz clic en",". It copies the page’s details.":". Copia los datos de la página.","drag this button to your bookmarks bar —":"arrastra este botón a tu barra de marcadores:","Can’t drag? Copy the code, make a new bookmark, and paste the code as its address (URL).":"¿No puedes arrastrarlo? Copia el código, crea un marcador nuevo y pega el código como dirección (URL).","Copy its code":"Copiar su código","Paste below. You can also paste a copied page (select all, copy) or just the page’s link.":"Pégalo abajo. También puedes pegar una página copiada (seleccionar todo, copiar) o solo su enlace.",
+"Image search ↗":"Buscar imágenes ↗","Open Library ↗":"Open Library ↗","Or find them yourself: open a link, save the cover image, then use":"O búscalas tú: abre un enlace, guarda la imagen de portada y luego usa","+ Add…":"+ Añadir…","). In a browser you can add covers with":"). En un navegador puedes añadir portadas con","To fill the gaps automatically, use the installed Storytime app (":"Para completar los huecos automáticamente, usa la app de Storytime instalada (","for desktop. On the first computer,":"de escritorio. En el primer ordenador,","move":"mueve","your library into the synced folder. On the others, choose the same folder and":"tu biblioteca a la carpeta sincronizada. En los demás, elige la misma carpeta y","use the library that’s there":"usa la biblioteca que hay allí",
+"A web page isn’t allowed to download pictures from other sites, but the installed app can — it fetches each cover on your computer and saves it to your library. Open this page in the Claude desktop app and choose":"Una página web no puede descargar imágenes de otros sitios, pero la app instalada sí: busca cada portada en tu ordenador y la guarda en tu biblioteca. Abre esta página en la app de escritorio de Claude y elige",
+", or with this command in a terminal (change the folder to yours):":", o con este comando en un terminal (cambia la carpeta por la tuya):",
+"Sharing your library between computers":"Compartir tu biblioteca entre ordenadores","Put your library in a folder that a sync app keeps the same on each computer:":"Pon tu biblioteca en una carpeta que una app de sincronización mantenga igual en cada ordenador:","Your books, covers and ebooks are saved in this folder:":"Tus libros, portadas y libros electrónicos se guardan en esta carpeta:","Shared folder":"Carpeta compartida","Folder":"Carpeta","Check folder":"Comprobar carpeta","Go back to the folder on this computer":"Volver a la carpeta de este ordenador","e.g. ~/Sync/Storytime":"p. ej. ~/Sync/Storytime",
+"Changes appear on the other computer within a few seconds of the sync app copying them. Avoid changing books on two computers in the same minute: if both save at once, the sync app keeps one version and sets the other aside as a conflict copy.":"Los cambios aparecen en el otro ordenador unos segundos después de que la app de sincronización los copie. Evita cambiar libros en dos ordenadores en el mismo minuto: si ambos guardan a la vez, la app conserva una versión y aparta la otra como copia en conflicto.",
+"This copy of Storytime is from Flathub, so it can only use folders you’ve given it access to. To use another folder, allow it first in":"Esta copia de Storytime viene de Flathub, así que solo puede usar las carpetas a las que le has dado acceso. Para usar otra carpeta, permítela primero en",
+"Open your library on a phone or tablet that’s on the same Wi-Fi as this computer. Everything stays on your computer; the phone just looks at it.":"Abre tu biblioteca en un móvil o tableta conectado a la misma wifi que este ordenador. Todo se queda en tu ordenador; el móvil solo la consulta.","Let phones on this Wi-Fi open my library":"Permitir que los móviles de esta wifi abran mi biblioteca","Only turn this on at home or on another network you trust: the connection between your phone and computer isn’t encrypted. Turning it off disconnects every phone.":"Actívalo solo en casa o en otra red de confianza: la conexión entre el móvil y el ordenador no está cifrada. Al desactivarlo se desconectan todos los móviles.",
+"Install Storytime as an app":"Instalar Storytime como app","Install Storytime as its own app on this computer":"Instala Storytime como app propia en este ordenador","Claude didn’t offer this page any install option, which usually means one of these:":"Claude no ofreció a esta página ninguna opción de instalación, lo que suele deberse a una de estas causas:","Desktop apps aren’t available for this account here.":"Las apps de escritorio no están disponibles para esta cuenta aquí.","On a Team or Enterprise plan, desktop apps may be switched off by your organization; an admin can turn them on.":"En un plan Team o Enterprise, tu organización puede haber desactivado las apps de escritorio; un administrador puede activarlas.","Your Claude desktop app is an older version — update it (Claude menu → Check for Updates) and reopen this page.":"Tu app de escritorio de Claude es una versión antigua: actualízala (menú Claude → Check for Updates) y vuelve a abrir esta página.","You’re signed out, or using a web browser rather than the Claude desktop app.":"Has cerrado sesión o usas un navegador en lugar de la app de escritorio de Claude.","Check again":"Comprobar de nuevo","Checking…":"Comprobando…",
+// ── keyboard shortcuts
+"Close whatever is open":"Cerrar lo que esté abierto","Go to Library, Calendar, New releases, Years, Authors":"Ir a Biblioteca, Calendario, Novedades, Años, Autores","Next and previous book in the list":"Libro siguiente y anterior de la lista","then":"luego","Shift":"Mayús","Enter":"Intro","Ctrl":"Ctrl","Cmd":"Cmd","Esc":"Esc","End":"Fin",
+// ── series
+"Search series":"Buscar series","Search series…":"Buscar series…","Find the other books":"Buscar los demás libros","Missing":"Faltan",
+// ── small bits
+"Click to rename":"Haz clic para cambiar el nombre","Next ›":"Siguiente ›","‹ Prev":"‹ Anterior","of":"de","through":"leído","p.":"p.","Copied.":"Copiado.","Copied your list.":"Lista copiada.","Saving…":"Guardando…","Searching…":"Buscando…","Working…":"Trabajando…","Reading…":"Leyendo…","Uploading…":"Subiendo…","Uploading":"Subiendo","Estimating…":"Calculando…","Merged.":"Unidos.","Restored.":"Restaurado.","New":"Nuevo","Not yet":"Aún no",
+"Lent out · Sam":"Prestado · Sam","Claude":"Claude",
+// ── messages
+"Add the audiobook’s length first — tap the title to edit the book.":"Añade primero la duración del audiolibro: toca el título para editar el libro.","Add the page count first — tap the title to edit the book.":"Añade primero el número de páginas: toca el título para editar el libro.","Added to your thoughts on this book.":"Añadido a tus reflexiones sobre este libro.","Added. Save to keep it.":"Añadido. Guarda para conservarlo.",
+"Asking Claude to read the page…":"Pidiendo a Claude que lea la página…","Attach an EPUB or text file to this book to read it here.":"Adjunta un EPUB o archivo de texto a este libro para leerlo aquí.","Bookmarklet code copied.":"Código del marcador copiado.","Browse this library. Click any book for its catalog card.":"Explora esta biblioteca. Haz clic en un libro para ver su ficha.",
+"Claude could not identify that book. Try adding the author.":"Claude no pudo identificar ese libro. Prueba a añadir el autor.","Claude is busy; showing what the page itself gave.":"Claude está ocupado; se muestra lo que ofrecía la propia página.","Copied. Paste it into a post or message.":"Copiado. Pégalo en una publicación o mensaje.","Copy didn’t work in this browser.":"No se pudo copiar en este navegador.","Copying images isn’t allowed here. Use Save image instead.":"Aquí no se pueden copiar imágenes. Usa Guardar imagen.",
+"Could not add it.":"No se pudo añadir.","Could not add it. Please try again.":"No se pudo añadir. Inténtalo de nuevo.","Could not delete.":"No se pudo eliminar.","Could not remove it.":"No se pudo quitar.","Could not remove it. Please try again.":"No se pudo quitar. Inténtalo de nuevo.","Could not reorder. Please try again.":"No se pudo reordenar. Inténtalo de nuevo.","Could not save progress. Please try again.":"No se pudo guardar el progreso. Inténtalo de nuevo.","Could not save that.":"No se pudo guardar.","Could not save the goal.":"No se pudo guardar el objetivo.","Could not save your Top 5. Please try again.":"No se pudo guardar tu Top 5. Inténtalo de nuevo.","Could not save. Please try again.":"No se pudo guardar. Inténtalo de nuevo.","Could not undo.":"No se pudo deshacer.",
+"Couldn’t check for updates.":"No se pudo buscar actualizaciones.","Couldn’t draw the picture.":"No se pudo dibujar la imagen.","Couldn’t find a confident match online. Check the title and author.":"No se encontró una coincidencia fiable en internet. Revisa el título y el autor.","Couldn’t look for covers just now.":"Ahora no se pueden buscar portadas.","Couldn’t make the backup.":"No se pudo hacer la copia de seguridad.","Couldn’t merge those.":"No se pudieron unir.","Couldn’t open that photo.":"No se pudo abrir esa foto.","Couldn’t reach GitHub to check for updates.":"No se pudo contactar con GitHub para buscar actualizaciones.","Couldn’t reach the Storytime app.":"No se pudo contactar con la app de Storytime.",
+"Couldn’t read a barcode in that photo. Try again closer, with the barcode filling most of the picture.":"No se pudo leer un código de barras en esa foto. Prueba más cerca, con el código ocupando casi toda la imagen.","Couldn’t read that Kobo file. Eject the Kobo safely from your computer first (so it finishes saving), then try again.":"No se pudo leer ese archivo del Kobo. Expulsa primero el Kobo de forma segura (para que termine de guardar) e inténtalo de nuevo.",
+"Cover added. Save the book to keep it.":"Portada añadida. Guarda el libro para conservarla.","Cover found in your cover library — save the book to keep it.":"Portada encontrada en tu biblioteca de portadas: guarda el libro para conservarla.","Cover removed from the cover library. Your books keep the covers they already have.":"Portada quitada de la biblioteca de portadas. Tus libros conservan las portadas que ya tienen.","Cover removed. Save the book to keep this.":"Portada quitada. Guarda el libro para conservar el cambio.","Cover storage is full.":"El espacio para portadas está lleno.",
+"Covers come from Open Library (by ISBN, then title and author) and Google Books. Untick any you want to skip.":"Las portadas vienen de Open Library (por ISBN y luego por título y autor) y de Google Books. Desmarca las que quieras omitir.","Covers need upload access, which isn’t available in this view.":"Las portadas necesitan permiso de subida, que no está disponible en esta vista.","Done. Reloading…":"Hecho. Recargando…","Drag the button to your bookmarks bar, then click it on a book’s page.":"Arrastra el botón a tu barra de marcadores y haz clic en él en la página de un libro.","Earlier read added. Save the book to keep it.":"Lectura anterior añadida. Guarda el libro para conservarla.",
+"File attached — you can read it now.":"Archivo adjuntado: ya puedes leerlo.","Finish a book or two (and rate them) — recommendations are built from your recent reads.":"Termina un libro o dos (y valóralos): las recomendaciones se basan en tus lecturas recientes.","Full screen isn’t available here.":"La pantalla completa no está disponible aquí.","Installing Storytime — it opens in its own window with its own icon.":"Instalando Storytime: se abre en su propia ventana con su propio icono.",
+"Looking for covers…":"Buscando portadas…","Looking it up online…":"Buscándolo en internet…","Looking it up…":"Buscándolo…","Looking them up…":"Buscándolos…","Looking up genres needs Claude or the Parallel connector.":"Para buscar géneros hace falta Claude o el conector Parallel.","Lookups aren’t available here.":"Las búsquedas no están disponibles aquí.",
+"No book details found there. Try the Grab book info bookmark on the book’s own page.":"No se encontraron datos del libro. Prueba el marcador Tomar datos del libro en la página del propio libro.","No books found in that text.":"No se encontraron libros en ese texto.","No covers found online for this book.":"No se encontraron portadas en internet para este libro.","No picks yet.":"Aún no hay elegidos.",
+"Only people who can edit this library can add books.":"Solo quien puede editar esta biblioteca puede añadir libros.","Only people who can edit this library can add covers.":"Solo quien puede editar esta biblioteca puede añadir portadas.","Opening the book…":"Abriendo el libro…","Paste something first.":"Pega algo primero.","Paste the backup, then press Restore.":"Pega la copia de seguridad y pulsa Restaurar.","Pick some books first.":"Elige algunos libros primero.","Printing isn’t available in this window.":"No se puede imprimir en esta ventana.",
+"Read aloud needs a text-to-speech voice on this computer.":"Leer en voz alta necesita una voz de síntesis en este ordenador.","Read removed. Save the book to keep the change.":"Lectura quitada. Guarda el libro para conservar el cambio.","Reading files…":"Leyendo archivos…","Reading the barcode…":"Leyendo el código de barras…","Reading your catalog…":"Leyendo tu catálogo…",
+"Saving covers needs edit access to this library.":"Guardar portadas requiere permiso de edición en esta biblioteca.","Saving covers needs edit access.":"Guardar portadas requiere permiso de edición.","Select all and copy.":"Selecciona todo y copia.","Select all the text above and copy it.":"Selecciona todo el texto de arriba y cópialo.","Select and copy the code in the box.":"Selecciona y copia el código del cuadro.","Start reading a book first, then time your sessions.":"Empieza a leer un libro y luego cronometra tus sesiones.","Stopped:":"Detenido:","Stopping after this one…":"Parando después de este…",
+"Storytime can read EPUB and text (.txt) files.":"Storytime puede leer archivos EPUB y de texto (.txt).","That isn’t a Storytime backup.":"Eso no es una copia de seguridad de Storytime.","That read’s start is after its finish.":"El inicio de esa lectura es posterior a su fin.","That’s the folder you’re using now.":"Esa es la carpeta que usas ahora.","The app couldn’t be installed here. Try from the Claude desktop app.":"No se pudo instalar la app aquí. Prueba desde la app de escritorio de Claude.","The file wasn’t saved. You can use Copy backup instead.":"No se guardó el archivo. Puedes usar Copiar copia.","The finish date is before the start date.":"La fecha de fin es anterior a la de inicio.","The image could not be uploaded.":"No se pudo subir la imagen.",
+"This computer doesn’t seem to be on a Wi-Fi or home network right now.":"Parece que este ordenador no está ahora en una wifi o red doméstica.","Those aren’t EPUB, PDF, Kindle or text files.":"Esos no son archivos EPUB, PDF, Kindle ni de texto.","Those aren’t images or ebook files.":"Esos no son imágenes ni libros electrónicos.","Those dates are in the future.":"Esas fechas son futuras.","Timer stopped. Nothing was logged.":"Cronómetro parado. No se registró nada.","Turned off. Phones are disconnected.":"Desactivado. Los móviles están desconectados.","Type a title or ISBN first.":"Escribe primero un título o ISBN.","Type at least two letters.":"Escribe al menos dos letras.","Type the title (or ISBN) first.":"Escribe primero el título (o el ISBN).",
+"Update notices are off.":"Los avisos de actualización están desactivados.","Uploading cover…":"Subiendo portada…","You have the latest version.":"Tienes la última versión.","curl isn’t available on this computer.":"curl no está disponible en este ordenador.","Mark books as read (or rate them) and they’ll be ready to rank here.":"Marca libros como leídos (o valóralos) y podrás ordenarlos aquí.",
+"Show less":"Mostrar menos","pages read · add the page count to see a percentage":"páginas leídas · añade el número de páginas para ver un porcentaje","Based on your most recent read":"Según tu lectura más reciente",
+"listened · add the audiobook’s length (hours:minutes)":"escuchado · añade la duración del audiolibro (horas:minutos)",
+"Books":"Libros","Covers stored":"Portadas guardadas","Currently reading":"Leyendo ahora","Favourites":"Favoritos","Include books on my shelf":"Incluir libros de mi estantería","On my shelf":"En mi estantería","Once:":"Una vez:","Pages read":"Páginas leídas","Reading now:":"Leyendo ahora:","Sort":"Ordenar","Started, not finished":"Empezado, sin terminar","how":"cómo","— they’re saved here too.":"— también se guardan aquí.","☆ Favourite":"☆ Favorito","★ Favourite":"★ Favorito",
+"medium pace":"ritmo medio","fast pace":"ritmo rápido","slow pace":"ritmo lento","· sample books by authors in the public domain. Your changes stay in this browser.":"· libros de muestra de autores de dominio público. Tus cambios se quedan en este navegador.",
+},
+patterns:{
+"Whole library ({n})":"Toda la biblioteca ({})",
+"What’s shown in the library now ({n})":"Lo que se muestra ahora en la biblioteca ({})",
+"Choose or drop cover images (JPG, PNG, WebP) or ebook files (EPUB, Kindle). Each one is matched to a book in your library — by ISBN, by the title and author inside an ebook, or by the file name, like “Piranesi.jpg”, “Susanna Clarke - Piranesi.png” or “{n}.jpg”. Check the matches, then import.":"Elige o suelta imágenes de portada (JPG, PNG, WebP) o libros electrónicos (EPUB, Kindle). Cada uno se empareja con un libro de tu biblioteca: por ISBN, por el título y autor del libro electrónico o por el nombre del archivo, como «Piranesi.jpg», «Susanna Clarke - Piranesi.png» o «{}jpg». Revisa las coincidencias e importa.",
+"Show {n} more · {n} left":"Mostrar {} más · quedan {}","Show {n} more":"Mostrar {} más","Show all {n} books":"Mostrar los {} libros","Showing {n} of {n} books":"Mostrando {} de {} libros","{n} of {n} books":"{} de {} libros","{n} of {n}":"{} de {}","of {n}":"de {}","of {n} so far":"de {} hasta ahora","{n}–{n} of {n}":"{}–{} de {}",
+"{n} selected":"{} seleccionados","{n} rated":"{} valorados","{n} stars":"{} estrellas","{n} out of {n} stars":"{} de {} estrellas","{n} sessions":"{} sesiones","Top {n}":"Top {}","Top {n} of":"Top {} de","Read {n}×":"Leído {}×",
+"Reading now ({n})":"Leyendo ahora ({})","Reading now · {n}%":"Leyendo ahora · {}%","Reading · {n}%":"Leyendo · {}%","Read ({n})":"Leído ({})","To be read ({n})":"Por leer ({})","On the shelf ({n})":"En la estantería ({})","Did not finish ({n})":"No terminado ({})","Interested ({n})":"Me interesa ({})","Wishlist ({n})":"Lista de deseos ({})","Lent out ({n})":"Prestado ({})","reread ({n})":"relectura ({})",
+"{n} behind pace · {n} to go":"{} por detrás del ritmo · faltan {}","{n} ahead of pace · {n} to go":"{} por delante del ritmo · faltan {}","{n} to go":"faltan {}","{n} pages to go":"faltan {} páginas","{n} pages":"{} páginas","{n} page":"{} página","{n} books":"{} libros","{n} book":"{} libro","{n} books · {n} pages":"{} libros · {} páginas","· {n} pages":"· {} páginas","· {n} days":"· {} días","· up to {n}":"· hasta {}",
+"{n} loan is overdue.":"{} préstamo está vencido.","{n} loans are overdue.":"{} préstamos están vencidos.","Overdue by {n} days (due {d})":"Vencido hace {} días (devolver el {})","Overdue by {n} day (due {d})":"Vencido hace {} día (devolver el {})","{} · overdue by {n} days (due {d})":"{} · vencido hace {} días (devolver el {})","{} · overdue by {n} day (due {d})":"{} · vencido hace {} día (devolver el {})",
+"{n} book on the go · {n}% average":"{} libro en curso · {}% de media","{n} books on the go · {n}% average":"{} libros en curso · {}% de media","{n} book · {n} read · {} ★":"{} libro · {} leído · {} ★","{n} books · {n} read · {} ★":"{} libros · {} leídos · {} ★","{n} book · {} ★":"{} libro · {} ★","{n} books · {} ★":"{} libros · {} ★",
+"{n} books finished in {n}":"{} libros terminados en {}","{n} book finished in {n}":"{} libro terminado en {}","{n} authors · {n} with a record":"{} autores · {} con ficha","{n} publishers · {n} with a record":"{} editoriales · {} con ficha","{n} series · {n} finished · {n} on the go":"{} series · {} terminadas · {} en curso",
+"{n} reading days · {n} finished this month":"{} días de lectura · {} terminados este mes","{n} reading day · {n} finished this month":"{} día de lectura · {} terminados este mes","{n} reading days · {n} finished this month · {} timed":"{} días de lectura · {} terminados este mes · {} cronometrados","{n} reading day · {n} finished this month · {} timed":"{} día de lectura · {} terminados este mes · {} cronometrados",
+"{d}: no reading logged":"{}: sin lectura registrada","{}: {n} pages, {n} finished":"{}: {} páginas, {} terminados","{}: Page {n} of {n} by the end of the day (+{n} pages that day)":"{}: página {} de {} al final del día (+{} páginas ese día)",
+"Finished {d}":"Terminado el {}","Started {d} · Finished {d}":"Empezado el {} · Terminado el {}","Started {d} · On pace to finish around {d}":"Empezado el {} · Al ritmo actual lo terminarás hacia el {}","Started {d}":"Empezado el {}","{d} · reread":"{} · relectura","· {}":"· {}","Out {d}":"Sale el {}",
+"of {n} pages · {n}%":"de {} páginas · {}%","p. {n} of {n} · ~{n} pages/hour · done ~{d}":"p. {} de {} · ~{} páginas/hora · terminas ~{}","p. {n}":"p. {}","{n}% in":"al {}%","{} left in chapter · {} in book":"quedan {} en el capítulo · {} en el libro","listened · {n}%":"escuchado · {}%",
+"{} · {} · {n} pages":"{} · {} · {} páginas","{} by {}, {}, {}":"{} de {}, {}, {}","{} by {}, {}":"{} de {}, {}","{n}% read":"{}% leído","Because you read {}":"Porque leíste {}","Based on your {n} most recent reads":"Según tus {} lecturas más recientes",
+"{} · {n} of {n} read · {n} in your library":"{} · {} de {} leídos · {} en tu biblioteca","{} · {n} of {n} read":"{} · {} de {} leídos","{} · {n} thoughts":"{} · {} reflexiones","{} · {n} thought":"{} · {} reflexión","{n} in your library":"{} en tu biblioteca","{n} works":"{} obras","{n} work":"{} obra",
+"{n} of your {n} books don’t have a cover yet.":"{} de tus {} libros aún no tienen portada.","{n} books show a drawn cover. Real covers download automatically in the desktop apps.":"{} libros muestran una portada dibujada. Las portadas reales se descargan solas en las apps de escritorio.","{n} picks show a drawn cover. Real covers download automatically in the desktop apps.":"{} recomendaciones muestran una portada dibujada. Las portadas reales se descargan solas en las apps de escritorio.","{n} popular books in {n} lists":"{} libros populares en {} listas",
+"Add {} to your library":"Añadir {} a tu biblioteca","Add {} to library":"Añadir {} a la biblioteca","Add {}":"Añadir {}","My {n}":"Mi {}","Chosen from {n} books you’ve read":"Elegidos entre {} libros que has leído",
+"Added “{}” — {}.":"Añadido «{}»: {}.","Added “{}” to {}.":"Añadido «{}» a {}.","Added “{}”.":"Añadido «{}».","Finished “{}” — nicely done.":"Terminado «{}». ¡Bien hecho!","Removed “{}” from this day.":"Quitado «{}» de este día.","Removed “{}” from your Top 5.":"Quitado «{}» de tu Top 5.","Removed “{}”.":"Quitado «{}».","Renamed to “{}”.":"Renombrado a «{}».",
+"Got it — “{}” won’t be suggested again.":"Entendido: no volveremos a sugerir «{}».","Started your {} read of “{}”.":"Empezada tu {} lectura de «{}».","Stop the timer for “{}” first.":"Para primero el cronómetro de «{}».","Timing your reading of “{}”. Stop when you put it down.":"Cronometrando tu lectura de «{}». Para cuando lo dejes.","“{}” is already in your library — use its card to move it.":"«{}» ya está en tu biblioteca: usa su ficha para moverlo.",
+"Removed {n} books.":"Quitados {} libros.","Removed {n} book.":"Quitado {} libro.","Merged {n} duplicates.":"Unidos {} duplicados.","Merged {n} duplicate.":"Unido {} duplicado.","Added {n} books from the barcodes you scanned.":"Añadidos {} libros de los códigos escaneados.","Added {n} book from the barcodes you scanned.":"Añadido {} libro de los códigos escaneados.",
+"Added {n} covers to the cover library.":"Añadidas {} portadas a la biblioteca de portadas.","Added {n} cover to the cover library.":"Añadida {} portada a la biblioteca de portadas.","Downloaded {n} covers.":"Descargadas {} portadas.","Downloaded {n} cover.":"Descargada {} portada.","Imported {n} covers.":"Importadas {} portadas.","Imported {n} cover.":"Importada {} portada.",
+"Downloading covers… {n} to go":"Descargando portadas… faltan {}","Downloading {n} possible covers…":"Descargando {} posibles portadas…","Downloading… {n} found so far":"Descargando… {} encontradas hasta ahora","Fetching “{}” from Open Library… ({n} of {n})":"Obteniendo «{}» de Open Library… ({} de {})","Importing {n} of {n}…":"Importando {} de {}…","Importing… {n} books":"Importando… {} libros","Packing images… {n} of {n}":"Empaquetando imágenes… {} de {}","Reading {n} of {n}: {}":"Leyendo {} de {}: {}","Restoring images… {n} of {n}":"Restaurando imágenes… {} de {}","Restoring… {n} of {n}":"Restaurando… {} de {}","Updating books… {n} of {n}":"Actualizando libros… {} de {}","· Filling in author details… {n} to go":"· Completando datos de autores… faltan {}",
+"Saved {} ({n} MB) to your downloads.":"Guardado {} ({n} MB) en tus descargas.","Saved {} ({n} MB).":"Guardado {} ({n} MB).","Saved {} to your downloads.":"Guardado {} en tus descargas.","Saved {}.":"Guardado {}.","Copied ({n} MB). Paste it into a text file, or straight into “Restore from pasted text” in the other copy.":"Copiado ({n} MB). Pégalo en un archivo de texto o directamente en «Restaurar desde texto pegado» en la otra copia.",
+"Already scanned ISBN {n}.":"El ISBN {n} ya está escaneado.","ISBN {n} scanned.":"ISBN {n} escaneado.","Got it: ISBN {n}":"Listo: ISBN {n}","That’s barcode {n}, which isn’t a book’s ISBN. Look for the one starting 978 or 979.":"Ese es el código {}, que no es un ISBN de libro. Busca el que empieza por 978 o 979.","Cover from {}. Save the book to keep it.":"Portada de {}. Guarda el libro para conservarla.","Deleted the record for {}. Their books are untouched.":"Eliminada la ficha de {}. Sus libros no cambian.","Couldn’t find anything about this {}.":"No se encontró nada sobre este {}.",
+"Your library folder isn’t available right now ({}). Showing the library saved on this computer.":"Tu carpeta de biblioteca no está disponible ahora ({}). Se muestra la biblioteca guardada en este ordenador.","Stopped after {n} books:":"Detenido tras {} libros:","Filled in {n} details from {}.":"Completados {} datos desde {}.","Filled in {n} detail from {}.":"Completado {} dato desde {}.",
+"Restore {n} books from this backup (made {d})? Books, authors and publishers from the backup are added to this library; any with the same entry are replaced.":"¿Restaurar {} libros de esta copia (hecha el {})?\n\nLos libros, autores y editoriales de la copia se añaden a esta biblioteca; los que coincidan se reemplazan.","Restore {n} book from this backup (made {d})? Books, authors and publishers from the backup are added to this library; any with the same entry are replaced.":"¿Restaurar {} libro de esta copia (hecha el {})?\n\nLos libros, autores y editoriales de la copia se añaden a esta biblioteca; los que coincidan se reemplazan.",
+"{} · {}":"{} · {}","#{n} {}, {}":"n.º {} {}, {}","{} #{n}":"{} n.º {}","Book {n}":"Libro {}",
+}};
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1664,7 +1938,7 @@ const coverKey=(t,a)=>(entKey(normT(t||''))+'--'+entKey(splitAuthors(a||'')[0]||
 const coverOf=b=>b.cover||(COVERS.get(coverKey(b.title,b.author))||{}).asset||'';
 const coverHTML=(b,cls='',lookup=true)=>{const cid=lookup?coverOf(b):b.cover;return `<div class="cv ${cls}" style="--c:${colorOf(b)}">${cid&&/^[\w-]{8,64}$/.test(cid)?`<img src="/_blob/${esc(cid)}" alt="" loading="lazy" data-fb>`:''}<span class="ct">${esc(b.title)}</span><span class="ca">${esc(b.author)}</span></div>`};
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.hasAttribute('data-fb'))t.remove()},true);
-const FMT_D=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric'}),fmtDC=new Map();
+const FMT_D=new Intl.DateTimeFormat(I18N.locale,{month:'short',day:'numeric',year:'numeric'}),fmtDC=new Map();
 const fmtD=d=>{if(!d)return '';let r=fmtDC.get(d);if(r!==undefined)return r;const x=new Date(d+(d.length===10?'T12:00':''));r=isNaN(x)?'':FMT_D.format(x);if(fmtDC.size>20000)fmtDC.clear();fmtDC.set(d,r);return r};
 /* apply progress rules: clamp, auto-start, auto-finish, log the day's reading */
 function withProgress(b,value,prev){
@@ -2027,7 +2301,7 @@ function renderReading(){
  $('rlist').innerHTML=list.map(b=>{
   const p=pct(b),pc=pace(b),c=CLOTH[hash(b.title+b.author)%CLOTH.length];
   const left=b.mode==='pages'&&b.pages?`${(b.pages-(b.progress||0)).toLocaleString()} pages to go`:b.mode==='time'&&b.mins?`${hm(b.mins-(b.progress||0))} to go`:`${Math.round(100-p)}% to go`;
-  const short=d=>{const x=new Date(d+'T12:00');return isNaN(x)?'':x.toLocaleDateString(undefined,{month:'short',day:'numeric'})};
+  const short=d=>{const x=new Date(d+'T12:00');return isNaN(x)?'':x.toLocaleDateString(I18N.locale,{month:'short',day:'numeric'})};
   const sp=speedOf(b);
   const meta=[progTxt(b),sp?sp.txt:'',pc&&p<100&&pc.pagesDay&&!sp?`~${Math.max(1,Math.round(pc.pagesDay))} pages/day`:'',pc&&p<100&&pc.minsDay?`~${hm(Math.max(1,pc.minsDay))}/day`:'',pc&&p<100?`done ~${short(pc.eta)}`:left].filter(Boolean);
   const log=(b.log||[]).slice(-20);
@@ -3067,7 +3341,7 @@ $('thPos').addEventListener('input',syncThUnit);
 $('thPos').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addThought()}});
 $('thText').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();addThought()}});
 const placeLbl=t=>t.page!=null&&t.page>0?{big:`p. ${t.page.toLocaleString()}`,small:t.p!=null?`${Math.round(t.p)}% in`:''}:{big:t.p!=null?`${Math.round(t.p)}%`:'—',small:t.p!=null?'through':''};
-const when=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})+' · '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
+const when=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString(I18N.locale,{month:'short',day:'numeric',year:'numeric'})+' · '+d.toLocaleTimeString(I18N.locale,{hour:'numeric',minute:'2-digit'})};
 function renderThoughts(){
  const b=editing&&books.get(editing),list=b?[...(b.thoughts||[])]:[];
  $('thNew').hidden=!b||!canEdit;$('thNote').hidden=!!b||!canEdit;
@@ -3142,8 +3416,8 @@ function dayPct(b,key,v){
 function renderCal(){
  if(document.querySelector('.calpg.offpage'))return;
  const act=activity(),first=new Date(calY,calM,1),days=new Date(calY,calM+1,0).getDate(),lead=first.getDay(),t=today();
- $('calMonth').textContent=first.toLocaleDateString(undefined,{month:'long',year:'numeric'});
- const wd=[...Array(7)].map((_,i)=>new Date(2026,10,1+i).toLocaleDateString(undefined,{weekday:'short'}));
+ $('calMonth').textContent=first.toLocaleDateString(I18N.locale,{month:'long',year:'numeric'});
+ const wd=[...Array(7)].map((_,i)=>new Date(2026,10,1+i).toLocaleDateString(I18N.locale,{weekday:'short'}));
  const cells=[];
  for(let i=0;i<lead;i++)cells.push('<div class="day out" aria-hidden="true"></div>');
  const small=matchMedia('(max-width:700px)').matches,maxC=small?2:3;
@@ -3156,7 +3430,7 @@ function renderCal(){
   const shown=entries.slice(0,maxC).map(([id,v],i)=>{const b=books.get(id),pr=dayPct(b,key,v);
    return coverHTML(b,v.done?'done':'').replace('style="','style="--r:'+((hash(id+key)%7)-3)+'deg;').replace(/<\/div>$/,
     `<span class="cpct" title="${esc(`${b.title}: ${pr.long}${pr.more?` (${pr.more})`:''}`)}">${pr.html}</span></div>`)});
-  const label=`${new Date(calY,calM,d).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}: `+(entries.length?entries.map(([id,v])=>{const b=books.get(id);return b.title+(v.done?' (finished)':` (${dayPct(b,key,v).short.replace(/^p\./,'page ')})`)}).join(', '):'no reading logged');
+  const label=`${new Date(calY,calM,d).toLocaleDateString(I18N.locale,{weekday:'long',month:'long',day:'numeric'})}: `+(entries.length?entries.map(([id,v])=>{const b=books.get(id);return b.title+(v.done?' (finished)':` (${dayPct(b,key,v).short.replace(/^p\./,'page ')})`)}).join(', '):'no reading logged');
   cells.push(`<button class="day${key===t?' today':''}" data-d="${key}" aria-label="${esc(label)}"><span class="dn">${d}</span>${entries.length?`<span class="covers">${shown.join('')}${entries.length>maxC?`<span class="more">+${entries.length-maxC}</span>`:''}</span>`:''}</button>`);
  }
  while(cells.length%7)cells.push('<div class="day out" aria-hidden="true"></div>');
@@ -3174,7 +3448,7 @@ $('calToday').onclick=()=>{const n=new Date();calY=n.getFullYear();calM=n.getMon
 $('cal').addEventListener('click',e=>{const d=e.target.closest('.day[data-d]');if(d){dayOpen=d.dataset.d;renderDay();$('day').classList.add('on');$('dayMsg').textContent=''}});
 function renderDay(){
  const key=dayOpen,a=(activity()[key])||{};
- $('dayTitle').textContent=new Date(key+'T12:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+ $('dayTitle').textContent=new Date(key+'T12:00').toLocaleDateString(I18N.locale,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
  const ids=Object.keys(a).filter(id=>books.has(id));
  $('dayList').innerHTML=ids.length?ids.map(id=>{const b=books.get(id),v=a[id];
   const pr=dayPct(b,key,v);
@@ -3741,7 +4015,7 @@ function renderWorks(opening){
  $('worksSeg').hidden=false;$('worksView').hidden=false;
  const have=worksMatch(e),ws=rec.works.map(w=>({...w,id:have.get(normT(w.t))||null}));
  const owned=ws.filter(w=>w.id),read=owned.filter(w=>books.get(w.id).status==='read');
- const when=rec.worksAt?new Date(rec.worksAt).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'';
+ const when=rec.worksAt?new Date(rec.worksAt).toLocaleDateString(I18N.locale,{month:'short',day:'numeric',year:'numeric'}):'';
  $('worksSub').innerHTML=`${ws.length} work${ws.length===1?'':'s'}${rec.worksMore?' (their best-known; they wrote more)':''} · ${owned.length} in your library · ${read.length} read
   <div class="wbar"><i style="width:${ws.length?(read.length/ws.length*100).toFixed(1):0}%"></i></div>
   ${rec.worksSrc==='Open Library'||rec.worksSrc==='Google Books'?`<span class="live">Live</span>From ${esc(rec.worksSrc)}${when?', '+esc(when):''}${sampleOK?' — Claude sorted them by kind and series.':'.'}`:`Compiled by Claude${when?' on '+esc(when):''} from what it knows — it can miss very recent or obscure titles.`} ${canEdit?'<button type="button" class="lnk" data-wlook>Look up again</button>':''}${bibLine(k,name,ws)}`;
@@ -3991,7 +4265,7 @@ $('entAI').onclick=async()=>{
 /* ---------- Years page: books + pages per year ---------- */
 let yView=String(new Date().getFullYear()),goals={},goalsRef=null;
 try{goals=JSON.parse(localStorage.getItem(LS+'-goals')||'{}')||{}}catch(e){}
-const MON=[...Array(12)].map((_,i)=>new Date(2026,i,1).toLocaleDateString(undefined,{month:'short'}));
+const MON=[...Array(12)].map((_,i)=>new Date(2026,i,1).toLocaleDateString(I18N.locale,{month:'short'}));
 function typicalPages(){const k=[...books.values()].map(b=>b.pages).filter(n=>n>20).sort((a,b)=>a-b);return k.length>=3?k[Math.floor(k.length/2)]:320}
 // a book's length: its page count, else Claude's estimate, else the library's typical length
 function lenOf(b,typ){return b.pages?{n:b.pages,est:false}:b.pagesEst?{n:b.pagesEst,est:true,src:'claude'}:{n:typ,est:true,src:'typical'}}
@@ -4119,6 +4393,7 @@ function wrapText(c,t,x,y,w,lh,max){const words=String(t).split(/\s+/);let line=
  if(line){c.fillText(line,x,y);n++}return n}
 async function yearImage(Y){
  const typ=typicalPages(),st=yearStats(Y,typ),W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+ {const ft=c.fillText.bind(c),mt=c.measureText.bind(c);c.fillText=(s,...a)=>ft(_t(String(s)),...a);c.measureText=s=>mt(_t(String(s)))}// in the chosen language
  const css=getComputedStyle(document.documentElement),acc=(css.getPropertyValue('--acc')||'#b0306a').trim()||'#b0306a';
  const serif='"Young Serif", Georgia, serif',sans='"Inter Tight", system-ui, sans-serif';
  try{await document.fonts.ready}catch(e){}
@@ -4440,7 +4715,7 @@ function renderNew(){
  items.sort(by[sort]||by.new);
  const pages=Math.max(1,Math.ceil(items.length/D_PER));nPage=Math.min(Math.max(0,nPage),pages-1);
  const pageItems=items.slice(nPage*D_PER,(nPage+1)*D_PER);
- const when=d=>{const x=new Date(d+'T12:00');return (d>today?'Out ':'')+x.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})};
+ const when=d=>{const x=new Date(d+'T12:00');return (d>today?'Out ':'')+x.toLocaleDateString(I18N.locale,{month:'short',day:'numeric',year:'numeric'})};
  $('nGrid').innerHTML=pageItems.length?pageItems.map(b=>{const own=b.have&&books.get(b.have);
   return `<div class="dc${own?' have':''}" data-t="${esc(b.t)}" data-a="${esc(b.a)}" data-y="${b.y||''}" data-p="${b.p||''}" data-g="${esc(b.g||'')}" data-i="${esc(b.i||'')}" data-d="${esc(b.desc||'')}" data-pub="${esc(b.pub||'')}"${own?` data-id="${esc(b.have)}"`:''}>
    ${b.d>today?'<span class="rk soon">Soon</span>':''}
@@ -4926,10 +5201,10 @@ function parseQuery(q){
   return null});
  // finished / read in …
  take(/\b(?:read|finished|completed)\s+(this|last)\s+(year|month)\b/,m=>{const d=new Date();if(m[2]==='year'){const y=d.getFullYear()-(m[1]==='last'?1:0);return {k:'Finished',v:String(y),t:b=>b.status==='read'&&String(b.finished||'').startsWith(y)}}
-  d.setDate(1);if(m[1]==='last')d.setMonth(d.getMonth()-1);const key=ymd(d).slice(0,7);return {k:'Finished',v:d.toLocaleDateString(undefined,{month:'long',year:'numeric'}),t:b=>b.status==='read'&&String(b.finished||'').startsWith(key)}});
+  d.setDate(1);if(m[1]==='last')d.setMonth(d.getMonth()-1);const key=ymd(d).slice(0,7);return {k:'Finished',v:d.toLocaleDateString(I18N.locale,{month:'long',year:'numeric'}),t:b=>b.status==='read'&&String(b.finished||'').startsWith(key)}});
  take(/\b(?:i\s+)?(?:read|finished|completed)\s+(?:in|during)\s+(?:(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\.?\s*)?(\d{4})?\b/,m=>{
   if(!m[1]&&!m[2])return null;const y=m[2]||String(new Date().getFullYear()),mo=m[1]?String(MONTHS.indexOf(m[1].slice(0,3))+1).padStart(2,'0'):null,key=mo?`${y}-${mo}`:y;
-  return {k:'Finished',v:mo?new Date(+y,+mo-1,1).toLocaleDateString(undefined,{month:'long',year:'numeric'}):y,t:b=>b.status==='read'&&String(b.finished||'').startsWith(key)}});
+  return {k:'Finished',v:mo?new Date(+y,+mo-1,1).toLocaleDateString(I18N.locale,{month:'long',year:'numeric'}):y,t:b=>b.status==='read'&&String(b.finished||'').startsWith(key)}});
  // by Author
  take(/\bby\s+([a-z\u00c0-\u024f][\w.'\u00c0-\u024f -]*?)(?=\s+(?:rated|from|in|published|written|with|without|under|over|between|that|which|i|and|or|before|after|on|about|read|finished|not|unread|tbr|having)\b|\s*,|\s*$)/i,(m,src)=>{
   const v=src.replace(/^by\s+/i,'').trim(),nv=nrm(v);if(nv.length<2)return null;
@@ -6261,7 +6536,7 @@ async function restoreBackup(text){
  let o;try{o=JSON.parse(text)}catch(e){$('bakMsg').textContent='That isn’t a Storytime backup.';return}
  if(!o||(o.app!=='storytime'&&o.app!=='home-library')||!o.books){$('bakMsg').textContent='That isn’t a Storytime backup.';return}
  const nb=Object.keys(o.books).length;
- if(!confirm(`Restore ${nb} book${nb===1?'':'s'} from this backup (made ${String(o.at||'').slice(0,10)})?\n\nBooks, authors and publishers from the backup are added to this library; any with the same entry are replaced.`))return;
+ if(!confirm(_t(`Restore ${nb} book${nb===1?'':'s'} from this backup (made ${String(o.at||'').slice(0,10)})?\n\nBooks, authors and publishers from the backup are added to this library; any with the same entry are replaced.`)))return;
  $('bakGo').disabled=true;
  try{
   // images first, so records can point at their new copies
@@ -6287,7 +6562,7 @@ async function restoreBackup(text){
 }
 
 /* ---------- version ---------- */
-const APP_VERSION='1.2.4';
+const APP_VERSION='1.3.0';
 $('appVer').textContent=APP_VERSION;
 const REPO='mechplaysgames/Storytime';
 const PLATFORM=window.__STORYTIME_STANDALONE?(/Windows/.test(navigator.userAgent)?'Windows app':/Macintosh|Mac OS X/.test(navigator.userAgent)?'Mac app':'Linux AppImage'):'Claude artifact';
@@ -6561,6 +6836,12 @@ function applyLook(l,save){
 function renderLooks(){const g=$('thGrid');if(!g||!$('themeDlg').classList.contains('on'))return;
  g.innerHTML=LOOKS.map(([k,n,d])=>`<button type="button" class="thopt" data-look="${k}" data-pick="${k}" aria-pressed="${k===look}"><div class="pv${k==='classic'?' classic':''}">${k==='classic'?'Aa':sceneSVG(k)}</div>
   <div><b>${n}</b><br><span>${d}</span></div><div class="thsw"><i style="background:var(--bg)"></i><i style="background:var(--card)"></i><i style="background:var(--acc)"></i><i style="background:var(--ink)"></i></div></button>`).join('')}
+// language: "Automatic" follows the computer's language when Storytime has it
+{const sel=$('langSel'),cur=I18N.chosen();
+ sel.innerHTML=`<option value="auto">${esc(_t('Automatic'))}</option>`+I18N.list().map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');
+ sel.value=I18N.list().some(([k])=>k===cur)?cur:'auto';
+ sel.onclick=e=>e.stopPropagation();
+ sel.onchange=()=>I18N.set(sel.value)}
 $('themeBtn').onclick=()=>{$('moreMenu').open=false;$('themeDlg').classList.add('on');applyMode(mode);renderLooks();setTimeout(()=>$('thGrid').querySelector('[aria-pressed=true]')?.focus(),30)};
 $('thGrid').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b)applyLook(b.dataset.pick,true)});
 $('thClose').onclick=()=>$('themeDlg').classList.remove('on');

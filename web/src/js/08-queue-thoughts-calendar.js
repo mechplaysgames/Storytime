@@ -111,7 +111,7 @@ $('thPos').addEventListener('input',syncThUnit);
 $('thPos').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addThought()}});
 $('thText').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();addThought()}});
 const placeLbl=t=>t.page!=null&&t.page>0?{big:`p. ${t.page.toLocaleString()}`,small:t.p!=null?`${Math.round(t.p)}% in`:''}:{big:t.p!=null?`${Math.round(t.p)}%`:'—',small:t.p!=null?'through':''};
-const when=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})+' · '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
+const when=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString(I18N.locale,{month:'short',day:'numeric',year:'numeric'})+' · '+d.toLocaleTimeString(I18N.locale,{hour:'numeric',minute:'2-digit'})};
 function renderThoughts(){
  const b=editing&&books.get(editing),list=b?[...(b.thoughts||[])]:[];
  $('thNew').hidden=!b||!canEdit;$('thNote').hidden=!!b||!canEdit;
@@ -186,8 +186,8 @@ function dayPct(b,key,v){
 function renderCal(){
  if(document.querySelector('.calpg.offpage'))return;
  const act=activity(),first=new Date(calY,calM,1),days=new Date(calY,calM+1,0).getDate(),lead=first.getDay(),t=today();
- $('calMonth').textContent=first.toLocaleDateString(undefined,{month:'long',year:'numeric'});
- const wd=[...Array(7)].map((_,i)=>new Date(2026,10,1+i).toLocaleDateString(undefined,{weekday:'short'}));
+ $('calMonth').textContent=first.toLocaleDateString(I18N.locale,{month:'long',year:'numeric'});
+ const wd=[...Array(7)].map((_,i)=>new Date(2026,10,1+i).toLocaleDateString(I18N.locale,{weekday:'short'}));
  const cells=[];
  for(let i=0;i<lead;i++)cells.push('<div class="day out" aria-hidden="true"></div>');
  const small=matchMedia('(max-width:700px)').matches,maxC=small?2:3;
@@ -200,7 +200,7 @@ function renderCal(){
   const shown=entries.slice(0,maxC).map(([id,v],i)=>{const b=books.get(id),pr=dayPct(b,key,v);
    return coverHTML(b,v.done?'done':'').replace('style="','style="--r:'+((hash(id+key)%7)-3)+'deg;').replace(/<\/div>$/,
     `<span class="cpct" title="${esc(`${b.title}: ${pr.long}${pr.more?` (${pr.more})`:''}`)}">${pr.html}</span></div>`)});
-  const label=`${new Date(calY,calM,d).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}: `+(entries.length?entries.map(([id,v])=>{const b=books.get(id);return b.title+(v.done?' (finished)':` (${dayPct(b,key,v).short.replace(/^p\./,'page ')})`)}).join(', '):'no reading logged');
+  const label=`${new Date(calY,calM,d).toLocaleDateString(I18N.locale,{weekday:'long',month:'long',day:'numeric'})}: `+(entries.length?entries.map(([id,v])=>{const b=books.get(id);return b.title+(v.done?' (finished)':` (${dayPct(b,key,v).short.replace(/^p\./,'page ')})`)}).join(', '):'no reading logged');
   cells.push(`<button class="day${key===t?' today':''}" data-d="${key}" aria-label="${esc(label)}"><span class="dn">${d}</span>${entries.length?`<span class="covers">${shown.join('')}${entries.length>maxC?`<span class="more">+${entries.length-maxC}</span>`:''}</span>`:''}</button>`);
  }
  while(cells.length%7)cells.push('<div class="day out" aria-hidden="true"></div>');
@@ -218,7 +218,7 @@ $('calToday').onclick=()=>{const n=new Date();calY=n.getFullYear();calM=n.getMon
 $('cal').addEventListener('click',e=>{const d=e.target.closest('.day[data-d]');if(d){dayOpen=d.dataset.d;renderDay();$('day').classList.add('on');$('dayMsg').textContent=''}});
 function renderDay(){
  const key=dayOpen,a=(activity()[key])||{};
- $('dayTitle').textContent=new Date(key+'T12:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+ $('dayTitle').textContent=new Date(key+'T12:00').toLocaleDateString(I18N.locale,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
  const ids=Object.keys(a).filter(id=>books.has(id));
  $('dayList').innerHTML=ids.length?ids.map(id=>{const b=books.get(id),v=a[id];
   const pr=dayPct(b,key,v);

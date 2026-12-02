@@ -222,7 +222,7 @@ const coverKey=(t,a)=>(entKey(normT(t||''))+'--'+entKey(splitAuthors(a||'')[0]||
 const coverOf=b=>b.cover||(COVERS.get(coverKey(b.title,b.author))||{}).asset||'';
 const coverHTML=(b,cls='',lookup=true)=>{const cid=lookup?coverOf(b):b.cover;return `<div class="cv ${cls}" style="--c:${colorOf(b)}">${cid&&/^[\w-]{8,64}$/.test(cid)?`<img src="/_blob/${esc(cid)}" alt="" loading="lazy" data-fb>`:''}<span class="ct">${esc(b.title)}</span><span class="ca">${esc(b.author)}</span></div>`};
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.hasAttribute('data-fb'))t.remove()},true);
-const FMT_D=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric'}),fmtDC=new Map();
+const FMT_D=new Intl.DateTimeFormat(I18N.locale,{month:'short',day:'numeric',year:'numeric'}),fmtDC=new Map();
 const fmtD=d=>{if(!d)return '';let r=fmtDC.get(d);if(r!==undefined)return r;const x=new Date(d+(d.length===10?'T12:00':''));r=isNaN(x)?'':FMT_D.format(x);if(fmtDC.size>20000)fmtDC.clear();fmtDC.set(d,r);return r};
 /* apply progress rules: clamp, auto-start, auto-finish, log the day's reading */
 function withProgress(b,value,prev){

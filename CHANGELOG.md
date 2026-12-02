@@ -1,7 +1,12 @@
 # Changelog
 
-## Unreleased
+## 1.3.0 (December 2, 2026)
 
+- **Storytime speaks Spanish.** It's chosen automatically when your computer is set to Spanish, or under **More → Language**, and dates and months follow along. Book titles, authors and your notes are never changed. The translation was made by machine with Claude and hasn't been checked by a native speaker yet; corrections, and new languages, are very welcome ([how](CONTRIBUTING.md#translations)).
+- **"Made with Storytime" on shared pictures:** Share my year adds a small line along the bottom of the picture with the website's address. Untick it in the share window to leave it off; Storytime remembers your choice.
+- **A Flatpak with every release:** `Storytime-x86_64.flatpak` is attached next to the AppImages. Install it with `flatpak install --user Storytime-x86_64.flatpak`.
+- **A 20-second video tour** on the website and at the top of the README.
+- **GitHub Discussions** is open for questions, ideas and tips, and linked from GitHub's issue picker, the README and the website.
 - **A website and live demo:** [mechplaysgames.github.io/Storytime](https://mechplaysgames.github.io/Storytime/) has screenshots, features and download buttons that pick the right file for your computer. The [live demo](https://mechplaysgames.github.io/Storytime/demo/) is the real app running in your browser, with a sample library of classic books; your changes stay in your browser. Both are rebuilt from the app on every change (`tools/make_site.py`, `.github/workflows/pages.yml`).
 
 ## 1.2.4 (December 2, 2026)

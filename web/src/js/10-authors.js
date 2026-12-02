@@ -180,7 +180,7 @@ function renderWorks(opening){
  $('worksSeg').hidden=false;$('worksView').hidden=false;
  const have=worksMatch(e),ws=rec.works.map(w=>({...w,id:have.get(normT(w.t))||null}));
  const owned=ws.filter(w=>w.id),read=owned.filter(w=>books.get(w.id).status==='read');
- const when=rec.worksAt?new Date(rec.worksAt).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'';
+ const when=rec.worksAt?new Date(rec.worksAt).toLocaleDateString(I18N.locale,{month:'short',day:'numeric',year:'numeric'}):'';
  $('worksSub').innerHTML=`${ws.length} work${ws.length===1?'':'s'}${rec.worksMore?' (their best-known; they wrote more)':''} · ${owned.length} in your library · ${read.length} read
   <div class="wbar"><i style="width:${ws.length?(read.length/ws.length*100).toFixed(1):0}%"></i></div>
   ${rec.worksSrc==='Open Library'||rec.worksSrc==='Google Books'?`<span class="live">Live</span>From ${esc(rec.worksSrc)}${when?', '+esc(when):''}${sampleOK?' — Claude sorted them by kind and series.':'.'}`:`Compiled by Claude${when?' on '+esc(when):''} from what it knows — it can miss very recent or obscure titles.`} ${canEdit?'<button type="button" class="lnk" data-wlook>Look up again</button>':''}${bibLine(k,name,ws)}`;

@@ -173,10 +173,10 @@ function parseQuery(q){
   return null});
  // finished / read in …
  take(/\b(?:read|finished|completed)\s+(this|last)\s+(year|month)\b/,m=>{const d=new Date();if(m[2]==='year'){const y=d.getFullYear()-(m[1]==='last'?1:0);return {k:'Finished',v:String(y),t:b=>b.status==='read'&&String(b.finished||'').startsWith(y)}}
-  d.setDate(1);if(m[1]==='last')d.setMonth(d.getMonth()-1);const key=ymd(d).slice(0,7);return {k:'Finished',v:d.toLocaleDateString(undefined,{month:'long',year:'numeric'}),t:b=>b.status==='read'&&String(b.finished||'').startsWith(key)}});
+  d.setDate(1);if(m[1]==='last')d.setMonth(d.getMonth()-1);const key=ymd(d).slice(0,7);return {k:'Finished',v:d.toLocaleDateString(I18N.locale,{month:'long',year:'numeric'}),t:b=>b.status==='read'&&String(b.finished||'').startsWith(key)}});
  take(/\b(?:i\s+)?(?:read|finished|completed)\s+(?:in|during)\s+(?:(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\.?\s*)?(\d{4})?\b/,m=>{
   if(!m[1]&&!m[2])return null;const y=m[2]||String(new Date().getFullYear()),mo=m[1]?String(MONTHS.indexOf(m[1].slice(0,3))+1).padStart(2,'0'):null,key=mo?`${y}-${mo}`:y;
-  return {k:'Finished',v:mo?new Date(+y,+mo-1,1).toLocaleDateString(undefined,{month:'long',year:'numeric'}):y,t:b=>b.status==='read'&&String(b.finished||'').startsWith(key)}});
+  return {k:'Finished',v:mo?new Date(+y,+mo-1,1).toLocaleDateString(I18N.locale,{month:'long',year:'numeric'}):y,t:b=>b.status==='read'&&String(b.finished||'').startsWith(key)}});
  // by Author
  take(/\bby\s+([a-z\u00c0-\u024f][\w.'\u00c0-\u024f -]*?)(?=\s+(?:rated|from|in|published|written|with|without|under|over|between|that|which|i|and|or|before|after|on|about|read|finished|not|unread|tbr|having)\b|\s*,|\s*$)/i,(m,src)=>{
   const v=src.replace(/^by\s+/i,'').trim(),nv=nrm(v);if(nv.length<2)return null;

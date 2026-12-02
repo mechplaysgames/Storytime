@@ -341,7 +341,7 @@ function renderReading(){
  $('rlist').innerHTML=list.map(b=>{
   const p=pct(b),pc=pace(b),c=CLOTH[hash(b.title+b.author)%CLOTH.length];
   const left=b.mode==='pages'&&b.pages?`${(b.pages-(b.progress||0)).toLocaleString()} pages to go`:b.mode==='time'&&b.mins?`${hm(b.mins-(b.progress||0))} to go`:`${Math.round(100-p)}% to go`;
-  const short=d=>{const x=new Date(d+'T12:00');return isNaN(x)?'':x.toLocaleDateString(undefined,{month:'short',day:'numeric'})};
+  const short=d=>{const x=new Date(d+'T12:00');return isNaN(x)?'':x.toLocaleDateString(I18N.locale,{month:'short',day:'numeric'})};
   const sp=speedOf(b);
   const meta=[progTxt(b),sp?sp.txt:'',pc&&p<100&&pc.pagesDay&&!sp?`~${Math.max(1,Math.round(pc.pagesDay))} pages/day`:'',pc&&p<100&&pc.minsDay?`~${hm(Math.max(1,pc.minsDay))}/day`:'',pc&&p<100?`done ~${short(pc.eta)}`:left].filter(Boolean);
   const log=(b.log||[]).slice(-20);

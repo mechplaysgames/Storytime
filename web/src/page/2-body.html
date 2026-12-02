@@ -36,6 +36,7 @@
       </div>
       <div class="mgrp" role="group" aria-labelledby="mg3"><div class="mgh" id="mg3">Settings &amp; help</div>
        <button type="button" class="mi" id="themeBtn" role="menuitem">Theme<small>Beach, forest, galaxy and more</small></button>
+       <label class="mi msel" id="langMi" role="menuitem">Language<small><select id="langSel" data-noi18n aria-label="Language"></select></small></label>
        <button type="button" class="mi" id="renameBtn" role="menuitem">Rename<small>Name your library</small></button>
        <button type="button" class="mi" id="installMi" role="menuitem">Install as app<small id="installMiSub">Its own window and icon</small></button>
        <label class="mi mchk" id="updBtn" role="menuitemcheckbox" hidden><input type="checkbox" id="updChk"><span>Update notices<small id="updSub">Checks GitHub once a day</small></span></label>
@@ -442,7 +443,7 @@
 <div id="reader" class="reader" hidden role="dialog" aria-modal="true" aria-label="Reader">
  <div class="rdbar rdtop">
   <button type="button" class="rdib" id="rdClose" aria-label="Close the book" title="Close (Esc)">←</button>
-  <div class="rdt"><b id="rdTitle"></b><span id="rdSub"></span></div>
+  <div class="rdt"><b id="rdTitle" data-noi18n></b><span id="rdSub" data-noi18n></span></div>
   <button type="button" class="rdib" data-panel="toc" aria-pressed="false" title="Contents (T)" aria-label="Contents">☰</button>
   <button type="button" class="rdib" data-panel="search" aria-pressed="false" title="Search (/)" aria-label="Search">⌕</button>
   <button type="button" class="rdib" data-panel="notes" aria-pressed="false" title="Highlights &amp; notes" aria-label="Highlights and notes">✎</button>
@@ -455,13 +456,13 @@
  <div class="rdset" id="rdSet" hidden></div>
  <div class="rdmain">
   <button type="button" class="rdnav prev" id="rdPrevBtn" aria-label="Previous page">‹</button>
-  <div class="rdstage" id="rdStage" tabindex="-1"></div>
+  <div class="rdstage" id="rdStage" data-noi18n tabindex="-1"></div>
   <div class="rdspine" id="rdSpine" hidden aria-hidden="true"></div>
   <button type="button" class="rdnav next" id="rdNextBtn" aria-label="Next page">›</button>
   <div class="rddim" aria-hidden="true"></div>
  </div>
  <div class="rdbar rdbot">
-  <span class="rdchap" id="rdChap"></span>
+  <span class="rdchap" id="rdChap" data-noi18n></span>
   <input type="range" id="rdSlider" min="0" max="1000" value="0" aria-label="Place in the book">
   <span class="rdpct" id="rdPct">0%</span>
   <div class="rdinfo"><span id="rdPageInfo"></span><span id="rdTime"></span></div>

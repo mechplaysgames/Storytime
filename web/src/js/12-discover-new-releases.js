@@ -241,7 +241,7 @@ function renderNew(){
  items.sort(by[sort]||by.new);
  const pages=Math.max(1,Math.ceil(items.length/D_PER));nPage=Math.min(Math.max(0,nPage),pages-1);
  const pageItems=items.slice(nPage*D_PER,(nPage+1)*D_PER);
- const when=d=>{const x=new Date(d+'T12:00');return (d>today?'Out ':'')+x.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})};
+ const when=d=>{const x=new Date(d+'T12:00');return (d>today?'Out ':'')+x.toLocaleDateString(I18N.locale,{month:'short',day:'numeric',year:'numeric'})};
  $('nGrid').innerHTML=pageItems.length?pageItems.map(b=>{const own=b.have&&books.get(b.have);
   return `<div class="dc${own?' have':''}" data-t="${esc(b.t)}" data-a="${esc(b.a)}" data-y="${b.y||''}" data-p="${b.p||''}" data-g="${esc(b.g||'')}" data-i="${esc(b.i||'')}" data-d="${esc(b.desc||'')}" data-pub="${esc(b.pub||'')}"${own?` data-id="${esc(b.have)}"`:''}>
    ${b.d>today?'<span class="rk soon">Soon</span>':''}

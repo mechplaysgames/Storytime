@@ -1,7 +1,7 @@
 /* ---------- Years page: books + pages per year ---------- */
 let yView=String(new Date().getFullYear()),goals={},goalsRef=null;
 try{goals=JSON.parse(localStorage.getItem(LS+'-goals')||'{}')||{}}catch(e){}
-const MON=[...Array(12)].map((_,i)=>new Date(2026,i,1).toLocaleDateString(undefined,{month:'short'}));
+const MON=[...Array(12)].map((_,i)=>new Date(2026,i,1).toLocaleDateString(I18N.locale,{month:'short'}));
 function typicalPages(){const k=[...books.values()].map(b=>b.pages).filter(n=>n>20).sort((a,b)=>a-b);return k.length>=3?k[Math.floor(k.length/2)]:320}
 // a book's length: its page count, else Claude's estimate, else the library's typical length
 function lenOf(b,typ){return b.pages?{n:b.pages,est:false}:b.pagesEst?{n:b.pagesEst,est:true,src:'claude'}:{n:typ,est:true,src:'typical'}}
@@ -129,6 +129,7 @@ function wrapText(c,t,x,y,w,lh,max){const words=String(t).split(/\s+/);let line=
  if(line){c.fillText(line,x,y);n++}return n}
 async function yearImage(Y){
  const typ=typicalPages(),st=yearStats(Y,typ),W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+ {const ft=c.fillText.bind(c),mt=c.measureText.bind(c);c.fillText=(s,...a)=>ft(_t(String(s)),...a);c.measureText=s=>mt(_t(String(s)))}// in the chosen language
  const css=getComputedStyle(document.documentElement),acc=(css.getPropertyValue('--acc')||'#b0306a').trim()||'#b0306a';
  const serif='"Young Serif", Georgia, serif',sans='"Inter Tight", system-ui, sans-serif';
  try{await document.fonts.ready}catch(e){}

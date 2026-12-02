@@ -381,3 +381,42 @@ test('import dates keep their day in any time zone', () => {
     assert.deepEqual(JSON.parse(out), ['2024-03-14', '2024-03-04', '2024-03-14', '2024-03-04', null, null], tz);
   }
 });
+
+// ── translations
+const i18nSrc = slice('const I18N_LANGS={};', 'const _t=I18N.t;');
+const langSrc = (() => { const a = page.indexOf('I18N_LANGS.es={'), b = page.indexOf('}};', a); return page.slice(a, b + 3); })();
+function spanish() {
+  const env = 'const localStorage={getItem:()=>"es",setItem(){},removeItem(){}};const navigator={language:"en"};const queueMicrotask=()=>{};';
+  const { I18N, I18N_LANGS } = load(i18nSrc + langSrc, ['I18N', 'I18N_LANGS'], env);
+  I18N._load('es');
+  return { tr: s => I18N._tr(s), L: I18N_LANGS.es };
+}
+
+test('translations: whole strings and patterns', () => {
+  const { tr } = spanish();
+  assert.equal(tr('Add a book'), 'Añadir un libro');
+  assert.equal(tr('  Library  '), 'Biblioteca');
+  assert.equal(tr('Show 200 more · 4,800 left'), 'Mostrar 200 más · quedan 4,800');
+  assert.equal(tr('Showing 3 of 31 books'), 'Mostrando 3 de 31 libros');
+  assert.equal(tr('Reading now (2)'), 'Leyendo ahora (2)');
+  // a captured piece that is itself UI text is translated too
+  assert.equal(tr('Pride and Prejudice by Jane Austen, Read'), 'Pride and Prejudice de Jane Austen, Leído');
+  assert.equal(tr('Added “Emma” — To be read.'), 'Añadido «Emma»: Por leer.');
+});
+
+test('translations: book titles are never mistaken for UI text', () => {
+  const { tr } = spanish();
+  for (const title of ['Lord of the Flies', 'Of Mice and Men', 'My Ántonia', 'The Pages', 'Dream', 'Out of Africa', 'Finished Business', 'Death by Chocolate', 'Started Early, Took My Dog'])
+    assert.equal(tr(title), null, title);
+});
+
+test('translations: every pattern compiles and its translation fills every piece', () => {
+  const { L } = spanish();
+  for (const [k, v] of Object.entries(L.patterns)) {
+    const holes = (k.match(/\{[nd]?\}/g) || []).length;
+    const used = (v.match(/\{(\d*|n|d)\}/g) || []).length;
+    assert.ok(holes > 0, `pattern without a {}: ${k}`);
+    assert.ok(used <= holes, `translation uses more pieces than "${k}" has`);
+  }
+  for (const k of Object.keys(L.strings)) assert.ok(!/\{[nd]?\}/.test(k), `a plain string has a {} in it (move it to patterns): ${k}`);
+});

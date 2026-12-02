@@ -33,7 +33,7 @@ async function restoreBackup(text){
  let o;try{o=JSON.parse(text)}catch(e){$('bakMsg').textContent='That isn’t a Storytime backup.';return}
  if(!o||(o.app!=='storytime'&&o.app!=='home-library')||!o.books){$('bakMsg').textContent='That isn’t a Storytime backup.';return}
  const nb=Object.keys(o.books).length;
- if(!confirm(`Restore ${nb} book${nb===1?'':'s'} from this backup (made ${String(o.at||'').slice(0,10)})?\n\nBooks, authors and publishers from the backup are added to this library; any with the same entry are replaced.`))return;
+ if(!confirm(_t(`Restore ${nb} book${nb===1?'':'s'} from this backup (made ${String(o.at||'').slice(0,10)})?\n\nBooks, authors and publishers from the backup are added to this library; any with the same entry are replaced.`)))return;
  $('bakGo').disabled=true;
  try{
   // images first, so records can point at their new copies
@@ -59,7 +59,7 @@ async function restoreBackup(text){
 }
 
 /* ---------- version ---------- */
-const APP_VERSION='1.2.4';
+const APP_VERSION='1.3.0';
 $('appVer').textContent=APP_VERSION;
 const REPO='mechplaysgames/Storytime';
 const PLATFORM=window.__STORYTIME_STANDALONE?(/Windows/.test(navigator.userAgent)?'Windows app':/Macintosh|Mac OS X/.test(navigator.userAgent)?'Mac app':'Linux AppImage'):'Claude artifact';
@@ -333,6 +333,12 @@ function applyLook(l,save){
 function renderLooks(){const g=$('thGrid');if(!g||!$('themeDlg').classList.contains('on'))return;
  g.innerHTML=LOOKS.map(([k,n,d])=>`<button type="button" class="thopt" data-look="${k}" data-pick="${k}" aria-pressed="${k===look}"><div class="pv${k==='classic'?' classic':''}">${k==='classic'?'Aa':sceneSVG(k)}</div>
   <div><b>${n}</b><br><span>${d}</span></div><div class="thsw"><i style="background:var(--bg)"></i><i style="background:var(--card)"></i><i style="background:var(--acc)"></i><i style="background:var(--ink)"></i></div></button>`).join('')}
+// language: "Automatic" follows the computer's language when Storytime has it
+{const sel=$('langSel'),cur=I18N.chosen();
+ sel.innerHTML=`<option value="auto">${esc(_t('Automatic'))}</option>`+I18N.list().map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');
+ sel.value=I18N.list().some(([k])=>k===cur)?cur:'auto';
+ sel.onclick=e=>e.stopPropagation();
+ sel.onchange=()=>I18N.set(sel.value)}
 $('themeBtn').onclick=()=>{$('moreMenu').open=false;$('themeDlg').classList.add('on');applyMode(mode);renderLooks();setTimeout(()=>$('thGrid').querySelector('[aria-pressed=true]')?.focus(),30)};
 $('thGrid').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b)applyLook(b.dataset.pick,true)});
 $('thClose').onclick=()=>$('themeDlg').classList.remove('on');

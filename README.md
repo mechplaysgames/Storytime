@@ -24,7 +24,7 @@ Get the latest version from **[Releases](https://github.com/mechplaysgames/Story
 
 No installer is needed. Your library is stored on your computer, not online.
 
-**Linux:** make the file executable, then double-click it, or run `chmod +x Storytime-x86_64.AppImage && ./Storytime-x86_64.AppImage`. It opens in an app window if you have Chrome, Chromium, Brave, Edge or Vivaldi, including Flatpak versions, and in your default browser otherwise. To use the Flatpak instead, run `flatpak install --user Storytime-x86_64.flatpak` and open Storytime from your app menu. It keeps its own library in `~/.local/share/storytime`, and updates come from installing the newer file the same way. The AppImages use the same library as each other, so you can switch between them. The small one opens in a browser; the Desktop one is a normal program with its own window and taskbar icon.
+**Linux:** make the file executable, then double-click it, or run `chmod +x Storytime-x86_64.AppImage && ./Storytime-x86_64.AppImage`. It opens in an app window if you have Chrome, Chromium, Brave, Edge or Vivaldi, including Flatpak versions, and in your default browser otherwise. To use the Flatpak instead, run `flatpak install --user Storytime-x86_64.flatpak` and open Storytime from your app menu. It uses the same library as the AppImages (`~/.local/share/storytime`), and you update it by installing the newer file the same way. All three Linux versions share one library, so you can switch between them. The small one opens in a browser; the Desktop one is a normal program with its own window and taskbar icon.
 
 To add the small one to your app menu, run it once with `--install` (`--uninstall` takes it out again), or use [Gear Lever](https://flathub.org/apps/it.mijorus.gearlever) or AppImageLauncher. Gear Lever can also update Storytime for you, because the AppImage carries its update information.
 
@@ -86,6 +86,7 @@ PDF and Kindle files can be added to the catalog but not read in the app. DRM-pr
 ### Make it yours
 - **Rename** your library to anything you like.
 - **Seven animated themes:** Beach, Forest, Mountains, Volcano, Patio, Campfire and Galaxy, each with day and night scenes. Or keep the plain Classic look.
+- **In English or Spanish:** chosen automatically from your computer's language, or under More → Language. More languages are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md#translations).
 - **Back up or restore** everything in one file.
 
 ![The Galaxy theme on the For you page, with the library renamed](docs/theme-galaxy-1.1.png)

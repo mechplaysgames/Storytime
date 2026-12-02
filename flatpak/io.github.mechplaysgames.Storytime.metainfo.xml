@@ -105,9 +105,19 @@
   </keywords>
 
   <releases>
+    <release version="1.3.0" date="2026-12-02">
+      <description>
+        <p>Storytime now speaks Spanish.</p>
+        <ul>
+          <li>Spanish translation, chosen automatically from your computer's language or under More → Language</li>
+          <li>An optional "Made with Storytime" line on Share my year pictures</li>
+          <li>A Flatpak file is attached to every release</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.2.4" date="2026-12-02">
       <description>
-        <p>Storytime is now available from Flathub.</p>
+        <p>Storytime can now be built as a Flatpak.</p>
         <ul>
           <li>The fonts are part of the source code, so every build includes them</li>
           <li>The Flathub version shares its library with the AppImages, and leaves updates to your software centre</li>

@@ -40,6 +40,21 @@ tests/              tests for the page's logic and the servers
 - Dates are stored as `YYYY-MM-DD` in the reader's own time zone (`ymd()`, `today()`).
 - Keep it fast with big libraries: lists are drawn in chunks, and hidden pages aren't redrawn. `tools/make_big_library.py` makes a 5,000-book test library.
 
+## Translations
+
+Storytime is written in English, and the words on screen are swapped for another language as they appear. Each language is one file in `web/src/lang/`, such as `es.js` for Spanish. Book titles, authors and anything people type are never changed.
+
+**To fix a translation**, find the English text in the language's file and change the text after the colon. The Spanish was made by machine with Claude and hasn't been checked by a native speaker yet, so corrections are very welcome. Small fixes can be suggested in [Discussions](https://github.com/mechplaysgames/Storytime/discussions) if you'd rather not open a pull request.
+
+**To add a language**, copy `es.js` to a file named after the language's two-letter code (`fr.js`, `de.js`), change `I18N_LANGS.es` and `name` at the top, translate the text on the right of each line, and add the file to `web/src/order.txt` under `lang/es.js`. It then appears under **More → Language**, and is chosen automatically for people whose computer uses that language.
+
+The file has two parts:
+
+- `strings` are whole pieces of text: `"Add a book":"Añadir un libro"`.
+- `patterns` are text with something filled in. In the English, `{n}` stands for a number, `{d}` for a date and `{}` for anything else: `"Show {n} more":"Mostrar {} más"`. In your translation, `{}` puts the pieces back in the same order; use `{1}`, `{2}` and so on to put them in a different order. Prefer `{n}` and `{d}` over `{}`, so a book title can't be mistaken for one of these.
+
+To see what still shows in English, open Storytime in your language and look around; then run `node --test tests/` to check the file. Dates and month names follow the chosen language by themselves.
+
 ## Privacy
 
 Storytime keeps everything on the user's computer. A change that sends anything new to another service needs a good reason, should be something the user asked for, and must be added to [PRIVACY.md](PRIVACY.md).
