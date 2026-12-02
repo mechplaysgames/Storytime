@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.1 (December 1, 2026)
 
 - **Faster with big libraries:** tested with 5,000 books. The list, cover grid, shelf and TBR queue now show 200 books at a time and add more as you scroll (or press J past the end), instead of drawing every book at once. A burst of saves redraws once, pages that aren't showing aren't redrawn, and checks for "already in your library" no longer compare every book one by one. With 5,000 books, typing a search, sorting, switching tabs and opening a book went from 1–4 seconds to under a quarter of a second; the library opens in under a second.
 - The keyboard highlight (J/K) stays on its book when the list redraws in the background.
