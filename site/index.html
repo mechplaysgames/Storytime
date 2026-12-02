@@ -87,6 +87,7 @@ footer a{color:var(--mut)}
  section{padding:48px 0}
  .hero{padding-top:20px}
 }
+.tour{display:block;width:100%;height:auto;margin-top:28px;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.18);background:#eee}
 </style>
 </head>
 <body>
@@ -168,6 +169,12 @@ footer a{color:var(--mut)}
   </div>
   <a class="btn pri" href="demo/">Open the live demo</a>
  </div>
+ <div class="wrap">
+  <video class="tour" id="tour" muted loop playsinline controls preload="metadata" poster="shots/tour.jpg" width="1280" height="800" aria-label="A 20-second tour of Storytime: the library, searching, a book's details, the year in books, the reading calendar and series">
+   <source src="shots/tour.webm" type="video/webm">
+   <source src="shots/tour.mp4" type="video/mp4">
+  </video>
+ </div>
 </section>
 
 <section id="privacy" class="dark">
@@ -226,6 +233,12 @@ footer a{color:var(--mut)}
 </footer>
 
 <script>
+// play the tour when it scrolls into view, unless reduced motion is asked for
+(() => {
+  const v = document.getElementById('tour');
+  if (!v || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? v.play().catch(() => {}) : v.pause()), {threshold: .4}).observe(v);
+})();
 // point the main button at the right download for this computer
 (() => {
   const ua = navigator.userAgent, p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';

@@ -6,6 +6,8 @@
 
 Storytime keeps your whole reading life in one place, on your own computer. Catalog the books you own by scanning their barcodes or importing from Goodreads, StoryGraph or Calibre. Track what you're reading, rereads, goals and yearly stats. Follow series and favourite authors, with their full bibliographies and new releases. Read EPUBs in the built-in reader, and bring in your Kindle and Kobo highlights. No account, no tracking, and it works offline.
 
+![A short tour of Storytime: the library, searching, a book's details, the year in books, the calendar and series](docs/tour.webp)
+
 ![Storytime's Library page as a grid of covers, in the Galaxy theme](docs/library-1.1.png)
 
 ## Download
