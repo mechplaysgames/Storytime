@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.mechplaysgames.Storytime</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+
+  <name>Storytime</name>
+  <summary>Catalog, track and read your books</summary>
+  <developer id="io.github.mechplaysgames">
+    <name>mechplaysgames</name>
+  </developer>
+
+  <description>
+    <p>
+      Storytime keeps your whole reading life in one place, on your own computer.
+      There is no account to create and nothing is tracked: your library is a file
+      on your computer, and Storytime works offline.
+    </p>
+    <p>Catalog the books you own:</p>
+    <ul>
+      <li>Add books by scanning their barcodes with your camera, or by searching</li>
+      <li>Import from Goodreads, StoryGraph, Calibre or any spreadsheet</li>
+      <li>Find duplicates, edit many books at once and print any shelf</li>
+      <li>Keep track of the books you lend, and when they are due back</li>
+    </ul>
+    <p>Track your reading:</p>
+    <ul>
+      <li>Progress by pages, percent or audiobook time, with a reading timer</li>
+      <li>Rereads, books you didn't finish, goals, challenges and a reading calendar</li>
+      <li>Yearly stats, and a picture of your year in books to share</li>
+      <li>A to-read queue, and suggestions for what to read next</li>
+    </ul>
+    <p>Follow series and authors:</p>
+    <ul>
+      <li>Series in order, with the next book and the ones you don't have yet</li>
+      <li>Author pages with their full bibliographies, and new releases from the authors you follow</li>
+    </ul>
+    <p>Read and take notes:</p>
+    <ul>
+      <li>A built-in reader for EPUB and text files, with themes and adjustable type</li>
+      <li>Bring in your Kindle and Kobo highlights as notes on each book</li>
+    </ul>
+    <p>
+      You can also open your library on your phone over your home Wi-Fi, or keep it
+      in a synced folder to share it between computers. Book details and covers come
+      from Open Library, Google Books and Wikidata.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">io.github.mechplaysgames.Storytime.desktop</launchable>
+
+  <screenshots>
+    <screenshot type="default">
+      <caption>Your library as a grid of covers</caption>
+      <image>https://raw.githubusercontent.com/mechplaysgames/Storytime/main/docs/library-1.1.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The built-in reader</caption>
+      <image>https://raw.githubusercontent.com/mechplaysgames/Storytime/main/docs/reader-1.1.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Author pages with full bibliographies</caption>
+      <image>https://raw.githubusercontent.com/mechplaysgames/Storytime/main/docs/authors.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>New releases in the genres you read</caption>
+      <image>https://raw.githubusercontent.com/mechplaysgames/Storytime/main/docs/new-releases.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Themes, such as Forest</caption>
+      <image>https://raw.githubusercontent.com/mechplaysgames/Storytime/main/docs/theme-forest.png</image>
+    </screenshot>
+  </screenshots>
+
+  <url type="homepage">https://github.com/mechplaysgames/Storytime</url>
+  <url type="bugtracker">https://github.com/mechplaysgames/Storytime/issues</url>
+  <url type="vcs-browser">https://github.com/mechplaysgames/Storytime</url>
+  <url type="contribute">https://github.com/mechplaysgames/Storytime/blob/main/CONTRIBUTING.md</url>
+
+  <branding>
+    <color type="primary" scheme_preference="light">#f3c06b</color>
+    <color type="primary" scheme_preference="dark">#5a4232</color>
+  </branding>
+
+  <content_rating type="oars-1.1"/>
+
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>touch</control>
+  </supports>
+
+  <keywords>
+    <keyword>books</keyword>
+    <keyword>library</keyword>
+    <keyword>reading</keyword>
+    <keyword>tracker</keyword>
+    <keyword>catalog</keyword>
+    <keyword>ebook</keyword>
+    <keyword>epub</keyword>
+    <keyword>Goodreads</keyword>
+  </keywords>
+
+  <releases>
+    <release version="1.2.4" date="2026-12-02">
+      <description>
+        <p>Storytime is now available from Flathub.</p>
+        <ul>
+          <li>The fonts are part of the source code, so every build includes them</li>
+          <li>The Flathub version shares its library with the AppImages, and leaves updates to your software centre</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.2.3" date="2026-12-02">
+      <description>
+        <p>Bug fixes: dates follow your own clock, the Years table fits on phones, Escape closes the backup window, and a Goodreads favorites shelf is kept as a tag.</p>
+      </description>
+    </release>
+    <release version="1.2.2" date="2026-12-02">
+      <description>
+        <p>The desktop app no longer stops taking clicks after fast clicking, saves downloads straight to your Downloads folder, and recovers by itself if its page crashes.</p>
+      </description>
+    </release>
+    <release version="1.2.1" date="2026-12-02">
+      <description>
+        <p>Much faster with big libraries, and a tidier More menu.</p>
+      </description>
+    </release>
+    <release version="1.2.0" date="2026-12-01">
+      <description>
+        <p>Barcode scanning, phone access over Wi-Fi, Kindle and Kobo highlights, a reading timer, challenges, moods and pace, duplicates, bulk editing and printing.</p>
+      </description>
+    </release>
+  </releases>
+</component>

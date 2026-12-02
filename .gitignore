@@ -3,7 +3,6 @@ linux/AppDir/usr/share/storytime/index.html
 windows/web/
 # built apps are attached to GitHub Releases, not kept in the code
 dist/
-fonts/
 linux/AppDir/usr/share/storytime/fonts/
 windows/web/fonts/
 __pycache__/

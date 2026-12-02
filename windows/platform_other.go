@@ -10,6 +10,10 @@ import (
 )
 
 func userDataDir() string {
+	// the Flatpak points this at ~/.local/share/storytime, so it shares a library with the AppImages
+	if d := os.Getenv("STORYTIME_DATA_DIR"); d != "" {
+		return d
+	}
 	base := os.Getenv("XDG_DATA_HOME")
 	if base == "" {
 		h, _ := os.UserHomeDir()

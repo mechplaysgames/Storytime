@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Storytime
+GenericName=Book Catalog
+Comment=Catalog, track and read your books
+Exec=storytime
+Icon=io.github.mechplaysgames.Storytime
+Categories=Office;Education;
+Keywords=books;library;reading;catalog;tracker;ebook;epub;goodreads;series;
+StartupWMClass=Storytime
+StartupNotify=true
+Terminal=false

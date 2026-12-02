@@ -347,6 +347,7 @@
  <details class="libhelp"><summary>Sharing your library between computers</summary>
   <p>Put your library in a folder that a sync app keeps the same on each computer: <b>Syncthing</b>, <b>Nextcloud</b>, <b>Dropbox</b>, <b>OneDrive</b> or <b>Google Drive</b> for desktop. On the first computer, <b>move</b> your library into the synced folder. On the others, choose the same folder and <b>use the library that’s there</b>.</p>
   <p>Changes appear on the other computer within a few seconds of the sync app copying them. Avoid changing books on two computers in the same minute: if both save at once, the sync app keeps one version and sets the other aside as a conflict copy.</p></details>
+ <p class="hint" id="libFlat" hidden>This copy of Storytime is from Flathub, so it can only use folders you’ve given it access to. To use another folder, allow it first in <b>Flatseal</b>, or with this command in a terminal (change the folder to yours):<br><code>flatpak override --user --filesystem=~/Sync io.github.mechplaysgames.Storytime</code></p>
  <label for="libPath">Folder</label>
  <div class="librow"><input id="libPath" autocomplete="off" spellcheck="false"><button type="button" id="libCheck">Check folder</button></div>
  <div class="libres" id="libRes" aria-live="polite"></div>

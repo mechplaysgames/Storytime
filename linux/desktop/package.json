@@ -28,7 +28,7 @@
       "category": "Office",
       "icon": "icon.png",
       "executableName": "storytime",
-      "synopsis": "Book catalog, reading tracker and e-reader",
+      "synopsis": "Catalog, track and read your books",
       "desktop": { "entry": { "StartupWMClass": "Storytime" } }
     }
   }

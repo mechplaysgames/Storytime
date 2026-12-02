@@ -1,0 +1,46 @@
+# Builds the Flatpak the way Flathub does, checks it with Flathub's linter,
+# and keeps the result as a download (Actions → this run → Artifacts) for testing.
+name: Flatpak
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "flatpak/**"
+      - "windows/**"
+      - "web/**"
+      - "fonts/**"
+      - "linux/desktop/**"
+      - "linux/AppDir/usr/share/storytime/shim.js"
+      - "tools/join.py"
+      - "tools/make_standalone.py"
+      - ".github/workflows/flatpak.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  flatpak:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-25.08
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build
+        uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          bundle: Storytime.flatpak
+          manifest-path: flatpak/io.github.mechplaysgames.Storytime.yml
+          cache-key: flatpak-builder-${{ github.sha }}
+          upload-artifact: true
+
+      - name: Flathub's checks (manifest, listing and build)
+        run: |
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user -y --noninteractive flathub org.flatpak.Builder
+          lint() { flatpak run --command=flatpak-builder-lint org.flatpak.Builder "$@"; }
+          lint manifest flatpak/io.github.mechplaysgames.Storytime.yml
+          lint appstream flatpak/io.github.mechplaysgames.Storytime.metainfo.xml
+          lint repo repo

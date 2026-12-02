@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Getting ready for Flathub:** a Flatpak build recipe and store listing in `flatpak/`, built and checked with Flathub's own tools on every change. The Flatpak shares its library with the AppImages (`~/.local/share/storytime`), leaves updates to your software centre, and explains how to give it access to a synced library folder.
+- The fonts are now part of the source code (`fonts/`), so every build includes them without downloading anything.
+- New tagline: **Catalog, track and read your books.**
 - The page's source is now split by feature into `web/src` (4 style files, 19 script files and the page around them), joined into `web/index.html` by `tools/join.py`. The joined page is byte-for-byte the same as before; GitHub checks on every push that it's up to date.
 - Code clean-up: removed unused code and styles, merged three copies of the date helper into one, and rewrote the Escape-key handling as a simple list. Nothing you'd notice changes.
 

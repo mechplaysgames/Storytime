@@ -87,7 +87,8 @@ async function updCheck(force){
   toastAct('Storytime '+tag.replace(/^v/i,'')+' is available.','Get it',()=>window.open(url,'_blank','noopener'));
  }catch(e){if(force)toast('Couldn’t check for updates.')}
 }
-if(window.__STORYTIME_STANDALONE){
+// the Flathub version is updated by the software centre, so it doesn't look for releases itself
+if(window.__STORYTIME_STANDALONE&&!window.__STORYTIME_FLATPAK){
  $('updBtn').hidden=false;updShow();
  $('updChk').addEventListener('change',()=>{const on=$('updChk').checked;try{localStorage.setItem(LS+'-upd',on?'on':'off')}catch(e){}updShow();if(on)updCheck(true);else toast('Update notices are off.')});
  setTimeout(()=>updCheck(false),8000);

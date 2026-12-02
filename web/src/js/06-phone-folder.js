@@ -97,7 +97,7 @@ async function libDo(mode){
   return}
  $('libRes').textContent='Done. Reloading…';setTimeout(()=>location.reload(),400);
 }
-$('libBtn').onclick=()=>{$('moreMenu').open=false;$('libPath').value='';$('libf').classList.add('on');libShow().catch(()=>{$('libRes').textContent='Couldn’t reach the Storytime app.'})};
+$('libBtn').onclick=()=>{$('moreMenu').open=false;$('libPath').value='';$('libFlat').hidden=!window.__STORYTIME_FLATPAK;$('libf').classList.add('on');libShow().catch(()=>{$('libRes').textContent='Couldn’t reach the Storytime app.'})};
 $('libCheck').onclick=()=>libDo('check');
 $('libPath').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();libDo('check')}});
 $('libRes').addEventListener('click',e=>{const b=e.target.closest('[data-libgo]');if(b){b.disabled=true;libDo(b.dataset.libgo)}});
