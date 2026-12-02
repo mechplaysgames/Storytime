@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.3 (December 2, 2026)
 
 - **Dates follow your own clock:** the backup file name and New releases' "out now" used UTC's date, so in the evening in the Americas they showed tomorrow. Imported dates written like "2024-3-4" or "March 4, 2024" could land a day early east of UTC; they now keep their day everywhere.
 - **Years on phones:** the all-years table scrolls inside its card instead of pushing the whole page sideways.
