@@ -333,6 +333,9 @@ function applyLook(l,save){
 function renderLooks(){const g=$('thGrid');if(!g||!$('themeDlg').classList.contains('on'))return;
  g.innerHTML=LOOKS.map(([k,n,d])=>`<button type="button" class="thopt" data-look="${k}" data-pick="${k}" aria-pressed="${k===look}"><div class="pv${k==='classic'?' classic':''}">${k==='classic'?'Aa':sceneSVG(k)}</div>
   <div><b>${n}</b><br><span>${d}</span></div><div class="thsw"><i style="background:var(--bg)"></i><i style="background:var(--card)"></i><i style="background:var(--acc)"></i><i style="background:var(--ink)"></i></div></button>`).join('')}
+// keep the More menu on screen when the buttons sit at the left (a long tagline in some languages wraps them)
+$('moreMenu').addEventListener('toggle',()=>{const m=$('moreMenu').querySelector('.menu');m.style.right='';
+ if(!$('moreMenu').open||innerWidth<=760)return;const r=m.getBoundingClientRect();if(r.left<8)m.style.right=(r.left-8)+'px'});
 // language: "Automatic" follows the computer's language when Storytime has it
 {const sel=$('langSel'),cur=I18N.chosen();
  sel.innerHTML=`<option value="auto">${esc(_t('Automatic'))}</option>`+I18N.list().map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');

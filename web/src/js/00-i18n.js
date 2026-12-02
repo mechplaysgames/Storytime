@@ -5,7 +5,8 @@
 //   patterns: {"Show {n} more": "Mostrar {} más"}. In the English, {} stands for any text, {n} for a
 //             number and {d} for something with a digit in it, like a date; use {n} and {d} wherever
 //             you can, so a book title can't be mistaken for the pattern. In the translation, {} fills
-//             in the pieces in order, or {1} {2} … pick them by place.
+//             in the pieces in order, or {1} {2} … pick them by place, and {1|book|books} picks the
+//             word that agrees with the number in piece 1 (forms in the order one, few, many, other).
 // Book titles, authors, notes and anything else people typed are left alone: only text that
 // matches an entry exactly is changed, and the reader's pages, inputs and [data-noi18n] are skipped.
 const I18N_LANGS={};
@@ -25,13 +26,23 @@ const I18N=(()=>{
   return {re,w};
  }
  function load(code){
-  const L=I18N_LANGS[code];dict=null;pats=[];byWord=new Map();
+  const L=I18N_LANGS[code];lang=code;dict=null;pats=[];byWord=new Map();plural=null;
   if(!L||code==='en')return;
   dict=new Map(Object.entries(L.strings||{}).map(([k,v])=>[norm(k),v]));
   for(const [k,v] of Object.entries(L.patterns||{})){const c=compile(norm(k));c.to=v;c.len=k.replace(/\{[nd]?\}/g,'').length;pats.push(c);
    if(!byWord.has(c.w))byWord.set(c.w,[]);byWord.get(c.w).push(c)}
  }
- function fill(to,caps){let i=0;return to.replace(/\{(\d*|n|d)\}/g,(_,n)=>{const c=caps[/\d/.test(n)?+n-1:i++];return c==null?'':c})}
+ // {1|книга|книги|книг} picks the word that goes with the number in piece 1, in the order the
+ // language's plural forms come (one, few, many, other); a missing form falls back to the last one
+ let plural=null;
+ function form(num,forms){const n=parseFloat(String(num).replace(/[^\d.]/g,''))||0;
+  if(!plural)try{plural=new Intl.PluralRules(lang)}catch(e){return forms[forms.length-1]}
+  const order=plural.resolvedOptions().pluralCategories.filter(c=>c!=='zero'&&c!=='two'),cat=plural.select(n),i=order.indexOf(cat);
+  const want=['one','few','many','other'].filter(c=>order.includes(c)).indexOf(cat);
+  return forms[want>=0&&want<forms.length?want:i>=0&&i<forms.length?i:forms.length-1]}
+ function fill(to,caps){let i=0;return to.replace(/\{(\d*|n|d)((?:\|[^|}]*)+)?\}/g,(_,n,f)=>{
+  if(f){const c=caps[/\d/.test(n)?+n-1:0];return form(c,f.slice(1).split('|'))}
+  const c=caps[/\d/.test(n)?+n-1:i++];return c==null?'':c})}
  // translate one piece of text, or return null when there's nothing for it
  const memo=new Map();   // text seen before → its translation (or null), so long lists are quick
  function tr(s,deep=0){

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Russian:** chosen automatically when your computer is set to Russian, or under **More → Language**. Words that change with the number (1 книга, 3 книги, 5 книг) follow Russian grammar. Like the Spanish, it was made by machine with Claude and is waiting for a native speaker's check.
+- The More menu no longer runs off the left of the window when a longer tagline moves the buttons onto their own row.
+
 ## 1.3.0 (December 2, 2026)
 
 - **Storytime speaks Spanish.** It's chosen automatically when your computer is set to Spanish, or under **More → Language**, and dates and months follow along. Book titles, authors and your notes are never changed. The translation was made by machine with Claude and hasn't been checked by a native speaker yet; corrections, and new languages, are very welcome ([how](CONTRIBUTING.md#translations)).

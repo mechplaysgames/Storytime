@@ -384,13 +384,15 @@ test('import dates keep their day in any time zone', () => {
 
 // ── translations
 const i18nSrc = slice('const I18N_LANGS={};', 'const _t=I18N.t;');
-const langSrc = (() => { const a = page.indexOf('I18N_LANGS.es={'), b = page.indexOf('}};', a); return page.slice(a, b + 3); })();
-function spanish() {
-  const env = 'const localStorage={getItem:()=>"es",setItem(){},removeItem(){}};const navigator={language:"en"};const queueMicrotask=()=>{};';
-  const { I18N, I18N_LANGS } = load(i18nSrc + langSrc, ['I18N', 'I18N_LANGS'], env);
-  I18N._load('es');
-  return { tr: s => I18N._tr(s), L: I18N_LANGS.es };
+const langSrc = (code) => { const a = page.indexOf(`I18N_LANGS.${code}={`), b = page.indexOf('}};', a); assert.ok(a >= 0, `no ${code} file`); return page.slice(a, b + 3); };
+const LANGS = [...page.matchAll(/I18N_LANGS\.([a-z]{2})=\{/g)].map(m => m[1]);
+function language(code) {
+  const env = `const localStorage={getItem:()=>"${code}",setItem(){},removeItem(){}};const navigator={language:"en"};const queueMicrotask=()=>{};`;
+  const { I18N, I18N_LANGS } = load(i18nSrc + LANGS.map(langSrc).join('\n'), ['I18N', 'I18N_LANGS'], env);
+  I18N._load(code);
+  return { tr: s => I18N._tr(s), L: I18N_LANGS[code] };
 }
+const spanish = () => language('es');
 
 test('translations: whole strings and patterns', () => {
   const { tr } = spanish();
@@ -410,8 +412,8 @@ test('translations: book titles are never mistaken for UI text', () => {
     assert.equal(tr(title), null, title);
 });
 
-test('translations: every pattern compiles and its translation fills every piece', () => {
-  const { L } = spanish();
+for (const code of LANGS) test(`translations (${code}): every pattern compiles and its translation fills every piece`, () => {
+  const { L } = language(code);
   for (const [k, v] of Object.entries(L.patterns)) {
     const holes = (k.match(/\{[nd]?\}/g) || []).length;
     const used = (v.match(/\{(\d*|n|d)\}/g) || []).length;
@@ -419,4 +421,26 @@ test('translations: every pattern compiles and its translation fills every piece
     assert.ok(used <= holes, `translation uses more pieces than "${k}" has`);
   }
   for (const k of Object.keys(L.strings)) assert.ok(!/\{[nd]?\}/.test(k), `a plain string has a {} in it (move it to patterns): ${k}`);
+});
+
+test('translations: every language has every entry the Spanish one has', () => {
+  const es = language('es').L;
+  for (const code of LANGS) {
+    const L = language(code).L;
+    for (const part of ['strings', 'patterns'])
+      for (const k of Object.keys(es[part])) assert.ok(k in L[part], `${code} is missing ${part}: ${k}`);
+  }
+});
+
+test('translations: Russian picks the word form that goes with the number', () => {
+  const { tr } = language('ru');
+  assert.equal(tr('1 books'), '1 книга');
+  assert.equal(tr('3 books'), '3 книги');
+  assert.equal(tr('5 books'), '5 книг');
+  assert.equal(tr('21 books'), '21 книга');
+  assert.equal(tr('1,234 pages'), '1,234 страницы');
+  assert.equal(tr('Showing 3 of 31 books'), 'Показано 3 из 31 книги');
+  assert.equal(tr('Showing 3 of 25 books'), 'Показано 3 из 25 книг');
+  assert.equal(tr('Library'), 'Библиотека');
+  assert.equal(tr('Lord of the Flies'), null);
 });

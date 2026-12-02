@@ -7,6 +7,7 @@ css/4-reader.css
 page/2-body.html
 js/00-i18n.js
 lang/es.js
+lang/ru.js
 js/01-core.js
 js/02-library.js
 js/03-editor-covers.js
