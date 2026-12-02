@@ -550,3 +550,4 @@ button.sm{min-height:36px;padding:0 12px;font-size:14px}
  table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){.spine{transition:none}}
 
+.sharecred{margin:12px 0 4px;font-size:15px}

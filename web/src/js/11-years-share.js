@@ -160,10 +160,14 @@ async function yearImage(Y){
   longest&&st.fin.length>1?['Longest',`${longest.title} · ${lenOf(longest,typ).n.toLocaleString()} pages`]:null,goal?['Reading goal',st.fin.length>=goal?`${goal} books — reached! 🎉`:`${st.fin.length} of ${goal} books`]:null].filter(Boolean).slice(0,4);
  hl.forEach(([k,v],i)=>{const y=y1+i*62;c.fillStyle=acc;c.fillRect(P,y-24,6,30);c.fillStyle='rgba(255,255,255,.6)';c.font=`500 24px ${sans}`;c.fillText(k,P+24,y);c.fillStyle='#fff';c.font=`600 30px ${sans}`;
   let t=v;while(c.measureText(t).width>W-2*P-300&&t.length>4)t=t.slice(0,-2);if(t!==v)t=t.replace(/\s*\S?$/,'')+'…';c.fillText(t,P+300,y)});
- c.fillStyle='rgba(255,255,255,.45)';c.font=`500 22px ${sans}`;c.textAlign='right';c.fillText(appName&&appName!=='Storytime'?'Made with Storytime':'',W-P,P+20);c.textAlign='left';
+ // a small credit along the bottom, unless it's turned off
+ if(shareCredit()){c.fillStyle='rgba(255,255,255,.5)';c.font=`500 22px ${sans}`;c.textAlign='center';c.fillText('Made with Storytime · mechplaysgames.github.io/Storytime',W/2,H-34);c.textAlign='left'}
  return cv;
 }
 let shareBlob=null;
+const shareCredit=()=>{try{return localStorage.getItem(LS+'-sharecredit')!=='off'}catch(e){return true}};
+$('shareCred').checked=shareCredit();
+$('shareCred').onchange=()=>{try{localStorage.setItem(LS+'-sharecredit',$('shareCred').checked?'on':'off')}catch(e){}$('yShare').onclick()};
 $('yShare').onclick=async()=>{$('share').classList.add('on');$('shareMsg').textContent='Drawing…';$('shareImg').removeAttribute('src');$('shareSave').disabled=$('shareCopy').disabled=true;
  try{const cv=await yearImage(+yView);shareBlob=await new Promise(r=>cv.toBlob(r,'image/png'));$('shareImg').src=URL.createObjectURL(shareBlob);$('shareMsg').textContent='';$('shareSave').disabled=$('shareCopy').disabled=false;
   $('shareCopy').hidden=!(navigator.clipboard&&window.ClipboardItem)}

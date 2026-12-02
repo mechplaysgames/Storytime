@@ -1,4 +1,4 @@
-# Builds the Linux AppImages (small, and with its own window), the Windows app and the Mac app. Publishing a GitHub
+# Builds the Linux AppImages (small, and with its own window), the Flatpak, the Windows app and the Mac app. Publishing a GitHub
 # Release attaches them to it automatically; you can also run it by hand from the
 # Actions tab to get the builds as a downloadable artifact.
 name: Build and release
@@ -72,10 +72,33 @@ jobs:
           name: storytime-desktop
           path: dist/Storytime-Desktop-x86_64.AppImage
 
+  flatpak:
+    # the Flatpak bundle, built the way Flathub builds it (install with: flatpak install --user Storytime-x86_64.flatpak)
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-25.08
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build
+        uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          bundle: Storytime-x86_64.flatpak
+          manifest-path: flatpak/io.github.mechplaysgames.Storytime.yml
+          cache-key: flatpak-release-${{ github.sha }}
+          upload-artifact: false
+          mirror-screenshots-url: https://dl.flathub.org/media
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: storytime-flatpak
+          path: Storytime-x86_64.flatpak
+
   build:
     # GitHub's Mac machines are sometimes all busy: the Linux and Windows downloads go out anyway,
     # and re-running the failed Mac job later adds the Mac app (this job re-runs with it).
-    needs: [mac, desktop]
+    needs: [mac, desktop, flatpak]
     if: always() && needs.desktop.result == 'success'
     runs-on: ubuntu-latest
     steps:
@@ -104,12 +127,18 @@ jobs:
           path: dist/
 
       - uses: actions/download-artifact@v7
+        if: needs.flatpak.result == 'success'
+        with:
+          name: storytime-flatpak
+          path: dist/
+
+      - uses: actions/download-artifact@v7
         with:
           name: storytime-desktop
           path: dist/
 
       - name: Checksums
-        run: cd dist && sha256sum $(ls Storytime-x86_64.AppImage Storytime-Desktop-x86_64.AppImage Storytime.exe Storytime-macOS.dmg 2>/dev/null) > SHA256SUMS.txt
+        run: cd dist && sha256sum $(ls Storytime-x86_64.AppImage Storytime-Desktop-x86_64.AppImage Storytime.exe Storytime-macOS.dmg Storytime-x86_64.flatpak 2>/dev/null) > SHA256SUMS.txt
 
       - name: Attach to the release
         if: github.event_name == 'release' || inputs.tag != ''
@@ -118,6 +147,7 @@ jobs:
           TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
           files="dist/Storytime-x86_64.AppImage dist/Storytime-x86_64.AppImage.zsync dist/Storytime-Desktop-x86_64.AppImage dist/Storytime.exe dist/SHA256SUMS.txt"
+          if [ -f dist/Storytime-x86_64.flatpak ]; then files="$files dist/Storytime-x86_64.flatpak"; else echo "::warning::No Flatpak this time. Re-run the failed Flatpak job to add it."; fi
           if [ -f dist/Storytime-macOS.dmg ]; then files="$files dist/Storytime-macOS.dmg"; else echo "::warning::No Mac app this time (no Mac machine was free). Re-run the failed Mac job to add it."; fi
           gh release upload "$TAG" $files --clobber
 

@@ -560,6 +560,7 @@ button.sm{min-height:36px;padding:0 12px;font-size:14px}
  table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){.spine{transition:none}}
 
+.sharecred{margin:12px 0 4px;font-size:15px}
 /* ===== readability pass: calmer spacing, clearer hierarchy ===== */
 .band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
 header.band{padding-bottom:8px}
@@ -1266,6 +1267,7 @@ body.reading{overflow:hidden}
  <h2 id="shareH">Share my year</h2>
  <p class="hint">A picture of your year in books, ready to post or send.</p>
  <div class="sharepv"><img id="shareImg" alt="Your year in books"></div>
+ <label class="chk sharecred"><input type="checkbox" id="shareCred" checked> Add “Made with Storytime” along the bottom</label>
  <div class="row"><span class="hint" id="shareMsg" aria-live="polite"></span><div class="acts" style="margin-left:auto"><button type="button" id="shareClose">Close</button><button type="button" id="shareCopy">Copy image</button><button type="button" class="pri" id="shareSave">Save image</button></div></div>
 </div></div>
 
@@ -4148,10 +4150,14 @@ async function yearImage(Y){
   longest&&st.fin.length>1?['Longest',`${longest.title} · ${lenOf(longest,typ).n.toLocaleString()} pages`]:null,goal?['Reading goal',st.fin.length>=goal?`${goal} books — reached! 🎉`:`${st.fin.length} of ${goal} books`]:null].filter(Boolean).slice(0,4);
  hl.forEach(([k,v],i)=>{const y=y1+i*62;c.fillStyle=acc;c.fillRect(P,y-24,6,30);c.fillStyle='rgba(255,255,255,.6)';c.font=`500 24px ${sans}`;c.fillText(k,P+24,y);c.fillStyle='#fff';c.font=`600 30px ${sans}`;
   let t=v;while(c.measureText(t).width>W-2*P-300&&t.length>4)t=t.slice(0,-2);if(t!==v)t=t.replace(/\s*\S?$/,'')+'…';c.fillText(t,P+300,y)});
- c.fillStyle='rgba(255,255,255,.45)';c.font=`500 22px ${sans}`;c.textAlign='right';c.fillText(appName&&appName!=='Storytime'?'Made with Storytime':'',W-P,P+20);c.textAlign='left';
+ // a small credit along the bottom, unless it's turned off
+ if(shareCredit()){c.fillStyle='rgba(255,255,255,.5)';c.font=`500 22px ${sans}`;c.textAlign='center';c.fillText('Made with Storytime · mechplaysgames.github.io/Storytime',W/2,H-34);c.textAlign='left'}
  return cv;
 }
 let shareBlob=null;
+const shareCredit=()=>{try{return localStorage.getItem(LS+'-sharecredit')!=='off'}catch(e){return true}};
+$('shareCred').checked=shareCredit();
+$('shareCred').onchange=()=>{try{localStorage.setItem(LS+'-sharecredit',$('shareCred').checked?'on':'off')}catch(e){}$('yShare').onclick()};
 $('yShare').onclick=async()=>{$('share').classList.add('on');$('shareMsg').textContent='Drawing…';$('shareImg').removeAttribute('src');$('shareSave').disabled=$('shareCopy').disabled=true;
  try{const cv=await yearImage(+yView);shareBlob=await new Promise(r=>cv.toBlob(r,'image/png'));$('shareImg').src=URL.createObjectURL(shareBlob);$('shareMsg').textContent='';$('shareSave').disabled=$('shareCopy').disabled=false;
   $('shareCopy').hidden=!(navigator.clipboard&&window.ClipboardItem)}

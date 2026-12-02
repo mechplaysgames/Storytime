@@ -16,12 +16,13 @@ Get the latest version from **[Releases](https://github.com/mechplaysgames/Story
 |---|---|---|
 | **Linux** (opens in your browser, ~3 MB) | `Storytime-x86_64.AppImage` | Python 3 and FUSE. Both are standard on most desktops, including Ubuntu, Fedora, Bazzite and SteamOS desktop mode. |
 | **Linux** (its own window, ~100 MB) | `Storytime-Desktop-x86_64.AppImage` | FUSE. Everything else is built in. |
+| **Linux** (Flatpak) | `Storytime-x86_64.flatpak` | Flatpak, with Flathub added (it fetches the shared runtime the first time). Bazzite and SteamOS have both already. |
 | **Windows 10/11** | `Storytime.exe` | Nothing. It opens in Microsoft Edge, which comes with Windows. |
 | **macOS 11 or later** | `Storytime-macOS.dmg` | Nothing. Runs on Apple Silicon and Intel Macs. It opens in its own window with Chrome, Edge or Brave, or in Safari. |
 
 No installer is needed. Your library is stored on your computer, not online.
 
-**Linux:** make the file executable, then double-click it, or run `chmod +x Storytime-x86_64.AppImage && ./Storytime-x86_64.AppImage`. It opens in an app window if you have Chrome, Chromium, Brave, Edge or Vivaldi, including Flatpak versions, and in your default browser otherwise. Both Linux versions use the same library, so you can switch between them. The small one opens in a browser; the Desktop one is a normal program with its own window and taskbar icon.
+**Linux:** make the file executable, then double-click it, or run `chmod +x Storytime-x86_64.AppImage && ./Storytime-x86_64.AppImage`. It opens in an app window if you have Chrome, Chromium, Brave, Edge or Vivaldi, including Flatpak versions, and in your default browser otherwise. To use the Flatpak instead, run `flatpak install --user Storytime-x86_64.flatpak` and open Storytime from your app menu. It keeps its own library in `~/.local/share/storytime`, and updates come from installing the newer file the same way. The AppImages use the same library as each other, so you can switch between them. The small one opens in a browser; the Desktop one is a normal program with its own window and taskbar icon.
 
 To add the small one to your app menu, run it once with `--install` (`--uninstall` takes it out again), or use [Gear Lever](https://flathub.org/apps/it.mijorus.gearlever) or AppImageLauncher. Gear Lever can also update Storytime for you, because the AppImage carries its update information.
 
