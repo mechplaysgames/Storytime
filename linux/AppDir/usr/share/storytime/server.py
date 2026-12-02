@@ -547,10 +547,6 @@ def running_build():
         return None
 
 
-def already_running():
-    return running_build() is not None
-
-
 def stop_old_copy():
     """A different version of Storytime is still running (say, the AppImage was just updated):
     ask it to stop, or stop it, so this one takes over. It saves every change as it happens."""

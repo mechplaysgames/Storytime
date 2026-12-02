@@ -244,7 +244,6 @@ td .bar{margin-top:6px;max-width:140px;height:5px}
 .spine.tbr::before{top:-7px;left:50%;right:auto;width:12px;height:12px;margin-left:-6px;background:#f1e6d8;border-radius:2px 2px 0 0;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 .nextgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,3vw,40px)}.nextgrid.one{grid-template-columns:minmax(0,1fr)}
 .col h3{font:22px/1.1 "Young Serif",serif;margin:0}.col .colhead{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
-.col .lede{margin:0 0 12px}
 .quick{display:flex;gap:8px;margin-bottom:12px}.quick input{flex:1}
 .qlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .qi{display:grid;grid-template-columns:auto 40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
@@ -377,7 +376,6 @@ td .bar{margin-top:6px;max-width:140px;height:5px}
 .approx{color:inherit;opacity:.6;font-weight:400;margin-right:2px}
 @media(max-width:760px){.ygrid{grid-template-columns:minmax(0,1fr)}.months{gap:3px;height:180px}.mo .pg{display:none}}
 /* library tabs */
-.tabhide{display:none!important}
 .subtabs{padding:0 max(5vw,16px);margin:-6px 0 10px}
 .stab{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:4px 2px 8px}
 .stab a{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;font-weight:600;font-size:14.5px;white-space:nowrap}
@@ -1652,7 +1650,9 @@ function parseHM(v){const s=String(v??'').trim().toLowerCase();if(!s)return 0;
  const n=parseFloat(s);return Number.isFinite(n)?Math.round(n):0}
 const capOf=b=>b.mode==='percent'?100:b.mode==='time'?(b.mins||Infinity):(b.pages||Infinity);
 const fullOf=b=>b.mode==='percent'?100:b.mode==='time'?(b.mins||b.progress):(b.pages||b.progress);
-const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+// dates are stored as YYYY-MM-DD in your own time zone
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=()=>ymd(new Date());
 const colorOf=b=>CLOTH[hash((b.title||'')+(b.author||''))%CLOTH.length];
 // a book's cover: the uploaded image, or a drawn cloth cover with its title
 // cover library: one entry per book (title + first author), shared by every view. covers/<key> = {t,a,isbn,asset,src,at}
@@ -2235,7 +2235,18 @@ $('rHist').addEventListener('click',async e=>{
 });
 $('cancel').onclick=closeBook;
 $('m').addEventListener('click',e=>{if(e.target===$("m"))closeBook()});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('phone').classList.contains('on')){$('phone').classList.remove('on');return}for(const m of ['dup','prt','keys'])if($(m).classList.contains('on')){$(m).classList.remove('on');return}if(selMode&&!document.querySelector('.modal.on')){selMode=false;selIds.clear();render();return}if($('libf').classList.contains('on')){$('libf').classList.remove('on');return}if($('bak').classList.contains('on')){$('bak').classList.remove('on');return}if($('scan').classList.contains('on')){scanStop();return}if($('share').classList.contains('on')){$('share').classList.remove('on');return}if($('kin').classList.contains('on')){$('kin').classList.remove('on');return}if($('pick').classList.contains('on')){$('pick').classList.remove('on');return}if($('cvPick').classList.contains('on')){closeCvPick();return}if($('clib').classList.contains('on')){$('clib').classList.remove('on');return}if($('inst').classList.contains('on')){$('inst').classList.remove('on');return}if($('dl').classList.contains('on')){$('dl').classList.remove('on');return}if($('cov').classList.contains('on')){$('cov').classList.remove('on');return}if($('srch').classList.contains('on')){closeSearch();return}if($('ent').classList.contains('on')){closeEnt();return}if($('web').classList.contains('on')){$('web').classList.remove('on');return}if($('day').classList.contains('on')){$('day').classList.remove('on');dayOpen=null;return}closeBook();$('io').classList.remove('on')});
+// Escape closes the window on top: checked in this order, with the book editor and import last
+const ESC_CLOSE=[['phone'],['dup'],['prt'],['keys'],['@select'],['libf'],['bak'],['scan',()=>scanStop()],['share'],['kin'],['pick'],
+ ['cvPick',()=>closeCvPick()],['clib'],['inst'],['dl'],['cov'],['srch',()=>closeSearch()],['ent',()=>closeEnt()],['web'],
+ ['day',()=>{$('day').classList.remove('on');dayOpen=null}]];
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape')return;
+ for(const [id,close] of ESC_CLOSE){
+  if(id==='@select'){if(selMode&&!document.querySelector('.modal.on')){selMode=false;selIds.clear();render();return}continue}
+  if($(id).classList.contains('on')){if(close)close();else $(id).classList.remove('on');return}
+ }
+ closeBook();$('io').classList.remove('on');
+});
 $('f').addEventListener('submit',async e=>{
  e.preventDefault();if(!canEdit)return;
  const raw={};F.forEach(k=>raw[k]=$(k).value);raw.rating=rating;
@@ -2347,7 +2358,7 @@ function importRows(rows){
  // dates as written: "2024/03/14", "2024-3-4", "2024-03-14T00:00:00+00:00" keep their day in every time zone
  const dt=v=>{const t=String(v||'').trim();if(!t)return null;const m=t.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
   if(m){const y=+m[1],mo=+m[2],da=+m[3];return mo>=1&&mo<=12&&da>=1&&da<=31?`${m[1]}-${String(mo).padStart(2,'0')}-${String(da).padStart(2,'0')}`:null}
-  const x=new Date(t);return isNaN(x)?null:dayKey(x)};
+  const x=new Date(t);return isNaN(x)?null:ymd(x)};
  const isbnOk=v=>{const d=String(v||'').replace(/[^\dXx]/g,'');return /^(\d{9}[\dXx]|\d{13})$/.test(d)?d:''};
  const plain=h=>String(h||'').replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').trim();
  const books=rows.slice(1).map(r=>{
@@ -3102,7 +3113,6 @@ $('thList').addEventListener('click',async e=>{
 document.querySelectorAll('.prog .seg button').forEach(b=>b.addEventListener('click',()=>{if(!$('thText').value)resetThPos()}));
 
 /* ---------- reading calendar ---------- */
-const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 let calY=new Date().getFullYear(),calM=new Date().getMonth(),dayOpen=null;
 // date -> {bookId: {p, done, start}}
 // answers that only change when the books do, worked out once per change
@@ -4282,12 +4292,12 @@ let FOL={};try{FOL=JSON.parse(localStorage.getItem(LS+'-newfol1')||'{}')||{}}cat
 const folBusy=new Set();
 const followed=()=>[...ENT.authors.map].filter(([,r])=>r&&r.follow).map(([k,r])=>({key:k,name:r.name}));
 function olDay(x){const m=String(x).match(/^([A-Za-z]{3,9})\.?\s+(\d{1,2},\s+)?(\d{4})$/)||String(x).match(/^(\d{4})-(\d{2})(?:-(\d{2}))?$/)||String(x).match(/^(\d{4})$/);
- if(!m)return '';if(m.length===2)return m[1]+'-01-01';const dt=/^\d/.test(m[1])?new Date(`${m[1]}-${m[2]}-${m[3]||'01'}T12:00`):new Date(`${m[1]} ${m[2]?parseInt(m[2]):1} ${m[3]} 12:00`);return isNaN(dt)?'':dayKey(dt)}
+ if(!m)return '';if(m.length===2)return m[1]+'-01-01';const dt=/^\d/.test(m[1])?new Date(`${m[1]}-${m[2]}-${m[3]||'01'}T12:00`):new Date(`${m[1]} ${m[2]?parseInt(m[2]):1} ${m[3]} 12:00`);return isNaN(dt)?'':ymd(dt)}
 async function fetchFollowed(keys){
  if(!desk&&!mcpNS)return;
  const list=followed().filter(a=>(!keys||keys.includes(a.key))&&!folBusy.has(a.key));if(!list.length)return;
  list.forEach(a=>folBusy.add(a.key));if(!$('newPage').hidden)renderNew();
- const now=new Date(),from=dayKey(new Date(now-365*864e5)),to=dayKey(new Date(+now+540*864e5));
+ const now=new Date(),from=ymd(new Date(now-365*864e5)),to=ymd(new Date(+now+540*864e5));
  const one=async a=>{const found=new Map(),me=entKey(a.name);let ok=0;
   const keep=(k,x)=>{const cur=found.get(k);if(!cur){found.set(k,x);return}for(const f of ['p','i','pub','desc','img','g'])if(!cur[f]&&x[f])cur[f]=x[f];if(x.d>cur.d)cur.d=x.d};
   try{const j=jsonIn(textOf(await patientGet(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent('inauthor:"'+a.name+'"')}&orderBy=newest&maxResults=40&printType=books&langRestrict=en&fields=items(volumeInfo(title,subtitle,authors,publishedDate,categories,pageCount,description,industryIdentifiers,language,publisher,imageLinks))`,`Return the raw JSON list of the newest books by ${a.name}`)),'items');ok++;
@@ -4307,7 +4317,6 @@ async function fetchFollowed(keys){
  const q=[...list];await Promise.all([0,1].map(async()=>{while(q.length){await one(q.shift());await sleep(250)}}));
 }
 try{const x=JSON.parse(localStorage.getItem(LS+'-newrel4')||'null');if(x&&Array.isArray(x.items))NEWREL=x}catch(e){}
-const dayKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; // the local date, not UTC's
 // Open Library's subject names for the same genres
 const NEW_OL={'Fantasy':'fantasy','Science fiction':'science_fiction','Horror':'horror','Mystery & thriller':'thrillers','Romance':'romance','Romantasy':'romantasy','Historical fiction':'historical_fiction',
  'Literary fiction':'literary_fiction','Young adult':'young_adult_fiction',"Children's":'juvenile_fiction','Comics & graphic novels':'comics_&_graphic_novels','Poetry & drama':'poetry',
@@ -4334,7 +4343,7 @@ const whyFail=e=>{const m=String(e&&(e.message||e.code)||'');return /429/.test(m
 async function fetchNew(){
  if(nBusy)return;if(!desk&&!mcpNS){nErr='Looking up new releases needs the desktop app, or the Parallel Search connector in Claude.';renderNew();return}
  nBusy=true;nErr='';renderNew();
- const now=new Date(),from=dayKey(new Date(now-120*864e5)),to=dayKey(new Date(+now+120*864e5)),Y=now.getFullYear();
+ const now=new Date(),from=ymd(new Date(now-120*864e5)),to=ymd(new Date(+now+120*864e5)),Y=now.getFullYear();
  const found=new Map();let gbOK=0,olOK=0,gbWhy='',olWhy='';
  const keep=(k,x)=>{const cur=found.get(k);if(!cur){found.set(k,x);return}for(const f of ['p','i','pub','desc','img'])if(!cur[f]&&x[f])cur[f]=x[f];if(x.g==='Romantasy')cur.g='Romantasy'};
  const okBook=t=>t&&!JUNK.test(t)&&!/\b(box ?set|collection set|books? \d+-\d+|bundle|omnibus)\b/i.test(t);
@@ -4375,7 +4384,7 @@ async function fetchNew(){
     const t=strip(doc.title);if(!t||!okBook(t+' '+(doc.subtitle||''))||!(doc.author_name||[]).length)continue;
     // the latest dated edition inside the window ("Nov 18, 2026", "November 2026")
     const ds=(doc.publish_date||[]).map(x=>{const m=String(x).match(/^([A-Za-z]{3,9})\.?\s+(\d{1,2},\s+)?(\d{4})$/)||String(x).match(/^(\d{4})-(\d{2})(?:-(\d{2}))?$/);
-     if(!m)return '';const dt=/^\d/.test(m[1])?new Date(`${m[1]}-${m[2]}-${m[3]||'01'}T12:00`):new Date(`${m[1]} ${m[2]?parseInt(m[2]):1} ${m[3]} 12:00`);return isNaN(dt)?'':dayKey(dt)})
+     if(!m)return '';const dt=/^\d/.test(m[1])?new Date(`${m[1]}-${m[2]}-${m[3]||'01'}T12:00`):new Date(`${m[1]} ${m[2]?parseInt(m[2]):1} ${m[3]} 12:00`);return isNaN(dt)?'':ymd(dt)})
      .filter(d=>d&&d>=from&&d<=to).sort();
     const d=ds[ds.length-1];if(!d)continue;
     const a=(doc.author_name||[]).slice(0,2).join(', '),isbns=(doc.isbn||[]).map(isbnOK).filter(Boolean);
@@ -4395,7 +4404,7 @@ async function fetchNew(){
 }
 function renderNew(){
  if($('newPage').hidden)return;
- const today=dayKey(new Date());
+ const today=ymd(new Date());
  if(!nBusy&&!nErr&&(!NEWREL.at||Date.now()-new Date(NEWREL.at)>12*3600e3)){fetchNew();return}
  $('nRefresh').disabled=nBusy;$('nRefresh').textContent=nBusy?'Checking…':'Check again';
  $('nMsg').textContent=nBusy?'Looking up the newest books in every genre…':nErr;
@@ -5631,7 +5640,6 @@ function rdSaveSettings(){try{localStorage.setItem(LS+'-reader',JSON.stringify(R
 let rdRef=null;
 
 // files: EPUB or plain text, kept with the book
-const READ_RE=/\.(epub|txt)$/i;
 const fileKind=(f)=>/\.epub$/i.test(f.name)||f.type==='application/epub+zip'?'epub':(/\.txt$/i.test(f.name)||f.type==='text/plain'?'txt':null);
 // Claude's file storage takes text but not EPUB, so an EPUB is stored as base64 text
 // behind a short header, and unpacked again when the book is opened.

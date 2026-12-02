@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Code clean-up: removed unused code and styles, merged three copies of the date helper into one, and rewrote the Escape-key handling as a simple list. Nothing you'd notice changes.
+
 ## 1.2.3 (December 2, 2026)
 
 - **Dates follow your own clock:** the backup file name and New releases' "out now" used UTC's date, so in the evening in the Americas they showed tomorrow. Imported dates written like "2024-3-4" or "March 4, 2024" could land a day early east of UTC; they now keep their day everywhere.

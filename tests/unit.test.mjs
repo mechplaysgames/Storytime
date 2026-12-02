@@ -370,12 +370,12 @@ test('Kobo: highlights and notes are read from KoboReader.sqlite', () => {
 });
 
 // the import's date reader, taken from the page as written
-const dtSrc = () => { const i = page.indexOf(' const dt=v=>{'), j = page.indexOf('return isNaN(x)?null:dayKey(x)};', i); return page.slice(i + ' const dt='.length, j + 'return isNaN(x)?null:dayKey(x)}'.length); };
+const dtSrc = () => { const i = page.indexOf(' const dt=v=>{'), j = page.indexOf('return isNaN(x)?null:ymd(x)};', i); return page.slice(i + ' const dt='.length, j + 'return isNaN(x)?null:ymd(x)}'.length); };
 test('import dates keep their day in any time zone', () => {
   for (const tz of ['America/New_York', 'Europe/Berlin', 'Asia/Tokyo', 'Pacific/Kiritimati', 'Pacific/Pago_Pago']) {
     const out = execFileSync(process.execPath, ['-e', `
       process.env.TZ=${JSON.stringify(tz)};
-      const m=${JSON.stringify(dtSrc())};const dayKey=d=>\`\${d.getFullYear()}-\${String(d.getMonth()+1).padStart(2,'0')}-\${String(d.getDate()).padStart(2,'0')}\`;
+      const m=${JSON.stringify(dtSrc())};const ymd=d=>\`\${d.getFullYear()}-\${String(d.getMonth()+1).padStart(2,'0')}-\${String(d.getDate()).padStart(2,'0')}\`;
       const dt=eval('('+m+')');
       console.log(JSON.stringify(['2024/03/14','2024-3-4','2024-03-14T00:00:00+00:00','March 4, 2024','2024/13/40',''].map(dt)))`], { env: { ...process.env, TZ: tz } }).toString().trim();
     assert.deepEqual(JSON.parse(out), ['2024-03-14', '2024-03-04', '2024-03-14', '2024-03-04', null, null], tz);
