@@ -1,0 +1,602 @@
+/* ---------- the reader: read EPUB and text files right here ---------- */
+const RD_DEF={strip:'',font:'literata',size:19,lh:1.6,margin:7,align:'justify',hyph:true,indent:true,layout:'auto',theme:'paper',bright:100,wpm:250,rate:1,voice:''};
+let RS={...RD_DEF};try{Object.assign(RS,JSON.parse(localStorage.getItem(LS+'-reader')||'{}'))}catch(e){}
+// text removed from every book: each phrase also catches "www." / "https://" in front of it
+function stripRes(){const ps=String(RS.strip||'').split('\n').map(x=>x.trim()).filter(x=>x.length>=3).slice(0,40);
+ return ps.map(p=>new RegExp('(?:https?:\\/\\/)?(?:www\\.)?'+p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'))}
+const stripText=t=>{let o=String(t||'');const rs=stripRes();if(!rs.some(re=>(re.lastIndex=0,re.test(o))))return o;for(const re of rs){re.lastIndex=0;o=o.replace(re,'')}
+ return o.replace(/[(\[{<]\s*[)\]}>]/g,'').replace(/ {2,}/g,' ').replace(/ ([.,;:!?])/g,'$1')};
+// for names and details: also tidy the gaps the phrase leaves behind
+const stripName=t=>stripText(t).replace(/^[_\s]+|[_\s]+$/g,'').replace(/[_\s]*[-–—|:]+[_\s]*$/,'').replace(/^[_\s]*[-–—|:]+[_\s]*/,'').replace(/_{2,}/g,'_').replace(/\s{2,}/g,' ').trim();
+const RD_FONTS={literata:['Literata','"Literata",Georgia,serif'],georgia:['Georgia','Georgia,"Times New Roman",serif'],palatino:['Palatino','"Palatino Linotype",Palatino,"Book Antiqua","URW Palladio L",serif'],
+ charter:['Charter','Charter,"Bitstream Charter","Sitka Text",Cambria,serif'],merri:['Merriweather','"Merriweather",Georgia,serif'],atkinson:['Atkinson Hyperlegible','"Atkinson Hyperlegible",Verdana,sans-serif'],
+ inter:['Inter','"Inter",system-ui,sans-serif'],system:['System sans','system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif'],mono:['Monospace','"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace']};
+const RD_THEMES={paper:['Paper','#fbfaf6','#1d1a16','#8a8076','#9c2341'],sepia:['Sepia','#f3e9d2','#3b2e20','#86745c','#9a4a1c'],gray:['Gray','#45484f','#e7e3dc','#a7a39b','#f0b76a'],
+ night:['Night','#111214','#c9c3b8','#7c776f','#d98a5b'],match:['Match theme','','','','']};
+const HL_COLORS={y:['Yellow','rgba(255,214,64,.45)'],g:['Green','rgba(120,210,120,.42)'],b:['Blue','rgba(110,170,255,.40)'],p:['Pink','rgba(255,120,170,.40)']};
+let rdFontsLoaded=false;
+function rdLoadFonts(){if(rdFontsLoaded)return;rdFontsLoaded=true;try{const l=document.createElement('link');l.rel='stylesheet';
+ l.href='https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;600&family=JetBrains+Mono&display=swap';document.head.append(l)}catch(e){}}
+function rdSaveSettings(){try{localStorage.setItem(LS+'-reader',JSON.stringify(RS))}catch(e){}if(rdRef&&canEdit)rdRef.set({...RS,at:new Date().toISOString()}).catch(()=>{})}
+let rdRef=null;
+
+// files: EPUB or plain text, kept with the book
+const fileKind=(f)=>/\.epub$/i.test(f.name)||f.type==='application/epub+zip'?'epub':(/\.txt$/i.test(f.name)||f.type==='text/plain'?'txt':null);
+// Claude's file storage takes text but not EPUB, so an EPUB is stored as base64 text
+// behind a short header, and unpacked again when the book is opened.
+const EPUB_TAG='STORYTIME-EPUB-BASE64\n';
+const b64of=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+async function uploadBookFile(f){
+ const t=fileKind(f);if(!t||!assets)return null;
+ let blob;
+ if(t==='epub'){if(f.size>14.5*1024*1024)throw new Error('That EPUB is over 14 MB — too big to keep here.');
+  blob=new Blob([EPUB_TAG,b64of(new Uint8Array(await f.arrayBuffer()))],{type:'text/plain'})}
+ else{if(f.size>19*1024*1024)throw new Error('That text file is over 19 MB — too big to keep here.');
+  // stored as UTF-8 whatever its original encoding
+  const buf=await f.arrayBuffer();let txt=new TextDecoder('utf-8').decode(buf);if((txt.match(/\uFFFD/g)||[]).length>20)txt=new TextDecoder('windows-1252').decode(buf);
+  blob=new Blob([txt],{type:'text/plain'})}
+ let up;try{up=await assets.upload(blob,{type:'text/plain'})}
+ catch(e){throw new Error(e&&e.code==='too_large'?'That file is too big to keep here.':e&&e.code==='quota_or_state'?'Storage for this library is full.':'Couldn’t keep that file here'+(e&&e.code?` (${e.code})`:'')+'.')}
+ return {id:up.id,type:t,name:(stripName(String(f.name).replace(/\.[a-z0-9]+$/i,''))||'book')+(String(f.name).match(/\.[a-z0-9]+$/i)||[''])[0],size:f.size};
+}
+// the stored bytes, unpacked if they were stored as base64 text
+async function bookFileBytes(file){
+ const r=await fetch('/_blob/'+file.id);if(!r.ok)throw new Error('The book file couldn’t be loaded.');
+ const buf=await r.arrayBuffer(),head=new TextDecoder().decode(new Uint8Array(buf,0,Math.min(buf.byteLength,EPUB_TAG.length)));
+ if(head!==EPUB_TAG)return buf;
+ const bin=atob(new TextDecoder().decode(new Uint8Array(buf,EPUB_TAG.length)).replace(/\s+/g,''));const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer;
+}
+const cleanFile=f=>f&&/^[A-Za-z0-9_-]{8,64}$/.test(String(f.id||''))&&['epub','txt'].includes(f.type)?{id:String(f.id),type:f.type,name:String(f.name||'').slice(0,200),size:Number(f.size)||0}:null;
+const cleanPos=p=>p&&Number.isFinite(Number(p.s))?{s:Math.max(0,Math.floor(Number(p.s))),f:Math.max(0,Math.min(1,Number(p.f)||0)),p:Math.max(0,Math.min(100,Number(p.p)||0))}:null;
+const cleanMarks=a=>Array.isArray(a)?a.filter(x=>x&&x.id).slice(0,500).map(x=>({id:String(x.id).slice(0,40),s:Math.max(0,Math.floor(Number(x.s)||0)),f:Math.max(0,Math.min(1,Number(x.f)||0)),p:Math.max(0,Math.min(100,Number(x.p)||0)),label:String(x.label||'').slice(0,160),at:String(x.at||'')})):[];
+const cleanHls=a=>Array.isArray(a)?a.filter(x=>x&&x.id&&x.q).slice(0,2000).map(x=>({id:String(x.id).slice(0,40),s:Math.max(0,Math.floor(Number(x.s)||0)),o:Math.max(0,Math.floor(Number(x.o)||0)),l:Math.max(1,Math.min(5000,Math.floor(Number(x.l)||1))),
+ q:String(x.q).slice(0,5000),c:HL_COLORS[x.c]?x.c:'y',n:String(x.n||'').slice(0,4000),p:Math.max(0,Math.min(100,Number(x.p)||0)),at:String(x.at||'')})):[];
+
+// ---- turning a file into chapters ----
+const RD_KEEP=new Set('a abbr address article aside b bdi bdo big blockquote br caption center cite code col colgroup dd del dfn div dl dt em figcaption figure footer h1 h2 h3 h4 h5 h6 header hgroup hr i img ins kbd li main mark nav ol p pre q rp rt ruby s samp section small span strong sub sup table tbody td tfoot th thead time tr tt u ul var wbr svg image'.split(' '));
+const RD_DROP=new Set('script style link meta iframe object embed form input button select textarea video audio canvas noscript template base frame frameset applet head title math'.split(' '));
+const MIME={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',avif:'image/avif',bmp:'image/bmp'};
+async function epubBook(buf){
+ const z=openZip(buf,2048*1024*1024);
+ const cont=await z.read('META-INF/container.xml');if(!cont)throw new Error('This EPUB is missing its table of contents file.');
+ const opfPath=(byLocal(xmlOf(cont),'rootfile')[0]||{getAttribute:()=>null}).getAttribute('full-path');
+ const opfBytes=opfPath&&await z.read(opfPath);if(!opfBytes)throw new Error('This EPUB is damaged.');
+ const opf=xmlOf(opfBytes),base=opfPath.includes('/')?opfPath.slice(0,opfPath.lastIndexOf('/')):'';
+ const man=new Map();for(const it of byLocal(opf,'item'))man.set(it.getAttribute('id'),{path:joinPath(base,it.getAttribute('href')||''),type:it.getAttribute('media-type')||'',props:it.getAttribute('properties')||''});
+ const spineEl=byLocal(opf,'spine')[0];
+ const spine=byLocal(opf,'itemref').map(r=>man.get(r.getAttribute('idref'))).filter(x=>x&&/html|xml/.test(x.type)).map(x=>x.path);
+ if(!spine.length)throw new Error('This EPUB has no readable chapters.');
+ // encrypted (DRM) books can't be read
+ const enc=await z.read('META-INF/encryption.xml');
+ if(enc){const ex=xmlOf(enc);const encd=byLocal(ex,'CipherReference').map(c=>joinPath('',c.getAttribute('URI')||''));if(encd.some(p=>spine.includes(p)))throw new Error('This book is protected (DRM), so it can’t be opened here.')}
+ const sizes=spine.map(p=>{const k=z.find(p);return k?(z.files.get(k).usize||z.files.get(k).csize||1):1});
+ // table of contents: EPUB 3 nav, else EPUB 2 NCX
+ let toc=[];
+ const navItem=[...man.values()].find(x=>/\bnav\b/.test(x.props));
+ if(navItem){const b=await z.read(navItem.path);if(b){const d=new DOMParser().parseFromString(new TextDecoder().decode(b),'application/xhtml+xml');
+   const navs=[...d.getElementsByTagName('nav')];const nav=navs.find(n=>/toc/.test(n.getAttribute('epub:type')||n.getAttributeNS('http://www.idpf.org/2007/ops','type')||''))||navs[0];
+   const nb=navItem.path.includes('/')?navItem.path.slice(0,navItem.path.lastIndexOf('/')):'';
+   const walk=(ol,depth)=>{for(const li of ol.children){if(li.localName!=='li')continue;const a=[...li.children].find(c=>c.localName==='a'||c.localName==='span');
+     if(a&&a.getAttribute('href')){const h=a.getAttribute('href');toc.push({label:a.textContent.replace(/\s+/g,' ').trim(),path:joinPath(nb,h),frag:h.includes('#')?decodeURIComponent(h.split('#')[1]):'',depth})}
+     const sub=[...li.children].find(c=>c.localName==='ol');if(sub)walk(sub,depth+1)}};
+   const ol=nav&&[...nav.getElementsByTagName('ol')][0];if(ol)walk(ol,0)}}
+ if(!toc.length){const ncxId=spineEl&&spineEl.getAttribute('toc');const ncx=ncxId&&man.get(ncxId)||[...man.values()].find(x=>/ncx/.test(x.type));
+  if(ncx){const b=await z.read(ncx.path);if(b){const d=xmlOf(b),nb=ncx.path.includes('/')?ncx.path.slice(0,ncx.path.lastIndexOf('/')):'';
+   const walk=(el,depth)=>{for(const np of el.children){if(np.localName!=='navPoint')continue;const lab=byLocal(np,'text')[0],c=byLocal(np,'content')[0];
+     if(c){const h=c.getAttribute('src')||'';toc.push({label:(lab?lab.textContent:'').replace(/\s+/g,' ').trim(),path:joinPath(nb,h),frag:h.includes('#')?decodeURIComponent(h.split('#')[1]):'',depth})}walk(np,depth+1)}};
+   const nm=byLocal(d,'navMap')[0];if(nm)walk(nm,0)}}}
+ toc=toc.map(t=>({...t,label:stripName(t.label)})).filter(t=>t.label).map(t=>({...t,s:spine.indexOf(t.path)})).filter(t=>t.s>=0);
+ const urls=new Map();
+ const res=async path=>{if(urls.has(path))return urls.get(path);const b=await z.read(path);if(!b){urls.set(path,'');return ''}
+  const ext=(path.split('.').pop()||'').toLowerCase();const u=URL.createObjectURL(new Blob([b],{type:MIME[ext]||'application/octet-stream'}));urls.set(path,u);return u};
+ res.strip=true;
+ return {kind:'epub',spine,sizes,toc,
+  async chapter(i){const path=spine[i],b=await z.read(path);if(!b)return {html:document.createElement('div'),path};
+   let txt=new TextDecoder().decode(b),d=new DOMParser().parseFromString(txt,'application/xhtml+xml');
+   if(d.getElementsByTagName('parsererror').length)d=new DOMParser().parseFromString(txt,'text/html');
+   const body=d.getElementsByTagName('body')[0]||d.documentElement;
+   return {html:await rdSanitize(body,path,res),path}},
+  async text(i){const b=await z.read(spine[i]);if(!b)return '';const d=new DOMParser().parseFromString(new TextDecoder().decode(b),'text/html');return (d.body&&d.body.textContent||'').replace(/\s+/g,' ')},
+  // when a book's own contents list is missing or thin, name each section from its opening line
+  async guessToc(){const out=[];
+   for(let i=0;i<spine.length;i++){const b=await z.read(spine[i]);if(!b)continue;const d=new DOMParser().parseFromString(new TextDecoder().decode(b),'text/html');if(!d.body)continue;
+    const all=stripText(d.body.textContent||'').replace(/\s+/g,' ').trim();if(all.length<200&&i>0)continue;
+    const first=[...d.body.querySelectorAll('h1,h2,h3,h4,p,div')].map(e=>stripName(e.textContent.replace(/\s+/g,' ').trim())).find(t=>t);
+    const label=first&&first.length<=70?first:(all.length<200?(first||'Start').slice(0,70):'Section '+(out.length+1));
+    out.push({label,s:i,frag:'',depth:0})}
+   return out},
+  close(){for(const u of urls.values())if(u)URL.revokeObjectURL(u)}};
+}
+async function rdSanitize(src,path,res){
+ const dir=path.includes('/')?path.slice(0,path.lastIndexOf('/')):'';
+ const out=document.createElement('div'),waits=[];
+ const copy=(node,into)=>{
+  for(const n of [...node.childNodes]){
+   if(n.nodeType===3){const t=res.strip?stripText(n.nodeValue):n.nodeValue;if(t)into.append(document.createTextNode(t));continue}
+   if(n.nodeType!==1)continue;
+   const tag=n.localName.toLowerCase();
+   if(RD_DROP.has(tag))continue;
+   if(!RD_KEEP.has(tag)){copy(n,into);continue} // unknown wrapper: keep its contents
+   let el;
+   if(tag==='svg'){el=document.createElementNS('http://www.w3.org/2000/svg','svg');for(const a of ['viewBox','preserveAspectRatio','width','height'])if(n.getAttribute(a))el.setAttribute(a,n.getAttribute(a))}
+   else if(tag==='image'){el=document.createElementNS('http://www.w3.org/2000/svg','image');const h=n.getAttribute('href')||n.getAttributeNS('http://www.w3.org/1999/xlink','href')||n.getAttribute('xlink:href');
+    for(const a of ['width','height','x','y','preserveAspectRatio'])if(n.getAttribute(a))el.setAttribute(a,n.getAttribute(a));
+    if(h&&!/^[a-z]+:/i.test(h))waits.push(res(joinPath(dir,h)).then(u=>{if(u)el.setAttribute('href',u)}))}
+   else{el=document.createElement(tag==='center'?'div':tag);
+    const id=n.getAttribute('id');if(id)el.id=id;
+    const et=n.getAttribute('epub:type')||n.getAttributeNS('http://www.idpf.org/2007/ops','type')||n.getAttribute('role')||'';if(et)el.dataset.et=et;
+    for(const a of ['lang','dir','colspan','rowspan','title','alt','start','reversed'])if(n.getAttribute(a)!=null)el.setAttribute(a,n.getAttribute(a));
+    if(tag==='img'){const s=n.getAttribute('src');if(s&&!/^[a-z]+:/i.test(s))waits.push(res(joinPath(dir,s)).then(u=>{if(u)el.src=u}));el.alt=n.getAttribute('alt')||'';el.loading='eager'}
+    if(tag==='a'){const h=n.getAttribute('href');if(h&&res.strip&&stripText(h)!==h){copy(n,into);continue}
+     if(h){if(/^https:\/\//i.test(h)){el.href=h;el.target='_blank';el.rel='noopener noreferrer'}
+      else if(!/^[a-z]+:/i.test(h)){const [p,f]=h.split('#');el.dataset.link=(p?joinPath(dir,p):path)+'#'+(f?decodeURIComponent(f):'')}}}
+    const cls=(n.getAttribute('class')||'').toLowerCase();
+    if(/\b(center|centered|centre)\b/.test(cls))el.classList.add('c');if(/\b(right)\b/.test(cls))el.classList.add('r');
+    if(/\b(smallcaps|small-caps|sc)\b/.test(cls))el.classList.add('sc');if(/\b(italic|ital)\b/.test(cls))el.classList.add('it');if(/\b(bold)\b/.test(cls))el.classList.add('bd');}
+   into.append(el);if(tag!=='image')copy(n,el);
+  }};
+ copy(src,out);await Promise.all(waits);
+ // paragraphs left empty once a phrase is removed go too
+ if(res.strip)for(const el of [...out.querySelectorAll('p,div,span,a,h1,h2,h3,h4,h5,h6,li,center')].reverse())if(!el.textContent.trim()&&!el.querySelector('img,svg,br,hr,table'))el.remove();
+ return out;
+}
+function txtBook(buf){
+ let t=new TextDecoder('utf-8').decode(buf);if((t.match(/\uFFFD/g)||[]).length>20)t=new TextDecoder('windows-1252').decode(buf);
+ t=t.replace(/\r\n?/g,'\n').replace(/^\uFEFF/,'');
+ // Project Gutenberg wrappers
+ const sm=t.match(/\*\*\* ?START OF (?:THE|THIS) PROJECT GUTENBERG[^\n]*\n/i),em=t.match(/\*\*\* ?END OF (?:THE|THIS) PROJECT GUTENBERG/i);
+ if(sm)t=t.slice(sm.index+sm[0].length);if(em){const e=t.search(/\*\*\* ?END OF (?:THE|THIS) PROJECT GUTENBERG/i);if(e>0)t=t.slice(0,e)}
+ const heads=[...t.matchAll(/^[ \t]*((?:chapter|book|part|prologue|epilogue|preface|introduction|letter)\b[^\n]{0,70}|[IVXLC]{1,7}\.?)[ \t]*$/gim)].filter(m=>/\n\s*\n\s*$/.test(t.slice(Math.max(0,m.index-4),m.index))||m.index<3);
+ let parts=[];
+ if(heads.length>=2){if(heads[0].index>200)parts.push({title:'Opening',text:t.slice(0,heads[0].index)});
+  heads.forEach((h,i)=>parts.push({title:h[1].trim(),text:t.slice(h.index,i+1<heads.length?heads[i+1].index:t.length)}))}
+ else{let i=0;while(i<t.length){let e=Math.min(t.length,i+30000);if(e<t.length){const k=t.indexOf('\n\n',e);e=k<0?t.length:k}parts.push({title:'Part '+(parts.length+1),text:t.slice(i,e)});i=e}}
+ parts=parts.filter(p=>p.text.trim());if(!parts.length)parts=[{title:'Text',text:t}];
+ const blankLines=/\n\s*\n/.test(t);
+ return {kind:'txt',spine:parts.map((_,i)=>'t'+i),sizes:parts.map(p=>p.text.length),toc:parts.map((p,i)=>({label:p.title,s:i,frag:'',depth:0})),
+  async chapter(i){const p=parts[i],div=document.createElement('div');
+   const paras=blankLines?p.text.split(/\n\s*\n/):p.text.split('\n');
+   paras.forEach((x,k)=>{const s=stripText(x).replace(/\s*\n\s*/g,' ').trim();if(!s)return;const el=document.createElement(k===0&&/^(chapter|book|part|prologue|epilogue|preface|introduction|letter|[IVXLC]{1,7}\.?)\b/i.test(s)&&s.length<90?'h2':'p');el.textContent=s;div.append(el)});
+   return {html:div,path:'t'+i}},
+  async text(i){return parts[i].text.replace(/\s+/g,' ')},close(){}};
+}
+
+// ---- the reader window ----
+const RD={open:false,id:null,doc:null,s:0,page:0,pages:1,f:0,host:null,root:null,flow:null,cw:0,gap:0,step:0,dbl:false,scroll:false,chText:'',chLen:0,
+ turnedAt:0,saveT:0,lastSaved:null,chrome:true,speaking:false,speakQ:[],busy:false,panel:''};
+function rdEl(){return $('reader')}
+function rdBook(){return RD.id&&books.get(RD.id)}
+async function openReader(id){
+ const b=books.get(id);if(!b||!b.file){toast('Attach an EPUB or text file to this book to read it here.');return}
+ rdLoadFonts();RD.id=id;RD.open=true;RD.panel='';
+ rdEl().hidden=false;document.body.classList.add('reading');
+ $('rdTitle').textContent=b.title;$('rdSub').textContent=b.author||'';
+ $('rdStage').innerHTML='<div class="rdload">Opening the book…</div>';rdApplyTheme();rdShowChrome(true);
+ try{
+  const buf=await bookFileBytes(b.file);
+  if(RD.doc&&RD.doc.close)RD.doc.close();
+  RD.doc=b.file.type==='epub'?await epubBook(buf):txtBook(buf);
+ }catch(e){$('rdStage').innerHTML=`<div class="rdload">${esc(e&&e.message||'This book couldn’t be opened.')}</div>`;return}
+ if(RD.doc.guessToc&&RD.doc.toc.length<Math.min(4,Math.ceil(RD.doc.spine.length/2))){try{const g=await RD.doc.guessToc();if(g.length>RD.doc.toc.length)RD.doc.toc=g}catch(e){}}
+ RD.total=RD.doc.sizes.reduce((a,c)=>a+c,0);RD.cum=[];let c=0;for(const x of RD.doc.sizes){RD.cum.push(c);c+=x}
+ // start where you left off: saved place, else the progress you'd logged
+ let s=0,f=0;const p=cleanPos(b.pos);
+ if(p&&p.s<RD.doc.spine.length){s=p.s;f=p.f}
+ else if(pct(b)>0&&pct(b)<100){[s,f]=rdFromOverall(pct(b)/100)}
+ await rdLoadChapter(s,{f});
+ RD.lastSaved=JSON.stringify({s:RD.s,f:RD.f});
+ setTimeout(()=>$('rdStage').focus(),50);
+}
+function rdFromOverall(x){const t=x*RD.total;let s=0;for(let i=0;i<RD.cum.length;i++)if(RD.cum[i]<=t)s=i;return [s,Math.max(0,Math.min(0.999,(t-RD.cum[s])/(RD.doc.sizes[s]||1)))]}
+const rdOverall=()=>RD.total?Math.min(1,(RD.cum[RD.s]+RD.f*RD.doc.sizes[RD.s])/RD.total):0;
+function closeReader(){
+ if(!RD.open)return;clearTimeout(rdRelayT);rdSpeakStop();rdSavePos(true);RD.open=false;
+ rdEl().hidden=true;document.body.classList.remove('reading');$('rdStage').innerHTML='';
+ if(RD.doc&&RD.doc.close)RD.doc.close();RD.doc=null;
+ try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
+ render();
+}
+function rdCSS(){
+ const th=RS.theme==='match'?null:RD_THEMES[RS.theme];
+ const font=RD_FONTS[RS.font]?RD_FONTS[RS.font][1]:RD_FONTS.literata[1];
+ return `:host{all:initial;display:block;position:absolute;inset:0;overflow:hidden;contain:strict}
+ .view{position:absolute;inset:0;overflow:hidden}
+ .flow{box-sizing:border-box;font-family:${font};font-size:${RS.size}px;line-height:${RS.lh};color:var(--rd-ink);text-align:${RS.align};
+  hyphens:${RS.hyph?'auto':'manual'};-webkit-hyphens:${RS.hyph?'auto':'manual'};overflow-wrap:break-word;widows:2;orphans:2;font-kerning:normal;font-variant-ligatures:common-ligatures;text-rendering:optimizeLegibility}
+ .paged .flow{position:absolute;top:var(--pt);left:var(--px);height:var(--ph);width:var(--pw);column-width:var(--cw);column-gap:var(--gap);column-fill:auto;transition:transform .28s ease}
+ .scroll{overflow-y:auto;scroll-behavior:smooth}.scroll .flow{max-width:min(42em,calc(100% - 2*var(--px)));margin:0 auto;padding:var(--pt) 0 40vh}
+ @media(prefers-reduced-motion:reduce){.paged .flow{transition:none}.scroll{scroll-behavior:auto}}
+ p{margin:0}${RS.indent?'p+p{text-indent:1.5em}':'p{margin:0 0 .85em}'}
+ h1,h2,h3,h4,h5,h6{line-height:1.25;text-align:left;hyphens:manual;break-after:avoid;font-weight:600;margin:1.2em 0 .7em;text-indent:0}
+ h1{font-size:1.6em}h2{font-size:1.35em}h3{font-size:1.15em}h4,h5,h6{font-size:1em}
+ h1+p,h2+p,h3+p,h4+p,hr+p,.c+p,blockquote+p,figure+p{text-indent:0}
+ blockquote{margin:1em 1.4em;font-style:italic}pre{white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85em}
+ ul,ol{padding-left:1.4em;margin:.6em 0}li{margin:.2em 0}
+ img,svg{max-width:100%;max-height:calc(var(--ph) - 2em);height:auto;width:auto;object-fit:contain;display:block;margin:.8em auto;break-inside:avoid}
+ figure{margin:1em 0;break-inside:avoid}figcaption{font-size:.85em;text-align:center;color:var(--rd-mut)}
+ table{border-collapse:collapse;font-size:.9em;margin:1em 0}td,th{border:1px solid var(--rd-line);padding:.3em .5em}
+ hr{border:0;text-align:center;margin:1.4em 0;break-after:avoid}hr::after{content:"⁂";color:var(--rd-mut)}
+ a{color:var(--rd-acc);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px;cursor:pointer}
+ sup,sub{line-height:0}.c{text-align:center;text-indent:0}.r{text-align:right}.sc{font-variant:small-caps}.it{font-style:italic}.bd{font-weight:600}
+ aside[data-et*=note],aside[data-et*=footnote],aside[data-et*=endnote],aside[data-et*=rearnote]{display:none}[data-et*=footnotes],[data-et*=endnotes],[data-et*=rearnotes]{font-size:.85em;color:var(--rd-mut)}
+ mark{background:none;color:inherit}mark.hl{border-radius:2px;cursor:pointer;padding:0 .04em}
+ ${Object.entries(HL_COLORS).map(([k,[,c]])=>`mark.hl.${k}{background:${c}}`).join('')}
+ mark.hl.note{text-decoration:underline dotted var(--rd-mut) 1.5px;text-underline-offset:3px}
+ mark.find{background:rgba(255,170,0,.55);border-radius:2px}
+ .speaking{background:color-mix(in srgb,var(--rd-acc) 16%,transparent);border-radius:4px}
+ ::selection{background:color-mix(in srgb,var(--rd-acc) 30%,transparent)}`;
+}
+function rdApplyTheme(){
+ const el=rdEl(),th=RD_THEMES[RS.theme];
+ if(RS.theme==='match'){for(const k of ['bg','ink','mut','acc'])el.style.removeProperty('--rd-'+k);el.dataset.rdt='match'}
+ else{el.style.setProperty('--rd-bg',th[1]);el.style.setProperty('--rd-ink',th[2]);el.style.setProperty('--rd-mut',th[3]);el.style.setProperty('--rd-acc',th[4]);el.dataset.rdt=RS.theme}
+ el.style.setProperty('--rd-dim',String(1-(RS.bright||100)/100));
+}
+function rdLayoutMode(){const w=$('rdStage').clientWidth,h=$('rdStage').clientHeight;
+ if(RS.layout==='scroll')return 'scroll';if(RS.layout==='double')return w>=640?'double':'single';if(RS.layout==='single')return 'single';
+ return w>=1000&&w/h>1.2?'double':'single'}
+async function rdLoadChapter(s,{f=0,last=false,frag='',off=null}={}){
+ if(!RD.doc)return;s=Math.max(0,Math.min(RD.doc.spine.length-1,s));RD.busy=true;
+ const ch=await RD.doc.chapter(s);RD.s=s;RD.path=ch.path;
+ const stage=$('rdStage');stage.innerHTML='';
+ const host=document.createElement('div');host.className='rdhost';stage.append(host);
+ const root=host.attachShadow({mode:'open'});
+ const st=document.createElement('style');st.textContent=rdCSS();root.append(st);
+ const view=document.createElement('div');view.className='view';root.append(view);
+ const flow=document.createElement('div');flow.className='flow';flow.append(ch.html);view.append(flow);
+ RD.host=host;RD.root=root;RD.view=view;RD.flow=flow;
+ RD.chText=flow.textContent;RD.chLen=RD.chText.length;
+ rdPaintHighlights();
+ root.addEventListener('click',rdClickInBook);
+ view.addEventListener('scroll',()=>{if(RD.scroll){RD.f=view.scrollHeight>view.clientHeight?Math.min(.999,view.scrollTop/(view.scrollHeight-view.clientHeight+1)):0;rdAfterMove(true)}},{passive:true});
+ await rdLayout();
+ // wait for images so pages are measured right
+ const imgs=[...flow.querySelectorAll('img')];if(imgs.length)await Promise.race([Promise.all(imgs.map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r}))),new Promise(r=>setTimeout(r,2500))]);
+ await rdLayout();
+ if(off!=null)rdGoOffset(off);else if(frag)rdGoFrag(frag);else if(last)rdGo(RD.pages-1,true);else rdGo(Math.round(f*RD.pages),true,f);
+ RD.busy=false;rdUpdateChrome();
+}
+async function rdLayout(){
+ if(!RD.flow)return;const stage=$('rdStage'),W=stage.clientWidth,H=stage.clientHeight;
+ const mode=rdLayoutMode();RD.scroll=mode==='scroll';RD.dbl=mode==='double';
+ let px=Math.round(Math.max(16,W*(RS.margin/100)*(RD.dbl?.6:1)));const pt=Math.max(28,Math.round(H*.06));
+ // keep lines a comfortable length on wide screens
+ const maxLine=Math.round(RS.size*(RD.dbl?34:38)*(RD.dbl?2:1)*(1.25-RS.margin/40)+(RD.dbl?Math.max(48,px):0));
+ if(!RD.scroll&&W-2*px>maxLine)px=Math.round((W-maxLine)/2);
+ const pw=W-2*px,ph=H-2*pt;
+ RD.view.className='view '+(RD.scroll?'scroll':'paged');
+ const gap=RD.dbl?Math.max(48,px):2*px;
+ const cw=RD.dbl?Math.floor((pw-gap)/2):pw;
+ RD.cw=cw;RD.gap=gap;RD.step=RD.dbl?pw+gap:cw+gap;
+ const hs=RD.host.style;hs.setProperty('--px',px+'px');hs.setProperty('--pt',pt+'px');hs.setProperty('--pw',pw+'px');hs.setProperty('--ph',ph+'px');hs.setProperty('--cw',cw+'px');hs.setProperty('--gap',gap+'px');
+ $('rdSpine').hidden=!RD.dbl;
+ await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+ if(RD.scroll){RD.pages=1;return}
+ const end=document.createElement('span');RD.flow.append(end);
+ const fr=RD.flow.getBoundingClientRect(),er=end.getBoundingClientRect();end.remove();
+ const cols=Math.max(1,Math.floor((er.left-fr.left+1)/(cw+gap))+1);
+ RD.cols=cols;RD.pages=Math.max(1,RD.dbl?Math.ceil(cols/2):cols);
+}
+function rdGo(page,instant,f){
+ if(RD.scroll){const v=RD.view;v.style.scrollBehavior=instant?'auto':'';const ff=f!=null?f:(page/(RD.pages||1));v.scrollTop=ff*(v.scrollHeight-v.clientHeight);RD.f=ff;v.style.scrollBehavior='';rdAfterMove(true);return}
+ RD.page=Math.max(0,Math.min(RD.pages-1,page));
+ RD.flow.style.transition=instant?'none':'';RD.flow.style.transform=`translateX(${-RD.page*RD.step}px)`;
+ if(instant)requestAnimationFrame(()=>{if(RD.flow)RD.flow.style.transition=''});
+ RD.f=RD.pages>1?RD.page/RD.pages:0;rdAfterMove(!instant);
+}
+function rdAfterMove(user){
+ // reading speed: learn it from how long each page stays open
+ const now=Date.now();
+ if(user&&RD.turnedAt&&!RD.scroll){const dt=(now-RD.turnedAt)/1000,words=RD.chLen/5.8/(RD.pages||1)*(RD.dbl?1:1);
+  if(dt>4&&dt<240&&words>40){const w=words/(dt/60);if(w>60&&w<1200){RS.wpm=Math.round(RS.wpm*.85+w*.15);try{localStorage.setItem(LS+'-reader',JSON.stringify(RS))}catch(e){}}}}
+ RD.turnedAt=now;rdUpdateChrome();clearTimeout(RD.saveT);RD.saveT=setTimeout(()=>rdSavePos(),2500);
+ if(RD.page>=RD.pages-1&&RD.s>=RD.doc.spine.length-1&&!RD.scroll)rdEndReached();else $('rdEnd').hidden=true;
+}
+async function rdNext(){if(RD.busy||!RD.doc)return;
+ if(RD.scroll){const v=RD.view;if(v.scrollTop+v.clientHeight>=v.scrollHeight-4){if(RD.s<RD.doc.spine.length-1)await rdLoadChapter(RD.s+1);else rdEndReached()}else v.scrollTop+=v.clientHeight*.9;return}
+ if(RD.page<RD.pages-1)rdGo(RD.page+1);else if(RD.s<RD.doc.spine.length-1)await rdLoadChapter(RD.s+1);else rdEndReached()}
+async function rdPrev(){if(RD.busy||!RD.doc)return;
+ if(RD.scroll){const v=RD.view;if(v.scrollTop<=2){if(RD.s>0)await rdLoadChapter(RD.s-1,{last:true,f:.999})}else v.scrollTop-=v.clientHeight*.9;return}
+ if(RD.page>0)rdGo(RD.page-1);else if(RD.s>0)await rdLoadChapter(RD.s-1,{last:true})}
+function rdEndReached(){const b=rdBook();$('rdEnd').hidden=false;$('rdEndDone').hidden=!canEdit||!b||b.status==='read'}
+// where the place in the chapter is, as a character offset (for search, highlights, read aloud)
+function rdRangeAt(off,len=0){const w=document.createTreeWalker(RD.flow,NodeFilter.SHOW_TEXT);let n,acc=0,r=document.createRange(),started=false;
+ while((n=w.nextNode())){const L=n.nodeValue.length;if(!started&&acc+L>=off){r.setStart(n,Math.max(0,off-acc));started=true;if(!len){r.collapse(true);return r}}
+  if(started&&acc+L>=off+len){r.setEnd(n,Math.max(0,off+len-acc));return r}acc+=L}
+ return started?r:null}
+function rdPageOfRect(rect){const fr=RD.flow.getBoundingClientRect();const col=Math.floor((rect.left-fr.left+2)/(RD.cw+RD.gap));return RD.dbl?Math.floor(col/2):col}
+function rdGoOffset(off){const r=rdRangeAt(off);if(!r){rdGo(0,true);return}
+ if(RD.scroll){const rc=r.getBoundingClientRect(),vr=RD.view.getBoundingClientRect();RD.view.scrollTop+=rc.top-vr.top-RD.view.clientHeight*.3;rdAfterMove(false);return}
+ const rects=r.getClientRects();rdGo(rdPageOfRect(rects[0]||r.getBoundingClientRect()),true)}
+function rdGoFrag(frag){let el=null;try{el=RD.root.getElementById(frag)}catch(e){}if(!el){rdGo(0,true);return}
+ if(RD.scroll){el.scrollIntoView();rdAfterMove(false);return}
+ rdGo(rdPageOfRect(el.getBoundingClientRect()),true)}
+// first character showing on this page
+function rdPageStartOffset(){
+ if(!RD.flow)return 0;const w=document.createTreeWalker(RD.flow,NodeFilter.SHOW_TEXT);let n,acc=0;const vr=$('rdStage').getBoundingClientRect();
+ while((n=w.nextNode())){if(n.nodeValue.trim()){const r=document.createRange();r.selectNodeContents(n);const rs=[...r.getClientRects()];
+   if(rs.some(x=>x.width&&x.right>vr.left+4&&x.left<vr.right-4&&x.bottom>vr.top+4&&x.top<vr.bottom-4)){
+    // walk into the node to find the first visible character
+    let lo=0,hi=n.nodeValue.length;while(lo<hi){const mid=(lo+hi)>>1;const rr=document.createRange();rr.setStart(n,mid);rr.setEnd(n,Math.min(n.nodeValue.length,mid+1));const q=rr.getClientRects()[0];
+     if(q&&(q.right<vr.left+4||q.bottom<vr.top+4))lo=mid+1;else hi=mid}
+    return acc+lo}}
+  acc+=n.nodeValue.length}
+ return 0}
+function rdPageText(){const o=rdPageStartOffset();return RD.chText.slice(o,o+400).replace(/\s+/g,' ').trim()}
+
+// ---- top and bottom bars ----
+function rdShowChrome(v){RD.chrome=v;rdEl().classList.toggle('bare',!v)}
+function rdChapterLabel(){if(!RD.doc)return '';let best=null;for(const t of RD.doc.toc){if(t.s<RD.s||(t.s===RD.s&&!t.frag))best=t;if(t.s>RD.s)break}
+ const exact=RD.doc.toc.filter(t=>t.s===RD.s);return (exact[0]||best||{label:''}).label}
+function rdUpdateChrome(){
+ if(!RD.doc)return;const b=rdBook();const ov=rdOverall();
+ $('rdChap').textContent=rdChapterLabel();
+ const left=RD.scroll?null:RD.pages-RD.page-1;
+ const wordsLeftCh=RD.chLen/5.8*(1-RD.f);const minCh=Math.ceil(wordsLeftCh/(RS.wpm||250));
+ const charsPerByte=RD.chLen/(RD.doc.sizes[RD.s]||1);const wordsLeftBook=(RD.total*(1-ov))*charsPerByte/5.8;const minBook=Math.ceil(wordsLeftBook/(RS.wpm||250));
+ const fmt=m=>m<60?`${m} min`:`${Math.floor(m/60)} h ${m%60?m%60+' min':''}`.trim();
+ $('rdPageInfo').textContent=RD.scroll?`${Math.round(RD.f*100)}% of chapter`:(RD.dbl?`Pages ${RD.page*2+1}–${Math.min(RD.cols,RD.page*2+2)} of ${RD.cols}`:`Page ${RD.page+1} of ${RD.pages}`)+' in chapter';
+ $('rdTime').textContent=`${minCh<=1?'Less than a minute':fmt(minCh)} left in chapter · ${fmt(minBook)} in book`;
+ $('rdPct').textContent=Math.round(ov*100)+'%';
+ const sl=$('rdSlider');if(document.activeElement!==sl)sl.value=Math.round(ov*1000);
+ $('rdPrevBtn').disabled=RD.s===0&&(RD.page===0||RD.scroll&&RD.view&&RD.view.scrollTop<=2);
+ // is this page bookmarked?
+ const m=rdMarkHere();$('rdMark').setAttribute('aria-pressed',String(!!m));$('rdMark').title=m?'Remove bookmark':'Bookmark this page';
+ if(RD.panel)rdRenderPanel();
+}
+function rdMarkHere(){const b=rdBook();if(!b)return null;const per=RD.scroll?.08:1/(RD.pages||1);return (b.bm||[]).find(m=>m.s===RD.s&&m.f>=RD.f-1e-6&&m.f<RD.f+per-1e-6)}
+
+// ---- saving your place (and your progress in the catalog) ----
+async function rdSavePos(final){
+ clearTimeout(RD.saveT);const b=rdBook();if(!b||!RD.doc||!canEdit)return;
+ const pos={s:RD.s,f:Math.round(RD.f*1e4)/1e4,p:Math.round(rdOverall()*1000)/10};const key=JSON.stringify({s:pos.s,f:pos.f});
+ if(key===RD.lastSaved&&!final)return;RD.lastSaved=key;
+ let nb=clean({...b,pos});
+ const ov=pos.p;
+ if(b.status!=='read'&&ov>pct(b)+.05&&ov<100){const md=b.mode==='time'?(b.mins?'time':'percent'):b.mode==='percent'||!b.pages?'percent':'pages';nb=withProgress(clean({...nb,mode:md}),md==='percent'?Math.round(ov):md==='time'?Math.round(ov/100*b.mins):Math.round(ov/100*b.pages),b)}
+ try{await put(RD.id,nb)}catch(e){}
+}
+
+// ---- contents, bookmarks, highlights, search ----
+function rdOpenPanel(name){RD.panel=RD.panel===name?'':name;$('rdPanel').hidden=!RD.panel;
+ document.querySelectorAll('#reader [data-panel]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.panel===RD.panel)));
+ if(RD.panel){rdRenderPanel();if(RD.panel==='search')setTimeout(()=>$('rdFind')&&$('rdFind').focus(),30)}}
+function rdRenderPanel(){
+ const p=$('rdPanelBody'),b=rdBook();if(!b||!RD.doc)return;
+ $('rdPanelTabs').querySelectorAll('[data-tab]').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.tab===RD.panel)));
+ if(RD.panel==='toc'){
+  const cur=RD.doc.toc.reduce((a,t,i)=>t.s<=RD.s?i:a,-1);
+  p.innerHTML=RD.doc.toc.length?`<ol class="rdtoc">${RD.doc.toc.map((t,i)=>`<li style="--d:${t.depth}"${i===cur?' aria-current="true"':''}><button type="button" data-toc="${i}">${esc(t.label)}</button></li>`).join('')}</ol>`:'<p class="hint">This book has no table of contents.</p>';
+  const c=p.querySelector('[aria-current]');if(c&&!p.dataset.scrolled){c.scrollIntoView({block:'center'});p.dataset.scrolled=1}
+ }else if(RD.panel==='marks'){
+  const bm=[...(b.bm||[])].sort((x,y)=>x.p-y.p);
+  p.innerHTML=bm.length?`<ul class="rdlist">${bm.map(m=>`<li><button type="button" class="rdjump" data-bm="${esc(m.id)}"><b>${Math.round(m.p)}%</b> ${esc(m.label||'Bookmark')}</button>${canEdit?`<button type="button" class="lnk" data-bmdel="${esc(m.id)}" aria-label="Remove bookmark">Remove</button>`:''}</li>`).join('')}</ul>`:'<p class="hint">No bookmarks yet. Use the ribbon at the top to mark a page.</p>';
+ }else if(RD.panel==='notes'){
+  const hl=[...(b.hl||[])].sort((x,y)=>x.s-y.s||x.o-y.o);
+  p.innerHTML=hl.length?`<p class="hint">${hl.length} highlight${hl.length>1?'s':''}. Select text in the book to add more.</p><ul class="rdlist">${hl.map(h=>`<li class="rdhl"><button type="button" class="rdjump" data-hl="${esc(h.id)}"><span class="sw ${h.c}"></span><span><q>${esc(h.q.length>220?h.q.slice(0,220)+'…':h.q)}</q>${h.n?`<em>${esc(h.n)}</em>`:''}<small>${Math.round(h.p)}%</small></span></button></li>`).join('')}</ul>`
+   :'<p class="hint">Select any text in the book to highlight it or add a note.</p>';
+ }else if(RD.panel==='search'){
+  if(!p.querySelector('#rdFind')){p.innerHTML=`<form id="rdFindF" class="rdfind"><input type="search" id="rdFind" placeholder="Search this book" aria-label="Search this book"><button type="submit">Search</button></form><div id="rdFindRes" aria-live="polite"></div>`;
+   $('rdFindF').onsubmit=e=>{e.preventDefault();rdSearch($('rdFind').value)}}
+ }
+}
+let rdFindToken=0;
+async function rdSearch(q){q=q.trim();const out=$('rdFindRes');if(q.length<2){out.innerHTML='<p class="hint">Type at least two letters.</p>';return}
+ const tok=++rdFindToken;out.innerHTML='<p class="hint">Searching…</p>';const res=[];const ql=q.toLowerCase();
+ for(let s=0;s<RD.doc.spine.length&&res.length<300;s++){
+  // search the text exactly as the reader shows it, so the hits line up
+  const ch=await RD.doc.chapter(s);const t=ch.html.textContent,tl=t.toLowerCase();let i=tl.indexOf(ql);
+  while(i>=0&&res.length<300){res.push({s,o:i,pre:t.slice(Math.max(0,i-50),i),hit:t.slice(i,i+q.length),post:t.slice(i+q.length,i+q.length+70)});i=tl.indexOf(ql,i+q.length)}
+  if(tok!==rdFindToken)return}
+ out.innerHTML=res.length?`<p class="hint">${res.length>=300?'300+':res.length} result${res.length===1?'':'s'}</p><ul class="rdlist">${res.map((r,k)=>`<li><button type="button" class="rdjump" data-find="${k}"><small>${esc((RD.doc.toc.filter(t=>t.s<=r.s).pop()||{label:''}).label)}</small><span>…${esc(r.pre.replace(/\s+/g,' '))}<mark>${esc(r.hit)}</mark>${esc(r.post.replace(/\s+/g,' '))}…</span></button></li>`).join('')}</ul>`:'<p class="hint">No matches.</p>';
+ RD.found=res;RD.findLen=q.length;
+}
+$('rdPanelBody').addEventListener('click',async e=>{
+ const t=e.target.closest('[data-toc]');if(t){const x=RD.doc.toc[+t.dataset.toc];await rdLoadChapter(x.s,{frag:x.frag});if(innerWidth<700)rdOpenPanel('');return}
+ const bmd=e.target.closest('[data-bmdel]');if(bmd){const b=rdBook();await put(RD.id,clean({...b,bm:(b.bm||[]).filter(m=>m.id!==bmd.dataset.bmdel)}));rdRenderPanel();rdUpdateChrome();return}
+ const bm=e.target.closest('[data-bm]');if(bm){const m=(rdBook().bm||[]).find(x=>x.id===bm.dataset.bm);if(m)await rdLoadChapter(m.s,{f:m.f});return}
+ const hl=e.target.closest('[data-hl]');if(hl){const h=(rdBook().hl||[]).find(x=>x.id===hl.dataset.hl);if(h){await rdLoadChapter(h.s,{off:h.o});rdFlash(h.o,h.l)}return}
+ const fd=e.target.closest('[data-find]');if(fd){const r=RD.found[+fd.dataset.find];await rdLoadChapter(r.s,{off:r.o});rdFlash(r.o,RD.findLen);return}
+});
+$('rdPanelTabs').addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t&&t.dataset.tab!==RD.panel){RD.panel='';delete $('rdPanelBody').dataset.scrolled;$('rdPanelBody').innerHTML='';rdOpenPanel(t.dataset.tab)}});
+function rdFlash(o,l){const r=rdRangeAt(o,l);if(!r)return;try{const m=document.createElement('mark');m.className='find';r.surroundContents(m);setTimeout(()=>{if(m.parentNode){m.replaceWith(...m.childNodes)}},2200)}catch(e){}}
+
+// highlights: kept as character offsets in the chapter, re-drawn whenever the chapter opens
+function rdPaintHighlights(){const b=rdBook();if(!b||!RD.flow)return;
+ for(const h of (b.hl||[]).filter(h=>h.s===RD.s)){
+  let o=h.o;if(RD.chText.substr(o,Math.min(h.l,40))!==h.q.slice(0,40)){const k=RD.chText.indexOf(h.q.slice(0,Math.min(h.q.length,200)));if(k<0)continue;o=k}
+  rdWrap(o,h.l,el=>{el.className='hl '+h.c+(h.n?' note':'');el.dataset.hl=h.id})}}
+function rdWrap(off,len,decorate){
+ const w=document.createTreeWalker(RD.flow,NodeFilter.SHOW_TEXT);let n,acc=0;const parts=[];
+ while((n=w.nextNode())){const L=n.nodeValue.length;const a=Math.max(off,acc),z=Math.min(off+len,acc+L);if(a<z)parts.push([n,a-acc,z-acc]);acc+=L;if(acc>=off+len)break}
+ for(const [node,a,z] of parts){let t=node;if(a>0)t=t.splitText(a);if(z-a<t.nodeValue.length)t.splitText(z-a);const m=document.createElement('mark');decorate(m);t.replaceWith(m);m.append(t)}}
+function rdUnwrapHl(id){RD.flow.querySelectorAll(`mark.hl[data-hl="${CSS.escape(id)}"]`).forEach(m=>m.replaceWith(...m.childNodes));RD.flow.normalize()}
+function rdSelOffsets(){
+ const sel=(RD.root.getSelection?RD.root.getSelection():document.getSelection());if(!sel||sel.isCollapsed||!sel.rangeCount)return null;
+ const r=sel.getRangeAt(0);if(!RD.flow.contains(r.commonAncestorContainer))return null;
+ const pre=document.createRange();pre.setStart(RD.flow,0);pre.setEnd(r.startContainer,r.startOffset);
+ const o=pre.toString().length,q=r.toString();if(!q.trim())return null;return {o,l:q.length,q,rect:r.getBoundingClientRect()}}
+function rdPop(html,rect){const pop=$('rdPop');pop.innerHTML=html;pop.hidden=false;
+ const sr=$('reader').getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight;
+ let x=rect.left+rect.width/2-pw/2-sr.left,y=rect.top-ph-10-sr.top;if(y<8)y=rect.bottom+10-sr.top;
+ pop.style.left=Math.max(8,Math.min(sr.width-pw-8,x))+'px';pop.style.top=Math.max(8,y)+'px'}
+const rdHidePop=()=>{$('rdPop').hidden=true;$('rdPop').innerHTML=''};
+function rdSelMenu(){const s=rdSelOffsets();if(!s){return}
+ RD.sel=s;rdPop(`<div class="rdsw" role="group" aria-label="Highlight colour">${Object.entries(HL_COLORS).map(([k,[n]])=>`<button type="button" class="sw ${k}" data-hlc="${k}" aria-label="Highlight ${n}" title="Highlight ${n}"></button>`).join('')}</div>
+  ${canEdit?`<button type="button" data-hlnote>Note</button><button type="button" data-thought>Add thought</button>`:''}<button type="button" data-copy>Copy</button><button type="button" data-look>Search</button>`,s.rect)}
+async function rdAddHl(c,note){const b=rdBook(),s=RD.sel;if(!b||!s||!canEdit)return null;
+ const h={id:newId(),s:RD.s,o:s.o,l:s.l,q:s.q.slice(0,5000),c,n:note||'',p:Math.round((RD.cum[RD.s]+s.o/(RD.chLen||1)*RD.doc.sizes[RD.s])/RD.total*1000)/10,at:new Date().toISOString()};
+ await put(RD.id,clean({...b,hl:[...(b.hl||[]),h]}));
+ rdWrap(h.o,h.l,el=>{el.className='hl '+h.c+(h.n?' note':'');el.dataset.hl=h.id});
+ (RD.root.getSelection?RD.root.getSelection():document.getSelection()).removeAllRanges();return h}
+function rdNoteBox(title,val,onSave,rect,extra=''){
+ rdPop(`<form class="rdnote"><b>${esc(title)}</b><textarea rows="4" placeholder="Write a note">${esc(val||'')}</textarea><div class="row">${extra}<span style="flex:1"></span><button type="button" data-cancelpop>Cancel</button><button class="pri">Save</button></div></form>`,rect);
+ const f=$('rdPop').querySelector('form');f.onsubmit=async e=>{e.preventDefault();await onSave(f.querySelector('textarea').value.trim());rdHidePop()};setTimeout(()=>f.querySelector('textarea').focus(),20)}
+$('rdPop').addEventListener('click',async e=>{
+ const t=e.target;
+ if(t.closest('[data-cancelpop]')){rdHidePop();return}
+ const c=t.closest('[data-hlc]');if(c){await rdAddHl(c.dataset.hlc);rdHidePop();return}
+ if(t.closest('[data-hlnote]')){const rect=RD.sel.rect;rdNoteBox('Note on this passage','',async n=>{await rdAddHl('y',n)},rect);return}
+ if(t.closest('[data-thought]')){const s=RD.sel,rect=s.rect;rdNoteBox('Add a thought here','',async n=>{const b=rdBook();const ov=Math.round(rdOverall()*1000)/10;
+   const text=(s.q.length<400?`“${s.q.trim()}”`+(n?'\n\n'+n:''):n)||`“${s.q.trim().slice(0,400)}…”`;
+   const ok=await saveThoughts(RD.id,[...(b.thoughts||[]),{id:newId(),text,at:new Date().toISOString(),p:ov,page:b.pages?Math.round(ov/100*b.pages):null}]);if(ok)toast('Added to your thoughts on this book.')},rect);return}
+ if(t.closest('[data-copy]')){try{await navigator.clipboard.writeText(RD.sel.q);toast('Copied.')}catch(e){}rdHidePop();return}
+ if(t.closest('[data-look]')){const q=RD.sel.q.trim().slice(0,80);rdHidePop();RD.panel='';rdOpenPanel('search');setTimeout(()=>{$('rdFind').value=q;rdSearch(q)},40);return}
+ // an existing highlight
+ const hc=t.closest('[data-hlset]');if(hc){const b=rdBook(),id=RD.hlOpen;await put(RD.id,clean({...b,hl:(b.hl||[]).map(h=>h.id===id?{...h,c:hc.dataset.hlset}:h)}));rdUnwrapHl(id);rdPaintHighlights();rdHidePop();return}
+ if(t.closest('[data-hldel]')){const b=rdBook(),id=RD.hlOpen;await put(RD.id,clean({...b,hl:(b.hl||[]).filter(h=>h.id!==id)}));rdUnwrapHl(id);rdHidePop();return}
+ if(t.closest('[data-hledit]')){const b=rdBook(),id=RD.hlOpen,h=(b.hl||[]).find(x=>x.id===id);const rect=$('rdPop').getBoundingClientRect();
+  rdNoteBox('Note',h&&h.n,async n=>{const bb=rdBook();await put(RD.id,clean({...bb,hl:(bb.hl||[]).map(x=>x.id===id?{...x,n}:x)}));rdUnwrapHl(id);rdPaintHighlights()},rect);return}
+});
+// clicks inside the book: links, footnotes, highlights, page turns
+function rdClickInBook(e){
+ const sel=(RD.root.getSelection?RD.root.getSelection():document.getSelection());if(sel&&!sel.isCollapsed)return;
+ const mk=e.target.closest&&e.target.closest('mark.hl');
+ if(mk){e.stopPropagation();const h=(rdBook().hl||[]).find(x=>x.id===mk.dataset.hl);if(!h)return;RD.hlOpen=h.id;
+  rdPop(`${h.n?`<p class="rdpn">${esc(h.n)}</p>`:''}${canEdit?`<div class="rdsw">${Object.entries(HL_COLORS).map(([k,[n]])=>`<button type="button" class="sw ${k}${k===h.c?' on':''}" data-hlset="${k}" aria-label="${n}" title="${n}"></button>`).join('')}</div><button type="button" data-hledit>${h.n?'Edit note':'Add note'}</button><button type="button" data-hldel>Remove</button>`:''}`,mk.getBoundingClientRect());return}
+ const a=e.target.closest&&e.target.closest('a');
+ if(a){if(a.dataset.link){e.preventDefault();e.stopPropagation();const [p,frag]=a.dataset.link.split('#');
+   const s=RD.doc.spine.indexOf(p);
+   // footnotes open in a bubble instead of jumping away
+   const local=s===RD.s&&frag?RD.root.getElementById(frag):null;
+   if(local&&(/note/.test(a.dataset.et||'')||/note/.test(local.dataset.et||'')||/^(aside)$/i.test(local.localName)||(a.textContent.trim().length<=4&&local.textContent.length<1500))){
+    const box=local.closest('aside,li,p,div')||local;rdPop(`<div class="rdfn">${esc(box.textContent.trim().slice(0,1400))}</div>`,a.getBoundingClientRect());return}
+   if(s>=0)rdLoadChapter(s,{frag})}
+  return}
+ // taps: left side back, right side forward, middle shows or hides the bars
+ if(RD.scroll){rdShowChrome(!RD.chrome);return}
+ const r=$('rdStage').getBoundingClientRect(),x=(e.clientX-r.left)/r.width;
+ if(x<.28)rdPrev();else if(x>.72)rdNext();else rdShowChrome(!RD.chrome);
+}
+
+// ---- read aloud ----
+function rdVoices(){try{return speechSynthesis.getVoices()}catch(e){return []}}
+function rdSpeakStop(){RD.speaking=false;try{speechSynthesis.cancel()}catch(e){}RD.flow&&RD.flow.querySelectorAll('.speaking').forEach(x=>x.classList.remove('speaking'));$('rdSpeak').setAttribute('aria-pressed','false')}
+function rdSpeak(){
+ if(RD.speaking){rdSpeakStop();return}
+ if(!('speechSynthesis' in window)||!rdVoices().length){toast('Read aloud needs a text-to-speech voice on this computer.');return}
+ RD.speaking=true;$('rdSpeak').setAttribute('aria-pressed','true');
+ const start=rdPageStartOffset();
+ const blocks=[...RD.flow.querySelectorAll('p,h1,h2,h3,h4,h5,h6,li,blockquote,dd,dt,figcaption,pre')].filter(el=>!el.querySelector('p,li'));
+ const pre=document.createRange();pre.setStart(RD.flow,0);
+ const list=blocks.filter(el=>{pre.setEndBefore(el);return pre.toString().length+el.textContent.length>start&&el.textContent.trim()});
+ let i=0;
+ const next=()=>{if(!RD.speaking)return;RD.flow.querySelectorAll('.speaking').forEach(x=>x.classList.remove('speaking'));
+  if(i>=list.length){if(RD.s<RD.doc.spine.length-1)rdLoadChapter(RD.s+1).then(()=>{RD.speaking=false;rdSpeak()});else rdSpeakStop();return}
+  const el=list[i++];el.classList.add('speaking');
+  if(!RD.scroll){const p=rdPageOfRect(el.getBoundingClientRect());if(p!==RD.page&&p>=0)rdGo(p)}else el.scrollIntoView({block:'center'});
+  const u=new SpeechSynthesisUtterance(el.textContent.replace(/\s+/g,' ').trim());u.rate=RS.rate||1;
+  const v=rdVoices().find(x=>x.voiceURI===RS.voice);if(v)u.voice=v;u.lang=(v&&v.lang)||document.documentElement.lang||'en';
+  u.onend=()=>next();u.onerror=()=>{if(RD.speaking)next()};speechSynthesis.speak(u)};
+ next();
+}
+
+// ---- reading settings ----
+function rdRenderSettings(){
+ const v=rdVoices();
+ $('rdSet').innerHTML=`<div class="rdsetg"><span class="lab">Font</span><div class="chips">${Object.entries(RD_FONTS).map(([k,[n,f]])=>`<button type="button" data-font="${k}" aria-pressed="${RS.font===k}" style="font-family:${esc(f)}">${esc(n)}</button>`).join('')}</div></div>
+ <div class="rdsetg"><span class="lab">Size</span><div class="rng"><button type="button" data-step="size:-1" aria-label="Smaller text">A−</button><input type="range" min="12" max="36" step="1" value="${RS.size}" data-r="size" aria-label="Text size"><button type="button" data-step="size:1" aria-label="Larger text">A+</button><output>${RS.size}px</output></div></div>
+ <div class="rdsetg"><span class="lab">Line spacing</span><div class="rng"><input type="range" min="1.1" max="2.4" step="0.05" value="${RS.lh}" data-r="lh" aria-label="Line spacing"><output>${RS.lh.toFixed(2)}</output></div></div>
+ <div class="rdsetg"><span class="lab">Margins</span><div class="rng"><input type="range" min="0" max="22" step="1" value="${RS.margin}" data-r="margin" aria-label="Margins"><output>${RS.margin}%</output></div></div>
+ <div class="rdsetg"><span class="lab">Layout</span><div class="seg2">${[['auto','Auto'],['single','One page'],['double','Two pages'],['scroll','Scroll']].map(([k,n])=>`<button type="button" data-layout="${k}" aria-pressed="${RS.layout===k}">${n}</button>`).join('')}</div></div>
+ <div class="rdsetg"><span class="lab">Text</span><div class="seg2"><button type="button" data-align="left" aria-pressed="${RS.align==='left'}">Ragged</button><button type="button" data-align="justify" aria-pressed="${RS.align==='justify'}">Justified</button></div>
+  <div class="seg2"><button type="button" data-indent="1" aria-pressed="${!!RS.indent}">Indented paragraphs</button><button type="button" data-indent="0" aria-pressed="${!RS.indent}">Spaced</button></div>
+  <label class="tog"><input type="checkbox" data-hyph ${RS.hyph?'checked':''}> Hyphenate words</label></div>
+ <div class="rdsetg"><span class="lab">Page</span><div class="pagec">${Object.entries(RD_THEMES).map(([k,[n,bg,ink]])=>`<button type="button" data-pt="${k}" aria-pressed="${RS.theme===k}" style="${k==='match'?'background:var(--bg);color:var(--ink)':`background:${bg};color:${ink}`}"><span>Aa</span>${esc(n)}</button>`).join('')}</div>
+  <div class="rng"><span aria-hidden="true">☼</span><input type="range" min="35" max="100" step="1" value="${RS.bright}" data-r="bright" aria-label="Brightness"><output>${RS.bright}%</output></div></div>
+ ${v.length?`<div class="rdsetg"><span class="lab">Read aloud</span><select data-voice aria-label="Voice"><option value="">Default voice</option>${v.map(x=>`<option value="${esc(x.voiceURI)}"${x.voiceURI===RS.voice?' selected':''}>${esc(x.name)} (${esc(x.lang)})</option>`).join('')}</select>
+  <div class="rng"><span>Speed</span><input type="range" min="0.6" max="2" step="0.1" value="${RS.rate}" data-r="rate" aria-label="Reading speed"><output>${(RS.rate||1).toFixed(1)}×</output></div></div>`:''}
+ <div class="rdsetg"><span class="lab">Remove text from books</span><textarea data-strip rows="3" placeholder="One phrase per line" aria-label="Text to remove from books, one phrase per line">${esc(RS.strip||'')}</textarea><span class="hint" style="margin:0;font-size:12.5px">Hidden wherever it appears in a book, its contents and its file name. One per line.</span></div>
+ <div class="row"><button type="button" class="lnk" data-reset>Reset to defaults</button></div>`;
+}
+let rdRelayT=0,rdStripT=0;
+async function rdRelayout(keep=true){
+ if(!RD.flow)return;const off=keep?rdPageStartOffset():0;
+ RD.root.querySelector('style').textContent=rdCSS();await rdLayout();
+ if(!RD.open||!RD.doc)return; // closed while laying out
+ if(keep)rdGoOffset(off);rdUpdateChrome()}
+function rdSet(k,v,instant){RS[k]=v;rdSaveSettings();
+ if(k==='theme'||k==='bright'){rdApplyTheme();if(k==='theme')rdRenderSettings();return}
+ if(k==='rate'||k==='voice')return;
+ clearTimeout(rdRelayT);rdRelayT=setTimeout(()=>rdRelayout(),instant?0:120)}
+$('rdSet').addEventListener('click',e=>{
+ const t=e.target.closest('button,[data-hyph]');if(!t)return;
+ if(t.dataset.font){rdSet('font',t.dataset.font,true);rdRenderSettings();return}
+ if(t.dataset.layout){rdSet('layout',t.dataset.layout,true);rdRenderSettings();return}
+ if(t.dataset.align){rdSet('align',t.dataset.align,true);rdRenderSettings();return}
+ if(t.dataset.indent){rdSet('indent',t.dataset.indent==='1',true);rdRenderSettings();return}
+ if(t.dataset.pt){rdSet('theme',t.dataset.pt);return}
+ if(t.dataset.step){const [k,d]=t.dataset.step.split(':');rdSet(k,Math.max(12,Math.min(36,RS[k]+Number(d))),true);rdRenderSettings();return}
+ if('reset' in t.dataset){const w=RS.wpm,st=RS.strip;RS={...RD_DEF,wpm:w,strip:st};rdSaveSettings();rdApplyTheme();rdRelayout();rdRenderSettings();return}
+});
+$('rdSet').addEventListener('input',e=>{const r=e.target.closest('[data-r]');
+ if(r){const k=r.dataset.r,v=Number(r.value);const o=r.parentElement.querySelector('output');
+  if(o)o.textContent=k==='size'?v+'px':k==='lh'?v.toFixed(2):k==='rate'?v.toFixed(1)+'×':v+'%';rdSet(k,v);return}
+ if(e.target.matches('[data-hyph]'))rdSet('hyph',e.target.checked,true);
+ if(e.target.matches('[data-strip]')){RS.strip=e.target.value.slice(0,2000);rdSaveSettings();clearTimeout(rdStripT);rdStripT=setTimeout(()=>{if(RD.open&&RD.flow){const f=RD.f;rdLoadChapter(RD.s,{f})}},700)}
+ if(e.target.matches('[data-voice]'))rdSet('voice',e.target.value)});
+$('rdSet').addEventListener('change',e=>{if(e.target.matches('[data-voice]'))rdSet('voice',e.target.value)});
+try{speechSynthesis.onvoiceschanged=()=>{if(!$('rdSet').hidden)rdRenderSettings()}}catch(e){}
+
+// ---- controls ----
+$('rdClose').onclick=closeReader;
+$('rdNextBtn').onclick=()=>rdNext();$('rdPrevBtn').onclick=()=>rdPrev();
+$('rdAa').onclick=()=>{const s=$('rdSet');s.hidden=!s.hidden;$('rdAa').setAttribute('aria-pressed',String(!s.hidden));if(!s.hidden)rdRenderSettings()};
+document.querySelectorAll('#reader [data-panel]').forEach(b=>b.onclick=()=>{delete $('rdPanelBody').dataset.scrolled;$('rdPanelBody').innerHTML='';rdOpenPanel(b.dataset.panel)});
+$('rdPanelClose').onclick=()=>rdOpenPanel('');
+$('rdSpeak').onclick=rdSpeak;
+$('rdFull').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await rdEl().requestFullscreen()}catch(e){toast('Full screen isn’t available here.')}};
+$('rdMark').onclick=async()=>{const b=rdBook();if(!b||!canEdit)return;const m=rdMarkHere();
+ const bm=m?(b.bm||[]).filter(x=>x.id!==m.id):[...(b.bm||[]),{id:newId(),s:RD.s,f:RD.f,p:Math.round(rdOverall()*1000)/10,label:rdPageText().slice(0,120),at:new Date().toISOString()}];
+ await put(RD.id,clean({...b,bm}));rdUpdateChrome();toast(m?'Bookmark removed.':'Page bookmarked.')};
+$('rdSlider').addEventListener('change',async e=>{const [s,f]=rdFromOverall(Number(e.target.value)/1000);if(s!==RD.s)await rdLoadChapter(s,{f});else rdGo(Math.round(f*RD.pages),true,f)});
+$('rdSlider').addEventListener('input',e=>{$('rdPct').textContent=Math.round(Number(e.target.value)/10)+'%'});
+$('rdEndDone').onclick=async()=>{await markDone(RD.id);$('rdEndDone').hidden=true};
+$('rdEndClose').onclick=closeReader;
+$('rdStage').addEventListener('pointerup',e=>{setTimeout(()=>{if(!RD.flow)return;const s=rdSelOffsets();if(s)rdSelMenu();else if(!$('rdPop').contains(document.activeElement)&&!e.target.closest('#rdPop'))0},10)});
+document.addEventListener('pointerdown',e=>{if(!RD.open)return;if(!e.target.closest('#rdPop')&&!$('rdPop').hidden&&!$('rdPop').querySelector('textarea'))rdHidePop();
+ if(!e.target.closest('#rdSet,#rdAa')&&!$('rdSet').hidden){$('rdSet').hidden=true;$('rdAa').setAttribute('aria-pressed','false')}},true);
+// hidden bars come back when the pointer nears the top or bottom edge
+rdEl().addEventListener('mousemove',e=>{if(RD.chrome)return;const r=rdEl().getBoundingClientRect();if(e.clientY-r.top<70||r.bottom-e.clientY<70)rdShowChrome(true)});
+// swipes
+let rdTouch=null;
+$('rdStage').addEventListener('touchstart',e=>{if(e.touches.length===1)rdTouch={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}},{passive:true});
+$('rdStage').addEventListener('touchend',e=>{if(!rdTouch||RD.scroll)return;const t=e.changedTouches[0],dx=t.clientX-rdTouch.x,dy=t.clientY-rdTouch.y;
+ if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-rdTouch.t<700){dx<0?rdNext():rdPrev();e.preventDefault()}rdTouch=null});
+let rdWheelAt=0;
+$('rdStage').addEventListener('wheel',e=>{if(RD.scroll||!RD.open)return;const d=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX;if(Math.abs(d)<8)return;e.preventDefault();
+ const now=Date.now();if(now-rdWheelAt<380)return;rdWheelAt=now;d>0?rdNext():rdPrev()},{passive:false});
+document.addEventListener('keydown',e=>{
+ if(!RD.open)return;const typing=e.target.closest&&e.target.closest('input,textarea,select');
+ if(e.key==='Escape'){if(!$('rdPop').hidden){rdHidePop();return}if(!$('rdSet').hidden){$('rdSet').hidden=true;return}if(RD.panel){rdOpenPanel('');return}closeReader();e.stopImmediatePropagation();return}
+ if(typing)return;
+ if(['ArrowRight','PageDown',' '].includes(e.key)&&!(e.key===' '&&e.shiftKey)){e.preventDefault();rdNext()}
+ else if(['ArrowLeft','PageUp'].includes(e.key)||(e.key===' '&&e.shiftKey)){e.preventDefault();rdPrev()}
+ else if(e.key==='Home'){e.preventDefault();rdGo(0)}else if(e.key==='End'){e.preventDefault();rdGo(RD.pages-1)}
+ else if(e.key==='+'||e.key==='='){rdSet('size',Math.min(36,RS.size+1),true)}else if(e.key==='-'){rdSet('size',Math.max(12,RS.size-1),true)}
+ else if(e.key==='b'||e.key==='B')$('rdMark').click();else if(e.key==='t'||e.key==='T')rdOpenPanel('toc');else if(e.key==='/'){e.preventDefault();rdOpenPanel('search')}
+ else if(e.key==='f'||e.key==='F')$('rdFull').click();
+},true);
+new ResizeObserver(()=>{if(RD.open&&RD.flow){clearTimeout(rdRelayT);rdRelayT=setTimeout(()=>rdRelayout(),150)}}).observe($('rdStage'));
+addEventListener('pagehide',()=>{if(RD.open)rdSavePos(true)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&RD.open)rdSavePos(true)});
+
+// ---- attaching a file to a book (book card) ----
+let pendingFile=null;
+function rdDrawRow(){
+ const b=editing&&books.get(editing),f=(b&&b.file)||pendingFile;
+ $('rdRow').hidden=!canEdit&&!f;
+ $('rdFileTxt').textContent=f?`${stripName(f.name||'')||'Book file'} · ${f.type==='epub'?'EPUB':'Text'} · ${(f.size/1048576).toFixed(1)} MB`:'Attach the EPUB or text file to read this book here.';
+ $('rdOpen').hidden=!(b&&b.file);$('rdRemove').hidden=!f||!canEdit;$('rdAttachL').hidden=!canEdit;
+ $('rdAttachL').firstChild.textContent=f?'Replace file':'Attach file';
+}
+$('rdOpen').onclick=()=>{const id=editing;closeBook();openReader(id)};
+$('rdAttach').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ if(!fileKind(f)){toast('Storytime can read EPUB and text (.txt) files.');return}
+ $('rdFileTxt').textContent='Uploading '+f.name+'…';
+ try{const rec=await uploadBookFile(f);if(!rec)throw new Error('Couldn’t keep that file here.');
+  if(editing&&books.get(editing)){const b=books.get(editing);await put(editing,clean({...b,file:rec,pos:null}));toast('File attached — you can read it now.')}else{pendingFile=rec}
+ }catch(err){toast(err&&err.message||'Couldn’t attach that file.')}
+ rdDrawRow()});
+$('rdRemove').onclick=async()=>{if(editing&&books.get(editing)){const b=books.get(editing);await put(editing,clean({...b,file:null,pos:null}))}pendingFile=null;rdDrawRow()};
+

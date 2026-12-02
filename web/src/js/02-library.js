@@ -1,0 +1,398 @@
+/* ---------- storage: shared db when available, else this browser ---------- */
+const local={load(){try{return JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){return {}}},
+ save(){try{localStorage.setItem(LS,JSON.stringify(Object.fromEntries(books)))}catch(e){}}};
+async function put(id,b){
+ // a new book picks up its cover from the cover library
+ const isNew=!books.has(id);
+ if(!b.cover&&isNew){const c=COVERS.get(coverKey(b.title,b.author));if(c&&c.asset)b={...b,cover:c.asset}}
+ // a new book gets its missing details looked up in the background
+ if(isNew&&canEdit&&b.title&&!b.meta&&!(isbnOK(b.isbn||'')&&b.year&&b.pages&&b.publisher&&b.genre&&(b.cover||!desk)))b={...b,meta:'pending'};
+ if(col){await col.doc(id).set(b)} else {books.set(id,b);local.save();render()}
+ if(b.meta==='pending')autoMeta();
+ if(b.cover)registerCover(b,'library').catch(()=>{});
+}
+const COV_LS=LS+'-covers';
+try{for(const [k,v] of Object.entries(JSON.parse(localStorage.getItem(COV_LS)||'{}')))COVERS.set(k,v)}catch(e){}
+async function coverPut(key,doc){
+ if(db)await db.collection('covers').doc(key).set(doc);
+ else{COVERS.set(key,doc);try{localStorage.setItem(COV_LS,JSON.stringify(Object.fromEntries(COVERS)))}catch(e){}render()}
+}
+async function registerCover(b,src){
+ if(!canEdit||!b.title||!b.cover)return;const key=coverKey(b.title,b.author),cur=COVERS.get(key);
+ if(cur&&cur.asset===b.cover)return;
+ await coverPut(key,{t:String(b.title).slice(0,300),a:String(b.author||'').slice(0,200),isbn:isbnOK(b.isbn||'')||'',asset:b.cover,src:src||'library',at:new Date().toISOString()});
+}
+async function drop(id){
+ if(col){await col.doc(id).delete()} else {books.delete(id);local.save();render()}
+}
+function useLocal(msg){
+ col=null;booted=true;const saved=local.load();books=new Map(Object.entries(saved));setTimeout(autoMeta,1500);setTimeout(fillGenres,2500);setTimeout(tidyExistingAuthors,1200);setTimeout(tidyGenres,1800);setTimeout(tidySeries,2200);
+ $('notice').textContent=msg;render();
+}
+
+/* ---------- render ---------- */
+function stats(){
+ const all=[...books.values()],own=all.filter(b=>b.status!=='wishlist'&&b.status!=='interested');
+ const read=all.filter(b=>b.status==='read');
+ const pages=read.reduce((s,b)=>s+(b.pages||0),0);
+ const g={};own.forEach(b=>{if(b.genre)g[b.genre]=(g[b.genre]||0)+1});
+ const top=Object.entries(g).sort((a,b)=>b[1]-a[1])[0];
+ const rated=all.filter(b=>b.rating>0),avgR=rated.length?Math.round(rated.reduce((s,b)=>s+b.rating,0)/rated.length*100)/100:0;
+ const yr=String(new Date().getFullYear()),thisYear=all.reduce((n,b)=>n+finishes(b).filter(r=>r.f.startsWith(yr)).length,0);
+ const goal=+goals[yr]||0;
+ const items=[[own.length,'books'],[thisYear,'read in '+yr,goal?goalRing(thisYear,goal,+yr):canEdit?'<button type="button" class="lnk sgoal" data-setgoal>Set a goal</button>':''],[all.filter(b=>b.status==='reading').length,'reading now'],[all.filter(b=>b.status==='tbr').length,'to be read'],[avgR?avgR.toFixed(2)+' ★':'—','average rating']];
+ $('stats').innerHTML=items.map(([v,l,x])=>x&&x.startsWith('<svg')?`<a class="stat sgoalc" href="#years" title="Your reading goal — open Years">${x}<span class="sgt"><b>${esc(v)}<small> of ${goal}</small></b><span>${esc(goalPace(thisYear,goal,+yr))}</span></span></a>`
+  :`<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span>${x||''}</div>`).join('');
+}
+// a ring that fills as you near the year's goal
+function goalRing(done,goal,Y){const f=Math.min(1,done/goal),r=19,c=2*Math.PI*r;
+ return `<svg class="gring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="${r}" class="gr0"/><circle cx="24" cy="24" r="${r}" class="gr1${done>=goal?' won':''}" stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 24 24)"/><text x="24" y="28" text-anchor="middle">${Math.round(f*100)}%</text></svg>`}
+function goalPace(done,goal,Y){
+ if(done>=goal)return 'Goal reached!';
+ const cur=new Date().getFullYear();if(Y<cur)return `${goal-done} short of the goal`;
+ const len=Y%4===0?366:365,doy=Math.ceil((Date.now()-new Date(Y,0,1))/864e5),ahead=Math.round(done-goal*doy/len);
+ return (ahead>0?`${ahead} ahead of pace`:ahead<0?`${-ahead} behind pace`:'right on pace')+` · ${goal-done} to go`
+}
+function view(){
+ const q=$('q').value.trim().toLowerCase(),fs=$('fStatus').value,fg=$('fGenre').value,ft=$('fTag').value.toLowerCase(),s=$('sort').value;
+ let list=[...books.entries()].map(([id,b])=>({id,...b}));
+ if(ft)list=list.filter(b=>(b.tags||[]).some(t=>t.toLowerCase()===ft));
+ if(q)list=list.filter(b=>[b.title,b.author,b.isbn,b.notes,b.publisher,b.location,b.genre,b.lentTo,b.series,...(b.tags||[]),...(b.moods||[]),b.pace?b.pace+' pace':''].join(' ').toLowerCase().includes(q));
+ if(fs)list=list.filter(b=>b.status===fs);
+ if(fg)list=list.filter(b=>b.genre===fg);
+ const by={due:(a,b)=>(!a.lentDue)-(!b.lentDue)||String(a.lentDue).localeCompare(String(b.lentDue))||a.title.localeCompare(b.title),series:(a,b)=>(!a.series)-(!b.series)||serKey(a.series).localeCompare(serKey(b.series))||(a.seriesN??999)-(b.seriesN??999)||a.title.localeCompare(b.title),title:(a,b)=>a.title.localeCompare(b.title),author:(a,b)=>(a.author.split(' ').pop()||'').localeCompare(b.author.split(' ').pop()||'')||a.title.localeCompare(b.title),
+  year:(a,b)=>(b.year||0)-(a.year||0),rating:(a,b)=>(b.rating||-1)-(a.rating||-1)||a.title.localeCompare(b.title),ratingAsc:(a,b)=>(a.rating||9)-(b.rating||9)||a.title.localeCompare(b.title),pages:(a,b)=>(b.pages||0)-(a.pages||0),finished:(a,b)=>String(b.finished||'').localeCompare(String(a.finished||''))||a.title.localeCompare(b.title),added:(a,b)=>String(b.added).localeCompare(String(a.added))};
+ return list.sort(by[s]||by.added);
+}
+let bview='list',gsize='m';try{bview=localStorage.getItem(LS+'-bview')||'list';gsize=localStorage.getItem(LS+'-gsize')||'m'}catch(e){}
+function renderGrid(list){
+ const g=$('bgrid'),grid=bview==='grid';
+ g.hidden=!grid;$('rows').closest('table').hidden=grid;$('gSize').hidden=!grid;g.dataset.gs=gsize;
+ document.querySelectorAll('[data-bv]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bv===bview)));
+ document.querySelectorAll('[data-gs]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gs===gsize)));
+ if(!grid){g.innerHTML='';return}
+ g.innerHTML=list.slice(0,gridN).map(gridHTML).join('')+moreMark('grid',list.length-gridN);watchMore();
+}
+document.querySelector('.bookspg .tools').addEventListener('click',e=>{
+ const v=e.target.closest('[data-bv]');if(v){bview=v.dataset.bv;try{localStorage.setItem(LS+'-bview',bview)}catch(err){}render();return}
+ const z=e.target.closest('[data-gs]');if(z){gsize=z.dataset.gs;try{localStorage.setItem(LS+'-gsize',gsize)}catch(err){}renderGrid(view())}});
+$('bgrid').addEventListener('click',e=>{const c=e.target.closest('.gc');if(!c)return;if(selMode){e.preventDefault();toggleSel(c.dataset.id);return}if(e.target.closest('[data-read]')){e.stopPropagation();openReader(c.dataset.id);return}openBook(c.dataset.id)});
+$('bgrid').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('gc')){e.preventDefault();openBook(e.target.dataset.id)}});
+/* big libraries: the list, the grid and the shelf are drawn in chunks; more appear as you scroll to the end */
+const CHUNK=200;let curList=[],curKey='',rowsN=CHUNK,gridN=CHUNK,shelfN=100;
+const moreIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)showMore(e.target.dataset.more)}),{rootMargin:'600px 0px'}):null;
+function moreMark(kind,left){if(left<=0)return '';const btn=`<button type="button" class="lnk" data-more-btn="${kind}">Show ${Math.min(CHUNK,left).toLocaleString()} more · ${left.toLocaleString()} to go</button>`;
+ return kind==='rows'?`<tr class="morer" data-more="rows"><td colspan="7">${btn}</td></tr>`:`<div class="morer" data-more="${kind}">${btn}</div>`}
+function watchMore(){if(moreIO)document.querySelectorAll('[data-more]').forEach(el=>moreIO.observe(el))}
+function showMore(kind){
+ const el=document.querySelector(`[data-more="${kind}"]`);if(!el)return;if(moreIO)moreIO.unobserve(el);
+ const from=kind==='rows'?rowsN:kind==='grid'?gridN:shelfN,to=from+CHUNK;
+ if(kind==='rows')rowsN=to;else if(kind==='grid')gridN=to;else shelfN=to;
+ const f=kind==='rows'?rowHTML:kind==='grid'?gridHTML:shelfHTML;
+ el.insertAdjacentHTML('beforebegin',curList.slice(from,to).map(f).join('')+moreMark(kind,curList.length-to));el.remove();watchMore();
+ if(kind==='shelf')requestAnimationFrame(clampShelf);
+}
+document.addEventListener('click',e=>{const m=e.target.closest('[data-more-btn]');if(m){e.stopPropagation();showMore(m.dataset.moreBtn)}},true);
+// one redraw for a burst of saves (bulk edits, imports, background lookups)
+let renderQ=0;function renderSoon(){if(!renderQ)renderQ=requestAnimationFrame(()=>{renderQ=0;render()})}
+const shelfHTML=b=>{
+  const p=pct(b),showP=b.status==='reading'||((b.status==='lent'||b.status==='unread'||b.status==='tbr')&&p>0&&p<100);
+  const cls=[b.status==='wishlist'||b.status==='interested'?'wish':'',b.status==='dnf'?'dnf':'',b.status==='lent'?'lent':'',b.status==='read'?'done':''].filter(Boolean).join(' ');
+  const label=b.title+(b.author?' by '+b.author:'')+(showP?`, ${Math.round(p)}% read`:'')+', '+STATUS[b.status];
+  return `<div class="slot"><button class="fb ${cls}" data-id="${esc(b.id)}" title="${esc(b.title)}${b.author?' — '+esc(b.author):''}" aria-label="${esc(label)}">${coverHTML(b)}${showP?`<span class="pct">${Math.round(p)}%</span>`:''}${b.status==='tbr'?'<span class="tag">TBR</span>':''}${b.status==='lent'?'<span class="tag">Lent</span>':''}${b.status==='dnf'?'<span class="tag">DNF</span>':''}</button></div>`};
+const rowHTML=b=>`<tr data-id="${esc(b.id)}" tabindex="0"${selMode&&selIds.has(b.id)?' class="sel"':''}><td><div class="tcell">${selMode?`<input type="checkbox" class="selbox" data-sel tabindex="-1" aria-label="Select ${esc(b.title)}"${selIds.has(b.id)?' checked':''}>`:''}<div class="tcw${b.status==='wishlist'||b.status==='interested'?' wish':''}">${coverHTML(b,'tcv')}${(b.status==='reading'||(pct(b)>0&&pct(b)<100&&b.status!=='read'&&b.status!=='dnf'))?`<span class="tpct">${Math.round(pct(b))}%</span>`:''}</div><div><div class="t">${esc(b.title)}${b.file?'<button type="button" class="rdtag" data-read title="Read this book">📖 Read</button>':''}</div><div class="a">${b.series?`<span class="tser">${esc(serLabel(b))}</span> · `:''}${esc(b.author)}${b.thoughts&&b.thoughts.length?` · ${b.thoughts.length} thought${b.thoughts.length>1?'s':''}`:''}</div>${(b.moods||[]).length||b.pace?`<div class="tmoods">${esc([...(b.moods||[]),b.pace?b.pace+' pace':''].filter(Boolean).join(' · '))}</div>`:''}${(b.tags||[]).length?`<div class="ttags">${b.tags.map(t=>`<button type="button" class="tagc" data-tag="${esc(t)}" title="Show books tagged ${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}</div></div></td>
+  <td>${esc(b.genre)}</td><td><span class="pill ${esc(b.status)}${loanLate(b)>0?' late':''}">${esc(STATUS[b.status])}${b.status==='lent'&&b.lentTo?' · '+esc(b.lentTo):''}${b.status==='reading'?' · '+pctTxt(b):''}</span>${b.status==='lent'&&b.lentDue?`<div class="a">${esc(loanTxt(b))}</div>`:''}
+   ${b.status==='reading'||(b.status==='lent'&&pct(b)>0)?`<div class="bar"><i style="width:${pct(b).toFixed(1)}%"></i></div>`:''}${b.status==='read'&&b.finished?`<div class="a">Finished ${esc(fmtD(b.finished))}${(b.reads||[]).length?`<span class="rrtag">Read ${finishes(b).length}×</span>`:''}</div>`:''}${b.status==='reading'&&(b.reads||[]).length?`<div class="a">${esc(nth(b.reads.length+1))} read</div>`:''}${b.status==='dnf'?`<div class="a">Stopped at ${esc(progTxt(b))}${b.dnfWhy?' · '+esc(b.dnfWhy):''}</div>`:''}</td>
+  <td>${b.rating?`<span class="stars" role="img" aria-label="${fmtR(b.rating)} out of 5 stars"><span class="srow" style="--s:16px">${starRow(b.rating)}</span><b>${fmtR(b.rating)}</b></span>`:''}</td>
+  <td class="n">${esc(b.year??'')}</td><td class="n">${b.pages?esc(b.pages.toLocaleString()):b.mins?esc(hm(b.mins)):''}</td><td>${esc(b.location)}</td></tr>`;
+const gridHTML=b=>{const p=pct(b),inProg=b.status==='reading'||(p>0&&p<100&&b.status!=='read'&&b.status!=='dnf');
+  const cls=[b.status==='wishlist'||b.status==='interested'?'wish':'',b.status==='dnf'?'dnf':''].filter(Boolean).join(' ');
+  return `<div class="gc ${cls}${selMode&&selIds.has(b.id)?' sel':''}" role="button" tabindex="0" data-id="${esc(b.id)}" aria-label="${esc(b.title+(b.author?' by '+b.author:'')+', '+STATUS[b.status]+(inProg?`, ${Math.round(p)}% read`:''))}">
+   <div class="gcw">${selMode?`<input type="checkbox" class="selbox" data-sel tabindex="-1" aria-label="Select ${esc(b.title)}"${selIds.has(b.id)?' checked':''}>`:''}${coverHTML(b,'gcv')}${inProg?`<span class="gpct">${Math.round(p)}%</span><span class="gbar"><i style="width:${p.toFixed(1)}%"></i></span>`:b.status==='read'?'<span class="gdone" title="Finished" aria-hidden="true">✓</span>':''}${b.file?'<button type="button" class="gread" data-read tabindex="0">📖 Read</button>':''}</div>
+   <div class="gt">${esc(b.title)}</div>${b.series?`<div class="gser" title="${esc(serLabel(b))}">${esc(serLabel(b))}</div>`:''}${b.author?`<div class="ga">${esc(b.author)}</div>`:''}${b.rating?`<span class="stars" role="img" aria-label="${fmtR(b.rating)} out of 5 stars"><span class="srow" style="--s:13px">${starRow(b.rating)}</span></span>`:''}</div>`};
+function render(){
+ booksVer++;
+ // keep the keyboard highlight and focus on the same book through a redraw
+ const kfId=document.querySelector('#rows tr.kfocus,#bgrid .gc.kfocus')?.dataset.id,ae=document.activeElement,actId=ae&&ae.closest&&ae.closest('#rows tr[data-id],#bgrid .gc')?.dataset.id;
+ if(renderQ){cancelAnimationFrame(renderQ);renderQ=0}
+ stats();
+ {const sv=$('sort').value;$('rateArr').textContent=sv==='rating'?'▼':sv==='ratingAsc'?'▲':'';
+  $('rateTh').setAttribute('aria-sort',sv==='rating'?'descending':sv==='ratingAsc'?'ascending':'none')}
+ const genres=[...new Set([...books.values()].map(b=>b.genre).filter(Boolean))].sort();
+ {const tg=allTags(),ft=$('fTag'),tc=ft.value;ft.hidden=!tg.length&&!tc;ft.closest('.tools').classList.toggle('hastags',!ft.hidden);
+  ft.innerHTML='<option value="">All tags</option>'+tg.map(x=>`<option value="${esc(x.t)}"${x.t.toLowerCase()===tc.toLowerCase()?' selected':''}>${esc(x.t)} (${x.n})</option>`).join('')+(tc&&!tg.some(x=>x.t.toLowerCase()===tc.toLowerCase())?`<option selected>${esc(tc)}</option>`:'')}
+ const fg=$('fGenre'),cur=fg.value;
+ fg.innerHTML='<option value="">All genres</option>'+genres.map(g=>`<option${g===cur?' selected':''}>${esc(g)}</option>`).join('');
+ const gsel=$('genre'),gcur=gsel.value;
+ gsel.innerHTML='<option value="">—</option>'+GENRES.map(g=>`<option>${esc(g)}</option>`).join('');gsel.value=GENRE_SET.has(gcur)?gcur:'';
+ const list=view();curList=list;
+ {const k=[$('q').value,$('fStatus').value,$('fGenre').value,$('fTag').value,$('sort').value,libTab,bview].join('\u0001');if(k!==curKey){curKey=k;rowsN=gridN=CHUNK;shelfN=shelfOpen?CHUNK:100}}
+ const small=matchMedia('(max-width:600px)').matches;
+ // face-out covers; a progress badge sits in the top-right corner of books in progress
+ $('shelf').innerHTML=list.length?list.slice(0,shelfN).map(shelfHTML).join('')+moreMark('shelf',list.length-shelfN)
+  :Array.from({length:10},()=>`<div class="slot"><div class="ghost"></div></div>`).join('');
+ requestAnimationFrame(clampShelf);
+ $('shelfCount').textContent=books.size?`Showing ${list.length} of ${books.size} books`:'An empty shelf, ready for your first book';
+ $('rows').innerHTML=list.slice(0,rowsN).map(rowHTML).join('')+moreMark('rows',list.length-rowsN);
+ renderGrid(list);watchMore();drawBulk();
+ {const q=id=>id&&document.querySelector(`${bview==='grid'?'#bgrid .gc':'#rows tr'}[data-id="${CSS.escape(id)}"]`);const k=q(kfId);if(k)k.classList.add('kfocus');const a=q(actId);if(a)a.focus({preventScroll:true})}$('vCount').textContent=books.size?`${list.length} of ${books.size} book${books.size===1?'':'s'}`:'';
+ const e=$('empty');
+ e.hidden=list.length>0;
+ renderTabs();
+ $('rows').closest('table').classList.toggle('noloc',!list.some(b=>b.location));
+ e.textContent=books.size?($('q').value||$('fGenre').value||$('fTag').value?'No books match these filters.':LTAB_EMPTY[libTab]||'No books match these filters.'):(canEdit?'Your catalog is empty. Add a book, or import a list or a Goodreads export.':'This library has no books yet.');
+ renderReading();
+ renderNext();
+ renderSeries();
+ renderLoans();
+ timerDraw();
+ deskBadge();
+ if(!$('topPage').hidden)renderTop();
+ if(!$('yrPage').hidden)renderYears();
+ renderDiscover();
+ renderRecs();
+ renderEntAll();
+ renderCal();
+ if(editing&&$('m').classList.contains('on'))renderThoughts();
+}
+
+let shelfOpen=false;
+function clampShelf(){const sh=$('shelf'),btn=$('shelfMore');const mobile=matchMedia('(max-width:600px)').matches;
+ sh.classList.toggle('clamp',!shelfOpen&&!mobile);
+ const over=!mobile&&(shelfOpen||sh.scrollHeight>sh.clientHeight+4);btn.hidden=!over;
+ btn.textContent=shelfOpen?'Show less':`Show all ${curList.length.toLocaleString()} books`}
+document.addEventListener('click',e=>{if(e.target.id==='shelfMore'){shelfOpen=!shelfOpen;shelfN=shelfOpen?Math.max(shelfN,CHUNK):100;$('shelf').innerHTML=curList.slice(0,shelfN).map(shelfHTML).join('')+moreMark('shelf',curList.length-shelfN);watchMore();clampShelf();if(!shelfOpen)$('caseBand').scrollIntoView({block:'start'})}});
+
+/* ---------- what to read next: one pick from your TBR (and shelf), by length and genre ---------- */
+let pickLen='',pickCur=null,pickSeen=[];
+function pickPool(){
+ const typ=typicalPages(),g=$('pickGenre').value,sts=$('pickShelf').checked?['tbr','unread']:['tbr'];
+ const md=$('pickMood').value;
+ return [...books.entries()].map(([id,b])=>({id,...b})).filter(b=>sts.includes(b.status)&&(!g||b.genre===g)&&(!md||(md.startsWith('pace:')?b.pace===md.slice(5):(b.moods||[]).includes(md)))&&(()=>{const n=b.pages||b.pagesEst||0;
+  return !pickLen||(n&&(pickLen==='short'?n<250:pickLen==='mid'?n>=250&&n<=450:n>450))})());
+}
+function pickWhy(b){
+ const tbr=tbrSorted(),i=tbr.findIndex(x=>x.id===b.id);
+ // the next book in a series you've started beats everything else
+ const g=b.series&&seriesGroups().find(x=>x.key===serKey(b.series));
+ if(g&&g.next&&g.next.own&&g.next.own.id===b.id&&g.read)return `Next in ${g.name}: you’ve read ${g.read} of ${g.total}.`;
+ if(i===0)return 'Top of your TBR.';
+ if(i>0)return `Number ${i+1} on your TBR.`;
+ const days=b.added?Math.round((Date.now()-new Date(b.added))/864e5):0;
+ return days>60?`On your shelf for ${days>=730?Math.floor(days/365)+' years':days>=365?'over a year':Math.round(days/30)+' months'}.`:'On your shelf.';
+}
+function drawPick(){
+ const pool=pickPool();
+ if(!pool.length){pickCur=null;$('pickRes').className='pickres none';$('pickRes').innerHTML=`<p class="hint">Nothing ${$('pickShelf').checked?'on your TBR or shelf':'on your TBR'} matches. ${$('pickShelf').checked?'':'Try including books on your shelf, or '}try another length or genre.</p>`;$('pickStart').disabled=$('pickAgain').disabled=true;return}
+ // series you're in the middle of, and the top of the TBR, come up more often
+ const w=b=>{let x=1;const g=b.series&&seriesGroups().find(s=>s.key===serKey(b.series));if(g&&g.read&&g.next&&g.next.own&&g.next.own.id===b.id)x+=3;const i=tbrSorted().findIndex(t=>t.id===b.id);if(i>=0&&i<3)x+=3-i;if(pickSeen.includes(b.id))x*=0.05;return x};
+ const tot=pool.reduce((s,b)=>s+w(b),0);let r=Math.random()*tot,b=pool[0];for(const x of pool){r-=w(x);if(r<=0){b=x;break}}
+ pickCur=b.id;pickSeen=[b.id,...pickSeen.filter(x=>x!==b.id)].slice(0,Math.max(1,pool.length-1));
+ $('pickRes').className='pickres';$('pickStart').disabled=$('pickAgain').disabled=false;$('pickAgain').disabled=pool.length<2;
+ $('pickRes').innerHTML=`${coverHTML(b)}<div><h3>${esc(b.title)}</h3><div class="hint" style="margin:0">${esc([b.author,b.series?serLabel(b):'',b.genre,(b.pages||b.pagesEst)?(b.pages||b.pagesEst)+' pages':''].filter(Boolean).join(' · '))}</div>
+  ${(b.moods||[]).length||b.pace?`<div class="tmoods">${esc([...(b.moods||[]),b.pace?b.pace+' pace':''].filter(Boolean).join(' · '))}</div>`:''}<div class="why">${esc(pickWhy(b))}</div><p><button type="button" class="lnk" data-pickopen>Open the book</button></p></div>`;
+}
+$('pickBtn').onclick=()=>{const gs=[...new Set([...books.values()].filter(b=>['tbr','unread'].includes(b.status)).map(b=>b.genre).filter(Boolean))].sort();
+ $('pickGenre').innerHTML='<option value="">Any genre</option>'+gs.map(g=>`<option>${esc(g)}</option>`).join('');
+ {const pool=[...books.values()].filter(b=>['tbr','unread'].includes(b.status)),ms=MOODS.filter(m=>pool.some(b=>(b.moods||[]).includes(m))),ps=PACES.filter(p=>pool.some(b=>b.pace===p));
+  $('pickMood').innerHTML='<option value="">Any mood</option>'+ms.map(m=>`<option value="${m}">${m[0].toUpperCase()+m.slice(1)}</option>`).join('')+ps.map(p=>`<option value="pace:${p}">${p[0].toUpperCase()+p.slice(1)} pace</option>`).join('');$('pickMood').hidden=!ms.length&&!ps.length}
+ $('pickShelf').checked=![...books.values()].some(b=>b.status==='tbr');pickSeen=[];drawPick();$('pick').classList.add('on');$('pickStart').hidden=!canEdit};
+$('pick').addEventListener('click',e=>{if(e.target===$('pick'))$('pick').classList.remove('on');
+ const l=e.target.closest('[data-plen]');if(l){pickLen=l.dataset.plen;$('pick').querySelectorAll('[data-plen]').forEach(x=>x.setAttribute('aria-pressed',x===l));pickSeen=[];drawPick()}
+ if(e.target.closest('[data-pickopen]')&&pickCur){$('pick').classList.remove('on');openBook(pickCur)}});
+['pickGenre','pickShelf','pickMood'].forEach(k=>$(k).addEventListener('change',()=>{pickSeen=[];drawPick()}));
+$('pickAgain').onclick=drawPick;$('pickClose').onclick=()=>$('pick').classList.remove('on');
+$('pickStart').onclick=()=>{const id=pickCur,b=id&&books.get(id);if(!b)return;$('pick').classList.remove('on');setStatus(id,'reading',{progress:0},`Started “${b.title}”. Enjoy!`)};
+
+/* ---------- loans that are overdue, or due in the next few days ---------- */
+function renderLoans(){
+ const late=[...books.entries()].map(([id,b])=>({id,...b})).filter(b=>b.status==='lent'&&b.lentDue&&loanLate(b)>=-2).sort((a,b)=>a.lentDue.localeCompare(b.lentDue));
+ const el=$('loanWarn');el.hidden=!late.length;if(!late.length){el.innerHTML='';return}
+ const over=late.filter(b=>loanLate(b)>0).length;
+ el.innerHTML=`<span>${over?`<b>${over} loan${over>1?'s are':' is'} overdue.</b>`:'<b>Due back soon:</b>'}</span>`+late.slice(0,4).map(b=>`<button type="button" class="lnk" data-loan="${esc(b.id)}">${esc(b.title)}</button><span class="hint" style="margin:0">${esc((b.lentTo?b.lentTo+' · ':'')+loanTxt(b).replace(/^Overdue by/,'overdue by').replace(/^Due back/,'due'))}</span>`).join(' ')+(late.length>4?`<a class="lnk" href="#lent">and ${late.length-4} more</a>`:'');
+}
+$('loanWarn').addEventListener('click',e=>{const b=e.target.closest('[data-loan]');if(b)openBook(b.dataset.loan)});
+/* ---------- series: your books in order, what's next, and the ones you don't have yet ---------- */
+const SER_NET={};try{Object.assign(SER_NET,JSON.parse(localStorage.getItem(LS+'-series1')||'{}'))}catch(e){}
+const serSave=()=>{try{localStorage.setItem(LS+'-series1',JSON.stringify(SER_NET))}catch(e){}};
+let serBusy=new Set();
+function seriesGroups(){
+ const g=new Map();
+ for(const [id,b] of books){if(!b.series)continue;const k=serKey(b.series);if(!k)continue;
+  const e=g.get(k)||{key:k,names:{},authors:{},books:[]};e.names[b.series]=(e.names[b.series]||0)+1;
+  const a=splitAuthors(b.author)[0];if(a)e.authors[a]=(e.authors[a]||0)+1;e.books.push({id,...b});g.set(k,e)}
+ const top=o=>Object.entries(o).sort((x,y)=>y[1]-x[1])[0]?.[0]||'';
+ for(const e of g.values()){e.name=top(e.names);e.author=top(e.authors);
+  e.books.sort((x,y)=>(x.seriesN??999)-(y.seriesN??999)||(x.year||9999)-(y.year||9999)||x.title.localeCompare(y.title));
+  // the books you don't have: from a series look-up, and from the author's list of works
+  const own=new Set(e.books.map(b=>normT(b.title))),ownN=new Set(e.books.map(b=>b.seriesN).filter(n=>n!=null)),miss=new Map();
+  const addMiss=(t,n,y,src)=>{const k=normT(t);if(!t||own.has(k)||(n!=null&&ownN.has(n)))return;const cur=miss.get(k);if(!cur||(cur.n==null&&n!=null))miss.set(k,{t,n:n??(cur&&cur.n)??null,y:y||(cur&&cur.y)||null,src})};
+  const net=SER_NET[e.key];if(net)for(const x of net.items||[])addMiss(x.t,x.n,x.y,net.src);
+  const rec=e.author&&ENT.authors.map.get(entKey(e.author));
+  for(const w of (rec&&rec.works)||[])if(w.s&&serKey(w.s)===e.key)addMiss(w.t,w.n,w.y,'works');
+  e.missing=[...miss.values()].sort((x,y)=>(x.n??999)-(y.n??999)||(x.y||9999)-(y.y||9999));
+  // numbered gaps nobody has told us about yet (you own 1 and 3: 2 is missing)
+  const nums=[...ownN,...e.missing.map(m=>m.n).filter(n=>n!=null)].filter(n=>Number.isInteger(n)&&n>0),max=nums.length?Math.max(...nums):0;
+  for(let n=1;n<max;n++)if(!nums.includes(n))e.missing.push({t:'',n,y:null,src:'gap'});
+  e.missing.sort((x,y)=>(x.n??999)-(y.n??999));
+  e.read=e.books.filter(b=>b.status==='read').length;
+  e.total=Math.max(e.books.length+e.missing.length,max);
+  // what to read next: the first one in order you haven't finished, owned or not
+  const all=[...e.books.map(b=>({own:b,n:b.seriesN})),...e.missing.map(m=>({miss:m,n:m.n}))].sort((x,y)=>(x.n??999)-(y.n??999));
+  e.started=e.books.some(b=>b.status==='read'||b.status==='reading'||pct(b)>0);
+  e.next=all.find(x=>x.own?!['read','dnf'].includes(x.own.status):x.miss.t)||null;
+  e.done=e.read>0&&!e.next;
+ }
+ return [...g.values()];
+}
+function renderSeries(){
+ const dl=$('seriesList');if(dl)dl.innerHTML=[...new Set([...books.values()].map(b=>b.series).filter(Boolean))].sort().map(x=>`<option value="${esc(x)}">`).join('');
+ if($('serBand').classList.contains('offpage'))return;
+ const all=seriesGroups(),q=nrm($('serQ').value.trim()),show=$('serShow').value;
+ $('serSub').textContent=all.length?`${all.length} series · ${all.filter(e=>e.done).length} finished · ${all.filter(e=>e.started&&!e.done).length} on the go`:'';
+ let list=all.filter(e=>(!q||nrm(e.name+' '+e.author+' '+e.books.map(b=>b.title).join(' ')).includes(q))&&(!show||(show==='done'?e.done:show==='going'?e.started&&!e.done:!e.started)));
+ list.sort((a,b)=>(b.started&&!b.done)-(a.started&&!a.done)||a.done-b.done||a.name.localeCompare(b.name));
+ const stTxt=b=>b.status==='reading'?`Reading · ${Math.round(pct(b))}%`:STATUS[b.status];
+ $('serList').innerHTML=list.length?list.map(e=>{
+  const nx=e.next,busy=serBusy.has(e.key),net=SER_NET[e.key];
+  const nextTxt=e.done?'You’ve read every book here. ✓':!nx?'':nx.own?`${nx.own.status==='reading'?'Reading now':'Next up'}: <b>${esc(serNum(nx.n)||'')}</b> ${esc(nx.own.title)} <span class="hint">· ${esc(STATUS[nx.own.status])}</span>`
+   :`Next up: <b>${esc(serNum(nx.n)||'')}</b> ${esc(nx.miss.t)} <span class="hint">· not in your library yet</span>`;
+  const items=[...e.books.map(b=>({b,n:b.seriesN})),...e.missing.map(m=>({m,n:m.n}))].sort((x,y)=>(x.n??999)-(y.n??999));
+  return `<div class="sercard" data-ser="${esc(e.key)}">
+   <div class="serhead"><h3 class="serif">${esc(e.name)}</h3><p class="hint">${esc([e.author,`${e.read} of ${e.total} read`,e.books.length<e.total?`${e.books.length} in your library`:''].filter(Boolean).join(' · '))}</p>
+    <div class="acts">${(desk||mcpNS)?`<button type="button" class="sm" data-serlook${busy?' disabled':''}>${busy?'Looking…':net?'Look again online':'Find the other books'}</button>`:''}</div></div>
+   <div class="serbar" aria-hidden="true"><i style="width:${e.total?Math.round(e.read/e.total*100):0}%"></i></div>
+   ${nextTxt?`<div class="sernext">${nextTxt}</div>`:''}
+   <div class="serrowb">${items.map(x=>x.b?`<button type="button" class="sbk${x.b.status==='read'?' done':''}" data-id="${esc(x.b.id)}" aria-label="${esc((serNum(x.n)?serNum(x.n)+' ':'')+x.b.title+', '+STATUS[x.b.status])}">${x.n!=null?`<span class="n">${esc(serNum(x.n))}</span>`:''}${coverHTML(x.b)}<span class="t">${esc(x.b.title)}</span><span class="st">${esc(stTxt(x.b))}</span></button>`
+    :`<div class="sbk miss" data-t="${esc(x.m.t)}" data-a="${esc(e.author)}" data-n="${x.n??''}" data-y="${x.m.y||''}">${x.m.t?coverHTML({title:x.m.t,author:e.author}):`<div class="ph">${esc(serNum(x.n))}</div>`}${x.m.t&&x.n!=null?`<span class="n">${esc(serNum(x.n))}</span>`:''}<span class="t">${esc(x.m.t||'Missing')}</span><span class="st">${x.m.t?(x.m.y?esc(x.m.y)+' · ':'')+'Not in library':'You don’t have this one'}</span>
+     ${x.m.t&&canEdit?`<select data-seradd aria-label="Add ${esc(x.m.t)}"><option value="">+ Add…</option><option value="tbr">To be read</option><option value="wishlist">Wishlist</option><option value="interested">Interested</option><option value="unread">On my shelf</option></select>`:''}</div>`).join('')}</div>
+   ${net&&net.note?`<p class="hint">${esc(net.note)}</p>`:''}
+  </div>`}).join('')
+  :`<div class="topempty">${all.length?'No series match.':'No series yet. Add the series name and book number to a book (in the book editor) and its series appears here. Goodreads imports fill them in for you.'}</div>`;
+ const shown=list.flatMap(e=>e.missing.filter(m=>m.t).map(m=>({t:m.t,a:e.author,i:'',img:''})));
+ if(shown.length)pickCovers(shown,'serBand','serMsg','#serList .sbk.miss');
+}
+['serQ','serShow'].forEach(k=>$(k).addEventListener('input',renderSeries));
+$('serList').addEventListener('click',e=>{const b=e.target.closest('.sbk[data-id]');if(b){openBook(b.dataset.id);return}
+ const l=e.target.closest('[data-serlook]');if(l){const k=l.closest('.sercard').dataset.ser,g=seriesGroups().find(x=>x.key===k);if(g)lookupSeries(g)}});
+$('serList').addEventListener('change',async e=>{const sel=e.target.closest('[data-seradd]');if(!sel||!sel.value||!canEdit)return;
+ const c=sel.closest('.sbk'),g=seriesGroups().find(x=>x.key===sel.closest('.sercard').dataset.ser);if(!g)return;const status=sel.value;
+ const b=clean({title:c.dataset.t,author:g.author,series:g.name,seriesN:c.dataset.n,year:c.dataset.y,status});if(status==='tbr')b.queue=endOfQueue();
+ sel.disabled=true;try{await put(newId(),b);toast(`Added “${b.title}” — ${STATUS[status]}.`)}catch(err){sel.disabled=false;toast('Could not add it.')}});
+const WORDN={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,first:1,second:2,third:3,fourth:4,fifth:5,sixth:6,seventh:7,eighth:8,ninth:9,tenth:10};
+// the whole series online: Wikidata knows the order of well-known series; Google Books and Open Library fill in the rest
+async function lookupSeries(g){
+ if(serBusy.has(g.key))return;serBusy.add(g.key);renderSeries();
+ const found=new Map(),srcs=new Set(),last=nrm(g.author).split(/\s+/).pop()||'';
+ const add=(t,n,y,src)=>{t=strip(t).replace(SER_TITLE,'$1').replace(/\s*[:(]\s*(a novel|book \w+|volume \w+|the \w+ (series|saga|trilogy))\)?\s*$/i,'').trim();if(!t||t.length>150)return;
+  if(serKey(t)===g.key||/\b(box(ed)? ?set|collection|books? \d+\s*[-–&]\s*\d+|omnibus|bundle|trilogy|series)\b/i.test(t))return;
+  const k=normT(t),cur=found.get(k);if(!cur){found.set(k,{t,n:n??null,y:y||null});srcs.add(src)}else{if(cur.n==null&&n!=null)cur.n=n;if(!cur.y&&y)cur.y=y}};
+ const numIn=(txt)=>{const sk=g.key.split(' ').filter(w=>w.length>2);const T=nrm(txt);if(!sk.length||!sk.every(w=>T.includes(w)))return undefined;
+  const m=T.match(new RegExp(`(?:book|volume|vol\\.?|part|#)\\s*(\\d{1,2}(?:\\.5)?|${Object.keys(WORDN).join('|')})\\b`))||T.match(new RegExp(`\\b(${Object.keys(WORDN).filter(w=>/st$|nd$|rd$|th$/.test(w)).join('|')}) (?:book|novel|volume|installment|instalment)`));
+  return m?(WORDN[m[1]]??Number(m[1])):null};
+ try{
+  // 1. Wikidata: the series item, then every work that's part of it with its number
+  try{const sr=jsonIn(textOf(await webGet(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(g.name)}&language=en&type=item&limit=10&format=json`,`Return the raw JSON search results for ${g.name}`)),'search');
+   const cands=((sr&&sr.search)||[]).filter(x=>/series|saga|trilogy|sequence|cycle|novels/i.test(x.description||'')&&(!last||nrm(x.description||'').includes(last)||serKey(x.label||'')===g.key));
+   const pick=cands.find(x=>!last||nrm(x.description||'').includes(last))||cands[0];
+   if(pick&&/^Q\d+$/.test(pick.id)){
+    const q=`SELECT ?item ?itemLabel ?ord (MIN(?date) AS ?d) WHERE { ?item p:P179 ?st . ?st ps:P179 wd:${pick.id} . OPTIONAL { ?st pq:P1545 ?ord } OPTIONAL { ?item wdt:P577 ?date } SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } } GROUP BY ?item ?itemLabel ?ord LIMIT 80`;
+    const r=jsonIn(textOf(await webGet(`https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(q)}`,`Return the raw JSON results of this Wikidata query`)),'results');
+    for(const x of (r&&r.results&&r.results.bindings)||[]){const t=x.itemLabel&&x.itemLabel.value;if(!t||/^Q\d+$/.test(t))continue;
+     const n=x.ord&&Number(x.ord.value);add(t,Number.isFinite(n)&&n>=0?n:null,x.d?yr(String(x.d.value).slice(0,4)):null,'Wikidata')}}
+  }catch(e){}
+  // 2. Google Books: the author's books that call themselves part of the series
+  try{const j=jsonIn(textOf(await webGet(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent('"'+g.name.replace(/^the\s+/i,'')+'"'+(g.author?' inauthor:"'+g.author+'"':''))}&maxResults=40&printType=books&langRestrict=en&fields=items(volumeInfo(title,subtitle,authors,publishedDate,description,seriesInfo))`,`Return the raw JSON book search results for the ${g.name} series`)),'items');
+   for(const it of (j&&j.items)||[]){const v=it.volumeInfo||{};if(g.author&&!(v.authors||[]).some(a=>entKey(a)===entKey(g.author)||nrm(a).includes(last)))continue;
+    const n=numIn([v.title,v.subtitle].filter(Boolean).join(' '))??numIn(String(v.description||'').slice(0,400));
+    const si=v.seriesInfo&&v.seriesInfo.bookDisplayNumber;
+    if(n===undefined&&!si)continue;add(v.title,si?Number(si):n,yr(String(v.publishedDate||'').slice(0,4)),'Google Books')}
+  }catch(e){}
+  // 3. Open Library: titles shaped like "Name (Series #2)"
+  try{const j=jsonIn(textOf(await webGet(`https://openlibrary.org/search.json?q=${encodeURIComponent(g.name.replace(/^the\s+/i,''))}${g.author?'&author='+encodeURIComponent(g.author):''}&limit=40&fields=title,subtitle,first_publish_year`,`Return the raw JSON search results for the ${g.name} series`)),'docs');
+   for(const d of (j&&j.docs)||[]){const n=numIn([d.title,d.subtitle].filter(Boolean).join(' '));if(n===undefined)continue;add(d.title,n,d.first_publish_year,'Open Library')}
+  }catch(e){}
+  const items=[...found.values()];
+  // the books you own count as found, so they aren't listed twice under a slightly different title
+  SER_NET[g.key]={at:new Date().toISOString(),items,src:[...srcs].join(' + '),
+   note:items.length?`Found ${items.length} book${items.length>1?'s':''} in this series on ${[...srcs].join(' and ')}.`:'Couldn’t find more of this series online. You can add the others yourself.'};
+  serSave();
+  // fill in missing numbers on books you own when the look-up knows them
+  if(canEdit)for(const b of g.books){if(b.seriesN!=null)continue;const hit=found.get(normT(b.title));if(hit&&hit.n!=null){try{await put(b.id,clean({...books.get(b.id),seriesN:hit.n}))}catch(e){}}}
+ }finally{serBusy.delete(g.key);renderSeries()}
+}
+
+/* ---------- reading now: completion tracker ---------- */
+const DAY=864e5;
+function pace(b){
+ const p=pct(b);if(!b.started||p<=0)return null;
+ const days=Math.round((new Date(today()+'T12:00')-new Date(b.started+'T12:00'))/DAY)+1;
+ if(!(days>=2))return null; // need a couple of days before a pace means anything
+ const perDay=p/days,left=(100-p)/perDay,e=new Date(Date.now()+left*DAY);
+ const eta=`${e.getFullYear()}-${String(e.getMonth()+1).padStart(2,'0')}-${String(e.getDate()).padStart(2,'0')}`;
+ return {days,perDay,eta,pagesDay:b.mode!=='time'&&b.pages?perDay/100*b.pages:null,minsDay:b.mode==='time'&&b.mins?perDay/100*b.mins:null};
+}
+function renderReading(){
+ const list=[...books.entries()].map(([id,b])=>({id,...b})).filter(b=>b.status==='reading')
+  .sort((a,b)=>String(b.updated).localeCompare(String(a.updated)));
+ $('readingBand').hidden=!list.length;libPanels();if(!list.length){$('rlist').innerHTML='';return}
+ const avg=Math.round(list.reduce((s,b)=>s+pct(b),0)/list.length);
+ $('rSum').textContent=`${list.length} book${list.length>1?'s':''} on the go · ${avg}% average`;
+ $('rlist').innerHTML=list.map(b=>{
+  const p=pct(b),pc=pace(b),c=CLOTH[hash(b.title+b.author)%CLOTH.length];
+  const left=b.mode==='pages'&&b.pages?`${(b.pages-(b.progress||0)).toLocaleString()} pages to go`:b.mode==='time'&&b.mins?`${hm(b.mins-(b.progress||0))} to go`:`${Math.round(100-p)}% to go`;
+  const short=d=>{const x=new Date(d+'T12:00');return isNaN(x)?'':x.toLocaleDateString(undefined,{month:'short',day:'numeric'})};
+  const sp=speedOf(b);
+  const meta=[progTxt(b),sp?sp.txt:'',pc&&p<100&&pc.pagesDay&&!sp?`~${Math.max(1,Math.round(pc.pagesDay))} pages/day`:'',pc&&p<100&&pc.minsDay?`~${hm(Math.max(1,pc.minsDay))}/day`:'',pc&&p<100?`done ~${short(pc.eta)}`:left].filter(Boolean);
+  const log=(b.log||[]).slice(-20);
+  const step=b.mode==='percent'?[5,10]:b.mode==='time'?[30,60]:[10,25];
+  return `<article class="rc" data-id="${esc(b.id)}" style="--c:${c}">
+   <div class="rtop"><div class="rcv" data-open style="cursor:pointer">${coverHTML(b)}<span class="pct">${Math.round(p)}%</span></div><div class="rinfo"><div class="t" data-open>${esc(b.title)}</div><div class="a">${esc(b.author)}</div>
+   <div class="bar"><i style="width:${p.toFixed(1)}%"></i></div>
+   <div class="rmeta">${meta.map(esc).join(' · ')}</div>
+</div></div>
+   ${canEdit?`<div class="rform rprog">
+    ${b.mode==='time'?`<label class="unit">At<input type="text" inputmode="numeric" value="${hmc(b.progress||0)}" placeholder="h:mm" aria-label="Time listened, hours and minutes" data-v style="width:7ch"></label>`
+     :`<label class="unit">${b.mode==='percent'?'At':'Page'}<input type="number" min="0" inputmode="numeric" value="${Math.round(b.progress||0)}" aria-label="${b.mode==='percent'?'Percent read':'Current page'}" data-v>${b.mode==='percent'?'%':''}</label>`}
+    <button type="button" data-go>Update</button>
+    <button type="button" data-add="${step[0]}">+${b.mode==='time'?hm(step[0]):step[0]}${b.mode==='percent'?'%':''}</button>
+   </div>
+   <div class="rlinks">${b.file?'<button type="button" class="lnk" data-read><b>📖 Keep reading</b></button>':''}<button type="button" class="lnk" data-th>Add a thought</button>${['pages','percent',...(b.format==='Audiobook'||b.mins||b.mode==='time'?['time']:[])].filter(m=>m!==b.mode).slice(0,b.format==='Audiobook'?2:1).map(m=>`<button type="button" class="lnk" data-m="${m}">Track by ${m==='percent'?'%':m}</button>`).join('')}<button type="button" class="lnk" data-timer>${timerNow&&timerNow.id===b.id?'⏱ Timing…':'⏱ Start timer'}</button><button type="button" class="lnk" data-dnf>Didn’t finish</button><button type="button" class="pri sm" data-done>Finished</button></div>`:''}
+  </article>`}).join('');
+}
+const convert=(b,mode)=>{ // keep the same position when switching units
+ if(mode===b.mode)return b.progress||0;
+ const p=pct({...b,status:'x'});
+ return mode==='percent'?Math.round(p):mode==='time'?(b.mins?Math.round(p/100*b.mins):0):(b.pages?Math.round(p/100*b.pages):0);
+};
+async function setProgress(id,value,mode){
+ const old=books.get(id);if(!old)return;
+ const base=clean({...old,mode:mode||old.mode});
+ if(mode&&mode!==old.mode)value=convert(old,mode);
+ if(mode==='pages'&&!old.pages){toast('Add the page count first — tap the title to edit the book.');return}
+ if(mode==='time'&&!old.mins){toast('Add the audiobook’s length first — tap the title to edit the book.');return}
+ const nb=withProgress(base,value,old);
+ try{await put(id,nb);
+  if(nb.status==='read'&&old.status!=='read')toast(`Finished “${nb.title}” — nicely done.`,()=>put(id,old));
+ }catch(e){toast('Could not save progress. Please try again.')}
+}
+$('rlist').addEventListener('click',e=>{
+ const card=e.target.closest('.rc');if(!card)return;const id=card.dataset.id,b=books.get(id);if(!b)return;
+ if(e.target.closest('[data-open]'))return openBook(id);
+ if(e.target.closest('[data-read]'))return openReader(id);
+ const m=e.target.closest('[data-m]');if(m)return setProgress(id,b.progress,m.dataset.m);
+ const rv=()=>{const v=card.querySelector('[data-v]').value;return b.mode==='time'?parseHM(v):v};
+ if(e.target.closest('[data-go]'))return setProgress(id,rv());
+ const a=e.target.closest('[data-add]');if(a)return setProgress(id,(b.progress||0)+Number(a.dataset.add));
+ if(e.target.closest('[data-done]'))return markDone(id);
+ if(e.target.closest('[data-timer]'))return timerNow&&timerNow.id===id?timerStop():timerStart(id);
+ if(e.target.closest('[data-dnf]'))return setStatus(id,'dnf',{},`Moved “${b.title}” to Did not finish — your progress is kept.`);
+ if(e.target.closest('[data-th]')){openBook(id);setTimeout(()=>{$('thSec').scrollIntoView({block:'start'});$('thText').focus()},60);return}
+});
+async function markDone(id){
+ const old=books.get(id);if(!old)return;
+ const nb=withProgress(clean({...old,status:'read'}),fullOf(old),old);
+ try{await put(id,nb);toast(`Finished “${nb.title}” — nicely done.`,()=>put(id,old))}catch(e){toast('Could not save. Please try again.')}
+}
+$('rlist').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-v]')){const id=e.target.closest('.rc').dataset.id,b=books.get(id);setProgress(id,b&&b.mode==='time'?parseHM(e.target.value):e.target.value)}});
+

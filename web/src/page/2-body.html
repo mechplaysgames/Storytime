@@ -1,0 +1,541 @@
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="printArea" aria-hidden="true"></div>
+<div class="scene" id="scene" aria-hidden="true" hidden></div>
+<header class="band"><div class="wrap">
+ <div class="top">
+  <div><h1 id="appName" class="can" title="Click to rename">Storytime</h1><p class="sub" id="sub">Every book you own, read, lend or want — on one shelf.</p></div>
+  <div class="acts" id="editActs">
+   <button type="button" id="installBtn" class="pri" hidden title="Install Storytime as its own app on this computer">Install as app</button>
+   <button type="button" class="srchbtn" id="srchBtn" aria-keyshortcuts="/ Control+K Meta+K"><span>Search books and authors…</span><kbd>/</kbd></button>
+   <button class="pri" id="addBtn">Add a book</button>
+   <details class="more" id="moreMenu"><summary class="btn">More<span aria-hidden="true">▾</span></summary>
+    <div class="menu" role="menu">
+     <div class="mgrid">
+      <div class="mgrp" role="group" aria-labelledby="mg0"><div class="mgh" id="mg0">Add books</div>
+       <button type="button" class="mi" id="scanBtn" role="menuitem">Scan barcodes<small>Hold books up to your camera</small></button>
+       <button type="button" class="mi" id="importBtn" role="menuitem">Import a list<small>Goodreads, StoryGraph, Calibre, CSV</small></button>
+       <label class="mi" id="ebHead" role="menuitem"><input type="file" id="ebMany" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,.txt,application/epub+zip,application/pdf,application/x-mobipocket-ebook,text/plain" multiple hidden>Add ebook files<small>EPUB, PDF, Kindle</small></label>
+       <button type="button" class="mi" id="kinBtn" role="menuitem">Import highlights<small>From a Kindle or Kobo</small></button>
+      </div>
+      <div class="mgrp" role="group" aria-labelledby="mg1"><div class="mgh" id="mg1">Tidy up</div>
+       <button type="button" class="mi" id="dupBtn" role="menuitem">Find duplicates<small>Merge books entered twice</small></button>
+       <button type="button" class="mi" id="genreBtn" role="menuitem" hidden>Fill in missing genres<small>For books that have none</small></button>
+       <button type="button" class="mi" id="dlBtn" role="menuitem">Download covers<small>Find covers online</small></button>
+       <button type="button" class="mi" id="covBtn" role="menuitem">Import covers<small>From images or ebooks</small></button>
+       <button type="button" class="mi" id="clibBtn" role="menuitem">Cover library<small>Every cover you’ve stored</small></button>
+      </div>
+      <div class="mgrp" role="group" aria-labelledby="mg2"><div class="mgh" id="mg2">Save &amp; share</div>
+       <button type="button" class="mi" id="bakBtn" role="menuitem">Back up or restore<small>Everything in one file</small></button>
+       <button type="button" class="mi" id="exportBtn" role="menuitem">Export as CSV<small>Open it in a spreadsheet</small></button>
+       <button type="button" class="mi" id="printBtn" role="menuitem">Print a list<small>On paper or as a PDF</small></button>
+       <button type="button" class="mi" id="phoneBtn" role="menuitem" hidden>Use on your phone<small>Open it on the same Wi-Fi</small></button>
+       <button type="button" class="mi" id="libBtn" role="menuitem" hidden>Library folder<small>Share it between computers</small></button>
+      </div>
+      <div class="mgrp" role="group" aria-labelledby="mg3"><div class="mgh" id="mg3">Settings &amp; help</div>
+       <button type="button" class="mi" id="themeBtn" role="menuitem">Theme<small>Beach, forest, galaxy and more</small></button>
+       <button type="button" class="mi" id="renameBtn" role="menuitem">Rename<small>Name your library</small></button>
+       <button type="button" class="mi" id="installMi" role="menuitem">Install as app<small id="installMiSub">Its own window and icon</small></button>
+       <label class="mi mchk" id="updBtn" role="menuitemcheckbox" hidden><input type="checkbox" id="updChk"><span>Update notices<small id="updSub">Checks GitHub once a day</small></span></label>
+       <button type="button" class="mi" id="keysBtn" role="menuitem">Keyboard shortcuts<small>Press ? any time</small></button>
+       <a class="mi" id="bugBtn" role="menuitem" href="https://github.com/mechplaysgames/Storytime/issues/new/choose" target="_blank" rel="noopener noreferrer">Report a problem<small>Opens a form on GitHub</small></a>
+      </div>
+     </div>
+     <div class="mver">Storytime <span id="appVer"></span> · <a href="https://github.com/mechplaysgames/Storytime" target="_blank" rel="noopener noreferrer">Source &amp; downloads</a> · MIT</div>
+    </div></details>
+  </div>
+ </div>
+ <nav class="tabs" aria-label="Pages"><a href="#library" id="navLib">Library</a><a href="#calendar" id="navCal">Calendar</a><a href="#for-you" id="navRec">For you</a><a href="#discover" id="navDisc">Discover</a><a href="#new-releases" id="navNew">New releases</a><a href="#authors" id="navAuth">Authors</a><a href="#publishers" id="navPub">Publishers</a><a href="#years" id="navYears">Years</a><a href="#top-5" id="navTop">Top 5</a></nav>
+ <div class="stats lib" id="stats"></div>
+</div></header>
+
+<nav class="books subtabs" aria-label="Book lists"><div class="wrap"><div class="stab" id="stabs"></div><div class="loanwarn" id="loanWarn" role="status" hidden></div></div></nav>
+
+<section class="lib band rband" id="readingBand" hidden aria-labelledby="rTitle"><div class="wrap">
+ <div class="rhead"><h2 id="rTitle">Currently reading</h2><span class="hint" id="rSum"></span></div>
+ <div class="rlist" id="rlist"></div>
+</div></section>
+
+<section class="lib case" id="caseBand" aria-label="Bookshelf" hidden>
+ <div class="shelf" id="shelf"></div>
+ <div class="shelfnote"><span id="shelfCount"></span><span><button type="button" class="lnk shelfmore" id="shelfMore" hidden></button></span></div>
+</section>
+
+
+
+<section class="lib band nextband" id="nextBand" aria-label="Up next"><div class="wrap nextgrid" id="nextGrid">
+ <div class="col" id="tbrCol">
+  <div class="colhead"><h3>To be read</h3><span class="hint" id="tbrCount"></span><button type="button" class="sm pickbtn" id="pickBtn">🎲 What should I read next?</button></div>
+  <form class="quick" id="tbrQuick"><input id="tbrIn" placeholder="Add to TBR: title — author" aria-label="Add a book to your TBR" autocomplete="off"><button class="pri">Add</button></form>
+  <ol class="qlist" id="tbrList"></ol>
+ </div>
+ <div class="col int" id="intCol">
+  <div class="colhead"><h3>Interested</h3><span class="hint" id="intCount"></span></div>
+  <form class="quick" id="intQuick"><input id="intIn" placeholder="Add: title — author" aria-label="Add a book you're interested in" autocomplete="off"><button class="pri">Add</button></form>
+  <ul class="qlist" id="intList"></ul>
+ </div>
+</div></section>
+
+
+
+<section class="lib band serband offpage" id="serBand" aria-labelledby="serH"><div class="wrap">
+ <div class="tophead"><div><h2 class="toptitle" id="serH">Series</h2><p class="hint" id="serSub"></p></div></div>
+ <div class="sertools"><input id="serQ" type="search" placeholder="Search series…" aria-label="Search series" autocomplete="off">
+  <select id="serShow" aria-label="Show"><option value="">All series</option><option value="going">Started, not finished</option><option value="new">Not started</option><option value="done">Finished</option></select></div>
+ <p class="hint" id="serMsg" aria-live="polite"></p>
+ <div class="serlist" id="serList"></div>
+</div></section>
+
+<section class="band recpage" id="recPage" hidden aria-labelledby="recH"><div class="wrap">
+ <div class="tophead"><div><h2 class="toptitle" id="recH">For you</h2><p class="hint" id="recSub"></p></div>
+  <div class="acts"><button type="button" class="pri" id="recGo" hidden>Get recommendations</button></div></div>
+ <div class="recbasis" id="recBasis"></div>
+ <p class="hint" id="recCv" aria-live="polite"></p>
+ <h3 class="rech" id="recAiH">Claude’s picks for you</h3>
+ <p class="hint" id="recAiSub"></p>
+ <div class="dgrid recgrid" id="recAi"></div>
+ <h3 class="rech">From popular lists</h3>
+ <p class="hint" id="recPopSub"></p>
+ <div class="dgrid recgrid" id="recPop"></div>
+</div></section>
+
+<section class="band discpage" id="newPage" hidden aria-labelledby="newH"><div class="wrap">
+ <div class="tophead"><div><h2 class="toptitle" id="newH">New releases</h2><p class="hint" id="nSub"></p></div>
+  <div class="acts"><button type="button" id="nRefresh">Check again</button></div></div>
+ <p class="hint" id="nMsg" role="status"></p>
+ <div class="stab dlists" id="nGenres" role="tablist" aria-label="Genres"></div>
+ <div class="nfol hint" id="nFol" hidden></div>
+ <div class="tools disctools">
+  <input class="q" id="nQ" type="search" placeholder="Search titles and authors…" aria-label="Search new releases">
+  <select id="nSort" aria-label="Sort"><option value="new">Newest first</option><option value="soon">Coming soon first</option><option value="title">Title A–Z</option><option value="genre">By genre</option></select>
+  <select id="nShow" aria-label="Show"><option value="">Out now and coming soon</option><option value="out">Out now</option><option value="soon">Coming soon</option></select>
+ </div>
+ <p class="hint" id="nCv" aria-live="polite"></p>
+ <div class="dgrid" id="nGrid"></div>
+ <nav class="dpager" id="nPager" aria-label="Pages"></nav>
+</div></section>
+
+<section class="band discpage" id="discPage" hidden aria-labelledby="discH"><div class="wrap">
+ <div class="tophead"><div><h2 class="toptitle" id="discH">Discover</h2><p class="hint" id="discSub"></p></div>
+  <div class="acts"><button type="button" id="discRefresh" hidden>Refresh live lists</button></div></div>
+ <p class="hint" id="discMsg" role="status"></p>
+ <div class="stab dlists" id="dLists" role="tablist" aria-label="Lists"></div>
+ <div class="tools disctools">
+  <input class="q" id="dQ" type="search" placeholder="Search titles and authors…" aria-label="Search popular books">
+  <select id="dSort" aria-label="Sort"><option value="rank">Most popular first</option><option value="title">Title A–Z</option><option value="new">Newest first</option><option value="old">Oldest first</option></select>
+  <select id="dShow" aria-label="Show"><option value="">All books</option><option value="new">Not in my library</option><option value="have">In my library</option></select>
+ </div>
+ <p class="hint" id="dSrc"></p>
+ <p class="hint" id="dCv" aria-live="polite"></p>
+ <div class="dgrid" id="dGrid"></div>
+ <nav class="dpager" id="dPager" aria-label="Pages"></nav>
+</div></section>
+
+<section class="band entpage" id="entPage" hidden aria-labelledby="entH"><div class="wrap">
+ <div class="tophead"><div><h2 class="toptitle" id="entH">Authors</h2><p class="hint"><span id="entSub"></span><span id="entAuto"></span></p></div>
+  <div class="acts"><button type="button" class="pri" id="entNew">New author</button></div></div>
+ <div class="tools enttools">
+  <input class="q" id="entQ" type="search" placeholder="Search names, places, notes…" aria-label="Search">
+  <select id="entSort" aria-label="Sort"><option value="books">Most books</option><option value="name">Name A–Z</option><option value="rating">Highest rated</option><option value="read">Most read</option></select>
+  <select id="entShow" aria-label="Show"><option value="">Everyone</option><option value="fav">Favourites</option><option value="fol">Following</option><option value="rec">With a record</option><option value="none">No books yet</option></select>
+ </div>
+ <div class="entgrid" id="entGrid"></div>
+</div></section>
+
+<section class="band yrpage" id="yrPage" hidden aria-labelledby="yrH"><div class="wrap">
+ <div class="tophead"><h2 class="toptitle" id="yrH">Your year in books <span class="yrnav"><button type="button" id="yPrev" aria-label="Previous year">‹</button><select id="ySel" aria-label="Year"></select><button type="button" id="yNext" aria-label="Next year">›</button></span></h2><button type="button" class="sm" id="yShare">✨ Share my year</button></div>
+ <div class="yhero" id="yHero"></div>
+ <div class="ygoal" id="yGoal"></div>
+ <div class="ycard" id="yChalCard"><div class="ych"><h3>Challenges</h3><span class="hint" id="yChalSub"></span></div><div class="chal" id="yChal"></div><div class="chadd" id="yChalAdd"></div></div>
+ <div class="ycard"><div class="ych"><h3>Month by month</h3><span class="hint">Pages read each month · books finished above each bar</span></div><div class="months" id="yMonths"></div></div>
+ <div class="ygrid">
+  <div class="ycard"><h3>Genres</h3><div id="yGenres"></div></div>
+  <div class="ycard"><h3>Most-read authors</h3><div id="yAuthors"></div></div>
+  <div class="ycard"><h3>Your ratings</h3><div id="yRatings"></div></div>
+  <div class="ycard"><h3>Highlights</h3><div id="yHigh"></div></div>
+ </div>
+ <div class="ycard"><div class="ych"><h3>Finished this year</h3><span class="hint" id="yShelfSub"></span></div><div class="yshelf" id="yShelf"></div></div>
+ <div class="ycard"><h3>Every year</h3><div class="scroll"><table class="ytable"><thead><tr><th>Year</th><th class="n">Books</th><th class="n">Pages read</th><th class="n">Avg length</th><th class="n">Avg rating</th><th>Top genre</th></tr></thead><tbody id="yAll"></tbody></table></div></div>
+ <div class="yest" id="yEst"></div>
+</div></section>
+
+<section class="band toppage" id="topPage" hidden aria-labelledby="topH"><div class="wrap">
+ <h2 class="vh" id="topH">Top 5</h2>
+ <div class="tophead"><div><h3 class="toptitle">All time</h3><p class="hint" id="allSub"></p></div>
+  <div class="acts"><button type="button" id="allCopy">Copy as text</button></div></div>
+ <div id="allList"></div>
+ <div class="tophead" style="margin-top:clamp(36px,6vw,72px)"><div><h3 class="toptitle">Top 5 of <select id="topYear" aria-label="Year"></select></h3><p class="hint" id="yrSub"></p></div>
+  <div class="acts"><button type="button" id="yrCopy">Copy as text</button></div></div>
+ <div id="yrList"></div>
+</div></section>
+
+<main class="books band bookspg"><div class="wrap">
+ <p class="notice" id="notice">Opening your library…</p>
+ <div class="tools">
+  <input class="q" id="q" type="search" placeholder="Search title, author, ISBN, notes…" aria-label="Search">
+  <select id="fStatus" aria-label="Filter by status" hidden><option value="">All statuses</option></select>
+  <select id="fGenre" aria-label="Filter by genre"><option value="">All genres</option></select>
+  <select id="fTag" aria-label="Filter by tag" hidden><option value="">All tags</option></select>
+  <select id="sort" aria-label="Sort">
+   <option value="added">Recently added</option><option value="title">Title A–Z</option><option value="author">Author A–Z</option>
+   <option value="year">Year published</option><option value="rating">Rating: highest first</option><option value="ratingAsc">Rating: lowest first</option><option value="pages">Pages</option><option value="finished">Date finished</option><option value="series">Series</option><option value="due">Due back</option>
+  </select>
+  <div class="vbar"><button type="button" class="sm" id="selTog" aria-pressed="false" title="Select books to change many at once">☑ Select</button><div class="vtog" role="group" aria-label="Show books as"><button type="button" data-bv="list" aria-pressed="true">☰ List</button><button type="button" data-bv="grid" aria-pressed="false">▦ Covers</button></div>
+  <div class="vtog gsz" role="group" aria-label="Cover size" id="gSize" hidden><button type="button" data-gs="s" aria-label="Small covers" title="Small covers">S</button><button type="button" data-gs="m" aria-label="Medium covers" title="Medium covers">M</button><button type="button" data-gs="l" aria-label="Large covers" title="Large covers">L</button></div><span class="hint vcount" id="vCount"></span></div>
+ </div>
+ <div class="bgrid" id="bgrid" hidden></div>
+ <table class="stack"><thead><tr><th>Book</th><th>Genre</th><th>Status</th><th class="sortable" id="rateTh" aria-sort="none">Rating <span class="arr" id="rateArr"></span></th><th class="n">Year</th><th class="n">Pages</th><th>Shelf</th></tr></thead><tbody id="rows"></tbody></table>
+ <div class="empty" id="empty" hidden></div>
+</div></main>
+
+<section class="calpg band calband" id="calBand" aria-labelledby="calTitle"><div class="wrap">
+ <div class="calhead">
+  <div><h2 id="calTitle">Reading calendar</h2><span class="hint" id="calSum"></span></div>
+  <div class="acts calnav"><button type="button" id="calPrev" aria-label="Previous month">‹</button><span class="calm serif" id="calMonth"></span><button type="button" id="calNext" aria-label="Next month">›</button><button type="button" id="calToday">Today</button></div>
+ </div>
+ <div class="cal" id="cal" role="grid" aria-labelledby="calMonth"></div>
+ <p class="hint calkey">A cover appears on every day you logged progress. A red corner means you finished the book that day. Click a day to see it or add reading.</p>
+</div></section>
+
+<div class="modal" id="m" role="dialog" aria-modal="true" aria-labelledby="mTitle"><form class="card" id="f">
+ <h2 id="mTitle">Add a book</h2>
+ <div class="grid">
+  <div class="full coverrow">
+   <div class="cvbox" id="cvPrev"></div>
+   <div class="cvside"><label for="title">Title</label><input id="title" required autocomplete="off">
+    <div class="acts" id="cvActs" style="margin-top:10px"><label class="btn filebtn" id="cvUpLabel"><input type="file" id="cvFile" accept="image/*" hidden>Add cover image</label><button type="button" id="cvDl">Find covers</button><button type="button" id="cvRemove" hidden>Remove cover</button></div>
+    <div class="hint" id="cvMsg">Upload a photo or a saved image. You can also paste an image here.</div></div>
+  </div>
+  <div><div class="lblrow"><label for="author">Author</label><button type="button" class="lnk" data-entopen="authors">Author page</button></div><input id="author" autocomplete="off" list="authorList"><datalist id="authorList"></datalist></div>
+  <div><div class="lblrow"><label for="isbn">ISBN</label><button type="button" class="lnk" id="isbnScan" title="Scan the barcode on the back of the book with your camera">📷 Scan barcode</button></div><input id="isbn" inputmode="numeric" autocomplete="off"></div>
+  <div class="full fillrow" id="webRow"><span class="filllbl">Fill in details from</span><div class="acts"><button type="button" class="sm" id="netFill" hidden>The internet</button><button type="button" class="sm" id="webBtn">A web page</button><label class="btn filebtn sm"><input type="file" id="ebFile" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,application/epub+zip,application/pdf,application/x-mobipocket-ebook" hidden>An ebook file</label><button type="button" class="sm" id="aiBtn" hidden>Claude</button></div>
+   <p class="hint fillmsg"><span id="webMsg"></span><span id="aiMsg"></span></p></div>
+  <div id="aiRow" hidden></div>
+  <div><label for="genre">Genre</label><select id="genre"></select><datalist id="genres"></datalist></div>
+  <div><label for="status">Status</label><select id="status"></select></div>
+  <div><label for="year">Year published</label><input id="year" type="number" inputmode="numeric"></div>
+  <div><label for="pages">Pages</label><input id="pages" type="number" inputmode="numeric"></div>
+  <div class="serrow full"><div><label for="series">Series</label><input id="series" autocomplete="off" list="seriesList" placeholder="e.g. The Sun Eater"><datalist id="seriesList"></datalist></div>
+   <div><label for="seriesN">Book number</label><input id="seriesN" type="number" inputmode="decimal" min="0" step="0.5" placeholder="1"></div></div>
+  <div><div class="lblrow"><label for="publisher">Publisher</label><button type="button" class="lnk" data-entopen="publishers">Publisher page</button></div><input id="publisher" autocomplete="off" list="pubList"><datalist id="pubList"></datalist></div>
+  <div><label for="location">Shelf / location</label><input id="location" placeholder="e.g. Living room, top shelf" autocomplete="off"></div>
+  <div><label for="format">Format</label><select id="format"><option>Hardcover</option><option>Paperback</option><option>E-book</option><option>Audiobook</option></select></div>
+  <div id="lentWrap" class="lentrow"><div><label for="lentTo">Lent to</label><input id="lentTo" autocomplete="off"></div><div><label for="lentDue">Due back</label><input id="lentDue" type="date"></div></div>
+  <div class="full prog">
+   <div class="phead"><label for="progress">Progress</label>
+    <div class="seg" role="group" aria-label="Track by"><button type="button" data-mode="pages" aria-pressed="true">Pages</button><button type="button" data-mode="percent" aria-pressed="false">Percent</button><button type="button" data-mode="time" aria-pressed="false" title="For audiobooks: hours and minutes listened">Time</button></div></div>
+   <div class="pin"><input id="progress" type="number" inputmode="numeric" min="0"><span id="minsWrap" hidden><span class="hint">of</span><input id="mins" inputmode="numeric" placeholder="11:30" aria-label="Audiobook length, hours and minutes" style="width:8ch"></span><span id="progUnit" class="hint"></span></div>
+   <input id="progRange" type="range" min="0" max="100" aria-label="Progress slider">
+   <div class="bar big"><i id="progBar"></i></div>
+   <div class="hint" id="progInfo"></div>
+  </div>
+  <div class="full rdates">
+   <div><label for="dStart">Started reading</label><input id="dStart" type="date"></div>
+   <div><label for="dFin">Finished</label><input id="dFin" type="date"></div>
+   <p class="hint" id="dHint">Set or change when you read it. Adding a finish date marks the book as read.</p>
+   <div class="dnfrow" id="dnfRow" hidden><label for="dnfWhy">Why did you stop? <span class="hint">(optional)</span></label><input id="dnfWhy" maxlength="300" autocomplete="off" placeholder="e.g. Too slow, not in the mood, lost interest in the middle"></div>
+   <div class="rhist" id="rHist"></div>
+  </div>
+  <div class="full"><label id="rateLbl">Your rating</label><div class="rate">
+   <div class="rstar srow" style="--s:40px" id="rate" role="slider" tabindex="0" aria-labelledby="rateLbl" aria-valuemin="0" aria-valuemax="5"></div>
+   <span class="rval" id="rateVal"></span><button type="button" id="rateClear">Clear</button>
+   <span class="hint" id="rateHint">Click or drag across the stars — each star splits into quarters. Arrow keys work too.</span></div></div>
+  <div class="full moodrow"><div class="lblrow"><label>Mood <span class="hint">· up to 5</span></label><div class="seg pace" role="group" aria-label="Pace" id="paceSeg"><span class="hint">Pace</span><button type="button" data-pace="slow">Slow</button><button type="button" data-pace="medium">Medium</button><button type="button" data-pace="fast">Fast</button></div></div><div class="moods" id="moodChips" role="group" aria-label="Mood"></div></div>
+  <div class="full"><label for="tags">Tags <span class="hint">· your own labels, separated by commas</span></label><input id="tags" autocomplete="off" placeholder="e.g. book club, signed copy, summer 2026"><div class="tagsug" id="tagSug"></div></div>
+  <div class="full"><label for="notes">Notes</label><textarea id="notes" placeholder="Where you got it, favourite quotes, who recommended it…"></textarea></div>
+  <div class="full thoughts" id="thSec">
+   <div class="phead"><label for="thText" style="font-size:17px">Thoughts <span class="hint" id="thCount"></span></label>
+    <div class="seg" role="group" aria-label="Order thoughts"><button type="button" data-s="place" aria-pressed="true">By place in book</button><button type="button" data-s="new" aria-pressed="false">Newest</button></div></div>
+   <div class="thline" id="thLine" aria-label="Where your thoughts sit in the book"></div>
+   <div class="thnew" id="thNew">
+    <textarea id="thText" placeholder="What are you thinking at this point in the book?" style="min-height:76px"></textarea>
+    <div class="rform"><span class="hint">Written at</span><input id="thPos" type="number" min="0" inputmode="numeric" aria-label="Place in book"><span class="hint" id="thUnit"></span>
+     <button type="button" class="pri" id="thAdd" style="margin-left:auto">Add thought</button></div>
+   </div>
+   <p class="hint" id="thNote" hidden>Save the book first, then add thoughts as you read.</p>
+   <div class="thlist" id="thList"></div>
+  </div>
+ </div>
+ <div class="rdrow" id="rdRow" hidden><div><b>Read in Storytime</b><p class="hint" id="rdFileTxt"></p></div>
+  <button type="button" class="pri" id="rdOpen">📖 Read</button>
+  <label class="lnk" id="rdAttachL" style="cursor:pointer">Attach file<input type="file" id="rdAttach" accept=".epub,.txt,application/epub+zip,text/plain" hidden></label>
+  <button type="button" class="lnk" id="rdRemove">Remove file</button></div>
+ <div class="row">
+  <button type="button" id="delBtn" hidden>Remove from library</button>
+  <div class="acts" style="margin-left:auto"><button type="button" id="cancel">Cancel</button><button class="pri" id="save">Save book</button></div>
+ </div>
+</form></div>
+
+<div class="modal" id="io" role="dialog" aria-modal="true" aria-labelledby="ioTitle"><div class="card">
+ <h2 id="ioTitle">Import</h2>
+ <p class="hint" id="ioHint"></p>
+ <textarea id="ioText" style="min-height:220px;font-size:14px"></textarea>
+ <input type="file" id="ioFile" accept=".csv,text/csv,text/plain" style="margin-top:10px">
+ <div class="row"><span class="hint" id="ioMsg"></span><div class="acts" style="margin-left:auto"><button type="button" id="ioClose">Close</button><button class="pri" type="button" id="ioGo">Import books</button></div></div>
+</div></div>
+
+<div class="bulkbar" id="bulkBar" role="toolbar" aria-label="Change the selected books" hidden>
+ <b id="bulkN">0 selected</b><button type="button" class="lnk" id="bulkAll">Select all shown</button><span class="sep"></span>
+ <select id="bulkSt" aria-label="Set status"></select>
+ <select id="bulkGenre" aria-label="Set genre"></select>
+ <input id="bulkTag" placeholder="Tag" aria-label="Tag" autocomplete="off"><button type="button" class="sm" id="bulkTagAdd">Add tag</button><button type="button" class="sm" id="bulkTagRm">Remove tag</button>
+ <input id="bulkLoc" placeholder="Shelf / location" aria-label="Shelf or location" autocomplete="off"><button type="button" class="sm" id="bulkLocSet">Set</button>
+ <span class="sep"></span><button type="button" class="sm" id="bulkDel">Remove</button><button type="button" class="sm pri" id="bulkDone">Done</button>
+</div>
+
+<div class="timerpill" id="timerPill" role="timer" aria-live="off" hidden><span aria-hidden="true">⏱</span><b id="timerClock">0:00</b><span class="tt" id="timerBook"></span><button type="button" id="timerStopBtn">Stop</button></div>
+<div class="modal" id="tstop" role="dialog" aria-modal="true" aria-labelledby="tstopH"><div class="card tstopcard">
+ <h2 id="tstopH">Nice reading!</h2>
+ <p id="tstopSum"></p>
+ <div class="pin"><label for="tstopIn" id="tstopLbl">Page</label><input id="tstopIn" inputmode="numeric"><span class="hint" id="tstopUnit"></span></div>
+ <div class="row"><button type="button" class="lnk" id="tstopDiscard">Don’t log this</button><div class="acts" style="margin-left:auto"><button type="button" id="tstopKeep">Keep going</button><button type="button" class="pri" id="tstopSave">Save</button></div></div>
+</div></div>
+
+<div class="modal" id="dup" role="dialog" aria-modal="true" aria-labelledby="dupH"><div class="card dupcard">
+ <h2 id="dupH">Find duplicates</h2>
+ <p class="hint" id="dupSub"></p>
+ <div class="duplist" id="dupList"></div>
+ <div class="row"><span class="hint" id="dupMsg" aria-live="polite"></span><div class="acts" style="margin-left:auto"><button type="button" id="dupClose">Close</button><button type="button" class="pri" id="dupAll" hidden>Merge all</button></div></div>
+</div></div>
+
+<div class="modal" id="prt" role="dialog" aria-modal="true" aria-labelledby="prtH"><div class="card prtcard">
+ <h2 id="prtH">Print a list</h2>
+ <div class="prtgrid">
+  <div><label for="prtList">Books</label><select id="prtList"></select></div>
+  <div><label for="prtSort">Order</label><select id="prtSort"><option value="title">By title</option><option value="author">By author</option><option value="series">By series</option><option value="shown">As shown in the library</option></select></div>
+  <div class="full"><label for="prtTitle">Heading</label><input id="prtTitle" autocomplete="off"></div>
+  <div class="full"><span class="lab">Show</span><div class="prtcols" id="prtCols"></div></div>
+ </div>
+ <p class="hint">Choose <b>Save as PDF</b> as the printer to get a PDF instead.</p>
+ <div class="row"><span class="hint" id="prtMsg"></span><div class="acts" style="margin-left:auto"><button type="button" id="prtClose">Close</button><button type="button" class="pri" id="prtGo">Print</button></div></div>
+</div></div>
+
+<div class="modal" id="keys" role="dialog" aria-modal="true" aria-labelledby="keysH"><div class="card keyscard">
+ <h2 id="keysH">Keyboard shortcuts</h2>
+ <dl class="keyl">
+  <dt><kbd>N</kbd></dt><dd>Add a book</dd>
+  <dt><kbd>/</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>Search books and authors</dd>
+  <dt><kbd>J</kbd> <kbd>K</kbd></dt><dd>Next and previous book in the list</dd>
+  <dt><kbd>Enter</kbd> or <kbd>E</kbd></dt><dd>Open the book</dd>
+  <dt><kbd>X</kbd></dt><dd>Select the book (for changing many at once)</dd>
+  <dt><kbd>R</kbd></dt><dd>What should I read next?</dd>
+  <dt><kbd>S</kbd></dt><dd>Scan barcodes</dd>
+  <dt><kbd>T</kbd></dt><dd>Start or stop the reading timer</dd>
+  <dt><kbd>G</kbd> then <kbd>L</kbd> <kbd>C</kbd> <kbd>N</kbd> <kbd>Y</kbd> <kbd>A</kbd></dt><dd>Go to Library, Calendar, New releases, Years, Authors</dd>
+  <dt><kbd>?</kbd></dt><dd>This list</dd>
+  <dt><kbd>Esc</kbd></dt><dd>Close whatever is open</dd>
+ </dl>
+ <div class="row"><div class="acts" style="margin-left:auto"><button type="button" id="keysClose">Close</button></div></div>
+</div></div>
+
+<div class="modal" id="phone" role="dialog" aria-modal="true" aria-labelledby="phoneH"><div class="card phonecard">
+ <h2 id="phoneH">Use on your phone</h2>
+ <p class="hint">Open your library on a phone or tablet that’s on the same Wi-Fi as this computer. Everything stays on your computer; the phone just looks at it.</p>
+ <label class="tog phonetog"><input type="checkbox" id="phoneOn"> <b>Let phones on this Wi-Fi open my library</b></label>
+ <div id="phoneBody"></div>
+ <p class="hint phonewarn">Only turn this on at home or on another network you trust: the connection between your phone and computer isn’t encrypted. Turning it off disconnects every phone.</p>
+ <div class="row"><span class="hint" id="phoneMsg" aria-live="polite"></span><div class="acts" style="margin-left:auto"><button type="button" id="phoneClose">Close</button></div></div>
+</div></div>
+
+<div class="modal" id="libf" role="dialog" aria-modal="true" aria-labelledby="libfH"><div class="card libfcard">
+ <h2 id="libfH">Library folder</h2>
+ <p class="hint">Your books, covers and ebooks are saved in this folder:</p>
+ <p class="libpath"><code id="libCur"></code> <span class="pill" id="libKind"></span></p>
+ <p class="libwarn" id="libWarn" hidden></p>
+ <details class="libhelp"><summary>Sharing your library between computers</summary>
+  <p>Put your library in a folder that a sync app keeps the same on each computer: <b>Syncthing</b>, <b>Nextcloud</b>, <b>Dropbox</b>, <b>OneDrive</b> or <b>Google Drive</b> for desktop. On the first computer, <b>move</b> your library into the synced folder. On the others, choose the same folder and <b>use the library that’s there</b>.</p>
+  <p>Changes appear on the other computer within a few seconds of the sync app copying them. Avoid changing books on two computers in the same minute: if both save at once, the sync app keeps one version and sets the other aside as a conflict copy.</p></details>
+ <label for="libPath">Folder</label>
+ <div class="librow"><input id="libPath" autocomplete="off" spellcheck="false"><button type="button" id="libCheck">Check folder</button></div>
+ <div class="libres" id="libRes" aria-live="polite"></div>
+ <div class="row"><button type="button" class="lnk" id="libDefault" hidden>Go back to the folder on this computer</button><div class="acts" style="margin-left:auto"><button type="button" id="libClose">Close</button></div></div>
+</div></div>
+
+<div class="modal" id="scan" role="dialog" aria-modal="true" aria-labelledby="scanH" style="z-index:31"><div class="card scancard">
+ <h2 id="scanH">Scan barcodes</h2>
+ <p class="hint" id="scanHint">Hold the barcode on the back of a book up to your camera, inside the frame. Keep it steady and well lit.</p>
+ <div class="scanvid"><video id="scanVid" playsinline muted></video><div class="scanbox" aria-hidden="true"><i></i></div><div class="scanflash" id="scanFlash"></div></div>
+ <label class="btn scanphoto" id="scanPhotoL" hidden><input type="file" id="scanPhoto" accept="image/*" capture="environment" hidden>📷 Take a photo of the barcode</label>
+ <p class="scanmsg" id="scanMsg" role="status"></p>
+ <ul class="scanlist" id="scanList"></ul>
+ <div class="row"><select id="scanSt" aria-label="Add scanned books as" style="width:auto"></select><div class="acts" style="margin-left:auto"><button type="button" id="scanClose">Close</button><button type="button" class="pri" id="scanAdd" disabled>Add to library</button></div></div>
+</div></div>
+
+<div class="modal" id="share" role="dialog" aria-modal="true" aria-labelledby="shareH"><div class="card sharecard">
+ <h2 id="shareH">Share my year</h2>
+ <p class="hint">A picture of your year in books, ready to post or send.</p>
+ <div class="sharepv"><img id="shareImg" alt="Your year in books"></div>
+ <div class="row"><span class="hint" id="shareMsg" aria-live="polite"></span><div class="acts" style="margin-left:auto"><button type="button" id="shareClose">Close</button><button type="button" id="shareCopy">Copy image</button><button type="button" class="pri" id="shareSave">Save image</button></div></div>
+</div></div>
+
+<div class="modal" id="kin" role="dialog" aria-modal="true" aria-labelledby="kinH"><div class="card">
+ <h2 id="kinH">Import highlights</h2>
+ <p class="hint">Connect your e-reader to this computer with a USB cable, then choose:</p>
+ <ul class="hint kinwhere"><li><b>Kindle:</b> <code>documents/My Clippings.txt</code></li><li><b>Kobo:</b> <code>.kobo/KoboReader.sqlite</code> (a hidden folder: in the file chooser press <kbd>Ctrl</kbd> <kbd>H</kbd> on Linux, or <kbd>Cmd</kbd> <kbd>Shift</kbd> <kbd>.</kbd> on a Mac, to see it)</li></ul>
+ <p class="hint">Each highlight and note becomes a thought on the matching book.</p>
+ <input type="file" id="kinFile" accept=".txt,text/plain,.sqlite,.db,application/x-sqlite3">
+ <div id="kinSum" class="kinsum" aria-live="polite"></div>
+ <label class="tog" id="kinAddL" hidden><input type="checkbox" id="kinAdd" checked> <span id="kinAddT"></span></label>
+ <div class="row"><span class="hint" id="kinMsg"></span><div class="acts" style="margin-left:auto"><button type="button" id="kinClose">Close</button><button class="pri" type="button" id="kinGo" disabled>Import highlights</button></div></div>
+</div></div>
+
+<div class="modal" id="bak" role="dialog" aria-modal="true" aria-labelledby="bakTitle" style="z-index:26"><div class="card">
+ <h2 id="bakTitle">Back up or restore</h2>
+ <p class="hint">A backup holds every book with its progress, ratings and thoughts, plus your authors, publishers, Top 5, goals, theme and cover library. Restore it in any copy of Storytime, including the Linux app.</p>
+ <label class="chk" style="display:flex;gap:8px;align-items:center;margin:12px 0"><input type="checkbox" id="bakImg" checked> Include cover images, photos and book files (bigger file)</label>
+ <div class="row" style="gap:10px;flex-wrap:wrap"><button type="button" class="pri" id="bakSave">Save backup file</button><button type="button" id="bakCopy">Copy backup</button>
+  <span style="flex:1"></span><button type="button" id="bakOpen">Restore from a file…</button><button type="button" id="bakPaste">Restore from pasted text…</button></div>
+ <input type="file" id="bakFile" accept=".json,application/json" hidden>
+ <textarea id="bakText" hidden placeholder="Paste a backup here" style="min-height:140px;margin-top:12px;font-size:13px"></textarea>
+ <div class="row"><span class="hint" id="bakMsg" aria-live="polite"></span><div class="acts" style="margin-left:auto"><button type="button" id="bakGo" class="pri" hidden>Restore</button><button type="button" id="bakClose">Close</button></div></div>
+</div></div>
+<div class="modal" id="ent" role="dialog" aria-modal="true" aria-labelledby="entName" style="z-index:26"><form class="card entcard" id="entForm">
+ <div class="enthead"><div class="av big" id="entAv"></div>
+  <div class="entname"><label for="entName" id="entKindLbl">Name</label><input id="entName" required autocomplete="off">
+   <p class="hint" id="entRename" hidden><label class="chk"><input type="checkbox" id="entRenameBooks" checked><span id="entRenameTxt"></span></label></p>
+   <div class="acts" style="margin-top:8px"><label class="btn filebtn sm" id="entPhotoLbl"><input type="file" id="entPhoto" accept="image/*" hidden><span id="entPhotoTxt">Add photo</span></label><button type="button" class="sm" id="entPhotoRm" hidden>Remove</button>
+    <button type="button" class="sm" id="entFav" aria-pressed="false">☆ Favourite</button><button type="button" class="sm" id="entFol" aria-pressed="false" title="Their newest books show up under New releases → Your authors">＋ Follow</button><button type="button" class="sm" id="entAI" hidden>Look up details</button></div>
+   <p class="hint" id="entMsg"></p></div></div>
+ <div class="entstats" id="entStats"></div>
+ <div class="grid" id="entFields"></div>
+ <h3 class="entbooksh">In your library</h3>
+ <div class="entbooks" id="entBooks"></div>
+ <section id="worksSec" hidden>
+  <div class="workshead"><h3 class="entbooksh" style="margin:0">Written works in English</h3>
+   <div class="seg" role="group" aria-label="Show works" id="worksSeg"><button type="button" data-w="all" aria-pressed="true">All</button><button type="button" data-w="have" aria-pressed="false">In library</button><button type="button" data-w="missing" aria-pressed="false">Not yet</button></div><div class="seg" role="group" aria-label="Layout" id="worksView"><button type="button" data-wv="covers" aria-pressed="true">Covers</button><button type="button" data-wv="list" aria-pressed="false">List</button></div></div>
+  <p class="hint" id="worksSub"></p>
+  <div id="worksBody"></div>
+ </section>
+ <div class="row"><button type="button" id="entDel">Delete record</button>
+  <div class="acts" style="margin-left:auto"><button type="button" id="entAddBook">Add a book</button><button type="button" id="entClose">Close</button><button class="pri" id="entSave">Save</button></div></div>
+</form></div>
+
+<div class="modal" id="pick" role="dialog" aria-modal="true" aria-labelledby="pickH"><div class="card pickcard">
+ <h2 id="pickH">What should I read next?</h2>
+ <div class="pickf">
+  <div class="plen" role="group" aria-label="Length"><button type="button" data-plen="" aria-pressed="true">Any length</button><button type="button" data-plen="short" aria-pressed="false">Short</button><button type="button" data-plen="mid" aria-pressed="false">Medium</button><button type="button" data-plen="long" aria-pressed="false">Long</button></div>
+  <select id="pickGenre" aria-label="Genre"></select>
+  <select id="pickMood" aria-label="Mood"><option value="">Any mood</option></select>
+  <label class="tog"><input type="checkbox" id="pickShelf"> Include books on my shelf</label>
+ </div>
+ <div class="pickres" id="pickRes" aria-live="polite"></div>
+ <div class="acts pickacts"><button type="button" id="pickClose">Close</button><button type="button" id="pickAgain">🎲 Another one</button><button type="button" class="pri" id="pickStart">Start reading</button></div>
+</div></div>
+
+<div class="modal" id="cvPick" role="dialog" aria-modal="true" aria-labelledby="cvPickH" style="z-index:30"><div class="card cvpick">
+ <h2 id="cvPickH">Choose a cover</h2>
+ <p class="hint" id="cvPickMsg" aria-live="polite"></p>
+ <div class="cvgrid" id="cvGrid" role="listbox" aria-label="Covers found"></div>
+ <div class="acts cvpickacts"><button type="button" id="cvPickClose">Cancel</button><button type="button" class="pri" id="cvPickUse" disabled>Use this cover</button></div>
+</div></div>
+
+<div class="modal" id="srch" role="dialog" aria-modal="true" aria-label="Search your library" style="z-index:24"><div class="card srchcard">
+ <div class="srow2"><input id="sIn" type="search" autocomplete="off" spellcheck="false" placeholder="Search your library, or find any book or author — title, author, topic…" aria-label="Search your library" aria-describedby="sChips"><button type="button" id="sClose" aria-label="Close search">Esc</button></div>
+ <div class="schips" id="sChips" aria-live="polite"></div>
+ <div class="sres" id="sRes"></div>
+</div></div>
+
+<div id="reader" class="reader" hidden role="dialog" aria-modal="true" aria-label="Reader">
+ <div class="rdbar rdtop">
+  <button type="button" class="rdib" id="rdClose" aria-label="Close the book" title="Close (Esc)">←</button>
+  <div class="rdt"><b id="rdTitle"></b><span id="rdSub"></span></div>
+  <button type="button" class="rdib" data-panel="toc" aria-pressed="false" title="Contents (T)" aria-label="Contents">☰</button>
+  <button type="button" class="rdib" data-panel="search" aria-pressed="false" title="Search (/)" aria-label="Search">⌕</button>
+  <button type="button" class="rdib" data-panel="notes" aria-pressed="false" title="Highlights &amp; notes" aria-label="Highlights and notes">✎</button>
+  <button type="button" class="rdib" data-panel="marks" aria-pressed="false" title="Bookmarks" aria-label="Bookmarks">⚑</button>
+  <button type="button" class="rdib" id="rdSpeak" aria-pressed="false" title="Read aloud" aria-label="Read aloud">🔊</button>
+  <button type="button" class="rdib" id="rdFull" title="Full screen (F)" aria-label="Full screen">⛶</button>
+  <button type="button" class="rdib rdaa" id="rdAa" aria-pressed="false" title="Text and layout" aria-label="Text and layout settings"><span>A</span>a</button>
+  <button type="button" class="rdib rdmark" id="rdMark" aria-pressed="false" title="Bookmark this page (B)" aria-label="Bookmark this page"></button>
+ </div>
+ <div class="rdset" id="rdSet" hidden></div>
+ <div class="rdmain">
+  <button type="button" class="rdnav prev" id="rdPrevBtn" aria-label="Previous page">‹</button>
+  <div class="rdstage" id="rdStage" tabindex="-1"></div>
+  <div class="rdspine" id="rdSpine" hidden aria-hidden="true"></div>
+  <button type="button" class="rdnav next" id="rdNextBtn" aria-label="Next page">›</button>
+  <div class="rddim" aria-hidden="true"></div>
+ </div>
+ <div class="rdbar rdbot">
+  <span class="rdchap" id="rdChap"></span>
+  <input type="range" id="rdSlider" min="0" max="1000" value="0" aria-label="Place in the book">
+  <span class="rdpct" id="rdPct">0%</span>
+  <div class="rdinfo"><span id="rdPageInfo"></span><span id="rdTime"></span></div>
+ </div>
+ <aside class="rdpanel" id="rdPanel" hidden>
+  <div class="rdtabs" id="rdPanelTabs" role="tablist"><button type="button" role="tab" data-tab="toc">Contents</button><button type="button" role="tab" data-tab="search">Search</button><button type="button" role="tab" data-tab="notes">Notes</button><button type="button" role="tab" data-tab="marks">Bookmarks</button><button type="button" class="rdib" id="rdPanelClose" aria-label="Close panel">✕</button></div>
+  <div class="rdpbody" id="rdPanelBody"></div>
+ </aside>
+ <div class="rdpop" id="rdPop" hidden></div>
+ <div class="rdend" id="rdEnd" hidden><b>You’ve reached the end.</b><span>How was it?</span><div class="row"><button type="button" class="pri" id="rdEndDone">Mark as finished</button><button type="button" id="rdEndClose">Close the book</button></div></div>
+</div>
+<div class="modal" id="themeDlg" role="dialog" aria-modal="true" aria-labelledby="thTitle" style="z-index:26"><div class="card">
+ <h2 id="thTitle">Theme</h2>
+ <p class="hint">Changes the colours throughout the library and adds a scene across the top. Every theme has a day and a night version — pick one, or let it follow your computer’s light or dark setting.</p>
+ <div class="row" style="align-items:center;gap:12px;flex-wrap:wrap;margin-top:6px"><b>Light</b>
+  <div class="modeseg" role="group" aria-label="Day or night" id="modeSeg"><button type="button" data-mode="light">☀︎ Day</button><button type="button" data-mode="dark">☾ Night</button><button type="button" data-mode="auto">Match my computer</button></div></div>
+ <div class="thgrid" id="thGrid"></div>
+ <div class="row"><button type="button" id="thClose" style="margin-left:auto">Done</button></div>
+</div></div>
+<div class="modal" id="clib" role="dialog" aria-modal="true" aria-labelledby="clibTitle" style="z-index:25"><div class="card clibcard">
+ <h2 id="clibTitle">Cover library</h2>
+ <p class="hint">One cover per book, shared everywhere in the app — your shelf, Discover, For you, author pages and search. Covers you add to any book are saved here automatically, and new books pick them up.</p>
+ <div class="clibstats" id="clibStats"></div>
+ <div class="clibfill" id="clibFill"></div>
+ <div class="tools clibtools"><input class="q" id="clibQ" type="search" placeholder="Search covers…" aria-label="Search the cover library"><select id="clibShow" aria-label="Show"><option value="have">Covers stored</option><option value="miss">Still missing a cover</option></select></div>
+ <div class="clibgrid" id="clibGrid"></div>
+ <div class="row"><span class="hint" id="clibMsg" role="status"></span><button type="button" id="clibClose" style="margin-left:auto">Close</button></div>
+</div></div>
+
+<div class="modal" id="inst" role="dialog" aria-modal="true" aria-labelledby="instTitle" style="z-index:25"><div class="card" style="width:min(560px,100%)">
+ <h2 id="instTitle">Install Storytime as an app</h2>
+ <div id="instBody"></div>
+ <div class="row"><button type="button" id="instClose" style="margin-left:auto">Close</button></div>
+</div></div>
+
+<div class="modal" id="dl" role="dialog" aria-modal="true" aria-labelledby="dlTitle" style="z-index:25"><div class="card covcard">
+ <h2 id="dlTitle">Download covers</h2>
+ <div id="dlBody"></div>
+ <div class="row" id="dlFoot"><label class="chk" id="dlAllLbl"><input type="checkbox" id="dlAll"> Also look for books that already have a cover</label>
+  <div class="acts" style="margin-left:auto"><span class="hint" id="dlMsg" role="status"></span><button type="button" id="dlClose">Close</button><button type="button" class="pri" id="dlGo">Download covers</button></div></div>
+</div></div>
+
+<div class="modal" id="cov" role="dialog" aria-modal="true" aria-labelledby="covTitle" style="z-index:25"><div class="card covcard">
+ <h2 id="covTitle">Import covers</h2>
+ <p class="hint">Choose or drop cover images (JPG, PNG, WebP) or ebook files (EPUB, Kindle). Each one is matched to a book in your library — by ISBN, by the title and author inside an ebook, or by the file name, like “Piranesi.jpg”, “Susanna Clarke - Piranesi.png” or “9781635575637.jpg”. Check the matches, then import.</p>
+ <label class="covdrop" id="covDrop"><input type="file" id="covFiles" multiple accept="image/*,.epub,.mobi,.azw,.azw3,.prc" hidden><b>Choose files</b> or drop them here</label>
+ <p class="hint" id="covMissing"></p>
+ <div class="covlist" id="covList"></div>
+ <div class="row"><label class="chk"><input type="checkbox" id="covReplace"> Replace covers my books already have</label>
+  <div class="acts" style="margin-left:auto"><span class="hint" id="covMsg" role="status"></span><button type="button" id="covClose">Close</button><button type="button" class="pri" id="covGo" disabled>Import covers</button></div></div>
+</div></div>
+
+<div class="modal" id="web" role="dialog" aria-modal="true" aria-labelledby="webTitle" style="z-index:25"><div class="card">
+ <h2 id="webTitle">Get details from a web page</h2>
+ <ol class="steps">
+  <li><b>Once:</b> drag this button to your bookmarks bar — <a class="bm" id="bm" draggable="true">Grab book info</a> <button type="button" id="bmCopy" class="sm">Copy its code</button>
+   <div class="hint">Can’t drag? Copy the code, make a new bookmark, and paste the code as its address (URL).</div></li>
+  <li>Open the book’s page on any site and click <b>Grab book info</b>. It copies the page’s details.</li>
+  <li>Paste below. You can also paste a copied page (select all, copy) or just the page’s link.</li>
+ </ol>
+ <textarea id="webText" placeholder="Paste here…" style="min-height:130px;font-size:14px"></textarea>
+ <div class="row" style="margin-top:10px"><label class="chk"><input type="checkbox" id="webOver"> Replace fields I’ve already filled</label><button type="button" class="pri" id="webGo">Read details</button></div>
+ <div id="webOut" class="webout" hidden></div>
+ <div class="row"><span class="hint" id="webState"></span><div class="acts" style="margin-left:auto"><button type="button" id="webClose">Cancel</button><button type="button" class="pri" id="webUse" hidden>Use these details</button></div></div>
+</div></div>
+
+<div class="modal" id="day" role="dialog" aria-modal="true" aria-labelledby="dayTitle"><div class="card">
+ <h2 id="dayTitle"></h2>
+ <div id="dayList" class="daylist"></div>
+ <div id="dayAdd" class="dayadd"><label for="dayBook">Add reading on this day</label><div class="rform"><select id="dayBook"></select><button type="button" id="dayGo">Add</button></div></div>
+ <div class="row"><span class="hint" id="dayMsg"></span><button type="button" id="dayClose" style="margin-left:auto">Close</button></div>
+</div></div>
+
+<div class="dropzone" id="dropzone" hidden><div>Drop ebooks to add them — EPUB and text files are ready to read right away<br><span>EPUB · TXT · PDF · Kindle · or cover images: JPG · PNG</span></div></div>
+
+<div class="dragbar" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
+
+<script>

@@ -13,6 +13,9 @@ cd "$(dirname "$0")"
 target="${1:-default}"
 mkdir -p dist
 
+# the page is edited as pieces in web/src; join them into web/index.html first
+python3 tools/join.py
+
 # the desktop page, with the fonts if they were fetched
 python3 tools/make_standalone.py web/index.html linux/AppDir/usr/share/storytime/index.html fonts
 rm -rf linux/AppDir/usr/share/storytime/fonts windows/web/fonts

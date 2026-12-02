@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The page's source is now split by feature into `web/src` (4 style files, 19 script files and the page around them), joined into `web/index.html` by `tools/join.py`. The joined page is byte-for-byte the same as before; GitHub checks on every push that it's up to date.
 - Code clean-up: removed unused code and styles, merged three copies of the date helper into one, and rewrote the Escape-key handling as a simple list. Nothing you'd notice changes.
 
 ## 1.2.3 (December 2, 2026)

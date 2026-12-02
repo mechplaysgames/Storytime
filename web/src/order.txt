@@ -1,0 +1,27 @@
+# The order web/src's pieces are joined into web/index.html (see tools/join.py)
+page/1-head.html
+css/1-base.css
+css/2-readability.css
+css/3-themes.css
+css/4-reader.css
+page/2-body.html
+js/01-core.js
+js/02-library.js
+js/03-editor-covers.js
+js/04-import-export.js
+js/05-tools.js
+js/06-phone-folder.js
+js/07-scan-highlights.js
+js/08-queue-thoughts-calendar.js
+js/09-lookups-ebooks.js
+js/10-authors.js
+js/11-years-share.js
+js/12-discover-new-releases.js
+js/13-covers-for-you.js
+js/14-top5-search.js
+js/15-online.js
+js/16-desktop.js
+js/17-reader.js
+js/18-settings.js
+js/19-start.js
+page/3-end.html

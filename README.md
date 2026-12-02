@@ -110,6 +110,7 @@ Requires **Python 3** and **Go 1.22+**. No internet connection is needed.
 
 ```sh
 python3 tools/fetch_fonts.py fonts   # optional, needs internet: bundle the fonts
+python3 tools/join.py                # web/src → web/index.html (build.sh does this too)
 ./build.sh                           # writes dist/Storytime-x86_64.AppImage and dist/Storytime.exe
 ./build.sh mac                       # on a Mac: writes dist/Storytime-macOS.dmg (needs Pillow)
 node --test tests/*.test.mjs         # tests for the page's logic
@@ -119,13 +120,17 @@ python3 -m unittest discover -s tests   # tests for the Linux server
 Without the `fonts` folder the apps still build, and load their fonts from Google Fonts instead. If `zsyncmake` is installed, the build also writes the `.zsync` file used for AppImage updates.
 
 ```
-web/index.html               the app: a single page
+web/src/                     the app's source, by feature: page/ (the HTML around it all),
+  css/ and js/, joined in the order listed in web/src/order.txt
+web/index.html               the app as one page, built from web/src by tools/join.py
+                               (committed, so it runs in Claude straight from the repository)
 web/blank.html               a shareable Claude copy where each person gets a private library
 web/curated.json             the built-in Discover lists
 linux/AppDir/                AppImage contents: launcher, desktop entry, icon,
   usr/share/storytime/         server.py (local server) and shim.js (the page's bridge to it)
 windows/                     the same local server in Go, with the page built in (Windows and Mac)
 tools/make_macapp.py         builds Storytime.app around the Mac server
+tools/join.py                web/src → web/index.html (--check: is it up to date?)
 tools/make_standalone.py     web/index.html → the desktop page
 tools/make_blank.py          web/index.html → web/blank.html
 tools/mksqfs.py              a small SquashFS writer and AppImage assembler
@@ -133,6 +138,8 @@ tools/fetch_fonts.py         downloads the fonts and their licences for bundling
 tests/                       automated tests, run on every push
 tools/appimage-runtime-x86_64   the AppImage type 2 runtime
 ```
+
+**Changing the page:** edit the files in `web/src`, then run `python3 tools/join.py` (or `./build.sh`) and commit both the pieces and `web/index.html`. The pieces are plain text cut from the page at section boundaries, joined in order with nothing added, so the page's code shares one scope just as before. To add a piece, put it in `web/src/css` or `web/src/js` and list it in `web/src/order.txt`.
 
 Every push runs the tests and the Linux and Windows builds (`.github/workflows/tests.yml`). The Mac app is built and started on a real Mac only when Mac-related files change, or when you run the **Mac** workflow yourself from the Actions tab (`.github/workflows/mac.yml`), because GitHub's Mac machines are often busy. If no Mac machine is free when a release is published, the Linux and Windows downloads are attached anyway; re-run the failed Mac job from the Actions tab to add the Mac app. Publishing a GitHub Release runs `.github/workflows/release.yml`, which bundles the fonts, builds all three apps (the Mac one on a Mac, where it is signed and packaged) and attaches them, with the `.zsync` update file and checksums, to the release.
 

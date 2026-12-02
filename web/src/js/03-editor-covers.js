@@ -1,0 +1,235 @@
+/* ---------- editor ---------- */
+$('status').innerHTML=Object.entries(STATUS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+$('fStatus').innerHTML+=Object.entries(STATUS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+const F=['title','author','isbn','genre','status','year','pages','series','seriesN','publisher','location','format','lentTo','lentDue','notes'];
+function drawRate(show){
+ const v=show??rating,el=$('rate');
+ el.innerHTML=starRow(v);
+ el.setAttribute('aria-valuenow',rating);el.setAttribute('aria-valuetext',rating?`${fmtR(rating)} out of 5 stars`:'Not rated');
+ el.setAttribute('aria-disabled',String(!canEdit));
+ $('rateVal').innerHTML=v?`${fmtR(v)} <small>/ 5</small>`:'<small>Not rated</small>';
+ $('rateClear').hidden=!rating||!canEdit;
+}
+// pointer position → quarter star (the far edge of a quarter counts, so a tap on a star's left edge gives .25)
+const rateAt=e=>{const r=$('rate').getBoundingClientRect(),x=Math.max(0,Math.min(r.width,e.clientX-r.left));return Math.max(.25,Math.ceil(x/r.width*20)/4)};
+let rDrag=false;
+$('rate').addEventListener('pointerdown',e=>{if(!canEdit)return;rDrag=true;$('rate').setPointerCapture(e.pointerId);rating=rateAt(e);drawRate()});
+$('rate').addEventListener('pointermove',e=>{if(!canEdit)return;if(rDrag){rating=rateAt(e);drawRate()}else if(e.pointerType==='mouse')drawRate(rateAt(e))});
+$('rate').addEventListener('pointerup',()=>{rDrag=false});
+$('rate').addEventListener('pointercancel',()=>{rDrag=false;drawRate()});
+$('rate').addEventListener('pointerleave',()=>{if(!rDrag)drawRate()});
+$('rate').addEventListener('keydown',e=>{if(!canEdit)return;
+ const k=e.key,step=e.shiftKey?1:.25;let v=rating;
+ if(k==='ArrowRight'||k==='ArrowUp')v+=step;else if(k==='ArrowLeft'||k==='ArrowDown')v-=step;else if(k==='Home')v=0;else if(k==='End')v=5;
+ else if(/^[0-5]$/.test(k))v=+k;else return;
+ e.preventDefault();rating=qr(v);drawRate()});
+$('rateClear').onclick=()=>{rating=0;drawRate();$('rate').focus()};
+// clicking the Rating column header toggles highest/lowest first
+$('rateTh').addEventListener('click',()=>{$('sort').value=$('sort').value==='rating'?'ratingAsc':'rating';$('sort').dispatchEvent(new Event('change'));render()});
+const toggleLent=()=>{$('lentWrap').style.visibility=$('status').value==='lent'?'visible':'hidden'};
+$('status').addEventListener('change',toggleLent);
+let pmode='pages';
+// the progress box holds pages, a percentage, or (audiobooks) hours:minutes
+const progVal=()=>pmode==='time'?parseHM($('progress').value):(Number($('progress').value)||0);
+const setProgVal=v=>{$('progress').type=pmode==='time'?'text':'number';$('progress').value=pmode==='time'?hmc(v):Math.round(v||0)};
+function syncProg(from){
+ const pages=num($('pages').value),mins=parseHM($('mins').value),r=$('progRange'),T=pmode==='time';
+ $('progress').type=T?'text':'number';$('progress').placeholder=T?'h:mm':'';$('progress').style.width=T?'8ch':'';$('minsWrap').hidden=!T;
+ r.max=pmode==='percent'?100:T?(mins||100):(pages||100);
+ r.disabled=!canEdit||(pmode==='pages'&&!pages)||(T&&!mins);
+ if(from==='range')setProgVal(Number(r.value));else r.value=progVal();
+ const v=progVal(),p=pmode==='percent'?Math.min(100,v):T?(mins?Math.min(100,v/mins*100):0):(pages?Math.min(100,v/pages*100):0);
+ $('progBar').style.width=p.toFixed(1)+'%';
+ $('progUnit').textContent=pmode==='percent'?'% read':T?(mins?`listened · ${Math.round(p)}%`:'listened · add the audiobook’s length (hours:minutes)'):(pages?`of ${pages.toLocaleString()} pages · ${Math.round(p)}%`:'pages read · add the page count to see a percentage');
+ $('progress').setAttribute('aria-label',pmode==='percent'?'Percent read':T?'Time listened, hours and minutes':'Current page');
+ document.querySelectorAll('.prog .seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===pmode));
+}
+document.querySelector('.prog .seg').addEventListener('click',e=>{
+ const m=e.target.closest('[data-mode]')?.dataset.mode;if(!m||m===pmode||!canEdit)return;
+ const pages=num($('pages').value),mins=parseHM($('mins').value),v=progVal();
+ // keep the same place: work out the percentage, then express it in the new unit
+ const p=pmode==='percent'?v:pmode==='time'?(mins?v/mins*100:0):(pages?v/pages*100:0);
+ pmode=m;setProgVal(m==='percent'?p:m==='time'?(mins?p/100*mins:0):(pages?p/100*pages:0));syncProg();
+});
+$('progress').addEventListener('input',()=>syncProg());
+$('progRange').addEventListener('input',()=>syncProg('range'));
+$('pages').addEventListener('input',()=>syncProg());
+$('mins').addEventListener('input',()=>syncProg());
+// a new audiobook is tracked by time
+$('format').addEventListener('change',()=>{if($('format').value==='Audiobook'&&pmode==='pages'&&!progVal()){pmode='time';syncProg()}});
+
+/* ---------- covers ---------- */
+let assets=null,editCover='';
+function drawCoverPrev(){
+ $('cvPrev').innerHTML=coverHTML({title:$('title').value||'Untitled',author:$('author').value,cover:editCover},'',false);
+ $('cvRemove').hidden=!editCover||!canEdit;
+ $('cvUpLabel').querySelector('input').disabled=!assets;
+ $('cvUpLabel').style.display=assets&&canEdit?'':'none';$('cvDl').hidden=!(assets&&canEdit);
+}
+$('title').addEventListener('input',()=>{if(!editCover)drawCoverPrev()});
+$('author').addEventListener('input',()=>{if(!editCover)drawCoverPrev()});
+// shrink to a sensible cover size before storing
+async function toCoverBlob(blob){
+ let bmp;try{bmp=await createImageBitmap(blob)}catch(e){throw {code:'bad_image'}}
+ const sc=Math.min(1,600/bmp.height,400/bmp.width),c=document.createElement('canvas');
+ c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+ return await new Promise((r,j)=>c.toBlob(b=>b?r(b):j({code:'bad_image'}),'image/jpeg',.86));
+}
+async function uploadCover(blob,msgEl){
+ if(!assets){msgEl.textContent='Only people who can edit this library can add covers.';return false}
+ msgEl.textContent='Uploading cover…';
+ try{const up=await assets.upload(await toCoverBlob(blob),{type:'image/jpeg'});editCover=up.id;drawCoverPrev();msgEl.textContent='Cover added. Save the book to keep it.';return true}
+ catch(e){msgEl.textContent=e&&e.code==='bad_image'?'That file isn’t an image this browser can read.':e&&e.code==='quota_or_state'?'Cover storage is full.':e&&e.code==='rate_limited'?'Too many uploads — try again in a minute.':'The cover could not be uploaded.';return false}
+}
+$('cvFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)await uploadCover(f,$('cvMsg'))});
+$('cvRemove').onclick=()=>{editCover='';drawCoverPrev();$('cvMsg').textContent='Cover removed. Save the book to keep this.'};
+$('f').addEventListener('paste',e=>{const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it&&canEdit){e.preventDefault();uploadCover(it.getAsFile(),$('cvMsg'))}});
+$('cvPrev').addEventListener('dragover',e=>e.preventDefault());
+$('cvPrev').addEventListener('drop',e=>{e.preventDefault();const f=[...e.dataTransfer.files].find(f=>f.type.startsWith('image/'));if(f&&canEdit)uploadCover(f,$('cvMsg'))});
+function openBook(id){
+ editing=id||null;const b=id?books.get(id):{status:'unread',format:'Hardcover'};
+ F.forEach(k=>$(k).value=b[k]??'');if(!b.format)$('format').value='Hardcover';
+ $('genre').value=canonGenre(b.genre,b.notes); // an older free-text genre shows as its place on the list
+ $('dStart').value=b.started||'';$('dFin').value=b.status==='read'||b.status==='dnf'?(b.finished||''):'';
+ $('dStart').max=$('dFin').max=today();$('dHint').classList.remove('err');
+ $('dHint').textContent='Set or change when you read it. Adding a finish date marks the book as read.';
+ rating=qr(b.rating);drawRate();toggleLent();pendingFile=null;rdDrawRow();
+ $('tags').value=(b.tags||[]).join(', ');drawTagSug();
+ editMoods=[...(b.moods||[])];editPace=b.pace||'';drawMoods();
+ editReads=cleanReads(b.reads);rhAdding=false;$('dnfWhy').value=b.dnfWhy||'';drawHist();
+ editCover=b.cover||'';$('cvMsg').textContent='Upload a photo or a saved image. You can also paste an image here.';
+ {const lib=!editCover&&b.title&&COVERS.get(coverKey(b.title,b.author));if(lib&&lib.asset&&canEdit){editCover=lib.asset;$('cvMsg').textContent='Cover found in your cover library — save the book to keep it.'}}
+ pmode=['percent','time'].includes(b.mode)?b.mode:'pages';$('mins').value=b.mins?hmc(b.mins):'';setProgVal(b.progress||0);syncProg();
+ const pc=id&&b.status==='reading'&&pace(b);
+ $('progInfo').textContent=[b.started?'Started '+fmtD(b.started):'',b.finished?'Finished '+fmtD(b.finished):'',
+  pc?`On pace to finish around ${fmtD(pc.eta)}`:'',!id?'Track by page number or by percentage; reaching the end marks the book as read.':''].filter(Boolean).join(' · ');
+ $('mTitle').textContent=id?(canEdit?'Edit book':b.title):'Add a book';
+ $('delBtn').hidden=!id||!canEdit;$('save').hidden=!canEdit;
+ $('f').querySelectorAll('input,select,textarea').forEach(el=>el.disabled=!canEdit);
+ $('f').style.setProperty('--c',id?CLOTH[hash(b.title+b.author)%CLOTH.length]:'');
+ drawCoverPrev();$('webRow').hidden=!canEdit;$('aiMsg').textContent='';$('webMsg').textContent='';
+ $('aiMsg').textContent='';
+ thEditing=null;$('thText').value='';resetThPos();renderThoughts();
+ $('m').classList.add('on');setTimeout(()=>(canEdit?$('title'):$('cancel')).focus(),30);
+}
+const closeBook=()=>{$('m').classList.remove('on');editing=null};
+// moods (chips) and pace in the editor
+let editMoods=[],editPace='';
+function drawMoods(){
+ $('moodChips').innerHTML=MOODS.map(m=>`<button type="button" class="moodc" data-mood="${m}" aria-pressed="${editMoods.includes(m)}">${m}</button>`).join('');
+ $('paceSeg').querySelectorAll('[data-pace]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pace===editPace));
+}
+$('moodChips').addEventListener('click',e=>{const b=e.target.closest('[data-mood]');if(!b||!canEdit)return;const m=b.dataset.mood;
+ editMoods=editMoods.includes(m)?editMoods.filter(x=>x!==m):editMoods.length<5?[...editMoods,m]:editMoods;drawMoods()});
+$('paceSeg').addEventListener('click',e=>{const b=e.target.closest('[data-pace]');if(!b||!canEdit)return;editPace=editPace===b.dataset.pace?'':b.dataset.pace;drawMoods()});
+// tags you've used before, one click to add
+function drawTagSug(){const have=new Set(cleanTags($('tags').value).map(t=>t.toLowerCase()));
+ $('tagSug').innerHTML=canEdit?allTags().filter(x=>!have.has(x.t.toLowerCase())).slice(0,12).map(x=>`<button type="button" class="tagc add" data-tadd="${esc(x.t)}">＋ ${esc(x.t)}</button>`).join(''):''}
+$('tags').addEventListener('input',drawTagSug);
+$('tagSug').addEventListener('click',e=>{const b=e.target.closest('[data-tadd]');if(!b)return;$('tags').value=cleanTags([...cleanTags($('tags').value),b.dataset.tadd]).join(', ');drawTagSug()});
+// reading history in the editor: earlier reads, with their dates, and a way to start again
+let editReads=[],rhAdding=false;
+function drawHist(){
+ const st=$('status').value,b=editing&&books.get(editing),cur=b&&b.status==='read'&&b.finished?{s:b.started,f:b.finished}:null;
+ $('dnfRow').hidden=st!=='dnf';
+ const span=r=>r.s&&r.s!==r.f?`${fmtD(r.s)} – ${fmtD(r.f)}`:`Finished ${fmtD(r.f)}`;
+ const all=[...editReads.map((r,i)=>({...r,i})),...(cur?[{...cur,cur:true}]:[])];
+ $('rHist').innerHTML=(all.length>1||editReads.length?`<label>Reading history</label><ul>${all.map((r,k)=>`<li><b>${nth(k+1)} read</b><span>${esc(span(r))}</span>${!r.cur&&canEdit?`<button type="button" class="lnk" data-rhdel="${r.i}">Remove</button>`:''}</li>`).join('')}</ul>`:'')
+  +(!canEdit?'':rhAdding?`<div class="rhadd"><div><label for="rhS">Started</label><input type="date" id="rhS" max="${today()}"></div><div><label for="rhF">Finished</label><input type="date" id="rhF" max="${today()}"></div><button type="button" class="sm pri" id="rhOk">Add this read</button><button type="button" class="sm" id="rhNo">Cancel</button></div>`
+   :`<div class="acts">${editing&&b&&b.status==='read'?'<button type="button" class="sm" id="rhAgain">↻ Read it again</button>':''}<button type="button" class="sm" id="rhAdd">＋ Add an earlier read</button></div>`);
+}
+$('status').addEventListener('change',drawHist);
+$('rHist').addEventListener('click',async e=>{
+ const t=e.target;
+ if(t.id==='rhAdd'){rhAdding=true;drawHist();$('rhF').focus();return}
+ if(t.id==='rhNo'){rhAdding=false;drawHist();return}
+ if(t.id==='rhOk'){const s=$('rhS').value||null,f=$('rhF').value;
+  if(!f){$('rhF').focus();return}if(s&&s>f){$('dHint').textContent='That read’s start is after its finish.';$('dHint').classList.add('err');return}
+  editReads=cleanReads([...editReads,{s,f}]);rhAdding=false;drawHist();$('dHint').classList.remove('err');$('dHint').textContent='Earlier read added. Save the book to keep it.';return}
+ const del=t.closest('[data-rhdel]');if(del){editReads.splice(+del.dataset.rhdel,1);drawHist();$('dHint').textContent='Read removed. Save the book to keep the change.';return}
+ if(t.id==='rhAgain'){const id=editing,b=books.get(id);if(!b)return;
+  // the finished read moves into the history; this one starts from the beginning today
+  const nb=clean({...b,reads:[...(b.reads||[]),{s:b.started||null,f:b.finished}],status:'reading',progress:0,started:today(),finished:null});
+  t.disabled=true;try{await put(id,nb);toast(`Started your ${nth(finishes(nb).length+1)} read of “${b.title}”.`,()=>put(id,b));openBook(id)}catch(err){t.disabled=false;toast('Could not save. Please try again.')}}
+});
+$('cancel').onclick=closeBook;
+$('m').addEventListener('click',e=>{if(e.target===$("m"))closeBook()});
+// Escape closes the window on top: checked in this order, with the book editor and import last
+const ESC_CLOSE=[['phone'],['dup'],['prt'],['keys'],['@select'],['libf'],['bak'],['scan',()=>scanStop()],['share'],['kin'],['pick'],
+ ['cvPick',()=>closeCvPick()],['clib'],['inst'],['dl'],['cov'],['srch',()=>closeSearch()],['ent',()=>closeEnt()],['web'],
+ ['day',()=>{$('day').classList.remove('on');dayOpen=null}]];
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape')return;
+ for(const [id,close] of ESC_CLOSE){
+  if(id==='@select'){if(selMode&&!document.querySelector('.modal.on')){selMode=false;selIds.clear();render();return}continue}
+  if($(id).classList.contains('on')){if(close)close();else $(id).classList.remove('on');return}
+ }
+ closeBook();$('io').classList.remove('on');
+});
+$('f').addEventListener('submit',async e=>{
+ e.preventDefault();if(!canEdit)return;
+ const raw={};F.forEach(k=>raw[k]=$(k).value);raw.rating=rating;
+ const old=editing&&books.get(editing);if(old){raw.added=old.added;raw.started=old.started;raw.finished=old.finished;raw.log=old.log;raw.thoughts=old.thoughts;raw.reads=old.reads;raw.dnfWhy=old.dnfWhy;raw.meta=old.meta;raw.gq=old.gq;raw.file=old.file;raw.pos=old.pos;raw.bm=old.bm;raw.hl=old.hl}
+ if(!raw.file&&pendingFile)raw.file=pendingFile;
+ raw.tags=cleanTags($('tags').value);raw.moods=editMoods;raw.pace=editPace;
+ if(old)raw.sessions=old.sessions;
+ raw.mode=pmode;raw.progress=progVal();raw.mins=parseHM($('mins').value)||null;raw.cover=editCover;
+ // moving a finished book back to "reading" or "on the shelf" starts it over
+ const pv=Number(raw.progress)||0,pg=num(raw.pages);
+ const mn=raw.mins;if(old&&old.status==='read'&&raw.status!=='read'&&(pmode==='percent'?pv>=100:pmode==='time'?(mn&&pv>=mn):(pg&&pv>=pg))){raw.progress=0;raw.finished=null;if(raw.status==='reading')raw.started=today()}
+ // reading dates typed in the editor
+ const ds=$('dStart').value||'',df=$('dFin').value||'';
+ if(ds&&df&&df<ds){$('dHint').textContent='The finish date is before the start date.';$('dHint').classList.add('err');$('dFin').focus();return}
+ if(ds>today()||df>today()){$('dHint').textContent='Those dates are in the future.';$('dHint').classList.add('err');return}
+ raw.started=ds||null;
+ if(df){raw.finished=df;if(raw.status!=='dnf')raw.status='read'}
+ const id=editing||newId();let b=withProgress(clean(raw),raw.progress,old||null);
+ if(df&&b.status==='read'){
+  b.finished=df;
+  // the reading calendar follows: the day it was finished moves to the new date
+  const log=(b.log||[]).map(x=>{
+   if(old&&old.finished&&x.d===old.finished&&old.finished!==df&&x.p>=100)return {...x,d:df};
+   if(x.d===today()&&x.p>=100&&df!==today()&&!(old&&(old.log||[]).some(o=>o.d===today())))return {...x,d:df};
+   return x}).filter(x=>!(x.d>df));
+  const seen=new Map();for(const x of log)seen.set(x.d,Math.max(seen.get(x.d)||0,x.p));
+  b={...b,log:[...seen].map(([d,p])=>({d,p})).sort((x,y)=>x.d.localeCompare(y.d))};
+  if(!b.started||b.started>df)b.started=ds||b.log[0]?.d||df;
+ }
+ if(ds)b.started=ds;
+ b={...b,reads:cleanReads(editReads),dnfWhy:b.status==='dnf'?$('dnfWhy').value.trim().slice(0,300):''};
+ $('save').disabled=true;
+ try{await put(id,b);pendingFile=null;closeBook();toast(old?'Saved changes.':`Added “${b.title}”.`)}
+ catch(err){toast(err&&err.code==='quota_exceeded'?'The library is full — remove some books first.':'Could not save. Please try again.')}
+ finally{$('save').disabled=false}
+});
+$('delBtn').onclick=async()=>{
+ const id=editing,b=books.get(id);if(!b)return;
+ try{await drop(id);closeBook();toast(`Removed “${b.title}”.`,()=>put(id,b))}catch(e){toast('Could not remove it. Please try again.')}
+};
+$('shelf').addEventListener('click',e=>{const s=e.target.closest('.fb');if(s)openBook(s.dataset.id)});
+$('rows').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(!r)return;if(selMode){e.preventDefault();toggleSel(r.dataset.id);return}if(e.target.closest('[data-read]')){e.stopPropagation();openReader(r.dataset.id);return}openBook(r.dataset.id)});
+$('rows').addEventListener('keydown',e=>{if(e.key==='Enter'&&!selMode){const r=e.target.closest('tr[data-id]');if(r)openBook(r.dataset.id)}});
+$('addBtn').onclick=()=>openBook();
+let qT=0;$('q').addEventListener('input',()=>{clearTimeout(qT);if(books.size>1500)qT=setTimeout(render,180);else render()});
+['fStatus','fGenre','fTag','sort'].forEach(id=>$(id).addEventListener('input',render));
+// clicking a tag on a book shows every book with that tag
+$('rows').addEventListener('click',e=>{const t=e.target.closest('[data-tag]');if(!t)return;e.stopPropagation();$('fTag').value=t.dataset.tag;if($('fTag').value!==t.dataset.tag){$('fTag').insertAdjacentHTML('beforeend',`<option>${esc(t.dataset.tag)}</option>`);$('fTag').value=t.dataset.tag}render();$('fTag').scrollIntoView({block:'nearest'})},true);
+try{const s=localStorage.getItem(LS+'-sort');if(s)$('sort').value=s}catch(e){}
+$('sort').addEventListener('change',()=>{try{localStorage.setItem(LS+'-sort',$('sort').value)}catch(e){}});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(render,150)});
+
+let actFn=null;
+function toast(msg,undo){
+ clearTimeout(toastT);$('toastMsg').textContent=msg;undoFn=undo||null;actFn=null;$('toastBtn').textContent='Undo';$('toastBtn').hidden=!undo;
+ $('toast').classList.add('on');toastT=setTimeout(()=>$('toast').classList.remove('on'),undo?7000:3200);
+}
+// background notes don't push aside a note that's waiting for a click
+const quietToast=msg=>{if(actFn&&$('toast').classList.contains('on'))return;toast(msg)};
+// a note with a button that does something (rather than undoing)
+function toastAct(msg,label,fn){
+ clearTimeout(toastT);$('toastMsg').textContent=msg;undoFn=null;actFn=fn;$('toastBtn').textContent=label;$('toastBtn').hidden=false;
+ $('toast').classList.add('on');toastT=setTimeout(()=>$('toast').classList.remove('on'),10000);
+}
+$('toastBtn').onclick=async()=>{if(actFn){const f=actFn;actFn=null;$('toast').classList.remove('on');f();return}
+ const f=undoFn;undoFn=null;$('toast').classList.remove('on');if(f){try{await f();toast('Restored.')}catch(e){toast('Could not undo.')}}};
+

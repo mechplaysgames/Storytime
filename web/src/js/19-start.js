@@ -1,0 +1,28 @@
+/* ---------- start ---------- */
+let booted=false;
+render();route();
+(async()=>{
+ if(!window.claude||!claude.use){useLocal('Saved in this browser only.');return}
+ const [d,u,s,a,mc]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('sample'),claude.use('assets'),claude.use('mcp')]);
+ mcpNS=mc;$('netFill').hidden=!mc;
+ assets=a;drawCoverPrev();
+ if(s){$('aiBtn').hidden=false;sampleOK=true;renderRecs()}
+ $('genreBtn').hidden=!(s||mc);
+ if(u){const c=await u.canEdit();if(c===false){canEdit=false;$('appName').classList.remove('can');$('appName').removeAttribute('title');$('renameBtn').hidden=true;$('editActs').querySelectorAll('#addBtn,#importBtn,#ebHead,#scanBtn,#kinBtn,#dupBtn,#genreBtn,#dlBtn,#covBtn').forEach(b=>b.hidden=true);$('sub').textContent='Browse this library. Click any book for its catalog card.'}}
+ if(!d){useLocal('Saved in this browser only — sign in to keep your library everywhere.');return}
+ db=d;col=db.collection('books');
+ topRef=db.doc('meta/top5');nameRef=db.doc('meta/name');nameRef.onSnapshot(d=>{const n=d.exists&&d.data().name;if(n&&n!==appName&&$('appName').getAttribute('contenteditable')!=='true'){applyName(n);try{localStorage.setItem(LS+'-name',appName)}catch(e){}}},()=>{});rdRef=db.doc('meta/reader');rdRef.onSnapshot(d=>{if(d.exists){const x=d.data();delete x.at;const before=JSON.stringify(RS);RS={...RD_DEF,...x,wpm:RS.wpm};if(JSON.stringify(RS)!==before){try{localStorage.setItem(LS+'-reader',JSON.stringify(RS))}catch(e){}if(RD.open){rdApplyTheme();rdRelayout()}}}},()=>{});lookRef=db.doc('meta/look');lookRef.onSnapshot(d=>{const x=d.exists?d.data():{},l=x.look,m=x.mode;if(m&&m!==mode){applyMode(m);try{localStorage.setItem(LS+'-mode',m)}catch(e){}}if(l&&l!==look){applyLook(l);try{localStorage.setItem(LS+'-look',l)}catch(e){}}},()=>{});goalsRef=db.doc('meta/goals');
+ goalsRef.onSnapshot(d=>{goals=d.exists?d.data():{};stats();if(!$('yrPage').hidden)renderYears()},()=>{});
+ db.collection('covers').onSnapshot(snap=>{COVERS.clear();snap.docs.forEach(x=>COVERS.set(x.id,x.data()));renderSoon();renderClib()},()=>{});
+ db.collection('popular').onSnapshot(snap=>{POP.clear();snap.docs.forEach(x=>POP.set(x.id,x.data()));renderDiscover();renderRecs()},()=>{});
+ recsRef=db.doc('meta/recs');recsRef.onSnapshot(d=>{if(d.exists)recs={items:[],dismissed:[],...d.data()};renderRecs()},()=>{});
+ for(const k of Object.keys(ENT))db.collection(k).onSnapshot(snap=>{ENT[k].map=new Map(snap.docs.map(x=>[x.id,x.data()]));renderEntAll()},()=>{});
+ topRef.onSnapshot(doc=>{setTop(doc.exists?doc.data():{});if(!$('topPage').hidden)renderTop()},()=>{});
+ const timer=setTimeout(()=>{$('notice').textContent=books.size?'Showing your saved copy; it may be out of date.':'Your library can’t be reached yet — still trying.'},10000);
+ col.onSnapshot(snap=>{
+  books=new Map(snap.docs.map(x=>[x.id,x.data()]));
+  if(!snap.metadata.fromCache){clearTimeout(timer);$('notice').textContent=canEdit?'Saved automatically and kept in sync across your devices.':''}
+  if(booted)renderSoon();else render();if(!snap.metadata.fromCache&&!booted){booted=true;autoAuthors();autoMeta();setTimeout(fillGenres,2500);setTimeout(tidyExistingAuthors,1200);setTimeout(tidyGenres,1800);setTimeout(tidySeries,2200)}
+ },err=>{clearTimeout(timer);$('notice').textContent=err&&err.code==='revoked'?'':'Your library could not be loaded right now.'});
+})();
+}
