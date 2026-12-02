@@ -98,6 +98,8 @@ PDF and Kindle files can be added to the catalog but not read in the app. DRM-pr
 - The fonts are built into the desktop apps, so nothing is loaded from Google Fonts.
 - There are no accounts, no tracking and no analytics.
 
+The full list of what leaves your computer, and when, is in [PRIVACY.md](PRIVACY.md).
+
 *(If you used an early build called Home Library, its data folder is moved here automatically the first time Storytime starts.)*
 
 ## A note on the Claude version
@@ -145,7 +147,9 @@ Every push runs the tests and the Linux and Windows builds (`.github/workflows/t
 
 ## Problems and ideas
 
-Use **More → Report a problem** in the app, which fills in your version for you, or [open an issue](https://github.com/mechplaysgames/Storytime/issues/new/choose).
+Use **More → Report a problem** in the app, which fills in your version for you, or [open an issue](https://github.com/mechplaysgames/Storytime/issues/new/choose). To report a security problem privately, see [SECURITY.md](SECURITY.md).
+
+Want to help? [CONTRIBUTING.md](CONTRIBUTING.md) explains how the code is laid out and how to test a change. Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## License
 
