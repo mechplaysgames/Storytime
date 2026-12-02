@@ -17,15 +17,17 @@
   };
   const queue = (op) => { pending.push(op); clearTimeout(flushT); flushT = setTimeout(flush, 150); };
   addEventListener('pagehide', () => flush(true));
+  // a change counter per collection, so listeners don't compare the whole library on every save
+  const ver = new Map(), bump = (p) => { const c = p.slice(0, p.lastIndexOf('/')); ver.set(c, (ver.get(c) || 0) + 1); };
   const notify = () => listeners.forEach(f => { try { f(); } catch (e) { } });
   const clone = (v) => v == null ? v : JSON.parse(JSON.stringify(v));
   const docSnap = (p) => ({ id: p.split('/').pop(), exists: store.has(p), data: () => clone(store.get(p)), metadata: { fromCache: false } });
   const docRef = (p) => ({
     id: p.split('/').pop(), path: p,
     async get() { await load(); return docSnap(p); },
-    async set(v) { await load(); store.set(p, clone(v)); queue({ op: 'set', path: p, data: clone(v) }); notify(); },
-    async update(v) { await load(); const n = { ...(store.get(p) || {}), ...clone(v) }; store.set(p, n); queue({ op: 'set', path: p, data: n }); notify(); },
-    async delete() { await load(); store.delete(p); queue({ op: 'delete', path: p }); notify(); },
+    async set(v) { await load(); store.set(p, clone(v)); bump(p); queue({ op: 'set', path: p, data: clone(v) }); notify(); },
+    async update(v) { await load(); const n = { ...(store.get(p) || {}), ...clone(v) }; store.set(p, n); bump(p); queue({ op: 'set', path: p, data: n }); notify(); },
+    async delete() { await load(); store.delete(p); bump(p); queue({ op: 'delete', path: p }); notify(); },
     onSnapshot(cb, err) {
       let last; const f = () => { const s = JSON.stringify(store.get(p) ?? null); if (s !== last) { last = s; cb(docSnap(p)); } };
       load().then(() => { listeners.add(f); f(); }, err); return () => listeners.delete(f);
@@ -35,7 +37,7 @@
     path: c, doc: (id) => docRef(c + '/' + (id || Math.random().toString(36).slice(2, 16))),
     async get() { await load(); return colSnap(c); },
     onSnapshot(cb, err) {
-      let last; const f = () => { const s = colSnap(c), k = JSON.stringify(s.docs.map(d => [d.id, store.get(c + '/' + d.id)])); if (k !== last) { last = k; cb(s); } };
+      let last; const f = () => { const k = ver.get(c) || 0; if (k !== last) { last = k; cb(colSnap(c)); } };
       load().then(() => { listeners.add(f); f(); }, err); return () => listeners.delete(f);
     }
   });
