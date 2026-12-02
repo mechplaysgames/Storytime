@@ -3017,6 +3017,9 @@ async function setStatus(id,status,extra={},msg){
 }));
 // drag to reorder the TBR
 let dragId=null;
+// only things meant to be dragged can be: a quick click on a cover or link otherwise starts a tiny drag,
+// and in the desktop app on Wayland a stuck drag stops the window taking clicks
+document.addEventListener('dragstart',e=>{const el=e.target.nodeType===1?e.target:e.target.parentElement;if(!el||el.closest('[draggable="true"],input,textarea'))return;e.preventDefault()},true);
 $('tbrList').addEventListener('dragstart',e=>{const li=e.target.closest('.qi');if(!li)return;dragId=li.dataset.id;li.classList.add('drag');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',dragId)}catch(_){}});
 $('tbrList').addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('#tbrList .qi').forEach(x=>x.classList.remove('drag','over'))});
 $('tbrList').addEventListener('dragover',e=>{if(!dragId)return;e.preventDefault();const li=e.target.closest('.qi');document.querySelectorAll('#tbrList .qi.over').forEach(x=>x!==li&&x.classList.remove('over'));if(li&&li.dataset.id!==dragId)li.classList.add('over')});

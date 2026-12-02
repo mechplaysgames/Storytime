@@ -31,6 +31,17 @@ if (!app.requestSingleInstanceLock()) {
 }
 
 const read = f => { try { return fs.readFileSync(path.join(dataDir, f), 'utf8').trim(); } catch (e) { return ''; } };
+
+// a short log of crashes and hangs, so a problem can be traced afterwards: ~/.local/share/storytime/desktop.log
+const logFile = path.join(dataDir, 'desktop.log');
+function log(...a) {
+  try {
+    fs.mkdirSync(dataDir, { recursive: true });
+    try { if (fs.statSync(logFile).size > 256 * 1024) fs.renameSync(logFile, logFile + '.old'); } catch (e) { }
+    fs.appendFileSync(logFile, new Date().toISOString() + ' ' + a.join(' ') + '\n');
+  } catch (e) { }
+}
+app.on('child-process-gone', (e, d) => log('helper process stopped:', d.type, d.reason, d.exitCode));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function ping(port, token) {
@@ -103,6 +114,29 @@ async function start() {
     });
     setTimeout(() => { console.log('SMOKE FAIL: timed out'); app.exit(1); }, 60000);
   }
+  log('started', app.getVersion(), 'electron', process.versions.electron, 'session', process.env.XDG_SESSION_TYPE || '?', 'desktop', process.env.XDG_CURRENT_DESKTOP || '?');
+  // if the page crashes, say so in the log and load it again instead of leaving a dead window
+  win.webContents.on('render-process-gone', (e, d) => {
+    log('page stopped:', d.reason, d.exitCode);
+    if (d.reason !== 'clean-exit') setTimeout(() => { if (win && !win.isDestroyed()) win.loadURL(`${origin()}/?t=${server.token}`); }, 500);
+  });
+  win.on('unresponsive', () => log('window not responding'));
+  win.on('responsive', () => log('window responding again'));
+  win.webContents.on('console-message', (...a) => {
+    const ev = a[0], level = ev && ev.level !== undefined ? ev.level : a[1], msg = ev && ev.message !== undefined ? ev.message : a[2];
+    if (level === 'error' || level === 3) log('page error:', String(msg).slice(0, 500));
+  });
+  // downloads (backups, exports, Share my year) go straight to Downloads instead of a Save window,
+  // which on some desktops opens behind Storytime and leaves it ignoring clicks
+  const saving = new Set();
+  win.webContents.session.on('will-download', (e, item) => {
+    const dir = app.getPath('downloads'), name = item.getFilename() || 'storytime-download';
+    const ext = path.extname(name), base = name.slice(0, name.length - ext.length);
+    let p = path.join(dir, name);
+    for (let i = 2; fs.existsSync(p) || saving.has(p); i++) p = path.join(dir, `${base} (${i})${ext}`);
+    saving.add(p); item.setSavePath(p);
+    item.once('done', (ev, state) => log('download', state, p));
+  });
   win.loadURL(`${origin()}/?t=${server.token}`);
 
   // if the server stops (another copy of Storytime took over, or it crashed), bring one back

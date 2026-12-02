@@ -34,6 +34,17 @@ if [ "$target" = "desktop-update" ]; then
   (cd windows && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o "$tmp/storytime-server" .)
   (cd "$tmp" && "$src" --appimage-extract >/dev/null)
   cp "$tmp/storytime-server" "$tmp/squashfs-root/resources/storytime-server"
+  # the window code (main.js) and version live in app.asar; refresh them too
+  python3 - "$tmp" <<'PY'
+import json, sys, subprocess
+t = sys.argv[1]
+sys.path.insert(0, 'tools'); import asar_put as a
+h, b = a.read(t + '/squashfs-root/resources/app.asar')
+n = dict(a.files(h))['package.json']; o = int(n['offset'])
+pk = json.loads(b[o:o + n['size']]); pk['version'] = json.load(open('linux/desktop/package.json'))['version']
+open(t + '/package.json', 'w').write(json.dumps(pk, indent=2))
+PY
+  python3 tools/asar_put.py "$tmp/squashfs-root/resources/app.asar" main.js=linux/desktop/main.js package.json="$tmp/package.json" >/dev/null
   python3 tools/mksqfs.py "$tmp/squashfs-root" tools/appimage-runtime-x86_64 dist/Storytime-Desktop-x86_64.AppImage \
     "gh-releases-zsync|mechplaysgames|Storytime|latest|Storytime-Desktop-x86_64.AppImage.zsync"
   rm -rf "$tmp"
