@@ -40,6 +40,10 @@ tests/              tests for the page's logic and the servers
 - Dates are stored as `YYYY-MM-DD` in the reader's own time zone (`ymd()`, `today()`).
 - Keep it fast with big libraries: lists are drawn in chunks, and hidden pages aren't redrawn. `tools/make_big_library.py` makes a 5,000-book test library.
 
+## Accessibility
+
+Storytime should work with only a keyboard and with a screen reader. `python3 tools/check_accessibility.py` opens the demo and checks every page, view and dialog: every control has a name, pictures have alt text, text meets WCAG contrast, focus moves into each dialog and stays there, and every Tab stop shows a focus ring. It runs on every push in the Classic theme by day and by night; pass themes to check others, for example `python3 tools/check_accessibility.py galaxy:dark beach:light`.
+
 ## Translations
 
 Storytime is written in English, and the words on screen are swapped for another language as they appear. Each language is one file in `web/src/lang/`, such as `es.js` for Spanish. Book titles, authors and anything people type are never changed.

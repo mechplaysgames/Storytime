@@ -133,9 +133,11 @@ function pine(x,y,h,v){const w=h*.42;let p='';for(let i=0;i<3;i++){const t=y-h+i
  return `<path d="${p}M${x-h*.04} ${y-h*.12}h${h*.08}V${y}h-${h*.08}Z" ${SF(v)}/>`}
 function stars(r,n,maxY){let s='';for(let i=0;i<n;i++){const x=r()*1440,y=r()*maxY,rr=.6+r()*1.3;s+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${rr.toFixed(1)}" fill="#fff" class="tw" style="animation-delay:${(r()*3).toFixed(2)}s;opacity:.85"/>`}return s}
 function wave(y,v,amp,cls){let d=`M0 ${y}`;for(let x=0;x<1800;x+=90)d+=` q22 -${amp} 45 0 t45 0`;return `<path class="${cls}" d="${d} V200 H0Z" ${SF(v)}/>`}
-function sceneSVG(look){
- const r=rnd(hash(look)),sky=`<defs><linearGradient id="sky-${look}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--k1)"/><stop offset="1" style="stop-color:var(--k2)"/></linearGradient>
-  <radialGradient id="glo-${look}"><stop offset="0" style="stop-color:var(--l4);stop-opacity:.9"/><stop offset="1" style="stop-color:var(--l4);stop-opacity:0"/></radialGradient></defs><rect width="1440" height="200" fill="url(#sky-${look})"/>`;
+// a theme preview draws the same scene as the page: its ids get a suffix so the two never clash
+const pvIds=svg=>svg.replace(/\bid="([^"]+)"/g,'id="$1-pv"').replace(/url\(#([^)]+)\)/g,'url(#$1-pv)').replace(/href="#([^"]+)"/g,'href="#$1-pv"');
+function sceneSVG(look){const sid=look;
+ const r=rnd(hash(look)),sky=`<defs><linearGradient id="sky-${sid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--k1)"/><stop offset="1" style="stop-color:var(--k2)"/></linearGradient>
+  <radialGradient id="glo-${sid}"><stop offset="0" style="stop-color:var(--l4);stop-opacity:.9"/><stop offset="1" style="stop-color:var(--l4);stop-opacity:0"/></radialGradient></defs><rect width="1440" height="200" fill="url(#sky-${sid})"/>`;
  let g='';
  if(look==='beach'){
   g+=`<circle cx="1130" cy="96" r="46" ${SF('sun')}/>`;
@@ -214,7 +216,7 @@ function sceneSVG(look){
   // a 15-second cycle: quiet → rumbling → eruption → settling, then it starts again
   const mo=!matchMedia('(prefers-reduced-motion: reduce)').matches,D=15;
   const A=(attr,vals,times,extra='')=>mo?`<animate attributeName="${attr}" values="${vals}" keyTimes="${times}" dur="${D}s" repeatCount="indefinite"${extra}/>`:'';
-  g+=`<ellipse cx="900" cy="80" rx="300" ry="95" fill="url(#glo-${look})" opacity="${mo?.25:.5}">${A('opacity','.25;.3;.7;1;1;.25','0;.4;.68;.74;.9;1')}${A('ry','90;90;105;125;120;90','0;.4;.68;.76;.9;1')}</ellipse>`;
+  g+=`<ellipse cx="900" cy="80" rx="300" ry="95" fill="url(#glo-${sid})" opacity="${mo?.25:.5}">${A('opacity','.25;.3;.7;1;1;.25','0;.4;.68;.74;.9;1')}${A('ry','90;90;105;125;120;90','0;.4;.68;.76;.9;1')}</ellipse>`;
   g+=ridge(r,150,30,70,'l1');
   g+=`<path d="M670 200 L868 102 Q900 94 932 102 L1130 200Z" ${SF('l2')}/>`;
   // lava flows down the slopes (drawn in during the eruption, then they cool and fade)
@@ -289,7 +291,7 @@ function sceneSVG(look){
   g+=stars(r,70,120)+`<circle cx="1220" cy="44" r="18" ${SF('sun')}/><circle cx="1229" cy="38" r="16" style="fill:var(--k1)"/>`;
   for(let i=0;i<40;i++){const x=r()*1480-20;g+=pine(Math.round(x),186+r()*6,60+r()*50,'l1')}
   g+=`<path d="M0 200 L0 184 Q720 176 1440 186 L1440 200Z" ${SF('l2')}/>`;
-  const cx=720;g+=`<ellipse cx="${cx}" cy="170" rx="140" ry="60" fill="url(#glo-${look})" class="gl" opacity=".6"/>`;
+  const cx=720;g+=`<ellipse cx="${cx}" cy="170" rx="140" ry="60" fill="url(#glo-${sid})" class="gl" opacity=".6"/>`;
   g+=`<path d="M${cx-48} 192 L${cx+40} 172 l6 8 L${cx-42} 200Z M${cx+48} 192 L${cx-40} 172 l-6 8 L${cx+42} 200Z" ${SF('l3')}/>`;
   g+=`<path class="flame" d="M${cx} 186 c-26 0 -30 -22 -18 -40 c6 -10 4 -20 2 -28 c14 8 24 22 22 36 c6 -6 8 -14 6 -22 c12 14 18 30 10 42 c-4 8 -12 12 -22 12Z" ${SF('l4')}/>`;
   g+=`<path class="flame" style="fill:#fff3c4;animation-delay:.3s" d="M${cx} 186 c-12 0 -16 -10 -10 -20 c4 -6 4 -12 4 -16 c8 6 14 14 12 24 c2 -2 4 -6 4 -10 c6 8 6 18 0 22Z"/>`;
@@ -331,8 +333,25 @@ function applyLook(l,save){
  renderLooks();
 }
 function renderLooks(){const g=$('thGrid');if(!g||!$('themeDlg').classList.contains('on'))return;
- g.innerHTML=LOOKS.map(([k,n,d])=>`<button type="button" class="thopt" data-look="${k}" data-pick="${k}" aria-pressed="${k===look}"><div class="pv${k==='classic'?' classic':''}">${k==='classic'?'Aa':sceneSVG(k)}</div>
+ g.innerHTML=LOOKS.map(([k,n,d])=>`<button type="button" class="thopt" data-look="${k}" data-pick="${k}" aria-pressed="${k===look}"><div class="pv${k==='classic'?' classic':''}">${k==='classic'?'Aa':pvIds(sceneSVG(k))}</div>
   <div><b>${n}</b><br><span>${d}</span></div><div class="thsw"><i style="background:var(--bg)"></i><i style="background:var(--card)"></i><i style="background:var(--acc)"></i><i style="background:var(--ink)"></i></div></button>`).join('')}
+// dialogs and the keyboard: focus moves into a dialog when it opens and back where it was when it closes,
+// and Tab stays inside the dialog on top, so keyboard and screen-reader users aren't left behind it
+{const before=new Map();
+ const stops=m=>[...m.querySelectorAll('button,a[href],input:not([type=hidden]),select,textarea,summary,[tabindex]:not([tabindex="-1"])')]
+  .filter(e=>!e.disabled&&e.getClientRects().length&&!e.closest('[hidden]'));
+ const top=()=>{const ms=[...document.querySelectorAll('.modal.on')];return ms[ms.length-1]||null};
+ const watch=new MutationObserver(list=>{for(const r of list){const m=r.target,on=m.classList.contains('on');
+  if(on&&!before.has(m)){before.set(m,document.activeElement);
+   setTimeout(()=>{if(m.classList.contains('on')&&!m.contains(document.activeElement)){const f=m.querySelector('[autofocus]')||stops(m).find(e=>!e.matches('.x,[data-close],[aria-label="Close"]'))||stops(m)[0];if(f)f.focus({preventScroll:true})}},80)}
+  else if(!on&&before.has(m)){let back=before.get(m);before.delete(m);
+   setTimeout(()=>{if(top())return;const d=back&&back.closest&&back.closest('details:not([open])');if(d)back=d.querySelector('summary');
+    if(back&&back.isConnected&&back.getClientRects().length&&back!==document.body)back.focus({preventScroll:true})},0)}}});
+ document.querySelectorAll('.modal').forEach(m=>watch.observe(m,{attributes:true,attributeFilter:['class']}));
+ document.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const m=top();if(!m)return;const f=stops(m);if(!f.length)return;
+  const a=f[0],z=f[f.length-1],cur=document.activeElement;
+  if(!m.contains(cur)){e.preventDefault();a.focus();return}
+  if(e.shiftKey&&cur===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&cur===z){e.preventDefault();a.focus()}},true)}
 // keep the More menu on screen when the buttons sit at the left (a long tagline in some languages wraps them)
 $('moreMenu').addEventListener('toggle',()=>{const m=$('moreMenu').querySelector('.menu');m.style.right='';
  if(!$('moreMenu').open||innerWidth<=760)return;const r=m.getBoundingClientRect();if(r.left<8)m.style.right=(r.left-8)+'px'});

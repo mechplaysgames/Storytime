@@ -272,8 +272,8 @@
 <div class="modal" id="io" role="dialog" aria-modal="true" aria-labelledby="ioTitle"><div class="card">
  <h2 id="ioTitle">Import</h2>
  <p class="hint" id="ioHint"></p>
- <textarea id="ioText" style="min-height:220px;font-size:14px"></textarea>
- <input type="file" id="ioFile" accept=".csv,text/csv,text/plain" style="margin-top:10px">
+ <textarea id="ioText" style="min-height:220px;font-size:14px" aria-label="Books to import, or your exported list"></textarea>
+ <input type="file" id="ioFile" accept=".csv,text/csv,text/plain" style="margin-top:10px" aria-label="Choose a file to import">
  <div class="row"><span class="hint" id="ioMsg"></span><div class="acts" style="margin-left:auto"><button type="button" id="ioClose">Close</button><button class="pri" type="button" id="ioGo">Import books</button></div></div>
 </div></div>
 
@@ -378,7 +378,7 @@
  <p class="hint">Connect your e-reader to this computer with a USB cable, then choose:</p>
  <ul class="hint kinwhere"><li><b>Kindle:</b> <code>documents/My Clippings.txt</code></li><li><b>Kobo:</b> <code>.kobo/KoboReader.sqlite</code> (a hidden folder: in the file chooser press <kbd>Ctrl</kbd> <kbd>H</kbd> on Linux, or <kbd>Cmd</kbd> <kbd>Shift</kbd> <kbd>.</kbd> on a Mac, to see it)</li></ul>
  <p class="hint">Each highlight and note becomes a thought on the matching book.</p>
- <input type="file" id="kinFile" accept=".txt,text/plain,.sqlite,.db,application/x-sqlite3">
+ <input type="file" id="kinFile" accept=".txt,text/plain,.sqlite,.db,application/x-sqlite3" aria-label="Choose your Kindle or Kobo highlights file">
  <div id="kinSum" class="kinsum" aria-live="polite"></div>
  <label class="tog" id="kinAddL" hidden><input type="checkbox" id="kinAdd" checked> <span id="kinAddT"></span></label>
  <div class="row"><span class="hint" id="kinMsg"></span><div class="acts" style="margin-left:auto"><button type="button" id="kinClose">Close</button><button class="pri" type="button" id="kinGo" disabled>Import highlights</button></div></div>

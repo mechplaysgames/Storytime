@@ -35,6 +35,9 @@ jobs:
           python3 -m pip install --quiet playwright
           python3 tools/check_translations.py /tmp/site
 
+      - name: Accessibility (names, contrast, keyboard focus, dialogs) by day and by night
+        run: python3 tools/check_accessibility.py /tmp/site classic:light classic:dark
+
       - name: Page logic (author names, ebook limits, version check)
         run: node --test tests/*.test.mjs
 
