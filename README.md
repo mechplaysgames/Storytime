@@ -4,7 +4,7 @@
 
 **[Website](https://mechplaysgames.github.io/Storytime/)** · **[Try the live demo](https://mechplaysgames.github.io/Storytime/demo/)** (no download needed) · **[Download](https://github.com/mechplaysgames/Storytime/releases/latest)**
 
-Storytime keeps your whole reading life in one place, on your own computer. Catalog the books you own by scanning their barcodes or importing from Goodreads, StoryGraph or Calibre. Track what you're reading, rereads, goals and yearly stats. Follow series and favourite authors, with their full bibliographies and new releases. Read EPUBs, PDFs and comics in the built-in reader, and bring in your Kindle and Kobo highlights. No account, no tracking, and it works offline.
+Storytime keeps your whole reading life in one place, on your own computer. Catalog the books you own by scanning their barcodes or importing from Goodreads, StoryGraph or Calibre. Track what you're reading, rereads, goals and yearly stats. Follow series and favourite authors, with their full bibliographies and new releases. Read EPUBs, PDFs and comics in the built-in reader, listen to audiobooks, get free ebooks from Project Gutenberg, and bring in your Kindle and Kobo highlights. No account, no tracking, and it works offline.
 
 ![A short tour of Storytime: the library, searching, a book's details, the year in books, the calendar, what's new, the library in five languages and the Galaxy theme at night](docs/tour.webp)
 
@@ -83,15 +83,23 @@ Attach an EPUB, PDF, comic (CBZ) or text file to any book, or just drop the file
 - **Layout:** one page, two pages side by side, or continuous scroll, with paper, sepia, gray or night page colours and a brightness control.
 - **Navigation:** contents, full-text search, bookmarks, footnotes that open in place, and **Go to** (G) a page, percentage or chapter.
 - **Highlights** in four colours, with notes, and an export of them all as Markdown or text.
-- **Look up a word** on Wiktionary by selecting it.
+- **Look up a word** by selecting it: offline in the desktop apps (an English dictionary of 126,000 words from Open English WordNet), and on Wiktionary for other languages.
 - **Read aloud**, using your computer's voices, with each word highlighted as it's spoken and a sleep timer.
-- **Comics and PDFs** in their own viewer: zoom and pan, right-to-left manga, two-page spreads with the cover on its own, a webtoon strip, fit page or width, trimmed scan borders and a grid of page pictures. A PDF's own outline becomes its contents.
+- **Comics and PDFs** in their own viewer: zoom and pan, right-to-left manga, two-page spreads with the cover on its own, a webtoon strip, fit page or width, trimmed scan borders and a grid of page pictures. A PDF's own outline becomes its contents, and PDFs with text can be searched, highlighted and read aloud.
 - **Next in the series** is offered at the end of a book.
 - **Auto-scroll**, a choice of which side of the page turns forward, and keyboard shortcuts for everything (press ?).
 - **Time left** in the chapter and the book, based on how fast you read.
-- **Your place is saved** and updates your progress, and time in the reader counts toward your reading calendar and yearly stats. The screen stays on while you read.
+- **Your place is saved** and updates your progress, and time in the reader counts toward your reading calendar and yearly stats. The screen stays on while you read. Read further on another device and the book offers to jump there.
+- **Keep reading:** the books you last had open, at the top of the All tab.
 
-Kindle files can be added to the catalog but not read in the app, and CBR comics aren't supported (CBZ is). DRM-protected books can't be opened. The desktop apps keep book files up to 400 MB; the web version up to 14 MB.
+Kindle files can be added to the catalog but not read in the app, and CBR comics aren't supported (CBZ is). DRM-protected books can't be opened. The desktop apps keep book files up to 400 MB (audiobooks up to 2 GB); the web version up to 14 MB.
+
+### Audiobooks (desktop apps)
+Add MP3, M4B or M4A files like ebooks and press **Listen**. The player reads the file's chapters, jumps back 15 seconds or forward 30, plays at 0.75× to 3×, has a sleep timer that can stop at the end of a chapter, and works with headphone and lock-screen buttons. Your place is kept to the second, and the book's progress follows it in time.
+
+### Getting books in
+- **Free ebook catalogs** (More → Free ebook catalogs): browse and search **Project Gutenberg**, or add any OPDS catalog, such as your own Calibre, Calibre-Web, Kavita or Komga library, including ones on your home network. One click adds a book, ready to read.
+- **Inbox folder** (More → Library folder): put ebook, comic, PDF or audiobook files in it, from your downloads or a sync app on another computer, and Storytime adds them by itself. Added files move into an "Added to Storytime" subfolder.
 
 ![The reader in two-page mode, showing the opening of Pride and Prejudice](docs/reader-1.1.png)
 

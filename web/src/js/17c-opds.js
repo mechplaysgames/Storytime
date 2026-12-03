@@ -47,9 +47,9 @@ async function opdsSaveList(){const mine=OP.list.filter(c=>c.mine).map(c=>({name
 // a link shown without its password
 const opdsShowURL=u=>{try{const x=new URL(u);return `${x.protocol}//${x.username?decodeURIComponent(x.username)+(x.password?':•••':'')+'@':''}${x.host}${x.pathname}${x.search}`}catch(e){return u}};
 function opdsHome(){OP.stack=[];OP.cur=null;$('opSearchF').hidden=true;$('opBack').hidden=true;$('opTitle').textContent=I18N.t('Ebook catalogs');
- $('opBody').innerHTML=`<ul class="oplist">${OP.list.map((c,i)=>`<li><button type="button" class="opcat" data-cat="${i}"><b>${esc(c.name)}</b><small>${esc(c.note?I18N.t(c.note):opdsShowURL(c.url))}</small></button>${c.mine&&canEdit?`<button type="button" class="lnk" data-catdel="${i}">${esc(I18N.t('Remove'))}</button>`:''}</li>`).join('')}</ul>
+ $('opBody').innerHTML=`<ul class="oplist">${OP.list.map((c,i)=>`<li><button type="button" class="opcat" data-cat="${i}"><b data-noi18n>${esc(c.name)}</b><small>${esc(c.note?I18N.t(c.note):opdsShowURL(c.url))}</small></button>${c.mine&&canEdit?`<button type="button" class="lnk" data-catdel="${i}">${esc(I18N.t('Remove'))}</button>`:''}</li>`).join('')}</ul>
   ${canEdit?`<details class="opadd"><summary>${esc(I18N.t('Add a catalog'))}</summary><form id="opAddF"><label for="opAddName">${esc(I18N.t('Name'))}</label><input id="opAddName" maxlength="80" autocomplete="off">
-  <label for="opAddUrl">${esc(I18N.t('Catalog link (OPDS)'))}</label><input id="opAddUrl" type="url" required placeholder="http://192.168.1.20:8083/opds" autocomplete="off" spellcheck="false">
+  <label for="opAddUrl">${esc(I18N.t('Catalog link (OPDS)'))}</label><input id="opAddUrl" type="url" required placeholder="http://192.168.1.20:8083/opds" autocomplete="off" spellcheck="false" data-noi18n>
   <p class="hint">${esc(I18N.t('Calibre, Calibre-Web, Kavita, Komga and COPS all have one. For a catalog that asks you to sign in, put your user name and password in the link: http://name:password@…'))}</p>
   <div class="row"><span class="hint" id="opAddMsg" aria-live="polite"></span><button class="pri" style="margin-left:auto">${esc(I18N.t('Add'))}</button></div></form></details>`:''}`;
  const f=$('opAddF');if(f)f.onsubmit=async e=>{e.preventDefault();const url=$('opAddUrl').value.trim();$('opAddMsg').textContent=I18N.t('Checking the catalog…');
@@ -67,9 +67,9 @@ const opdsHave=x=>{const t=normT(x.title);return [...books.entries()].find(([,b]
 function opdsDraw(){const c=OP.cur,f=c.feed,all=[...f.entries,...c.more];$('opTitle').textContent=f.title;
  $('opSearchF').hidden=!c.searchURL;
  $('opBody').innerHTML=all.length?`<ul class="oplist">${all.map((x,i)=>{
-   if(x.nav)return `<li><button type="button" class="opcat" data-nav="${i}"><b>${esc(x.title)}</b>${x.summary?`<small>${esc(x.summary.slice(0,140))}</small>`:''}</button></li>`;
+   if(x.nav)return `<li><button type="button" class="opcat" data-nav="${i}" data-noi18n><b>${esc(x.title)}</b>${x.summary?`<small>${esc(x.summary.slice(0,140))}</small>`:''}</button></li>`;
    const h=opdsHave(x),hasFile=h&&h[1].file,best=x.acq.find(a=>a.kind==='EPUB')||x.acq[0];
-   return `<li class="opbook">${x.img?`<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(x.img)}">`:'<span class="opnoimg"></span>'}<span class="opinfo"><b>${esc(x.title)}</b>${x.author?`<small>${esc(x.author)}</small>`:''}${x.summary?`<span class="opsum">${esc(x.summary)}</span>`:''}</span>
+   return `<li class="opbook">${x.img?`<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(x.img)}">`:'<span class="opnoimg"></span>'}<span class="opinfo" data-noi18n><b>${esc(x.title)}</b>${x.author?`<small>${esc(x.author)}</small>`:''}${x.summary?`<span class="opsum">${esc(x.summary)}</span>`:''}</span>
     ${hasFile?`<button type="button" data-opread="${esc(h[0])}">📖 ${esc(I18N.t('Read'))}</button>`:best&&canEdit?`<button type="button" class="pri" data-get="${i}">${esc(I18N.t('Add'))}${x.acq.length>1||best.kind!=='EPUB'?` · ${best.kind}`:''}</button>`:''}</li>`}).join('')}</ul>`
   :`<p class="hint">${esc(I18N.t('Nothing here.'))}</p>`;
  if(f.next)$('opBody').insertAdjacentHTML('beforeend',`<div class="row"><button type="button" id="opMore" style="margin:10px auto">${esc(I18N.t('Show more'))}</button></div>`)}

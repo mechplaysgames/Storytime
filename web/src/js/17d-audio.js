@@ -117,14 +117,14 @@ function closeAudio(){if(!AU.open)return;const el=audEl();audSave(true);el.pause
 function audDraw(){if(!AU.open)return;const el=audEl(),t=el.currentTime||0,d=AU.dur||el.duration||0;
  $('audNow').textContent=audTime(t);$('audLeft').textContent='−'+audTime(Math.max(0,d-t)/(el.playbackRate||1));
  if(!AU.seeking)$('audSeek').value=d?Math.round(t/d*1000):0;$('audSeek').setAttribute('aria-valuetext',`${audTime(t)} of ${audTime(d)}`);
- const k=audChAt(t);$('audCh').textContent=k>=0?(AU.ch[k].title||`Chapter ${k+1}`):'';
+ const k=audChAt(t);$('audCh').textContent=k>=0?(AU.ch[k].title||I18N.t(`Chapter ${k+1}`)):'';
  const playing=!el.paused;$('audPlay').textContent=playing?'❚❚':'▶';$('audPlay').setAttribute('aria-label',playing?'Pause':'Play');
  $('audPrevCh').disabled=$('audNextCh').disabled=!AU.ch.length;
  $('audSleepLeft').textContent=AU.sleepAt?`${Math.max(1,Math.ceil((AU.sleepAt-Date.now())/60000))} min`:AU.sleepCh>=0?I18N.t('end of chapter'):'';
  const cur=$('audList').querySelector('[aria-current]'),nw=$('audList').querySelector(`[data-ach="${k}"]`);if(cur!==nw){if(cur)cur.removeAttribute('aria-current');if(nw)nw.setAttribute('aria-current','true')}
  try{if(d&&navigator.mediaSession.setPositionState)navigator.mediaSession.setPositionState({duration:d,position:Math.min(t,d),playbackRate:el.playbackRate||1})}catch(e){}}
 function audDrawList(){const L=$('audList');
- L.innerHTML=AU.ch.length?`<ol>${AU.ch.map((c,i)=>`<li><button type="button" data-ach="${i}"><span>${esc(c.title||`Chapter ${i+1}`)}</span><small>${audTime(c.t)}</small></button></li>`).join('')}</ol>`:`<p class="hint">${esc(I18N.t('This audiobook has no chapter list.'))}</p>`}
+ L.innerHTML=AU.ch.length?`<ol>${AU.ch.map((c,i)=>`<li><button type="button" data-ach="${i}"><span data-noi18n>${esc(c.title||I18N.t(`Chapter ${i+1}`))}</span><small>${audTime(c.t)}</small></button></li>`).join('')}</ol>`:`<p class="hint">${esc(I18N.t('This audiobook has no chapter list.'))}</p>`}
 function audSeekTo(t){const el=audEl();el.currentTime=Math.max(0,Math.min((AU.dur||el.duration||0)-.5,t));audDraw();clearTimeout(AU.saveT);AU.saveT=setTimeout(()=>audSave(false),1500)}
 function audChapter(dir){const el=audEl(),t=el.currentTime,k=audChAt(t);if(!AU.ch.length){audSeekTo(t+dir*300);return}
  // back: the start of this chapter, or the one before if you're just past its start

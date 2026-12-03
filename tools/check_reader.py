@@ -629,10 +629,12 @@ async def main(url, files):
         check(pos.get("dev") == "phone1" and pos.get("p") == 76.9, "closing the book here doesn't undo the other device's place (%s)" % json.dumps(pos))
         await pg.click('#bgrid .gc[data-id$="demo-gg"]')
         await pg.click("#rdOpen")
-        for _ in range(4):
+        for _ in range(16):  # the book opens over a few real and fake-clock moments
             await pg.wait_for_timeout(500)
             await pg.clock.run_for(500)
-        pct_txt = await pg.text_content("#rdPct")
+            pct_txt = await pg.text_content("#rdPct")
+            if pct_txt.strip() in ("76%", "77%", "78%"):
+                break
         check(pct_txt.strip() in ("76%", "77%", "78%"), "it opens at the other device's place (%s)" % pct_txt)
         await pg.keyboard.press("Home")
         await pg.clock.run_for(15000)

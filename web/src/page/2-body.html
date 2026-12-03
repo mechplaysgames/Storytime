@@ -590,11 +590,11 @@
 
 <div class="dragbar" aria-hidden="true"></div>
 <div class="aud" id="aud" hidden role="dialog" aria-modal="true" aria-labelledby="audTitle">
- <div class="audbar"><button type="button" class="rdib" id="audClose" aria-label="Close the player" title="Close (Esc)">←</button><div class="audt"><b id="audTitle"></b><small id="audSub"></small></div>
+ <div class="audbar"><button type="button" class="rdib" id="audClose" aria-label="Close the player" title="Close (Esc)">←</button><div class="audt" data-noi18n><b id="audTitle"></b><small id="audSub"></small></div>
   <button type="button" class="rdib" id="audChBtn" aria-pressed="false" aria-label="Chapters" title="Chapters">☰</button></div>
  <div class="audmain">
   <div class="audart" id="audArt"></div>
-  <p class="audch" id="audCh" aria-live="polite"></p>
+  <p class="audch" id="audCh" aria-live="polite" data-noi18n></p>
   <input type="range" id="audSeek" min="0" max="1000" value="0" aria-label="Place in the audiobook">
   <div class="audtimes"><span id="audNow">0:00</span><span id="audLeft"></span></div>
   <div class="audctl"><button type="button" id="audPrevCh" aria-label="Previous chapter" title="Previous chapter ([)">⏮</button><button type="button" id="audBack" aria-label="Back 15 seconds" title="Back 15 seconds (←)">↺ 15</button>

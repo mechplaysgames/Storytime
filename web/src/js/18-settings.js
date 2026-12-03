@@ -59,7 +59,7 @@ async function restoreBackup(text){
 }
 
 /* ---------- version ---------- */
-const APP_VERSION='1.9.0';
+const APP_VERSION='2.0.0';
 $('appVer').textContent=APP_VERSION;
 const REPO='mechplaysgames/Storytime';
 const PLATFORM=(()=>{const u=navigator.userAgent;
@@ -120,14 +120,15 @@ if(window.__STORYTIME_STANDALONE&&!window.__STORYTIME_FLATPAK){
 
 // "What's new": shown once, the first time a newer version opens (not on a first install or in the demo),
 // and any time from More → What's new. Keep only the newest version's notes here; the CHANGELOG has the rest.
-const NEWS={v:'1.9.0',items:[
- 'The All tab shows how far through every book you are, right on its cover.',
- 'Comics and PDFs: zoom in with a pinch, Ctrl and the wheel, or a double tap, and drag to look around.',
- 'Manga reads right to left, and two-page spreads start with the cover on its own, like the printed book.',
- 'Double-page splashes fill the screen, and pages load ahead so there’s no wait.',
- 'A webtoon strip, fit to width, page pictures to jump around with, and gray or black around the pages.',
- 'Trim white borders from scanned pages, and see the page in your bookmarks.',
- 'At the end of a book, Storytime offers the next one in the series.',
+const NEWS={v:'2.0.0',items:[
+ 'Audiobooks: add MP3 and M4B files and listen here, with chapters, speed, a sleep timer and your place kept to the second (desktop apps).',
+ 'Free ebook catalogs: browse and search Project Gutenberg, or your own Calibre, Kavita or Komga library, and add books with one click.',
+ 'An inbox folder: put ebook and audiobook files in it, from downloads or a sync app, and they’re added by themselves.',
+ 'PDFs with text can be searched, highlighted and read aloud, like ebooks.',
+ 'Define works offline in the desktop apps, with a dictionary of 126,000 English words.',
+ 'Read further on your phone? The book offers to jump to your place from the other device.',
+ 'A Keep reading row at the top of the All tab, a summary of today’s reading when you close a book, and missing numbers in a series.',
+ 'Problems come with a Copy details button for bug reports, and phones keep the screen on while you read.',
 ]};
 function newsShow(){$('moreMenu').open=false;$('newsSubH').textContent='Storytime '+NEWS.v;
  $('newsList').innerHTML=NEWS.items.map(t=>`<li>${esc(t)}</li>`).join('');$('newsDlg').classList.add('on')}

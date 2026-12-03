@@ -105,6 +105,19 @@
   </keywords>
 
   <releases>
+    <release version="2.0.0" date="2026-12-03">
+      <description>
+        <p>Audiobooks, free ebook catalogs, an inbox folder, and PDFs you can search and read aloud.</p>
+        <ul>
+          <li>Listen to MP3 and M4B audiobooks with chapters, speed, a sleep timer and your place kept</li>
+          <li>Browse Project Gutenberg and your own OPDS catalogs (Calibre, Kavita, Komga) and add books with one click</li>
+          <li>An inbox folder: files put in it are added by themselves</li>
+          <li>Search, highlight and read aloud PDFs with text</li>
+          <li>An offline English dictionary for Define</li>
+          <li>Jump to the place you reached on another device</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.9.0" date="2026-12-03">
       <description>
         <p>A comic reader, and progress on every cover.</p>

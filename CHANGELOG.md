@@ -1,5 +1,29 @@
 # Changelog
 
+## 2.0.0 (December 3, 2026)
+
+Audiobooks, free ebook catalogs, an inbox folder, and PDFs you can search and read aloud.
+
+- **Audiobooks** (desktop apps): add MP3, M4B or M4A files like ebooks (up to 2 GB) and press **Listen**.
+  - Chapters come from the file itself (M4B chapter lists and MP3 chapter tags).
+  - Back 15 seconds, forward 30, previous and next chapter, and speeds from 0.75× to 3× (remembered).
+  - A sleep timer of 5 to 60 minutes, or to the end of the chapter, that fades out.
+  - Headphone and lock-screen buttons work.
+  - Your place is kept to the second; the book's progress follows it in time, and listening counts as reading time.
+  - The title, author, cover and length are read from the file.
+- **Free ebook catalogs** (More → Free ebook catalogs, desktop apps): browse and search Project Gutenberg, or add any OPDS catalog (Calibre, Calibre-Web, Kavita, Komga, COPS), including ones on your home network and ones that need a password. One click adds a book, ready to read.
+- **Inbox folder** (More → Library folder, desktop apps): files you put in it are added by themselves within seconds, then moved into "Added to Storytime". Files still being copied are left until they're done, and nothing is added twice.
+- **PDFs with text** can now be searched, have words selected, highlighted (with notes) and looked up, and be read aloud page by page with the spoken word highlighted.
+- **Offline dictionary:** Define uses an English dictionary of 126,000 words (Open English WordNet) in the desktop apps, with no internet needed. It understands other forms of a word ("mice", "went", "happier") and offers the base word too.
+- **Your place from another device:** if you read further on your phone while a book is open here, Storytime offers to jump there. A book you closed without moving no longer overwrites a place another device saved.
+- **Keep reading:** the books you last had open, at the top of the All tab, one click from where you stopped.
+- **A summary of today's reading** when you close a book (time read and pages), with your streak.
+- **Missing books in a series:** a series page says which numbers you don't have, with a button to look them up.
+- **Copy details:** when something can't be opened or added, the message has a button that copies what went wrong, for a bug report.
+- **The screen stays on** while reading on phones too.
+- Messages such as "Copied." now show on top of the reader instead of behind it.
+- The desktop apps keep a slow Mac build from holding up the others: a Mac version that's late is added to the release when it's ready.
+
 ## 1.9.0 (December 3, 2026)
 
 A comic reader, and progress on every cover.

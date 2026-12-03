@@ -10,6 +10,7 @@ import asyncio, base64, http.server, json, os, shutil, socket, subprocess, sys, 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from check_reader import make_epub, make_pdf  # noqa: E402
+from check_accessibility import AUDIT  # noqa: E402
 
 problems = []
 
@@ -169,6 +170,9 @@ async def main(url, home):
         await pg.press("#opQ", "Enter")
         await pg.wait_for_function("/Lamp Found/.test(document.getElementById('opBody').textContent)", timeout=10000)
         check(any(p.startswith("/opds/find?q=lamp") for p in asked), "search uses the catalog's own search")
+        a = await pg.evaluate(AUDIT)
+        a = {k: v for k, v in a.items() if v}
+        check(not a, "the catalog window passes the accessibility checks (%s)" % json.dumps(a)[:300])
         await pg.click("#opBack")
         await pg.wait_for_selector("#opBody .opbook")
         await pg.click("#opBack")
@@ -222,6 +226,9 @@ async def main(url, home):
                 await pg.click("#audChBtn")
                 await pg.screenshot(path=os.path.join(os.environ["SHOTS"], "player.png"))
                 await pg.click("#audChBtn")
+            a = await pg.evaluate(AUDIT)
+            a = {k: v for k, v in a.items() if v}
+            check(not a, "the player passes the accessibility checks (%s)" % json.dumps(a)[:300])
             await pg.select_option("#audSleep", "ch")
             check("end of chapter" in await pg.text_content("#audSleepLeft"), "the sleep timer can stop at the end of the chapter")
             await pg.keyboard.press("Escape")

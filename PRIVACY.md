@@ -31,8 +31,14 @@ To fill in details and covers, Storytime asks these free public services about t
 | [Open Library](https://openlibrary.org) (Internet Archive) | Book details, covers, author details and bibliographies, Discover lists |
 | [Google Books](https://books.google.com) | Book details, covers, New releases |
 | [Wikidata](https://www.wikidata.org) and [Wikipedia](https://en.wikipedia.org) | Series order, author details |
+| [Wiktionary](https://en.wiktionary.org) | Define in the reader, for words the offline dictionary doesn't have (the desktop apps look English words up on your computer) |
+| [PDF.js](https://cdn.jsdelivr.net) on jsDelivr | Only in builds without it bundled, the first time a PDF is opened |
 
 Covers you see are loaded from Open Library and Google Books unless you've stored your own.
+
+**Ebook catalogs** are only contacted when you open them under More → Free ebook catalogs: Project Gutenberg, and any catalog you add yourself. They see what you browse, search for and download there. A catalog's password, if you put one in its link, is kept in your library and sent only to that catalog.
+
+The **inbox folder** and **audiobooks** stay on your computer: nothing about them is sent anywhere.
 
 ## Update check
 
