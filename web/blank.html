@@ -573,6 +573,9 @@ button.sm{min-height:36px;padding:0 12px;font-size:14px}
 .bakh{font-size:1.05rem;margin:18px 0 4px}
 .iocal{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0}
 .iocal[hidden]{display:none}
+/* All tab: a percentage on every cover. Finished is green, not started and stopped are dark */
+.gpct.done,.tpct.done{background:#2f7d4f;color:#fff}
+.gpct.zero,.tpct.zero,.gpct.stop,.tpct.stop{background:rgba(20,18,16,.78);color:#fff}
 /* ===== readability pass: calmer spacing, clearer hierarchy ===== */
 .band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
 header.band{padding-bottom:8px}
@@ -947,6 +950,31 @@ button.rdpct{border:0;background:none;color:inherit;font:inherit;cursor:pointer;
 .ycard>.scroll{overflow-x:auto;overflow-y:visible;max-width:100%}
 /* hints and links inside the reader follow the page colours, not the app's */
 .reader .hint{color:var(--rd-mut,var(--mut))}.reader .lnk{color:var(--rd-acc,var(--acc))}
+/* ---------- comics and PDFs ---------- */
+.reader.pics [data-text],.reader:not(.pics) [data-pics],.reader:not(.pics) [data-tab=pages]{display:none}
+.cvw{position:absolute;inset:0;overflow:hidden;outline:none;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--rd-bg,var(--bg))}
+.cvw[data-bg=gray]{background:#3b3d42}.cvw[data-bg=black]{background:#000}
+.cvp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform-origin:center center;will-change:transform}
+.cvw.rtl .cvp{flex-direction:row}
+.cvp img{display:block;max-height:100%;max-width:calc(100% / var(--n,1));height:auto;width:auto;object-fit:contain;-webkit-user-drag:none}
+.cvp img:not([src]){height:100%;aspect-ratio:2/3;background:color-mix(in srgb,var(--rd-ink,var(--ink)) 6%,transparent)}
+/* spreads meet in the middle */
+.cvp img:first-child:not(:last-child){object-position:right center}.cvp img:last-child:not(:first-child){object-position:left center}
+.cvw.fit-width{overflow-y:auto;overflow-x:hidden;touch-action:pan-y pinch-zoom}.cvw.fit-width .cvp{position:relative;inset:auto;min-height:100%;align-items:flex-start}
+.cvw.fit-width .cvp img{width:calc(100% / var(--n,1));max-width:none;max-height:none;height:auto}
+.cvw.fit-actual{overflow:auto;touch-action:pan-x pan-y pinch-zoom}.cvw.fit-actual .cvp{position:relative;inset:auto;min-height:100%;min-width:100%;width:max-content;margin:auto}
+.cvw.fit-actual .cvp img{max-width:none;max-height:none}
+.cvw.zoomed{cursor:grab}.cvw.zoomed:active{cursor:grabbing}
+/* webtoon strip */
+.cvw.strip{overflow-y:auto;overflow-x:hidden;touch-action:pan-y pinch-zoom;overflow-anchor:auto}
+.cvs{width:min(100%,900px);margin:0 auto;display:flex;flex-direction:column}
+.cvs img{display:block;width:100%;height:auto}.cvs img:not([src]){background:color-mix(in srgb,var(--rd-ink,var(--ink)) 6%,transparent)}
+/* page pictures */
+.cvthumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.cvthumbs button{border:2px solid transparent;background:none;color:var(--rd-mut);padding:4px;border-radius:8px;cursor:pointer;display:grid;gap:4px;justify-items:center;font:inherit;font-size:12px}
+.cvthumbs button:hover{background:var(--rd-line)}.cvthumbs [aria-current]{border-color:var(--rd-acc,var(--acc));color:var(--rd-ink)}
+.cvthumbs img{width:100%;aspect-ratio:2/3;object-fit:contain;background:color-mix(in srgb,var(--rd-ink,var(--ink)) 6%,transparent);border-radius:4px}
+.rdjump .cvbm{width:44px;height:64px;object-fit:contain;flex:none;border-radius:3px;background:color-mix(in srgb,var(--rd-ink,var(--ink)) 6%,transparent)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1447,13 +1475,13 @@ button.rdpct{border:0;background:none;color:inherit;font:inherit;cursor:pointer;
   <div class="rdinfo"><span id="rdPageInfo"></span><span id="rdTime"></span></div>
  </div>
  <aside class="rdpanel" id="rdPanel" hidden>
-  <div class="rdtabs" id="rdPanelTabs" role="tablist"><button type="button" role="tab" data-tab="toc">Contents</button><button type="button" role="tab" data-tab="search">Search</button><button type="button" role="tab" data-tab="notes">Notes</button><button type="button" role="tab" data-tab="marks">Bookmarks</button><button type="button" class="rdib" id="rdPanelClose" aria-label="Close panel">✕</button></div>
+  <div class="rdtabs" id="rdPanelTabs" role="tablist"><button type="button" role="tab" data-tab="toc">Contents</button><button type="button" role="tab" data-tab="pages">Pages</button><button type="button" role="tab" data-tab="search">Search</button><button type="button" role="tab" data-tab="notes">Notes</button><button type="button" role="tab" data-tab="marks">Bookmarks</button><button type="button" class="rdib" id="rdPanelClose" aria-label="Close panel">✕</button></div>
   <div class="rdpbody" id="rdPanelBody"></div>
  </aside>
  <div class="rdpop" id="rdPop" hidden></div>
  <div class="rdauto" id="rdAuto" hidden role="group" aria-label="Auto-scroll"><span>Auto-scroll</span><button type="button" id="rdAutoSlow" aria-label="Slower" title="Slower">−</button><b id="rdAutoSpd" aria-live="polite">4</b><button type="button" id="rdAutoFast" aria-label="Faster" title="Faster">+</button><button type="button" id="rdAutoPause" aria-label="Pause" title="Pause">❚❚</button><button type="button" id="rdAutoStop" aria-label="Stop auto-scroll" title="Stop (A)">✕</button></div>
   <div class="rdkeys" id="rdKeys" hidden role="dialog" aria-modal="true" aria-labelledby="rdKeysT"><div class="card"><h2 id="rdKeysT">Keyboard shortcuts</h2><table><tbody></tbody></table><div class="row"><button type="button" id="rdKeysClose" style="margin-left:auto">Close</button></div></div></div>
-  <div class="rdend" id="rdEnd" hidden><b>You’ve reached the end.</b><span>How was it?</span><div class="row"><button type="button" class="pri" id="rdEndDone">Mark as finished</button><button type="button" id="rdEndClose">Close the book</button></div></div>
+  <div class="rdend" id="rdEnd" hidden><b>You’ve reached the end.</b><span>How was it?</span><div class="row"><button type="button" class="pri" id="rdEndDone">Mark as finished</button><button type="button" id="rdEndNext" hidden></button><button type="button" id="rdEndClose">Close the book</button></div></div>
 </div>
 <div class="modal" id="themeDlg" role="dialog" aria-modal="true" aria-labelledby="thTitle" style="z-index:26"><div class="card">
  <h2 id="thTitle">Theme</h2>
@@ -1952,7 +1980,37 @@ strings:{
 "✕ Not read":"✕ No leído",
 "Marked as read by mistake? Put it back on the shelf, not read.":"¿Lo marcaste como leído por error? Devuélvelo a la estantería, sin leer.",
 // ── 1.8.0
-"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"¿Marcaste un libro como leído por error? «No leído», en su ficha, lo devuelve a la estantería."
+"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"¿Marcaste un libro como leído por error? «No leído», en su ficha, lo devuelve a la estantería.",
+// ── 1.8.1
+"Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.":"Se detuvo la lectura en voz alta: la voz no pudo leer este libro. Prueba otra voz en Aa → Leer en voz alta.",
+// ── 1.9.0
+"The All tab shows how far through every book you are, right on its cover.":"La pestaña Todos muestra en la portada de cada libro cuánto llevas leído.",
+"Comics and PDFs: zoom in with a pinch, Ctrl and the wheel, or a double tap, and drag to look around.":"Cómics y PDF: acerca la imagen pellizcando, con Ctrl y la rueda o con un doble toque, y arrastra para moverte.",
+"Manga reads right to left, and two-page spreads start with the cover on its own, like the printed book.":"El manga se lee de derecha a izquierda, y las dobles páginas empiezan con la portada sola, como el libro impreso.",
+"Double-page splashes fill the screen, and pages load ahead so there’s no wait.":"Las ilustraciones a doble página ocupan toda la pantalla, y las páginas se cargan por adelantado, sin esperas.",
+"A webtoon strip, fit to width, page pictures to jump around with, and gray or black around the pages.":"Tira de webtoon, ajuste al ancho, miniaturas de las páginas para saltar entre ellas, y gris o negro alrededor de las páginas.",
+"Trim white borders from scanned pages, and see the page in your bookmarks.":"Recorta los bordes blancos de las páginas escaneadas y ve la página en tus marcadores.",
+"At the end of a book, Storytime offers the next one in the series.":"Al terminar un libro, Storytime te ofrece el siguiente de la serie.",
+"Comics and PDFs":"Cómics y PDF",
+"Webtoon strip":"Tira de webtoon",
+"Fit page":"Ajustar a la página",
+"Fit width":"Ajustar al ancho",
+"Actual size":"Tamaño real",
+"Left to right":"De izquierda a derecha",
+"Right to left (manga)":"De derecha a izquierda (manga)",
+"Cover on its own":"Portada sola",
+"Pair from page 1":"Emparejar desde la página 1",
+"Page colour":"Color de la página",
+"Black":"Negro",
+"Trim white borders from scanned pages":"Recortar los bordes blancos de las páginas escaneadas",
+"Zoom with Ctrl and the wheel, a pinch, + and −, or a double tap. Direction and spreads are kept for each book.":"Acerca la imagen con Ctrl y la rueda, pellizcando, con + y −, o con un doble toque. La dirección y las dobles páginas se guardan para cada libro.",
+"Fit":"Ajuste",
+"Reading direction":"Dirección de lectura",
+"Two-page spreads":"Dobles páginas",
+"Around the page":"Alrededor de la página",
+"This page couldn’t be shown.":"No se pudo mostrar esta página.",
+"Text size, or zoom in comics":"Tamaño del texto, o zoom en los cómics",
+"Whole page (comics)":"Página completa (cómics)"
 },
 patterns:{
 "{n}nd read":"{}.ª lectura","{n}rd read":"{}.ª lectura","{n}th read":"{}.ª lectura","{n}st read":"{}.ª lectura","right on pace · {n} to go":"justo a tiempo · faltan {}","{n} short":"faltaron {}","Reading goal for {n}:":"Objetivo de lectura para {}:","Books to read in {n}":"Libros para leer en {}",
@@ -2019,8 +2077,11 @@ patterns:{
 // ── 1.8.0,
 // ── 1.8.0
 "“{}” is back on the shelf, not read.":"«{}» vuelve a la estantería, sin leer.",
-// ── 1.8.0
-
+// ── 1.8.0,
+// ── 1.8.1,
+// ── 1.9.0
+"Next: {}":"Siguiente: {}",
+"Next in the series: {}":"Siguiente de la serie: {}"
 }};
 // Russian. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -2323,7 +2384,37 @@ strings:{
 "✕ Not read":"✕ Не прочитана",
 "Marked as read by mistake? Put it back on the shelf, not read.":"Отметили прочитанной по ошибке? Верните её на полку непрочитанной.",
 // ── 1.8.0
-"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"Отметили книгу прочитанной по ошибке? Кнопка «Не прочитана» в её карточке вернёт её на полку."
+"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"Отметили книгу прочитанной по ошибке? Кнопка «Не прочитана» в её карточке вернёт её на полку.",
+// ── 1.8.1
+"Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.":"Чтение вслух остановлено: голос не смог прочитать эту книгу. Выберите другой голос в Aa → Чтение вслух.",
+// ── 1.9.0
+"The All tab shows how far through every book you are, right on its cover.":"Вкладка «Все» показывает на обложке каждой книги, сколько вы прочитали.",
+"Comics and PDFs: zoom in with a pinch, Ctrl and the wheel, or a double tap, and drag to look around.":"Комиксы и PDF: увеличивайте щипком, Ctrl с колёсиком или двойным касанием и перетаскивайте, чтобы осмотреться.",
+"Manga reads right to left, and two-page spreads start with the cover on its own, like the printed book.":"Манга читается справа налево, а развороты начинаются с отдельной обложки, как в печатной книге.",
+"Double-page splashes fill the screen, and pages load ahead so there’s no wait.":"Иллюстрации на разворот занимают весь экран, а страницы загружаются заранее, без ожидания.",
+"A webtoon strip, fit to width, page pictures to jump around with, and gray or black around the pages.":"Лента вебтуна, подгонка по ширине, миниатюры страниц для перехода и серый или чёрный фон вокруг страниц.",
+"Trim white borders from scanned pages, and see the page in your bookmarks.":"Обрезайте белые поля сканов и смотрите страницу в закладках.",
+"At the end of a book, Storytime offers the next one in the series.":"В конце книги Storytime предложит следующую из серии.",
+"Comics and PDFs":"Комиксы и PDF",
+"Webtoon strip":"Лента вебтуна",
+"Fit page":"Страница целиком",
+"Fit width":"По ширине",
+"Actual size":"Реальный размер",
+"Left to right":"Слева направо",
+"Right to left (manga)":"Справа налево (манга)",
+"Cover on its own":"Обложка отдельно",
+"Pair from page 1":"Пары с первой страницы",
+"Page colour":"Цвет страницы",
+"Black":"Чёрный",
+"Trim white borders from scanned pages":"Обрезать белые поля сканов",
+"Zoom with Ctrl and the wheel, a pinch, + and −, or a double tap. Direction and spreads are kept for each book.":"Увеличивайте Ctrl с колёсиком, щипком, клавишами + и − или двойным касанием. Направление и развороты запоминаются для каждой книги.",
+"Fit":"Подгонка",
+"Reading direction":"Направление чтения",
+"Two-page spreads":"Развороты",
+"Around the page":"Вокруг страницы",
+"This page couldn’t be shown.":"Не удалось показать эту страницу.",
+"Text size, or zoom in comics":"Размер текста или масштаб в комиксах",
+"Whole page (comics)":"Страница целиком (комиксы)"
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
@@ -2390,8 +2481,11 @@ patterns:{
 // ── 1.8.0,
 // ── 1.8.0
 "“{}” is back on the shelf, not read.":"«{}» снова на полке, непрочитанная.",
-// ── 1.8.0
-
+// ── 1.8.0,
+// ── 1.8.1,
+// ── 1.9.0
+"Next: {}":"Далее: {}",
+"Next in the series: {}":"Следующая в серии: {}"
 }};
 // French. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -2698,7 +2792,37 @@ strings:{
 "✕ Not read":"✕ Pas lu",
 "Marked as read by mistake? Put it back on the shelf, not read.":"Marqué comme lu par erreur ? Remettez-le sur l’étagère, non lu.",
 // ── 1.8.0
-"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"Un livre marqué comme lu par erreur ? « Pas lu », sur sa fiche, le remet sur l’étagère."
+"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"Un livre marqué comme lu par erreur ? « Pas lu », sur sa fiche, le remet sur l’étagère.",
+// ── 1.8.1
+"Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.":"Lecture à voix haute arrêtée : la voix n’a pas pu lire ce livre. Essayez une autre voix dans Aa → Lecture à voix haute.",
+// ── 1.9.0
+"The All tab shows how far through every book you are, right on its cover.":"L’onglet Tous affiche sur la couverture de chaque livre où vous en êtes.",
+"Comics and PDFs: zoom in with a pinch, Ctrl and the wheel, or a double tap, and drag to look around.":"BD et PDF : zoomez en pinçant, avec Ctrl et la molette ou d’un double appui, et faites glisser pour vous déplacer.",
+"Manga reads right to left, and two-page spreads start with the cover on its own, like the printed book.":"Les mangas se lisent de droite à gauche, et les doubles pages commencent par la couverture seule, comme le livre imprimé.",
+"Double-page splashes fill the screen, and pages load ahead so there’s no wait.":"Les illustrations en double page occupent tout l’écran, et les pages se chargent à l’avance, sans attente.",
+"A webtoon strip, fit to width, page pictures to jump around with, and gray or black around the pages.":"Défilement webtoon, ajustement à la largeur, vignettes des pages pour naviguer, et du gris ou du noir autour des pages.",
+"Trim white borders from scanned pages, and see the page in your bookmarks.":"Rognez les marges blanches des pages scannées, et voyez la page dans vos signets.",
+"At the end of a book, Storytime offers the next one in the series.":"À la fin d’un livre, Storytime propose le suivant de la série.",
+"Comics and PDFs":"BD et PDF",
+"Webtoon strip":"Défilement webtoon",
+"Fit page":"Ajuster à la page",
+"Fit width":"Ajuster à la largeur",
+"Actual size":"Taille réelle",
+"Left to right":"De gauche à droite",
+"Right to left (manga)":"De droite à gauche (manga)",
+"Cover on its own":"Couverture seule",
+"Pair from page 1":"Associer dès la page 1",
+"Page colour":"Couleur de la page",
+"Black":"Noir",
+"Trim white borders from scanned pages":"Rogner les marges blanches des pages scannées",
+"Zoom with Ctrl and the wheel, a pinch, + and −, or a double tap. Direction and spreads are kept for each book.":"Zoomez avec Ctrl et la molette, en pinçant, avec + et −, ou d’un double appui. Le sens de lecture et les doubles pages sont gardés pour chaque livre.",
+"Fit":"Ajustement",
+"Reading direction":"Sens de lecture",
+"Two-page spreads":"Doubles pages",
+"Around the page":"Autour de la page",
+"This page couldn’t be shown.":"Impossible d’afficher cette page.",
+"Text size, or zoom in comics":"Taille du texte, ou zoom dans les BD",
+"Whole page (comics)":"Page entière (BD)"
 },
 patterns:{
 "{n}nd read":"{}e lecture","{n}rd read":"{}e lecture","{n}th read":"{}e lecture","{n}st read":"{}e lecture","right on pace · {n} to go":"pile dans les temps · encore {}","{n} short":"il en manquait {}","Reading goal for {n}:":"Objectif de lecture pour {} :","Books to read in {n}":"Livres à lire en {}",
@@ -2765,8 +2889,11 @@ patterns:{
 // ── 1.8.0,
 // ── 1.8.0
 "“{}” is back on the shelf, not read.":"« {} » est de retour sur l’étagère, non lu.",
-// ── 1.8.0
-
+// ── 1.8.0,
+// ── 1.8.1,
+// ── 1.9.0
+"Next: {}":"Suivant : {}",
+"Next in the series: {}":"Suivant de la série : {}"
 }};
 // German. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -3073,7 +3200,37 @@ strings:{
 "✕ Not read":"✕ Nicht gelesen",
 "Marked as read by mistake? Put it back on the shelf, not read.":"Aus Versehen als gelesen markiert? Zurück ins Regal, als ungelesen.",
 // ── 1.8.0
-"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"Ein Buch aus Versehen als gelesen markiert? „Nicht gelesen“ auf seiner Karte stellt es zurück ins Regal."
+"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"Ein Buch aus Versehen als gelesen markiert? „Nicht gelesen“ auf seiner Karte stellt es zurück ins Regal.",
+// ── 1.8.1
+"Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.":"Vorlesen beendet: Die Stimme konnte dieses Buch nicht vorlesen. Probiere eine andere Stimme unter Aa → Vorlesen.",
+// ── 1.9.0
+"The All tab shows how far through every book you are, right on its cover.":"Der Reiter „Alle“ zeigt auf jedem Cover, wie weit du im Buch bist.",
+"Comics and PDFs: zoom in with a pinch, Ctrl and the wheel, or a double tap, and drag to look around.":"Comics und PDFs: Zoome mit zwei Fingern, mit Strg und dem Mausrad oder per Doppeltipp, und ziehe, um dich umzusehen.",
+"Manga reads right to left, and two-page spreads start with the cover on its own, like the printed book.":"Manga liest sich von rechts nach links, und Doppelseiten beginnen wie im gedruckten Buch mit dem Cover allein.",
+"Double-page splashes fill the screen, and pages load ahead so there’s no wait.":"Doppelseitige Bilder füllen den Bildschirm, und Seiten laden vorab, ohne Wartezeit.",
+"A webtoon strip, fit to width, page pictures to jump around with, and gray or black around the pages.":"Webtoon-Streifen, an die Breite anpassen, Seitenvorschauen zum Springen und Grau oder Schwarz um die Seiten.",
+"Trim white borders from scanned pages, and see the page in your bookmarks.":"Weiße Ränder gescannter Seiten abschneiden, und die Seite in deinen Lesezeichen sehen.",
+"At the end of a book, Storytime offers the next one in the series.":"Am Ende eines Buchs bietet Storytime das nächste der Reihe an.",
+"Comics and PDFs":"Comics und PDFs",
+"Webtoon strip":"Webtoon-Streifen",
+"Fit page":"Ganze Seite",
+"Fit width":"An Breite anpassen",
+"Actual size":"Originalgröße",
+"Left to right":"Von links nach rechts",
+"Right to left (manga)":"Von rechts nach links (Manga)",
+"Cover on its own":"Cover allein",
+"Pair from page 1":"Ab Seite 1 paaren",
+"Page colour":"Seitenfarbe",
+"Black":"Schwarz",
+"Trim white borders from scanned pages":"Weiße Ränder gescannter Seiten abschneiden",
+"Zoom with Ctrl and the wheel, a pinch, + and −, or a double tap. Direction and spreads are kept for each book.":"Zoomen mit Strg und Mausrad, zwei Fingern, + und − oder per Doppeltipp. Leserichtung und Doppelseiten werden für jedes Buch gespeichert.",
+"Fit":"Anpassen",
+"Reading direction":"Leserichtung",
+"Two-page spreads":"Doppelseiten",
+"Around the page":"Um die Seite",
+"This page couldn’t be shown.":"Diese Seite konnte nicht angezeigt werden.",
+"Text size, or zoom in comics":"Schriftgröße, oder Zoom in Comics",
+"Whole page (comics)":"Ganze Seite (Comics)"
 },
 patterns:{
 "{n}nd read":"{}. Lektüre","{n}rd read":"{}. Lektüre","{n}th read":"{}. Lektüre","{n}st read":"{}. Lektüre","right on pace · {n} to go":"genau im Plan · noch {}","{n} short":"{} zu wenig","Reading goal for {n}:":"Leseziel für {}:","Books to read in {n}":"Bücher, die du {} lesen willst",
@@ -3140,8 +3297,11 @@ patterns:{
 // ── 1.8.0,
 // ── 1.8.0
 "“{}” is back on the shelf, not read.":"„{}“ steht wieder ungelesen im Regal.",
-// ── 1.8.0
-
+// ── 1.8.0,
+// ── 1.8.1,
+// ── 1.9.0
+"Next: {}":"Weiter: {}",
+"Next in the series: {}":"Nächstes der Reihe: {}"
 }};
 // Portuguese (Brazil). Machine-made with Claude and not yet checked by a native speaker: corrections are very
 // welcome (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -3448,7 +3608,37 @@ strings:{
 "✕ Not read":"✕ Não lido",
 "Marked as read by mistake? Put it back on the shelf, not read.":"Marcou como lido por engano? Devolva à estante, como não lido.",
 // ── 1.8.0
-"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"Marcou um livro como lido por engano? “Não lido”, na ficha dele, devolve-o à estante."
+"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"Marcou um livro como lido por engano? “Não lido”, na ficha dele, devolve-o à estante.",
+// ── 1.8.1
+"Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.":"A leitura em voz alta parou: a voz não conseguiu ler este livro. Experimente outra voz em Aa → Ler em voz alta.",
+// ── 1.9.0
+"The All tab shows how far through every book you are, right on its cover.":"A aba Todos mostra na capa de cada livro quanto você já leu.",
+"Comics and PDFs: zoom in with a pinch, Ctrl and the wheel, or a double tap, and drag to look around.":"Quadrinhos e PDFs: amplie com um movimento de pinça, com Ctrl e a roda do mouse ou com um toque duplo, e arraste para olhar em volta.",
+"Manga reads right to left, and two-page spreads start with the cover on its own, like the printed book.":"Mangá é lido da direita para a esquerda, e as páginas duplas começam com a capa sozinha, como no livro impresso.",
+"Double-page splashes fill the screen, and pages load ahead so there’s no wait.":"Ilustrações de página dupla ocupam a tela inteira, e as páginas carregam antes, sem espera.",
+"A webtoon strip, fit to width, page pictures to jump around with, and gray or black around the pages.":"Rolagem de webtoon, ajuste à largura, miniaturas das páginas para pular entre elas, e cinza ou preto em volta das páginas.",
+"Trim white borders from scanned pages, and see the page in your bookmarks.":"Corte as bordas brancas de páginas escaneadas e veja a página nos seus marcadores.",
+"At the end of a book, Storytime offers the next one in the series.":"No fim de um livro, o Storytime oferece o próximo da série.",
+"Comics and PDFs":"Quadrinhos e PDFs",
+"Webtoon strip":"Rolagem de webtoon",
+"Fit page":"Ajustar à página",
+"Fit width":"Ajustar à largura",
+"Actual size":"Tamanho real",
+"Left to right":"Da esquerda para a direita",
+"Right to left (manga)":"Da direita para a esquerda (mangá)",
+"Cover on its own":"Capa sozinha",
+"Pair from page 1":"Juntar a partir da página 1",
+"Page colour":"Cor da página",
+"Black":"Preto",
+"Trim white borders from scanned pages":"Cortar as bordas brancas de páginas escaneadas",
+"Zoom with Ctrl and the wheel, a pinch, + and −, or a double tap. Direction and spreads are kept for each book.":"Amplie com Ctrl e a roda do mouse, com um movimento de pinça, com + e − ou com um toque duplo. A direção e as páginas duplas ficam guardadas para cada livro.",
+"Fit":"Ajuste",
+"Reading direction":"Direção de leitura",
+"Two-page spreads":"Páginas duplas",
+"Around the page":"Em volta da página",
+"This page couldn’t be shown.":"Não foi possível mostrar esta página.",
+"Text size, or zoom in comics":"Tamanho do texto, ou zoom nos quadrinhos",
+"Whole page (comics)":"Página inteira (quadrinhos)"
 },
 patterns:{
 "{n}nd read":"{}ª leitura","{n}rd read":"{}ª leitura","{n}th read":"{}ª leitura","{n}st read":"{}ª leitura","right on pace · {n} to go":"no ritmo certo · faltam {}","{n} short":"faltaram {}","Reading goal for {n}:":"Meta de leitura para {}:","Books to read in {n}":"Livros para ler em {}",
@@ -3515,8 +3705,11 @@ patterns:{
 // ── 1.8.0,
 // ── 1.8.0
 "“{}” is back on the shelf, not read.":"“{}” voltou para a estante, como não lido.",
-// ── 1.8.0
-
+// ── 1.8.0,
+// ── 1.8.1,
+// ── 1.9.0
+"Next: {}":"Próximo: {}",
+"Next in the series: {}":"Próximo da série: {}"
 }};
 // Italian. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -3818,7 +4011,37 @@ strings:{
 "✕ Not read":"✕ Non letto",
 "Marked as read by mistake? Put it back on the shelf, not read.":"Segnato come letto per sbaglio? Rimettilo sullo scaffale, non letto.",
 // ── 1.8.0
-"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"Hai segnato un libro come letto per sbaglio? «Non letto», nella sua scheda, lo rimette sullo scaffale."
+"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"Hai segnato un libro come letto per sbaglio? «Non letto», nella sua scheda, lo rimette sullo scaffale.",
+// ── 1.8.1
+"Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.":"Lettura ad alta voce interrotta: la voce non è riuscita a leggere questo libro. Prova un’altra voce in Aa → Leggi ad alta voce.",
+// ── 1.9.0
+"The All tab shows how far through every book you are, right on its cover.":"La scheda Tutti mostra sulla copertina di ogni libro a che punto sei.",
+"Comics and PDFs: zoom in with a pinch, Ctrl and the wheel, or a double tap, and drag to look around.":"Fumetti e PDF: ingrandisci con due dita, con Ctrl e la rotella o con un doppio tocco, e trascina per guardarti intorno.",
+"Manga reads right to left, and two-page spreads start with the cover on its own, like the printed book.":"I manga si leggono da destra a sinistra, e le doppie pagine iniziano con la copertina da sola, come il libro stampato.",
+"Double-page splashes fill the screen, and pages load ahead so there’s no wait.":"Le illustrazioni a doppia pagina riempiono lo schermo, e le pagine si caricano in anticipo, senza attese.",
+"A webtoon strip, fit to width, page pictures to jump around with, and gray or black around the pages.":"Striscia webtoon, adattamento alla larghezza, miniature delle pagine per spostarti, e grigio o nero intorno alle pagine.",
+"Trim white borders from scanned pages, and see the page in your bookmarks.":"Taglia i bordi bianchi delle pagine scansionate, e vedi la pagina nei segnalibri.",
+"At the end of a book, Storytime offers the next one in the series.":"Alla fine di un libro, Storytime propone il successivo della serie.",
+"Comics and PDFs":"Fumetti e PDF",
+"Webtoon strip":"Striscia webtoon",
+"Fit page":"Adatta alla pagina",
+"Fit width":"Adatta alla larghezza",
+"Actual size":"Dimensioni reali",
+"Left to right":"Da sinistra a destra",
+"Right to left (manga)":"Da destra a sinistra (manga)",
+"Cover on its own":"Copertina da sola",
+"Pair from page 1":"Abbina dalla pagina 1",
+"Page colour":"Colore della pagina",
+"Black":"Nero",
+"Trim white borders from scanned pages":"Taglia i bordi bianchi delle pagine scansionate",
+"Zoom with Ctrl and the wheel, a pinch, + and −, or a double tap. Direction and spreads are kept for each book.":"Ingrandisci con Ctrl e la rotella, con due dita, con + e − o con un doppio tocco. Direzione e doppie pagine vengono ricordate per ogni libro.",
+"Fit":"Adattamento",
+"Reading direction":"Direzione di lettura",
+"Two-page spreads":"Doppie pagine",
+"Around the page":"Intorno alla pagina",
+"This page couldn’t be shown.":"Impossibile mostrare questa pagina.",
+"Text size, or zoom in comics":"Dimensione del testo, o zoom nei fumetti",
+"Whole page (comics)":"Pagina intera (fumetti)"
 },
 patterns:{
 "{n}nd read":"{}ª lettura","{n}rd read":"{}ª lettura","{n}th read":"{}ª lettura","{n}st read":"{}ª lettura","right on pace · {n} to go":"in pari col ritmo · ne mancano {}","{n} short":"ne mancano {}","Reading goal for {n}:":"Obiettivo di lettura per il {}:","Books to read in {n}":"Libri da leggere nel {}",
@@ -3885,8 +4108,11 @@ patterns:{
 // ── 1.8.0,
 // ── 1.8.0
 "“{}” is back on the shelf, not read.":"«{}» è di nuovo sullo scaffale, non letto.",
-// ── 1.8.0
-
+// ── 1.8.0,
+// ── 1.8.1,
+// ── 1.9.0
+"Next: {}":"Successivo: {}",
+"Next in the series: {}":"Successivo della serie: {}"
 }};
 // Japanese. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -4188,7 +4414,37 @@ strings:{
 "✕ Not read":"✕ 未読に戻す",
 "Marked as read by mistake? Put it back on the shelf, not read.":"間違えて読了にしましたか？未読として本棚に戻します。",
 // ── 1.8.0
-"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"間違えて読了にした本は、カードの「未読に戻す」で本棚に戻せます。"
+"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"間違えて読了にした本は、カードの「未読に戻す」で本棚に戻せます。",
+// ── 1.8.1
+"Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.":"読み上げを止めました。この音声ではこの本を読めませんでした。Aa → 読み上げで別の音声を選んでください。",
+// ── 1.9.0
+"The All tab shows how far through every book you are, right on its cover.":"「すべて」タブで、どの本もどこまで読んだかが表紙に表示されます。",
+"Comics and PDFs: zoom in with a pinch, Ctrl and the wheel, or a double tap, and drag to look around.":"コミックとPDF：ピンチ、Ctrl＋ホイール、ダブルタップで拡大し、ドラッグで見回せます。",
+"Manga reads right to left, and two-page spreads start with the cover on its own, like the printed book.":"マンガは右から左へ読み、見開きは紙の本と同じく表紙だけから始まります。",
+"Double-page splashes fill the screen, and pages load ahead so there’s no wait.":"見開きのイラストは画面いっぱいに表示され、ページは先読みされるので待ち時間がありません。",
+"A webtoon strip, fit to width, page pictures to jump around with, and gray or black around the pages.":"縦読み（Webtoon）、幅に合わせる、ページ一覧から移動、ページの周りをグレーや黒に。",
+"Trim white borders from scanned pages, and see the page in your bookmarks.":"スキャンしたページの白い余白をカットし、しおりにはページの画像が付きます。",
+"At the end of a book, Storytime offers the next one in the series.":"本を読み終えると、シリーズの次の本をおすすめします。",
+"Comics and PDFs":"コミックとPDF",
+"Webtoon strip":"縦読み（Webtoon）",
+"Fit page":"ページに合わせる",
+"Fit width":"幅に合わせる",
+"Actual size":"実寸",
+"Left to right":"左から右",
+"Right to left (manga)":"右から左（マンガ）",
+"Cover on its own":"表紙を単独で",
+"Pair from page 1":"1ページ目から見開き",
+"Page colour":"ページの色",
+"Black":"黒",
+"Trim white borders from scanned pages":"スキャンしたページの白い余白をカット",
+"Zoom with Ctrl and the wheel, a pinch, + and −, or a double tap. Direction and spreads are kept for each book.":"Ctrl＋ホイール、ピンチ、＋と−、ダブルタップで拡大できます。読む向きと見開きは本ごとに保存されます。",
+"Fit":"表示サイズ",
+"Reading direction":"読む向き",
+"Two-page spreads":"見開き",
+"Around the page":"ページの周り",
+"This page couldn’t be shown.":"このページを表示できませんでした。",
+"Text size, or zoom in comics":"文字サイズ（コミックでは拡大）",
+"Whole page (comics)":"ページ全体（コミック）"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",
@@ -4255,8 +4511,11 @@ patterns:{
 // ── 1.8.0,
 // ── 1.8.0
 "“{}” is back on the shelf, not read.":"「{}」を未読として本棚に戻しました。",
-// ── 1.8.0
-
+// ── 1.8.0,
+// ── 1.8.1,
+// ── 1.9.0
+"Next: {}":"次へ：{}",
+"Next in the series: {}":"シリーズの次：{}"
 }};
 // Chinese (Simplified). Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -4558,7 +4817,37 @@ strings:{
 "✕ Not read":"✕ 未读",
 "Marked as read by mistake? Put it back on the shelf, not read.":"误标为已读？把它放回书架，设为未读。",
 // ── 1.8.0
-"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"误把书标成了已读？在它的卡片上点“未读”，就能放回书架。"
+"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"误把书标成了已读？在它的卡片上点“未读”，就能放回书架。",
+// ── 1.8.1
+"Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.":"已停止朗读：这个语音无法朗读这本书。请在 Aa → 朗读 中换一个语音。",
+// ── 1.9.0
+"The All tab shows how far through every book you are, right on its cover.":"“全部”标签页会在每本书的封面上显示你读到了哪里。",
+"Comics and PDFs: zoom in with a pinch, Ctrl and the wheel, or a double tap, and drag to look around.":"漫画和 PDF：双指捏合、按住 Ctrl 滚动滚轮或双击即可放大，拖动可四处查看。",
+"Manga reads right to left, and two-page spreads start with the cover on its own, like the printed book.":"漫画从右往左读，双页展开像印刷版一样从单独的封面开始。",
+"Double-page splashes fill the screen, and pages load ahead so there’s no wait.":"跨页大图会占满屏幕，页面会提前加载，无需等待。",
+"A webtoon strip, fit to width, page pictures to jump around with, and gray or black around the pages.":"条漫模式、适应宽度、用页面缩略图跳转，以及页面周围的灰色或黑色背景。",
+"Trim white borders from scanned pages, and see the page in your bookmarks.":"裁掉扫描页面的白边，书签也会显示页面图片。",
+"At the end of a book, Storytime offers the next one in the series.":"读完一本书时，Storytime 会推荐系列中的下一本。",
+"Comics and PDFs":"漫画和 PDF",
+"Webtoon strip":"条漫模式",
+"Fit page":"适应页面",
+"Fit width":"适应宽度",
+"Actual size":"实际大小",
+"Left to right":"从左往右",
+"Right to left (manga)":"从右往左（日漫）",
+"Cover on its own":"封面单独显示",
+"Pair from page 1":"从第 1 页开始配对",
+"Page colour":"页面颜色",
+"Black":"黑色",
+"Trim white borders from scanned pages":"裁掉扫描页面的白边",
+"Zoom with Ctrl and the wheel, a pinch, + and −, or a double tap. Direction and spreads are kept for each book.":"用 Ctrl 加滚轮、双指捏合、+ 和 − 或双击来缩放。阅读方向和双页设置会为每本书分别保存。",
+"Fit":"适应方式",
+"Reading direction":"阅读方向",
+"Two-page spreads":"双页展开",
+"Around the page":"页面周围",
+"This page couldn’t be shown.":"无法显示此页面。",
+"Text size, or zoom in comics":"文字大小，或漫画缩放",
+"Whole page (comics)":"整页（漫画）"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",
@@ -4625,8 +4914,11 @@ patterns:{
 // ── 1.8.0,
 // ── 1.8.0
 "“{}” is back on the shelf, not read.":"《{}》已放回书架，设为未读。",
-// ── 1.8.0
-
+// ── 1.8.0,
+// ── 1.8.1,
+// ── 1.9.0
+"Next: {}":"下一本：{}",
+"Next in the series: {}":"系列下一本：{}"
 }};
 // Korean. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -4928,7 +5220,37 @@ strings:{
 "✕ Not read":"✕ 안 읽음",
 "Marked as read by mistake? Put it back on the shelf, not read.":"실수로 다 읽음으로 표시했나요? 안 읽은 책으로 책장에 되돌립니다.",
 // ── 1.8.0
-"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"실수로 다 읽음으로 표시했나요? 책 카드의 ‘안 읽음’을 누르면 책장으로 돌아갑니다."
+"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"실수로 다 읽음으로 표시했나요? 책 카드의 ‘안 읽음’을 누르면 책장으로 돌아갑니다.",
+// ── 1.8.1
+"Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.":"소리 내어 읽기를 멈췄습니다. 이 음성으로는 이 책을 읽을 수 없습니다. Aa → 소리 내어 읽기에서 다른 음성을 고르세요.",
+// ── 1.9.0
+"The All tab shows how far through every book you are, right on its cover.":"‘전체’ 탭에서 모든 책의 표지에 얼마나 읽었는지 보여 줍니다.",
+"Comics and PDFs: zoom in with a pinch, Ctrl and the wheel, or a double tap, and drag to look around.":"만화와 PDF: 핀치, Ctrl과 휠, 두 번 탭으로 확대하고 끌어서 둘러볼 수 있습니다.",
+"Manga reads right to left, and two-page spreads start with the cover on its own, like the printed book.":"망가는 오른쪽에서 왼쪽으로 읽고, 두 페이지 보기는 인쇄된 책처럼 표지만 따로 시작합니다.",
+"Double-page splashes fill the screen, and pages load ahead so there’s no wait.":"두 페이지에 걸친 그림은 화면을 가득 채우고, 페이지를 미리 불러와 기다릴 필요가 없습니다.",
+"A webtoon strip, fit to width, page pictures to jump around with, and gray or black around the pages.":"웹툰 세로 보기, 너비에 맞추기, 페이지 미리보기로 이동, 페이지 주위를 회색이나 검은색으로.",
+"Trim white borders from scanned pages, and see the page in your bookmarks.":"스캔한 페이지의 흰 여백을 잘라 내고, 책갈피에서 페이지 그림을 볼 수 있습니다.",
+"At the end of a book, Storytime offers the next one in the series.":"책을 다 읽으면 Storytime이 시리즈의 다음 책을 권합니다.",
+"Comics and PDFs":"만화와 PDF",
+"Webtoon strip":"웹툰 세로 보기",
+"Fit page":"페이지에 맞추기",
+"Fit width":"너비에 맞추기",
+"Actual size":"실제 크기",
+"Left to right":"왼쪽에서 오른쪽",
+"Right to left (manga)":"오른쪽에서 왼쪽(망가)",
+"Cover on its own":"표지만 따로",
+"Pair from page 1":"1페이지부터 짝짓기",
+"Page colour":"페이지 색",
+"Black":"검은색",
+"Trim white borders from scanned pages":"스캔한 페이지의 흰 여백 잘라 내기",
+"Zoom with Ctrl and the wheel, a pinch, + and −, or a double tap. Direction and spreads are kept for each book.":"Ctrl과 휠, 핀치, +와 −, 두 번 탭으로 확대할 수 있습니다. 읽는 방향과 두 페이지 보기는 책마다 기억됩니다.",
+"Fit":"맞춤",
+"Reading direction":"읽는 방향",
+"Two-page spreads":"두 페이지 보기",
+"Around the page":"페이지 주위",
+"This page couldn’t be shown.":"이 페이지를 보여 줄 수 없습니다.",
+"Text size, or zoom in comics":"글자 크기(만화에서는 확대)",
+"Whole page (comics)":"페이지 전체(만화)"
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",
@@ -4995,8 +5317,11 @@ patterns:{
 // ── 1.8.0,
 // ── 1.8.0
 "“{}” is back on the shelf, not read.":"‘{}’을(를) 안 읽은 책으로 책장에 되돌렸습니다.",
-// ── 1.8.0
-
+// ── 1.8.0,
+// ── 1.8.1,
+// ── 1.9.0
+"Next: {}":"다음: {}",
+"Next in the series: {}":"시리즈 다음 권: {}"
 }};
 // Polish. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -5298,7 +5623,37 @@ strings:{
 "✕ Not read":"✕ Nieprzeczytana",
 "Marked as read by mistake? Put it back on the shelf, not read.":"Oznaczona jako przeczytana przez pomyłkę? Odłóż ją na półkę jako nieprzeczytaną.",
 // ── 1.8.0
-"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"Oznaczona przez pomyłkę jako przeczytana? „Nieprzeczytana” na karcie książki odkłada ją z powrotem na półkę."
+"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"Oznaczona przez pomyłkę jako przeczytana? „Nieprzeczytana” na karcie książki odkłada ją z powrotem na półkę.",
+// ── 1.8.1
+"Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.":"Czytanie na głos zatrzymane: głos nie mógł przeczytać tej książki. Wypróbuj inny głos w Aa → Czytaj na głos.",
+// ── 1.9.0
+"The All tab shows how far through every book you are, right on its cover.":"Karta Wszystkie pokazuje na okładce każdej książki, ile już przeczytano.",
+"Comics and PDFs: zoom in with a pinch, Ctrl and the wheel, or a double tap, and drag to look around.":"Komiksy i PDF: przybliżaj szczypnięciem, Ctrl i kółkiem albo podwójnym stuknięciem, a przeciągaj, by się rozejrzeć.",
+"Manga reads right to left, and two-page spreads start with the cover on its own, like the printed book.":"Mangę czyta się od prawej do lewej, a rozkładówki zaczynają się od samej okładki, jak w drukowanej książce.",
+"Double-page splashes fill the screen, and pages load ahead so there’s no wait.":"Ilustracje na dwie strony wypełniają ekran, a strony wczytują się zawczasu, bez czekania.",
+"A webtoon strip, fit to width, page pictures to jump around with, and gray or black around the pages.":"Pasek webtoon, dopasowanie do szerokości, miniatury stron do skakania oraz szare lub czarne tło wokół stron.",
+"Trim white borders from scanned pages, and see the page in your bookmarks.":"Przycinaj białe marginesy zeskanowanych stron i oglądaj stronę w zakładkach.",
+"At the end of a book, Storytime offers the next one in the series.":"Na końcu książki Storytime proponuje następną z serii.",
+"Comics and PDFs":"Komiksy i PDF",
+"Webtoon strip":"Pasek webtoon",
+"Fit page":"Cała strona",
+"Fit width":"Do szerokości",
+"Actual size":"Rzeczywisty rozmiar",
+"Left to right":"Od lewej do prawej",
+"Right to left (manga)":"Od prawej do lewej (manga)",
+"Cover on its own":"Sama okładka",
+"Pair from page 1":"Pary od strony 1",
+"Page colour":"Kolor strony",
+"Black":"Czarny",
+"Trim white borders from scanned pages":"Przycinaj białe marginesy zeskanowanych stron",
+"Zoom with Ctrl and the wheel, a pinch, + and −, or a double tap. Direction and spreads are kept for each book.":"Przybliżaj Ctrl i kółkiem, szczypnięciem, klawiszami + i − albo podwójnym stuknięciem. Kierunek i rozkładówki są zapamiętywane dla każdej książki.",
+"Fit":"Dopasowanie",
+"Reading direction":"Kierunek czytania",
+"Two-page spreads":"Rozkładówki",
+"Around the page":"Wokół strony",
+"This page couldn’t be shown.":"Nie udało się wyświetlić tej strony.",
+"Text size, or zoom in comics":"Rozmiar tekstu albo zoom w komiksach",
+"Whole page (comics)":"Cała strona (komiksy)"
 },
 patterns:{
 "{n}nd read":"{}. czytanie","{n}rd read":"{}. czytanie","{n}th read":"{}. czytanie","{n}st read":"{}. czytanie","right on pace · {n} to go":"zgodnie z tempem · zostało {}","{n} short":"brakuje {}","Reading goal for {n}:":"Cel czytelniczy na {}:","Books to read in {n}":"Książki do przeczytania w {}",
@@ -5365,8 +5720,11 @@ patterns:{
 // ── 1.8.0,
 // ── 1.8.0
 "“{}” is back on the shelf, not read.":"„{}” wraca na półkę jako nieprzeczytana.",
-// ── 1.8.0
-
+// ── 1.8.0,
+// ── 1.8.1,
+// ── 1.9.0
+"Next: {}":"Dalej: {}",
+"Next in the series: {}":"Następna z serii: {}"
 }};
 // Dutch. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -5668,7 +6026,37 @@ strings:{
 "✕ Not read":"✕ Niet gelezen",
 "Marked as read by mistake? Put it back on the shelf, not read.":"Per ongeluk als gelezen gemarkeerd? Zet het terug op de plank, ongelezen.",
 // ── 1.8.0
-"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"Per ongeluk een boek als gelezen gemarkeerd? ‘Niet gelezen’ op de kaart zet het terug op de plank."
+"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"Per ongeluk een boek als gelezen gemarkeerd? ‘Niet gelezen’ op de kaart zet het terug op de plank.",
+// ── 1.8.1
+"Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.":"Voorlezen gestopt: de stem kon dit boek niet voorlezen. Probeer een andere stem bij Aa → Voorlezen.",
+// ── 1.9.0
+"The All tab shows how far through every book you are, right on its cover.":"Het tabblad Alle toont op elke cover hoe ver je in het boek bent.",
+"Comics and PDFs: zoom in with a pinch, Ctrl and the wheel, or a double tap, and drag to look around.":"Strips en pdf’s: zoom in door te knijpen, met Ctrl en het scrollwiel of met dubbeltikken, en sleep om rond te kijken.",
+"Manga reads right to left, and two-page spreads start with the cover on its own, like the printed book.":"Manga lees je van rechts naar links, en dubbele pagina’s beginnen met de cover alleen, net als het gedrukte boek.",
+"Double-page splashes fill the screen, and pages load ahead so there’s no wait.":"Afbeeldingen over twee pagina’s vullen het scherm, en pagina’s laden alvast, zonder wachten.",
+"A webtoon strip, fit to width, page pictures to jump around with, and gray or black around the pages.":"Een webtoon-strook, passend in de breedte, paginavoorbeelden om te springen, en grijs of zwart rond de pagina’s.",
+"Trim white borders from scanned pages, and see the page in your bookmarks.":"Snijd witte randen van gescande pagina’s weg, en zie de pagina in je bladwijzers.",
+"At the end of a book, Storytime offers the next one in the series.":"Aan het einde van een boek biedt Storytime het volgende uit de reeks aan.",
+"Comics and PDFs":"Strips en pdf’s",
+"Webtoon strip":"Webtoon-strook",
+"Fit page":"Hele pagina",
+"Fit width":"Passend in de breedte",
+"Actual size":"Werkelijke grootte",
+"Left to right":"Van links naar rechts",
+"Right to left (manga)":"Van rechts naar links (manga)",
+"Cover on its own":"Cover alleen",
+"Pair from page 1":"Koppelen vanaf pagina 1",
+"Page colour":"Paginakleur",
+"Black":"Zwart",
+"Trim white borders from scanned pages":"Witte randen van gescande pagina’s wegsnijden",
+"Zoom with Ctrl and the wheel, a pinch, + and −, or a double tap. Direction and spreads are kept for each book.":"Zoom met Ctrl en het scrollwiel, door te knijpen, met + en − of met dubbeltikken. Leesrichting en dubbele pagina’s worden per boek onthouden.",
+"Fit":"Passend maken",
+"Reading direction":"Leesrichting",
+"Two-page spreads":"Dubbele pagina’s",
+"Around the page":"Rond de pagina",
+"This page couldn’t be shown.":"Deze pagina kon niet worden getoond.",
+"Text size, or zoom in comics":"Tekstgrootte, of zoomen in strips",
+"Whole page (comics)":"Hele pagina (strips)"
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",
@@ -5735,8 +6123,11 @@ patterns:{
 // ── 1.8.0,
 // ── 1.8.0
 "“{}” is back on the shelf, not read.":"‘{}’ staat weer ongelezen op de plank.",
-// ── 1.8.0
-
+// ── 1.8.0,
+// ── 1.8.1,
+// ── 1.9.0
+"Next: {}":"Volgende: {}",
+"Next in the series: {}":"Volgende uit de reeks: {}"
 }};
 {
 const $=id=>document.getElementById(id);
@@ -6090,15 +6481,18 @@ const shelfHTML=b=>{
   const cls=[b.status==='wishlist'||b.status==='interested'?'wish':'',b.status==='dnf'?'dnf':'',b.status==='lent'?'lent':'',b.status==='read'?'done':''].filter(Boolean).join(' ');
   const label=b.title+(b.author?' by '+b.author:'')+(showP?`, ${Math.round(p)}% read`:'')+', '+STATUS[b.status];
   return `<div class="slot"><button class="fb ${cls}" data-id="${esc(b.id)}" title="${esc(b.title)}${b.author?' — '+esc(b.author):''}" aria-label="${esc(label)}">${coverHTML(b)}${showP?`<span class="pct">${Math.round(p)}%</span>`:''}${b.status==='tbr'?'<span class="tag">TBR</span>':''}${b.status==='lent'?'<span class="tag">Lent</span>':''}${b.status==='dnf'?'<span class="tag">DNF</span>':''}</button></div>`};
-const rowHTML=b=>`<tr data-id="${esc(b.id)}" tabindex="0"${selMode&&selIds.has(b.id)?' class="sel"':''}><td><div class="tcell">${selMode?`<input type="checkbox" class="selbox" data-sel tabindex="-1" aria-label="Select ${esc(b.title)}"${selIds.has(b.id)?' checked':''}>`:''}<div class="tcw${b.status==='wishlist'||b.status==='interested'?' wish':''}">${coverHTML(b,'tcv')}${(b.status==='reading'||(pct(b)>0&&pct(b)<100&&b.status!=='read'&&b.status!=='dnf'))?`<span class="tpct">${Math.round(pct(b))}%</span>`:''}</div><div><div class="t">${esc(b.title)}${b.file?'<button type="button" class="rdtag" data-read title="Read this book">📖 Read</button>':''}</div><div class="a">${b.series?`<span class="tser">${esc(serLabel(b))}</span> · `:''}${esc(b.author)}${b.thoughts&&b.thoughts.length?` · ${b.thoughts.length} thought${b.thoughts.length>1?'s':''}`:''}</div>${(b.moods||[]).length||b.pace?`<div class="tmoods">${esc([...(b.moods||[]),b.pace?b.pace+' pace':''].filter(Boolean).join(' · '))}</div>`:''}${(b.tags||[]).length?`<div class="ttags">${b.tags.map(t=>`<button type="button" class="tagc" data-tag="${esc(t)}" title="Show books tagged ${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}</div></div></td>
+const rowHTML=b=>`<tr data-id="${esc(b.id)}" tabindex="0"${selMode&&selIds.has(b.id)?' class="sel"':''}><td><div class="tcell">${selMode?`<input type="checkbox" class="selbox" data-sel tabindex="-1" aria-label="Select ${esc(b.title)}"${selIds.has(b.id)?' checked':''}>`:''}<div class="tcw${b.status==='wishlist'||b.status==='interested'?' wish':''}">${coverHTML(b,'tcv')}${(b.status==='reading'||(pct(b)>0&&pct(b)<100&&b.status!=='read'&&b.status!=='dnf'))?`<span class="tpct">${Math.round(pct(b))}%</span>`:pctBadge(b,'tpct')}</div><div><div class="t">${esc(b.title)}${b.file?'<button type="button" class="rdtag" data-read title="Read this book">📖 Read</button>':''}</div><div class="a">${b.series?`<span class="tser">${esc(serLabel(b))}</span> · `:''}${esc(b.author)}${b.thoughts&&b.thoughts.length?` · ${b.thoughts.length} thought${b.thoughts.length>1?'s':''}`:''}</div>${(b.moods||[]).length||b.pace?`<div class="tmoods">${esc([...(b.moods||[]),b.pace?b.pace+' pace':''].filter(Boolean).join(' · '))}</div>`:''}${(b.tags||[]).length?`<div class="ttags">${b.tags.map(t=>`<button type="button" class="tagc" data-tag="${esc(t)}" title="Show books tagged ${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}</div></div></td>
   <td>${esc(b.genre)}</td><td><span class="pill ${esc(b.status)}${loanLate(b)>0?' late':''}">${esc(STATUS[b.status])}${b.status==='lent'&&b.lentTo?' · '+esc(b.lentTo):''}${b.status==='reading'?' · '+pctTxt(b):''}</span>${b.status==='lent'&&b.lentDue?`<div class="a">${esc(loanTxt(b))}</div>`:''}
    ${b.status==='reading'||(b.status==='lent'&&pct(b)>0)?`<div class="bar"><i style="width:${pct(b).toFixed(1)}%"></i></div>`:''}${b.status==='read'&&b.finished?`<div class="a">Finished ${esc(fmtD(b.finished))}${(b.reads||[]).length?`<span class="rrtag">Read ${finishes(b).length}×</span>`:''}</div>`:''}${b.status==='reading'&&(b.reads||[]).length?`<div class="a">${esc(nth(b.reads.length+1))} read</div>`:''}${b.status==='dnf'?`<div class="a">Stopped at ${esc(progTxt(b))}${b.dnfWhy?' · '+esc(b.dnfWhy):''}</div>`:''}</td>
   <td>${b.rating?`<span class="stars" role="img" aria-label="${fmtR(b.rating)} out of 5 stars"><span class="srow" style="--s:16px">${starRow(b.rating)}</span><b>${fmtR(b.rating)}</b></span>`:''}</td>
   <td class="n">${esc(b.year??'')}</td><td class="n">${b.pages?esc(b.pages.toLocaleString()):b.mins?esc(hm(b.mins)):''}</td><td>${esc(b.location)}</td></tr>`;
+// on the All tab every cover shows how far through it you are: 0% not started, 100% finished
+const pctBadge=(b,cls)=>{if(libTab!=='library')return '';const p=pct(b);
+ const k=b.status==='read'?'done':b.status==='dnf'?'stop':p>0?'':'zero';return `<span class="${cls}${k?' '+k:''}">${Math.round(p)}%</span>`};
 const gridHTML=b=>{const p=pct(b),inProg=b.status==='reading'||(p>0&&p<100&&b.status!=='read'&&b.status!=='dnf');
   const cls=[b.status==='wishlist'||b.status==='interested'?'wish':'',b.status==='dnf'?'dnf':''].filter(Boolean).join(' ');
-  return `<div class="gc ${cls}${selMode&&selIds.has(b.id)?' sel':''}" role="button" tabindex="0" data-id="${esc(b.id)}" aria-label="${esc(b.title+(b.author?' by '+b.author:'')+', '+STATUS[b.status]+(inProg?`, ${Math.round(p)}% read`:''))}">
-   <div class="gcw">${selMode?`<input type="checkbox" class="selbox" data-sel tabindex="-1" aria-label="Select ${esc(b.title)}"${selIds.has(b.id)?' checked':''}>`:''}${coverHTML(b,'gcv')}${inProg?`<span class="gpct">${Math.round(p)}%</span><span class="gbar"><i style="width:${p.toFixed(1)}%"></i></span>`:b.status==='read'?'<span class="gdone" title="Finished" aria-hidden="true">✓</span>':''}${b.file?'<button type="button" class="gread" data-read tabindex="0">📖 Read</button>':''}</div>
+  return `<div class="gc ${cls}${selMode&&selIds.has(b.id)?' sel':''}" role="button" tabindex="0" data-id="${esc(b.id)}" aria-label="${esc(b.title+(b.author?' by '+b.author:'')+', '+STATUS[b.status]+(inProg||libTab==='library'?`, ${Math.round(p)}% read`:''))}">
+   <div class="gcw">${selMode?`<input type="checkbox" class="selbox" data-sel tabindex="-1" aria-label="Select ${esc(b.title)}"${selIds.has(b.id)?' checked':''}>`:''}${coverHTML(b,'gcv')}${inProg?`<span class="gpct">${Math.round(p)}%</span><span class="gbar"><i style="width:${p.toFixed(1)}%"></i></span>`:libTab==='library'?pctBadge(b,'gpct'):b.status==='read'?'<span class="gdone" title="Finished" aria-hidden="true">✓</span>':''}${b.file?'<button type="button" class="gread" data-read tabindex="0">📖 Read</button>':''}</div>
    <div class="gt">${esc(b.title)}</div>${b.series?`<div class="gser" title="${esc(serLabel(b))}">${esc(serLabel(b))}</div>`:''}${b.author?`<div class="ga">${esc(b.author)}</div>`:''}${b.rating?`<span class="stars" role="img" aria-label="${fmtR(b.rating)} out of 5 stars"><span class="srow" style="--s:13px">${starRow(b.rating)}</span></span>`:''}</div>`};
 function render(){
  booksVer++;
@@ -10081,7 +10475,7 @@ $('moreMenu').addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp','Home','
 
 /* ---------- the reader: read EPUB and text files right here ---------- */
 const RD_DEF={strip:'',font:'literata',size:19,lh:1.6,margin:7,align:'justify',hyph:true,indent:true,layout:'auto',theme:'paper',bright:100,wpm:250,rate:1,voice:'',
- words:true,sleep:0,wake:true,log:true,tap:'normal',auto:4};
+ words:true,sleep:0,wake:true,log:true,tap:'normal',auto:4,clayout:'auto',cfit:'page',cbg:'page',ctrim:false};
 let RS={...RD_DEF};try{Object.assign(RS,JSON.parse(localStorage.getItem(LS+'-reader')||'{}'))}catch(e){}
 // text removed from every book: each phrase also catches "www." / "https://" in front of it
 function stripRes(){const ps=String(RS.strip||'').split('\n').map(x=>x.trim()).filter(x=>x.length>=3).slice(0,40);
@@ -10122,7 +10516,9 @@ async function uploadBookFile(f){
  let blob,type='text/plain';
  // the desktop apps keep files as they are, up to 400 MB; elsewhere binary files go in as text
  if(t!=='txt'&&window.__STORYTIME_STANDALONE){if(f.size>400*1024*1024)throw new Error('That file is over 400 MB — too big to keep here.');
-  blob=f;type='application/octet-stream'}
+  // read it in first: a file dropped into the Flatpak comes through the desktop's document portal,
+  // and the browser engine won't send one of those straight from disk
+  blob=new Blob([await f.arrayBuffer()],{type:'application/octet-stream'});type='application/octet-stream'}
  else if(t!=='txt'){if(f.size>14.5*1024*1024)throw new Error(t==='epub'?'That EPUB is over 14 MB — too big to keep here.':'That file is over 14 MB — too big to keep here. The desktop apps take files up to 400 MB.');
   blob=new Blob([EPUB_TAG,b64of(new Uint8Array(await f.arrayBuffer()))],{type:'text/plain'})}
  else{if(f.size>19*1024*1024)throw new Error('That text file is over 19 MB — too big to keep here.');
@@ -10256,26 +10652,29 @@ function txtBook(buf){
   async text(i){return parts[i].text.replace(/\s+/g,' ')},close(){}};
 }
 
-// ---- comics (CBZ) and PDFs: every page is a picture, shown in groups so a long book stays light ----
+// ---- comics (CBZ) and PDFs: every page is a picture, handed out one at a time ----
+// Positions still count in groups of 20 pages (s = group, f = place in it), as 1.8 saved them.
 const PIC_GROUP=20;
 const natCmp=(a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'});
-function picGroups(n){const sp=[],sizes=[],toc=[];for(let i=0;i*PIC_GROUP<n;i++){const a=i*PIC_GROUP+1,z=Math.min(n,a+PIC_GROUP-1);sp.push('g'+i);sizes.push(z-a+1);toc.push({label:`Pages ${a}–${z}`,s:i,frag:'',depth:0})}return {spine:sp,sizes,toc}}
-function picHtml(first,count,ratios){const div=document.createElement('div');div.className='pics';
- for(let k=0;k<count;k++){const pg=document.createElement('div');pg.className='pg';pg.dataset.n=first+k;pg.id='p'+(first+k);const im=document.createElement('img');im.alt=`Page ${first+k+1}`;
-  if(ratios&&ratios[k])im.style.aspectRatio=ratios[k];pg.append(im);div.append(pg)}
- return div}
+function picGroups(n){const sp=[],sizes=[],toc=[];for(let i=0;i*PIC_GROUP<n;i++){const a=i*PIC_GROUP+1,z=Math.min(n,a+PIC_GROUP-1);sp.push('g'+i);sizes.push(z-a+1);toc.push({label:`Pages ${a}–${z}`,s:i,frag:'p'+(a-1),depth:0})}return {spine:sp,sizes,toc}}
+// object URLs for pages, the least recently used let go once there are too many
+function picCache(max=80){const m=new Map();return {
+ get(k){if(!m.has(k))return null;const v=m.get(k);m.delete(k);m.set(k,v);return v},
+ set(k,v){m.set(k,v);while(m.size>max){const [ok,ov]=m.entries().next().value;m.delete(ok);if(ov&&ov.url)setTimeout(()=>URL.revokeObjectURL(ov.url),4000)}},
+ clear(){for(const v of m.values())if(v&&v.url)URL.revokeObjectURL(v.url);m.clear()}}}
 async function cbzBook(buf){
  const z=openZip(buf,64*1024*1024*1024);
  const pages=[...z.files.keys()].filter(k=>/\.(jpe?g|png|gif|webp|avif|bmp)$/i.test(k)&&!/(^|\/)(__MACOSX|\.)/.test(k)).sort(natCmp);
  if(!pages.length)throw new Error('This comic has no pages Storytime can show.');
- const g=picGroups(pages.length);let urls=[];
- return {kind:'pics',pageCount:pages.length,...g,
-  async chapter(i){for(const u of urls)URL.revokeObjectURL(u);urls=[];const first=i*PIC_GROUP,count=g.sizes[i],div=picHtml(first,count);
-   const imgs=[...div.querySelectorAll('img')];
-   await Promise.all(imgs.map(async(im,k)=>{const name=pages[first+k],b=await z.read(name).catch(()=>null);if(!b)return;
-    const u=URL.createObjectURL(new Blob([b],{type:MIME[(name.split('.').pop()||'').toLowerCase()]||'image/jpeg'}));urls.push(u);im.src=u}));
-   return {html:div,path:g.spine[i]}},
-  async text(){return ''},close(){for(const u of urls)URL.revokeObjectURL(u);urls=[]}};
+ // ComicInfo.xml says when a comic is manga, read right to left
+ let manga=false;const ci=[...z.files.keys()].find(k=>/(^|\/)comicinfo\.xml$/i.test(k));
+ if(ci){try{manga=/^yesandrighttoleft$/i.test(((byLocal(xmlOf(await z.read(ci)),'Manga')[0]||{}).textContent||'').trim())}catch(e){}}
+ const g=picGroups(pages.length),cache=picCache();
+ return {kind:'pics',fmt:'cbz',pageCount:pages.length,manga,...g,
+  async url(i){const c=cache.get(i);if(c)return c.url;const name=pages[i];const b=await z.read(name);if(!b)throw new Error('page');
+   const u=URL.createObjectURL(new Blob([b],{type:MIME[(name.split('.').pop()||'').toLowerCase()]||'image/jpeg'}));cache.set(i,{url:u});return u},
+  thumb(i){return this.url(i)},
+  async text(){return ''},close(){cache.clear()}};
 }
 // PDF.js: bundled with the desktop apps, otherwise loaded from the web the first time a PDF is opened
 const PDFJS_CDN='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/build/';
@@ -10289,27 +10688,25 @@ async function pdfBook(buf){
  const root=PDFJS_CDN.replace(/build\/$/,'');
  try{pdf=await lib.getDocument({data:new Uint8Array(buf),isEvalSupported:false,cMapUrl:root+'cmaps/',cMapPacked:true,standardFontDataUrl:root+'standard_fonts/',wasmUrl:root+'wasm/'}).promise}
  catch(e){throw new Error(e&&e.name==='PasswordException'?'This PDF is protected with a password, so it can’t be opened here.':'This PDF couldn’t be opened.')}
- const n=pdf.numPages,g=picGroups(n);let urls=[],tok=0;
+ const n=pdf.numPages,g=picGroups(n),cache=picCache(80),thumbs=picCache(160),sizes=new Map();
  // the book's own outline, where it has one
  try{const out=await pdf.getOutline();if(out&&out.length){const t=[];
    for(const o of out.slice(0,300)){try{const d=typeof o.dest==='string'?await pdf.getDestination(o.dest):o.dest;if(!d)continue;const idx=await pdf.getPageIndex(d[0]);
      t.push({label:String(o.title||'').replace(/\s+/g,' ').trim().slice(0,160),s:Math.floor(idx/PIC_GROUP),frag:'p'+idx,depth:0})}catch(e){}}
    if(t.filter(x=>x.label).length>=2)g.toc=t.filter(x=>x.label)}}catch(e){}
- const draw=async(num,im,my)=>{const pg=await pdf.getPage(num+1);const v1=pg.getViewport({scale:1});
-  const H=Math.max(600,($('rdStage').clientHeight||900)*(devicePixelRatio||1));const vp=pg.getViewport({scale:Math.max(1,Math.min(4,H/v1.height))});
+ const render=async(i,height)=>{const pg=await pdf.getPage(i+1);const v1=pg.getViewport({scale:1});sizes.set(i,{w:v1.width*96/72,h:v1.height*96/72});
+  const vp=pg.getViewport({scale:Math.max(.2,Math.min(5,height/v1.height))});
   const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);
-  await pg.render({canvas:c,canvasContext:c.getContext('2d'),viewport:vp}).promise;pg.cleanup();if(my!==tok)return;
-  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));if(!b||my!==tok)return;const u=URL.createObjectURL(b);urls.push(u);im.src=u};
- return {kind:'pics',pageCount:n,...g,
-  async chapter(i){for(const u of urls)URL.revokeObjectURL(u);urls=[];const my=++tok;const first=i*PIC_GROUP,count=g.sizes[i];
-   const ratios=[];for(let k=0;k<count;k++){try{const v=(await pdf.getPage(first+k+1)).getViewport({scale:1});ratios.push(`${v.width} / ${v.height}`)}catch(e){ratios.push('')}}
-   const div=picHtml(first,count,ratios);
-   // pages are drawn one by one, the page you're on first
-   const imgs=[...div.querySelectorAll('img')];
-   const order=()=>{const at=Math.max(0,Math.min(count-1,RD.picAt!=null?RD.picAt-first:0));return imgs.map((im,k)=>k).sort((a,b)=>Math.abs(a-at)-Math.abs(b-at))};
-   setTimeout(async()=>{for(const k of order()){if(my!==tok)return;try{await draw(first+k,imgs[k],my)}catch(e){}}},0);
-   return {html:div,path:g.spine[i]}},
-  async text(){return ''},close(){tok++;for(const u of urls)URL.revokeObjectURL(u);urls=[];try{pdf.destroy()}catch(e){}}};
+  await pg.render({canvas:c,canvasContext:c.getContext('2d'),viewport:vp}).promise;pg.cleanup();
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));c.width=c.height=0;return URL.createObjectURL(b)};
+ const busy=new Map();
+ const once=(key,f)=>{if(busy.has(key))return busy.get(key);const p=f().finally(()=>busy.delete(key));busy.set(key,p);return p};
+ return {kind:'pics',fmt:'pdf',pageCount:n,...g,
+  // sharp enough to zoom into: about twice the screen's height
+  async url(i){const c=cache.get(i);if(c)return c.url;return once('u'+i,async()=>{const H=Math.min(4200,Math.max(900,($('rdStage').clientHeight||900)*(devicePixelRatio||1)*2));const u=await render(i,H);cache.set(i,{url:u});return u})},
+  async thumb(i){const c=thumbs.get(i);if(c)return c.url;return once('t'+i,async()=>{const u=await render(i,260);thumbs.set(i,{url:u});return u})},
+  async size(i){if(sizes.has(i))return sizes.get(i);const pg=await pdf.getPage(i+1);const v=pg.getViewport({scale:1});const s={w:v.width*96/72,h:v.height*96/72};sizes.set(i,s);return s},
+  async text(){return ''},close(){cache.clear();thumbs.clear();try{pdf.destroy()}catch(e){}}};
 }
 
 // ---- the reader window ----
@@ -10325,7 +10722,7 @@ async function openReader(id){
  $('rdStage').innerHTML='<div class="rdload">Opening the book…</div>';rdApplyTheme();rdShowChrome(true);
  try{
   const buf=await bookFileBytes(b.file);
-  if(RD.doc&&RD.doc.close)RD.doc.close();
+  if(RD.doc&&RD.doc.close)RD.doc.close();cvClose();
   RD.doc=b.file.type==='epub'?await epubBook(buf):b.file.type==='cbz'?await cbzBook(buf):b.file.type==='pdf'?await pdfBook(buf):txtBook(buf);
  }catch(e){$('rdStage').innerHTML=`<div class="rdload">${esc(e&&e.message||'This book couldn’t be opened.')}</div>`;return}
  if(RD.doc.guessToc&&RD.doc.toc.length<Math.min(4,Math.ceil(RD.doc.spine.length/2))){try{const g=await RD.doc.guessToc();if(g.length>RD.doc.toc.length)RD.doc.toc=g}catch(e){}}
@@ -10343,7 +10740,7 @@ function rdFromOverall(x){const t=x*RD.total;let s=0;for(let i=0;i<RD.cum.length
 const rdOverall=()=>RD.total?Math.min(1,(RD.cum[RD.s]+RD.f*RD.doc.sizes[RD.s])/RD.total):0;
 function closeReader(){
  if(!RD.open)return;clearTimeout(rdRelayT);rdSpeakStop();rdAutoStop();rdTick();rdLogTime();rdWakeOff();rdSavePos(true);RD.open=false;$('rdKeys').hidden=true;rdEl().classList.remove('pics');
- rdEl().hidden=true;document.body.classList.remove('reading');$('rdStage').innerHTML='';
+ rdEl().hidden=true;document.body.classList.remove('reading');$('rdStage').innerHTML='';cvClose();
  if(RD.doc&&RD.doc.close)RD.doc.close();RD.doc=null;
  try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
  render();
@@ -10394,9 +10791,11 @@ function rdLayoutMode(){const w=$('rdStage').clientWidth,h=$('rdStage').clientHe
  if(RS.layout==='scroll')return 'scroll';if(RS.layout==='double')return w>=640?'double':'single';if(RS.layout==='single')return 'single';
  return w>=1000&&w/h>1.2?'double':'single'}
 async function rdLoadChapter(s,{f=0,last=false,frag='',off=null}={}){
- if(!RD.doc)return;s=Math.max(0,Math.min(RD.doc.spine.length-1,s));RD.busy=true;
- // pictures: which page to draw first
- if(RD.doc.kind==='pics'){const n=RD.doc.sizes[s];RD.picAt=s*PIC_GROUP+(frag&&/^p\d+$/.test(frag)?Number(frag.slice(1))-s*PIC_GROUP:last?n-1:Math.round(f*n))}
+ if(!RD.doc)return;s=Math.max(0,Math.min(RD.doc.spine.length-1,s));
+ // comics and PDFs: their own viewer, at the page this place points to
+ if(RD.doc.kind==='pics'){const n=RD.doc.sizes[s]||1,i=frag&&/^p\d+$/.test(frag)?Number(frag.slice(1)):s*PIC_GROUP+(last?n-1:Math.min(n-1,Math.round(f*n)));
+  if(!RD.cv)cvOpen(i);else cvGo(i);RD.view=RD.cv.el;rdUpdateChrome();return}
+ RD.busy=true;
  const ch=await RD.doc.chapter(s);RD.s=s;RD.path=ch.path;
  const stage=$('rdStage');stage.innerHTML='';
  const host=document.createElement('div');host.className='rdhost';stage.append(host);
@@ -10438,6 +10837,7 @@ async function rdLayout(){
  RD.cols=cols;RD.pages=Math.max(1,RD.dbl?Math.ceil(cols/2):cols);
 }
 function rdGo(page,instant,f){
+ if(RD.cv){cvGo(RD.s*PIC_GROUP+(f!=null?Math.min(RD.pages-1,Math.round(f*RD.pages)):Math.max(0,Math.min(RD.pages-1,page))));return}
  if(RD.scroll){const v=RD.view;v.style.scrollBehavior=instant?'auto':'';const ff=f!=null?f:(page/(RD.pages||1));v.scrollTop=ff*(v.scrollHeight-v.clientHeight);RD.f=ff;v.style.scrollBehavior='';rdAfterMove(true);return}
  RD.page=Math.max(0,Math.min(RD.pages-1,page));
  RD.flow.style.transition=instant?'none':'';RD.flow.style.transform=`translateX(${-RD.page*RD.step}px)`;
@@ -10450,15 +10850,21 @@ function rdAfterMove(user){
  if(user&&RD.turnedAt&&!RD.scroll){const dt=(now-RD.turnedAt)/1000,words=RD.chLen/5.8/(RD.pages||1)*(RD.dbl?1:1);
   if(dt>4&&dt<240&&words>40){const w=words/(dt/60);if(w>60&&w<1200){RS.wpm=Math.round(RS.wpm*.85+w*.15);try{localStorage.setItem(LS+'-reader',JSON.stringify(RS))}catch(e){}}}}
  RD.turnedAt=now;if(user&&RD.auto)RD.autoPageAt=performance.now();rdUpdateChrome();clearTimeout(RD.saveT);RD.saveT=setTimeout(()=>rdSavePos(),2500);
- if(RD.page>=RD.pages-1&&RD.s>=RD.doc.spine.length-1&&!RD.scroll)rdEndReached();else $('rdEnd').hidden=true;
+ if(RD.cv){if(cvAtEnd()&&!RD.scroll)rdEndReached();else if(!RD.scroll)$('rdEnd').hidden=true}
+ else if(RD.page>=RD.pages-1&&RD.s>=RD.doc.spine.length-1&&!RD.scroll)rdEndReached();else $('rdEnd').hidden=true;
 }
-async function rdNext(){if(RD.busy||!RD.doc)return;
+async function rdNext(){if(RD.cv){cvNext();return}if(RD.busy||!RD.doc)return;
  if(RD.scroll){const v=RD.view;if(v.scrollTop+v.clientHeight>=v.scrollHeight-4){if(RD.s<RD.doc.spine.length-1)await rdLoadChapter(RD.s+1);else rdEndReached()}else v.scrollTop+=v.clientHeight*.9;return}
  if(RD.page<RD.pages-1)rdGo(RD.page+1);else if(RD.s<RD.doc.spine.length-1)await rdLoadChapter(RD.s+1);else rdEndReached()}
-async function rdPrev(){if(RD.busy||!RD.doc)return;
+async function rdPrev(){if(RD.cv){cvPrev();return}if(RD.busy||!RD.doc)return;
  if(RD.scroll){const v=RD.view;if(v.scrollTop<=2){if(RD.s>0)await rdLoadChapter(RD.s-1,{last:true,f:.999})}else v.scrollTop-=v.clientHeight*.9;return}
  if(RD.page>0)rdGo(RD.page-1);else if(RD.s>0)await rdLoadChapter(RD.s-1,{last:true})}
-function rdEndReached(){const b=rdBook();$('rdEnd').hidden=false;$('rdEndDone').hidden=!canEdit||!b||b.status==='read'}
+function rdEndReached(){const b=rdBook();$('rdEnd').hidden=false;$('rdEndDone').hidden=!canEdit||!b||b.status==='read';
+ // the next book in the series, ready to open when you have its file
+ const nx=nextInSeries(RD.id),nb=$('rdEndNext');nb.hidden=!nx;
+ if(nx){nb.dataset.id=nx[0];nb.textContent=nx[1].file?`Next: ${nx[1].title}`:`Next in the series: ${nx[1].title}`}}
+// comics without their own contents list open on the page pictures
+const rdTocTab=()=>RD.doc&&RD.doc.kind==='pics'&&RD.doc.fmt==='cbz'?'pages':'toc';
 // where the place in the chapter is, as a character offset (for search, highlights, read aloud)
 function rdRangeAt(off,len=0){const w=document.createTreeWalker(RD.flow,NodeFilter.SHOW_TEXT);let n,acc=0,r=document.createRange(),started=false;
  while((n=w.nextNode())){const L=n.nodeValue.length;if(!started&&acc+L>=off){r.setStart(n,Math.max(0,off-acc));started=true;if(!len){r.collapse(true);return r}}
@@ -10490,20 +10896,19 @@ function rdChapterLabel(){if(!RD.doc)return '';let best=null;for(const t of RD.d
  const exact=RD.doc.toc.filter(t=>t.s===RD.s);return (exact[0]||best||{label:''}).label}
 function rdUpdateChrome(){
  if(!RD.doc)return;const b=rdBook();const ov=rdOverall();
- $('rdChap').textContent=rdChapterLabel();
+ $('rdChap').textContent=RD.cv&&RD.doc.fmt==='cbz'?'':rdChapterLabel();
  const left=RD.scroll?null:RD.pages-RD.page-1;
  const wordsLeftCh=RD.chLen/5.8*(1-RD.f);const minCh=Math.ceil(wordsLeftCh/(RS.wpm||250));
  const charsPerByte=RD.chLen/(RD.doc.sizes[RD.s]||1);const wordsLeftBook=(RD.total*(1-ov))*charsPerByte/5.8;const minBook=Math.ceil(wordsLeftBook/(RS.wpm||250));
  const fmt=m=>m<60?`${m} min`:`${Math.floor(m/60)} h ${m%60?m%60+' min':''}`.trim();
- if(RD.doc.kind==='pics'){const N=RD.doc.pageCount,base=RD.s*PIC_GROUP,sz=RD.doc.sizes[RD.s];
-  const k=RD.scroll?Math.min(sz-1,Math.round(RD.f*sz)):RD.dbl?RD.page*2:RD.page,n=Math.min(N,base+k+1),n2=Math.min(base+sz,n+1);
-  $('rdPageInfo').textContent=RD.dbl&&!RD.scroll&&n2>n?`Pages ${n}–${n2} of ${N}`:`Page ${n} of ${N}`;$('rdTime').textContent=''}
+ if(RD.cv){const N=RD.doc.pageCount,v=RD.cv.mode==='strip'?[RD.cv.i]:(RD.cv.views[RD.cv.v]||[RD.cv.i]),a=Math.min(...v)+1,z=Math.max(...v)+1;
+  $('rdPageInfo').textContent=z>a?`Pages ${a}–${z} of ${N}`:`Page ${a} of ${N}`;$('rdTime').textContent=''}
  else{
  $('rdPageInfo').textContent=RD.scroll?`${Math.round(RD.f*100)}% of chapter`:(RD.dbl?`Pages ${RD.page*2+1}–${Math.min(RD.cols,RD.page*2+2)} of ${RD.cols}`:`Page ${RD.page+1} of ${RD.pages}`)+' in chapter';
  $('rdTime').textContent=`${minCh<=1?'Less than a minute':fmt(minCh)} left in chapter · ${fmt(minBook)} in book`}
  $('rdPct').textContent=Math.round(ov*100)+'%';
  const sl=$('rdSlider');if(document.activeElement!==sl)sl.value=Math.round(ov*1000);
- $('rdPrevBtn').disabled=RD.s===0&&(RD.page===0||RD.scroll&&RD.view&&RD.view.scrollTop<=2);
+ $('rdPrevBtn').disabled=RD.cv?(RD.cv.mode==='strip'?RD.cv.el.scrollTop<=2:RD.cv.v===0):RD.s===0&&(RD.page===0||RD.scroll&&RD.view&&RD.view.scrollTop<=2);
  // is this page bookmarked?
  const m=rdMarkHere();$('rdMark').setAttribute('aria-pressed',String(!!m));$('rdMark').title=m?'Remove bookmark':'Bookmark this page';
  if(RD.panel)rdRenderPanel();
@@ -10523,11 +10928,14 @@ async function rdSavePos(final){
 
 // ---- contents, bookmarks, highlights, search ----
 function rdOpenPanel(name){RD.panel=RD.panel===name?'':name;$('rdPanel').hidden=!RD.panel;
- document.querySelectorAll('#reader [data-panel]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.panel===RD.panel)));
+ document.querySelectorAll('#reader [data-panel]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.panel===RD.panel||(b.dataset.panel==='toc'&&RD.panel==='pages'))));
  if(RD.panel){rdRenderPanel();if(RD.panel==='search')setTimeout(()=>$('rdFind')&&$('rdFind').focus(),30)}}
 function rdRenderPanel(){
  const p=$('rdPanelBody'),b=rdBook();if(!b||!RD.doc)return;
  $('rdPanelTabs').querySelectorAll('[data-tab]').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.tab===RD.panel)));
+ if(RD.panel==='pages'){if(!RD.cv){p.innerHTML='';return}
+  // page pictures: drawn once, then only the current page moves
+  if(!p.querySelector('.cvthumbs'))cvThumbs(p);else{const c=p.querySelector('[aria-current]'),n=p.querySelector(`[data-pg="${RD.cv.i}"]`);if(c!==n){if(c)c.removeAttribute('aria-current');if(n)n.setAttribute('aria-current','true')}}return}
  if(RD.panel==='toc'){
   const cur=RD.doc.toc.reduce((a,t,i)=>t.s<=RD.s?i:a,-1);
   p.innerHTML=RD.doc.toc.length?`<ol class="rdtoc">${RD.doc.toc.map((t,i)=>`<li style="--d:${t.depth}"${i===cur?' aria-current="true"':''}><button type="button" data-toc="${i}">${esc(t.label)}</button></li>`).join('')}</ol>`:'<p class="hint">This book has no table of contents.</p>';
@@ -10535,6 +10943,7 @@ function rdRenderPanel(){
  }else if(RD.panel==='marks'){
   const bm=[...(b.bm||[])].sort((x,y)=>x.p-y.p);
   p.innerHTML=bm.length?`<ul class="rdlist">${bm.map(m=>`<li><button type="button" class="rdjump" data-bm="${esc(m.id)}"><b>${Math.round(m.p)}%</b> ${esc(m.label||'Bookmark')}</button>${canEdit?`<button type="button" class="lnk" data-bmdel="${esc(m.id)}" aria-label="Remove bookmark">Remove</button>`:''}</li>`).join('')}</ul>`:'<p class="hint">No bookmarks yet. Use the ribbon at the top to mark a page.</p>';
+  if(RD.cv&&bm.length)cvMarkThumbs(p);
  }else if(RD.panel==='notes'){
   const hl=[...(b.hl||[])].sort((x,y)=>x.s-y.s||x.o-y.o);
   p.innerHTML=hl.length?`<p class="hint">${hl.length} highlight${hl.length>1?'s':''}. Select text in the book to add more.</p><div class="rdexp"><span>Export</span><button type="button" data-exp="md">Markdown</button><button type="button" data-exp="txt">Text</button></div><ul class="rdlist">${hl.map(h=>`<li class="rdhl"><button type="button" class="rdjump" data-hl="${esc(h.id)}"><span class="sw ${h.c}"></span><span><q>${esc(h.q.length>220?h.q.slice(0,220)+'…':h.q)}</q>${h.n?`<em>${esc(h.n)}</em>`:''}<small>${Math.round(h.p)}%</small></span></button></li>`).join('')}</ul>`
@@ -10557,6 +10966,7 @@ async function rdSearch(q){q=q.trim();const out=$('rdFindRes');if(q.length<2){ou
 }
 $('rdPanelBody').addEventListener('click',async e=>{
  const ex=e.target.closest('[data-exp]');if(ex){rdExport(ex.dataset.exp==='md');return}
+ const pg=e.target.closest('[data-pg]');if(pg&&RD.cv){cvGo(+pg.dataset.pg);if(innerWidth<700)rdOpenPanel('');return}
  const t=e.target.closest('[data-toc]');if(t){const x=RD.doc.toc[+t.dataset.toc];await rdLoadChapter(x.s,{frag:x.frag});if(innerWidth<700)rdOpenPanel('');return}
  const bmd=e.target.closest('[data-bmdel]');if(bmd){const b=rdBook();await put(RD.id,clean({...b,bm:(b.bm||[]).filter(m=>m.id!==bmd.dataset.bmdel)}));rdRenderPanel();rdUpdateChrome();return}
  const bm=e.target.closest('[data-bm]');if(bm){const m=(rdBook().bm||[]).find(x=>x.id===bm.dataset.bm);if(m)await rdLoadChapter(m.s,{f:m.f});return}
@@ -10657,6 +11067,9 @@ function rdShowWord(r){
  // keep the word on screen: turn the page, or scroll, when reading runs past it
  if(!RD.scroll){const p=rdPageOfRect(rc);if(p!==RD.page&&p>=0&&p<RD.pages)rdGo(p)}
  else{const vr=RD.view.getBoundingClientRect();if(rc.bottom>vr.bottom-60||rc.top<vr.top+20)RD.view.scrollTop+=rc.top-vr.top-RD.view.clientHeight*.35}}
+// the language to read in: the book's own, when it's a proper language code ("en", "pt-BR"), else the app's
+function rdSpeechLang(){const l=String((RD.doc&&RD.doc.lang)||'').trim().replace('_','-');
+ return /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/i.test(l)&&!/^(eng|und|mul)$/i.test(l)?l:(document.documentElement.lang||'en')}
 function rdSleepLeft(){return RD.sleepAt?Math.max(0,Math.ceil((RD.sleepAt-Date.now())/60000)):0}
 function rdSpeak(){
  if(RD.speaking){rdSpeakStop();return}
@@ -10682,10 +11095,15 @@ function rdSpeak(){
   if(!RD.scroll){const p=rdPageOfRect(el.getBoundingClientRect());if(p!==RD.page&&p>=0)rdGo(p)}else el.scrollIntoView({block:'center'});
   const sm=rdSpokenMap(el);
   const u=new SpeechSynthesisUtterance(sm.text);u.rate=RS.rate||1;
-  const v=rdVoices().find(x=>x.voiceURI===RS.voice);if(v)u.voice=v;u.lang=(v&&v.lang)||RD.doc.lang||document.documentElement.lang||'en';
+  const v=rdVoices().find(x=>x.voiceURI===RS.voice);if(v)u.voice=v;u.lang=(v&&v.lang)||rdSpeechLang();
   // follow along word by word, where the voice reports its place
   if(RS.words!==false)u.onboundary=e=>{if(!RD.speaking||e.name&&e.name!=='word')return;const r=rdWordAt(sm,e.charIndex,e.charLength);if(r)rdShowWord(r)};
-  u.onend=()=>next();u.onerror=()=>{if(RD.speaking)next()};speechSynthesis.speak(u)};
+  u.onend=()=>{RD.speakErrs=0;next()};
+  // a voice that fails on every paragraph would otherwise race silently through the book
+  u.onerror=e=>{if(!RD.speaking||e&&/interrupted|canceled/.test(e.error||''))return;
+   if(++RD.speakErrs>=2){rdSpeakStop();toast('Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.');return}next()};
+  speechSynthesis.speak(u)};
+ RD.speakErrs=0;
  next();
 }
 
@@ -10765,12 +11183,12 @@ function rdAutoStep(t){
  const dt=Math.min(.25,(t-(RD.autoLast||t))/1000);RD.autoLast=t;if(RD.autoPaused||RD.busy||document.hidden||!RD.flow)return;
  if(RD.scroll){const v=RD.view;RD.autoAcc=(RD.autoAcc||0)+rdAutoRate()*7*dt;const px=Math.floor(RD.autoAcc);if(px<1)return;RD.autoAcc-=px;
   v.style.scrollBehavior='auto';const before=v.scrollTop;v.scrollTop+=px;
-  if(v.scrollTop===before&&v.scrollTop+v.clientHeight>=v.scrollHeight-2){if(RD.s<RD.doc.spine.length-1)rdLoadChapter(RD.s+1);else{rdAutoStop();rdEndReached()}}return}
+  if(v.scrollTop===before&&v.scrollTop+v.clientHeight>=v.scrollHeight-2){if(!RD.cv&&RD.s<RD.doc.spine.length-1)rdLoadChapter(RD.s+1);else{rdAutoStop();rdEndReached()}}return}
  // pages: time per page from your reading speed, faster or slower with the setting
  if(!RD.autoPageAt)RD.autoPageAt=t;
  const words=RD.doc.kind==='pics'?0:RD.chLen/5.8/(RD.pages||1);
  const secs=RD.doc.kind==='pics'?Math.max(2,24/rdAutoRate()*2):Math.max(3,Math.min(300,words/(RS.wpm||250)*60*4/rdAutoRate()));
- if(t-RD.autoPageAt>=secs*1000){RD.autoPageAt=t;if(RD.page>=RD.pages-1&&RD.s>=RD.doc.spine.length-1){rdAutoStop();rdEndReached();return}rdNext()}}
+ if(t-RD.autoPageAt>=secs*1000){RD.autoPageAt=t;if(RD.cv?cvAtEnd():RD.page>=RD.pages-1&&RD.s>=RD.doc.spine.length-1){rdAutoStop();rdEndReached();return}rdNext()}}
 function rdAutoToggle(){RD.auto?rdAutoStop():rdAutoStart()}
 
 // ---- go to a page, a percentage or a chapter ----
@@ -10787,8 +11205,7 @@ function rdGotoOptions(q){
  return out}
 async function rdGotoPick(o){rdHidePop();
  if(o.toc!=null){const x=RD.doc.toc[o.toc];await rdLoadChapter(x.s,{frag:x.frag});return}
- if(o.pg!=null){const s=Math.floor(o.pg/PIC_GROUP);await rdLoadChapter(s,{frag:'p'+o.pg});
-  if(RD.doc&&!RD.root.getElementById('p'+o.pg)){const k=o.pg-s*PIC_GROUP;rdGo(RD.dbl?Math.floor(k/2):k,true)}return}
+ if(o.pg!=null){if(RD.cv)cvGo(o.pg);return}
  const [s,f]=rdFromOverall(Math.max(0,Math.min(.999,o.x)));if(s!==RD.s)await rdLoadChapter(s,{f});else rdGo(Math.round(f*RD.pages),true,f)}
 function rdGoto(){if(!RD.doc)return;const b=rdBook(),pics=RD.doc.kind==='pics',pages=pics?RD.doc.pageCount:(b&&b.pages)||0;
  rdPop(`<form class="rdgoto"><b>Go to</b><input type="text" autocomplete="off" aria-label="Go to" placeholder="${pages?'A page, a percentage or a chapter':'A percentage or a chapter'}"><ul class="rdgol" role="listbox"></ul></form>`,$('rdPct').getBoundingClientRect());
@@ -10799,7 +11216,7 @@ function rdGoto(){if(!RD.doc)return;const b=rdBook(),pics=RD.doc.kind==='pics',p
 
 // ---- keyboard shortcuts ----
 const RD_KEYS=[['→ ← · Space','Next and previous page'],['] [','Next and previous chapter'],['Home End','Start and end of the chapter'],['G','Go to a page, percentage or chapter'],
- ['T','Contents'],['/','Search'],['N','Highlights and notes'],['M','Bookmarks'],['B','Bookmark this page'],['R','Read aloud'],['A','Auto-scroll'],['+ −','Text size'],['F','Full screen'],['?','These shortcuts'],['Esc','Close']];
+ ['T','Contents'],['/','Search'],['N','Highlights and notes'],['M','Bookmarks'],['B','Bookmark this page'],['R','Read aloud'],['A','Auto-scroll'],['+ −','Text size, or zoom in comics'],['0','Whole page (comics)'],['F','Full screen'],['?','These shortcuts'],['Esc','Close']];
 function rdKeysShow(){const d=$('rdKeys');d.hidden=false;
  d.querySelector('tbody').innerHTML=RD_KEYS.map(([k,t])=>`<tr><td>${k.split(' ').map(x=>x==='·'?' ':`<kbd>${esc(x)}</kbd>`).join(' ')}</td><td>${esc(t)}</td></tr>`).join('');
  setTimeout(()=>$('rdKeysClose').focus(),20)}
@@ -10808,17 +11225,25 @@ function rdKeysHide(){$('rdKeys').hidden=true;$('rdStage').focus()}
 // ---- reading settings ----
 function rdRenderSettings(){
  const v=rdVoices();rdLoadOD();
- $('rdSet').innerHTML=`<div class="rdsetg"><span class="lab">Font</span><div class="chips">${Object.entries(RD_FONTS).map(([k,[n,f]])=>`<button type="button" data-font="${k}" aria-pressed="${RS.font===k}" style="font-family:${esc(f)}">${esc(n)}</button>`).join('')}</div></div>
- <div class="rdsetg"><span class="lab">Size</span><div class="rng"><button type="button" data-step="size:-1" aria-label="Smaller text">A−</button><input type="range" min="12" max="36" step="1" value="${RS.size}" data-r="size" aria-label="Text size"><button type="button" data-step="size:1" aria-label="Larger text">A+</button><output>${RS.size}px</output></div></div>
- <div class="rdsetg"><span class="lab">Line spacing</span><div class="rng"><input type="range" min="1.1" max="2.4" step="0.05" value="${RS.lh}" data-r="lh" aria-label="Line spacing"><output>${RS.lh.toFixed(2)}</output></div></div>
- <div class="rdsetg"><span class="lab">Margins</span><div class="rng"><input type="range" min="0" max="22" step="1" value="${RS.margin}" data-r="margin" aria-label="Margins"><output>${RS.margin}%</output></div></div>
- <div class="rdsetg"><span class="lab">Layout</span><div class="seg2">${[['auto','Auto'],['single','One page'],['double','Two pages'],['scroll','Scroll']].map(([k,n])=>`<button type="button" data-layout="${k}" aria-pressed="${RS.layout===k}">${n}</button>`).join('')}</div></div>
- <div class="rdsetg"><span class="lab">Text</span><div class="seg2"><button type="button" data-align="left" aria-pressed="${RS.align==='left'}">Ragged</button><button type="button" data-align="justify" aria-pressed="${RS.align==='justify'}">Justified</button></div>
+ $('rdSet').innerHTML=`<div class="rdsetg" data-text><span class="lab">Font</span><div class="chips">${Object.entries(RD_FONTS).map(([k,[n,f]])=>`<button type="button" data-font="${k}" aria-pressed="${RS.font===k}" style="font-family:${esc(f)}">${esc(n)}</button>`).join('')}</div></div>
+ <div class="rdsetg" data-text><span class="lab">Size</span><div class="rng"><button type="button" data-step="size:-1" aria-label="Smaller text">A−</button><input type="range" min="12" max="36" step="1" value="${RS.size}" data-r="size" aria-label="Text size"><button type="button" data-step="size:1" aria-label="Larger text">A+</button><output>${RS.size}px</output></div></div>
+ <div class="rdsetg" data-text><span class="lab">Line spacing</span><div class="rng"><input type="range" min="1.1" max="2.4" step="0.05" value="${RS.lh}" data-r="lh" aria-label="Line spacing"><output>${RS.lh.toFixed(2)}</output></div></div>
+ <div class="rdsetg" data-text><span class="lab">Margins</span><div class="rng"><input type="range" min="0" max="22" step="1" value="${RS.margin}" data-r="margin" aria-label="Margins"><output>${RS.margin}%</output></div></div>
+ <div class="rdsetg" data-text><span class="lab">Layout</span><div class="seg2">${[['auto','Auto'],['single','One page'],['double','Two pages'],['scroll','Scroll']].map(([k,n])=>`<button type="button" data-layout="${k}" aria-pressed="${RS.layout===k}">${n}</button>`).join('')}</div></div>
+ <div class="rdsetg" data-text><span class="lab">Text</span><div class="seg2"><button type="button" data-align="left" aria-pressed="${RS.align==='left'}">Ragged</button><button type="button" data-align="justify" aria-pressed="${RS.align==='justify'}">Justified</button></div>
   <div class="seg2"><button type="button" data-indent="1" aria-pressed="${!!RS.indent}">Indented paragraphs</button><button type="button" data-indent="0" aria-pressed="${!RS.indent}">Spaced</button></div>
   <label class="tog"><input type="checkbox" data-hyph ${RS.hyph?'checked':''}> Hyphenate words</label></div>
+ <div class="rdsetg" data-pics><span class="lab">Comics and PDFs</span>
+  <div class="seg2" role="group" aria-label="Layout">${[['auto','Auto'],['single','One page'],['double','Two pages'],['strip','Webtoon strip']].map(([k,n])=>`<button type="button" data-cl="${k}" aria-pressed="${(RS.clayout||'auto')===k}">${n}</button>`).join('')}</div>
+  <div class="seg2" role="group" aria-label="Fit">${[['page','Fit page'],['width','Fit width'],['actual','Actual size']].map(([k,n])=>`<button type="button" data-cfit="${k}" aria-pressed="${cvFitNow()===k}">${n}</button>`).join('')}</div>
+  <div class="seg2" role="group" aria-label="Reading direction"><button type="button" data-rtl="0" aria-pressed="${!cvRTLNow()}">Left to right</button><button type="button" data-rtl="1" aria-pressed="${cvRTLNow()}">Right to left (manga)</button></div>
+  <div class="seg2" role="group" aria-label="Two-page spreads"><button type="button" data-pair="0" aria-pressed="${cvCoverAloneNow()}">Cover on its own</button><button type="button" data-pair="1" aria-pressed="${!cvCoverAloneNow()}">Pair from page 1</button></div>
+  <div class="seg2" role="group" aria-label="Around the page">${[['page','Page colour'],['gray','Gray'],['black','Black']].map(([k,n])=>`<button type="button" data-cbg="${k}" aria-pressed="${(RS.cbg||'page')===k}">${n}</button>`).join('')}</div>
+  <label class="tog"><input type="checkbox" data-ctrim ${RS.ctrim?'checked':''}> Trim white borders from scanned pages</label>
+  <span class="hint" style="margin:0;font-size:12.5px">Zoom with Ctrl and the wheel, a pinch, + and −, or a double tap. Direction and spreads are kept for each book.</span></div>
  <div class="rdsetg"><span class="lab">Page</span><div class="pagec">${Object.entries(RD_THEMES).map(([k,[n,bg,ink]])=>`<button type="button" data-pt="${k}" aria-pressed="${RS.theme===k}" style="${k==='match'?'background:var(--bg);color:var(--ink)':`background:${bg};color:${ink}`}"><span>Aa</span>${esc(n)}</button>`).join('')}</div>
   <div class="rng"><span aria-hidden="true">☼</span><input type="range" min="35" max="100" step="1" value="${RS.bright}" data-r="bright" aria-label="Brightness"><output>${RS.bright}%</output></div></div>
- ${v.length?`<div class="rdsetg"><span class="lab">Read aloud</span><select data-voice aria-label="Voice"><option value="">Default voice</option>${v.map(x=>`<option value="${esc(x.voiceURI)}"${x.voiceURI===RS.voice?' selected':''}>${esc(x.name)} (${esc(x.lang)})</option>`).join('')}</select>
+ ${v.length?`<div class="rdsetg" data-text><span class="lab">Read aloud</span><select data-voice aria-label="Voice"><option value="">Default voice</option>${v.map(x=>`<option value="${esc(x.voiceURI)}"${x.voiceURI===RS.voice?' selected':''}>${esc(x.name)} (${esc(x.lang)})</option>`).join('')}</select>
   <div class="rng"><span>Speed</span><input type="range" min="0.6" max="2" step="0.1" value="${RS.rate}" data-r="rate" aria-label="Reading speed"><output>${(RS.rate||1).toFixed(1)}×</output></div>
   ${rdHasWordHl()?`<label class="tog"><input type="checkbox" data-words ${RS.words!==false?'checked':''}> Highlight each word as it’s read</label>`:''}
   <label class="rdsel"><span>Sleep timer</span><select data-sleep aria-label="Sleep timer">${[[0,'Off'],[15,'15 minutes'],[30,'30 minutes'],[45,'45 minutes'],[60,'1 hour'],['ch','End of chapter']].map(([k,n])=>`<option value="${k}"${String(RS.sleep||0)===String(k)?' selected':''}>${n}</option>`).join('')}</select></label></div>`:''}
@@ -10828,11 +11253,12 @@ function rdRenderSettings(){
  <div class="rdsetg"><span class="lab">While reading</span>
   <label class="tog"><input type="checkbox" data-wake ${RS.wake?'checked':''} ${rdWakeOK()?'':'disabled'}> Keep the screen on</label>${rdWakeOK()?'':'<span class="hint" style="margin:0;font-size:12.5px">This browser only allows it in the desktop app or over a secure (https) connection.</span>'}
   <label class="tog"><input type="checkbox" data-log ${RS.log!==false?'checked':''}> Count time in the reader toward your reading stats</label></div>
- <div class="rdsetg"><span class="lab">Remove text from books</span><textarea data-strip rows="3" placeholder="One phrase per line" aria-label="Text to remove from books, one phrase per line">${esc(RS.strip||'')}</textarea><span class="hint" style="margin:0;font-size:12.5px">Hidden wherever it appears in a book, its contents and its file name. One per line.</span></div>
+ <div class="rdsetg" data-text><span class="lab">Remove text from books</span><textarea data-strip rows="3" placeholder="One phrase per line" aria-label="Text to remove from books, one phrase per line">${esc(RS.strip||'')}</textarea><span class="hint" style="margin:0;font-size:12.5px">Hidden wherever it appears in a book, its contents and its file name. One per line.</span></div>
  <div class="row"><button type="button" class="lnk" data-reset>Reset to defaults</button><button type="button" class="lnk" data-keys>Keyboard shortcuts</button></div>`;
 }
 let rdRelayT=0,rdStripT=0;
 async function rdRelayout(keep=true){
+ if(RD.cv){cvBuild(true);rdUpdateChrome();return}
  if(!RD.flow)return;const off=keep?rdPageStartOffset():0;
  RD.root.querySelector('style').textContent=rdCSS();await rdLayout();
  if(!RD.open||!RD.doc)return; // closed while laying out
@@ -10846,6 +11272,11 @@ $('rdSet').addEventListener('click',e=>{
  const t=e.target.closest('button,[data-hyph]');if(!t||t.matches('[data-hyph]'))return;
  if(t.dataset.font){rdSet('font',t.dataset.font,true);rdRenderSettings();return}
  if(t.dataset.tap){rdSet('tap',t.dataset.tap);rdRenderSettings();return}
+ if(t.dataset.cl){RS.clayout=t.dataset.cl;rdSaveSettings();if(RD.cv)cvBuild(true);rdRenderSettings();return}
+ if(t.dataset.cfit){RS.cfit=t.dataset.cfit;rdSaveSettings();if(RD.cv)cvBuild(true);rdRenderSettings();return}
+ if(t.dataset.cbg){RS.cbg=t.dataset.cbg;rdSaveSettings();if(RD.cv)RD.cv.el.dataset.bg=RS.cbg;rdRenderSettings();return}
+ if(t.dataset.rtl){if(RD.cv){cvSetBookPref('rtl',t.dataset.rtl==='1');cvBuild(true)}rdRenderSettings();return}
+ if(t.dataset.pair){if(RD.cv){cvSetBookPref('pair',t.dataset.pair==='1');cvBuild(true)}rdRenderSettings();return}
  if('autogo' in t.dataset){$('rdSet').hidden=true;$('rdAa').setAttribute('aria-pressed','false');rdAutoToggle();return}
  if('keys' in t.dataset){$('rdSet').hidden=true;$('rdAa').setAttribute('aria-pressed','false');rdKeysShow();return}
  if(t.dataset.layout){rdSet('layout',t.dataset.layout,true);rdRenderSettings();return}
@@ -10861,6 +11292,7 @@ $('rdSet').addEventListener('input',e=>{const r=e.target.closest('[data-r]');
  if(e.target.matches('[data-hyph]'))rdSet('hyph',e.target.checked,true);
  if(e.target.matches('[data-words]')){rdSet('words',e.target.checked);if(!e.target.checked)rdWordClear()}
  if(e.target.matches('[data-wake]'))rdSet('wake',e.target.checked);
+ if(e.target.matches('[data-ctrim]')){RS.ctrim=e.target.checked;rdSaveSettings();if(RD.cv)cvBuild(true)}
  if(e.target.matches('[data-log]'))rdSet('log',e.target.checked);
  if(e.target.matches('[data-strip]')){RS.strip=e.target.value.slice(0,2000);rdSaveSettings();clearTimeout(rdStripT);rdStripT=setTimeout(()=>{if(RD.open&&RD.flow){const f=RD.f;rdLoadChapter(RD.s,{f})}},700)}
  if(e.target.matches('[data-voice]'))rdSet('voice',e.target.value)});
@@ -10872,17 +11304,19 @@ try{speechSynthesis.onvoiceschanged=()=>{if(!$('rdSet').hidden)rdRenderSettings(
 $('rdClose').onclick=closeReader;
 $('rdNextBtn').onclick=()=>rdNext();$('rdPrevBtn').onclick=()=>rdPrev();
 $('rdAa').onclick=()=>{const s=$('rdSet');s.hidden=!s.hidden;$('rdAa').setAttribute('aria-pressed',String(!s.hidden));if(!s.hidden)rdRenderSettings()};
-document.querySelectorAll('#reader [data-panel]').forEach(b=>b.onclick=()=>{delete $('rdPanelBody').dataset.scrolled;$('rdPanelBody').innerHTML='';rdOpenPanel(b.dataset.panel)});
+document.querySelectorAll('#reader [data-panel]').forEach(b=>b.onclick=()=>{delete $('rdPanelBody').dataset.scrolled;$('rdPanelBody').innerHTML='';
+ rdOpenPanel(b.dataset.panel==='toc'&&RD.panel!=='pages'&&RD.panel!=='toc'?rdTocTab():b.dataset.panel==='toc'&&RD.panel==='pages'?'pages':b.dataset.panel)});
 $('rdPanelClose').onclick=()=>rdOpenPanel('');
 $('rdSpeak').onclick=rdSpeak;
 $('rdFull').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await rdEl().requestFullscreen()}catch(e){toast('Full screen isn’t available here.')}};
 $('rdMark').onclick=async()=>{const b=rdBook();if(!b||!canEdit)return;const m=rdMarkHere();
- const bm=m?(b.bm||[]).filter(x=>x.id!==m.id):[...(b.bm||[]),{id:newId(),s:RD.s,f:RD.f,p:Math.round(rdOverall()*1000)/10,label:rdPageText().slice(0,120),at:new Date().toISOString()}];
+ const bm=m?(b.bm||[]).filter(x=>x.id!==m.id):[...(b.bm||[]),{id:newId(),s:RD.s,f:RD.f,p:Math.round(rdOverall()*1000)/10,label:RD.cv?`Page ${RD.cv.i+1}`:rdPageText().slice(0,120),at:new Date().toISOString()}];
  await put(RD.id,clean({...b,bm}));rdUpdateChrome();toast(m?'Bookmark removed.':'Page bookmarked.')};
 $('rdSlider').addEventListener('change',async e=>{const [s,f]=rdFromOverall(Number(e.target.value)/1000);if(s!==RD.s)await rdLoadChapter(s,{f});else rdGo(Math.round(f*RD.pages),true,f)});
 $('rdSlider').addEventListener('input',e=>{$('rdPct').textContent=Math.round(Number(e.target.value)/10)+'%'});
 $('rdEndDone').onclick=async()=>{await markDone(RD.id);$('rdEndDone').hidden=true};
 $('rdEndClose').onclick=closeReader;
+$('rdEndNext').onclick=()=>{const id=$('rdEndNext').dataset.id,nb=id&&books.get(id);if(!nb)return;closeReader();if(nb.file)openReader(id);else openBook(id)};
 $('rdStage').addEventListener('pointerup',e=>{setTimeout(()=>{if(!RD.flow)return;const s=rdSelOffsets();if(s)rdSelMenu();else if(!$('rdPop').contains(document.activeElement)&&!e.target.closest('#rdPop'))0},10)});
 document.addEventListener('pointerdown',e=>{if(!RD.open)return;if(!e.target.closest('#rdPop')&&!$('rdPop').hidden&&!$('rdPop').querySelector('textarea'))rdHidePop();
  if(!e.target.closest('#rdSet,#rdAa')&&!$('rdSet').hidden){$('rdSet').hidden=true;$('rdAa').setAttribute('aria-pressed','false')}},true);
@@ -10891,10 +11325,10 @@ rdEl().addEventListener('mousemove',e=>{if(RD.chrome)return;const r=rdEl().getBo
 // swipes
 let rdTouch=null;
 $('rdStage').addEventListener('touchstart',e=>{if(e.touches.length===1)rdTouch={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}},{passive:true});
-$('rdStage').addEventListener('touchend',e=>{if(!rdTouch||RD.scroll)return;const t=e.changedTouches[0],dx=t.clientX-rdTouch.x,dy=t.clientY-rdTouch.y;
+$('rdStage').addEventListener('touchend',e=>{if(!rdTouch||RD.scroll||RD.cv)return;const t=e.changedTouches[0],dx=t.clientX-rdTouch.x,dy=t.clientY-rdTouch.y;
  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-rdTouch.t<700){dx<0?rdNext():rdPrev();e.preventDefault()}rdTouch=null});
 let rdWheelAt=0;
-$('rdStage').addEventListener('wheel',e=>{if(RD.scroll||!RD.open)return;const d=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX;if(Math.abs(d)<8)return;e.preventDefault();
+$('rdStage').addEventListener('wheel',e=>{if(RD.scroll||!RD.open||RD.cv)return;const d=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX;if(Math.abs(d)<8)return;e.preventDefault();
  const now=Date.now();if(now-rdWheelAt<380)return;rdWheelAt=now;d>0?rdNext():rdPrev()},{passive:false});
 document.addEventListener('keydown',e=>{
  if(!RD.open)return;const typing=e.target.closest&&e.target.closest('input,textarea,select');
@@ -10902,18 +11336,21 @@ document.addEventListener('keydown',e=>{
  if(typing||e.ctrlKey||e.metaKey||e.altKey)return;
  if(!$('rdKeys').hidden){if(e.key==='?'){e.preventDefault();rdKeysHide()}return}
  const pics=RD.doc&&RD.doc.kind==='pics';
- if(['ArrowRight','PageDown',' '].includes(e.key)&&!(e.key===' '&&e.shiftKey)){e.preventDefault();rdNext()}
- else if(['ArrowLeft','PageUp'].includes(e.key)||(e.key===' '&&e.shiftKey)){e.preventDefault();rdPrev()}
+ // manga: the arrow keys follow the pages, so ← goes forward
+ const key=RD.cv&&cvRTL()&&(e.key==='ArrowLeft'||e.key==='ArrowRight')?(e.key==='ArrowLeft'?'ArrowRight':'ArrowLeft'):e.key;
+ if(['ArrowRight','PageDown',' '].includes(key)&&!(key===' '&&e.shiftKey)){e.preventDefault();rdNext()}
+ else if(['ArrowLeft','PageUp'].includes(key)||(key===' '&&e.shiftKey)){e.preventDefault();rdPrev()}
+ else if(RD.cv&&(e.key==='+'||e.key==='=')){e.preventDefault();cvZoomBy(1.25)}else if(RD.cv&&e.key==='-'){e.preventDefault();cvZoomBy(.8)}else if(RD.cv&&e.key==='0'){cvResetZoom()}
  else if(e.key==='Home'){e.preventDefault();rdGo(0)}else if(e.key==='End'){e.preventDefault();rdGo(RD.pages-1)}
  else if(e.key==='+'||e.key==='='){rdSet('size',Math.min(36,RS.size+1),true)}else if(e.key==='-'){rdSet('size',Math.max(12,RS.size-1),true)}
- else if(e.key==='b'||e.key==='B')$('rdMark').click();else if(e.key==='t'||e.key==='T')rdOpenPanel('toc');else if(e.key==='/'&&!pics){e.preventDefault();rdOpenPanel('search')}
+ else if(e.key==='b'||e.key==='B')$('rdMark').click();else if(e.key==='t'||e.key==='T')rdOpenPanel(rdTocTab());else if(e.key==='/'&&!pics){e.preventDefault();rdOpenPanel('search')}
  else if(e.key==='f'||e.key==='F')$('rdFull').click();
  else if(e.key===']'){e.preventDefault();if(RD.doc&&RD.s<RD.doc.spine.length-1)rdLoadChapter(RD.s+1)}else if(e.key==='['){e.preventDefault();if(RD.s>0)rdLoadChapter(RD.s-1)}
  else if(e.key==='n'||e.key==='N'){if(!pics)rdOpenPanel('notes')}else if(e.key==='m'||e.key==='M')rdOpenPanel('marks')
  else if(e.key==='r'||e.key==='R'){if(!pics)rdSpeak()}else if(e.key==='a'||e.key==='A')rdAutoToggle()
  else if(e.key==='g'||e.key==='G'){e.preventDefault();rdGoto()}else if(e.key==='?'){e.preventDefault();rdKeysShow()}
 },true);
-new ResizeObserver(()=>{if(RD.open&&RD.flow){clearTimeout(rdRelayT);rdRelayT=setTimeout(()=>rdRelayout(),150)}}).observe($('rdStage'));
+new ResizeObserver(()=>{if(RD.open&&RD.cv){clearTimeout(rdRelayT);rdRelayT=setTimeout(()=>{if(RD.cv)cvBuild(true)},150);return}if(RD.open&&RD.flow){clearTimeout(rdRelayT);rdRelayT=setTimeout(()=>rdRelayout(),150)}}).observe($('rdStage'));
 addEventListener('pagehide',()=>{if(RD.open){rdTick();rdLogTime();rdSavePos(true)}});
 document.addEventListener('visibilitychange',()=>{if(!RD.open)return;if(document.hidden){rdTick();rdLogTime();rdSavePos(true)}else{RD.tickAt=Date.now();rdWake()}});
 // a word picked by long-press on a phone gets the menu too
@@ -10945,6 +11382,199 @@ $('rdAttach').addEventListener('change',async e=>{const f=e.target.files[0];e.ta
  rdDrawRow()});
 $('rdRemove').onclick=async()=>{if(editing&&books.get(editing)){const b=books.get(editing);await put(editing,clean({...b,file:null,pos:null}))}pendingFile=null;rdDrawRow()};
 
+/* ---------- comics and PDFs: their own viewer ----------
+   Pages are pictures, so they skip the text layout: one page or a two-page spread at a time (or a
+   webtoon strip), with zoom, right-to-left reading, fit choices, trimmed scan borders and swipes that
+   follow your finger. Places are saved the way the reader saves them (groups of 20 pages). */
+const CV_LS=LS+'-comics';
+function cvPrefs(){try{return JSON.parse(localStorage.getItem(CV_LS)||'{}')}catch(e){return {}}}
+function cvBookPref(k){const p=cvPrefs()[RD.id]||{};return p[k]}
+function cvSetBookPref(k,v){try{const all=cvPrefs();all[RD.id]={...(all[RD.id]||{}),[k]:v};localStorage.setItem(CV_LS,JSON.stringify(all))}catch(e){}}
+const cvRTL=()=>{const v=cvBookPref('rtl');return v!=null?!!v:!!(RD.doc&&RD.doc.manga)};
+const cvCoverAlone=()=>cvBookPref('pair')!==true; // two-page spreads start with the cover on its own
+function cvMode(){const L=RS.clayout||'auto';if(L==='strip')return 'strip';
+ const W=$('rdStage').clientWidth,H=$('rdStage').clientHeight;
+ if(L==='double')return W>=640?'double':'single';if(L==='single')return 'single';return W>=1000&&W/H>1.2?'double':'single'}
+// for the settings panel, also when no comic is open
+const cvFitNow=()=>['page','width','actual'].includes(RS.cfit)?RS.cfit:'page',cvRTLNow=()=>!!(RD.cv&&cvRTL()),cvCoverAloneNow=()=>!RD.cv||cvCoverAlone();
+const cvFit=()=>['page','width','actual'].includes(RS.cfit)?RS.cfit:'page';
+
+// ---- page pictures: from the book, trimmed if asked, sizes learned as they load ----
+const cvTrimCache=picCache(48);
+function cvLearn(i,w,h){const cv=RD.cv;if(!cv||!w||!h)return;const was=cv.sizes.get(i);cv.sizes.set(i,{w,h});
+ // a wide page found after the spreads were laid out: lay them out again, staying on the same page
+ if(cv.mode==='double'&&(!was||(was.w>was.h*1.05)!==(w>h*1.05))&&cvWide(i)){clearTimeout(cv.reflowT);cv.reflowT=setTimeout(()=>cvBuild(true),60)}}
+const cvWide=i=>{const s=RD.cv&&RD.cv.sizes.get(i);return !!s&&s.w>s.h*1.05};
+async function cvURL(i){const doc=RD.doc;let u=await doc.url(i);
+ if(RS.ctrim){const c=cvTrimCache.get(RD.id+':'+i);if(c)return c.url;try{const t=await cvTrimmed(u);if(t){cvTrimCache.set(RD.id+':'+i,{url:t});u=t}}catch(e){}}
+ return u}
+// white (or black) margins around a scanned page: find where the picture starts and cut the rest off
+async function cvTrimmed(src){
+ const im=new Image();im.src=src;await im.decode();const W=im.naturalWidth,H=im.naturalHeight;if(W<50||H<50)return null;
+ const k=Math.min(1,320/Math.max(W,H)),w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k));
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);
+ const d=x.getImageData(0,0,w,h).data;const lum=(i)=>(d[i]*299+d[i+1]*587+d[i+2]*114)/1000;
+ const corner=[0,(w-1)*4,(h-1)*w*4,((h-1)*w+w-1)*4].map(lum);const white=corner.filter(v=>v>232).length>=3,black=corner.filter(v=>v<24).length>=3;if(!white&&!black)return null;
+ const ink=(px,py)=>{const v=lum((py*w+px)*4);return white?v<215:v>40};
+ const rowHas=y=>{let n=0;for(let px=0;px<w;px++)if(ink(px,y))n++;return n>w*.012},colHas=X=>{let n=0;for(let py=0;py<h;py++)if(ink(X,py))n++;return n>h*.012};
+ let t=0,b=h-1,l=0,r=w-1;while(t<b&&!rowHas(t))t++;while(b>t&&!rowHas(b))b--;while(l<r&&!colHas(l))l++;while(r>l&&!colHas(r))r--;
+ // keep a sliver of margin, and leave pages alone when there's little to gain (or almost nothing left)
+ const pad=2;t=Math.max(0,t-pad);l=Math.max(0,l-pad);b=Math.min(h-1,b+pad);r=Math.min(w-1,r+pad);
+ const cw=(r-l+1)/w,ch=(b-t+1)/h;if((cw>.96&&ch>.96)||cw<.35||ch<.35)return null;
+ const o=document.createElement('canvas');o.width=Math.round(cw*W);o.height=Math.round(ch*H);
+ o.getContext('2d').drawImage(im,l/k,t/k,o.width,o.height,0,0,o.width,o.height);
+ const blob=await new Promise(res=>o.toBlob(res,'image/jpeg',.92));o.width=o.height=c.width=c.height=0;return blob?URL.createObjectURL(blob):null}
+// load a page in the background: the picture is ready and its size known before you get there
+const cvWarm=new Set();
+function cvPreload(i){const cv=RD.cv;if(!cv||i<0||i>=RD.doc.pageCount||cvWarm.has(RD.id+':'+i))return;cvWarm.add(RD.id+':'+i);
+ cvURL(i).then(u=>{const im=new Image();im.src=u;return im.decode().then(()=>cvLearn(i,im.naturalWidth,im.naturalHeight))}).catch(()=>{}).finally(()=>setTimeout(()=>cvWarm.delete(RD.id+':'+i),30000))}
+
+// ---- spreads ----
+function cvViews(){const n=RD.doc.pageCount,V=[];
+ if(RD.cv.mode!=='double'){for(let i=0;i<n;i++)V.push([i]);return V}
+ let i=0;if(cvCoverAlone()&&n>1){V.push([0]);i=1}
+ while(i<n){if(cvWide(i)||i===n-1||cvWide(i+1)){V.push([i]);i++}else{V.push([i,i+1]);i+=2}}
+ return V}
+const cvViewOf=i=>{const V=RD.cv.views;for(let k=0;k<V.length;k++)if(V[k].includes(i))return k;return 0};
+
+// ---- opening, drawing, moving ----
+function cvOpen(i){
+ const stage=$('rdStage');stage.innerHTML='';$('rdSpine').hidden=true;
+ const el=document.createElement('div');el.className='cvw';el.tabIndex=-1;stage.append(el);
+ RD.cv={el,i:Math.max(0,Math.min(RD.doc.pageCount-1,i)),sizes:new Map(),z:1,tx:0,ty:0,views:[],v:0,mode:'',ptrs:new Map()};
+ RD.flow=null;RD.root=null;RD.chText='';RD.chLen=0;RD.busy=false;
+ cvWire(el);cvBuild(false);
+ // the first pages' sizes, so the first spread is right
+ for(let k=0;k<6;k++)cvPreload(RD.cv.i+k);
+}
+function cvClose(){if(RD.cv&&RD.cv.io)RD.cv.io.disconnect();RD.cv=null}
+function cvBuild(keep){const cv=RD.cv;if(!cv)return;
+ cv.mode=cvMode();cv.views=cvViews();cv.v=cvViewOf(cv.i);
+ const el=cv.el;el.className='cvw fit-'+cvFit()+(cv.mode==='strip'?' strip':'')+(cvRTL()?' rtl':'');
+ el.dataset.bg=RS.cbg||'page';
+ RD.scroll=cv.mode==='strip';RD.dbl=cv.mode==='double';
+ if(cv.mode==='strip')cvStrip();else cvDraw(0);
+}
+function cvSetPos(i){const s=Math.floor(i/PIC_GROUP);RD.s=s;RD.pages=RD.doc.sizes[s];RD.page=i-s*PIC_GROUP;RD.f=RD.pages>1?RD.page/RD.pages:0}
+async function cvDraw(dir){
+ const cv=RD.cv;if(!cv)return;const view=cv.views[cv.v]||[0];cv.i=view[0];cvSetPos(cv.i);
+ cvResetZoom(true);
+ const box=document.createElement('div');box.className='cvp';box.style.setProperty('--n',view.length);
+ const order=cvRTL()?[...view].reverse():view;
+ for(const i of order){const im=document.createElement('img');im.alt=`Page ${i+1}`;im.draggable=false;im.dataset.i=i;
+  const s=cv.sizes.get(i);if(s)im.style.aspectRatio=`${s.w} / ${s.h}`;
+  if(RD.doc.fmt==='pdf'&&cvFit()==='actual'&&RD.doc.size)RD.doc.size(i).then(z=>{im.style.width=z.w+'px'}).catch(()=>{});
+  im.onload=()=>{cvLearn(i,im.naturalWidth,im.naturalHeight);im.style.aspectRatio=''};box.append(im)}
+ // slide in from the side it came from (no movement when you'd rather not have it)
+ const old=cv.el.querySelector('.cvp');
+ if(old&&dir&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const W=cv.el.clientWidth;const sgn=dir*(cvRTL()?-1:1);
+  box.style.transform=`translateX(${sgn*W}px)`;cv.el.append(box);requestAnimationFrame(()=>{box.style.transition='transform .22s ease';old.style.transition='transform .22s ease';box.style.transform='';old.style.transform=`translateX(${-sgn*W}px)`;setTimeout(()=>old.remove(),240)})}
+ else{cv.el.innerHTML='';cv.el.append(box)}
+ cv.box=box;cv.el.scrollTop=0;cv.el.scrollLeft=0;
+ await Promise.all([...box.querySelectorAll('img')].map(async im=>{try{im.src=await cvURL(+im.dataset.i)}catch(e){im.alt='This page couldn’t be shown.'}}));
+ // the next spreads (and the one before) get ready while you read
+ for(const k of [cv.v+1,cv.v+2,cv.v-1])for(const i of (cv.views[k]||[]))cvPreload(i);
+ rdAfterMove(true);
+}
+function cvGo(i,dir=0){const cv=RD.cv;if(!cv)return;i=Math.max(0,Math.min(RD.doc.pageCount-1,i));
+ if(cv.mode==='strip'){const p=cv.el.querySelector(`[data-i="${i}"]`);if(p){cv.el.scrollTop=p.offsetTop;cv.i=i;cvSetPos(i);rdAfterMove(false)}return}
+ cv.i=i;cv.v=cvViewOf(i);cvDraw(dir)}
+const cvAtEnd=()=>{const cv=RD.cv;if(!cv)return false;if(cv.mode==='strip'){const e=cv.el;return e.scrollTop+e.clientHeight>=e.scrollHeight-4}return cv.v>=cv.views.length-1};
+function cvNext(){const cv=RD.cv;if(!cv)return;
+ if(cv.mode==='strip'){const e=cv.el;if(cvAtEnd()){rdEndReached();return}e.scrollBy({top:e.clientHeight*.9,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
+ // fit width: read down the page first
+ if(cvFit()!=='page'&&cv.z===1){const e=cv.el;if(e.scrollTop+e.clientHeight<e.scrollHeight-4){e.scrollBy({top:e.clientHeight*.85,behavior:'smooth'});return}}
+ if(cv.v>=cv.views.length-1){rdEndReached();return}cv.v++;cvDraw(1)}
+function cvPrev(){const cv=RD.cv;if(!cv)return;
+ if(cv.mode==='strip'){cv.el.scrollBy({top:-cv.el.clientHeight*.9,behavior:'smooth'});return}
+ if(cvFit()!=='page'&&cv.z===1&&cv.el.scrollTop>4){cv.el.scrollBy({top:-cv.el.clientHeight*.85,behavior:'smooth'});return}
+ if(cv.v<=0)return;cv.v--;cvDraw(-1)}
+
+// ---- webtoon strip: every page one under the other, no gaps, pictures loaded as they come near ----
+function cvStrip(){const cv=RD.cv,el=cv.el;el.innerHTML='';const col=document.createElement('div');col.className='cvs';
+ for(let i=0;i<RD.doc.pageCount;i++){const im=document.createElement('img');im.dataset.i=i;im.alt=`Page ${i+1}`;im.draggable=false;
+  const s=cv.sizes.get(i);im.style.aspectRatio=s?`${s.w} / ${s.h}`:'2 / 3';
+  im.onload=()=>{cvLearn(i,im.naturalWidth,im.naturalHeight);im.style.aspectRatio=`${im.naturalWidth} / ${im.naturalHeight}`};col.append(im)}
+ el.append(col);cv.box=col;
+ if(cv.io)cv.io.disconnect();
+ cv.io=new IntersectionObserver(es=>{for(const e of es){const im=e.target,i=+im.dataset.i;
+   if(e.isIntersecting){if(!im.getAttribute('src'))cvURL(i).then(u=>{im.src=u}).catch(()=>{})}
+   // far away pictures are let go, keeping their space so nothing jumps
+   else if(im.getAttribute('src')&&Math.abs(i-cv.i)>20){const r=im.getBoundingClientRect();im.style.aspectRatio=`${r.width} / ${r.height}`;im.removeAttribute('src')}}},{root:el,rootMargin:'150% 0px'});
+ col.querySelectorAll('img').forEach(im=>cv.io.observe(im));
+ const target=col.querySelector(`[data-i="${cv.i}"]`);requestAnimationFrame(()=>{if(target)el.scrollTop=target.offsetTop;cvSetPos(cv.i);rdAfterMove(false)});
+ let raf=0;el.onscroll=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const y=el.scrollTop+el.clientHeight*.3;
+  const ims=col.children;let lo=0,hi=ims.length-1;while(lo<hi){const mid=(lo+hi+1)>>1;if(ims[mid].offsetTop<=y)lo=mid;else hi=mid-1}
+  if(lo!==cv.i){cv.i=lo;cvSetPos(lo);rdAfterMove(true)}else rdUpdateChrome();if(cvAtEnd())rdEndReached();else $('rdEnd').hidden=true})}}
+
+// ---- zoom and pan ----
+function cvApply(){const cv=RD.cv;if(!cv||!cv.box||cv.mode==='strip')return;cv.box.style.transition=cv.zAnim?'transform .18s ease':'none';
+ cv.box.style.transform=cv.z===1&&!cv.tx&&!cv.ty?'':`translate(${cv.tx}px,${cv.ty}px) scale(${cv.z})`;cv.el.classList.toggle('zoomed',cv.z>1)}
+function cvClamp(){const cv=RD.cv,W=cv.el.clientWidth,H=cv.el.clientHeight;const mx=(cv.z-1)*W/2,my=(cv.z-1)*H/2;
+ cv.tx=Math.max(-mx,Math.min(mx,cv.tx));cv.ty=Math.max(-my,Math.min(my,cv.ty))}
+function cvZoomAt(nz,cx,cy,anim){const cv=RD.cv;if(!cv||cv.mode==='strip')return;nz=Math.max(1,Math.min(5,nz));
+ const r=cv.el.getBoundingClientRect(),px=cx-(r.left+r.width/2),py=cy-(r.top+r.height/2);
+ cv.tx=px-(px-cv.tx)*(nz/cv.z);cv.ty=py-(py-cv.ty)*(nz/cv.z);cv.z=nz;if(nz===1){cv.tx=cv.ty=0}cvClamp();cv.zAnim=!!anim;cvApply()}
+function cvResetZoom(quiet){const cv=RD.cv;if(!cv)return;cv.z=1;cv.tx=cv.ty=0;cv.zAnim=!quiet;cvApply()}
+function cvZoomBy(f){const cv=RD.cv;if(!cv)return;const r=cv.el.getBoundingClientRect();cvZoomAt(cv.z*f,r.left+r.width/2,r.top+r.height/2,true)}
+
+// ---- touch, mouse and wheel ----
+function cvWire(el){
+ let start=null,moved=false,lastTap=0,tapT=0,pinch=null;
+ el.addEventListener('pointerdown',e=>{const cv=RD.cv;if(!cv)return;cv.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(cv.ptrs.size===2&&cv.mode!=='strip'){const [a,b]=[...cv.ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:cv.z};start=null;return}
+  start={x:e.clientX,y:e.clientY,t:Date.now(),tx:cv.tx,ty:cv.ty,type:e.pointerType};moved=false;
+  if(cv.mode!=='strip'&&(cv.z>1||e.pointerType==='touch'))try{el.setPointerCapture(e.pointerId)}catch(err){}});
+ el.addEventListener('pointermove',e=>{const cv=RD.cv;if(!cv||!cv.ptrs.has(e.pointerId))return;cv.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&cv.ptrs.size===2){const [a,b]=[...cv.ptrs.values()];cvZoomAt(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,(a.x+b.x)/2,(a.y+b.y)/2);return}
+  if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.abs(dx)>6||Math.abs(dy)>6)moved=true;
+  if(cv.mode==='strip')return;
+  // zoomed in: drag to look around
+  if(cv.z>1){cv.tx=start.tx+dx;cv.ty=start.ty+dy;cvClamp();cv.zAnim=false;cvApply();return}
+  // a swipe moves the page with your finger
+  if(start.type==='touch'&&cvFit()==='page'&&Math.abs(dx)>Math.abs(dy)&&cv.box){cv.box.style.transition='none';cv.box.style.transform=`translateX(${dx}px)`}});
+ const end=e=>{const cv=RD.cv;if(!cv)return;cv.ptrs.delete(e.pointerId);if(pinch){if(cv.ptrs.size<2)pinch=null;start=null;return}
+  if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y,dt=Date.now()-start.t,s=start;start=null;
+  if(cv.mode==='strip'){if(!moved)cvTap(e,s);return}
+  if(cv.z>1){if(!moved)cvTap(e,s);return}
+  if(s.type==='touch'&&moved&&cvFit()==='page'){const W=el.clientWidth;
+   if(Math.abs(dx)>Math.abs(dy)&&(Math.abs(dx)>W*.18||(Math.abs(dx)>40&&dt<300))){const fwd=(dx<0)!==cvRTL();
+    if(fwd?cv.v<cv.views.length-1:cv.v>0){fwd?cvNext():cvPrev();return}}
+   if(cv.box){cv.box.style.transition='transform .18s ease';cv.box.style.transform=''}return}
+  if(!moved)cvTap(e,s)};
+ el.addEventListener('pointerup',end);el.addEventListener('pointercancel',e=>{const cv=RD.cv;if(cv)cv.ptrs.delete(e.pointerId);pinch=null;start=null;if(cv&&cv.box&&cv.z===1){cv.box.style.transform=''}});
+ // taps: the sides turn the page (the other way round for manga), the middle shows the bars; a double tap zooms
+ const cvTap=(e,s)=>{const cv=RD.cv,r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;
+  const now=Date.now(),dbl=now-lastTap<320&&Math.abs(e.clientX-(cv.lastTapX||0))<40;lastTap=now;cv.lastTapX=e.clientX;
+  if(dbl&&cv.mode!=='strip'){clearTimeout(tapT);cv.z>1?cvResetZoom():cvZoomAt(2.5,e.clientX,e.clientY,true);return}
+  const side=x<.28?-1:x>.72?1:0;
+  if(side&&cv.z===1&&RS.tap!=='off'){let fwd=RS.tap==='forward'?true:RS.tap==='reverse'?side<0:side>0;if(cvRTL()&&RS.tap!=='forward')fwd=!fwd;fwd?rdNext():rdPrev();return}
+  clearTimeout(tapT);tapT=setTimeout(()=>rdShowChrome(!RD.chrome),cv.mode==='strip'?0:260)};
+ el.addEventListener('wheel',e=>{const cv=RD.cv;if(!cv)return;
+  if(e.ctrlKey||e.metaKey){e.preventDefault();cvZoomAt(cv.z*Math.exp(-e.deltaY*.0025),e.clientX,e.clientY);return}
+  if(cv.mode==='strip')return; // the strip scrolls by itself
+  if(cv.z>1){e.preventDefault();cv.tx-=e.deltaX;cv.ty-=e.deltaY;cvClamp();cv.zAnim=false;cvApply();return}
+  if(cvFit()!=='page'){const atB=el.scrollTop+el.clientHeight>=el.scrollHeight-2,atT=el.scrollTop<=1;if(!(e.deltaY>0&&atB)&&!(e.deltaY<0&&atT))return}
+  e.preventDefault();const d=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX;if(Math.abs(d)<8)return;
+  const now=Date.now();if(now-(cv.wheelAt||0)<380)return;cv.wheelAt=now;d>0?rdNext():rdPrev()},{passive:false});
+}
+
+// ---- page thumbnails (the Pages tab) and bookmarks with pictures ----
+function cvThumbs(p){const n=RD.doc.pageCount,cur=RD.cv?RD.cv.i:0;
+ p.innerHTML=`<div class="cvthumbs">${Array.from({length:n},(_,i)=>`<button type="button" data-pg="${i}"${i===cur?' aria-current="true"':''} aria-label="Page ${i+1}"><img alt="" data-ti="${i}"><span>${i+1}</span></button>`).join('')}</div>`;
+ const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const im=e.target;io.unobserve(im);RD.doc.thumb(+im.dataset.ti).then(u=>{im.src=u}).catch(()=>{})}},{root:p,rootMargin:'300px 0px'});
+ p.querySelectorAll('img[data-ti]').forEach(im=>io.observe(im));
+ const c=p.querySelector('[aria-current]');if(c)c.scrollIntoView({block:'center'})}
+function cvMarkThumbs(p){p.querySelectorAll('[data-bm]').forEach(b=>{const m=(rdBook().bm||[]).find(x=>x.id===b.dataset.bm);if(!m)return;
+ const i=Math.min(RD.doc.pageCount-1,m.s*PIC_GROUP+Math.round(m.f*RD.doc.sizes[m.s]));const im=document.createElement('img');im.className='cvbm';im.alt='';b.prepend(im);
+ RD.doc.thumb(i).then(u=>{im.src=u}).catch(()=>{})})}
+
+// ---- the next issue in the series, offered at the end ----
+function nextInSeries(id){const b=books.get(id);if(!b||!b.series)return null;const key=String(b.series).trim().toLowerCase(),n=Number(b.seriesN);
+ if(!Number.isFinite(n))return null;
+ let best=null;for(const [k,x] of books){if(k===id||!x.series||String(x.series).trim().toLowerCase()!==key)continue;const m=Number(x.seriesN);
+  if(Number.isFinite(m)&&m>n&&(!best||m<Number(best[1].seriesN)||(m===Number(best[1].seriesN)&&x.file&&!best[1].file)))best=[k,x]}
+ return best}
 /* ---------- back up / restore ---------- */
 const BLOB_RE=/^[\w-]{8,64}$/;
 async function makeBackup(withImg){
@@ -11006,7 +11636,7 @@ async function restoreBackup(text){
 }
 
 /* ---------- version ---------- */
-const APP_VERSION='1.8.0';
+const APP_VERSION='1.9.0';
 $('appVer').textContent=APP_VERSION;
 const REPO='mechplaysgames/Storytime';
 const PLATFORM=(()=>{const u=navigator.userAgent;
@@ -11067,15 +11697,14 @@ if(window.__STORYTIME_STANDALONE&&!window.__STORYTIME_FLATPAK){
 
 // "What's new": shown once, the first time a newer version opens (not on a first install or in the demo),
 // and any time from More → What's new. Keep only the newest version's notes here; the CHANGELOG has the rest.
-const NEWS={v:'1.8.0',items:[
- 'Read comics (CBZ) and PDFs in the reader, page by page, in a two-page spread on wide screens.',
- 'Read aloud now highlights each word as it’s spoken, and has a sleep timer.',
- 'Select a word to look it up on Wiktionary.',
- 'Export your highlights and notes as Markdown or text.',
- 'Auto-scroll, a dyslexia-friendly font, and a choice of which side of the page turns forward.',
- 'Press G to go to a page, a percentage or a chapter, and ? to see every shortcut.',
- 'The screen stays on while you read, and time in the reader counts toward your reading stats.',
- 'Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.',
+const NEWS={v:'1.9.0',items:[
+ 'The All tab shows how far through every book you are, right on its cover.',
+ 'Comics and PDFs: zoom in with a pinch, Ctrl and the wheel, or a double tap, and drag to look around.',
+ 'Manga reads right to left, and two-page spreads start with the cover on its own, like the printed book.',
+ 'Double-page splashes fill the screen, and pages load ahead so there’s no wait.',
+ 'A webtoon strip, fit to width, page pictures to jump around with, and gray or black around the pages.',
+ 'Trim white borders from scanned pages, and see the page in your bookmarks.',
+ 'At the end of a book, Storytime offers the next one in the series.',
 ]};
 function newsShow(){$('moreMenu').open=false;$('newsSubH').textContent='Storytime '+NEWS.v;
  $('newsList').innerHTML=NEWS.items.map(t=>`<li>${esc(t)}</li>`).join('');$('newsDlg').classList.add('on')}

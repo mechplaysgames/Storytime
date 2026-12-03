@@ -300,7 +300,35 @@ strings:{
 // ── 1.8.0
 "Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"실수로 다 읽음으로 표시했나요? 책 카드의 ‘안 읽음’을 누르면 책장으로 돌아갑니다.",
 // ── 1.8.1
-"Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.":"소리 내어 읽기를 멈췄습니다. 이 음성으로는 이 책을 읽을 수 없습니다. Aa → 소리 내어 읽기에서 다른 음성을 고르세요."
+"Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.":"소리 내어 읽기를 멈췄습니다. 이 음성으로는 이 책을 읽을 수 없습니다. Aa → 소리 내어 읽기에서 다른 음성을 고르세요.",
+// ── 1.9.0
+"The All tab shows how far through every book you are, right on its cover.":"‘전체’ 탭에서 모든 책의 표지에 얼마나 읽었는지 보여 줍니다.",
+"Comics and PDFs: zoom in with a pinch, Ctrl and the wheel, or a double tap, and drag to look around.":"만화와 PDF: 핀치, Ctrl과 휠, 두 번 탭으로 확대하고 끌어서 둘러볼 수 있습니다.",
+"Manga reads right to left, and two-page spreads start with the cover on its own, like the printed book.":"망가는 오른쪽에서 왼쪽으로 읽고, 두 페이지 보기는 인쇄된 책처럼 표지만 따로 시작합니다.",
+"Double-page splashes fill the screen, and pages load ahead so there’s no wait.":"두 페이지에 걸친 그림은 화면을 가득 채우고, 페이지를 미리 불러와 기다릴 필요가 없습니다.",
+"A webtoon strip, fit to width, page pictures to jump around with, and gray or black around the pages.":"웹툰 세로 보기, 너비에 맞추기, 페이지 미리보기로 이동, 페이지 주위를 회색이나 검은색으로.",
+"Trim white borders from scanned pages, and see the page in your bookmarks.":"스캔한 페이지의 흰 여백을 잘라 내고, 책갈피에서 페이지 그림을 볼 수 있습니다.",
+"At the end of a book, Storytime offers the next one in the series.":"책을 다 읽으면 Storytime이 시리즈의 다음 책을 권합니다.",
+"Comics and PDFs":"만화와 PDF",
+"Webtoon strip":"웹툰 세로 보기",
+"Fit page":"페이지에 맞추기",
+"Fit width":"너비에 맞추기",
+"Actual size":"실제 크기",
+"Left to right":"왼쪽에서 오른쪽",
+"Right to left (manga)":"오른쪽에서 왼쪽(망가)",
+"Cover on its own":"표지만 따로",
+"Pair from page 1":"1페이지부터 짝짓기",
+"Page colour":"페이지 색",
+"Black":"검은색",
+"Trim white borders from scanned pages":"스캔한 페이지의 흰 여백 잘라 내기",
+"Zoom with Ctrl and the wheel, a pinch, + and −, or a double tap. Direction and spreads are kept for each book.":"Ctrl과 휠, 핀치, +와 −, 두 번 탭으로 확대할 수 있습니다. 읽는 방향과 두 페이지 보기는 책마다 기억됩니다.",
+"Fit":"맞춤",
+"Reading direction":"읽는 방향",
+"Two-page spreads":"두 페이지 보기",
+"Around the page":"페이지 주위",
+"This page couldn’t be shown.":"이 페이지를 보여 줄 수 없습니다.",
+"Text size, or zoom in comics":"글자 크기(만화에서는 확대)",
+"Whole page (comics)":"페이지 전체(만화)"
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",
@@ -368,6 +396,8 @@ patterns:{
 // ── 1.8.0
 "“{}” is back on the shelf, not read.":"‘{}’을(를) 안 읽은 책으로 책장에 되돌렸습니다.",
 // ── 1.8.0,
-// ── 1.8.1
-
+// ── 1.8.1,
+// ── 1.9.0
+"Next: {}":"다음: {}",
+"Next in the series: {}":"시리즈 다음 권: {}"
 }};

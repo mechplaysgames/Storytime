@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.9.0 (December 3, 2026)
+
+A comic reader, and progress on every cover.
+
+- **Progress on every cover in the All tab:** books you're reading show how far you are, finished books a green 100%, books you haven't started 0%, and books you stopped where you stopped. The other tabs are as before.
+- **Comics and PDFs have their own viewer** (your places, bookmarks and Go to carry over from 1.8):
+  - **Zoom and pan:** pinch, Ctrl and the wheel, **+** and **−**, or a double tap; drag to look around; **0** for the whole page again.
+  - **Right to left for manga:** the arrow keys, taps and swipes follow the pages, and spreads read right to left. It's on by itself when a comic's ComicInfo.xml says it's manga, and can be set for each book.
+  - **Spreads like the printed book:** the cover on its own, then pairs; or pair from page 1 for comics that need it (kept for each book). Double-page splashes, which are wider than they're tall, fill the screen on their own.
+  - **No waiting:** the next spreads load in the background, so there's no pause every 20 pages any more.
+  - **Webtoon strip:** every page one under the other, with no gaps.
+  - **Fit page, fit width or actual size,** and **page colour, gray or black** around the pages.
+  - **Trim white borders** from scanned pages.
+  - **Pages:** a grid of every page to jump around with (the contents list for comics), and **bookmarks with a picture of the page**.
+  - **Swipes follow your finger** before the page turns.
+- **Next in the series:** at the end of a book, Storytime offers the next one you have in that series, comic or not.
+- Read aloud and text settings are hidden for comics; the reader's settings show a Comics and PDFs group instead.
+
 ## 1.8.1 (December 3, 2026)
 
 - **Fixed: dragging an EPUB onto the Flatpak** failed with "Couldn't keep that file here." Files that come in through the desktop's document portal are now read in first, as 1.7 did, before they're kept.

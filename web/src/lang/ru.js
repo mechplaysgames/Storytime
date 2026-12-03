@@ -301,7 +301,35 @@ strings:{
 // ── 1.8.0
 "Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"Отметили книгу прочитанной по ошибке? Кнопка «Не прочитана» в её карточке вернёт её на полку.",
 // ── 1.8.1
-"Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.":"Чтение вслух остановлено: голос не смог прочитать эту книгу. Выберите другой голос в Aa → Чтение вслух."
+"Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.":"Чтение вслух остановлено: голос не смог прочитать эту книгу. Выберите другой голос в Aa → Чтение вслух.",
+// ── 1.9.0
+"The All tab shows how far through every book you are, right on its cover.":"Вкладка «Все» показывает на обложке каждой книги, сколько вы прочитали.",
+"Comics and PDFs: zoom in with a pinch, Ctrl and the wheel, or a double tap, and drag to look around.":"Комиксы и PDF: увеличивайте щипком, Ctrl с колёсиком или двойным касанием и перетаскивайте, чтобы осмотреться.",
+"Manga reads right to left, and two-page spreads start with the cover on its own, like the printed book.":"Манга читается справа налево, а развороты начинаются с отдельной обложки, как в печатной книге.",
+"Double-page splashes fill the screen, and pages load ahead so there’s no wait.":"Иллюстрации на разворот занимают весь экран, а страницы загружаются заранее, без ожидания.",
+"A webtoon strip, fit to width, page pictures to jump around with, and gray or black around the pages.":"Лента вебтуна, подгонка по ширине, миниатюры страниц для перехода и серый или чёрный фон вокруг страниц.",
+"Trim white borders from scanned pages, and see the page in your bookmarks.":"Обрезайте белые поля сканов и смотрите страницу в закладках.",
+"At the end of a book, Storytime offers the next one in the series.":"В конце книги Storytime предложит следующую из серии.",
+"Comics and PDFs":"Комиксы и PDF",
+"Webtoon strip":"Лента вебтуна",
+"Fit page":"Страница целиком",
+"Fit width":"По ширине",
+"Actual size":"Реальный размер",
+"Left to right":"Слева направо",
+"Right to left (manga)":"Справа налево (манга)",
+"Cover on its own":"Обложка отдельно",
+"Pair from page 1":"Пары с первой страницы",
+"Page colour":"Цвет страницы",
+"Black":"Чёрный",
+"Trim white borders from scanned pages":"Обрезать белые поля сканов",
+"Zoom with Ctrl and the wheel, a pinch, + and −, or a double tap. Direction and spreads are kept for each book.":"Увеличивайте Ctrl с колёсиком, щипком, клавишами + и − или двойным касанием. Направление и развороты запоминаются для каждой книги.",
+"Fit":"Подгонка",
+"Reading direction":"Направление чтения",
+"Two-page spreads":"Развороты",
+"Around the page":"Вокруг страницы",
+"This page couldn’t be shown.":"Не удалось показать эту страницу.",
+"Text size, or zoom in comics":"Размер текста или масштаб в комиксах",
+"Whole page (comics)":"Страница целиком (комиксы)"
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
@@ -369,6 +397,8 @@ patterns:{
 // ── 1.8.0
 "“{}” is back on the shelf, not read.":"«{}» снова на полке, непрочитанная.",
 // ── 1.8.0,
-// ── 1.8.1
-
+// ── 1.8.1,
+// ── 1.9.0
+"Next: {}":"Далее: {}",
+"Next in the series: {}":"Следующая в серии: {}"
 }};

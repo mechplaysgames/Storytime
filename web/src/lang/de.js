@@ -305,7 +305,35 @@ strings:{
 // ── 1.8.0
 "Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"Ein Buch aus Versehen als gelesen markiert? „Nicht gelesen“ auf seiner Karte stellt es zurück ins Regal.",
 // ── 1.8.1
-"Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.":"Vorlesen beendet: Die Stimme konnte dieses Buch nicht vorlesen. Probiere eine andere Stimme unter Aa → Vorlesen."
+"Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.":"Vorlesen beendet: Die Stimme konnte dieses Buch nicht vorlesen. Probiere eine andere Stimme unter Aa → Vorlesen.",
+// ── 1.9.0
+"The All tab shows how far through every book you are, right on its cover.":"Der Reiter „Alle“ zeigt auf jedem Cover, wie weit du im Buch bist.",
+"Comics and PDFs: zoom in with a pinch, Ctrl and the wheel, or a double tap, and drag to look around.":"Comics und PDFs: Zoome mit zwei Fingern, mit Strg und dem Mausrad oder per Doppeltipp, und ziehe, um dich umzusehen.",
+"Manga reads right to left, and two-page spreads start with the cover on its own, like the printed book.":"Manga liest sich von rechts nach links, und Doppelseiten beginnen wie im gedruckten Buch mit dem Cover allein.",
+"Double-page splashes fill the screen, and pages load ahead so there’s no wait.":"Doppelseitige Bilder füllen den Bildschirm, und Seiten laden vorab, ohne Wartezeit.",
+"A webtoon strip, fit to width, page pictures to jump around with, and gray or black around the pages.":"Webtoon-Streifen, an die Breite anpassen, Seitenvorschauen zum Springen und Grau oder Schwarz um die Seiten.",
+"Trim white borders from scanned pages, and see the page in your bookmarks.":"Weiße Ränder gescannter Seiten abschneiden, und die Seite in deinen Lesezeichen sehen.",
+"At the end of a book, Storytime offers the next one in the series.":"Am Ende eines Buchs bietet Storytime das nächste der Reihe an.",
+"Comics and PDFs":"Comics und PDFs",
+"Webtoon strip":"Webtoon-Streifen",
+"Fit page":"Ganze Seite",
+"Fit width":"An Breite anpassen",
+"Actual size":"Originalgröße",
+"Left to right":"Von links nach rechts",
+"Right to left (manga)":"Von rechts nach links (Manga)",
+"Cover on its own":"Cover allein",
+"Pair from page 1":"Ab Seite 1 paaren",
+"Page colour":"Seitenfarbe",
+"Black":"Schwarz",
+"Trim white borders from scanned pages":"Weiße Ränder gescannter Seiten abschneiden",
+"Zoom with Ctrl and the wheel, a pinch, + and −, or a double tap. Direction and spreads are kept for each book.":"Zoomen mit Strg und Mausrad, zwei Fingern, + und − oder per Doppeltipp. Leserichtung und Doppelseiten werden für jedes Buch gespeichert.",
+"Fit":"Anpassen",
+"Reading direction":"Leserichtung",
+"Two-page spreads":"Doppelseiten",
+"Around the page":"Um die Seite",
+"This page couldn’t be shown.":"Diese Seite konnte nicht angezeigt werden.",
+"Text size, or zoom in comics":"Schriftgröße, oder Zoom in Comics",
+"Whole page (comics)":"Ganze Seite (Comics)"
 },
 patterns:{
 "{n}nd read":"{}. Lektüre","{n}rd read":"{}. Lektüre","{n}th read":"{}. Lektüre","{n}st read":"{}. Lektüre","right on pace · {n} to go":"genau im Plan · noch {}","{n} short":"{} zu wenig","Reading goal for {n}:":"Leseziel für {}:","Books to read in {n}":"Bücher, die du {} lesen willst",
@@ -373,6 +401,8 @@ patterns:{
 // ── 1.8.0
 "“{}” is back on the shelf, not read.":"„{}“ steht wieder ungelesen im Regal.",
 // ── 1.8.0,
-// ── 1.8.1
-
+// ── 1.8.1,
+// ── 1.9.0
+"Next: {}":"Weiter: {}",
+"Next in the series: {}":"Nächstes der Reihe: {}"
 }};

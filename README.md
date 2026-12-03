@@ -48,7 +48,7 @@ Each download's SHA-256 checksum is in `SHA256SUMS.txt` on the release page.
 
 ### Catalog and reading tracker
 - **Statuses:** reading, to be read, interested, read, on the shelf, wishlist, lent out and didn't finish.
-- **Progress** by pages or percentage, with a **reading calendar** that shows the covers you read each day and how far into each book you'd got.
+- **Progress** by pages or percentage, shown on every cover in the All tab, with a **reading calendar** that shows the covers you read each day and how far into each book you'd got.
 - **Quarter-star ratings**, and **thoughts** that remember how far into the book you were.
 - **Top 5 lists**, all-time and per year, and **yearly stats** for books and pages read.
 - **A list or a grid of covers**, with search, genre filter and sort.
@@ -85,7 +85,8 @@ Attach an EPUB, PDF, comic (CBZ) or text file to any book, or just drop the file
 - **Highlights** in four colours, with notes, and an export of them all as Markdown or text.
 - **Look up a word** on Wiktionary by selecting it.
 - **Read aloud**, using your computer's voices, with each word highlighted as it's spoken and a sleep timer.
-- **Comics and PDFs** page by page, as two-page spreads on wide screens, with a PDF's own outline as the contents.
+- **Comics and PDFs** in their own viewer: zoom and pan, right-to-left manga, two-page spreads with the cover on its own, a webtoon strip, fit page or width, trimmed scan borders and a grid of page pictures. A PDF's own outline becomes its contents.
+- **Next in the series** is offered at the end of a book.
 - **Auto-scroll**, a choice of which side of the page turns forward, and keyboard shortcuts for everything (press ?).
 - **Time left** in the chapter and the book, based on how fast you read.
 - **Your place is saved** and updates your progress, and time in the reader counts toward your reading calendar and yearly stats. The screen stays on while you read.

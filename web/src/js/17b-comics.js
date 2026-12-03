@@ -1,0 +1,193 @@
+/* ---------- comics and PDFs: their own viewer ----------
+   Pages are pictures, so they skip the text layout: one page or a two-page spread at a time (or a
+   webtoon strip), with zoom, right-to-left reading, fit choices, trimmed scan borders and swipes that
+   follow your finger. Places are saved the way the reader saves them (groups of 20 pages). */
+const CV_LS=LS+'-comics';
+function cvPrefs(){try{return JSON.parse(localStorage.getItem(CV_LS)||'{}')}catch(e){return {}}}
+function cvBookPref(k){const p=cvPrefs()[RD.id]||{};return p[k]}
+function cvSetBookPref(k,v){try{const all=cvPrefs();all[RD.id]={...(all[RD.id]||{}),[k]:v};localStorage.setItem(CV_LS,JSON.stringify(all))}catch(e){}}
+const cvRTL=()=>{const v=cvBookPref('rtl');return v!=null?!!v:!!(RD.doc&&RD.doc.manga)};
+const cvCoverAlone=()=>cvBookPref('pair')!==true; // two-page spreads start with the cover on its own
+function cvMode(){const L=RS.clayout||'auto';if(L==='strip')return 'strip';
+ const W=$('rdStage').clientWidth,H=$('rdStage').clientHeight;
+ if(L==='double')return W>=640?'double':'single';if(L==='single')return 'single';return W>=1000&&W/H>1.2?'double':'single'}
+// for the settings panel, also when no comic is open
+const cvFitNow=()=>['page','width','actual'].includes(RS.cfit)?RS.cfit:'page',cvRTLNow=()=>!!(RD.cv&&cvRTL()),cvCoverAloneNow=()=>!RD.cv||cvCoverAlone();
+const cvFit=()=>['page','width','actual'].includes(RS.cfit)?RS.cfit:'page';
+
+// ---- page pictures: from the book, trimmed if asked, sizes learned as they load ----
+const cvTrimCache=picCache(48);
+function cvLearn(i,w,h){const cv=RD.cv;if(!cv||!w||!h)return;const was=cv.sizes.get(i);cv.sizes.set(i,{w,h});
+ // a wide page found after the spreads were laid out: lay them out again, staying on the same page
+ if(cv.mode==='double'&&(!was||(was.w>was.h*1.05)!==(w>h*1.05))&&cvWide(i)){clearTimeout(cv.reflowT);cv.reflowT=setTimeout(()=>cvBuild(true),60)}}
+const cvWide=i=>{const s=RD.cv&&RD.cv.sizes.get(i);return !!s&&s.w>s.h*1.05};
+async function cvURL(i){const doc=RD.doc;let u=await doc.url(i);
+ if(RS.ctrim){const c=cvTrimCache.get(RD.id+':'+i);if(c)return c.url;try{const t=await cvTrimmed(u);if(t){cvTrimCache.set(RD.id+':'+i,{url:t});u=t}}catch(e){}}
+ return u}
+// white (or black) margins around a scanned page: find where the picture starts and cut the rest off
+async function cvTrimmed(src){
+ const im=new Image();im.src=src;await im.decode();const W=im.naturalWidth,H=im.naturalHeight;if(W<50||H<50)return null;
+ const k=Math.min(1,320/Math.max(W,H)),w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k));
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);
+ const d=x.getImageData(0,0,w,h).data;const lum=(i)=>(d[i]*299+d[i+1]*587+d[i+2]*114)/1000;
+ const corner=[0,(w-1)*4,(h-1)*w*4,((h-1)*w+w-1)*4].map(lum);const white=corner.filter(v=>v>232).length>=3,black=corner.filter(v=>v<24).length>=3;if(!white&&!black)return null;
+ const ink=(px,py)=>{const v=lum((py*w+px)*4);return white?v<215:v>40};
+ const rowHas=y=>{let n=0;for(let px=0;px<w;px++)if(ink(px,y))n++;return n>w*.012},colHas=X=>{let n=0;for(let py=0;py<h;py++)if(ink(X,py))n++;return n>h*.012};
+ let t=0,b=h-1,l=0,r=w-1;while(t<b&&!rowHas(t))t++;while(b>t&&!rowHas(b))b--;while(l<r&&!colHas(l))l++;while(r>l&&!colHas(r))r--;
+ // keep a sliver of margin, and leave pages alone when there's little to gain (or almost nothing left)
+ const pad=2;t=Math.max(0,t-pad);l=Math.max(0,l-pad);b=Math.min(h-1,b+pad);r=Math.min(w-1,r+pad);
+ const cw=(r-l+1)/w,ch=(b-t+1)/h;if((cw>.96&&ch>.96)||cw<.35||ch<.35)return null;
+ const o=document.createElement('canvas');o.width=Math.round(cw*W);o.height=Math.round(ch*H);
+ o.getContext('2d').drawImage(im,l/k,t/k,o.width,o.height,0,0,o.width,o.height);
+ const blob=await new Promise(res=>o.toBlob(res,'image/jpeg',.92));o.width=o.height=c.width=c.height=0;return blob?URL.createObjectURL(blob):null}
+// load a page in the background: the picture is ready and its size known before you get there
+const cvWarm=new Set();
+function cvPreload(i){const cv=RD.cv;if(!cv||i<0||i>=RD.doc.pageCount||cvWarm.has(RD.id+':'+i))return;cvWarm.add(RD.id+':'+i);
+ cvURL(i).then(u=>{const im=new Image();im.src=u;return im.decode().then(()=>cvLearn(i,im.naturalWidth,im.naturalHeight))}).catch(()=>{}).finally(()=>setTimeout(()=>cvWarm.delete(RD.id+':'+i),30000))}
+
+// ---- spreads ----
+function cvViews(){const n=RD.doc.pageCount,V=[];
+ if(RD.cv.mode!=='double'){for(let i=0;i<n;i++)V.push([i]);return V}
+ let i=0;if(cvCoverAlone()&&n>1){V.push([0]);i=1}
+ while(i<n){if(cvWide(i)||i===n-1||cvWide(i+1)){V.push([i]);i++}else{V.push([i,i+1]);i+=2}}
+ return V}
+const cvViewOf=i=>{const V=RD.cv.views;for(let k=0;k<V.length;k++)if(V[k].includes(i))return k;return 0};
+
+// ---- opening, drawing, moving ----
+function cvOpen(i){
+ const stage=$('rdStage');stage.innerHTML='';$('rdSpine').hidden=true;
+ const el=document.createElement('div');el.className='cvw';el.tabIndex=-1;stage.append(el);
+ RD.cv={el,i:Math.max(0,Math.min(RD.doc.pageCount-1,i)),sizes:new Map(),z:1,tx:0,ty:0,views:[],v:0,mode:'',ptrs:new Map()};
+ RD.flow=null;RD.root=null;RD.chText='';RD.chLen=0;RD.busy=false;
+ cvWire(el);cvBuild(false);
+ // the first pages' sizes, so the first spread is right
+ for(let k=0;k<6;k++)cvPreload(RD.cv.i+k);
+}
+function cvClose(){if(RD.cv&&RD.cv.io)RD.cv.io.disconnect();RD.cv=null}
+function cvBuild(keep){const cv=RD.cv;if(!cv)return;
+ cv.mode=cvMode();cv.views=cvViews();cv.v=cvViewOf(cv.i);
+ const el=cv.el;el.className='cvw fit-'+cvFit()+(cv.mode==='strip'?' strip':'')+(cvRTL()?' rtl':'');
+ el.dataset.bg=RS.cbg||'page';
+ RD.scroll=cv.mode==='strip';RD.dbl=cv.mode==='double';
+ if(cv.mode==='strip')cvStrip();else cvDraw(0);
+}
+function cvSetPos(i){const s=Math.floor(i/PIC_GROUP);RD.s=s;RD.pages=RD.doc.sizes[s];RD.page=i-s*PIC_GROUP;RD.f=RD.pages>1?RD.page/RD.pages:0}
+async function cvDraw(dir){
+ const cv=RD.cv;if(!cv)return;const view=cv.views[cv.v]||[0];cv.i=view[0];cvSetPos(cv.i);
+ cvResetZoom(true);
+ const box=document.createElement('div');box.className='cvp';box.style.setProperty('--n',view.length);
+ const order=cvRTL()?[...view].reverse():view;
+ for(const i of order){const im=document.createElement('img');im.alt=`Page ${i+1}`;im.draggable=false;im.dataset.i=i;
+  const s=cv.sizes.get(i);if(s)im.style.aspectRatio=`${s.w} / ${s.h}`;
+  if(RD.doc.fmt==='pdf'&&cvFit()==='actual'&&RD.doc.size)RD.doc.size(i).then(z=>{im.style.width=z.w+'px'}).catch(()=>{});
+  im.onload=()=>{cvLearn(i,im.naturalWidth,im.naturalHeight);im.style.aspectRatio=''};box.append(im)}
+ // slide in from the side it came from (no movement when you'd rather not have it)
+ const old=cv.el.querySelector('.cvp');
+ if(old&&dir&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const W=cv.el.clientWidth;const sgn=dir*(cvRTL()?-1:1);
+  box.style.transform=`translateX(${sgn*W}px)`;cv.el.append(box);requestAnimationFrame(()=>{box.style.transition='transform .22s ease';old.style.transition='transform .22s ease';box.style.transform='';old.style.transform=`translateX(${-sgn*W}px)`;setTimeout(()=>old.remove(),240)})}
+ else{cv.el.innerHTML='';cv.el.append(box)}
+ cv.box=box;cv.el.scrollTop=0;cv.el.scrollLeft=0;
+ await Promise.all([...box.querySelectorAll('img')].map(async im=>{try{im.src=await cvURL(+im.dataset.i)}catch(e){im.alt='This page couldn’t be shown.'}}));
+ // the next spreads (and the one before) get ready while you read
+ for(const k of [cv.v+1,cv.v+2,cv.v-1])for(const i of (cv.views[k]||[]))cvPreload(i);
+ rdAfterMove(true);
+}
+function cvGo(i,dir=0){const cv=RD.cv;if(!cv)return;i=Math.max(0,Math.min(RD.doc.pageCount-1,i));
+ if(cv.mode==='strip'){const p=cv.el.querySelector(`[data-i="${i}"]`);if(p){cv.el.scrollTop=p.offsetTop;cv.i=i;cvSetPos(i);rdAfterMove(false)}return}
+ cv.i=i;cv.v=cvViewOf(i);cvDraw(dir)}
+const cvAtEnd=()=>{const cv=RD.cv;if(!cv)return false;if(cv.mode==='strip'){const e=cv.el;return e.scrollTop+e.clientHeight>=e.scrollHeight-4}return cv.v>=cv.views.length-1};
+function cvNext(){const cv=RD.cv;if(!cv)return;
+ if(cv.mode==='strip'){const e=cv.el;if(cvAtEnd()){rdEndReached();return}e.scrollBy({top:e.clientHeight*.9,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
+ // fit width: read down the page first
+ if(cvFit()!=='page'&&cv.z===1){const e=cv.el;if(e.scrollTop+e.clientHeight<e.scrollHeight-4){e.scrollBy({top:e.clientHeight*.85,behavior:'smooth'});return}}
+ if(cv.v>=cv.views.length-1){rdEndReached();return}cv.v++;cvDraw(1)}
+function cvPrev(){const cv=RD.cv;if(!cv)return;
+ if(cv.mode==='strip'){cv.el.scrollBy({top:-cv.el.clientHeight*.9,behavior:'smooth'});return}
+ if(cvFit()!=='page'&&cv.z===1&&cv.el.scrollTop>4){cv.el.scrollBy({top:-cv.el.clientHeight*.85,behavior:'smooth'});return}
+ if(cv.v<=0)return;cv.v--;cvDraw(-1)}
+
+// ---- webtoon strip: every page one under the other, no gaps, pictures loaded as they come near ----
+function cvStrip(){const cv=RD.cv,el=cv.el;el.innerHTML='';const col=document.createElement('div');col.className='cvs';
+ for(let i=0;i<RD.doc.pageCount;i++){const im=document.createElement('img');im.dataset.i=i;im.alt=`Page ${i+1}`;im.draggable=false;
+  const s=cv.sizes.get(i);im.style.aspectRatio=s?`${s.w} / ${s.h}`:'2 / 3';
+  im.onload=()=>{cvLearn(i,im.naturalWidth,im.naturalHeight);im.style.aspectRatio=`${im.naturalWidth} / ${im.naturalHeight}`};col.append(im)}
+ el.append(col);cv.box=col;
+ if(cv.io)cv.io.disconnect();
+ cv.io=new IntersectionObserver(es=>{for(const e of es){const im=e.target,i=+im.dataset.i;
+   if(e.isIntersecting){if(!im.getAttribute('src'))cvURL(i).then(u=>{im.src=u}).catch(()=>{})}
+   // far away pictures are let go, keeping their space so nothing jumps
+   else if(im.getAttribute('src')&&Math.abs(i-cv.i)>20){const r=im.getBoundingClientRect();im.style.aspectRatio=`${r.width} / ${r.height}`;im.removeAttribute('src')}}},{root:el,rootMargin:'150% 0px'});
+ col.querySelectorAll('img').forEach(im=>cv.io.observe(im));
+ const target=col.querySelector(`[data-i="${cv.i}"]`);requestAnimationFrame(()=>{if(target)el.scrollTop=target.offsetTop;cvSetPos(cv.i);rdAfterMove(false)});
+ let raf=0;el.onscroll=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const y=el.scrollTop+el.clientHeight*.3;
+  const ims=col.children;let lo=0,hi=ims.length-1;while(lo<hi){const mid=(lo+hi+1)>>1;if(ims[mid].offsetTop<=y)lo=mid;else hi=mid-1}
+  if(lo!==cv.i){cv.i=lo;cvSetPos(lo);rdAfterMove(true)}else rdUpdateChrome();if(cvAtEnd())rdEndReached();else $('rdEnd').hidden=true})}}
+
+// ---- zoom and pan ----
+function cvApply(){const cv=RD.cv;if(!cv||!cv.box||cv.mode==='strip')return;cv.box.style.transition=cv.zAnim?'transform .18s ease':'none';
+ cv.box.style.transform=cv.z===1&&!cv.tx&&!cv.ty?'':`translate(${cv.tx}px,${cv.ty}px) scale(${cv.z})`;cv.el.classList.toggle('zoomed',cv.z>1)}
+function cvClamp(){const cv=RD.cv,W=cv.el.clientWidth,H=cv.el.clientHeight;const mx=(cv.z-1)*W/2,my=(cv.z-1)*H/2;
+ cv.tx=Math.max(-mx,Math.min(mx,cv.tx));cv.ty=Math.max(-my,Math.min(my,cv.ty))}
+function cvZoomAt(nz,cx,cy,anim){const cv=RD.cv;if(!cv||cv.mode==='strip')return;nz=Math.max(1,Math.min(5,nz));
+ const r=cv.el.getBoundingClientRect(),px=cx-(r.left+r.width/2),py=cy-(r.top+r.height/2);
+ cv.tx=px-(px-cv.tx)*(nz/cv.z);cv.ty=py-(py-cv.ty)*(nz/cv.z);cv.z=nz;if(nz===1){cv.tx=cv.ty=0}cvClamp();cv.zAnim=!!anim;cvApply()}
+function cvResetZoom(quiet){const cv=RD.cv;if(!cv)return;cv.z=1;cv.tx=cv.ty=0;cv.zAnim=!quiet;cvApply()}
+function cvZoomBy(f){const cv=RD.cv;if(!cv)return;const r=cv.el.getBoundingClientRect();cvZoomAt(cv.z*f,r.left+r.width/2,r.top+r.height/2,true)}
+
+// ---- touch, mouse and wheel ----
+function cvWire(el){
+ let start=null,moved=false,lastTap=0,tapT=0,pinch=null;
+ el.addEventListener('pointerdown',e=>{const cv=RD.cv;if(!cv)return;cv.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(cv.ptrs.size===2&&cv.mode!=='strip'){const [a,b]=[...cv.ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:cv.z};start=null;return}
+  start={x:e.clientX,y:e.clientY,t:Date.now(),tx:cv.tx,ty:cv.ty,type:e.pointerType};moved=false;
+  if(cv.mode!=='strip'&&(cv.z>1||e.pointerType==='touch'))try{el.setPointerCapture(e.pointerId)}catch(err){}});
+ el.addEventListener('pointermove',e=>{const cv=RD.cv;if(!cv||!cv.ptrs.has(e.pointerId))return;cv.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&cv.ptrs.size===2){const [a,b]=[...cv.ptrs.values()];cvZoomAt(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,(a.x+b.x)/2,(a.y+b.y)/2);return}
+  if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.abs(dx)>6||Math.abs(dy)>6)moved=true;
+  if(cv.mode==='strip')return;
+  // zoomed in: drag to look around
+  if(cv.z>1){cv.tx=start.tx+dx;cv.ty=start.ty+dy;cvClamp();cv.zAnim=false;cvApply();return}
+  // a swipe moves the page with your finger
+  if(start.type==='touch'&&cvFit()==='page'&&Math.abs(dx)>Math.abs(dy)&&cv.box){cv.box.style.transition='none';cv.box.style.transform=`translateX(${dx}px)`}});
+ const end=e=>{const cv=RD.cv;if(!cv)return;cv.ptrs.delete(e.pointerId);if(pinch){if(cv.ptrs.size<2)pinch=null;start=null;return}
+  if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y,dt=Date.now()-start.t,s=start;start=null;
+  if(cv.mode==='strip'){if(!moved)cvTap(e,s);return}
+  if(cv.z>1){if(!moved)cvTap(e,s);return}
+  if(s.type==='touch'&&moved&&cvFit()==='page'){const W=el.clientWidth;
+   if(Math.abs(dx)>Math.abs(dy)&&(Math.abs(dx)>W*.18||(Math.abs(dx)>40&&dt<300))){const fwd=(dx<0)!==cvRTL();
+    if(fwd?cv.v<cv.views.length-1:cv.v>0){fwd?cvNext():cvPrev();return}}
+   if(cv.box){cv.box.style.transition='transform .18s ease';cv.box.style.transform=''}return}
+  if(!moved)cvTap(e,s)};
+ el.addEventListener('pointerup',end);el.addEventListener('pointercancel',e=>{const cv=RD.cv;if(cv)cv.ptrs.delete(e.pointerId);pinch=null;start=null;if(cv&&cv.box&&cv.z===1){cv.box.style.transform=''}});
+ // taps: the sides turn the page (the other way round for manga), the middle shows the bars; a double tap zooms
+ const cvTap=(e,s)=>{const cv=RD.cv,r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;
+  const now=Date.now(),dbl=now-lastTap<320&&Math.abs(e.clientX-(cv.lastTapX||0))<40;lastTap=now;cv.lastTapX=e.clientX;
+  if(dbl&&cv.mode!=='strip'){clearTimeout(tapT);cv.z>1?cvResetZoom():cvZoomAt(2.5,e.clientX,e.clientY,true);return}
+  const side=x<.28?-1:x>.72?1:0;
+  if(side&&cv.z===1&&RS.tap!=='off'){let fwd=RS.tap==='forward'?true:RS.tap==='reverse'?side<0:side>0;if(cvRTL()&&RS.tap!=='forward')fwd=!fwd;fwd?rdNext():rdPrev();return}
+  clearTimeout(tapT);tapT=setTimeout(()=>rdShowChrome(!RD.chrome),cv.mode==='strip'?0:260)};
+ el.addEventListener('wheel',e=>{const cv=RD.cv;if(!cv)return;
+  if(e.ctrlKey||e.metaKey){e.preventDefault();cvZoomAt(cv.z*Math.exp(-e.deltaY*.0025),e.clientX,e.clientY);return}
+  if(cv.mode==='strip')return; // the strip scrolls by itself
+  if(cv.z>1){e.preventDefault();cv.tx-=e.deltaX;cv.ty-=e.deltaY;cvClamp();cv.zAnim=false;cvApply();return}
+  if(cvFit()!=='page'){const atB=el.scrollTop+el.clientHeight>=el.scrollHeight-2,atT=el.scrollTop<=1;if(!(e.deltaY>0&&atB)&&!(e.deltaY<0&&atT))return}
+  e.preventDefault();const d=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX;if(Math.abs(d)<8)return;
+  const now=Date.now();if(now-(cv.wheelAt||0)<380)return;cv.wheelAt=now;d>0?rdNext():rdPrev()},{passive:false});
+}
+
+// ---- page thumbnails (the Pages tab) and bookmarks with pictures ----
+function cvThumbs(p){const n=RD.doc.pageCount,cur=RD.cv?RD.cv.i:0;
+ p.innerHTML=`<div class="cvthumbs">${Array.from({length:n},(_,i)=>`<button type="button" data-pg="${i}"${i===cur?' aria-current="true"':''} aria-label="Page ${i+1}"><img alt="" data-ti="${i}"><span>${i+1}</span></button>`).join('')}</div>`;
+ const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const im=e.target;io.unobserve(im);RD.doc.thumb(+im.dataset.ti).then(u=>{im.src=u}).catch(()=>{})}},{root:p,rootMargin:'300px 0px'});
+ p.querySelectorAll('img[data-ti]').forEach(im=>io.observe(im));
+ const c=p.querySelector('[aria-current]');if(c)c.scrollIntoView({block:'center'})}
+function cvMarkThumbs(p){p.querySelectorAll('[data-bm]').forEach(b=>{const m=(rdBook().bm||[]).find(x=>x.id===b.dataset.bm);if(!m)return;
+ const i=Math.min(RD.doc.pageCount-1,m.s*PIC_GROUP+Math.round(m.f*RD.doc.sizes[m.s]));const im=document.createElement('img');im.className='cvbm';im.alt='';b.prepend(im);
+ RD.doc.thumb(i).then(u=>{im.src=u}).catch(()=>{})})}
+
+// ---- the next issue in the series, offered at the end ----
+function nextInSeries(id){const b=books.get(id);if(!b||!b.series)return null;const key=String(b.series).trim().toLowerCase(),n=Number(b.seriesN);
+ if(!Number.isFinite(n))return null;
+ let best=null;for(const [k,x] of books){if(k===id||!x.series||String(x.series).trim().toLowerCase()!==key)continue;const m=Number(x.seriesN);
+  if(Number.isFinite(m)&&m>n&&(!best||m<Number(best[1].seriesN)||(m===Number(best[1].seriesN)&&x.file&&!best[1].file)))best=[k,x]}
+ return best}

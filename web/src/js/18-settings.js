@@ -59,7 +59,7 @@ async function restoreBackup(text){
 }
 
 /* ---------- version ---------- */
-const APP_VERSION='1.8.1';
+const APP_VERSION='1.9.0';
 $('appVer').textContent=APP_VERSION;
 const REPO='mechplaysgames/Storytime';
 const PLATFORM=(()=>{const u=navigator.userAgent;
@@ -120,15 +120,14 @@ if(window.__STORYTIME_STANDALONE&&!window.__STORYTIME_FLATPAK){
 
 // "What's new": shown once, the first time a newer version opens (not on a first install or in the demo),
 // and any time from More → What's new. Keep only the newest version's notes here; the CHANGELOG has the rest.
-const NEWS={v:'1.8.0',items:[
- 'Read comics (CBZ) and PDFs in the reader, page by page, in a two-page spread on wide screens.',
- 'Read aloud now highlights each word as it’s spoken, and has a sleep timer.',
- 'Select a word to look it up on Wiktionary.',
- 'Export your highlights and notes as Markdown or text.',
- 'Auto-scroll, a dyslexia-friendly font, and a choice of which side of the page turns forward.',
- 'Press G to go to a page, a percentage or a chapter, and ? to see every shortcut.',
- 'The screen stays on while you read, and time in the reader counts toward your reading stats.',
- 'Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.',
+const NEWS={v:'1.9.0',items:[
+ 'The All tab shows how far through every book you are, right on its cover.',
+ 'Comics and PDFs: zoom in with a pinch, Ctrl and the wheel, or a double tap, and drag to look around.',
+ 'Manga reads right to left, and two-page spreads start with the cover on its own, like the printed book.',
+ 'Double-page splashes fill the screen, and pages load ahead so there’s no wait.',
+ 'A webtoon strip, fit to width, page pictures to jump around with, and gray or black around the pages.',
+ 'Trim white borders from scanned pages, and see the page in your bookmarks.',
+ 'At the end of a book, Storytime offers the next one in the series.',
 ]};
 function newsShow(){$('moreMenu').open=false;$('newsSubH').textContent='Storytime '+NEWS.v;
  $('newsList').innerHTML=NEWS.items.map(t=>`<li>${esc(t)}</li>`).join('');$('newsDlg').classList.add('on')}

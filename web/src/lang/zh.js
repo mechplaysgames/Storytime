@@ -300,7 +300,35 @@ strings:{
 // ── 1.8.0
 "Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"误把书标成了已读？在它的卡片上点“未读”，就能放回书架。",
 // ── 1.8.1
-"Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.":"已停止朗读：这个语音无法朗读这本书。请在 Aa → 朗读 中换一个语音。"
+"Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.":"已停止朗读：这个语音无法朗读这本书。请在 Aa → 朗读 中换一个语音。",
+// ── 1.9.0
+"The All tab shows how far through every book you are, right on its cover.":"“全部”标签页会在每本书的封面上显示你读到了哪里。",
+"Comics and PDFs: zoom in with a pinch, Ctrl and the wheel, or a double tap, and drag to look around.":"漫画和 PDF：双指捏合、按住 Ctrl 滚动滚轮或双击即可放大，拖动可四处查看。",
+"Manga reads right to left, and two-page spreads start with the cover on its own, like the printed book.":"漫画从右往左读，双页展开像印刷版一样从单独的封面开始。",
+"Double-page splashes fill the screen, and pages load ahead so there’s no wait.":"跨页大图会占满屏幕，页面会提前加载，无需等待。",
+"A webtoon strip, fit to width, page pictures to jump around with, and gray or black around the pages.":"条漫模式、适应宽度、用页面缩略图跳转，以及页面周围的灰色或黑色背景。",
+"Trim white borders from scanned pages, and see the page in your bookmarks.":"裁掉扫描页面的白边，书签也会显示页面图片。",
+"At the end of a book, Storytime offers the next one in the series.":"读完一本书时，Storytime 会推荐系列中的下一本。",
+"Comics and PDFs":"漫画和 PDF",
+"Webtoon strip":"条漫模式",
+"Fit page":"适应页面",
+"Fit width":"适应宽度",
+"Actual size":"实际大小",
+"Left to right":"从左往右",
+"Right to left (manga)":"从右往左（日漫）",
+"Cover on its own":"封面单独显示",
+"Pair from page 1":"从第 1 页开始配对",
+"Page colour":"页面颜色",
+"Black":"黑色",
+"Trim white borders from scanned pages":"裁掉扫描页面的白边",
+"Zoom with Ctrl and the wheel, a pinch, + and −, or a double tap. Direction and spreads are kept for each book.":"用 Ctrl 加滚轮、双指捏合、+ 和 − 或双击来缩放。阅读方向和双页设置会为每本书分别保存。",
+"Fit":"适应方式",
+"Reading direction":"阅读方向",
+"Two-page spreads":"双页展开",
+"Around the page":"页面周围",
+"This page couldn’t be shown.":"无法显示此页面。",
+"Text size, or zoom in comics":"文字大小，或漫画缩放",
+"Whole page (comics)":"整页（漫画）"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",
@@ -368,6 +396,8 @@ patterns:{
 // ── 1.8.0
 "“{}” is back on the shelf, not read.":"《{}》已放回书架，设为未读。",
 // ── 1.8.0,
-// ── 1.8.1
-
+// ── 1.8.1,
+// ── 1.9.0
+"Next: {}":"下一本：{}",
+"Next in the series: {}":"系列下一本：{}"
 }};

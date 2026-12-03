@@ -563,3 +563,6 @@ button.sm{min-height:36px;padding:0 12px;font-size:14px}
 .bakh{font-size:1.05rem;margin:18px 0 4px}
 .iocal{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0}
 .iocal[hidden]{display:none}
+/* All tab: a percentage on every cover. Finished is green, not started and stopped are dark */
+.gpct.done,.tpct.done{background:#2f7d4f;color:#fff}
+.gpct.zero,.tpct.zero,.gpct.stop,.tpct.stop{background:rgba(20,18,16,.78);color:#fff}

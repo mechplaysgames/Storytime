@@ -300,7 +300,35 @@ strings:{
 // ── 1.8.0
 "Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"Per ongeluk een boek als gelezen gemarkeerd? ‘Niet gelezen’ op de kaart zet het terug op de plank.",
 // ── 1.8.1
-"Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.":"Voorlezen gestopt: de stem kon dit boek niet voorlezen. Probeer een andere stem bij Aa → Voorlezen."
+"Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.":"Voorlezen gestopt: de stem kon dit boek niet voorlezen. Probeer een andere stem bij Aa → Voorlezen.",
+// ── 1.9.0
+"The All tab shows how far through every book you are, right on its cover.":"Het tabblad Alle toont op elke cover hoe ver je in het boek bent.",
+"Comics and PDFs: zoom in with a pinch, Ctrl and the wheel, or a double tap, and drag to look around.":"Strips en pdf’s: zoom in door te knijpen, met Ctrl en het scrollwiel of met dubbeltikken, en sleep om rond te kijken.",
+"Manga reads right to left, and two-page spreads start with the cover on its own, like the printed book.":"Manga lees je van rechts naar links, en dubbele pagina’s beginnen met de cover alleen, net als het gedrukte boek.",
+"Double-page splashes fill the screen, and pages load ahead so there’s no wait.":"Afbeeldingen over twee pagina’s vullen het scherm, en pagina’s laden alvast, zonder wachten.",
+"A webtoon strip, fit to width, page pictures to jump around with, and gray or black around the pages.":"Een webtoon-strook, passend in de breedte, paginavoorbeelden om te springen, en grijs of zwart rond de pagina’s.",
+"Trim white borders from scanned pages, and see the page in your bookmarks.":"Snijd witte randen van gescande pagina’s weg, en zie de pagina in je bladwijzers.",
+"At the end of a book, Storytime offers the next one in the series.":"Aan het einde van een boek biedt Storytime het volgende uit de reeks aan.",
+"Comics and PDFs":"Strips en pdf’s",
+"Webtoon strip":"Webtoon-strook",
+"Fit page":"Hele pagina",
+"Fit width":"Passend in de breedte",
+"Actual size":"Werkelijke grootte",
+"Left to right":"Van links naar rechts",
+"Right to left (manga)":"Van rechts naar links (manga)",
+"Cover on its own":"Cover alleen",
+"Pair from page 1":"Koppelen vanaf pagina 1",
+"Page colour":"Paginakleur",
+"Black":"Zwart",
+"Trim white borders from scanned pages":"Witte randen van gescande pagina’s wegsnijden",
+"Zoom with Ctrl and the wheel, a pinch, + and −, or a double tap. Direction and spreads are kept for each book.":"Zoom met Ctrl en het scrollwiel, door te knijpen, met + en − of met dubbeltikken. Leesrichting en dubbele pagina’s worden per boek onthouden.",
+"Fit":"Passend maken",
+"Reading direction":"Leesrichting",
+"Two-page spreads":"Dubbele pagina’s",
+"Around the page":"Rond de pagina",
+"This page couldn’t be shown.":"Deze pagina kon niet worden getoond.",
+"Text size, or zoom in comics":"Tekstgrootte, of zoomen in strips",
+"Whole page (comics)":"Hele pagina (strips)"
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",
@@ -368,6 +396,8 @@ patterns:{
 // ── 1.8.0
 "“{}” is back on the shelf, not read.":"‘{}’ staat weer ongelezen op de plank.",
 // ── 1.8.0,
-// ── 1.8.1
-
+// ── 1.8.1,
+// ── 1.9.0
+"Next: {}":"Volgende: {}",
+"Next in the series: {}":"Volgende uit de reeks: {}"
 }};

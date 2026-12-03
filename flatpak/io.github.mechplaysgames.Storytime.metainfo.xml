@@ -105,6 +105,17 @@
   </keywords>
 
   <releases>
+    <release version="1.9.0" date="2026-12-03">
+      <description>
+        <p>A comic reader, and progress on every cover.</p>
+        <ul>
+          <li>The All tab shows your progress on every book's cover</li>
+          <li>Comics and PDFs: zoom and pan, right-to-left manga, spreads with the cover on its own, full-screen splashes</li>
+          <li>Webtoon strip, fit choices, trimmed scan borders, page pictures and bookmarks with pictures</li>
+          <li>The next book in the series is offered at the end of a book</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.8.1" date="2026-12-03">
       <description>
         <p>Fixes dragging EPUB files onto the Flatpak, and read aloud with some Linux voices.</p>

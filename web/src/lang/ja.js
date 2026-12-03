@@ -300,7 +300,35 @@ strings:{
 // ── 1.8.0
 "Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"間違えて読了にした本は、カードの「未読に戻す」で本棚に戻せます。",
 // ── 1.8.1
-"Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.":"読み上げを止めました。この音声ではこの本を読めませんでした。Aa → 読み上げで別の音声を選んでください。"
+"Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.":"読み上げを止めました。この音声ではこの本を読めませんでした。Aa → 読み上げで別の音声を選んでください。",
+// ── 1.9.0
+"The All tab shows how far through every book you are, right on its cover.":"「すべて」タブで、どの本もどこまで読んだかが表紙に表示されます。",
+"Comics and PDFs: zoom in with a pinch, Ctrl and the wheel, or a double tap, and drag to look around.":"コミックとPDF：ピンチ、Ctrl＋ホイール、ダブルタップで拡大し、ドラッグで見回せます。",
+"Manga reads right to left, and two-page spreads start with the cover on its own, like the printed book.":"マンガは右から左へ読み、見開きは紙の本と同じく表紙だけから始まります。",
+"Double-page splashes fill the screen, and pages load ahead so there’s no wait.":"見開きのイラストは画面いっぱいに表示され、ページは先読みされるので待ち時間がありません。",
+"A webtoon strip, fit to width, page pictures to jump around with, and gray or black around the pages.":"縦読み（Webtoon）、幅に合わせる、ページ一覧から移動、ページの周りをグレーや黒に。",
+"Trim white borders from scanned pages, and see the page in your bookmarks.":"スキャンしたページの白い余白をカットし、しおりにはページの画像が付きます。",
+"At the end of a book, Storytime offers the next one in the series.":"本を読み終えると、シリーズの次の本をおすすめします。",
+"Comics and PDFs":"コミックとPDF",
+"Webtoon strip":"縦読み（Webtoon）",
+"Fit page":"ページに合わせる",
+"Fit width":"幅に合わせる",
+"Actual size":"実寸",
+"Left to right":"左から右",
+"Right to left (manga)":"右から左（マンガ）",
+"Cover on its own":"表紙を単独で",
+"Pair from page 1":"1ページ目から見開き",
+"Page colour":"ページの色",
+"Black":"黒",
+"Trim white borders from scanned pages":"スキャンしたページの白い余白をカット",
+"Zoom with Ctrl and the wheel, a pinch, + and −, or a double tap. Direction and spreads are kept for each book.":"Ctrl＋ホイール、ピンチ、＋と−、ダブルタップで拡大できます。読む向きと見開きは本ごとに保存されます。",
+"Fit":"表示サイズ",
+"Reading direction":"読む向き",
+"Two-page spreads":"見開き",
+"Around the page":"ページの周り",
+"This page couldn’t be shown.":"このページを表示できませんでした。",
+"Text size, or zoom in comics":"文字サイズ（コミックでは拡大）",
+"Whole page (comics)":"ページ全体（コミック）"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",
@@ -368,6 +396,8 @@ patterns:{
 // ── 1.8.0
 "“{}” is back on the shelf, not read.":"「{}」を未読として本棚に戻しました。",
 // ── 1.8.0,
-// ── 1.8.1
-
+// ── 1.8.1,
+// ── 1.9.0
+"Next: {}":"次へ：{}",
+"Next in the series: {}":"シリーズの次：{}"
 }};
