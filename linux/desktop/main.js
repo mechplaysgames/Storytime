@@ -74,12 +74,27 @@ function bounds() {
   try { return JSON.parse(fs.readFileSync(path.join(app.getPath('userData'), 'window.json'), 'utf8')); } catch (e) { return {}; }
 }
 
-async function start() {
+// the window's own words (menu, loading and error screens) in the page's language: its More → Language
+// choice once the page has loaded, the computer's language before that
+const TEXT = {
+  en: { edit: 'Edit', view: 'View', reload: 'Reload', full: 'Toggle Full Screen', quit: 'Quit', undo: 'Undo', redo: 'Redo', cut: 'Cut', copy: 'Copy', paste: 'Paste', all: 'Select All', zin: 'Zoom In', zout: 'Zoom Out', zreset: 'Actual Size', dev: 'Toggle Developer Tools', opening: 'Opening your library…', failed: 'Storytime couldn’t start its library. Close this window and try again.' },
+  es: { edit: 'Edición', view: 'Ver', reload: 'Recargar', full: 'Pantalla completa', quit: 'Salir', undo: 'Deshacer', redo: 'Rehacer', cut: 'Cortar', copy: 'Copiar', paste: 'Pegar', all: 'Seleccionar todo', zin: 'Acercar', zout: 'Alejar', zreset: 'Tamaño real', dev: 'Herramientas de desarrollo', opening: 'Abriendo tu biblioteca…', failed: 'Storytime no pudo iniciar su biblioteca. Cierra esta ventana e inténtalo de nuevo.' },
+  ru: { edit: 'Правка', view: 'Вид', reload: 'Перезагрузить', full: 'Во весь экран', quit: 'Выйти', undo: 'Отменить', redo: 'Повторить', cut: 'Вырезать', copy: 'Копировать', paste: 'Вставить', all: 'Выделить всё', zin: 'Увеличить', zout: 'Уменьшить', zreset: 'Обычный размер', dev: 'Инструменты разработчика', opening: 'Открываем библиотеку…', failed: 'Storytime не смог открыть библиотеку. Закройте окно и попробуйте снова.' },
+  fr: { edit: 'Édition', view: 'Affichage', reload: 'Recharger', full: 'Plein écran', quit: 'Quitter', undo: 'Annuler', redo: 'Rétablir', cut: 'Couper', copy: 'Copier', paste: 'Coller', all: 'Tout sélectionner', zin: 'Zoom avant', zout: 'Zoom arrière', zreset: 'Taille réelle', dev: 'Outils de développement', opening: 'Ouverture de votre bibliothèque…', failed: 'Storytime n’a pas pu ouvrir sa bibliothèque. Fermez cette fenêtre et réessayez.' },
+};
+let lang = 'en';
+const tx = k => (TEXT[lang] || TEXT.en)[k];
+function setMenu(code) {
+  lang = code || String(app.getLocale() || 'en').slice(0, 2).toLowerCase();
   Menu.setApplicationMenu(Menu.buildFromTemplate([
-    { label: 'Storytime', submenu: [{ role: 'reload' }, { role: 'togglefullscreen' }, { type: 'separator' }, { role: 'quit' }] },
-    { role: 'editMenu' },
-    { label: 'View', submenu: [{ role: 'zoomIn' }, { role: 'zoomOut' }, { role: 'resetZoom' }, { type: 'separator' }, { role: 'toggleDevTools' }] },
+    { label: 'Storytime', submenu: [{ role: 'reload', label: tx('reload') }, { role: 'togglefullscreen', label: tx('full') }, { type: 'separator' }, { role: 'quit', label: tx('quit') }] },
+    { label: tx('edit'), submenu: [{ role: 'undo', label: tx('undo') }, { role: 'redo', label: tx('redo') }, { type: 'separator' }, { role: 'cut', label: tx('cut') }, { role: 'copy', label: tx('copy') }, { role: 'paste', label: tx('paste') }, { role: 'selectAll', label: tx('all') }] },
+    { label: tx('view'), submenu: [{ role: 'zoomIn', label: tx('zin') }, { role: 'zoomOut', label: tx('zout') }, { role: 'resetZoom', label: tx('zreset') }, { type: 'separator' }, { role: 'toggleDevTools', label: tx('dev') }] },
   ]));
+}
+
+async function start() {
+  setMenu();
   const b = bounds();
   win = new BrowserWindow({
     width: b.width || 1280, height: b.height || 860, x: b.x, y: b.y, minWidth: 420, minHeight: 500,
@@ -91,18 +106,22 @@ async function start() {
   win.on('close', () => {
     try { fs.writeFileSync(path.join(app.getPath('userData'), 'window.json'), JSON.stringify({ ...win.getNormalBounds(), maximized: win.isMaximized() })); } catch (e) { }
   });
-  win.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent('<!doctype html><title>Storytime</title><body style="font:16px system-ui;background:#f7f4ee;color:#5a5348;display:grid;place-items:center;height:100vh;margin:0">Opening your library…</body>'));
+  win.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent('<!doctype html><title>Storytime</title><body style="font:16px system-ui;background:#f7f4ee;color:#5a5348;display:grid;place-items:center;height:100vh;margin:0">' + tx('opening') + '</body>'));
 
   startServer();
   server = await waitForServer();
   if (!server) {
-    win.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent('<!doctype html><title>Storytime</title><body style="font:16px system-ui;margin:3em">Storytime couldn’t start its library. Close this window and try again.</body>'));
+    win.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent('<!doctype html><title>Storytime</title><body style="font:16px system-ui;margin:3em">' + tx('failed') + '</body>'));
     if (smoke) { console.log('SMOKE FAIL: server did not start'); app.exit(1); }
     return;
   }
   const origin = () => `http://127.0.0.1:${server.port}`;
   // links to websites open in your normal browser, not in this window
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  win.webContents.on('did-finish-load', () => {
+    if (!win.webContents.getURL().startsWith(origin())) return;
+    win.webContents.executeJavaScript("typeof I18N==='object'?I18N.lang:''").then(l => { if (l && l !== lang) setMenu(l); }).catch(() => {});
+  });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith(origin())) { e.preventDefault(); if (/^https?:/.test(url)) shell.openExternal(url); } });
   if (smoke) {
     win.webContents.on('did-finish-load', async () => {

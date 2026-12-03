@@ -86,7 +86,7 @@ PDF and Kindle files can be added to the catalog but not read in the app. DRM-pr
 ### Make it yours
 - **Rename** your library to anything you like.
 - **Seven animated themes:** Beach, Forest, Mountains, Volcano, Patio, Campfire and Galaxy, each with day and night scenes. Or keep the plain Classic look.
-- **In English, Spanish or Russian:** chosen automatically from your computer's language, or under More → Language. More languages are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md#translations).
+- **In English, Spanish, Russian or French:** chosen automatically from your computer's language, or under More → Language. More languages are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md#translations).
 - **Back up or restore** everything in one file.
 
 ![The Galaxy theme on the For you page, with the library renamed](docs/theme-galaxy-1.1.png)

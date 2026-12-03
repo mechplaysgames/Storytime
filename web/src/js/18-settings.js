@@ -59,7 +59,7 @@ async function restoreBackup(text){
 }
 
 /* ---------- version ---------- */
-const APP_VERSION='1.3.0';
+const APP_VERSION='1.4.0';
 $('appVer').textContent=APP_VERSION;
 const REPO='mechplaysgames/Storytime';
 const PLATFORM=window.__STORYTIME_STANDALONE?(/Windows/.test(navigator.userAgent)?'Windows app':/Macintosh|Mac OS X/.test(navigator.userAgent)?'Mac app':'Linux AppImage'):'Claude artifact';

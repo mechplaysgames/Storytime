@@ -142,6 +142,10 @@ th{font-size:12.5px;text-transform:none}
  #addBtn{flex:1}
  .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
  .stat{border-top:1px solid var(--line)}.stat:nth-child(-n+3){border-top:0}.stat:nth-child(4){border-left:0}
+ /* the reading-goal tile (2nd) gets two columns, so its words don't wrap into a narrow strip in longer languages */
+ .stats:has(>.sgoalc:nth-child(2)) .sgoalc{grid-column:span 2}
+ .stats:has(>.sgoalc:nth-child(2)) .stat:nth-child(3){border-top:1px solid var(--line);border-left:0}
+ .stats:has(>.sgoalc:nth-child(2)) .stat:nth-child(4){border-left:1px solid var(--line)}
 }
 @media(max-width:600px){
  .shelf{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;max-height:none;padding-bottom:0}

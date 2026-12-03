@@ -105,6 +105,17 @@
   </keywords>
 
   <releases>
+    <release version="1.4.0" date="2026-12-02">
+      <description>
+        <p>Storytime now speaks Russian and French too.</p>
+        <ul>
+          <li>Russian and French translations, chosen from your computer's language or under More → Language</li>
+          <li>The reader no longer jumps back a page on phones near the end of a chapter</li>
+          <li>Goodreads books read more than once are tagged as rereads on import</li>
+          <li>Translated pages are as quick as English ones, even with thousands of books</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.3.0" date="2026-12-02">
       <description>
         <p>Storytime now speaks Spanish.</p>

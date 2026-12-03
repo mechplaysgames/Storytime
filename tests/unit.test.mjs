@@ -452,3 +452,12 @@ test('translations: Russian picks the word form that goes with the number', () =
   assert.equal(tr('Library'), 'Библиотека');
   assert.equal(tr('Lord of the Flies'), null);
 });
+
+test('translations: French uses the singular for 0 and 1', () => {
+  const { tr } = language('fr');
+  assert.equal(tr('0 books'), '0 livre');
+  assert.equal(tr('1 books'), '1 livre');
+  assert.equal(tr('2 books'), '2 livres');
+  assert.equal(tr('Showing 3 of 31 books'), '3 sur 31 livres');
+  assert.equal(tr('Lord of the Flies'), null);
+});

@@ -37,9 +37,8 @@ const I18N=(()=>{
  let plural=null;
  function form(num,forms){const n=parseFloat(String(num).replace(/[^\d.]/g,''))||0;
   if(!plural)try{plural=new Intl.PluralRules(lang)}catch(e){return forms[forms.length-1]}
-  const order=plural.resolvedOptions().pluralCategories.filter(c=>c!=='zero'&&c!=='two'),cat=plural.select(n),i=order.indexOf(cat);
-  const want=['one','few','many','other'].filter(c=>order.includes(c)).indexOf(cat);
-  return forms[want>=0&&want<forms.length?want:i>=0&&i<forms.length?i:forms.length-1]}
+  const cat=plural.select(n),want=['one','few','many','other'].filter(c=>c==='other'||plural.resolvedOptions().pluralCategories.includes(c)).indexOf(cat);
+  return forms[Math.min(want<0?forms.length-1:want,forms.length-1)]}
  function fill(to,caps){let i=0;return to.replace(/\{(\d*|n|d)((?:\|[^|}]*)+)?\}/g,(_,n,f)=>{
   if(f){const c=caps[/\d/.test(n)?+n-1:0];return form(c,f.slice(1).split('|'))}
   const c=caps[/\d/.test(n)?+n-1:i++];return c==null?'':c})}

@@ -1,8 +1,13 @@
 # Changelog
 
-## Unreleased
+## 1.4.0 (December 2, 2026)
 
-- **Russian:** chosen automatically when your computer is set to Russian, or under **More → Language**. Words that change with the number (1 книга, 3 книги, 5 книг) follow Russian grammar. Like the Spanish, it was made by machine with Claude and is waiting for a native speaker's check.
+- **Russian and French:** both are chosen automatically from your computer's language, or under **More → Language**. Words that change with the number follow each language's grammar (1 книга, 3 книги, 5 книг; 0 livre, 2 livres). Like the Spanish, they were made by machine with Claude and are waiting for native speakers to check them: see the pinned [Discussions](https://github.com/mechplaysgames/Storytime/discussions).
+- Russian headings use Literata, because the heading font has no Cyrillic letters.
+- The Desktop app's menu, and its loading and error screens, follow the chosen language. So do the few pages the app's server shows by itself (for example when a phone's link has expired).
+- Translated pages are as quick as English ones, even with thousands of books. Text is now translated just before the app measures anything, so a big list is laid out once instead of twice.
+- On phones, the reading-goal tile is two columns wide, so longer words in other languages don't squeeze it.
+- The website lists the languages.
 - The More menu no longer runs off the left of the window when a longer tagline moves the buttons onto their own row.
 - **Fixed: the reader could jump back a page on phones.** Near the end of a chapter, the line under the page (page number and time left) could wrap onto a second line for a moment, which shrank the page and re-flowed the book, so a page turn sometimes landed a page or two back. That line now always stays on one line.
 - **Fixed: Goodreads rereads were lost on import.** Goodreads only exports how many times you read a book, not when, so a book read more than once now gets the **reread** tag (shown on the Years page) instead of nothing.

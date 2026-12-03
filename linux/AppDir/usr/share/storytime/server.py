@@ -318,6 +318,15 @@ def phone_info():
     return {"on": bool(PHONE.get("on")) and bool(port), "port": port, "ips": ips, "links": links}
 
 
+# the few pages the server shows by itself (phone links, another account's window), in the browser's language
+SERVER_TEXT = {
+    "en": ["This link has expired. On your computer, open Storytime, then <b>More → Use on your phone</b>, and scan the new code.", "To open your library on this phone, go to your computer, open Storytime, choose <b>More → Use on your phone</b>, and scan the code with this phone’s camera.", "This library belongs to another account on this computer, or its window has expired. Open Storytime from its app icon to see your own library."],
+    "es": ["Este enlace ha caducado. En tu ordenador, abre Storytime, elige <b>Más → Usar en el móvil</b> y escanea el código nuevo.", "Para abrir tu biblioteca en este móvil, ve a tu ordenador, abre Storytime, elige <b>Más → Usar en el móvil</b> y escanea el código con la cámara de este móvil.", "Esta biblioteca pertenece a otra cuenta de este ordenador, o su ventana ha caducado. Abre Storytime desde su icono para ver tu propia biblioteca."],
+    "ru": ["Срок действия ссылки истёк. На компьютере откройте Storytime, выберите <b>Ещё → На телефоне</b> и отсканируйте новый код.", "Чтобы открыть библиотеку на этом телефоне, откройте Storytime на компьютере, выберите <b>Ещё → На телефоне</b> и отсканируйте код камерой телефона.", "Эта библиотека принадлежит другой учётной записи на этом компьютере, или её окно устарело. Откройте Storytime через значок программы, чтобы увидеть свою библиотеку."],
+    "fr": ["Ce lien a expiré. Sur votre ordinateur, ouvrez Storytime, choisissez <b>Plus → Utiliser sur votre téléphone</b> et scannez le nouveau code.", "Pour ouvrir votre bibliothèque sur ce téléphone, allez sur votre ordinateur, ouvrez Storytime, choisissez <b>Plus → Utiliser sur votre téléphone</b> et scannez le code avec l’appareil photo de ce téléphone.", "Cette bibliothèque appartient à un autre compte de cet ordinateur, ou sa fenêtre a expiré. Ouvrez Storytime depuis son icône pour voir votre propre bibliothèque."],
+}
+
+
 class Server(ThreadingHTTPServer):
     daemon_threads = True
 
@@ -326,6 +335,13 @@ class Server(ThreadingHTTPServer):
 
 
 class H(BaseHTTPRequestHandler):
+    def _text(self, i):
+        for part in (self.headers.get("Accept-Language") or "").lower().split(","):
+            code = part.strip()[:2]
+            if code in SERVER_TEXT:
+                return SERVER_TEXT[code][i]
+        return SERVER_TEXT["en"][i]
+
     server_version = "Storytime/1.0"
 
     def log_message(self, *a):
@@ -378,12 +394,12 @@ class H(BaseHTTPRequestHandler):
             if p.startswith("/pair/"):
                 if PHONE.get("on") and PHONE.get("secret") and secrets.compare_digest(p[6:], PHONE["secret"]):
                     return self._send(302, "", "text/plain", {"Location": "/", "Set-Cookie": "stl_%d=%s; Path=/; Max-Age=34560000; HttpOnly; SameSite=Lax" % (LAN["port"], PHONE["secret"])})
-                return self._send(403, '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Storytime</title><body style="font:17px system-ui;margin:2em;max-width:30em">This link has expired. On your computer, open Storytime, then <b>More → Use on your phone</b>, and scan the new code.</body>', "text/html; charset=utf-8")
+                return self._send(403, '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Storytime</title><body style="font:17px system-ui;margin:2em;max-width:30em">' + self._text(0) + '</body>', "text/html; charset=utf-8")
             if p in ("/api/library", "/api/phone"):
                 return self._send(403, "")
         if p in ("/", "/index.html") and self.lan:
             if not self._authed():
-                return self._send(403, '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Storytime</title><body style="font:17px system-ui;margin:2em;max-width:30em">To open your library on this phone, go to your computer, open Storytime, choose <b>More → Use on your phone</b>, and scan the code with this phone’s camera.</body>', "text/html; charset=utf-8")
+                return self._send(403, '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Storytime</title><body style="font:17px system-ui;margin:2em;max-width:30em">' + self._text(1) + '</body>', "text/html; charset=utf-8")
             try:
                 with open(os.path.join(HERE, "index.html"), "rb") as f:
                     return self._send(200, f.read(), "text/html; charset=utf-8")
@@ -397,7 +413,7 @@ class H(BaseHTTPRequestHandler):
                     extra["Set-Cookie"] = "%s=%s; Path=/; HttpOnly; SameSite=Strict" % (cookie_name(), TOKEN)
                 return self._send(302, "", "text/plain", extra)
             if not self._authed():
-                return self._send(403, '<!doctype html><meta charset="utf-8"><title>Storytime</title><body style="font:16px system-ui;margin:3em;max-width:34em">This library belongs to another account on this computer, or its window has expired. Open Storytime from its app icon to see your own library.</body>', "text/html; charset=utf-8")
+                return self._send(403, '<!doctype html><meta charset="utf-8"><title>Storytime</title><body style="font:16px system-ui;margin:3em;max-width:34em">' + self._text(2) + '</body>', "text/html; charset=utf-8")
             with open(os.path.join(HERE, "index.html"), "rb") as f:
                 return self._send(200, f.read(), "text/html; charset=utf-8")
         if p in ("/icon.png", "/favicon.ico", "/shim.js"):

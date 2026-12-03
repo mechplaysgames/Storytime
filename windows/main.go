@@ -405,6 +405,25 @@ func send(w http.ResponseWriter, code int, ctype string, body []byte) {
 	w.Write(body)
 }
 
+// the few pages the server shows by itself (phone links, another account's window), in the browser's language
+var serverText = map[string][3]string{
+	"en": {"This link has expired. On your computer, open Storytime, then <b>More → Use on your phone</b>, and scan the new code.", "To open your library on this phone, go to your computer, open Storytime, choose <b>More → Use on your phone</b>, and scan the code with this phone’s camera.", "This library belongs to another account on this computer, or its window has expired. Open Storytime from its program icon to see your own library."},
+	"es": {"Este enlace ha caducado. En tu ordenador, abre Storytime, elige <b>Más → Usar en el móvil</b> y escanea el código nuevo.", "Para abrir tu biblioteca en este móvil, ve a tu ordenador, abre Storytime, elige <b>Más → Usar en el móvil</b> y escanea el código con la cámara de este móvil.", "Esta biblioteca pertenece a otra cuenta de este ordenador, o su ventana ha caducado. Abre Storytime desde su icono para ver tu propia biblioteca."},
+	"ru": {"Срок действия ссылки истёк. На компьютере откройте Storytime, выберите <b>Ещё → На телефоне</b> и отсканируйте новый код.", "Чтобы открыть библиотеку на этом телефоне, откройте Storytime на компьютере, выберите <b>Ещё → На телефоне</b> и отсканируйте код камерой телефона.", "Эта библиотека принадлежит другой учётной записи на этом компьютере, или её окно устарело. Откройте Storytime через значок программы, чтобы увидеть свою библиотеку."},
+	"fr": {"Ce lien a expiré. Sur votre ordinateur, ouvrez Storytime, choisissez <b>Plus → Utiliser sur votre téléphone</b> et scannez le nouveau code.", "Pour ouvrir votre bibliothèque sur ce téléphone, allez sur votre ordinateur, ouvrez Storytime, choisissez <b>Plus → Utiliser sur votre téléphone</b> et scannez le code avec l’appareil photo de ce téléphone.", "Cette bibliothèque appartient à un autre compte de cet ordinateur, ou sa fenêtre a expiré. Ouvrez Storytime depuis son icône pour voir votre propre bibliothèque."},
+}
+
+func pageText(r *http.Request, i int) string {
+	for _, part := range strings.Split(strings.ToLower(r.Header.Get("Accept-Language")), ",") {
+		if code := strings.TrimSpace(part); len(code) >= 2 {
+			if t, ok := serverText[code[:2]]; ok {
+				return t[i]
+			}
+		}
+	}
+	return serverText["en"][i]
+}
+
 func handler(w http.ResponseWriter, r *http.Request) {
 	if !okHost(r) {
 		send(w, 403, "text/plain", nil)
@@ -423,7 +442,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 				http.Redirect(w, r, "/", http.StatusFound)
 				return
 			}
-			send(w, 403, "text/html; charset=utf-8", []byte(page+`This link has expired. On your computer, open Storytime, then <b>More → Use on your phone</b>, and scan the new code.</body>`))
+			send(w, 403, "text/html; charset=utf-8", []byte(page+pageText(r, 0)+`</body>`))
 			return
 		}
 		if p == "/api/library" || p == "/api/phone" || p == "/api/quit" {
@@ -432,7 +451,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		}
 		if r.Method == "GET" && (p == "/" || p == "/index.html") {
 			if !authed(r) {
-				send(w, 403, "text/html; charset=utf-8", []byte(page+`To open your library on this phone, go to your computer, open Storytime, choose <b>More → Use on your phone</b>, and scan the code with this phone’s camera.</body>`))
+				send(w, 403, "text/html; charset=utf-8", []byte(page+pageText(r, 1)+`</body>`))
 				return
 			}
 			b, _ := web.ReadFile("web/index.html")
@@ -450,7 +469,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if !authed(r) {
-			send(w, 403, "text/html; charset=utf-8", []byte(`<!doctype html><meta charset="utf-8"><title>Storytime</title><body style="font:16px system-ui;margin:3em;max-width:34em">This library belongs to another account on this computer, or its window has expired. Open Storytime from its program icon to see your own library.</body>`))
+			send(w, 403, "text/html; charset=utf-8", []byte(`<!doctype html><meta charset="utf-8"><title>Storytime</title><body style="font:16px system-ui;margin:3em;max-width:34em">`+pageText(r, 2)+`</body>`))
 			return
 		}
 		b, _ := web.ReadFile("web/index.html")
