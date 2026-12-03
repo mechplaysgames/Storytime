@@ -25,6 +25,8 @@ body.reading{overflow:hidden}
 .rdchap{max-width:30%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:var(--rd-ink)}
 .rdpct{font-variant-numeric:tabular-nums;min-width:3ch;text-align:right}
 .rdinfo{flex-basis:100%;display:flex;justify-content:space-between;gap:12px}
+/* one line only: if this wrapped, the page area would change height and the book would re-flow mid-read */
+.rdinfo>span{white-space:nowrap}.rdinfo>#rdPageInfo{flex:none}.rdinfo>#rdTime{min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:right}
 .rdset{position:absolute;top:56px;right:10px;z-index:8;width:min(420px,calc(100vw - 20px));max-height:calc(100% - 70px);overflow:auto;background:var(--rd-bg,var(--bg));color:var(--rd-ink);border:1px solid var(--rd-line);border-radius:14px;padding:14px 16px;box-shadow:0 16px 40px -12px rgba(0,0,0,.35);display:grid;gap:14px;font-size:14px}
 .rdsetg{display:grid;gap:8px}.rdsetg .lab{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--rd-mut)}
 .rdset .chips{display:flex;flex-wrap:wrap;gap:6px}.rdset .chips button,.seg2 button,.pagec button{border:1px solid var(--rd-line);background:none;color:inherit;border-radius:9px;padding:6px 10px;cursor:pointer;font-size:14px}

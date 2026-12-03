@@ -4,6 +4,9 @@
 
 - **Russian:** chosen automatically when your computer is set to Russian, or under **More → Language**. Words that change with the number (1 книга, 3 книги, 5 книг) follow Russian grammar. Like the Spanish, it was made by machine with Claude and is waiting for a native speaker's check.
 - The More menu no longer runs off the left of the window when a longer tagline moves the buttons onto their own row.
+- **Fixed: the reader could jump back a page on phones.** Near the end of a chapter, the line under the page (page number and time left) could wrap onto a second line for a moment, which shrank the page and re-flowed the book, so a page turn sometimes landed a page or two back. That line now always stays on one line.
+- **Fixed: Goodreads rereads were lost on import.** Goodreads only exports how many times you read a book, not when, so a book read more than once now gets the **reread** tag (shown on the Years page) instead of nothing.
+- The reader's own text (page counts, time left, settings, bookmarks and notes) is now translated too.
 
 ## 1.3.0 (December 2, 2026)
 

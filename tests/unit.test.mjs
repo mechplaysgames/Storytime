@@ -148,6 +148,14 @@ const imp = load(slice('function parseCSV(', "$('importBtn').onclick="), ['parse
   "const GENRE_SET=new Set(['Mystery & thriller','Science fiction','Fantasy']);const canonGenre=g=>({mystery:'Mystery & thriller','sci fi':'Science fiction',fantasy:'Fantasy'})[String(g).toLowerCase()]||'';");
 const rowsOf = csv => imp.parseCSV(csv);
 
+test('Goodreads export: a book read more than once is tagged as a reread', () => {
+  const head = 'Book Id,Title,Author,My Rating,Date Read,Bookshelves,Exclusive Shelf,Read Count\n';
+  const { books: [a, b, c] } = imp.importRows(rowsOf(head + '1,Twice,Ann,5,2024/03/14,,read,2\n2,Once,Ben,4,2024/01/02,,read,1\n3,Already,Cy,4,2024/01/02,re-read,read,3\n'));
+  assert.ok(a.tags.includes('reread'), JSON.stringify(a.tags));
+  assert.ok(!b.tags.includes('reread'));
+  assert.equal(c.tags.filter(t => /re ?read/.test(t)).length, 1);   // a re-read shelf isn't doubled up
+});
+
 test('Goodreads export: shelves, ratings, review, dates, ISBN and format come across', () => {
   const csv = '﻿Book Id,Title,Author,Author l-f,Additional Authors,ISBN,ISBN13,My Rating,Average Rating,Publisher,Binding,Number of Pages,Year Published,Original Publication Year,Date Read,Date Added,Bookshelves,Bookshelves with positions,Exclusive Shelf,My Review,Spoiler,Private Notes,Read Count,Owned Copies\n' +
     '1,The Lighthouse Ledger,Ada Testwright,"Testwright, Ada",,"=""0123456789""","=""9780123456786""",4,4.10,Example Press,Paperback,320,2019,2018,2024/03/02,2024/01/15,"favorites, mystery",,read,Loved it.<br/><br/>Would reread.,,Signed copy,1,1\n' +

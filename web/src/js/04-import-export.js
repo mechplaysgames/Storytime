@@ -38,7 +38,7 @@ function importRows(rows){
   location:ix('location','shelf location'),added:ix('date added','added','added at','added on','created at'),
   finished:ix('date read','last date read','finished','date finished','finish date','finished at','finished on','date completed','completed','end date','read date'),
   datesRead:ix('dates read'),started:ix('started','date started','start date','started at','started on'),progress:ix('progress'),
-  mode:ix('mode'),format:ix('format','binding','edition format','reading format','read format'),series:ix('series','series name'),moods:ix('moods','mood'),pace:ix('pace'),seriesN:ix('seriesn','series number','series index','series #','number in series','book number')};
+  mode:ix('mode'),format:ix('format','binding','edition format','reading format','read format'),series:ix('series','series name'),moods:ix('moods','mood'),pace:ix('pace'),seriesN:ix('seriesn','series number','series index','series #','number in series','book number'),readCount:ix('read count')};
  // dates as written: "2024/03/14", "2024-3-4", "2024-03-14T00:00:00+00:00" keep their day in every time zone
  const dt=v=>{const t=String(v||'').trim();if(!t)return null;const m=t.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
   if(m){const y=+m[1],mo=+m[2],da=+m[3];return mo>=1&&mo<=12&&da>=1&&da<=31?`${m[1]}-${String(mo).padStart(2,'0')}-${String(da).padStart(2,'0')}`:null}
@@ -57,6 +57,8 @@ function importRows(rows){
   // shelves (Goodreads), tags (StoryGraph, Calibre) become your tags; ones that are just the genre are left out
   // a favourites shelf is never the genre, but it is worth keeping as a tag
   const tagsIn=shelvesAll.filter(x=>x!==genre&&(!SHELF_SKIP.test(x)||/^favou?rites?$/i.test(x))).map(x=>x.replace(/-/g,' ')).filter(x=>!(GENRE_SET.has(canonGenre(x,''))&&canonGenre(x,'').toLowerCase()===x.toLowerCase()));
+  // Goodreads only counts readings (no dates for the earlier ones): mark the book as a reread instead
+  if(+g('readCount')>=2&&!reads.length&&!tagsIn.some(x=>/^re[- ]?read(s|ing)?$/i.test(x)))tagsIn.push('reread');
   const st=g('shelf').toLowerCase();
   const status=IMPORT_STATUS[st]||IMPORT_STATUS[st.replace(/_/g,'-')]||IMPORT_STATUS[st.replace(/[_-]+/g,' ')]||'unread';
   const added=dt(g('added'));
