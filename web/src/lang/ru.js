@@ -421,7 +421,9 @@ strings:{
 "Define works offline in the desktop apps, with a dictionary of 126,000 English words.":"«Значение» работает без интернета в настольных приложениях, со словарём из 126 000 английских слов.",
 "Read further on your phone? The book offers to jump to your place from the other device.":"Читали дальше на телефоне? Книга предложит перейти к месту с другого устройства.",
 "A Keep reading row at the top of the All tab, a summary of today’s reading when you close a book, and missing numbers in a series.":"Ряд «Продолжить чтение» вверху вкладки «Все», итог сегодняшнего чтения при закрытии книги и недостающие номера в серии.",
-"Problems come with a Copy details button for bug reports, and phones keep the screen on while you read.":"У сообщений о проблемах есть кнопка «Скопировать подробности» для отчётов об ошибках, а телефоны не гасят экран во время чтения."
+"Problems come with a Copy details button for bug reports, and phones keep the screen on while you read.":"У сообщений о проблемах есть кнопка «Скопировать подробности» для отчётов об ошибках, а телефоны не гасят экран во время чтения.",
+// ── 2.0.0
+
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
@@ -513,5 +515,7 @@ patterns:{
 "{n} books ready.":"Готово {} {1|книга|книги|книг}.",
 "{n} books ready ({n} new).":"Готово {1} {1|книга|книги|книг} (новых: {2}).",
 "🎧 Listen to “{}”":"🎧 Слушать «{}»",
-"📖 Read “{}”":"📖 Читать «{}»"
+"📖 Read “{}”":"📖 Читать «{}»",
+// ── 2.0.0
+"Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"«{}» добавлен, но его не удалось переместить в «Added to Storytime». Проверьте, может ли Storytime сохранять в папку входящих."
 }};

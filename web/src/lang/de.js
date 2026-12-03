@@ -425,7 +425,9 @@ strings:{
 "Define works offline in the desktop apps, with a dictionary of 126,000 English words.":"Nachschlagen funktioniert in den Desktop-Apps offline, mit einem Wörterbuch von 126.000 englischen Wörtern.",
 "Read further on your phone? The book offers to jump to your place from the other device.":"Auf dem Handy weitergelesen? Das Buch bietet an, zur Stelle vom anderen Gerät zu springen.",
 "A Keep reading row at the top of the All tab, a summary of today’s reading when you close a book, and missing numbers in a series.":"Eine Weiterlesen-Reihe oben im Tab Alle, eine Zusammenfassung des heutigen Lesens beim Schließen eines Buchs und fehlende Nummern einer Reihe.",
-"Problems come with a Copy details button for bug reports, and phones keep the screen on while you read.":"Probleme haben einen Knopf „Details kopieren“ für Fehlermeldungen, und Handys lassen den Bildschirm beim Lesen an."
+"Problems come with a Copy details button for bug reports, and phones keep the screen on while you read.":"Probleme haben einen Knopf „Details kopieren“ für Fehlermeldungen, und Handys lassen den Bildschirm beim Lesen an.",
+// ── 2.0.0
+
 },
 patterns:{
 "{n}nd read":"{}. Lektüre","{n}rd read":"{}. Lektüre","{n}th read":"{}. Lektüre","{n}st read":"{}. Lektüre","right on pace · {n} to go":"genau im Plan · noch {}","{n} short":"{} zu wenig","Reading goal for {n}:":"Leseziel für {}:","Books to read in {n}":"Bücher, die du {} lesen willst",
@@ -517,5 +519,7 @@ patterns:{
 "{n} books ready.":"{} {1|Buch bereit|Bücher bereit}.",
 "{n} books ready ({n} new).":"{1} {1|Buch bereit|Bücher bereit} ({2} {2|neu|neu}).",
 "🎧 Listen to “{}”":"🎧 „{}“ anhören",
-"📖 Read “{}”":"📖 „{}“ lesen"
+"📖 Read “{}”":"📖 „{}“ lesen",
+// ── 2.0.0
+"Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"„{}“ hinzugefügt, konnte aber nicht nach „Added to Storytime“ verschoben werden. Prüfe, ob Storytime im Eingangsordner speichern darf."
 }};

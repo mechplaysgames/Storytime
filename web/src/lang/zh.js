@@ -420,7 +420,9 @@ strings:{
 "Define works offline in the desktop apps, with a dictionary of 126,000 English words.":"查词在桌面应用中可离线使用,内置 12.6 万个英语单词的词典。",
 "Read further on your phone? The book offers to jump to your place from the other device.":"在手机上读得更远了?书会提示你跳到另一台设备的位置。",
 "A Keep reading row at the top of the All tab, a summary of today’s reading when you close a book, and missing numbers in a series.":"全部标签顶部的“继续阅读”一栏、合上书时的今日阅读小结,以及系列中缺少的序号。",
-"Problems come with a Copy details button for bug reports, and phones keep the screen on while you read.":"出现问题时有“复制详情”按钮方便报告错误,手机在阅读时也保持屏幕常亮。"
+"Problems come with a Copy details button for bug reports, and phones keep the screen on while you read.":"出现问题时有“复制详情”按钮方便报告错误,手机在阅读时也保持屏幕常亮。",
+// ── 2.0.0
+
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",
@@ -512,5 +514,7 @@ patterns:{
 "{n} books ready.":"{} 本书已就绪。",
 "{n} books ready ({n} new).":"{} 本书已就绪(新增 {} 本)。",
 "🎧 Listen to “{}”":"🎧 收听《{}》",
-"📖 Read “{}”":"📖 阅读《{}》"
+"📖 Read “{}”":"📖 阅读《{}》",
+// ── 2.0.0
+"Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"已添加“{}”,但无法移到“Added to Storytime”。请检查 Storytime 能否在收件文件夹中保存。"
 }};

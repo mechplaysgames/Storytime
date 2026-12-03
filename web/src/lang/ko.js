@@ -420,7 +420,9 @@ strings:{
 "Define works offline in the desktop apps, with a dictionary of 126,000 English words.":"뜻 찾기가 데스크톱 앱에서 오프라인으로 작동하며, 영어 단어 12만 6천 개 사전이 들어 있습니다.",
 "Read further on your phone? The book offers to jump to your place from the other device.":"휴대폰에서 더 읽으셨나요? 책이 다른 기기의 위치로 이동하도록 제안합니다.",
 "A Keep reading row at the top of the All tab, a summary of today’s reading when you close a book, and missing numbers in a series.":"전체 탭 맨 위의 이어 읽기 줄, 책을 닫을 때 보이는 오늘 독서 요약, 시리즈에서 빠진 번호.",
-"Problems come with a Copy details button for bug reports, and phones keep the screen on while you read.":"문제가 생기면 세부 정보 복사 버튼으로 버그를 신고할 수 있고, 휴대폰에서도 읽는 동안 화면이 꺼지지 않습니다."
+"Problems come with a Copy details button for bug reports, and phones keep the screen on while you read.":"문제가 생기면 세부 정보 복사 버튼으로 버그를 신고할 수 있고, 휴대폰에서도 읽는 동안 화면이 꺼지지 않습니다.",
+// ── 2.0.0
+
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",
@@ -512,5 +514,7 @@ patterns:{
 "{n} books ready.":"책 {}권이 준비되었습니다.",
 "{n} books ready ({n} new).":"책 {}권이 준비되었습니다(새 책 {}권).",
 "🎧 Listen to “{}”":"🎧 “{}” 듣기",
-"📖 Read “{}”":"📖 “{}” 읽기"
+"📖 Read “{}”":"📖 “{}” 읽기",
+// ── 2.0.0
+"Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"“{}”을(를) 추가했지만 “Added to Storytime”으로 옮기지 못했습니다. Storytime이 받은 파일 폴더에 저장할 수 있는지 확인하세요."
 }};

@@ -420,7 +420,9 @@ strings:{
 "Define works offline in the desktop apps, with a dictionary of 126,000 English words.":"意味を調べる はデスクトップアプリでオフラインで使え、12万6千語の英語辞書が付いています。",
 "Read further on your phone? The book offers to jump to your place from the other device.":"スマホで先まで読みましたか? 本が別のデバイスの位置へ移動するよう提案します。",
 "A Keep reading row at the top of the All tab, a summary of today’s reading when you close a book, and missing numbers in a series.":"すべてタブの上に「続きを読む」の列、本を閉じたときの今日の読書のまとめ、シリーズの抜けている番号。",
-"Problems come with a Copy details button for bug reports, and phones keep the screen on while you read.":"問題が起きたときは「詳細をコピー」ボタンでバグを報告でき、スマホでも読書中は画面が消えません。"
+"Problems come with a Copy details button for bug reports, and phones keep the screen on while you read.":"問題が起きたときは「詳細をコピー」ボタンでバグを報告でき、スマホでも読書中は画面が消えません。",
+// ── 2.0.0
+
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",
@@ -512,5 +514,7 @@ patterns:{
 "{n} books ready.":"{}冊の準備ができました。",
 "{n} books ready ({n} new).":"{}冊の準備ができました(新規 {}冊)。",
 "🎧 Listen to “{}”":"🎧 「{}」を聴く",
-"📖 Read “{}”":"📖 「{}」を読む"
+"📖 Read “{}”":"📖 「{}」を読む",
+// ── 2.0.0
+"Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"「{}」を追加しましたが、「Added to Storytime」に移動できませんでした。Storytime が受信フォルダーに保存できるか確認してください。"
 }};

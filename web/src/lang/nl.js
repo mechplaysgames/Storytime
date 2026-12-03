@@ -420,7 +420,9 @@ strings:{
 "Define works offline in the desktop apps, with a dictionary of 126,000 English words.":"Opzoeken werkt offline in de desktop-apps, met een woordenboek van 126.000 Engelse woorden.",
 "Read further on your phone? The book offers to jump to your place from the other device.":"Verder gelezen op je telefoon? Het boek biedt aan naar je plek op het andere apparaat te springen.",
 "A Keep reading row at the top of the All tab, a summary of today’s reading when you close a book, and missing numbers in a series.":"Een rij Verder lezen boven aan het tabblad Alle, een samenvatting van het lezen van vandaag als je een boek sluit, en ontbrekende nummers in een reeks.",
-"Problems come with a Copy details button for bug reports, and phones keep the screen on while you read.":"Problemen hebben een knop Details kopiëren voor foutmeldingen, en telefoons houden het scherm aan terwijl je leest."
+"Problems come with a Copy details button for bug reports, and phones keep the screen on while you read.":"Problemen hebben een knop Details kopiëren voor foutmeldingen, en telefoons houden het scherm aan terwijl je leest.",
+// ── 2.0.0
+
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",
@@ -512,5 +514,7 @@ patterns:{
 "{n} books ready.":"{} {1|boek klaar|boeken klaar}.",
 "{n} books ready ({n} new).":"{1} {1|boek klaar|boeken klaar} ({2} nieuw).",
 "🎧 Listen to “{}”":"🎧 “{}” beluisteren",
-"📖 Read “{}”":"📖 “{}” lezen"
+"📖 Read “{}”":"📖 “{}” lezen",
+// ── 2.0.0
+"Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"“{}” toegevoegd, maar kon het niet naar “Added to Storytime” verplaatsen. Controleer of Storytime in de inboxmap mag opslaan."
 }};

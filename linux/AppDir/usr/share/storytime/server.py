@@ -318,7 +318,10 @@ def inbox_files(d):
         fp = os.path.join(d, n)
         if n.startswith(".") or not n.lower().endswith(INBOX_EXT) or not os.path.isfile(fp):
             continue
-        st = os.stat(fp)
+        try:
+            st = os.stat(fp)
+        except OSError:
+            continue  # moved or deleted while we looked
         if st.st_size == 0 or time.time() - st.st_mtime < 3:
             continue
         out.append({"name": n, "size": st.st_size})
@@ -385,7 +388,10 @@ def inbox_mark_done(name):
     if not os.path.exists(fp):
         return 200, {}
     dest = os.path.join(os.path.dirname(fp), INBOX_DONE)
-    os.makedirs(dest, exist_ok=True)
+    try:
+        os.makedirs(dest, exist_ok=True)
+    except OSError as e:
+        return 500, {"error": str(e)}
     base, ext = os.path.splitext(name)
     target, i = os.path.join(dest, name), 2
     while os.path.exists(target):

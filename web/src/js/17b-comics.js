@@ -22,7 +22,7 @@ function cvLearn(i,w,h){const cv=RD.cv;if(!cv||!w||!h)return;const was=cv.sizes.
  if(cv.mode==='double'&&(!was||(was.w>was.h*1.05)!==(w>h*1.05))&&cvWide(i)){clearTimeout(cv.reflowT);cv.reflowT=setTimeout(()=>cvBuild(true),60)}}
 const cvWide=i=>{const s=RD.cv&&RD.cv.sizes.get(i);return !!s&&s.w>s.h*1.05};
 async function cvURL(i){const doc=RD.doc;let u=await doc.url(i);
- if(RS.ctrim){const c=cvTrimCache.get(RD.id+':'+i);if(c)return c.url;try{const t=await cvTrimmed(u);if(t){cvTrimCache.set(RD.id+':'+i,{url:t});u=t}}catch(e){}}
+ if(RS.ctrim&&!doc.textOK){const c=cvTrimCache.get(RD.id+':'+i);if(c)return c.url;try{const t=await cvTrimmed(u);if(t){cvTrimCache.set(RD.id+':'+i,{url:t});u=t}}catch(e){}}
  return u}
 // white (or black) margins around a scanned page: find where the picture starts and cut the rest off
 async function cvTrimmed(src){

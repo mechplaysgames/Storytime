@@ -267,7 +267,8 @@ async function openReader(id){
   $('rdErrCopy').onclick=async()=>{try{await navigator.clipboard.writeText(rep);toast('Details copied. Paste them into More → Report a problem.')}catch(err){prompt('Copy these details for your report:',rep)}};return}
  if(RD.doc.guessToc&&RD.doc.toc.length<Math.min(4,Math.ceil(RD.doc.spine.length/2))){try{const g=await RD.doc.guessToc();if(g.length>RD.doc.toc.length)RD.doc.toc=g}catch(e){}}
  rdEl().classList.toggle('pics',RD.doc.kind==='pics');rdEl().classList.remove('pdftext');
- if(RD.doc.fmt==='pdf'){const d=RD.doc;d.hasText().then(v=>{if(RD.doc===d)rdEl().classList.toggle('pdftext',v)}).catch(()=>{})}
+ // a PDF with words: known before the first page is drawn (its pages aren't trimmed, so the words stay on them)
+ if(RD.doc.fmt==='pdf'){try{RD.doc.textOK=await RD.doc.hasText()}catch(e){}rdEl().classList.toggle('pdftext',!!RD.doc.textOK)}
  RD.total=RD.doc.sizes.reduce((a,c)=>a+c,0);RD.cum=[];let c=0;for(const x of RD.doc.sizes){RD.cum.push(c);c+=x}
  // start where you left off: saved place, else the progress you'd logged
  let s=0,f=0;const p=cleanPos(b.pos);

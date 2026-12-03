@@ -425,7 +425,9 @@ strings:{
 "Define works offline in the desktop apps, with a dictionary of 126,000 English words.":"Définir fonctionne hors ligne dans les applications de bureau, avec un dictionnaire de 126 000 mots anglais.",
 "Read further on your phone? The book offers to jump to your place from the other device.":"Vous avez lu plus loin sur votre téléphone ? Le livre propose d’aller à la position de l’autre appareil.",
 "A Keep reading row at the top of the All tab, a summary of today’s reading when you close a book, and missing numbers in a series.":"Une rangée Reprendre la lecture en haut de l’onglet Tous, un résumé de la lecture du jour en fermant un livre, et les numéros manquants d’une série.",
-"Problems come with a Copy details button for bug reports, and phones keep the screen on while you read.":"Les problèmes ont un bouton Copier les détails pour les signalements, et les téléphones gardent l’écran allumé pendant la lecture."
+"Problems come with a Copy details button for bug reports, and phones keep the screen on while you read.":"Les problèmes ont un bouton Copier les détails pour les signalements, et les téléphones gardent l’écran allumé pendant la lecture.",
+// ── 2.0.0
+
 },
 patterns:{
 "{n}nd read":"{}e lecture","{n}rd read":"{}e lecture","{n}th read":"{}e lecture","{n}st read":"{}e lecture","right on pace · {n} to go":"pile dans les temps · encore {}","{n} short":"il en manquait {}","Reading goal for {n}:":"Objectif de lecture pour {} :","Books to read in {n}":"Livres à lire en {}",
@@ -517,5 +519,7 @@ patterns:{
 "{n} books ready.":"{} {1|livre prêt|livres prêts}.",
 "{n} books ready ({n} new).":"{1} {1|livre prêt|livres prêts} ({2} {2|nouveau|nouveaux}).",
 "🎧 Listen to “{}”":"🎧 Écouter « {} »",
-"📖 Read “{}”":"📖 Lire « {} »"
+"📖 Read “{}”":"📖 Lire « {} »",
+// ── 2.0.0
+"Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"« {} » ajouté, mais impossible de le déplacer dans « Added to Storytime ». Vérifiez que Storytime peut enregistrer dans le dossier de réception."
 }};

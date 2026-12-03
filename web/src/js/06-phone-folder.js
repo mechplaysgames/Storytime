@@ -130,7 +130,11 @@ async function inbCheck(){if(inbBusy||!canEdit||!assets||document.hidden)return;
   const got=[];for(const f of want){try{const r=await fetch('/api/inbox/file?name='+encodeURIComponent(f.name),{headers:{'X-Storytime':'1'}});if(r.ok)got.push(new File([await r.blob()],f.name))}catch(e){}}
   if(!got.length)return;
   const res=await addReadable(got);
-  for(const f of got){if(res&&res.ok.has(f.name))await inbApi('POST','/done',{name:f.name}).catch(()=>{});else inbTries.set(f.name,(inbTries.get(f.name)||0)+1)}
+  for(const f of got){if(res&&res.ok.has(f.name)){
+    // added: move it aside; if the folder won't let us, don't add it again every few seconds
+    const r=await inbApi('POST','/done',{name:f.name}).catch(()=>({ok:false}));
+    if(!r.ok){inbTries.set(f.name,9);toast(`Added “${f.name}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.`)}}
+   else inbTries.set(f.name,(inbTries.get(f.name)||0)+1)}
  }catch(e){}finally{inbBusy=false}}
 $('libClose').onclick=()=>$('libf').classList.remove('on');
 $('libf').addEventListener('click',e=>{if(e.target===$('libf'))$('libf').classList.remove('on')});

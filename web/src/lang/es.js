@@ -418,7 +418,9 @@ strings:{
 "Define works offline in the desktop apps, with a dictionary of 126,000 English words.":"Definir funciona sin conexión en las apps de escritorio, con un diccionario de 126.000 palabras en inglés.",
 "Read further on your phone? The book offers to jump to your place from the other device.":"¿Has leído más en el móvil? El libro te ofrece saltar a la posición del otro dispositivo.",
 "A Keep reading row at the top of the All tab, a summary of today’s reading when you close a book, and missing numbers in a series.":"Una fila Seguir leyendo arriba en la pestaña Todos, un resumen de la lectura de hoy al cerrar un libro y los números que faltan de una serie.",
-"Problems come with a Copy details button for bug reports, and phones keep the screen on while you read.":"Los problemas vienen con un botón Copiar detalles para informar de errores, y los móviles mantienen la pantalla encendida mientras lees."
+"Problems come with a Copy details button for bug reports, and phones keep the screen on while you read.":"Los problemas vienen con un botón Copiar detalles para informar de errores, y los móviles mantienen la pantalla encendida mientras lees.",
+// ── 2.0.0
+
 },
 patterns:{
 "{n}nd read":"{}.ª lectura","{n}rd read":"{}.ª lectura","{n}th read":"{}.ª lectura","{n}st read":"{}.ª lectura","right on pace · {n} to go":"justo a tiempo · faltan {}","{n} short":"faltaron {}","Reading goal for {n}:":"Objetivo de lectura para {}:","Books to read in {n}":"Libros para leer en {}",
@@ -510,5 +512,7 @@ patterns:{
 "{n} books ready.":"{} {1|libro listo|libros listos}.",
 "{n} books ready ({n} new).":"{1} {1|libro listo|libros listos} ({2} {2|nuevo|nuevos}).",
 "🎧 Listen to “{}”":"🎧 Escuchar “{}”",
-"📖 Read “{}”":"📖 Leer “{}”"
+"📖 Read “{}”":"📖 Leer “{}”",
+// ── 2.0.0
+"Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"Se añadió “{}”, pero no se pudo mover a “Added to Storytime”. Comprueba que Storytime puede guardar en la carpeta de entrada."
 }};

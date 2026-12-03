@@ -425,7 +425,9 @@ strings:{
 "Define works offline in the desktop apps, with a dictionary of 126,000 English words.":"Definir funciona offline nos apps de desktop, com um dicionário de 126.000 palavras em inglês.",
 "Read further on your phone? The book offers to jump to your place from the other device.":"Leu mais no celular? O livro oferece pular para a posição do outro dispositivo.",
 "A Keep reading row at the top of the All tab, a summary of today’s reading when you close a book, and missing numbers in a series.":"Uma fileira Continuar lendo no topo da aba Todos, um resumo da leitura de hoje ao fechar um livro e os números que faltam numa série.",
-"Problems come with a Copy details button for bug reports, and phones keep the screen on while you read.":"Problemas vêm com um botão Copiar detalhes para relatar bugs, e celulares mantêm a tela ligada enquanto você lê."
+"Problems come with a Copy details button for bug reports, and phones keep the screen on while you read.":"Problemas vêm com um botão Copiar detalhes para relatar bugs, e celulares mantêm a tela ligada enquanto você lê.",
+// ── 2.0.0
+
 },
 patterns:{
 "{n}nd read":"{}ª leitura","{n}rd read":"{}ª leitura","{n}th read":"{}ª leitura","{n}st read":"{}ª leitura","right on pace · {n} to go":"no ritmo certo · faltam {}","{n} short":"faltaram {}","Reading goal for {n}:":"Meta de leitura para {}:","Books to read in {n}":"Livros para ler em {}",
@@ -517,5 +519,7 @@ patterns:{
 "{n} books ready.":"{} {1|livro pronto|livros prontos}.",
 "{n} books ready ({n} new).":"{1} {1|livro pronto|livros prontos} ({2} {2|novo|novos}).",
 "🎧 Listen to “{}”":"🎧 Ouvir “{}”",
-"📖 Read “{}”":"📖 Ler “{}”"
+"📖 Read “{}”":"📖 Ler “{}”",
+// ── 2.0.0
+"Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"“{}” adicionado, mas não foi possível movê-lo para “Added to Storytime”. Verifique se o Storytime pode salvar na pasta de entrada."
 }};
