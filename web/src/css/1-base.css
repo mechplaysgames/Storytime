@@ -566,3 +566,12 @@ button.sm{min-height:36px;padding:0 12px;font-size:14px}
 /* All tab: a percentage on every cover. Finished is green, not started and stopped are dark */
 .gpct.done,.tpct.done{background:#2f7d4f;color:#fff}
 .gpct.zero,.tpct.zero,.gpct.stop,.tpct.stop{background:rgba(20,18,16,.78);color:#fff}
+/* Keep reading */
+.keep{margin:4px 0 18px}.keep h2{font-size:17px;margin:0 0 10px}
+.kcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.kcard{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.kcard .kcv{width:44px;flex:none;border-radius:3px;box-shadow:0 4px 10px -6px rgba(0,0,0,.4)}
+.kbody{flex:1;min-width:0;display:grid;gap:3px}.kbody b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px}.kbody>span:not(.kbar){color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kbar{display:block;height:4px;border-radius:2px;background:var(--line);overflow:hidden}.kbar i{display:block;height:100%;background:var(--acc)}
+.kcard .kp{font-size:12px;color:var(--mut)}
+.sergap{font-size:13.5px;color:var(--mut);margin:-2px 0 8px}.sbk.miss .lnk{font-size:12.5px;padding:0;margin-top:2px}

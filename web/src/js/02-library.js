@@ -108,6 +108,13 @@ const rowHTML=b=>`<tr data-id="${esc(b.id)}" tabindex="0"${selMode&&selIds.has(b
 // on the All tab every cover shows how far through it you are: 0% not started, 100% finished
 const pctBadge=(b,cls)=>{if(libTab!=='library')return '';const p=pct(b);
  const k=b.status==='read'?'done':b.status==='dnf'?'stop':p>0?'':'zero';return `<span class="${cls}${k?' '+k:''}">${Math.round(p)}%</span>`};
+// Keep reading: the books you last had open in the reader, one tap from where you stopped (All tab only)
+function renderKeep(){const row=$('keepRow');if(!row)return;
+ const on=libTab==='library'&&!$('q').value&&!$('fGenre').value&&!$('fTag').value;
+ const list=on?[...books.entries()].filter(([,b])=>b.file&&b.pos&&b.status!=='read'&&b.status!=='dnf'&&pct(b)<100).sort((x,y)=>String(y[1].updated||'').localeCompare(String(x[1].updated||''))).slice(0,3):[];
+ row.hidden=!list.length;if(!list.length){$('keepCards').innerHTML='';return}
+ $('keepCards').innerHTML=list.map(([id,b])=>{const p=Math.round(pct(b));return `<div class="kcard">${coverHTML(b,'kcv')}<div class="kbody"><b>${esc(b.title)}</b>${b.author?`<span>${esc(b.author)}</span>`:''}
+  <span class="kbar" role="img" aria-label="${p}% read"><i style="width:${p}%"></i></span><span class="kp">${p}%</span></div><button type="button" class="pri sm" data-keep="${esc(id)}">📖 Continue</button></div>`}).join('')}
 const gridHTML=b=>{const p=pct(b),inProg=b.status==='reading'||(p>0&&p<100&&b.status!=='read'&&b.status!=='dnf');
   const cls=[b.status==='wishlist'||b.status==='interested'?'wish':'',b.status==='dnf'?'dnf':''].filter(Boolean).join(' ');
   return `<div class="gc ${cls}${selMode&&selIds.has(b.id)?' sel':''}" role="button" tabindex="0" data-id="${esc(b.id)}" aria-label="${esc(b.title+(b.author?' by '+b.author:'')+', '+STATUS[b.status]+(inProg||libTab==='library'?`, ${Math.round(p)}% read`:''))}">
@@ -145,6 +152,7 @@ function render(){
  $('rows').closest('table').classList.toggle('noloc',!list.some(b=>b.location));
  e.textContent=books.size?($('q').value||$('fGenre').value||$('fTag').value?'No books match these filters.':LTAB_EMPTY[libTab]||'No books match these filters.'):(canEdit?'Your catalog is empty. Add a book, or import a list or a Goodreads export.':'This library has no books yet.');
  renderReading();
+ renderKeep();
  renderNext();
  renderSeries();
  renderLoans();
@@ -266,8 +274,10 @@ function renderSeries(){
     <div class="acts">${(desk||mcpNS)?`<button type="button" class="sm" data-serlook${busy?' disabled':''}>${busy?'Looking…':net?'Look again online':'Find the other books'}</button>`:''}</div></div>
    <div class="serbar" aria-hidden="true"><i style="width:${e.total?Math.round(e.read/e.total*100):0}%"></i></div>
    ${nextTxt?`<div class="sernext">${nextTxt}</div>`:''}
+   ${(()=>{const gaps=e.missing.filter(m=>m.n!=null&&m.n<=Math.max(0,...e.books.map(b=>b.seriesN||0))).map(m=>serNum(m.n));
+    return gaps.length?`<div class="sergap">${esc(`Missing from your library: ${gaps.join(', ')}`)}</div>`:''})()}
    <div class="serrowb">${items.map(x=>x.b?`<button type="button" class="sbk${x.b.status==='read'?' done':''}" data-id="${esc(x.b.id)}" aria-label="${esc((serNum(x.n)?serNum(x.n)+' ':'')+x.b.title+', '+STATUS[x.b.status])}">${x.n!=null?`<span class="n">${esc(serNum(x.n))}</span>`:''}${coverHTML(x.b)}<span class="t">${esc(x.b.title)}</span><span class="st">${esc(stTxt(x.b))}</span></button>`
-    :`<div class="sbk miss" data-t="${esc(x.m.t)}" data-a="${esc(e.author)}" data-n="${x.n??''}" data-y="${x.m.y||''}">${x.m.t?coverHTML({title:x.m.t,author:e.author}):`<div class="ph">${esc(serNum(x.n))}</div>`}${x.m.t&&x.n!=null?`<span class="n">${esc(serNum(x.n))}</span>`:''}<span class="t">${esc(x.m.t||'Missing')}</span><span class="st">${x.m.t?(x.m.y?esc(x.m.y)+' · ':'')+'Not in library':'You don’t have this one'}</span>
+    :`<div class="sbk miss" data-t="${esc(x.m.t)}" data-a="${esc(e.author)}" data-n="${x.n??''}" data-y="${x.m.y||''}">${x.m.t?coverHTML({title:x.m.t,author:e.author}):`<div class="ph">${esc(serNum(x.n))}</div>`}${x.m.t&&x.n!=null?`<span class="n">${esc(serNum(x.n))}</span>`:''}<span class="t">${esc(x.m.t||'Missing')}</span><span class="st">${x.m.t?(x.m.y?esc(x.m.y)+' · ':'')+'Not in library':'You don’t have this one'}</span>${!x.m.t?`<button type="button" class="lnk sm" data-serfind="${esc(e.name+(x.n!=null?' '+serNum(x.n):''))}">Look it up</button>`:''}
      ${x.m.t&&canEdit?`<select data-seradd aria-label="Add ${esc(x.m.t)}"><option value="">+ Add…</option><option value="tbr">To be read</option><option value="wishlist">Wishlist</option><option value="interested">Interested</option><option value="unread">On my shelf</option></select>`:''}</div>`).join('')}</div>
    ${net&&net.note?`<p class="hint">${esc(net.note)}</p>`:''}
   </div>`}).join('')
@@ -403,3 +413,8 @@ async function markDone(id){
 }
 $('rlist').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-v]')){const id=e.target.closest('.rc').dataset.id,b=books.get(id);setProgress(id,b&&b.mode==='time'?parseHM(e.target.value):e.target.value)}});
 
+
+$('keepCards').addEventListener('click',e=>{const b=e.target.closest('[data-keep]');if(b)openReader(b.dataset.keep)});
+
+// a gap in a series: search for it (in your library and online)
+$('serList').addEventListener('click',e=>{const b=e.target.closest('[data-serfind]');if(b){e.stopPropagation();openSearch(b.dataset.serfind)}},true);

@@ -234,6 +234,16 @@ function toastAct(msg,label,fn){
  clearTimeout(toastT);$('toastMsg').textContent=msg;undoFn=null;actFn=fn;$('toastBtn').textContent=label;$('toastBtn').hidden=false;
  $('toast').classList.add('on');toastT=setTimeout(()=>$('toast').classList.remove('on'),10000);
 }
+// what went wrong, in enough detail to fix it: shown nowhere, copied for a bug report
+function errText(e,depth=0){if(!e||depth>2)return '';if(typeof e!=='object')return String(e);
+ const line=String(e.stack||'').split('\n').find(l=>/\d+:\d+/.test(l))||'';
+ return [e.name&&e.name!=='Error'?e.name:'',e.message||'',e.code?`code ${e.code}`:'',e.status?`status ${e.status}`:'',line.trim()].filter(Boolean).join(' · ')+(e.cause?` ← ${errText(e.cause,depth+1)}`:'')}
+function errReport(what,items){return [`Storytime ${typeof APP_VERSION!=='undefined'?APP_VERSION:''} · ${typeof PLATFORM!=='undefined'?PLATFORM:''} · ${navigator.userAgent}`,what,...items].join('\n')}
+const fileDesc=f=>f?`${f.name} (${(f.size/1048576).toFixed(2)} MB, ${f.type||'no type'})`:'';
+// a note about something that failed, with the details one click away
+function toastErr(msg,what,items){const rep=errReport(what,items);console.warn(rep);
+ toastAct(msg,'Copy details',async()=>{try{await navigator.clipboard.writeText(rep);toast('Details copied. Paste them into More → Report a problem.')}
+  catch(e){prompt('Copy these details for your report:',rep)}})}
 $('toastBtn').onclick=async()=>{if(actFn){const f=actFn;actFn=null;$('toast').classList.remove('on');f();return}
  const f=undoFn;undoFn=null;$('toast').classList.remove('on');if(f){try{await f();toast('Restored.')}catch(e){toast('Could not undo.')}}};
 

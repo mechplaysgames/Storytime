@@ -302,14 +302,14 @@ $('ebFile').addEventListener('change',async e=>{const f=e.target.files[0];e.targ
 // many files: add each as an e-book on the shelf
 // EPUB and text files go straight onto the shelf, ready to read; a book you already have gets the file
 async function addReadable(files){
- const done=[],errs=[];
+ const done=[],errs=[],why=[];
  for(const [i,f] of files.entries()){
   toast(files.length>1?`Reading ${i+1} of ${files.length}: ${f.name}`:`Opening ${f.name}…`);
-  let m;try{m=await readEbook(f)}catch(e){errs.push(f.name);continue}
+  let m;try{m=await readEbook(f)}catch(e){errs.push(f.name);why.push(`${fileDesc(f)}: reading it: ${errText(e)}`);continue}
   const sameAuthor=b=>!m.author||!b.author||splitAuthors(b.author).some(a=>splitAuthors(m.author).some(x=>entKey(x)===entKey(a)));
   const hit=[...books.entries()].find(([,b])=>normT(b.title)===normT(m.title)&&sameAuthor(b));
   if(hit&&hit[1].file){done.push({id:hit[0],title:hit[1].title,had:true});continue}
-  let file=null;try{file=await uploadBookFile(f)}catch(e){errs.push(`${f.name} (${e&&e.message||'couldn’t be kept'})`);continue}
+  let file=null;try{file=await uploadBookFile(f)}catch(e){errs.push(`${f.name} (${e&&e.message||'couldn’t be kept'})`);why.push(`${fileDesc(f)}: keeping it: ${errText(e)}`);continue}
   if(hit){const [id,b]=hit;await put(id,clean({...b,file,pos:null,format:b.format||'E-book'}));done.push({id,title:b.title,attached:true});continue}
   let cover='';if(m.cover&&assets){try{cover=(await assets.upload(await toCoverBlob(m.cover),{type:'image/jpeg'})).id}catch(e){}}
   const id=newId();await put(id,clean({...Object.fromEntries(EB_FIELDS.map(k=>[k,m[k]])),format:'E-book',status:'unread',cover,file}));done.push({id,title:m.title,added:true});
@@ -319,7 +319,9 @@ async function addReadable(files){
  if(done.length===1){const d=done[0];
   toastAct((d.added?`Added “${d.title}” — ready to read.`:d.attached?`“${d.title}” was already on your shelf — it’s ready to read now.`:`“${d.title}” is already on your shelf and ready to read.`)+bad,'📖 Read now',()=>openReader(d.id))}
  else if(done.length){const a=done.filter(d=>d.added).length;toastAct(`${done.length} books ready to read${a&&a<done.length?` (${a} new)`:''}.`+bad,`📖 Read “${done[0].title.slice(0,24)}”`,()=>openReader(done[0].id))}
- else toast(bad.trim()||'Nothing to add.');
+ else if(!why.length)toast(bad.trim()||'Nothing to add.');
+ // anything that went wrong comes with its details, for a bug report
+ if(why.length)setTimeout(()=>toastErr(done.length?bad.trim():bad.trim()||'Nothing to add.','Adding ebook files',why),done.length?10500:0);
 }
 async function addEbooks(files){
  files=[...files].filter(f=>EB_RE.test(f.name)||/epub|pdf|mobipocket|text\/plain/.test(f.type));
@@ -331,17 +333,18 @@ async function addEbooks(files){
  files=rest;
  if(files.length===1&&!readable.length){openBook();await ebookIntoForm(files[0]);return}
  const have=new Set([...books.values()].map(b=>(b.title+'|'+b.author).toLowerCase()));
- let added=0,skipped=0,failed=[],fileErr='';
+ let added=0,skipped=0,failed=[],fileErr='';const why=[];
  for(const [i,f] of files.entries()){
   toast(`Reading ${i+1} of ${files.length}: ${f.name}`);
   try{const m=await readEbook(f);const key=(m.title+'|'+m.author).toLowerCase();if(have.has(key)){skipped++;continue}
    let cover='';if(m.cover&&assets){try{cover=(await assets.upload(await toCoverBlob(m.cover),{type:'image/jpeg'})).id}catch(e){}}
-   let file=null;try{file=await uploadBookFile(f)}catch(e){fileErr=e&&e.message}
+   let file=null;try{file=await uploadBookFile(f)}catch(e){fileErr=e&&e.message;why.push(`${fileDesc(f)}: keeping it: ${errText(e)}`)}
    const b=clean({...Object.fromEntries(EB_FIELDS.map(k=>[k,m[k]])),format:'E-book',status:'unread',cover,file});
    await put(newId(),b);have.add(key);added++;if(col)await new Promise(r=>setTimeout(r,150));
-  }catch(e){failed.push(f.name)}
+  }catch(e){failed.push(f.name);why.push(`${fileDesc(f)}: reading it: ${errText(e)}`)}
  }
- toast(`Added ${added} ebook${added===1?'':'s'}`+(skipped?` · ${skipped} already in your library`:'')+(failed.length?` · couldn’t read ${failed.length}`:'')+'.'+(fileErr?' '+fileErr:''));
+ const sum=`Added ${added} ebook${added===1?'':'s'}`+(skipped?` · ${skipped} already in your library`:'')+(failed.length?` · couldn’t read ${failed.length}`:'')+'.'+(fileErr?' '+fileErr:'');
+ if(why.length)toastErr(sum,'Adding ebook files',why);else toast(sum);
 }
 $('ebMany').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';await addEbooks(fs)});
 // drag ebook files anywhere onto the page

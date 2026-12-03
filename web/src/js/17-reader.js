@@ -51,7 +51,7 @@ async function uploadBookFile(f){
   const buf=await f.arrayBuffer();let txt=new TextDecoder('utf-8').decode(buf);if((txt.match(/\uFFFD/g)||[]).length>20)txt=new TextDecoder('windows-1252').decode(buf);
   blob=new Blob([txt],{type:'text/plain'})}
  let up;try{up=await assets.upload(blob,{type})}
- catch(e){throw new Error(e&&e.code==='too_large'?'That file is too big to keep here.':e&&e.code==='quota_or_state'?'Storage for this library is full.':'Couldn’t keep that file here'+(e&&e.code?` (${e.code})`:'')+'.')}
+ catch(e){const err=new Error(e&&e.code==='too_large'?'That file is too big to keep here.':e&&e.code==='quota_or_state'?'Storage for this library is full.':'Couldn’t keep that file here'+(e&&e.code?` (${e.code})`:'')+'.');err.cause=e;throw err}
  return {id:up.id,type:t,name:(stripName(String(f.name).replace(/\.[a-z0-9]+$/i,''))||'book')+(String(f.name).match(/\.[a-z0-9]+$/i)||[''])[0],size:f.size};
 }
 // the stored bytes, unpacked if they were stored as base64 text
@@ -64,7 +64,7 @@ async function bookFileBytes(file){
 const cleanFile=f=>f&&/^[A-Za-z0-9_-]{8,64}$/.test(String(f.id||''))&&['epub','txt','cbz','pdf'].includes(f.type)?{id:String(f.id),type:f.type,name:String(f.name||'').slice(0,200),size:Number(f.size)||0}:null;
 const cleanPos=p=>p&&Number.isFinite(Number(p.s))?{s:Math.max(0,Math.floor(Number(p.s))),f:Math.max(0,Math.min(1,Number(p.f)||0)),p:Math.max(0,Math.min(100,Number(p.p)||0))}:null;
 const cleanMarks=a=>Array.isArray(a)?a.filter(x=>x&&x.id).slice(0,500).map(x=>({id:String(x.id).slice(0,40),s:Math.max(0,Math.floor(Number(x.s)||0)),f:Math.max(0,Math.min(1,Number(x.f)||0)),p:Math.max(0,Math.min(100,Number(x.p)||0)),label:String(x.label||'').slice(0,160),at:String(x.at||'')})):[];
-const cleanHls=a=>Array.isArray(a)?a.filter(x=>x&&x.id&&x.q).slice(0,2000).map(x=>({id:String(x.id).slice(0,40),s:Math.max(0,Math.floor(Number(x.s)||0)),o:Math.max(0,Math.floor(Number(x.o)||0)),l:Math.max(1,Math.min(5000,Math.floor(Number(x.l)||1))),
+const cleanHls=a=>Array.isArray(a)?a.filter(x=>x&&x.id&&x.q).slice(0,2000).map(x=>({id:String(x.id).slice(0,40),s:Math.max(0,Math.floor(Number(x.s)||0)),...(Number.isFinite(Number(x.pg))&&x.pg!==null&&x.pg!==''?{pg:Math.max(0,Math.floor(Number(x.pg)))}:{}),o:Math.max(0,Math.floor(Number(x.o)||0)),l:Math.max(1,Math.min(5000,Math.floor(Number(x.l)||1))),
  q:String(x.q).slice(0,5000),c:HL_COLORS[x.c]?x.c:'y',n:String(x.n||'').slice(0,4000),p:Math.max(0,Math.min(100,Number(x.p)||0)),at:String(x.at||'')})):[];
 
 // ---- turning a file into chapters ----
@@ -224,14 +224,20 @@ async function pdfBook(buf){
   const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);
   await pg.render({canvas:c,canvasContext:c.getContext('2d'),viewport:vp}).promise;pg.cleanup();
   const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));c.width=c.height=0;return URL.createObjectURL(b)};
- const busy=new Map();
+ const busy=new Map(),tcs=new Map(),texts=new Map();
  const once=(key,f)=>{if(busy.has(key))return busy.get(key);const p=f().finally(()=>busy.delete(key));busy.set(key,p);return p};
  return {kind:'pics',fmt:'pdf',pageCount:n,...g,
   // sharp enough to zoom into: about twice the screen's height
   async url(i){const c=cache.get(i);if(c)return c.url;return once('u'+i,async()=>{const H=Math.min(4200,Math.max(900,($('rdStage').clientHeight||900)*(devicePixelRatio||1)*2));const u=await render(i,H);cache.set(i,{url:u});return u})},
   async thumb(i){const c=thumbs.get(i);if(c)return c.url;return once('t'+i,async()=>{const u=await render(i,260);thumbs.set(i,{url:u});return u})},
   async size(i){if(sizes.has(i))return sizes.get(i);const pg=await pdf.getPage(i+1);const v=pg.getViewport({scale:1});const s={w:v.width*96/72,h:v.height*96/72};sizes.set(i,s);return s},
-  async text(){return ''},close(){cache.clear();thumbs.clear();try{pdf.destroy()}catch(e){}}};
+  // the words on each page: kept for a few pages (to lay over the pictures) and as plain text for all (to search)
+  async tc(i){if(tcs.has(i))return tcs.get(i);return once('x'+i,async()=>{const pg=await pdf.getPage(i+1);const tc=await pg.getTextContent();const vp=pg.getViewport({scale:1});
+   const r={tc,vp,w:vp.width,h:vp.height};tcs.set(i,r);if(tcs.size>40)tcs.delete(tcs.keys().next().value);if(!texts.has(i))texts.set(i,tc.items.filter(x=>x.str!==undefined).map(x=>x.str).join(''));return r})},
+  async pageText(i){if(texts.has(i))return texts.get(i);await this.tc(i);return texts.get(i)||''},
+  // scanned pages are only pictures: no words to select, search or read aloud
+  async hasText(){for(let i=0;i<Math.min(n,8);i++){try{if((await this.pageText(i)).replace(/\s+/g,'').length>=10)return true}catch(e){}}return false},
+  async text(){return ''},close(){cache.clear();thumbs.clear();tcs.clear();texts.clear();try{pdf.destroy()}catch(e){}}};
 }
 
 // ---- the reader window ----
@@ -249,9 +255,12 @@ async function openReader(id){
   const buf=await bookFileBytes(b.file);
   if(RD.doc&&RD.doc.close)RD.doc.close();cvClose();
   RD.doc=b.file.type==='epub'?await epubBook(buf):b.file.type==='cbz'?await cbzBook(buf):b.file.type==='pdf'?await pdfBook(buf):txtBook(buf);
- }catch(e){$('rdStage').innerHTML=`<div class="rdload">${esc(e&&e.message||'This book couldn’t be opened.')}</div>`;return}
+ }catch(e){$('rdStage').innerHTML=`<div class="rdload"><div>${esc(e&&e.message||'This book couldn’t be opened.')}<br><button type="button" class="lnk" id="rdErrCopy">Copy details</button></div></div>`;
+  const rep=errReport('Opening a book in the reader',[`${b.file.name} (${b.file.type}, ${(b.file.size/1048576).toFixed(2)} MB)`,errText(e)]);
+  $('rdErrCopy').onclick=async()=>{try{await navigator.clipboard.writeText(rep);toast('Details copied. Paste them into More → Report a problem.')}catch(err){prompt('Copy these details for your report:',rep)}};return}
  if(RD.doc.guessToc&&RD.doc.toc.length<Math.min(4,Math.ceil(RD.doc.spine.length/2))){try{const g=await RD.doc.guessToc();if(g.length>RD.doc.toc.length)RD.doc.toc=g}catch(e){}}
- rdEl().classList.toggle('pics',RD.doc.kind==='pics');
+ rdEl().classList.toggle('pics',RD.doc.kind==='pics');rdEl().classList.remove('pdftext');
+ if(RD.doc.fmt==='pdf'){const d=RD.doc;d.hasText().then(v=>{if(RD.doc===d)rdEl().classList.toggle('pdftext',v)}).catch(()=>{})}
  RD.total=RD.doc.sizes.reduce((a,c)=>a+c,0);RD.cum=[];let c=0;for(const x of RD.doc.sizes){RD.cum.push(c);c+=x}
  // start where you left off: saved place, else the progress you'd logged
  let s=0,f=0;const p=cleanPos(b.pos);
@@ -263,10 +272,22 @@ async function openReader(id){
 }
 function rdFromOverall(x){const t=x*RD.total;let s=0;for(let i=0;i<RD.cum.length;i++)if(RD.cum[i]<=t)s=i;return [s,Math.max(0,Math.min(0.999,(t-RD.cum[s])/(RD.doc.sizes[s]||1)))]}
 const rdOverall=()=>RD.total?Math.min(1,(RD.cum[RD.s]+RD.f*RD.doc.sizes[RD.s])/RD.total):0;
+// closing a book: how today has gone, in one line
+function readingToday(){const t=today(),act=activity();let mins=0,pages=0;
+ for(const b of books.values()){mins+=minsOn(b,t,t);
+  const log=(b.log||[]).filter(x=>x.d<=t).sort((x,y)=>x.d.localeCompare(y.d)),i=log.findIndex(x=>x.d===t);
+  if(i>=0&&b.pages){const before=i>0?log[i-1].p:0;pages+=Math.max(0,Math.round((log[i].p-before)/100*b.pages))}}
+ let streak=0;const c=new Date();if(!act[ymd(c)])c.setDate(c.getDate()-1);
+ while(act[ymd(c)]&&Object.keys(act[ymd(c)]).some(id=>books.has(id))){streak++;c.setDate(c.getDate()-1)}
+ return {mins:Math.round(mins),pages,streak}}
+function rdDaySummary(){if(!RS.log)return;const r=readingToday();if(r.mins<1&&!r.pages)return;
+ // each piece translated on its own, then the sentence around them
+ const parts=[r.mins>=1?I18N.t(`${hm(r.mins)} of reading`):'',r.pages?I18N.t(r.pages===1?'1 page':`${r.pages} pages`):'',r.streak>1?I18N.t(`a ${r.streak}-day streak`):''].filter(Boolean);
+ toast(I18N.t(`Today: ${parts.join(' · ')}.`))}
 function closeReader(){
- if(!RD.open)return;clearTimeout(rdRelayT);rdSpeakStop();rdAutoStop();rdTick();rdLogTime();rdWakeOff();rdSavePos(true);RD.open=false;$('rdKeys').hidden=true;rdEl().classList.remove('pics');
+ if(!RD.open)return;clearTimeout(rdRelayT);rdSpeakStop();rdAutoStop();rdTick();rdLogTime();rdWakeOff();rdSavePos(true);RD.open=false;$('rdKeys').hidden=true;rdEl().classList.remove('pics','pdftext');
  rdEl().hidden=true;document.body.classList.remove('reading');$('rdStage').innerHTML='';cvClose();
- if(RD.doc&&RD.doc.close)RD.doc.close();RD.doc=null;
+ if(RD.doc&&RD.doc.close)RD.doc.close();RD.doc=null;setTimeout(rdDaySummary,900);
  try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
  render();
 }
@@ -470,7 +491,7 @@ function rdRenderPanel(){
   p.innerHTML=bm.length?`<ul class="rdlist">${bm.map(m=>`<li><button type="button" class="rdjump" data-bm="${esc(m.id)}"><b>${Math.round(m.p)}%</b> ${esc(m.label||'Bookmark')}</button>${canEdit?`<button type="button" class="lnk" data-bmdel="${esc(m.id)}" aria-label="Remove bookmark">Remove</button>`:''}</li>`).join('')}</ul>`:'<p class="hint">No bookmarks yet. Use the ribbon at the top to mark a page.</p>';
   if(RD.cv&&bm.length)cvMarkThumbs(p);
  }else if(RD.panel==='notes'){
-  const hl=[...(b.hl||[])].sort((x,y)=>x.s-y.s||x.o-y.o);
+  const hl=[...(b.hl||[])].sort((x,y)=>x.s-y.s||(x.pg||0)-(y.pg||0)||x.o-y.o);
   p.innerHTML=hl.length?`<p class="hint">${hl.length} highlight${hl.length>1?'s':''}. Select text in the book to add more.</p><div class="rdexp"><span>Export</span><button type="button" data-exp="md">Markdown</button><button type="button" data-exp="txt">Text</button></div><ul class="rdlist">${hl.map(h=>`<li class="rdhl"><button type="button" class="rdjump" data-hl="${esc(h.id)}"><span class="sw ${h.c}"></span><span><q>${esc(h.q.length>220?h.q.slice(0,220)+'…':h.q)}</q>${h.n?`<em>${esc(h.n)}</em>`:''}<small>${Math.round(h.p)}%</small></span></button></li>`).join('')}</ul>`
    :'<p class="hint">Select any text in the book to highlight it or add a note.</p>';
  }else if(RD.panel==='search'){
@@ -481,12 +502,17 @@ function rdRenderPanel(){
 let rdFindToken=0;
 async function rdSearch(q){q=q.trim();const out=$('rdFindRes');if(q.length<2){out.innerHTML='<p class="hint">Type at least two letters.</p>';return}
  const tok=++rdFindToken;out.innerHTML='<p class="hint">Searching…</p>';const res=[];const ql=q.toLowerCase();
- for(let s=0;s<RD.doc.spine.length&&res.length<300;s++){
+ // a PDF: the words of each page, the same text that lies over its picture
+ if(RD.cv&&RD.doc.pageText){const n=RD.doc.pageCount;
+  for(let i=0;i<n&&res.length<300;i++){let t='';try{t=await RD.doc.pageText(i)}catch(e){}if(tok!==rdFindToken)return;const tl=t.toLowerCase();let k=tl.indexOf(ql);
+   while(k>=0&&res.length<300){res.push({pg:i,o:k,pre:t.slice(Math.max(0,k-50),k),hit:t.slice(k,k+q.length),post:t.slice(k+q.length,k+q.length+70)});k=tl.indexOf(ql,k+q.length)}
+   if(i%25===24)out.innerHTML=`<p class="hint">${esc(I18N.t('Searching…'))} ${i+1} / ${n}</p>`}}
+ else for(let s=0;s<RD.doc.spine.length&&res.length<300;s++){
   // search the text exactly as the reader shows it, so the hits line up
   const ch=await RD.doc.chapter(s);const t=ch.html.textContent,tl=t.toLowerCase();let i=tl.indexOf(ql);
   while(i>=0&&res.length<300){res.push({s,o:i,pre:t.slice(Math.max(0,i-50),i),hit:t.slice(i,i+q.length),post:t.slice(i+q.length,i+q.length+70)});i=tl.indexOf(ql,i+q.length)}
   if(tok!==rdFindToken)return}
- out.innerHTML=res.length?`<p class="hint">${res.length>=300?'300+':res.length} result${res.length===1?'':'s'}</p><ul class="rdlist">${res.map((r,k)=>`<li><button type="button" class="rdjump" data-find="${k}"><small>${esc((RD.doc.toc.filter(t=>t.s<=r.s).pop()||{label:''}).label)}</small><span>…${esc(r.pre.replace(/\s+/g,' '))}<mark>${esc(r.hit)}</mark>${esc(r.post.replace(/\s+/g,' '))}…</span></button></li>`).join('')}</ul>`:'<p class="hint">No matches.</p>';
+ out.innerHTML=res.length?`<p class="hint">${res.length>=300?'300+':res.length} result${res.length===1?'':'s'}</p><ul class="rdlist">${res.map((r,k)=>`<li><button type="button" class="rdjump" data-find="${k}"><small>${r.pg!=null?esc(I18N.t(`Page ${r.pg+1}`)):esc((RD.doc.toc.filter(t=>t.s<=r.s).pop()||{label:''}).label)}</small><span>…${esc(r.pre.replace(/\s+/g,' '))}<mark>${esc(r.hit)}</mark>${esc(r.post.replace(/\s+/g,' '))}…</span></button></li>`).join('')}</ul>`:'<p class="hint">No matches.</p>';
  RD.found=res;RD.findLen=q.length;
 }
 $('rdPanelBody').addEventListener('click',async e=>{
@@ -495,23 +521,23 @@ $('rdPanelBody').addEventListener('click',async e=>{
  const t=e.target.closest('[data-toc]');if(t){const x=RD.doc.toc[+t.dataset.toc];await rdLoadChapter(x.s,{frag:x.frag});if(innerWidth<700)rdOpenPanel('');return}
  const bmd=e.target.closest('[data-bmdel]');if(bmd){const b=rdBook();await put(RD.id,clean({...b,bm:(b.bm||[]).filter(m=>m.id!==bmd.dataset.bmdel)}));rdRenderPanel();rdUpdateChrome();return}
  const bm=e.target.closest('[data-bm]');if(bm){const m=(rdBook().bm||[]).find(x=>x.id===bm.dataset.bm);if(m)await rdLoadChapter(m.s,{f:m.f});return}
- const hl=e.target.closest('[data-hl]');if(hl){const h=(rdBook().hl||[]).find(x=>x.id===hl.dataset.hl);if(h){await rdLoadChapter(h.s,{off:h.o});rdFlash(h.o,h.l)}return}
- const fd=e.target.closest('[data-find]');if(fd){const r=RD.found[+fd.dataset.find];await rdLoadChapter(r.s,{off:r.o});rdFlash(r.o,RD.findLen);return}
+ const hl=e.target.closest('[data-hl]');if(hl){const h=(rdBook().hl||[]).find(x=>x.id===hl.dataset.hl);if(h){if(h.pg!=null&&RD.cv){cvGoFlash(h.pg,h.o,h.l);return}await rdLoadChapter(h.s,{off:h.o});rdFlash(h.o,h.l)}return}
+ const fd=e.target.closest('[data-find]');if(fd){const r=RD.found[+fd.dataset.find];if(r.pg!=null){if(RD.cv)cvGoFlash(r.pg,r.o,RD.findLen);if(innerWidth<700)rdOpenPanel('');return}await rdLoadChapter(r.s,{off:r.o});rdFlash(r.o,RD.findLen);return}
 });
 $('rdPanelTabs').addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t&&t.dataset.tab!==RD.panel){RD.panel='';delete $('rdPanelBody').dataset.scrolled;$('rdPanelBody').innerHTML='';rdOpenPanel(t.dataset.tab)}});
 function rdFlash(o,l){const r=rdRangeAt(o,l);if(!r)return;try{const m=document.createElement('mark');m.className='find';r.surroundContents(m);setTimeout(()=>{if(m.parentNode){m.replaceWith(...m.childNodes)}},2200)}catch(e){}}
 
 // highlights: kept as character offsets in the chapter, re-drawn whenever the chapter opens
-function rdPaintHighlights(){const b=rdBook();if(!b||!RD.flow)return;
+function rdPaintHighlights(){if(RD.cv){cvPaintAll();return}const b=rdBook();if(!b||!RD.flow)return;
  for(const h of (b.hl||[]).filter(h=>h.s===RD.s)){
   let o=h.o;if(RD.chText.substr(o,Math.min(h.l,40))!==h.q.slice(0,40)){const k=RD.chText.indexOf(h.q.slice(0,Math.min(h.q.length,200)));if(k<0)continue;o=k}
   rdWrap(o,h.l,el=>{el.className='hl '+h.c+(h.n?' note':'');el.dataset.hl=h.id})}}
-function rdWrap(off,len,decorate){
- const w=document.createTreeWalker(RD.flow,NodeFilter.SHOW_TEXT);let n,acc=0;const parts=[];
+function rdWrap(off,len,decorate,root=RD.flow){
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n,acc=0;const parts=[];
  while((n=w.nextNode())){const L=n.nodeValue.length;const a=Math.max(off,acc),z=Math.min(off+len,acc+L);if(a<z)parts.push([n,a-acc,z-acc]);acc+=L;if(acc>=off+len)break}
  for(const [node,a,z] of parts){let t=node;if(a>0)t=t.splitText(a);if(z-a<t.nodeValue.length)t.splitText(z-a);const m=document.createElement('mark');decorate(m);t.replaceWith(m);m.append(t)}}
-function rdUnwrapHl(id){RD.flow.querySelectorAll(`mark.hl[data-hl="${CSS.escape(id)}"]`).forEach(m=>m.replaceWith(...m.childNodes));RD.flow.normalize()}
-function rdSelOffsets(){
+function rdUnwrapHl(id){const root=RD.flow||(RD.cv&&RD.cv.el);if(!root)return;root.querySelectorAll(`mark.hl[data-hl="${CSS.escape(id)}"]`).forEach(m=>{const p=m.parentNode;m.replaceWith(...m.childNodes);p.normalize()})}
+function rdSelOffsets(){if(RD.cv)return cvSelOffsets();if(!RD.flow)return null;
  const sel=(RD.root.getSelection?RD.root.getSelection():document.getSelection());if(!sel||sel.isCollapsed||!sel.rangeCount)return null;
  const r=sel.getRangeAt(0);if(!RD.flow.contains(r.commonAncestorContainer))return null;
  const pre=document.createRange();pre.setStart(RD.flow,0);pre.setEnd(r.startContainer,r.startOffset);
@@ -524,11 +550,14 @@ const rdHidePop=()=>{$('rdPop').hidden=true;$('rdPop').innerHTML=''};
 function rdSelMenu(){const s=rdSelOffsets();if(!s){return}
  RD.sel=s;rdPop(`<div class="rdsw" role="group" aria-label="Highlight colour">${Object.entries(HL_COLORS).map(([k,[,,lab]])=>`<button type="button" class="sw ${k}" data-hlc="${k}" aria-label="${lab}" title="${lab}"></button>`).join('')}</div>
   ${canEdit?`<button type="button" data-hlnote>Note</button><button type="button" data-thought>Add thought</button>`:''}${rdLookable(s.q)?'<button type="button" data-define>Define</button>':''}<button type="button" data-copy>Copy</button><button type="button" data-look>Search</button>`,s.rect)}
-async function rdAddHl(c,note){const b=rdBook(),s=RD.sel;if(!b||!s||!canEdit)return null;
- const h={id:newId(),s:RD.s,o:s.o,l:s.l,q:s.q.slice(0,5000),c,n:note||'',p:Math.round((RD.cum[RD.s]+s.o/(RD.chLen||1)*RD.doc.sizes[RD.s])/RD.total*1000)/10,at:new Date().toISOString()};
+async function rdAddHl(c,note){const b=rdBook(),s=RD.sel;if(!b||!s||!canEdit)return null;const pg=s.pg;
+ // in a PDF a highlight belongs to a page: s is its group of pages (as places are saved), pg the page
+ const h=pg!=null?{id:newId(),s:Math.floor(pg/PIC_GROUP),pg,o:s.o,l:s.l,q:s.q.slice(0,5000),c,n:note||'',p:Math.round((pg+.5)/RD.doc.pageCount*1000)/10,at:new Date().toISOString()}
+  :{id:newId(),s:RD.s,o:s.o,l:s.l,q:s.q.slice(0,5000),c,n:note||'',p:Math.round((RD.cum[RD.s]+s.o/(RD.chLen||1)*RD.doc.sizes[RD.s])/RD.total*1000)/10,at:new Date().toISOString()};
  await put(RD.id,clean({...b,hl:[...(b.hl||[]),h]}));
- rdWrap(h.o,h.l,el=>{el.className='hl '+h.c+(h.n?' note':'');el.dataset.hl=h.id});
- (RD.root.getSelection?RD.root.getSelection():document.getSelection()).removeAllRanges();return h}
+ if(pg!=null)cvPaintHl(cvLayerOf(pg));else rdWrap(h.o,h.l,el=>{el.className='hl '+h.c+(h.n?' note':'');el.dataset.hl=h.id});
+ rdGetSel().removeAllRanges();return h}
+const rdGetSel=()=>RD.root&&RD.root.getSelection?RD.root.getSelection():document.getSelection();
 function rdNoteBox(title,val,onSave,rect,extra=''){
  rdPop(`<form class="rdnote"><b>${esc(title)}</b><textarea rows="4" placeholder="Write a note">${esc(val||'')}</textarea><div class="row">${extra}<span style="flex:1"></span><button type="button" data-cancelpop>Cancel</button><button class="pri">Save</button></div></form>`,rect);
  const f=$('rdPop').querySelector('form');f.onsubmit=async e=>{e.preventDefault();await onSave(f.querySelector('textarea').value.trim());rdHidePop()};setTimeout(()=>f.querySelector('textarea').focus(),20)}
@@ -540,7 +569,7 @@ $('rdPop').addEventListener('click',async e=>{
  if(t.closest('[data-thought]')){const s=RD.sel,rect=s.rect;rdNoteBox('Add a thought here','',async n=>{const b=rdBook();const ov=Math.round(rdOverall()*1000)/10;
    const text=(s.q.length<400?`“${s.q.trim()}”`+(n?'\n\n'+n:''):n)||`“${s.q.trim().slice(0,400)}…”`;
    const ok=await saveThoughts(RD.id,[...(b.thoughts||[]),{id:newId(),text,at:new Date().toISOString(),p:ov,page:b.pages?Math.round(ov/100*b.pages):null}]);if(ok)toast('Added to your thoughts on this book.')},rect);return}
- if(t.closest('[data-define]')){const q=RD.sel.q,rect=RD.sel.rect;(RD.root.getSelection?RD.root.getSelection():document.getSelection()).removeAllRanges();rdDefine(q,rect);return}
+ if(t.closest('[data-define]')){const q=RD.sel.q,rect=RD.sel.rect;rdGetSel().removeAllRanges();rdDefine(q,rect);return}
  if(t.closest('[data-copy]')){try{await navigator.clipboard.writeText(RD.sel.q);toast('Copied.')}catch(e){}rdHidePop();return}
  if(t.closest('[data-look]')){const q=RD.sel.q.trim().slice(0,80);rdHidePop();RD.panel='';rdOpenPanel('search');setTimeout(()=>{$('rdFind').value=q;rdSearch(q)},40);return}
  // an existing highlight
@@ -550,11 +579,12 @@ $('rdPop').addEventListener('click',async e=>{
   rdNoteBox('Note',h&&h.n,async n=>{const bb=rdBook();await put(RD.id,clean({...bb,hl:(bb.hl||[]).map(x=>x.id===id?{...x,n}:x)}));rdUnwrapHl(id);rdPaintHighlights()},rect);return}
 });
 // clicks inside the book: links, footnotes, highlights, page turns
+function rdHlPop(mk){const h=(rdBook().hl||[]).find(x=>x.id===mk.dataset.hl);if(!h)return;RD.hlOpen=h.id;
+  rdPop(`${h.n?`<p class="rdpn">${esc(h.n)}</p>`:''}${canEdit?`<div class="rdsw">${Object.entries(HL_COLORS).map(([k,[n]])=>`<button type="button" class="sw ${k}${k===h.c?' on':''}" data-hlset="${k}" aria-label="${n}" title="${n}"></button>`).join('')}</div><button type="button" data-hledit>${h.n?'Edit note':'Add note'}</button><button type="button" data-hldel>Remove</button>`:''}`,mk.getBoundingClientRect())}
 function rdClickInBook(e){
- const sel=(RD.root.getSelection?RD.root.getSelection():document.getSelection());if(sel&&!sel.isCollapsed)return;
+ const sel=rdGetSel();if(sel&&!sel.isCollapsed)return;
  const mk=e.target.closest&&e.target.closest('mark.hl');
- if(mk){e.stopPropagation();const h=(rdBook().hl||[]).find(x=>x.id===mk.dataset.hl);if(!h)return;RD.hlOpen=h.id;
-  rdPop(`${h.n?`<p class="rdpn">${esc(h.n)}</p>`:''}${canEdit?`<div class="rdsw">${Object.entries(HL_COLORS).map(([k,[n]])=>`<button type="button" class="sw ${k}${k===h.c?' on':''}" data-hlset="${k}" aria-label="${n}" title="${n}"></button>`).join('')}</div><button type="button" data-hledit>${h.n?'Edit note':'Add note'}</button><button type="button" data-hldel>Remove</button>`:''}`,mk.getBoundingClientRect());return}
+ if(mk){e.stopPropagation();rdHlPop(mk);return}
  const a=e.target.closest&&e.target.closest('a');
  if(a){if(a.dataset.link){e.preventDefault();e.stopPropagation();const [p,frag]=a.dataset.link.split('#');
    const s=RD.doc.spine.indexOf(p);
@@ -579,8 +609,8 @@ function rdSpeakStop(why){const was=RD.speaking;RD.speaking=false;RD.sleepStarte
  RD.flow&&RD.flow.querySelectorAll('.speaking').forEach(x=>x.classList.remove('speaking'));$('rdSpeak').setAttribute('aria-pressed','false');$('rdSpeak').title='Read aloud (R)';
  if(was&&why==='sleep')toast('Sleep timer: stopped reading aloud.')}
 // the text of a paragraph as it is spoken (spaces squeezed), and where each spoken character sits in the page
-function rdSpokenMap(el){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const map=[];let text='',sp=true,n;
- while((n=w.nextNode())){const v=n.nodeValue;for(let i=0;i<v.length;i++){if(/\s/.test(v[i])){if(!sp){text+=' ';map.push([n,i]);sp=true}}else{text+=v[i];map.push([n,i]);sp=false}}}
+function rdSpokenMap(el){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);const map=[];let text='',sp=true,n;
+ while((n=w.nextNode())){if(n.nodeType===1){if(n.localName==='br'&&!sp){text+=' ';map.push(map[map.length-1]);sp=true}continue}const v=n.nodeValue;for(let i=0;i<v.length;i++){if(/\s/.test(v[i])){if(!sp){text+=' ';map.push([n,i]);sp=true}}else{text+=v[i];map.push([n,i]);sp=false}}}
  if(text.endsWith(' ')){text=text.slice(0,-1);map.pop()}return {text,map}}
 function rdWordAt(sm,ci,cl){
  if(!(cl>0)){const m=sm.text.slice(ci).match(/^[\p{L}\p{N}\p{M}'’\-]+/u)||sm.text.slice(ci).match(/^\S+/);cl=m?m[0].length:0}
@@ -596,15 +626,26 @@ function rdShowWord(r){
 function rdSpeechLang(){const l=String((RD.doc&&RD.doc.lang)||'').trim().replace('_','-');
  return /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/i.test(l)&&!/^(eng|und|mul)$/i.test(l)?l:(document.documentElement.lang||'en')}
 function rdSleepLeft(){return RD.sleepAt?Math.max(0,Math.ceil((RD.sleepAt-Date.now())/60000)):0}
+// one stretch of text, in the chosen voice; onWord follows along word by word where the voice reports its place
+function rdUtter(text,next,onWord){
+ const u=new SpeechSynthesisUtterance(text);u.rate=RS.rate||1;
+ const v=rdVoices().find(x=>x.voiceURI===RS.voice);if(v)u.voice=v;u.lang=(v&&v.lang)||rdSpeechLang();
+ if(RS.words!==false&&onWord)u.onboundary=e=>{if(!RD.speaking||e.name&&e.name!=='word')return;onWord(e.charIndex,e.charLength)};
+ u.onend=()=>{RD.speakErrs=0;next()};
+ // a voice that fails on every paragraph would otherwise race silently through the book
+ u.onerror=e=>{if(!RD.speaking||e&&/interrupted|canceled/.test(e.error||''))return;
+  if(++RD.speakErrs>=2){rdSpeakStop();toast('Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.');return}next()};
+ speechSynthesis.speak(u)}
 function rdSpeak(){
  if(RD.speaking){rdSpeakStop();return}
- if(!RD.doc||RD.doc.kind==='pics')return;
+ if(!RD.doc||(RD.doc.kind==='pics'&&!cvHasText()))return;
  if(!('speechSynthesis' in window)||!rdVoices().length){toast('Read aloud needs a text-to-speech voice on this computer.');return}
  rdAutoStop();RD.speaking=true;$('rdSpeak').setAttribute('aria-pressed','true');
  // sleep timer: stop at the end of the paragraph once the time is up, or at the end of the chapter
  if(!RD.sleepStarted){RD.sleepStarted=true;RD.sleepAt=Number(RS.sleep)>0?Date.now()+Number(RS.sleep)*60000:0;
   if(RD.sleepAt)toast(`Reading aloud. The sleep timer stops it in ${Number(RS.sleep)} min.`);else if(RS.sleep==='ch')toast('Reading aloud until the end of this chapter.')}
  $('rdSpeak').title=RD.sleepAt?`Stop reading aloud (sleep timer: ${rdSleepLeft()} min left)`:'Stop reading aloud (R)';
+ RD.speakErrs=0;if(RD.cv){cvSpeak();return}
  const start=rdPageStartOffset();
  const blocks=[...RD.flow.querySelectorAll('p,h1,h2,h3,h4,h5,h6,li,blockquote,dd,dt,figcaption,pre')].filter(el=>!el.querySelector('p,li'));
  const pre=document.createRange();pre.setStart(RD.flow,0);
@@ -619,15 +660,7 @@ function rdSpeak(){
   const el=list[i++];el.classList.add('speaking');
   if(!RD.scroll){const p=rdPageOfRect(el.getBoundingClientRect());if(p!==RD.page&&p>=0)rdGo(p)}else el.scrollIntoView({block:'center'});
   const sm=rdSpokenMap(el);
-  const u=new SpeechSynthesisUtterance(sm.text);u.rate=RS.rate||1;
-  const v=rdVoices().find(x=>x.voiceURI===RS.voice);if(v)u.voice=v;u.lang=(v&&v.lang)||rdSpeechLang();
-  // follow along word by word, where the voice reports its place
-  if(RS.words!==false)u.onboundary=e=>{if(!RD.speaking||e.name&&e.name!=='word')return;const r=rdWordAt(sm,e.charIndex,e.charLength);if(r)rdShowWord(r)};
-  u.onend=()=>{RD.speakErrs=0;next()};
-  // a voice that fails on every paragraph would otherwise race silently through the book
-  u.onerror=e=>{if(!RD.speaking||e&&/interrupted|canceled/.test(e.error||''))return;
-   if(++RD.speakErrs>=2){rdSpeakStop();toast('Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.');return}next()};
-  speechSynthesis.speak(u)};
+  rdUtter(sm.text,next,(ci,cl)=>{const r=rdWordAt(sm,ci,cl);if(r)rdShowWord(r)})};
  RD.speakErrs=0;
  next();
 }
@@ -675,11 +708,23 @@ async function rdExport(md){const b=rdBook();if(!b)return;
  await rdSaveFile(`${base} - highlights.${md?'md':'txt'}`,rdExportText(md),md?'text/markdown':'text/plain')}
 
 // ---- keep the screen on while the book is open ----
+// Browsers only offer a screen wake lock over https or in the desktop app. A phone on your Wi-Fi gets
+// the old way instead: a tiny silent video playing out of sight, which phones keep the screen on for.
+const RD_KA={mp4:'data:video/mp4;base64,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bWU9MSB0cmVsbGlzPTAgOHg4ZGN0PTAgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9MCB0aHJlYWRzPTEgbG9va2FoZWFkX3RocmVhZHM9MSBzbGljZWRfdGhyZWFkcz0wIG5yPTAgZGVjaW1hdGU9MSBpbnRlcmxhY2VkPTAgYmx1cmF5X2NvbXBhdD0wIHN0aXRjaGFibGU9MSBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MCB3ZWlnaHRwPTAga2V5aW50PTI1MCBrZXlpbnRfbWluPTEgc2NlbmVjdXQ9NDAgaW50cmFfcmVmcmVzaD0wIHJjX2xvb2thaGVhZD0xMCByYz1jcmYgbWJ0cmVlPTEgY3JmPTIzLjAgcWNvbXA9MC42MCBxcG1pbj0wIHFwbWF4PTY5IHFwc3RlcD00IGlwX3JhdGlvPTEuNDAgYXE9MToxLjAwAIAAAAAOZYiEBn///w9FAAFPf4ABGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwAAAAVBmiAY9QEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAH',webm:'data:video/webm;base64,GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQRChYECGFOAZwEAAAAAAAeFEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHYTbuMU6uEElTDZ1OsggGETbuMU6uEHFO7a1Osggdv7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsirXsYMPQkBNgI1MYXZmNjAuMTYuMTAwV0GNTGF2ZjYwLjE2LjEwMESJiECfYAAAAAAAFlSua0CmrgEAAAAAAAA414EBc8WI+1JaMBRsrVKcgQAitZyDdW5kiIEAhoVWX1ZQOIOBASPjg4Q7msoA4ImwgRC6gRCagQKuAQAAAAAAAFzXgQJzxYjiPr4Xc4r/a5yBACK1nIN1bmSIgQCGhkFfT1BVU1aqg2MuoFa7hATEtACDgQLhkZ+BAbWIQL9AAAAAAABiZIEQY6KTT3B1c0hlYWQBATgBQB8AAAAAABJUw2dA1nNzoGPAgGfImkWjh0VOQ09ERVJEh41MYXZmNjAuMTYuMTAwc3PWY8CLY8WI+1JaMBRsrVJnyKFFo4dFTkNPREVSRIeUTGF2YzYwLjMxLjEwMiBsaWJ2cHhnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjAyLjAwMDAwMDAwMABzc9djwItjxYjiPr4Xc4r/a2fIokWjh0VOQ09ERVJEh5VMYXZjNjAuMzEuMTAyIGxpYm9wdXNnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjAyLjAwODAwMDAwMAAfQ7Z1RQnngQCji4IAAIAIC+Y7I6tgo6OBAACAEAIAnQEqEAAQAABHCIWFiJmEiAICAAwNYAD+/6tQgKOKggAVgAgIrLMOxqOKggApgAgIrLMOxqOKggA9gAgIrLMOxqOKggBRgAgIrLMOxqOKggBlgAgIrLMOxqOKggB5gAgIrLMOxqOKggCNgAgIrLMOxqOKggChgAgIrLMOxqOKggC1gAgIrLMOxqOKggDJgAgIrLMOxqOKggDdgAgIrLMOxqOKggDxgAgIrLMOxqOKggEFgAgIrLMOxqOKggEZgAgIrLMOxqOKggEtgAgIrLMOxqOKggFBgAgIrLMOxqOKggFVgAgIrLMOxqOKggFpgAgIrLMOxqOKggF9gAgIrLMOxqOKggGRgAgIrLMOxqOKggGlgAgIrLMOxqOKggG5gAgIrLMOxqOKggHNgAgIrLMOxqOKggHhgAgIrLMOxqOKggH1gAgIrLMOxqOKggIJgAgIrLMOxqOKggIdgAgIrLMOxqOKggIxgAgIrLMOxqOKggJFgAgIrLMOxqOKggJZgAgIrLMOxqOKggJtgAgIrLMOxqOKggKBgAgIrLMOxqOKggKVgAgIrLMOxqOKggKpgAgIrLMOxqOKggK9gAgIrLMOxqOKggLRgAgIrLMOxqOKggLlgAgIrLMOxqOKggL5gAgIrLMOxqOKggMNgAgIrLMOxqOKggMhgAgIrLMOxqOKggM1gAgIrLMOxqOKggNJgAgIrLMOxqOKggNdgAgIrLMOxqOKggNxgAgIrLMOxqOKggOFgAgIrLMOxqOKggOZgAgIrLMOxqOKggOtgAgIrLMOxqOKggPBgAgIrLMOxqOKggPVgAgIrLMOxqOKggPpgAgIrLMOxqOZgQPoALEBAAEQEAAYADA/9AwAAAD+/6tQgKOKggP9gAgIrLMOxqOKggQRgAgIrLMOxqOKggQlgAgIrLMOxqOKggQ5gAgIrLMOxqOKggRNgAgIrLMOxqOKggRhgAgIrLMOxqOKggR1gAgIrLMOxqOKggSJgAgIrLMOxqOKggSdgAgIrLMOxqOKggSxgAgIrLMOxqOKggTFgAgIrLMOxqOKggTZgAgIrLMOxqOKggTtgAgIrLMOxqOKggUBgAgIrLMOxqOKggUVgAgIrLMOxqOKggUpgAgIrLMOxqOKggU9gAgIrLMOxqOKggVRgAgIrLMOxqOKggVlgAgIrLMOxqOKggV5gAgIrLMOxqOKggWNgAgIrLMOxqOKggWhgAgIrLMOxqOKggW1gAgIrLMOxqOKggXJgAgIrLMOxqOKggXdgAgIrLMOxqOKggXxgAgIrLMOxqOKggYFgAgIrLMOxqOKggYZgAgIrLMOxqOKggYtgAgIrLMOxqOKggZBgAgIrLMOxqOKggZVgAgIrLMOxqOKggZpgAgIrLMOxqOKggZ9gAgIrLMOxqOKggaRgAgIrLMOxqOKggalgAgIrLMOxqOKgga5gAgIrLMOxqOKggbNgAgIrLMOxqOKggbhgAgIrLMOxqOKggb1gAgIrLMOxqOKggcJgAgIrLMOxqOKggcdgAgIrLMOxqOKggcxgAgIrLMOxqOKggdFgAgIrLMOxqOKggdZgAgIrLMOxqOKggdtgAgIrLMOxqOKggeBgAgIrLMOxqOKggeVgAgIrLMOxqOKggepgAgIrLMOxqOKgge9gAgIrLMOxqCToYqCB9EACAissw7GdaKEAM3+YBxTu2uRu4+zgQC3iveBAfGCAmDwgRA='};
+let rdKA=null;
+function rdWakeVideo(on){
+ if(on&&!rdKA){rdKA=document.createElement('video');rdKA.muted=true;rdKA.defaultMuted=true;rdKA.loop=true;rdKA.playsInline=true;
+  rdKA.setAttribute('muted','');rdKA.setAttribute('playsinline','');rdKA.setAttribute('aria-hidden','true');rdKA.tabIndex=-1;
+  rdKA.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';
+  rdKA.src=rdKA.canPlayType('video/mp4')?RD_KA.mp4:RD_KA.webm;document.body.append(rdKA)}
+ if(!rdKA)return;if(on){const p=rdKA.play();if(p&&p.catch)p.catch(()=>{})}else rdKA.pause()}
+const rdWakeLockOK=()=>!!navigator.wakeLock&&window.isSecureContext;
 async function rdWake(){
  if(!RD.open||!RS.wake||document.hidden||RD.wl)return;
- try{if(navigator.wakeLock){RD.wl=await navigator.wakeLock.request('screen');RD.wl.addEventListener('release',()=>{RD.wl=null})}}catch(e){RD.wl=null}}
-function rdWakeOff(){try{RD.wl&&RD.wl.release()}catch(e){}RD.wl=null}
-const rdWakeOK=()=>!!navigator.wakeLock&&window.isSecureContext;
+ if(!rdWakeLockOK()){rdWakeVideo(true);return}
+ try{RD.wl=await navigator.wakeLock.request('screen');RD.wl.addEventListener('release',()=>{RD.wl=null})}catch(e){RD.wl=null;rdWakeVideo(true)}}
+function rdWakeOff(){try{RD.wl&&RD.wl.release()}catch(e){}RD.wl=null;rdWakeVideo(false)}
+const rdWakeOK=()=>true;
 
 // ---- time spent in the reader counts as reading (shows in the calendar and your year) ----
 const RD_IDLE=3*60e3;
@@ -768,7 +813,7 @@ function rdRenderSettings(){
   <span class="hint" style="margin:0;font-size:12.5px">Zoom with Ctrl and the wheel, a pinch, + and −, or a double tap. Direction and spreads are kept for each book.</span></div>
  <div class="rdsetg"><span class="lab">Page</span><div class="pagec">${Object.entries(RD_THEMES).map(([k,[n,bg,ink]])=>`<button type="button" data-pt="${k}" aria-pressed="${RS.theme===k}" style="${k==='match'?'background:var(--bg);color:var(--ink)':`background:${bg};color:${ink}`}"><span>Aa</span>${esc(n)}</button>`).join('')}</div>
   <div class="rng"><span aria-hidden="true">☼</span><input type="range" min="35" max="100" step="1" value="${RS.bright}" data-r="bright" aria-label="Brightness"><output>${RS.bright}%</output></div></div>
- ${v.length?`<div class="rdsetg" data-text><span class="lab">Read aloud</span><select data-voice aria-label="Voice"><option value="">Default voice</option>${v.map(x=>`<option value="${esc(x.voiceURI)}"${x.voiceURI===RS.voice?' selected':''}>${esc(x.name)} (${esc(x.lang)})</option>`).join('')}</select>
+ ${v.length?`<div class="rdsetg" data-text data-speech><span class="lab">Read aloud</span><select data-voice aria-label="Voice"><option value="">Default voice</option>${v.map(x=>`<option value="${esc(x.voiceURI)}"${x.voiceURI===RS.voice?' selected':''}>${esc(x.name)} (${esc(x.lang)})</option>`).join('')}</select>
   <div class="rng"><span>Speed</span><input type="range" min="0.6" max="2" step="0.1" value="${RS.rate}" data-r="rate" aria-label="Reading speed"><output>${(RS.rate||1).toFixed(1)}×</output></div>
   ${rdHasWordHl()?`<label class="tog"><input type="checkbox" data-words ${RS.words!==false?'checked':''}> Highlight each word as it’s read</label>`:''}
   <label class="rdsel"><span>Sleep timer</span><select data-sleep aria-label="Sleep timer">${[[0,'Off'],[15,'15 minutes'],[30,'30 minutes'],[45,'45 minutes'],[60,'1 hour'],['ch','End of chapter']].map(([k,n])=>`<option value="${k}"${String(RS.sleep||0)===String(k)?' selected':''}>${n}</option>`).join('')}</select></label></div>`:''}
@@ -776,7 +821,7 @@ function rdRenderSettings(){
   <span class="hint" style="margin:0;font-size:12.5px">Turns the pages (or scrolls) for you. Press A to start or stop.</span></div>
  <div class="rdsetg"><span class="lab">Tapping the sides of the page</span><div class="seg2">${[['normal','Left back, right forward'],['reverse','Left forward, right back'],['forward','Both go forward'],['off','Off']].map(([k,n])=>`<button type="button" data-tap="${k}" aria-pressed="${(RS.tap||'normal')===k}">${n}</button>`).join('')}</div></div>
  <div class="rdsetg"><span class="lab">While reading</span>
-  <label class="tog"><input type="checkbox" data-wake ${RS.wake?'checked':''} ${rdWakeOK()?'':'disabled'}> Keep the screen on</label>${rdWakeOK()?'':'<span class="hint" style="margin:0;font-size:12.5px">This browser only allows it in the desktop app or over a secure (https) connection.</span>'}
+  <label class="tog"><input type="checkbox" data-wake ${RS.wake?'checked':''}> Keep the screen on</label>
   <label class="tog"><input type="checkbox" data-log ${RS.log!==false?'checked':''}> Count time in the reader toward your reading stats</label></div>
  <div class="rdsetg" data-text><span class="lab">Remove text from books</span><textarea data-strip rows="3" placeholder="One phrase per line" aria-label="Text to remove from books, one phrase per line">${esc(RS.strip||'')}</textarea><span class="hint" style="margin:0;font-size:12.5px">Hidden wherever it appears in a book, its contents and its file name. One per line.</span></div>
  <div class="row"><button type="button" class="lnk" data-reset>Reset to defaults</button><button type="button" class="lnk" data-keys>Keyboard shortcuts</button></div>`;
@@ -842,7 +887,7 @@ $('rdSlider').addEventListener('input',e=>{$('rdPct').textContent=Math.round(Num
 $('rdEndDone').onclick=async()=>{await markDone(RD.id);$('rdEndDone').hidden=true};
 $('rdEndClose').onclick=closeReader;
 $('rdEndNext').onclick=()=>{const id=$('rdEndNext').dataset.id,nb=id&&books.get(id);if(!nb)return;closeReader();if(nb.file)openReader(id);else openBook(id)};
-$('rdStage').addEventListener('pointerup',e=>{setTimeout(()=>{if(!RD.flow)return;const s=rdSelOffsets();if(s)rdSelMenu();else if(!$('rdPop').contains(document.activeElement)&&!e.target.closest('#rdPop'))0},10)});
+$('rdStage').addEventListener('pointerup',e=>{setTimeout(()=>{if(!RD.flow&&!RD.cv)return;const s=rdSelOffsets();if(s)rdSelMenu();else if(!$('rdPop').contains(document.activeElement)&&!e.target.closest('#rdPop'))0},10)});
 document.addEventListener('pointerdown',e=>{if(!RD.open)return;if(!e.target.closest('#rdPop')&&!$('rdPop').hidden&&!$('rdPop').querySelector('textarea'))rdHidePop();
  if(!e.target.closest('#rdSet,#rdAa')&&!$('rdSet').hidden){$('rdSet').hidden=true;$('rdAa').setAttribute('aria-pressed','false')}},true);
 // hidden bars come back when the pointer nears the top or bottom edge
@@ -879,7 +924,7 @@ new ResizeObserver(()=>{if(RD.open&&RD.cv){clearTimeout(rdRelayT);rdRelayT=setTi
 addEventListener('pagehide',()=>{if(RD.open){rdTick();rdLogTime();rdSavePos(true)}});
 document.addEventListener('visibilitychange',()=>{if(!RD.open)return;if(document.hidden){rdTick();rdLogTime();rdSavePos(true)}else{RD.tickAt=Date.now();rdWake()}});
 // a word picked by long-press on a phone gets the menu too
-let rdSelT=0;document.addEventListener('selectionchange',()=>{if(!RD.open)return;clearTimeout(rdSelT);rdSelT=setTimeout(()=>{if(RD.flow&&$('rdPop').hidden&&rdSelOffsets())rdSelMenu()},450)});
+let rdSelT=0;document.addEventListener('selectionchange',()=>{if(!RD.open)return;clearTimeout(rdSelT);rdSelT=setTimeout(()=>{if((RD.flow||RD.cv)&&$('rdPop').hidden&&rdSelOffsets())rdSelMenu()},450)});
 // auto-scroll controls
 $('rdAutoSlow').onclick=()=>{RS.auto=Math.max(1,rdAutoRate()-1);rdSaveSettings();rdAutoDraw()};
 $('rdAutoFast').onclick=()=>{RS.auto=Math.min(10,rdAutoRate()+1);rdSaveSettings();rdAutoDraw()};
@@ -903,7 +948,7 @@ $('rdAttach').addEventListener('change',async e=>{const f=e.target.files[0];e.ta
  $('rdFileTxt').textContent='Uploading '+f.name+'…';
  try{const rec=await uploadBookFile(f);if(!rec)throw new Error('Couldn’t keep that file here.');
   if(editing&&books.get(editing)){const b=books.get(editing);await put(editing,clean({...b,file:rec,pos:null}));toast('File attached — you can read it now.')}else{pendingFile=rec}
- }catch(err){toast(err&&err.message||'Couldn’t attach that file.')}
+ }catch(err){toastErr(err&&err.message||'Couldn’t attach that file.','Attaching a file to a book',[fileDesc(f),errText(err)])}
  rdDrawRow()});
 $('rdRemove').onclick=async()=>{if(editing&&books.get(editing)){const b=books.get(editing);await put(editing,clean({...b,file:null,pos:null}))}pendingFile=null;rdDrawRow()};
 

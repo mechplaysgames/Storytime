@@ -81,6 +81,10 @@ def make_pdf(path, n=12):
     for i in range(n):
         c.setFont("Helvetica-Bold", 28)
         c.drawString(60, 400, "PDF page %d" % (i + 1))
+        c.setFont("Helvetica", 12)
+        c.drawString(60, 360, "The brass lantern on this page glows. Number %d of twelve." % (i + 1))
+        if i == 6:
+            c.drawString(60, 330, "Only here: the quartz owl.")
         if i in (0, 5, 9):
             key = "s%d" % i
             c.bookmarkPage(key)
@@ -177,6 +181,18 @@ async def main(url, files):
         # ---------- EPUB ----------
         await attach("demo-gg", files["epub"])
         check(await pg.evaluate("window.__wake") >= 1, "keeps the screen on when a book opens")
+        # a phone on your Wi-Fi has no wake lock: a silent video keeps the screen on instead
+        await close()
+        await pg.evaluate("Object.defineProperty(navigator,'wakeLock',{value:undefined,configurable:true});0")
+        await pg.click('#bgrid .gc[data-id$="demo-gg"]')
+        await pg.click("#rdOpen")
+        await pg.wait_for_timeout(1500)
+        check(await pg.evaluate("(()=>{const v=document.querySelector('video[aria-hidden]');return !!v&&!v.paused&&v.muted})()"), "without a wake lock, a silent video keeps the screen on")
+        await close()
+        check(await pg.evaluate("(()=>{const v=document.querySelector('video[aria-hidden]');return !!v&&v.paused})()"), "and it stops when the book closes")
+        await pg.click('#bgrid .gc[data-id$="demo-gg"]')
+        await pg.click("#rdOpen")
+        await pg.wait_for_timeout(1200)
         page_before = await info()
         # read aloud follows word by word
         await pg.keyboard.press("r")
@@ -402,7 +418,7 @@ async def main(url, files):
         # pair from page 1
         await pg.click('[data-pair="1"]')
         await pg.click("#rdAa")
-        await pg.keyboard.press("Home")
+        await pg.evaluate("cvGo(0);0")
         await pg.keyboard.press("g")
         await pg.fill("#rdPop input", "1")
         await pg.keyboard.press("Enter")
@@ -480,7 +496,53 @@ async def main(url, files):
         await pg.click('#rdPanelBody button:has-text("Part at page 10")')
         await pg.wait_for_timeout(800)
         check("10" in await info(), "an outline entry opens its page (%s)" % await info())
+        # its words lie over the pictures: search, select, highlight, read aloud
+        await pg.wait_for_function("document.getElementById('reader').classList.contains('pdftext')", timeout=15000)
+        check(await pg.is_visible("#rdSpeak"), "a PDF with text can be read aloud")
+        await pg.wait_for_function("[...document.querySelectorAll('#rdStage .textLayer')].some(l=>/PDF page 10/.test(l.textContent))", timeout=15000)
+        lay = await pg.evaluate("""(()=>{const L=[...document.querySelectorAll('#rdStage .textLayer')].find(l=>/PDF page 10/.test(l.textContent));const im=L.previousElementSibling;
+          const a=L.getBoundingClientRect(),b=im.getBoundingClientRect();return {dw:Math.abs(a.width-b.width),dh:Math.abs(a.height-b.height),dx:Math.abs(a.left-b.left),dy:Math.abs(a.top-b.top)}})()""")
+        check(all(v < 3 for v in lay.values()), "the words line up with the page picture (%s)" % json.dumps(lay))
+        await pg.keyboard.press("Escape")
+        await pg.click('[data-panel=search]')
+        await pg.fill("#rdFind", "quartz owl")
+        await pg.press("#rdFind", "Enter")
+        await pg.wait_for_function("/result/.test(document.getElementById('rdFindRes').textContent)", timeout=15000)
+        res = await pg.text_content("#rdFindRes")
+        check("1 result" in res and "Page 7" in res, "search finds words inside the PDF (%s)" % res[:80])
+        await pg.click("#rdFindRes [data-find]")
+        await pg.wait_for_function("!!document.querySelector('#rdStage .textLayer mark.find')", timeout=15000)
+        check("7" in await info(), "a search result opens its page and shows the words (%s)" % await info())
+        # pick words with the mouse: the highlight menu appears
+        await pg.wait_for_timeout(2500)
+        await pg.evaluate("""(()=>{const L=[...document.querySelectorAll('#rdStage .textLayer')].find(l=>/quartz/.test(l.textContent));
+          const sp=[...L.querySelectorAll('span')].find(s=>/quartz owl/.test(s.textContent));const t=sp.firstChild,k=t.nodeValue.indexOf('quartz owl');
+          const r=document.createRange();r.setStart(t,k);r.setEnd(t,k+10);const s=getSelection();s.removeAllRanges();s.addRange(r);
+          document.getElementById('rdStage').dispatchEvent(new PointerEvent('pointerup',{bubbles:true}))})()""")
+        await pg.wait_for_selector("#rdPop:not([hidden]) [data-hlc=g]", timeout=5000)
+        await pg.click("#rdPop [data-hlc=g]")
+        await pg.wait_for_selector("#rdStage .textLayer mark.hl.g", timeout=5000)
+        hl = await pg.evaluate("(async()=>{const db=await claude.use('db');const d=await db.doc('books/demo-ti').get();return (d.data().hl||[]).map(h=>({q:h.q,pg:h.pg,s:h.s}))})()")
+        check(any(h["q"] == "quartz owl" and h["pg"] == 6 for h in hl), "a PDF highlight is kept with its page (%s)" % json.dumps(hl))
+        await pg.evaluate("cvGo(0);0")
+        await pg.wait_for_timeout(600)
+        await pg.click('[data-panel=notes]')
+        await pg.click('#rdPanelBody [data-hl]')
+        await pg.wait_for_function("!!document.querySelector('#rdStage .textLayer mark.hl.g')", timeout=15000)
+        check("7" in await info(), "a PDF highlight in Notes opens its page (%s)" % await info())
+        hlpos = await pg.evaluate("""(()=>{const m=document.querySelector('#rdStage .textLayer mark.hl.g');const r=document.createRange();r.selectNodeContents(m);const t=r.getBoundingClientRect(),a=m.getBoundingClientRect();
+          return {dx:Math.round(Math.abs(a.left-t.left)),dy:Math.round(Math.abs(a.top-t.top)),dw:Math.round(Math.abs(a.width-t.width)),cs:getComputedStyle(m).display+' '+getComputedStyle(m).position}})()""")
+        check(hlpos["dx"] < 3 and hlpos["dy"] < 4 and hlpos["dw"] < 4, "the highlight sits on its words (%s)" % json.dumps(hlpos))
+        await pg.keyboard.press("Escape")
+        await pg.evaluate("window.__spoken=[]")
+        await pg.click("#rdSpeak")
+        await pg.wait_for_function("window.__spoken.length>=3", timeout=15000)
+        spoken = await pg.evaluate("window.__spoken.slice(0,4)")
+        check(any("quartz owl" in t for t in spoken) and any("page 8" in t.lower() for t in spoken), "read aloud reads the PDF page by page (%s)" % spoken)
+        await pg.click("#rdSpeak")
         if SHOTS:
+            await pg.evaluate("cvGo(6);0")
+            await pg.wait_for_timeout(1500)
             await pg.screenshot(path=os.path.join(SHOTS, "pdf.png"))
         await close()
 
@@ -505,7 +567,21 @@ async def main(url, files):
         await pg.clock.run_for(2000)
         sess = await pg.evaluate("(async()=>{const db=await claude.use('db');const d=await db.doc('books/demo-gg').get();return d.data().sessions||[]})()")
         last = sess[-1] if sess else {}
+        summary = await pg.text_content("#toastMsg")
+        check(summary.startswith("Today:") and "of reading" in summary, "closing the book sums up today (%s)" % summary)
         check(len(sess) > sess_before and last.get("r") == 1 and last.get("m", 0) >= 2, "time in the reader is logged as a reading session (%s)" % json.dumps(last))
+
+        # Keep reading: the books last open in the reader, at the top of the All tab
+        await pg.evaluate("location.hash='#library';scrollTo(0,0);0")
+        await pg.wait_for_timeout(800)
+        keep = await pg.evaluate("[...document.querySelectorAll('#keepCards .kcard b')].map(b=>b.textContent)")
+        check(await pg.is_visible("#keepRow") and len(keep) >= 1, "Keep reading lists the books you last had open (%s)" % keep)
+        if SHOTS:
+            await pg.locator("#keepRow").screenshot(path=os.path.join(SHOTS, "keep.png"))
+        await pg.click("#keepCards [data-keep]")
+        await pg.wait_for_timeout(1500)
+        check(await pg.is_visible("#reader"), "Continue opens the book where you stopped")
+        await close()
 
         check(not errs, "no page errors" + (": " + "; ".join(errs[:3]) if errs else ""))
         await br.close()

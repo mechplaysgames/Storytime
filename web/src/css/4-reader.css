@@ -64,7 +64,7 @@ body.reading{overflow:hidden}
 /* small phones: notes and bookmarks stay one tap away as tabs in the Contents panel */
 @media(max-width:480px){.rdtop [data-panel=notes],.rdtop [data-panel=marks]{display:none}}
 /* comics and PDFs: no text to search, mark or read aloud */
-.reader.pics [data-panel=search],.reader.pics [data-panel=notes],.reader.pics #rdSpeak,.reader.pics [data-tab=search],.reader.pics [data-tab=notes]{display:none}
+.reader.pics:not(.pdftext) [data-panel=search],.reader.pics:not(.pdftext) [data-panel=notes],.reader.pics:not(.pdftext) #rdSpeak,.reader.pics:not(.pdftext) [data-tab=search],.reader.pics:not(.pdftext) [data-tab=notes]{display:none}
 button.rdpct{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:2px 4px;margin:0 -4px;border-radius:7px}button.rdpct:hover{background:var(--rd-line)}
 /* auto-scroll controls */
 .rdauto{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:4px;padding:6px 8px 6px 14px;border-radius:99px;
@@ -108,7 +108,7 @@ button.rdpct{border:0;background:none;color:inherit;font:inherit;cursor:pointer;
 /* hints and links inside the reader follow the page colours, not the app's */
 .reader .hint{color:var(--rd-mut,var(--mut))}.reader .lnk{color:var(--rd-acc,var(--acc))}
 /* ---------- comics and PDFs ---------- */
-.reader.pics [data-text],.reader:not(.pics) [data-pics],.reader:not(.pics) [data-tab=pages]{display:none}
+.reader.pics:not(.pdftext) [data-text],.reader.pics.pdftext [data-text]:not([data-speech]),.reader:not(.pics) [data-pics],.reader:not(.pics) [data-tab=pages]{display:none}
 .cvw{position:absolute;inset:0;overflow:hidden;outline:none;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--rd-bg,var(--bg))}
 .cvw[data-bg=gray]{background:#3b3d42}.cvw[data-bg=black]{background:#000}
 .cvp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform-origin:center center;will-change:transform}
@@ -132,3 +132,20 @@ button.rdpct{border:0;background:none;color:inherit;font:inherit;cursor:pointer;
 .cvthumbs button:hover{background:var(--rd-line)}.cvthumbs [aria-current]{border-color:var(--rd-acc,var(--acc));color:var(--rd-ink)}
 .cvthumbs img{width:100%;aspect-ratio:2/3;object-fit:contain;background:color-mix(in srgb,var(--rd-ink,var(--ink)) 6%,transparent);border-radius:4px}
 .rdjump .cvbm{width:44px;height:64px;object-fit:contain;flex:none;border-radius:3px;background:color-mix(in srgb,var(--rd-ink,var(--ink)) 6%,transparent)}
+
+/* PDF text: invisible words over the page picture (PDF.js text layer), selectable, with highlights drawn on the picture */
+.cvs{position:relative}
+.cvw .textLayer{position:absolute;text-align:initial;overflow:clip;line-height:1;letter-spacing:normal;word-spacing:normal;text-size-adjust:none;-webkit-text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0;z-index:0;
+ --scale-round-x:1px;--scale-round-y:1px;--min-font-size:1;--text-scale-factor:calc(var(--total-scale-factor) * var(--min-font-size));--min-font-size-inv:calc(1 / var(--min-font-size));user-select:text;-webkit-user-select:text}
+.cvw .textLayer :is(span,br){color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0% 0%;user-select:text;-webkit-user-select:text}
+.cvw .textLayer > :not(.markedContent),.cvw .textLayer .markedContent span:not(.markedContent){z-index:1;--font-height:0;font-size:calc(var(--text-scale-factor) * var(--font-height));--scale-x:1;--rotate:0deg;transform:rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv))}
+.cvw .textLayer .markedContent{display:contents}
+.cvw .textLayer span[role=img]{user-select:none;-webkit-user-select:none;cursor:default}
+.cvw .textLayer ::selection{background:color-mix(in srgb,AccentColor 40%,transparent);color:transparent}
+.cvw .textLayer mark{display:inline;padding:0;margin:0;border:0;font-size:inherit;color:transparent;border-radius:2px;mix-blend-mode:multiply}
+.cvw .textLayer mark.hl{cursor:pointer}
+.cvw .textLayer mark.hl.y{background:rgba(255,214,64,.55)}.cvw .textLayer mark.hl.g{background:rgba(120,210,120,.5)}.cvw .textLayer mark.hl.b{background:rgba(110,170,255,.5)}.cvw .textLayer mark.hl.p{background:rgba(255,120,170,.5)}
+.cvw .textLayer mark.hl.note{text-decoration:underline dotted #555 1.5px;text-underline-offset:3px}
+.cvw .textLayer mark.find{background:rgba(255,170,0,.6)}
+.cvw.zoomed .textLayer span{cursor:inherit;user-select:none;-webkit-user-select:none}
+::highlight(rd-word){background-color:color-mix(in srgb,var(--rd-acc,#4a7cff) 42%,transparent)}
