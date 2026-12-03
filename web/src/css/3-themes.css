@@ -13,16 +13,16 @@
  --wood:light-dark(#434c5e,#262f3e);--wood2:light-dark(#5b667b,#313b4c);--board:light-dark(#2e3646,#0c1018);--acc:light-dark(#355d96,#8fb2ea);--accInk:light-dark(#fff,#0a1426);
  --k1:light-dark(#bcd3ee,#0b1222);--k2:light-dark(#f3f6fb,#25324a);--sun:light-dark(#ffe7a8,#e8edf6);--l1:light-dark(#a3b5cf,#2c3a55);--l2:light-dark(#6f85a6,#1f2a40);--l3:light-dark(#3e5374,#141c2c);--l4:light-dark(#fff,#c9d4e6);--star:light-dark(#4d6390,#fff)}
 [data-look=volcano]{--bg:light-dark(#fbf6f3,#130b09);--ink:light-dark(#23130e,#f3e5de);--mut:light-dark(#72564b,#b2988e);--line:light-dark(#ebd8ce,#37211a);--card:light-dark(#f7ebe4,#1c110e);
- --wood:light-dark(#3b2620,#24140f);--wood2:light-dark(#4b3029,#2f1b14);--board:light-dark(#241612,#0a0504);--acc:light-dark(#c2410c,#ff8a4c);--accInk:light-dark(#fff,#1d0a03);
+ --wood:light-dark(#3b2620,#24140f);--wood2:light-dark(#4b3029,#2f1b14);--board:light-dark(#241612,#0a0504);--acc:light-dark(#9a3412,#ff8a4c);--accInk:light-dark(#fff,#1d0a03);
  --k1:light-dark(#f3b49a,#1a0705);--k2:light-dark(#fde6d8,#4a160c);--sun:light-dark(#ffb070,#ff7a2e);--l1:light-dark(#b9897a,#3a1d17);--l2:light-dark(#6e4438,#24120e);--l3:light-dark(#3a221c,#0d0605);--l4:light-dark(#ff6a1a,#ff5a0a);--ash:light-dark(#6e5b55,#4b3c37)}
 [data-look=patio]{--bg:light-dark(#fdf9f2,#16120e);--ink:light-dark(#29201a,#f1e7db);--mut:light-dark(#6d6052,#ac9f8e);--line:light-dark(#ebdfcc,#342a1f);--card:light-dark(#f8eee0,#1f1913);
- --wood:light-dark(#8a5a3b,#4a3223);--wood2:light-dark(#9c6a48,#58402f);--board:light-dark(#5e3b25,#241810);--acc:light-dark(#b45309,#f2b45a);--accInk:light-dark(#fff,#1d1203);
+ --wood:light-dark(#74492f,#4a3223);--wood2:light-dark(#9c6a48,#58402f);--board:light-dark(#5e3b25,#241810);--acc:light-dark(#8a3f06,#f2b45a);--accInk:light-dark(#fff,#1d1203);
  --k1:light-dark(#f8d9b4,#151a2e);--k2:light-dark(#fff6ea,#3a2f3d);--sun:light-dark(#ffcf6e,#ffd77a);--l1:light-dark(#c98a5c,#5a3a28);--l2:light-dark(#a7643d,#3d281c);--l3:light-dark(#4f7a3f,#21361d);--l4:light-dark(#2f2620,#0b0806);--cush:light-dark(#e8955a,#b46a3c);--dog:light-dark(#b97d48,#a7703f);--dogEar:light-dark(#8a5530,#7a4a28);--wolf:#2a2426;--wolfRim:#8b7f86}
 [data-look=galaxy]{--bg:light-dark(#f7f6fc,#0b0a16);--ink:light-dark(#1c1a2e,#ece9fb);--mut:light-dark(#625e7a,#a5a0c4);--line:light-dark(#e2def2,#26223f);--card:light-dark(#efedf9,#14122a);
- --wood:light-dark(#3b3466,#221d40);--wood2:light-dark(#4a4280,#2c2652);--board:light-dark(#272247,#0a0816);--acc:light-dark(#6d3fd6,#b79cff);--accInk:light-dark(#fff,#160b33);
+ --wood:light-dark(#3b3466,#221d40);--wood2:light-dark(#4a4280,#2c2652);--board:light-dark(#272247,#0a0816);--acc:light-dark(#6234cc,#b79cff);--accInk:light-dark(#fff,#160b33);
  --k1:light-dark(#1b1640,#05040d);--k2:light-dark(#3e2f7a,#1a1238);--sun:light-dark(#ffcf8a,#ffcf8a);--l1:light-dark(#c06bd6,#a14fc4);--l2:light-dark(#4aa8e0,#3a7fd0);--l3:light-dark(#8d7be6,#6b5bc8);--l4:light-dark(#fff,#fff)}
 [data-look=campfire]{--bg:light-dark(#fbf7f1,#0d0a09);--ink:light-dark(#211913,#f2e8dc);--mut:light-dark(#6b5e51,#a89b8c);--line:light-dark(#e9dece,#2d231b);--card:light-dark(#f6ede1,#17120e);
- --wood:light-dark(#4a3122,#2c1d14);--wood2:light-dark(#5e3f2c,#3a271b);--board:light-dark(#2f1e14,#120b07);--acc:light-dark(#c8410b,#ffa94d);--accInk:light-dark(#fff,#1c0b02);
+ --wood:light-dark(#4a3122,#2c1d14);--wood2:light-dark(#5e3f2c,#3a271b);--board:light-dark(#2f1e14,#120b07);--acc:light-dark(#9c3408,#ffa94d);--accInk:light-dark(#fff,#1c0b02);
  --k1:light-dark(#3b3f6b,#04060f);--k2:light-dark(#f2b48a,#1b1830);--sun:light-dark(#fff4d6,#fff4d6);--l1:light-dark(#2d2a40,#0b0c16);--l2:light-dark(#1d1a26,#05060b);--l3:light-dark(#5b3a26,#3a2416);--l4:light-dark(#ffb347,#ffb347);--folk:light-dark(#1b1822,#0a0a10);--ufoDome:#a8f0ff;--ufoBeam:rgba(170,255,200,.22)}
 @keyframes drift{to{transform:translateX(-360px)}}
 .scene .night{display:none}

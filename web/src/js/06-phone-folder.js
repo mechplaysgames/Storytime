@@ -97,11 +97,19 @@ async function libDo(mode){
   return}
  $('libRes').textContent='Done. Reloading…';setTimeout(()=>location.reload(),400);
 }
-$('libBtn').onclick=()=>{$('moreMenu').open=false;$('libPath').value='';$('libFlat').hidden=!window.__STORYTIME_FLATPAK;$('libf').classList.add('on');libShow().catch(()=>{$('libRes').textContent='Couldn’t reach the Storytime app.'})};
+$('libBtn').onclick=()=>{$('moreMenu').open=false;$('libPath').value='';$('libFlat').hidden=!window.__STORYTIME_FLATPAK;$('libf').classList.add('on');$('bakRes').textContent='';bakApi('GET').then(({j})=>bakShow(j)).catch(()=>{});libShow().catch(()=>{$('libRes').textContent='Couldn’t reach the Storytime app.'})};
 $('libCheck').onclick=()=>libDo('check');
 $('libPath').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();libDo('check')}});
 $('libRes').addEventListener('click',e=>{const b=e.target.closest('[data-libgo]');if(b){b.disabled=true;libDo(b.dataset.libgo)}});
 $('libDefault').onclick=async()=>{$('libRes').textContent='Working…';const {ok,j}=await libApi('POST',{mode:'default'});if(ok){$('libRes').textContent='Done. Reloading…';setTimeout(()=>location.reload(),400)}else $('libRes').textContent=j.error||'That didn’t work.'};
+// daily backups: where they go
+const bakApi=async(method,body)=>{const r=await fetch('/api/backups',{method,headers:{'X-Storytime':'1','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});return {ok:r.ok,j:await r.json().catch(()=>({}))}};
+const bakShow=j=>{$('bakCur').textContent=j.path||'';$('bakDefault').hidden=!!j.isDefault;
+ if(j.missing)$('bakRes').textContent=`The backup folder isn’t available right now (${j.missing}), so backups are going to the folder above.`};
+async function bakSet(body){$('bakRes').textContent='Working…';try{const {ok,j}=await bakApi('POST',body);if(ok){bakShow(j);$('bakPath').value='';$('bakRes').textContent=body.mode==='default'?'Backups are kept on this computer again.':'Backups are now saved in that folder. Today’s copy is already there.'}else $('bakRes').textContent=j.error||'That didn’t work.'}catch(e){$('bakRes').textContent='Couldn’t reach the Storytime app.'}}
+$('bakSet').onclick=()=>bakSet({path:$('bakPath').value});
+$('bakPath').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();bakSet({path:$('bakPath').value})}});
+$('bakDefault').onclick=()=>bakSet({mode:'default'});
 $('libClose').onclick=()=>$('libf').classList.remove('on');
 $('libf').addEventListener('click',e=>{if(e.target===$('libf'))$('libf').classList.remove('on')});
 // the desktop apps: show the menu item, and warn if the shared folder is missing
@@ -111,4 +119,6 @@ if(window.__STORYTIME_STANDALONE&&!REMOTE){$('libBtn').hidden=false;$('phoneBtn'
  setTimeout(()=>libApi('GET').then(({j})=>{if(j&&j.missing)toast(`Your library folder isn’t available right now (${j.missing}). Showing the library saved on this computer.`)}).catch(()=>{}),1500)}
 // another computer changed the shared library: refresh, once nothing is open for editing
 window.addEventListener('storytime-library-changed',()=>{const go=()=>{if(document.querySelector('.modal.on')||!$('reader').hidden)return setTimeout(go,3000);location.reload()};go()});
-
+// on a phone: the Wi-Fi dropped, or came back (the storage keeps changes on the phone meanwhile)
+window.addEventListener('storytime-offline',()=>toast('Can’t reach your computer. Changes are kept on this phone and sent when you’re back on the Wi-Fi.'));
+window.addEventListener('storytime-online',()=>toast('Connected to your computer again. Your changes are saved there.'));

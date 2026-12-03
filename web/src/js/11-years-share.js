@@ -20,9 +20,17 @@ const nextDay=d=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+1);return y
 function pctIn(b,P,key){if(key<P.s)return 0;if(P.f&&P.f<=key)return 100;let p=0;for(const x of b.log||[])if(x.d>=P.s&&x.d<P.e&&x.d<=key&&x.p>p)p=x.p;return p}
 function pctAt(b,key){const ps=periods(b);let P=ps[0];for(const x of ps)if(x.s<=key)P=x;return pctIn(b,P,key)}
 function pagesIn(b,from,to,typ){let d=0;for(const P of periods(b))d+=Math.max(0,pctIn(b,P,to)-pctIn(b,P,from));if(d<=0)return {n:0,est:false};const L=lenOf(b,typ);return {n:L.n*d/100,est:L.est}}
+// worked out once per year until a book changes, so the "every year" table and coming back are quick
+const yearCache=new Map();let yearCacheKey=null;
 function yearStats(Y,typ){
- const from=`${Y-1}-12-31`,to=`${Y}-12-31`,all=[...books.entries()].map(([id,b])=>({id,...b}));
- const fin=all.flatMap(b=>finishes(b).filter(r=>r.f.startsWith(Y)).map(r=>({...b,started:r.s,finished:r.f,readN:r.n}))).sort((a,b)=>a.finished.localeCompare(b.finished));
+ const ck=books.size+'/'+booksVer;if(yearCacheKey!==books||yearCache.ck!==ck){yearCache.clear();yearCacheKey=books;yearCache.ck=ck}
+ const key=Y+'/'+typ;if(!yearCache.has(key))yearCache.set(key,yearStatsNow(Y,typ));return yearCache.get(key)}
+function yearStatsNow(Y,typ){
+ const from=`${Y-1}-12-31`,to=`${Y}-12-31`,fin=[],all=[];
+ // only books with some reading history can count towards a year
+ for(const [id,b] of books){if(!(b.log||[]).length&&!(b.reads||[]).length&&!(b.status==='read'&&b.finished))continue;
+  all.push(b);for(const r of finishes(b))if(r.f.startsWith(Y))fin.push({id,...b,started:r.s,finished:r.f,readN:r.n})}
+ fin.sort((a,b)=>a.finished.localeCompare(b.finished));
  let pages=0,est=false,estN=0;const months=MON.map(()=>({pages:0,books:0}));
  for(const b of all){const r=pagesIn(b,from,to,typ);if(r.n>0){pages+=r.n;if(r.est){est=true;estN++}}else continue;
   for(let m=0;m<12;m++){const mm=String(m+1).padStart(2,'0'),nx=m===11?`${Y}-12-31`:`${Y}-${String(m+2).padStart(2,'0')}-00`;months[m].pages+=pagesIn(b,`${Y}-${mm}-00`,nx,typ).n}}

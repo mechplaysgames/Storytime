@@ -231,7 +231,7 @@ $('exportBtn').onclick=async()=>{
  const cols=['title','author','series','seriesN','isbn','genre','tags','status','mode','progress','started','finished','rating','year','pages','publisher','format','location','lentTo','notes','added'];
  const q=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
  const csv=[cols.join(','),...view().map(b=>cols.map(c=>q(c==='tags'?(b.tags||[]).join('; '):b[c])).join(','))].join('\n');
- $('ioTitle').textContent='Export';$('ioGo').hidden=true;$('ioFile').hidden=true;$('ioText').value=csv;$('ioText').readOnly=true;
+ $('ioTitle').textContent='Export';$('ioGo').hidden=true;$('ioFile').hidden=true;$('ioCalRow').hidden=true;$('ioText').value=csv;$('ioText').readOnly=true;
  $('ioHint').textContent='Your catalog as CSV (the books currently shown). It is being copied to your clipboard; you can also select the text below.';
  $('io').classList.add('on');
  try{await navigator.clipboard.writeText(csv);$('ioMsg').textContent='Copied to clipboard.'}catch(e){$('ioText').select();$('ioMsg').textContent='Select all and copy.'}

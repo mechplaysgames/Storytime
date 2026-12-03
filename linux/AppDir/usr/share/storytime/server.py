@@ -117,6 +117,159 @@ def load_db():
 DB = load_db()
 
 
+# One-click updates for the small AppImage ($APPIMAGE is its file): download the newest release's
+# AppImage next to it, check it against the release's SHA256SUMS.txt, then swap it in. On restart the
+# new copy starts without a window and takes over from this one; the open page reloads itself.
+UPD = {"state": "", "error": "", "tag": "", "done": 0, "total": 0}
+UPD_ASSET = "Storytime-x86_64.AppImage"
+UPD_BASE = os.environ.get("STORYTIME_UPDATE_BASE") or "https://github.com/mechplaysgames/Storytime/releases/download/"  # tests use a local copy
+TAG_RE = re.compile(r"^v\d{1,3}\.\d{1,3}\.\d{1,3}$")
+
+
+def upd_can():
+    p = os.environ.get("APPIMAGE", "")
+    return bool(p) and not os.environ.get("FLATPAK_ID") and os.access(os.path.dirname(p) or ".", os.W_OK)
+
+
+def upd_info():
+    return dict(UPD, can=upd_can())
+
+
+def _upd_run(tag):
+    import hashlib
+    base = UPD_BASE + tag + "/"
+    try:
+        sums = urllib.request.urlopen(urllib.request.Request(base + "SHA256SUMS.txt", headers={"User-Agent": "Storytime"}), timeout=30).read(1 << 16).decode()
+        want = next((f[0].lower() for f in (l.split() for l in sums.splitlines()) if len(f) == 2 and f[1].lstrip("*") == UPD_ASSET and len(f[0]) == 64), "")
+    except Exception:
+        want = ""
+    if not want:
+        UPD.update(state="error", error="Couldn’t get the update’s checksum from GitHub.")
+        return
+    dst = os.environ["APPIMAGE"]
+    tmp = os.path.join(os.path.dirname(dst), ".storytime-update.tmp")
+    h = hashlib.sha256()
+    try:
+        with urllib.request.urlopen(urllib.request.Request(base + UPD_ASSET, headers={"User-Agent": "Storytime"}), timeout=60) as r, open(tmp, "wb") as f:
+            UPD["total"] = int(r.headers.get("Content-Length") or 0)
+            while True:
+                chunk = r.read(256 << 10)
+                if not chunk:
+                    break
+                f.write(chunk)
+                h.update(chunk)
+                UPD["done"] += len(chunk)
+    except Exception:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        UPD.update(state="error", error="The download stopped. Try again.")
+        return
+    if h.hexdigest() != want:
+        os.remove(tmp)
+        UPD.update(state="error", error="The download didn’t match its checksum, so it wasn’t used.")
+        return
+    os.chmod(tmp, 0o755)
+    try:
+        os.replace(tmp, dst)
+    except OSError:
+        UPD.update(state="error", error="Couldn’t replace the Storytime file.")
+        return
+    UPD["state"] = "ready"
+
+
+def upd_post(req):
+    if req.get("mode") == "restart":
+        if UPD["state"] != "ready":
+            return 400, {"error": "not ready"}
+        subprocess.Popen([os.environ["APPIMAGE"], "--no-window"], start_new_session=True,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return 200, {}
+    if not upd_can():
+        return 400, {"error": "This copy of Storytime can’t update itself."}
+    tag = str(req.get("tag") or "")
+    if not TAG_RE.match(tag):
+        return 400, {"error": "bad version"}
+    if UPD["state"] != "downloading":
+        UPD.update(state="downloading", error="", tag=tag, done=0, total=0)
+        threading.Thread(target=_upd_run, args=(tag,), daemon=True).start()
+    return 200, upd_info()
+
+
+# Audiobookshelf, usually on the home network over plain http: the page can't reach it itself, so the
+# request goes from here, with the API key the user typed (it isn't stored). Only the few reads the import needs.
+ABS_PATH = re.compile(r"^/api/(libraries|me|libraries/[\w-]{1,80}/items\?[\w=&.%-]{0,200}|items/[\w-]{1,80}/cover)$")
+
+
+def abs_get(server, key, path):
+    server = str(server or "").strip().rstrip("/")
+    u = urlparse(server)
+    if u.scheme not in ("http", "https") or not u.netloc or not key or not ABS_PATH.match(str(path or "")):
+        return 400, b'{"error":"bad request"}', "application/json"
+    req = urllib.request.Request(server + path, headers={"Authorization": "Bearer " + str(key).strip(), "User-Agent": "Storytime"})
+    try:
+        with urllib.request.urlopen(req, timeout=25) as r:
+            return r.status, r.read(64 << 20), r.headers.get("Content-Type") or "application/octet-stream"
+    except urllib.error.HTTPError as e:
+        return e.code, e.read(1 << 16), e.headers.get("Content-Type") or "text/plain"
+    except Exception:
+        return 502, b'{"error":"unreachable"}', "application/json"
+
+
+# Daily backups go to DATA/daily-backups, or to a folder the user chose (a USB drive, a cloud
+# folder); DATA/backup-folder holds its path. If that folder isn't there (drive unplugged), they go
+# to the usual place instead.
+BACKUP_PTR = os.path.join(DATA, "backup-folder")
+
+
+def chosen_backup_dir():
+    try:
+        with open(BACKUP_PTR, encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
+def backup_dir():
+    p = chosen_backup_dir()
+    return p if p and os.path.isdir(p) else os.path.join(DATA, "daily-backups")
+
+
+def backup_info():
+    p = chosen_backup_dir()
+    return {"path": backup_dir(), "default": os.path.join(DATA, "daily-backups"), "isDefault": not p,
+            "missing": p if p and backup_dir() != p else ""}
+
+
+def set_backups(req):
+    """POST /api/backups {path} uses that folder from now on (and saves today's copy there); {mode: "default"} goes back."""
+    if req.get("mode") == "default":
+        try:
+            os.remove(BACKUP_PTR)
+        except OSError:
+            pass
+        return 200, backup_info()
+    path = os.path.expanduser(str(req.get("path") or "").strip())
+    if not path or not os.path.isabs(path):
+        return 400, {"error": "Type the full path of a folder."}
+    path = os.path.normpath(path)
+    if not os.path.isdir(path):
+        return 400, {"error": "That folder doesn’t exist. Create it first, or plug in the drive."}
+    test = os.path.join(path, ".storytime-write-test")
+    try:
+        with open(test, "w") as f:
+            f.write("ok")
+        os.remove(test)
+    except OSError:
+        return 400, {"error": "Storytime can’t save in that folder."}
+    with open(BACKUP_PTR, "w", encoding="utf-8") as f:
+        f.write(path)
+    with open(os.path.join(path, "db-%s.json" % time.strftime("%Y-%m-%d")), "w", encoding="utf-8") as f:
+        json.dump(DB, f, ensure_ascii=False)
+    return 200, backup_info()
+
+
 def save_db():
     tmp = DBFILE + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
@@ -124,14 +277,16 @@ def save_db():
     os.replace(tmp, DBFILE)
     global DB_SIG
     DB_SIG = _sig()
-    # one dated copy per day, last 7 kept (on this computer, not in a shared folder)
+    # one dated copy per day, last 7 kept, in the backup folder chosen under More → Library folder
     day = time.strftime("%Y-%m-%d")
-    bdir = os.path.join(DATA, "daily-backups")
+    bdir = backup_dir()
     os.makedirs(bdir, exist_ok=True)
     dst = os.path.join(bdir, "db-%s.json" % day)
     if not os.path.exists(dst):
         shutil.copy(DBFILE, dst)
-        for old in sorted(os.listdir(bdir))[:-7]:
+        # only Storytime's own copies: the folder may be one the user keeps other things in
+        own = sorted(n for n in os.listdir(bdir) if n.startswith("db-") and n.endswith(".json"))
+        for old in own[:-7]:
             try:
                 os.remove(os.path.join(bdir, old))
             except OSError:
@@ -147,9 +302,9 @@ CONFLICT_RE = re.compile(r"^db[ .(_-].*conflict.*\.json$", re.I)
 _last_merge = 0.0
 
 
-def stamp(path, deleted=False):
-    """Note that this entry was just changed here. Call with the lock held."""
-    DB.setdefault(SYNC, {})[path] = [int(time.time() * 1000), 1 if deleted else 0]
+def stamp(path, deleted=False, t=None):
+    """Note when this entry was changed (now, unless the change waited on a phone). Call with the lock held."""
+    DB.setdefault(SYNC, {})[path] = [t or int(time.time() * 1000), 1 if deleted else 0]
 
 
 def merge(ours, theirs):
@@ -476,7 +631,7 @@ class H(BaseHTTPRequestHandler):
                 if PHONE.get("on") and PHONE.get("secret") and secrets.compare_digest(p[6:], PHONE["secret"]):
                     return self._send(302, "", "text/plain", {"Location": "/", "Set-Cookie": "stl_%d=%s; Path=/; Max-Age=34560000; HttpOnly; SameSite=Lax" % (LAN["port"], PHONE["secret"])})
                 return self._send(403, '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Storytime</title><body style="font:17px system-ui;margin:2em;max-width:30em">' + self._text(0) + '</body>', "text/html; charset=utf-8")
-            if p in ("/api/library", "/api/phone"):
+            if p in ("/api/library", "/api/backups", "/api/update", "/api/phone"):
                 return self._send(403, "")
         if p in ("/", "/index.html") and self.lan:
             if not self._authed():
@@ -538,6 +693,11 @@ class H(BaseHTTPRequestHandler):
         if p == "/api/library":
             with lock:
                 return self._send(200, json.dumps(lib_info()))
+        if p == "/api/backups":
+            with lock:
+                return self._send(200, json.dumps(backup_info()))
+        if p == "/api/update":
+            return self._send(200, json.dumps(upd_info()))
         if p == "/api/phone":
             return self._send(200, json.dumps(phone_info()))
         if p == "/api/fetch":
@@ -551,7 +711,7 @@ class H(BaseHTTPRequestHandler):
         if not self._api_ok():
             return self._send(403, "")
         p = urlparse(self.path).path
-        if self.lan and p in ("/api/quit", "/api/library", "/api/phone"):
+        if self.lan and p in ("/api/quit", "/api/library", "/api/backups", "/api/abs", "/api/update", "/api/phone"):
             return self._send(403, "")
         if p == "/api/phone":
             try:
@@ -585,14 +745,42 @@ class H(BaseHTTPRequestHandler):
                     path = str(op.get("path", ""))
                     if not path or len(path) > 600 or path == SYNC:
                         continue
+                    now = int(time.time() * 1000)
+                    t = op.get("t") if isinstance(op.get("t"), int) and 0 < op.get("t") < now else now
+                    # a change made earlier (offline, on a phone) than the one already here doesn't overwrite it
+                    if (DB.get(SYNC, {}).get(path) or [0])[0] > t:
+                        continue
                     if op.get("op") == "delete":
                         DB.pop(path, None)
-                        stamp(path, True)
+                        stamp(path, True, t)
                     elif op.get("op") == "set":
                         DB[path] = op.get("data")
-                        stamp(path)
+                        stamp(path, False, t)
                 save_db()
             return self._send(200, "{}")
+        if p == "/api/update":
+            try:
+                req = json.loads(self._body() or b"{}")
+            except Exception:
+                return self._send(400, "{}")
+            code, out = upd_post(req if isinstance(req, dict) else {})
+            return self._send(code, json.dumps(out))
+        if p == "/api/abs":
+            try:
+                req = json.loads(self._body() or b"{}")
+            except Exception:
+                return self._send(400, "{}")
+            req = req if isinstance(req, dict) else {}
+            code, body, ct = abs_get(req.get("server"), req.get("key"), req.get("path"))
+            return self._send(code, body, ct)
+        if p == "/api/backups":
+            try:
+                req = json.loads(self._body() or b"{}")
+            except Exception:
+                return self._send(400, "{}")
+            with lock:
+                code, out = set_backups(req if isinstance(req, dict) else {})
+            return self._send(code, json.dumps(out))
         if p == "/api/library":
             try:
                 req = json.loads(self._body() or b"{}")

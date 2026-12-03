@@ -3,6 +3,7 @@
 package main
 
 import (
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -58,3 +59,6 @@ func showError(msg string) {
 	c, _ := syscall.UTF16PtrFromString("Storytime")
 	box.Call(0, uintptr(unsafe.Pointer(t)), uintptr(unsafe.Pointer(c)), 0x10)
 }
+
+// only the Linux AppImages update themselves
+func relaunchLater(path string) error { return errors.New("not an AppImage") }

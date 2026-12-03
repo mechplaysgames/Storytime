@@ -90,7 +90,7 @@ class LibraryFolderTest(unittest.TestCase):
         cls.home = tempfile.mkdtemp()
         cls.sync = tempfile.mkdtemp()
         cls.port = free_port()
-        env = dict(os.environ, XDG_DATA_HOME=cls.home, STORYTIME_PORT=str(cls.port))
+        env = dict(os.environ, XDG_DATA_HOME=cls.home, STORYTIME_PORT=str(cls.port), **getattr(cls, "ENV", {}))
         cls.proc = subprocess.Popen([sys.executable, SERVER, "--no-window"], env=env,
                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(50):
@@ -170,6 +170,141 @@ class LibraryFolderTest(unittest.TestCase):
         self.assertEqual(st, 400)
         st, out = self.call("POST", "/api/library", {"mode": "default"})
         self.assertEqual((st, out["isDefault"], out["books"]), (200, True, 1))
+
+
+class BackupFolderTest(LibraryFolderTest):
+    """Daily backups can go to a folder the user picks; only Storytime's own copies are ever pruned."""
+    def test_move_use_sync_and_back(self):
+        pass  # covered by LibraryFolderTest
+
+    def test_backup_folder(self):
+        st, out = self.call("GET", "/api/backups")
+        self.assertEqual((st, out["isDefault"]), (200, True))
+        st, out = self.call("POST", "/api/backups", {"path": os.path.join(self.sync, "nope")})
+        self.assertEqual(st, 400)
+        usb = os.path.join(self.sync, "usb")
+        os.makedirs(usb)
+        for i in range(9):
+            open(os.path.join(usb, "holiday-%d.jpg" % i), "w").close()   # someone else's files
+        for d in range(1, 10):
+            with open(os.path.join(usb, "db-2026-01-%02d.json" % d), "w") as f:
+                f.write("{}")
+        st, out = self.call("POST", "/api/backups", {"path": usb})
+        self.assertEqual((st, out["path"], out["isDefault"]), (200, usb, False))
+        today = "db-%s.json" % time.strftime("%Y-%m-%d")
+        self.assertTrue(os.path.isfile(os.path.join(usb, today)))
+        os.remove(os.path.join(usb, today))
+        self.call("POST", "/api/db", [{"op": "set", "path": "books/z", "data": {"title": "Saved"}}])
+        names = os.listdir(usb)
+        self.assertEqual(sum(n.startswith("holiday-") for n in names), 9)        # never touched
+        self.assertEqual(sum(n.startswith("db-") for n in names), 7)             # last 7 kept
+        st, out = self.call("POST", "/api/backups", {"mode": "default"})
+        self.assertEqual((st, out["isDefault"]), (200, True))
+
+
+class AudiobookshelfTest(LibraryFolderTest):
+    """The Audiobookshelf import goes through the local server, with the key passed along, for a few reads only."""
+    def test_move_use_sync_and_back(self):
+        pass  # covered by LibraryFolderTest
+
+    def test_proxy(self):
+        import http.server, threading
+        class Fake(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+            def do_GET(self):
+                ok = self.headers.get("Authorization") == "Bearer k123"
+                body = json.dumps({"path": self.path}).encode() if ok else b"no"
+                self.send_response(200 if ok else 401)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Fake)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        base = "http://127.0.0.1:%d" % srv.server_address[1]
+        try:
+            st, out = self.call("POST", "/api/abs", {"server": base + "/", "key": "k123", "path": "/api/libraries/lib_1/items?limit=0&minified=1"})
+            self.assertEqual((st, out["path"]), (200, "/api/libraries/lib_1/items?limit=0&minified=1"))
+            c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+            c.request("POST", "/api/abs", body=json.dumps({"server": base, "key": "nope", "path": "/api/me"}), headers=self.h)
+            self.assertEqual(c.getresponse().status, 401)
+            c.close()
+            for bad in ("/api/users", "/api/items/x/play", "/api/me/../users"):
+                c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+                c.request("POST", "/api/abs", body=json.dumps({"server": base, "key": "k123", "path": bad}), headers=self.h)
+                self.assertEqual(c.getresponse().status, 400, bad)
+                c.close()
+        finally:
+            srv.shutdown()
+
+
+class SelfUpdateTest(LibraryFolderTest):
+    """The small AppImage downloads the new one, checks it against SHA256SUMS.txt and swaps it in."""
+    NEW = b"#!/bin/sh\necho new\n"
+
+    @classmethod
+    def setUpClass(cls):
+        import hashlib, http.server, threading
+        cls.good = True
+        new, test = cls.NEW, cls
+        class GitHub(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+            def do_GET(self):
+                if self.path == "/v1.7.0/SHA256SUMS.txt":
+                    h = hashlib.sha256(new).hexdigest() if test.good else "0" * 64
+                    body = ("%s  Storytime-Desktop-x86_64.AppImage\n%s  Storytime-x86_64.AppImage\n" % ("a" * 64, h)).encode()
+                elif self.path == "/v1.7.0/Storytime-x86_64.AppImage":
+                    body = new
+                else:
+                    self.send_response(404)
+                    self.end_headers()
+                    return
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+        cls.gh = http.server.ThreadingHTTPServer(("127.0.0.1", 0), GitHub)
+        threading.Thread(target=cls.gh.serve_forever, daemon=True).start()
+        cls.appdir = tempfile.mkdtemp()
+        cls.app = os.path.join(cls.appdir, "Storytime-x86_64.AppImage")
+        with open(cls.app, "w") as f:
+            f.write("old")
+        cls.ENV = {"APPIMAGE": cls.app, "STORYTIME_UPDATE_BASE": "http://127.0.0.1:%d/" % cls.gh.server_address[1]}
+        super().setUpClass()
+
+    @classmethod
+    def tearDownClass(cls):
+        super().tearDownClass()
+        cls.gh.shutdown()
+        shutil.rmtree(cls.appdir, ignore_errors=True)
+
+    def test_move_use_sync_and_back(self):
+        pass  # covered by LibraryFolderTest
+
+    def wait(self):
+        for _ in range(100):
+            _, out = self.call("GET", "/api/update")
+            if out["state"] != "downloading":
+                return out
+            time.sleep(0.05)
+        return out
+
+    def test_update(self):
+        _, out = self.call("GET", "/api/update")
+        self.assertTrue(out["can"])
+        st, _ = self.call("POST", "/api/update", {"tag": "v1.7.0; rm -rf /"})
+        self.assertEqual(st, 400)
+        type(self).good = False
+        self.call("POST", "/api/update", {"tag": "v1.7.0"})
+        self.assertEqual(self.wait()["state"], "error")
+        self.assertEqual(open(self.app).read(), "old")                     # untouched after a bad checksum
+        type(self).good = True
+        self.call("POST", "/api/update", {"tag": "v1.7.0"})
+        self.assertEqual(self.wait()["state"], "ready")
+        self.assertEqual(open(self.app, "rb").read(), self.NEW)
+        self.assertTrue(os.access(self.app, os.X_OK))
 
 
 class PhoneTest(LibraryFolderTest):

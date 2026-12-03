@@ -567,6 +567,12 @@ button.sm{min-height:36px;padding:0 12px;font-size:14px}
 
 /* Japanese has no spaces, so short column headings could break between any two characters */
 :lang(ja) th{white-space:nowrap}
+
+/* What's new */
+.newscard{max-width:520px}.newslist{margin:6px 0 14px;padding-left:1.2em;display:grid;gap:8px}
+.bakh{font-size:1.05rem;margin:18px 0 4px}
+.iocal{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0}
+.iocal[hidden]{display:none}
 /* ===== readability pass: calmer spacing, clearer hierarchy ===== */
 .band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
 header.band{padding-bottom:8px}
@@ -743,16 +749,16 @@ th{font-size:12.5px;text-transform:none}
  --wood:light-dark(#434c5e,#262f3e);--wood2:light-dark(#5b667b,#313b4c);--board:light-dark(#2e3646,#0c1018);--acc:light-dark(#355d96,#8fb2ea);--accInk:light-dark(#fff,#0a1426);
  --k1:light-dark(#bcd3ee,#0b1222);--k2:light-dark(#f3f6fb,#25324a);--sun:light-dark(#ffe7a8,#e8edf6);--l1:light-dark(#a3b5cf,#2c3a55);--l2:light-dark(#6f85a6,#1f2a40);--l3:light-dark(#3e5374,#141c2c);--l4:light-dark(#fff,#c9d4e6);--star:light-dark(#4d6390,#fff)}
 [data-look=volcano]{--bg:light-dark(#fbf6f3,#130b09);--ink:light-dark(#23130e,#f3e5de);--mut:light-dark(#72564b,#b2988e);--line:light-dark(#ebd8ce,#37211a);--card:light-dark(#f7ebe4,#1c110e);
- --wood:light-dark(#3b2620,#24140f);--wood2:light-dark(#4b3029,#2f1b14);--board:light-dark(#241612,#0a0504);--acc:light-dark(#c2410c,#ff8a4c);--accInk:light-dark(#fff,#1d0a03);
+ --wood:light-dark(#3b2620,#24140f);--wood2:light-dark(#4b3029,#2f1b14);--board:light-dark(#241612,#0a0504);--acc:light-dark(#9a3412,#ff8a4c);--accInk:light-dark(#fff,#1d0a03);
  --k1:light-dark(#f3b49a,#1a0705);--k2:light-dark(#fde6d8,#4a160c);--sun:light-dark(#ffb070,#ff7a2e);--l1:light-dark(#b9897a,#3a1d17);--l2:light-dark(#6e4438,#24120e);--l3:light-dark(#3a221c,#0d0605);--l4:light-dark(#ff6a1a,#ff5a0a);--ash:light-dark(#6e5b55,#4b3c37)}
 [data-look=patio]{--bg:light-dark(#fdf9f2,#16120e);--ink:light-dark(#29201a,#f1e7db);--mut:light-dark(#6d6052,#ac9f8e);--line:light-dark(#ebdfcc,#342a1f);--card:light-dark(#f8eee0,#1f1913);
- --wood:light-dark(#8a5a3b,#4a3223);--wood2:light-dark(#9c6a48,#58402f);--board:light-dark(#5e3b25,#241810);--acc:light-dark(#b45309,#f2b45a);--accInk:light-dark(#fff,#1d1203);
+ --wood:light-dark(#74492f,#4a3223);--wood2:light-dark(#9c6a48,#58402f);--board:light-dark(#5e3b25,#241810);--acc:light-dark(#8a3f06,#f2b45a);--accInk:light-dark(#fff,#1d1203);
  --k1:light-dark(#f8d9b4,#151a2e);--k2:light-dark(#fff6ea,#3a2f3d);--sun:light-dark(#ffcf6e,#ffd77a);--l1:light-dark(#c98a5c,#5a3a28);--l2:light-dark(#a7643d,#3d281c);--l3:light-dark(#4f7a3f,#21361d);--l4:light-dark(#2f2620,#0b0806);--cush:light-dark(#e8955a,#b46a3c);--dog:light-dark(#b97d48,#a7703f);--dogEar:light-dark(#8a5530,#7a4a28);--wolf:#2a2426;--wolfRim:#8b7f86}
 [data-look=galaxy]{--bg:light-dark(#f7f6fc,#0b0a16);--ink:light-dark(#1c1a2e,#ece9fb);--mut:light-dark(#625e7a,#a5a0c4);--line:light-dark(#e2def2,#26223f);--card:light-dark(#efedf9,#14122a);
- --wood:light-dark(#3b3466,#221d40);--wood2:light-dark(#4a4280,#2c2652);--board:light-dark(#272247,#0a0816);--acc:light-dark(#6d3fd6,#b79cff);--accInk:light-dark(#fff,#160b33);
+ --wood:light-dark(#3b3466,#221d40);--wood2:light-dark(#4a4280,#2c2652);--board:light-dark(#272247,#0a0816);--acc:light-dark(#6234cc,#b79cff);--accInk:light-dark(#fff,#160b33);
  --k1:light-dark(#1b1640,#05040d);--k2:light-dark(#3e2f7a,#1a1238);--sun:light-dark(#ffcf8a,#ffcf8a);--l1:light-dark(#c06bd6,#a14fc4);--l2:light-dark(#4aa8e0,#3a7fd0);--l3:light-dark(#8d7be6,#6b5bc8);--l4:light-dark(#fff,#fff)}
 [data-look=campfire]{--bg:light-dark(#fbf7f1,#0d0a09);--ink:light-dark(#211913,#f2e8dc);--mut:light-dark(#6b5e51,#a89b8c);--line:light-dark(#e9dece,#2d231b);--card:light-dark(#f6ede1,#17120e);
- --wood:light-dark(#4a3122,#2c1d14);--wood2:light-dark(#5e3f2c,#3a271b);--board:light-dark(#2f1e14,#120b07);--acc:light-dark(#c8410b,#ffa94d);--accInk:light-dark(#fff,#1c0b02);
+ --wood:light-dark(#4a3122,#2c1d14);--wood2:light-dark(#5e3f2c,#3a271b);--board:light-dark(#2f1e14,#120b07);--acc:light-dark(#9c3408,#ffa94d);--accInk:light-dark(#fff,#1c0b02);
  --k1:light-dark(#3b3f6b,#04060f);--k2:light-dark(#f2b48a,#1b1830);--sun:light-dark(#fff4d6,#fff4d6);--l1:light-dark(#2d2a40,#0b0c16);--l2:light-dark(#1d1a26,#05060b);--l3:light-dark(#5b3a26,#3a2416);--l4:light-dark(#ffb347,#ffb347);--folk:light-dark(#1b1822,#0a0a10);--ufoDome:#a8f0ff;--ufoBeam:rgba(170,255,200,.22)}
 @keyframes drift{to{transform:translateX(-360px)}}
 .scene .night{display:none}
@@ -930,6 +936,7 @@ body.reading{overflow:hidden}
        <button type="button" class="mi" id="scanBtn" role="menuitem">Scan barcodes<small>Hold books up to your camera</small></button>
        <button type="button" class="mi" id="importBtn" role="menuitem">Import a list<small>Goodreads, StoryGraph, Calibre, CSV</small></button>
        <label class="mi" id="ebHead" role="menuitem"><input type="file" id="ebMany" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,.txt,application/epub+zip,application/pdf,application/x-mobipocket-ebook,text/plain" multiple hidden>Add ebook files<small>EPUB, PDF, Kindle</small></label>
+       <button type="button" class="mi" id="absBtn" role="menuitem" hidden>Import from Audiobookshelf<small>Audiobooks and listening progress</small></button>
        <button type="button" class="mi" id="kinBtn" role="menuitem">Import highlights<small>From a Kindle or Kobo</small></button>
       </div>
       <div class="mgrp" role="group" aria-labelledby="mg1"><div class="mgh" id="mg1">Tidy up</div>
@@ -944,7 +951,7 @@ body.reading{overflow:hidden}
        <button type="button" class="mi" id="exportBtn" role="menuitem">Export as CSV<small>Open it in a spreadsheet</small></button>
        <button type="button" class="mi" id="printBtn" role="menuitem">Print a list<small>On paper or as a PDF</small></button>
        <button type="button" class="mi" id="phoneBtn" role="menuitem" hidden>Use on your phone<small>Open it on the same Wi-Fi</small></button>
-       <button type="button" class="mi" id="libBtn" role="menuitem" hidden>Library folder<small>Share it between computers</small></button>
+       <button type="button" class="mi" id="libBtn" role="menuitem" hidden>Library folder<small>Sharing and daily backups</small></button>
       </div>
       <div class="mgrp" role="group" aria-labelledby="mg3"><div class="mgh" id="mg3">Settings &amp; help</div>
        <button type="button" class="mi" id="themeBtn" role="menuitem">Theme<small>Beach, forest, galaxy and more</small></button>
@@ -952,6 +959,7 @@ body.reading{overflow:hidden}
        <button type="button" class="mi" id="renameBtn" role="menuitem">Rename<small>Name your library</small></button>
        <button type="button" class="mi" id="installMi" role="menuitem">Install as app<small id="installMiSub">Its own window and icon</small></button>
        <label class="mi mchk" id="updBtn" role="menuitemcheckbox" hidden><input type="checkbox" id="updChk"><span>Update notices<small id="updSub">Checks GitHub once a day</small></span></label>
+       <button type="button" class="mi" id="newsBtn" role="menuitem">What’s new<small id="newsSub">In this version</small></button>
        <button type="button" class="mi" id="keysBtn" role="menuitem">Keyboard shortcuts<small>Press ? any time</small></button>
        <a class="mi" id="bugBtn" role="menuitem" href="https://github.com/mechplaysgames/Storytime/issues/new/choose" target="_blank" rel="noopener noreferrer">Report a problem<small>Opens a form on GitHub</small></a>
       </div>
@@ -1186,6 +1194,7 @@ body.reading{overflow:hidden}
  <p class="hint" id="ioHint"></p>
  <textarea id="ioText" style="min-height:220px;font-size:14px" aria-label="Books to import, or your exported list"></textarea>
  <input type="file" id="ioFile" accept=".csv,text/csv,text/plain" style="margin-top:10px" aria-label="Choose a file to import">
+ <p class="iocal" id="ioCalRow"><label class="btn" for="ioCal">Choose a Calibre library folder…</label><input type="file" id="ioCal" webkitdirectory multiple hidden aria-label="Choose your Calibre library folder"> <span class="hint">Brings in every book with its cover, series, tags and EPUB file.</span></p>
  <div class="row"><span class="hint" id="ioMsg"></span><div class="acts" style="margin-left:auto"><button type="button" id="ioClose">Close</button><button class="pri" type="button" id="ioGo">Import books</button></div></div>
 </div></div>
 
@@ -1211,6 +1220,26 @@ body.reading{overflow:hidden}
  <p class="hint" id="dupSub"></p>
  <div class="duplist" id="dupList"></div>
  <div class="row"><span class="hint" id="dupMsg" aria-live="polite"></span><div class="acts" style="margin-left:auto"><button type="button" id="dupClose">Close</button><button type="button" class="pri" id="dupAll" hidden>Merge all</button></div></div>
+</div></div>
+
+<div class="modal" id="newsDlg" role="dialog" aria-modal="true" aria-labelledby="newsH"><div class="card newscard">
+ <h2 id="newsH">What’s new</h2>
+ <p class="hint" id="newsSubH" data-noi18n></p>
+ <ul class="newslist" id="newsList"></ul>
+ <div class="row"><a class="hint" id="newsAll" href="https://github.com/mechplaysgames/Storytime/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Every change, version by version</a><button type="button" class="pri" id="newsClose" style="margin-left:auto">Got it</button></div>
+</div></div>
+
+<div class="modal" id="absDlg" role="dialog" aria-modal="true" aria-labelledby="absH"><div class="card libfcard">
+ <h2 id="absH">Import from Audiobookshelf</h2>
+ <p class="hint">Brings in the audiobooks from your Audiobookshelf server, with covers, series and how far you’ve listened. Finished ones are marked read.</p>
+ <label for="absServer">Server address</label>
+ <input id="absServer" autocomplete="off" spellcheck="false" placeholder="e.g. http://192.168.1.20:13378">
+ <label for="absKey">API key</label>
+ <input id="absKey" type="password" autocomplete="off" spellcheck="false">
+ <p class="hint">In Audiobookshelf, make one under <b>Settings → API Keys</b> (older versions: <b>Settings → Users</b>, open your user, and copy its API token). Storytime uses it only for this import and doesn’t keep it.</p>
+ <div class="librow" id="absLibRow" hidden><select id="absLib" aria-label="Library"></select></div>
+ <div class="libres" id="absMsg" aria-live="polite"></div>
+ <div class="row"><div class="acts" style="margin-left:auto"><button type="button" id="absClose">Close</button><button type="button" id="absConnect">Connect</button><button type="button" class="pri" id="absGo" hidden>Import audiobooks</button></div></div>
 </div></div>
 
 <div class="modal" id="prt" role="dialog" aria-modal="true" aria-labelledby="prtH"><div class="card prtcard">
@@ -1245,7 +1274,7 @@ body.reading{overflow:hidden}
 
 <div class="modal" id="phone" role="dialog" aria-modal="true" aria-labelledby="phoneH"><div class="card phonecard">
  <h2 id="phoneH">Use on your phone</h2>
- <p class="hint">Open your library on a phone or tablet that’s on the same Wi-Fi as this computer. Everything stays on your computer; the phone just looks at it.</p>
+ <p class="hint">Open your library on a phone or tablet that’s on the same Wi-Fi as this computer. Everything stays on your computer; the phone just looks at it. If the Wi-Fi drops while Storytime is open on the phone, it keeps working, and your changes go to the computer when you’re back.</p>
  <label class="tog phonetog"><input type="checkbox" id="phoneOn"> <b>Let phones on this Wi-Fi open my library</b></label>
  <div id="phoneBody"></div>
  <p class="hint phonewarn">Only turn this on at home or on another network you trust: the connection between your phone and computer isn’t encrypted. Turning it off disconnects every phone.</p>
@@ -1264,7 +1293,14 @@ body.reading{overflow:hidden}
  <label for="libPath">Folder</label>
  <div class="librow"><input id="libPath" autocomplete="off" spellcheck="false"><button type="button" id="libCheck">Check folder</button></div>
  <div class="libres" id="libRes" aria-live="polite"></div>
- <div class="row"><button type="button" class="lnk" id="libDefault" hidden>Go back to the folder on this computer</button><div class="acts" style="margin-left:auto"><button type="button" id="libClose">Close</button></div></div>
+ <div class="row"><button type="button" class="lnk" id="libDefault" hidden>Go back to the folder on this computer</button></div>
+ <h3 class="bakh">Daily backups</h3>
+ <p class="hint">Each day Storytime saves a copy of your library, and keeps the last 7. They’re saved in:</p>
+ <p class="libpath"><code id="bakCur"></code></p>
+ <label for="bakPath">Save them in another folder, such as a USB drive or a cloud folder</label>
+ <div class="librow"><input id="bakPath" autocomplete="off" spellcheck="false" placeholder="e.g. /run/media/you/USB/Storytime backups"><button type="button" id="bakSet">Use this folder</button></div>
+ <div class="libres" id="bakRes" aria-live="polite"></div>
+ <div class="row"><button type="button" class="lnk" id="bakDefault" hidden>Keep backups on this computer</button><div class="acts" style="margin-left:auto"><button type="button" id="libClose">Close</button></div></div>
 </div></div>
 
 <div class="modal" id="scan" role="dialog" aria-modal="true" aria-labelledby="scanH" style="z-index:31"><div class="card scancard">
@@ -1689,7 +1725,7 @@ strings:{
 "Sharing your library between computers":"Compartir tu biblioteca entre ordenadores","Put your library in a folder that a sync app keeps the same on each computer:":"Pon tu biblioteca en una carpeta que una app de sincronización mantenga igual en cada ordenador:","Your books, covers and ebooks are saved in this folder:":"Tus libros, portadas y libros electrónicos se guardan en esta carpeta:","Shared folder":"Carpeta compartida","Folder":"Carpeta","Check folder":"Comprobar carpeta","Go back to the folder on this computer":"Volver a la carpeta de este ordenador","e.g. ~/Sync/Storytime":"p. ej. ~/Sync/Storytime",
 "Changes appear on the other computer within a few seconds of the sync app copying them. If two computers save at the same moment, Syncthing, Nextcloud and Dropbox keep the second version as a conflict copy, and Storytime merges it back in, keeping the later change to each book. With other sync apps, avoid changing books on two computers in the same minute.":"Los cambios aparecen en el otro ordenador unos segundos después de que la app de sincronización los copie. Si dos ordenadores guardan a la vez, Syncthing, Nextcloud y Dropbox conservan la segunda versión como copia en conflicto, y Storytime la vuelve a unir, quedándose con el cambio más reciente de cada libro. Con otras apps de sincronización, evita cambiar libros en dos ordenadores en el mismo minuto.",
 "This copy of Storytime is from Flathub, so it can only use folders you’ve given it access to. To use another folder, allow it first in":"Esta copia de Storytime viene de Flathub, así que solo puede usar las carpetas a las que le has dado acceso. Para usar otra carpeta, permítela primero en",
-"Open your library on a phone or tablet that’s on the same Wi-Fi as this computer. Everything stays on your computer; the phone just looks at it.":"Abre tu biblioteca en un móvil o tableta conectado a la misma wifi que este ordenador. Todo se queda en tu ordenador; el móvil solo la consulta.","Let phones on this Wi-Fi open my library":"Permitir que los móviles de esta wifi abran mi biblioteca","Only turn this on at home or on another network you trust: the connection between your phone and computer isn’t encrypted. Turning it off disconnects every phone.":"Actívalo solo en casa o en otra red de confianza: la conexión entre el móvil y el ordenador no está cifrada. Al desactivarlo se desconectan todos los móviles.",
+"Let phones on this Wi-Fi open my library":"Permitir que los móviles de esta wifi abran mi biblioteca","Only turn this on at home or on another network you trust: the connection between your phone and computer isn’t encrypted. Turning it off disconnects every phone.":"Actívalo solo en casa o en otra red de confianza: la conexión entre el móvil y el ordenador no está cifrada. Al desactivarlo se desconectan todos los móviles.",
 "Install Storytime as an app":"Instalar Storytime como app","Install Storytime as its own app on this computer":"Instala Storytime como app propia en este ordenador","Claude didn’t offer this page any install option, which usually means one of these:":"Claude no ofreció a esta página ninguna opción de instalación, lo que suele deberse a una de estas causas:","Desktop apps aren’t available for this account here.":"Las apps de escritorio no están disponibles para esta cuenta aquí.","On a Team or Enterprise plan, desktop apps may be switched off by your organization; an admin can turn them on.":"En un plan Team o Enterprise, tu organización puede haber desactivado las apps de escritorio; un administrador puede activarlas.","Your Claude desktop app is an older version — update it (Claude menu → Check for Updates) and reopen this page.":"Tu app de escritorio de Claude es una versión antigua: actualízala (menú Claude → Check for Updates) y vuelve a abrir esta página.","You’re signed out, or using a web browser rather than the Claude desktop app.":"Has cerrado sesión o usas un navegador en lugar de la app de escritorio de Claude.","Check again":"Comprobar de nuevo","Checking…":"Comprobando…",
 // ── keyboard shortcuts
 "Close whatever is open":"Cerrar lo que esté abierto","Go to Library, Calendar, New releases, Years, Authors":"Ir a Biblioteca, Calendario, Novedades, Años, Autores","Next and previous book in the list":"Libro siguiente y anterior de la lista","then":"luego","Shift":"Mayús","Enter":"Intro","Ctrl":"Ctrl","Cmd":"Cmd","Esc":"Esc","End":"Fin",
@@ -1728,6 +1764,73 @@ strings:{
 "1st read":"1.ª lectura","No finished books yet.":"Aún no hay libros terminados.","Not now":"Ahora no","Nothing here yet. Add books you’re curious about above.":"Aún no hay nada. Añade arriba los libros que te despierten curiosidad.","Reading history":"Historial de lectura","You haven’t lent any books out.":"No has prestado ningún libro.","Your TBR is empty — add a title above or promote one from Interested.":"Tu lista de pendientes está vacía: añade un título arriba o sube uno de Me interesa.","You’re not reading anything right now. Start something from your TBR!":"Ahora mismo no estás leyendo nada. ¡Empieza algo de tus pendientes!","You’ve finished everything you started. Impressive.":"Has terminado todo lo que empezaste. Impresionante.","Goal reached!":"¡Objetivo cumplido!","e.g. 24":"p. ej. 24","Finish a book this year to see highlights.":"Termina un libro este año para ver lo más destacado.",
 // labels for screen readers
 "Library name":"Nombre de la biblioteca","Paste a backup here":"Pega aquí una copia de seguridad","Paste here…":"Pega aquí…","What are you thinking at this point in the book?":"¿Qué piensas en este punto del libro?","Where you got it, favourite quotes, who recommended it…":"Dónde lo conseguiste, citas favoritas, quién te lo recomendó…","Books to import, or your exported list":"Libros para importar, o tu lista exportada","Choose a file to import":"Elige un archivo para importar","Choose your Kindle or Kobo highlights file":"Elige tu archivo de subrayados de Kindle o Kobo",
+// ── 1.7.0
+"What’s new":"Novedades",
+"In this version":"En esta versión",
+"Every change, version by version":"Todos los cambios, versión a versión",
+"Got it":"Entendido",
+"Storytime now speaks Chinese, Korean, Polish and Dutch too: twelve languages in all.":"Storytime ya habla también chino, coreano, polaco y neerlandés: doce idiomas en total.",
+"Import a Calibre library straight from its folder, with covers and EPUB files.":"Importa una biblioteca de Calibre directamente desde su carpeta, con portadas y archivos EPUB.",
+"Import your audiobooks and listening progress from Audiobookshelf.":"Importa tus audiolibros y tu progreso de escucha desde Audiobookshelf.",
+"The Linux AppImages can update themselves: choose Update now when a new version is out.":"Las AppImage de Linux pueden actualizarse solas: elige Actualizar ahora cuando salga una nueva versión.",
+"Daily backups can go to a folder you choose, such as a USB drive.":"Las copias diarias pueden guardarse en la carpeta que elijas, como un USB.",
+"On a phone, Storytime keeps working if the Wi-Fi drops, and sends your changes when you’re back.":"En el móvil, Storytime sigue funcionando si se cae el wifi y envía tus cambios cuando vuelves.",
+"Clearer colours in the Volcano, Campfire, Patio and Galaxy day themes, and a quicker Years page.":"Colores más claros de leer en los temas de día Volcán, Fogata, Patio y Galaxia, y una página de Años más rápida.",
+"Sharing and daily backups":"Compartir y copias diarias",
+"Daily backups":"Copias diarias",
+"Each day Storytime saves a copy of your library, and keeps the last 7. They’re saved in:":"Cada día Storytime guarda una copia de tu biblioteca y conserva las 7 últimas. Se guardan en:",
+"Save them in another folder, such as a USB drive or a cloud folder":"Guárdalas en otra carpeta, como un USB o una carpeta en la nube",
+"e.g. /run/media/you/USB/Storytime backups":"p. ej. /run/media/tú/USB/Copias de Storytime",
+"Use this folder":"Usar esta carpeta",
+"Keep backups on this computer":"Guardar las copias en este ordenador",
+"Backups are kept on this computer again.":"Las copias vuelven a guardarse en este ordenador.",
+"Backups are now saved in that folder. Today’s copy is already there.":"Las copias se guardan ahora en esa carpeta. La de hoy ya está allí.",
+"Type the full path of a folder.":"Escribe la ruta completa de una carpeta.",
+"That folder doesn’t exist. Create it first, or plug in the drive.":"Esa carpeta no existe. Créala primero o conecta la unidad.",
+"Storytime can’t save in that folder.":"Storytime no puede guardar en esa carpeta.",
+"That didn’t work.":"No ha funcionado.",
+"Choose a Calibre library folder…":"Elegir una carpeta de biblioteca de Calibre…",
+"Choose your Calibre library folder":"Elige la carpeta de tu biblioteca de Calibre",
+"Brings in every book with its cover, series, tags and EPUB file.":"Trae cada libro con su portada, serie, etiquetas y archivo EPUB.",
+"Reading your Calibre library…":"Leyendo tu biblioteca de Calibre…",
+"No Calibre books found there. Choose the folder that holds metadata.db.":"No se encontraron libros de Calibre ahí. Elige la carpeta que contiene metadata.db.",
+"Import from Audiobookshelf":"Importar desde Audiobookshelf",
+"Audiobooks and listening progress":"Audiolibros y progreso de escucha",
+"Brings in the audiobooks from your Audiobookshelf server, with covers, series and how far you’ve listened. Finished ones are marked read.":"Trae los audiolibros de tu servidor Audiobookshelf, con portadas, series y lo que llevas escuchado. Los terminados se marcan como leídos.",
+"Server address":"Dirección del servidor",
+"e.g. http://192.168.1.20:13378":"p. ej. http://192.168.1.20:13378",
+"API key":"Clave de API",
+"In Audiobookshelf, make one under":"En Audiobookshelf, crea una en",
+"Settings → API Keys":"Ajustes → Claves de API",
+"(older versions:":"(versiones antiguas:",
+"Settings → Users":"Ajustes → Usuarios",
+", open your user, and copy its API token). Storytime uses it only for this import and doesn’t keep it.":", abre tu usuario y copia su token de API). Storytime solo la usa para esta importación y no la guarda.",
+"Connect":"Conectar",
+"Import audiobooks":"Importar audiolibros",
+"Connecting…":"Conectando…",
+"Connected. Choose Import audiobooks to bring them in.":"Conectado. Elige Importar audiolibros para traerlos.",
+"That server has no audiobook libraries.":"Ese servidor no tiene bibliotecas de audiolibros.",
+"Reading your audiobooks…":"Leyendo tus audiolibros…",
+"Audiobookshelf didn’t accept that API key.":"Audiobookshelf no ha aceptado esa clave de API.",
+"Type the server address, starting with http:// or https://, and the API key.":"Escribe la dirección del servidor, empezando por http:// o https://, y la clave de API.",
+"Couldn’t reach Audiobookshelf at that address.":"No se pudo conectar con Audiobookshelf en esa dirección.",
+"Update now":"Actualizar ahora",
+"Get it":"Descargar",
+"Downloading the update…":"Descargando la actualización…",
+"Restart":"Reiniciar",
+"Restarting…":"Reiniciando…",
+"The update didn’t work. Try again later.":"La actualización no ha funcionado. Inténtalo más tarde.",
+"Close Storytime and open it again to finish updating.":"Cierra Storytime y ábrelo de nuevo para terminar de actualizar.",
+"Couldn’t get the update’s checksum from GitHub.":"No se pudo obtener de GitHub la suma de comprobación de la actualización.",
+"Couldn’t download the update.":"No se pudo descargar la actualización.",
+"Couldn’t save the update next to Storytime.":"No se pudo guardar la actualización junto a Storytime.",
+"The download stopped. Try again.":"La descarga se detuvo. Inténtalo de nuevo.",
+"The download didn’t match its checksum, so it wasn’t used.":"La descarga no coincidía con su suma de comprobación, así que no se ha usado.",
+"Couldn’t replace the Storytime file.":"No se pudo reemplazar el archivo de Storytime.",
+"This copy of Storytime can’t update itself.":"Esta copia de Storytime no puede actualizarse sola.",
+"Can’t reach your computer. Changes are kept on this phone and sent when you’re back on the Wi-Fi.":"No se puede conectar con tu ordenador. Los cambios se guardan en este móvil y se envían cuando vuelvas al wifi.",
+"Connected to your computer again. Your changes are saved there.":"Conectado de nuevo a tu ordenador. Tus cambios están guardados allí.",
+"Open your library on a phone or tablet that’s on the same Wi-Fi as this computer. Everything stays on your computer; the phone just looks at it. If the Wi-Fi drops while Storytime is open on the phone, it keeps working, and your changes go to the computer when you’re back.":"Abre tu biblioteca en un móvil o tableta conectado al mismo wifi que este ordenador. Todo se queda en tu ordenador; el móvil solo lo consulta. Si se cae el wifi mientras Storytime está abierto en el móvil, sigue funcionando y tus cambios llegan al ordenador cuando vuelves."
 },
 patterns:{
 "{n}nd read":"{}.ª lectura","{n}rd read":"{}.ª lectura","{n}th read":"{}.ª lectura","{n}st read":"{}.ª lectura","right on pace · {n} to go":"justo a tiempo · faltan {}","{n} short":"faltaron {}","Reading goal for {n}:":"Objetivo de lectura para {}:","Books to read in {n}":"Libros para leer en {}",
@@ -1760,6 +1863,27 @@ patterns:{
 "Your library folder isn’t available right now ({}). Showing the library saved on this computer.":"Tu carpeta de biblioteca no está disponible ahora ({}). Se muestra la biblioteca guardada en este ordenador.","Stopped after {n} books:":"Detenido tras {} libros:","Filled in {n} details from {}.":"Completados {} datos desde {}.","Filled in {n} detail from {}.":"Completado {} dato desde {}.",
 "Restore {n} books from this backup (made {d})? Books, authors and publishers from the backup are added to this library; any with the same entry are replaced.":"¿Restaurar {} libros de esta copia (hecha el {})?\n\nLos libros, autores y editoriales de la copia se añaden a esta biblioteca; los que coincidan se reemplazan.","Restore {n} book from this backup (made {d})? Books, authors and publishers from the backup are added to this library; any with the same entry are replaced.":"¿Restaurar {} libro de esta copia (hecha el {})?\n\nLos libros, autores y editoriales de la copia se añaden a esta biblioteca; los que coincidan se reemplazan.",
 "{} · {}":"{} · {}","#{n} {}, {}":"n.º {} {}, {}","{} #{n}":"{} n.º {}","Book {n}":"Libro {}","{} (page {n})":"{} (p. {})",
+// ── 1.7.0
+"Imported {n} books from {}.":"{} {1|libro importado|libros importados} de {}.",
+"Imported {n} book from {}.":"{} {1|libro importado|libros importados} de {}.",
+"Imported {n} books.":"{} {1|libro importado|libros importados}.",
+"Imported {n} book.":"{} {1|libro importado|libros importados}.",
+"Imported {n} books from {}, skipping {n} already on the shelf.":"{} {1|libro importado|libros importados} de {}; se omitieron {} que ya estaban en la estantería.",
+"Imported {n} book from {}, skipping {n} already on the shelf.":"{} {1|libro importado|libros importados} de {}; se omitieron {} que ya estaban en la estantería.",
+"Imported {n} books, skipping {n} already on the shelf.":"{} {1|libro importado|libros importados}; se omitieron {} que ya estaban en la estantería.",
+"Imported {n} book, skipping {n} already on the shelf.":"{} {1|libro importado|libros importados}; se omitieron {} que ya estaban en la estantería.",
+"Imported {n} books from {}; {n} ebooks were too big to attach.":"{} {1|libro importado|libros importados} de {}; {} {3|libro electrónico era demasiado grande|libros electrónicos eran demasiado grandes} para adjuntarlo.",
+"Imported {n} book from {}; {n} ebooks were too big to attach.":"{} {1|libro importado|libros importados} de {}; {} {3|libro electrónico era demasiado grande|libros electrónicos eran demasiado grandes} para adjuntarlo.",
+"Imported {n} books from {}; {n} ebook was too big to attach.":"{} {1|libro importado|libros importados} de {}; {} {3|libro electrónico era demasiado grande|libros electrónicos eran demasiado grandes} para adjuntarlo.",
+"Imported {n} book from {}; {n} ebook was too big to attach.":"{} {1|libro importado|libros importados} de {}; {} {3|libro electrónico era demasiado grande|libros electrónicos eran demasiado grandes} para adjuntarlo.",
+"Stopped after {n} books: the library is full.":"Detenido tras {} {1|libro|libros}: la biblioteca está llena.",
+"Stopped after {n} book: the library is full.":"Detenido tras {} {1|libro|libros}: la biblioteca está llena.",
+"Stopped after {n} books: please try again in a moment.":"Detenido tras {} {1|libro|libros}: inténtalo de nuevo en un momento.",
+"Stopped after {n} book: please try again in a moment.":"Detenido tras {} {1|libro|libros}: inténtalo de nuevo en un momento.",
+"Storytime {d} is available.":"Storytime {} ya está disponible.",
+"Storytime {d} is ready.":"Storytime {} está lista.",
+"Downloading the update… {n}%":"Descargando la actualización… {} %",
+"The backup folder isn’t available right now ({}), so backups are going to the folder above.":"La carpeta de copias no está disponible ahora ({}), así que las copias van a la carpeta de arriba."
 }};
 // Russian. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -1867,7 +1991,7 @@ strings:{
 "Sharing your library between computers":"Общая библиотека на нескольких компьютерах","Put your library in a folder that a sync app keeps the same on each computer:":"Поместите библиотеку в папку, которую программа синхронизации держит одинаковой на всех компьютерах:","Your books, covers and ebooks are saved in this folder:":"Ваши книги, обложки и электронные книги хранятся в этой папке:","Shared folder":"Общая папка","Folder":"Папка","Check folder":"Проверить папку","Go back to the folder on this computer":"Вернуться к папке на этом компьютере","e.g. ~/Sync/Storytime":"например, ~/Sync/Storytime",
 "Changes appear on the other computer within a few seconds of the sync app copying them. If two computers save at the same moment, Syncthing, Nextcloud and Dropbox keep the second version as a conflict copy, and Storytime merges it back in, keeping the later change to each book. With other sync apps, avoid changing books on two computers in the same minute.":"Изменения появляются на другом компьютере через несколько секунд после того, как программа синхронизации их скопирует. Если два компьютера сохранят одновременно, Syncthing, Nextcloud и Dropbox сохранят вторую версию как конфликтную копию, а Storytime объединит её обратно, оставив для каждой книги более позднее изменение. С другими программами синхронизации не меняйте книги на двух компьютерах в одну и ту же минуту.",
 "This copy of Storytime is from Flathub, so it can only use folders you’ve given it access to. To use another folder, allow it first in":"Эта копия Storytime установлена из Flathub, поэтому может пользоваться только папками, к которым вы дали доступ. Чтобы выбрать другую папку, сначала разрешите её в",
-"Open your library on a phone or tablet that’s on the same Wi-Fi as this computer. Everything stays on your computer; the phone just looks at it.":"Открывайте библиотеку на телефоне или планшете в той же сети Wi-Fi, что и компьютер. Всё остаётся на компьютере — телефон просто её показывает.","Let phones on this Wi-Fi open my library":"Разрешить телефонам в этой сети Wi-Fi открывать мою библиотеку","Only turn this on at home or on another network you trust: the connection between your phone and computer isn’t encrypted. Turning it off disconnects every phone.":"Включайте это только дома или в другой надёжной сети: соединение между телефоном и компьютером не шифруется. При выключении все телефоны отключаются.",
+"Let phones on this Wi-Fi open my library":"Разрешить телефонам в этой сети Wi-Fi открывать мою библиотеку","Only turn this on at home or on another network you trust: the connection between your phone and computer isn’t encrypted. Turning it off disconnects every phone.":"Включайте это только дома или в другой надёжной сети: соединение между телефоном и компьютером не шифруется. При выключении все телефоны отключаются.",
 "Install Storytime as an app":"Установить Storytime как приложение","Install Storytime as its own app on this computer":"Установите Storytime как отдельное приложение на этом компьютере","Claude didn’t offer this page any install option, which usually means one of these:":"Claude не предложил этой странице установку — обычно причина в одном из этого:","Desktop apps aren’t available for this account here.":"Приложения для компьютера недоступны для этой учётной записи.","On a Team or Enterprise plan, desktop apps may be switched off by your organization; an admin can turn them on.":"В тарифах Team и Enterprise организация может отключить приложения для компьютера; администратор может их включить.","Your Claude desktop app is an older version — update it (Claude menu → Check for Updates) and reopen this page.":"У вас старая версия приложения Claude для компьютера — обновите её (меню Claude → Check for Updates) и откройте страницу снова.","You’re signed out, or using a web browser rather than the Claude desktop app.":"Вы вышли из учётной записи или используете браузер вместо приложения Claude для компьютера.","Check again":"Проверить снова","Checking…":"Проверяем…",
 // ── keyboard shortcuts
 "Close whatever is open":"Закрыть то, что открыто","Go to Library, Calendar, New releases, Years, Authors":"Перейти в Библиотеку, Календарь, Новинки, Годы, Авторов","Next and previous book in the list":"Следующая и предыдущая книга в списке","then":"затем","Shift":"Shift","Enter":"Enter","Ctrl":"Ctrl","Cmd":"Cmd","Esc":"Esc","End":"End",
@@ -1906,6 +2030,74 @@ strings:{
 "1st read":"1-е прочтение","No finished books yet.":"Пока нет прочитанных книг.","Not now":"Не сейчас","Nothing here yet. Add books you’re curious about above.":"Пока пусто. Добавьте выше книги, которые вам интересны.","Reading history":"История чтения","You haven’t lent any books out.":"Вы никому не одалживали книги.","Your TBR is empty — add a title above or promote one from Interested.":"Список «В планах» пуст — добавьте название выше или перенесите книгу из «Интересно».","You’re not reading anything right now. Start something from your TBR!":"Сейчас вы ничего не читаете. Начните что-нибудь из планов!","You’ve finished everything you started. Impressive.":"Вы дочитали всё, что начали. Впечатляет.","Goal reached!":"Цель достигнута!","e.g. 24":"например, 24","Finish a book this year to see highlights.":"Дочитайте книгу в этом году, чтобы увидеть итоги.",
 // labels for screen readers
 "Library name":"Название библиотеки","Paste a backup here":"Вставьте сюда резервную копию","Paste here…":"Вставьте сюда…","What are you thinking at this point in the book?":"О чём вы думаете на этом месте книги?","Where you got it, favourite quotes, who recommended it…":"Где взяли, любимые цитаты, кто посоветовал…","Books to import, or your exported list":"Книги для импорта или экспортированный список","Choose a file to import":"Выберите файл для импорта","Choose your Kindle or Kobo highlights file":"Выберите файл выделений с Kindle или Kobo",
+// ── 1.7.0,
+// ── 1.7.0
+"What’s new":"Что нового",
+"In this version":"В этой версии",
+"Every change, version by version":"Все изменения по версиям",
+"Got it":"Понятно",
+"Storytime now speaks Chinese, Korean, Polish and Dutch too: twelve languages in all.":"Теперь Storytime говорит ещё и по-китайски, по-корейски, по-польски и по-нидерландски: всего двенадцать языков.",
+"Import a Calibre library straight from its folder, with covers and EPUB files.":"Импортируйте библиотеку Calibre прямо из её папки, с обложками и файлами EPUB.",
+"Import your audiobooks and listening progress from Audiobookshelf.":"Импортируйте аудиокниги и прогресс прослушивания из Audiobookshelf.",
+"The Linux AppImages can update themselves: choose Update now when a new version is out.":"AppImage для Linux теперь обновляются сами: когда выйдет новая версия, выберите «Обновить сейчас».",
+"Daily backups can go to a folder you choose, such as a USB drive.":"Ежедневные копии можно сохранять в выбранную папку, например на флешку.",
+"On a phone, Storytime keeps working if the Wi-Fi drops, and sends your changes when you’re back.":"На телефоне Storytime продолжает работать, если пропал Wi-Fi, и отправит изменения, когда вы вернётесь.",
+"Clearer colours in the Volcano, Campfire, Patio and Galaxy day themes, and a quicker Years page.":"Более разборчивые цвета в дневных темах «Вулкан», «Костёр», «Терраса» и «Галактика» и более быстрая страница «Годы».",
+"Sharing and daily backups":"Общий доступ и ежедневные копии",
+"Daily backups":"Ежедневные копии",
+"Each day Storytime saves a copy of your library, and keeps the last 7. They’re saved in:":"Каждый день Storytime сохраняет копию библиотеки и хранит последние 7. Они лежат здесь:",
+"Save them in another folder, such as a USB drive or a cloud folder":"Сохранять их в другую папку, например на флешку или в облачную папку",
+"e.g. /run/media/you/USB/Storytime backups":"например, /run/media/вы/USB/Копии Storytime",
+"Use this folder":"Использовать эту папку",
+"Keep backups on this computer":"Хранить копии на этом компьютере",
+"Backups are kept on this computer again.":"Копии снова хранятся на этом компьютере.",
+"Backups are now saved in that folder. Today’s copy is already there.":"Теперь копии сохраняются в эту папку. Сегодняшняя уже там.",
+"Type the full path of a folder.":"Введите полный путь к папке.",
+"That folder doesn’t exist. Create it first, or plug in the drive.":"Такой папки нет. Сначала создайте её или подключите диск.",
+"Storytime can’t save in that folder.":"Storytime не может сохранять в эту папку.",
+"That didn’t work.":"Не получилось.",
+"Choose a Calibre library folder…":"Выбрать папку библиотеки Calibre…",
+"Choose your Calibre library folder":"Выберите папку своей библиотеки Calibre",
+"Brings in every book with its cover, series, tags and EPUB file.":"Переносит каждую книгу с обложкой, серией, метками и файлом EPUB.",
+"Reading your Calibre library…":"Читаю вашу библиотеку Calibre…",
+"No Calibre books found there. Choose the folder that holds metadata.db.":"Книг Calibre здесь не найдено. Выберите папку, в которой лежит metadata.db.",
+"Import from Audiobookshelf":"Импорт из Audiobookshelf",
+"Audiobooks and listening progress":"Аудиокниги и прогресс прослушивания",
+"Brings in the audiobooks from your Audiobookshelf server, with covers, series and how far you’ve listened. Finished ones are marked read.":"Переносит аудиокниги с вашего сервера Audiobookshelf с обложками, сериями и местом, где вы остановились. Прослушанные отмечаются как прочитанные.",
+"Server address":"Адрес сервера",
+"e.g. http://192.168.1.20:13378":"например, http://192.168.1.20:13378",
+"API key":"Ключ API",
+"In Audiobookshelf, make one under":"В Audiobookshelf создайте его в разделе",
+"Settings → API Keys":"Настройки → Ключи API",
+"(older versions:":"(в старых версиях:",
+"Settings → Users":"Настройки → Пользователи",
+", open your user, and copy its API token). Storytime uses it only for this import and doesn’t keep it.":", откройте своего пользователя и скопируйте его токен API). Storytime использует ключ только для этого импорта и не сохраняет его.",
+"Connect":"Подключиться",
+"Import audiobooks":"Импортировать аудиокниги",
+"Connecting…":"Подключение…",
+"Connected. Choose Import audiobooks to bring them in.":"Подключено. Нажмите «Импортировать аудиокниги», чтобы перенести их.",
+"That server has no audiobook libraries.":"На этом сервере нет библиотек аудиокниг.",
+"Reading your audiobooks…":"Читаю ваши аудиокниги…",
+"Audiobookshelf didn’t accept that API key.":"Audiobookshelf не принял этот ключ API.",
+"Type the server address, starting with http:// or https://, and the API key.":"Введите адрес сервера, начиная с http:// или https://, и ключ API.",
+"Couldn’t reach Audiobookshelf at that address.":"Не удалось связаться с Audiobookshelf по этому адресу.",
+"Update now":"Обновить сейчас",
+"Get it":"Скачать",
+"Downloading the update…":"Загрузка обновления…",
+"Restart":"Перезапустить",
+"Restarting…":"Перезапуск…",
+"The update didn’t work. Try again later.":"Обновить не получилось. Попробуйте позже.",
+"Close Storytime and open it again to finish updating.":"Закройте Storytime и откройте снова, чтобы завершить обновление.",
+"Couldn’t get the update’s checksum from GitHub.":"Не удалось получить контрольную сумму обновления с GitHub.",
+"Couldn’t download the update.":"Не удалось скачать обновление.",
+"Couldn’t save the update next to Storytime.":"Не удалось сохранить обновление рядом со Storytime.",
+"The download stopped. Try again.":"Загрузка прервалась. Попробуйте ещё раз.",
+"The download didn’t match its checksum, so it wasn’t used.":"Загруженный файл не совпал с контрольной суммой, поэтому он не использован.",
+"Couldn’t replace the Storytime file.":"Не удалось заменить файл Storytime.",
+"This copy of Storytime can’t update itself.":"Эта копия Storytime не может обновляться сама.",
+"Can’t reach your computer. Changes are kept on this phone and sent when you’re back on the Wi-Fi.":"Нет связи с компьютером. Изменения сохраняются на этом телефоне и будут отправлены, когда вы снова подключитесь к Wi-Fi.",
+"Connected to your computer again. Your changes are saved there.":"Связь с компьютером восстановлена. Ваши изменения сохранены там.",
+"Open your library on a phone or tablet that’s on the same Wi-Fi as this computer. Everything stays on your computer; the phone just looks at it. If the Wi-Fi drops while Storytime is open on the phone, it keeps working, and your changes go to the computer when you’re back.":"Откройте библиотеку на телефоне или планшете в той же сети Wi-Fi, что и этот компьютер. Всё остаётся на компьютере; телефон только показывает. Если Wi-Fi пропадёт, пока Storytime открыт на телефоне, он продолжит работать, а изменения попадут на компьютер, когда вы вернётесь."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
@@ -1937,6 +2129,28 @@ patterns:{
 "Your library folder isn’t available right now ({}). Showing the library saved on this computer.":"Папка библиотеки сейчас недоступна ({}). Показываем библиотеку, сохранённую на этом компьютере.","Stopped after {n} books:":"Остановлено после {} {1|книги|книг|книг}:","Filled in {n} details from {}.":"Заполнено полей: {} (из {}).","Filled in {n} detail from {}.":"Заполнено {} поле (из {}).",
 "Restore {n} books from this backup (made {d})? Books, authors and publishers from the backup are added to this library; any with the same entry are replaced.":"Восстановить {} {1|книгу|книги|книг} из этой копии (сделана {})?\n\nКниги, авторы и издательства из копии добавятся в библиотеку; совпадающие записи будут заменены.","Restore {n} book from this backup (made {d})? Books, authors and publishers from the backup are added to this library; any with the same entry are replaced.":"Восстановить {} книгу из этой копии (сделана {})?\n\nКниги, авторы и издательства из копии добавятся в библиотеку; совпадающие записи будут заменены.",
 "{} · {}":"{} · {}","#{n} {}, {}":"№{} {}, {}","{} #{n}":"{} №{}","Book {n}":"Книга {}","{} (page {n})":"{} (с. {})",
+// ── 1.7.0,
+// ── 1.7.0
+"Imported {n} books from {}.":"Импортировано из {2}: {1} {1|книга|книги|книг}.",
+"Imported {n} book from {}.":"Импортировано из {2}: {1} {1|книга|книги|книг}.",
+"Imported {n} books.":"Импортировано: {} {1|книга|книги|книг}.",
+"Imported {n} book.":"Импортировано: {} {1|книга|книги|книг}.",
+"Imported {n} books from {}, skipping {n} already on the shelf.":"Импортировано из {2}: {1} {1|книга|книги|книг}; пропущено уже на полке: {3}.",
+"Imported {n} book from {}, skipping {n} already on the shelf.":"Импортировано из {2}: {1} {1|книга|книги|книг}; пропущено уже на полке: {3}.",
+"Imported {n} books, skipping {n} already on the shelf.":"Импортировано: {} {1|книга|книги|книг}; пропущено уже на полке: {}.",
+"Imported {n} book, skipping {n} already on the shelf.":"Импортировано: {} {1|книга|книги|книг}; пропущено уже на полке: {}.",
+"Imported {n} books from {}; {n} ebooks were too big to attach.":"Импортировано из {2}: {1} {1|книга|книги|книг}; слишком больших для прикрепления электронных книг: {3}.",
+"Imported {n} book from {}; {n} ebooks were too big to attach.":"Импортировано из {2}: {1} {1|книга|книги|книг}; слишком больших для прикрепления электронных книг: {3}.",
+"Imported {n} books from {}; {n} ebook was too big to attach.":"Импортировано из {2}: {1} {1|книга|книги|книг}; слишком больших для прикрепления электронных книг: {3}.",
+"Imported {n} book from {}; {n} ebook was too big to attach.":"Импортировано из {2}: {1} {1|книга|книги|книг}; слишком больших для прикрепления электронных книг: {3}.",
+"Stopped after {n} books: the library is full.":"Остановлено после {} {1|книги|книг|книг}: библиотека заполнена.",
+"Stopped after {n} book: the library is full.":"Остановлено после {} {1|книги|книг|книг}: библиотека заполнена.",
+"Stopped after {n} books: please try again in a moment.":"Остановлено после {} {1|книги|книг|книг}: попробуйте ещё раз чуть позже.",
+"Stopped after {n} book: please try again in a moment.":"Остановлено после {} {1|книги|книг|книг}: попробуйте ещё раз чуть позже.",
+"Storytime {d} is available.":"Доступна версия Storytime {}.",
+"Storytime {d} is ready.":"Storytime {} готова.",
+"Downloading the update… {n}%":"Загрузка обновления… {} %",
+"The backup folder isn’t available right now ({}), so backups are going to the folder above.":"Папка для копий сейчас недоступна ({}), поэтому копии сохраняются в папку выше."
 }};
 // French. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -2043,7 +2257,7 @@ strings:{
 "Sharing your library between computers":"Partager votre bibliothèque entre ordinateurs","Put your library in a folder that a sync app keeps the same on each computer:":"Mettez votre bibliothèque dans un dossier qu’une application de synchronisation garde identique sur chaque ordinateur :","Your books, covers and ebooks are saved in this folder:":"Vos livres, couvertures et livres numériques sont enregistrés dans ce dossier :","Shared folder":"Dossier partagé","Folder":"Dossier","Check folder":"Vérifier le dossier","Go back to the folder on this computer":"Revenir au dossier de cet ordinateur","e.g. ~/Sync/Storytime":"p. ex. ~/Sync/Storytime",
 "Changes appear on the other computer within a few seconds of the sync app copying them. If two computers save at the same moment, Syncthing, Nextcloud and Dropbox keep the second version as a conflict copy, and Storytime merges it back in, keeping the later change to each book. With other sync apps, avoid changing books on two computers in the same minute.":"Les modifications apparaissent sur l’autre ordinateur quelques secondes après que l’app de synchronisation les a copiées. Si deux ordinateurs enregistrent au même moment, Syncthing, Nextcloud et Dropbox gardent la seconde version comme copie en conflit, et Storytime la réintègre en gardant la modification la plus récente de chaque livre. Avec d’autres apps de synchronisation, évitez de modifier des livres sur deux ordinateurs dans la même minute.",
 "This copy of Storytime is from Flathub, so it can only use folders you’ve given it access to. To use another folder, allow it first in":"Cette copie de Storytime vient de Flathub, elle ne peut donc utiliser que les dossiers auxquels vous lui avez donné accès. Pour utiliser un autre dossier, autorisez-le d’abord dans",
-"Open your library on a phone or tablet that’s on the same Wi-Fi as this computer. Everything stays on your computer; the phone just looks at it.":"Ouvrez votre bibliothèque sur un téléphone ou une tablette connecté au même Wi-Fi que cet ordinateur. Tout reste sur votre ordinateur ; le téléphone ne fait que l’afficher.","Let phones on this Wi-Fi open my library":"Autoriser les téléphones de ce Wi-Fi à ouvrir ma bibliothèque","Only turn this on at home or on another network you trust: the connection between your phone and computer isn’t encrypted. Turning it off disconnects every phone.":"N’activez ceci qu’à la maison ou sur un autre réseau de confiance : la connexion entre le téléphone et l’ordinateur n’est pas chiffrée. La désactiver déconnecte tous les téléphones.",
+"Let phones on this Wi-Fi open my library":"Autoriser les téléphones de ce Wi-Fi à ouvrir ma bibliothèque","Only turn this on at home or on another network you trust: the connection between your phone and computer isn’t encrypted. Turning it off disconnects every phone.":"N’activez ceci qu’à la maison ou sur un autre réseau de confiance : la connexion entre le téléphone et l’ordinateur n’est pas chiffrée. La désactiver déconnecte tous les téléphones.",
 "Install Storytime as an app":"Installer Storytime comme application","Install Storytime as its own app on this computer":"Installez Storytime comme application à part sur cet ordinateur","Claude didn’t offer this page any install option, which usually means one of these:":"Claude n’a proposé aucune installation à cette page, ce qui veut généralement dire l’un de ces cas :","Desktop apps aren’t available for this account here.":"Les applications pour ordinateur ne sont pas disponibles pour ce compte ici.","On a Team or Enterprise plan, desktop apps may be switched off by your organization; an admin can turn them on.":"Avec une offre Team ou Enterprise, votre organisation a pu désactiver les applications pour ordinateur ; un administrateur peut les activer.","Your Claude desktop app is an older version — update it (Claude menu → Check for Updates) and reopen this page.":"Votre application Claude pour ordinateur est une ancienne version : mettez-la à jour (menu Claude → Check for Updates) et rouvrez cette page.","You’re signed out, or using a web browser rather than the Claude desktop app.":"Vous êtes déconnecté, ou vous utilisez un navigateur plutôt que l’application Claude pour ordinateur.","Check again":"Vérifier à nouveau","Checking…":"Vérification…",
 // ── keyboard shortcuts
 "Close whatever is open":"Fermer ce qui est ouvert","Go to Library, Calendar, New releases, Years, Authors":"Aller à Bibliothèque, Calendrier, Nouveautés, Années, Auteurs","Next and previous book in the list":"Livre suivant et précédent de la liste","then":"puis","Shift":"Maj","Enter":"Entrée","Ctrl":"Ctrl","Cmd":"Cmd","Esc":"Échap","End":"Fin",
@@ -2088,6 +2302,73 @@ strings:{
 "1st read":"1re lecture","No finished books yet.":"Aucun livre terminé pour l’instant.","Not now":"Pas maintenant","Nothing here yet. Add books you’re curious about above.":"Rien pour l’instant. Ajoutez ci-dessus les livres qui vous intriguent.","Reading history":"Historique de lecture","You haven’t lent any books out.":"Vous n’avez prêté aucun livre.","Your TBR is empty — add a title above or promote one from Interested.":"Votre liste à lire est vide : ajoutez un titre ci-dessus ou faites monter un livre depuis Intéressé.","You’re not reading anything right now. Start something from your TBR!":"Vous ne lisez rien en ce moment. Commencez un livre de votre liste à lire !","You’ve finished everything you started. Impressive.":"Vous avez terminé tout ce que vous avez commencé. Impressionnant.","Goal reached!":"Objectif atteint !","e.g. 24":"p. ex. 24","Finish a book this year to see highlights.":"Terminez un livre cette année pour voir les temps forts.",
 // labels for screen readers
 "Library name":"Nom de la bibliothèque","Paste a backup here":"Collez une sauvegarde ici","Paste here…":"Collez ici…","What are you thinking at this point in the book?":"À quoi pensez-vous à ce moment du livre ?","Where you got it, favourite quotes, who recommended it…":"Où vous l’avez eu, citations préférées, qui vous l’a conseillé…","Books to import, or your exported list":"Livres à importer, ou votre liste exportée","Choose a file to import":"Choisissez un fichier à importer","Choose your Kindle or Kobo highlights file":"Choisissez votre fichier de surlignages Kindle ou Kobo",
+// ── 1.7.0
+"What’s new":"Nouveautés",
+"In this version":"Dans cette version",
+"Every change, version by version":"Tous les changements, version par version",
+"Got it":"Compris",
+"Storytime now speaks Chinese, Korean, Polish and Dutch too: twelve languages in all.":"Storytime parle maintenant aussi chinois, coréen, polonais et néerlandais : douze langues en tout.",
+"Import a Calibre library straight from its folder, with covers and EPUB files.":"Importez une bibliothèque Calibre directement depuis son dossier, avec les couvertures et les fichiers EPUB.",
+"Import your audiobooks and listening progress from Audiobookshelf.":"Importez vos livres audio et votre progression d’écoute depuis Audiobookshelf.",
+"The Linux AppImages can update themselves: choose Update now when a new version is out.":"Les AppImage Linux peuvent se mettre à jour toutes seules : choisissez Mettre à jour quand une nouvelle version sort.",
+"Daily backups can go to a folder you choose, such as a USB drive.":"Les sauvegardes quotidiennes peuvent aller dans le dossier de votre choix, comme une clé USB.",
+"On a phone, Storytime keeps working if the Wi-Fi drops, and sends your changes when you’re back.":"Sur un téléphone, Storytime continue de fonctionner si le Wi-Fi coupe, et envoie vos modifications à votre retour.",
+"Clearer colours in the Volcano, Campfire, Patio and Galaxy day themes, and a quicker Years page.":"Des couleurs plus lisibles dans les thèmes de jour Volcan, Feu de camp, Patio et Galaxie, et une page Années plus rapide.",
+"Sharing and daily backups":"Partage et sauvegardes quotidiennes",
+"Daily backups":"Sauvegardes quotidiennes",
+"Each day Storytime saves a copy of your library, and keeps the last 7. They’re saved in:":"Chaque jour, Storytime enregistre une copie de votre bibliothèque et garde les 7 dernières. Elles sont enregistrées dans :",
+"Save them in another folder, such as a USB drive or a cloud folder":"Les enregistrer dans un autre dossier, comme une clé USB ou un dossier cloud",
+"e.g. /run/media/you/USB/Storytime backups":"ex. /run/media/vous/USB/Sauvegardes Storytime",
+"Use this folder":"Utiliser ce dossier",
+"Keep backups on this computer":"Garder les sauvegardes sur cet ordinateur",
+"Backups are kept on this computer again.":"Les sauvegardes sont de nouveau gardées sur cet ordinateur.",
+"Backups are now saved in that folder. Today’s copy is already there.":"Les sauvegardes sont maintenant enregistrées dans ce dossier. Celle d’aujourd’hui y est déjà.",
+"Type the full path of a folder.":"Saisissez le chemin complet d’un dossier.",
+"That folder doesn’t exist. Create it first, or plug in the drive.":"Ce dossier n’existe pas. Créez-le d’abord, ou branchez le disque.",
+"Storytime can’t save in that folder.":"Storytime ne peut pas enregistrer dans ce dossier.",
+"That didn’t work.":"Ça n’a pas marché.",
+"Choose a Calibre library folder…":"Choisir un dossier de bibliothèque Calibre…",
+"Choose your Calibre library folder":"Choisissez le dossier de votre bibliothèque Calibre",
+"Brings in every book with its cover, series, tags and EPUB file.":"Importe chaque livre avec sa couverture, sa série, ses étiquettes et son fichier EPUB.",
+"Reading your Calibre library…":"Lecture de votre bibliothèque Calibre…",
+"No Calibre books found there. Choose the folder that holds metadata.db.":"Aucun livre Calibre trouvé ici. Choisissez le dossier qui contient metadata.db.",
+"Import from Audiobookshelf":"Importer depuis Audiobookshelf",
+"Audiobooks and listening progress":"Livres audio et progression d’écoute",
+"Brings in the audiobooks from your Audiobookshelf server, with covers, series and how far you’ve listened. Finished ones are marked read.":"Importe les livres audio de votre serveur Audiobookshelf, avec les couvertures, les séries et où vous en êtes. Ceux que vous avez terminés sont marqués comme lus.",
+"Server address":"Adresse du serveur",
+"e.g. http://192.168.1.20:13378":"ex. http://192.168.1.20:13378",
+"API key":"Clé d’API",
+"In Audiobookshelf, make one under":"Dans Audiobookshelf, créez-en une sous",
+"Settings → API Keys":"Paramètres → Clés d’API",
+"(older versions:":"(anciennes versions :",
+"Settings → Users":"Paramètres → Utilisateurs",
+", open your user, and copy its API token). Storytime uses it only for this import and doesn’t keep it.":", ouvrez votre utilisateur et copiez son jeton d’API). Storytime ne s’en sert que pour cet import et ne la garde pas.",
+"Connect":"Se connecter",
+"Import audiobooks":"Importer les livres audio",
+"Connecting…":"Connexion…",
+"Connected. Choose Import audiobooks to bring them in.":"Connecté. Choisissez Importer les livres audio pour les ajouter.",
+"That server has no audiobook libraries.":"Ce serveur n’a aucune bibliothèque de livres audio.",
+"Reading your audiobooks…":"Lecture de vos livres audio…",
+"Audiobookshelf didn’t accept that API key.":"Audiobookshelf n’a pas accepté cette clé d’API.",
+"Type the server address, starting with http:// or https://, and the API key.":"Saisissez l’adresse du serveur, en commençant par http:// ou https://, et la clé d’API.",
+"Couldn’t reach Audiobookshelf at that address.":"Impossible de joindre Audiobookshelf à cette adresse.",
+"Update now":"Mettre à jour",
+"Get it":"Télécharger",
+"Downloading the update…":"Téléchargement de la mise à jour…",
+"Restart":"Redémarrer",
+"Restarting…":"Redémarrage…",
+"The update didn’t work. Try again later.":"La mise à jour n’a pas marché. Réessayez plus tard.",
+"Close Storytime and open it again to finish updating.":"Fermez Storytime et rouvrez-le pour terminer la mise à jour.",
+"Couldn’t get the update’s checksum from GitHub.":"Impossible d’obtenir la somme de contrôle de la mise à jour sur GitHub.",
+"Couldn’t download the update.":"Impossible de télécharger la mise à jour.",
+"Couldn’t save the update next to Storytime.":"Impossible d’enregistrer la mise à jour à côté de Storytime.",
+"The download stopped. Try again.":"Le téléchargement s’est arrêté. Réessayez.",
+"The download didn’t match its checksum, so it wasn’t used.":"Le téléchargement ne correspondait pas à sa somme de contrôle, il n’a donc pas été utilisé.",
+"Couldn’t replace the Storytime file.":"Impossible de remplacer le fichier de Storytime.",
+"This copy of Storytime can’t update itself.":"Cette copie de Storytime ne peut pas se mettre à jour toute seule.",
+"Can’t reach your computer. Changes are kept on this phone and sent when you’re back on the Wi-Fi.":"Impossible de joindre votre ordinateur. Les modifications sont gardées sur ce téléphone et envoyées à votre retour sur le Wi-Fi.",
+"Connected to your computer again. Your changes are saved there.":"De nouveau connecté à votre ordinateur. Vos modifications y sont enregistrées.",
+"Open your library on a phone or tablet that’s on the same Wi-Fi as this computer. Everything stays on your computer; the phone just looks at it. If the Wi-Fi drops while Storytime is open on the phone, it keeps working, and your changes go to the computer when you’re back.":"Ouvrez votre bibliothèque sur un téléphone ou une tablette connectés au même Wi-Fi que cet ordinateur. Tout reste sur votre ordinateur ; le téléphone ne fait que le consulter. Si le Wi-Fi coupe pendant que Storytime est ouvert sur le téléphone, il continue de fonctionner, et vos modifications arrivent sur l’ordinateur à votre retour."
 },
 patterns:{
 "{n}nd read":"{}e lecture","{n}rd read":"{}e lecture","{n}th read":"{}e lecture","{n}st read":"{}e lecture","right on pace · {n} to go":"pile dans les temps · encore {}","{n} short":"il en manquait {}","Reading goal for {n}:":"Objectif de lecture pour {} :","Books to read in {n}":"Livres à lire en {}",
@@ -2120,6 +2401,27 @@ patterns:{
 "Your library folder isn’t available right now ({}). Showing the library saved on this computer.":"Votre dossier de bibliothèque n’est pas disponible pour le moment ({}). Affichage de la bibliothèque enregistrée sur cet ordinateur.","Stopped after {n} books:":"Arrêté après {} {1|livre|livres} :","Filled in {n} details from {}.":"{} {1|détail complété|détails complétés} depuis {}.","Filled in {n} detail from {}.":"{} détail complété depuis {}.",
 "Restore {n} books from this backup (made {d})? Books, authors and publishers from the backup are added to this library; any with the same entry are replaced.":"Restaurer {} {1|livre|livres} depuis cette sauvegarde (faite le {}) ?\n\nLes livres, auteurs et éditeurs de la sauvegarde sont ajoutés à cette bibliothèque ; ceux qui existent déjà sont remplacés.","Restore {n} book from this backup (made {d})? Books, authors and publishers from the backup are added to this library; any with the same entry are replaced.":"Restaurer {} livre depuis cette sauvegarde (faite le {}) ?\n\nLes livres, auteurs et éditeurs de la sauvegarde sont ajoutés à cette bibliothèque ; ceux qui existent déjà sont remplacés.",
 "{} · {}":"{} · {}","#{n} {}, {}":"n° {} {}, {}","{} #{n}":"{} n° {}","Book {n}":"Livre {}","{} (page {n})":"{} (p. {})",
+// ── 1.7.0
+"Imported {n} books from {}.":"{} {1|livre importé|livres importés} depuis {}.",
+"Imported {n} book from {}.":"{} {1|livre importé|livres importés} depuis {}.",
+"Imported {n} books.":"{} {1|livre importé|livres importés}.",
+"Imported {n} book.":"{} {1|livre importé|livres importés}.",
+"Imported {n} books from {}, skipping {n} already on the shelf.":"{} {1|livre importé|livres importés} depuis {}, {} déjà sur l’étagère {3|ignoré|ignorés}.",
+"Imported {n} book from {}, skipping {n} already on the shelf.":"{} {1|livre importé|livres importés} depuis {}, {} déjà sur l’étagère {3|ignoré|ignorés}.",
+"Imported {n} books, skipping {n} already on the shelf.":"{} {1|livre importé|livres importés}, {} déjà sur l’étagère {2|ignoré|ignorés}.",
+"Imported {n} book, skipping {n} already on the shelf.":"{} {1|livre importé|livres importés}, {} déjà sur l’étagère {2|ignoré|ignorés}.",
+"Imported {n} books from {}; {n} ebooks were too big to attach.":"{} {1|livre importé|livres importés} depuis {} ; {} {3|livre numérique était trop gros|livres numériques étaient trop gros} pour être {3|joint|joints}.",
+"Imported {n} book from {}; {n} ebooks were too big to attach.":"{} {1|livre importé|livres importés} depuis {} ; {} {3|livre numérique était trop gros|livres numériques étaient trop gros} pour être {3|joint|joints}.",
+"Imported {n} books from {}; {n} ebook was too big to attach.":"{} {1|livre importé|livres importés} depuis {} ; {} {3|livre numérique était trop gros|livres numériques étaient trop gros} pour être {3|joint|joints}.",
+"Imported {n} book from {}; {n} ebook was too big to attach.":"{} {1|livre importé|livres importés} depuis {} ; {} {3|livre numérique était trop gros|livres numériques étaient trop gros} pour être {3|joint|joints}.",
+"Stopped after {n} books: the library is full.":"Arrêté après {} {1|livre|livres} : la bibliothèque est pleine.",
+"Stopped after {n} book: the library is full.":"Arrêté après {} {1|livre|livres} : la bibliothèque est pleine.",
+"Stopped after {n} books: please try again in a moment.":"Arrêté après {} {1|livre|livres} : réessayez dans un instant.",
+"Stopped after {n} book: please try again in a moment.":"Arrêté après {} {1|livre|livres} : réessayez dans un instant.",
+"Storytime {d} is available.":"Storytime {} est disponible.",
+"Storytime {d} is ready.":"Storytime {} est prête.",
+"Downloading the update… {n}%":"Téléchargement de la mise à jour… {} %",
+"The backup folder isn’t available right now ({}), so backups are going to the folder above.":"Le dossier de sauvegarde n’est pas disponible pour l’instant ({}), les sauvegardes vont donc dans le dossier ci-dessus."
 }};
 // German. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -2226,7 +2528,7 @@ strings:{
 "Sharing your library between computers":"Deine Bibliothek zwischen Computern teilen","Put your library in a folder that a sync app keeps the same on each computer:":"Leg deine Bibliothek in einen Ordner, den eine Sync-App auf jedem Computer gleich hält:","Your books, covers and ebooks are saved in this folder:":"Deine Bücher, Cover und E-Books werden in diesem Ordner gespeichert:","Shared folder":"Geteilter Ordner","Folder":"Ordner","Check folder":"Ordner prüfen","Go back to the folder on this computer":"Zurück zum Ordner auf diesem Computer","e.g. ~/Sync/Storytime":"z. B. ~/Sync/Storytime",
 "Changes appear on the other computer within a few seconds of the sync app copying them. If two computers save at the same moment, Syncthing, Nextcloud and Dropbox keep the second version as a conflict copy, and Storytime merges it back in, keeping the later change to each book. With other sync apps, avoid changing books on two computers in the same minute.":"Änderungen erscheinen auf dem anderen Computer wenige Sekunden, nachdem die Sync-App sie kopiert hat. Speichern zwei Computer im selben Moment, behalten Syncthing, Nextcloud und Dropbox die zweite Version als Konfliktkopie, und Storytime führt sie wieder zusammen und übernimmt für jedes Buch die spätere Änderung. Mit anderen Sync-Apps solltest du Bücher nicht in derselben Minute auf zwei Computern ändern.",
 "This copy of Storytime is from Flathub, so it can only use folders you’ve given it access to. To use another folder, allow it first in":"Diese Storytime-Kopie stammt von Flathub und kann nur Ordner nutzen, für die du Zugriff gegeben hast. Für einen anderen Ordner erlaube ihn zuerst in",
-"Open your library on a phone or tablet that’s on the same Wi-Fi as this computer. Everything stays on your computer; the phone just looks at it.":"Öffne deine Bibliothek auf einem Handy oder Tablet im selben WLAN wie dieser Computer. Alles bleibt auf deinem Computer; das Handy zeigt es nur an.","Let phones on this Wi-Fi open my library":"Handys in diesem WLAN dürfen meine Bibliothek öffnen","Only turn this on at home or on another network you trust: the connection between your phone and computer isn’t encrypted. Turning it off disconnects every phone.":"Schalte das nur zu Hause oder in einem anderen vertrauenswürdigen Netz ein: Die Verbindung zwischen Handy und Computer ist nicht verschlüsselt. Ausschalten trennt alle Handys.",
+"Let phones on this Wi-Fi open my library":"Handys in diesem WLAN dürfen meine Bibliothek öffnen","Only turn this on at home or on another network you trust: the connection between your phone and computer isn’t encrypted. Turning it off disconnects every phone.":"Schalte das nur zu Hause oder in einem anderen vertrauenswürdigen Netz ein: Die Verbindung zwischen Handy und Computer ist nicht verschlüsselt. Ausschalten trennt alle Handys.",
 "Install Storytime as an app":"Storytime als App installieren","Install Storytime as its own app on this computer":"Storytime als eigene App auf diesem Computer installieren","Claude didn’t offer this page any install option, which usually means one of these:":"Claude hat dieser Seite keine Installation angeboten. Das liegt meist an einem dieser Gründe:","Desktop apps aren’t available for this account here.":"Desktop-Apps sind für dieses Konto hier nicht verfügbar.","On a Team or Enterprise plan, desktop apps may be switched off by your organization; an admin can turn them on.":"Bei einem Team- oder Enterprise-Tarif kann deine Organisation Desktop-Apps abgeschaltet haben; ein Admin kann sie einschalten.","Your Claude desktop app is an older version — update it (Claude menu → Check for Updates) and reopen this page.":"Deine Claude-Desktop-App ist veraltet – aktualisiere sie (Claude-Menü → Check for Updates) und öffne diese Seite erneut.","You’re signed out, or using a web browser rather than the Claude desktop app.":"Du bist abgemeldet oder nutzt einen Browser statt der Claude-Desktop-App.","Check again":"Erneut prüfen","Checking…":"Wird geprüft …",
 // ── keyboard shortcuts
 "Close whatever is open":"Schließen, was offen ist","Go to Library, Calendar, New releases, Years, Authors":"Zu Bibliothek, Kalender, Neuerscheinungen, Jahre, Autoren","Next and previous book in the list":"Nächstes und vorheriges Buch in der Liste","then":"dann","Shift":"Umschalt","Enter":"Eingabe","Ctrl":"Strg","Cmd":"Cmd","Esc":"Esc","End":"Ende",
@@ -2271,6 +2573,73 @@ strings:{
 "1st read":"1. Lektüre","No finished books yet.":"Noch keine beendeten Bücher.","Not now":"Nicht jetzt","Nothing here yet. Add books you’re curious about above.":"Noch nichts hier. Füge oben Bücher hinzu, auf die du neugierig bist.","Reading history":"Leseverlauf","You haven’t lent any books out.":"Du hast keine Bücher verliehen.","Your TBR is empty — add a title above or promote one from Interested.":"Dein Stapel ist leer – füge oben einen Titel hinzu oder hol einen aus Interessiert.","You’re not reading anything right now. Start something from your TBR!":"Du liest gerade nichts. Fang etwas von deinem Stapel an!","You’ve finished everything you started. Impressive.":"Du hast alles beendet, was du angefangen hast. Beeindruckend.","Goal reached!":"Ziel erreicht!","e.g. 24":"z. B. 24","Finish a book this year to see highlights.":"Beende dieses Jahr ein Buch, um Höhepunkte zu sehen.",
 // labels for screen readers
 "Library name":"Name der Bibliothek","Paste a backup here":"Füge hier eine Sicherung ein","Paste here…":"Hier einfügen …","What are you thinking at this point in the book?":"Was denkst du an dieser Stelle im Buch?","Where you got it, favourite quotes, who recommended it…":"Woher du es hast, Lieblingszitate, wer es empfohlen hat …","Books to import, or your exported list":"Bücher zum Importieren oder deine exportierte Liste","Choose a file to import":"Datei zum Importieren auswählen","Choose your Kindle or Kobo highlights file":"Wähle deine Markierungsdatei vom Kindle oder Kobo",
+// ── 1.7.0
+"What’s new":"Neuigkeiten",
+"In this version":"In dieser Version",
+"Every change, version by version":"Alle Änderungen, Version für Version",
+"Got it":"Verstanden",
+"Storytime now speaks Chinese, Korean, Polish and Dutch too: twelve languages in all.":"Storytime spricht jetzt auch Chinesisch, Koreanisch, Polnisch und Niederländisch: zwölf Sprachen insgesamt.",
+"Import a Calibre library straight from its folder, with covers and EPUB files.":"Importiere eine Calibre-Bibliothek direkt aus ihrem Ordner, mit Covern und EPUB-Dateien.",
+"Import your audiobooks and listening progress from Audiobookshelf.":"Importiere deine Hörbücher und deinen Hörfortschritt aus Audiobookshelf.",
+"The Linux AppImages can update themselves: choose Update now when a new version is out.":"Die Linux-AppImages können sich selbst aktualisieren: Wähle Jetzt aktualisieren, wenn eine neue Version da ist.",
+"Daily backups can go to a folder you choose, such as a USB drive.":"Tägliche Sicherungen können in einen Ordner deiner Wahl gehen, etwa auf einen USB-Stick.",
+"On a phone, Storytime keeps working if the Wi-Fi drops, and sends your changes when you’re back.":"Auf dem Handy läuft Storytime weiter, wenn das WLAN wegfällt, und schickt deine Änderungen, sobald du zurück bist.",
+"Clearer colours in the Volcano, Campfire, Patio and Galaxy day themes, and a quicker Years page.":"Besser lesbare Farben in den Tag-Designs Vulkan, Lagerfeuer, Terrasse und Galaxie, und eine schnellere Jahre-Seite.",
+"Sharing and daily backups":"Teilen und tägliche Sicherungen",
+"Daily backups":"Tägliche Sicherungen",
+"Each day Storytime saves a copy of your library, and keeps the last 7. They’re saved in:":"Jeden Tag speichert Storytime eine Kopie deiner Bibliothek und behält die letzten 7. Sie liegen in:",
+"Save them in another folder, such as a USB drive or a cloud folder":"In einem anderen Ordner speichern, etwa auf einem USB-Stick oder in einem Cloud-Ordner",
+"e.g. /run/media/you/USB/Storytime backups":"z. B. /run/media/du/USB/Storytime-Sicherungen",
+"Use this folder":"Diesen Ordner verwenden",
+"Keep backups on this computer":"Sicherungen auf diesem Computer behalten",
+"Backups are kept on this computer again.":"Sicherungen werden wieder auf diesem Computer gespeichert.",
+"Backups are now saved in that folder. Today’s copy is already there.":"Sicherungen werden jetzt in diesem Ordner gespeichert. Die von heute liegt schon dort.",
+"Type the full path of a folder.":"Gib den vollständigen Pfad eines Ordners ein.",
+"That folder doesn’t exist. Create it first, or plug in the drive.":"Diesen Ordner gibt es nicht. Leg ihn zuerst an oder schließ das Laufwerk an.",
+"Storytime can’t save in that folder.":"Storytime kann in diesem Ordner nicht speichern.",
+"That didn’t work.":"Das hat nicht geklappt.",
+"Choose a Calibre library folder…":"Calibre-Bibliotheksordner wählen …",
+"Choose your Calibre library folder":"Wähle den Ordner deiner Calibre-Bibliothek",
+"Brings in every book with its cover, series, tags and EPUB file.":"Holt jedes Buch mit Cover, Reihe, Schlagwörtern und EPUB-Datei.",
+"Reading your Calibre library…":"Deine Calibre-Bibliothek wird gelesen …",
+"No Calibre books found there. Choose the folder that holds metadata.db.":"Dort wurden keine Calibre-Bücher gefunden. Wähle den Ordner, in dem metadata.db liegt.",
+"Import from Audiobookshelf":"Aus Audiobookshelf importieren",
+"Audiobooks and listening progress":"Hörbücher und Hörfortschritt",
+"Brings in the audiobooks from your Audiobookshelf server, with covers, series and how far you’ve listened. Finished ones are marked read.":"Holt die Hörbücher von deinem Audiobookshelf-Server, mit Covern, Reihen und wie weit du gehört hast. Fertige werden als gelesen markiert.",
+"Server address":"Serveradresse",
+"e.g. http://192.168.1.20:13378":"z. B. http://192.168.1.20:13378",
+"API key":"API-Schlüssel",
+"In Audiobookshelf, make one under":"Lege in Audiobookshelf einen an unter",
+"Settings → API Keys":"Einstellungen → API-Schlüssel",
+"(older versions:":"(ältere Versionen:",
+"Settings → Users":"Einstellungen → Benutzer",
+", open your user, and copy its API token). Storytime uses it only for this import and doesn’t keep it.":", öffne deinen Benutzer und kopiere sein API-Token). Storytime nutzt ihn nur für diesen Import und speichert ihn nicht.",
+"Connect":"Verbinden",
+"Import audiobooks":"Hörbücher importieren",
+"Connecting…":"Verbinden …",
+"Connected. Choose Import audiobooks to bring them in.":"Verbunden. Wähle Hörbücher importieren, um sie zu holen.",
+"That server has no audiobook libraries.":"Dieser Server hat keine Hörbuch-Bibliotheken.",
+"Reading your audiobooks…":"Deine Hörbücher werden gelesen …",
+"Audiobookshelf didn’t accept that API key.":"Audiobookshelf hat diesen API-Schlüssel nicht angenommen.",
+"Type the server address, starting with http:// or https://, and the API key.":"Gib die Serveradresse ein, beginnend mit http:// oder https://, und den API-Schlüssel.",
+"Couldn’t reach Audiobookshelf at that address.":"Audiobookshelf ist unter dieser Adresse nicht erreichbar.",
+"Update now":"Jetzt aktualisieren",
+"Get it":"Holen",
+"Downloading the update…":"Update wird heruntergeladen …",
+"Restart":"Neu starten",
+"Restarting…":"Wird neu gestartet …",
+"The update didn’t work. Try again later.":"Das Update hat nicht geklappt. Versuch es später noch einmal.",
+"Close Storytime and open it again to finish updating.":"Schließ Storytime und öffne es wieder, um das Update abzuschließen.",
+"Couldn’t get the update’s checksum from GitHub.":"Die Prüfsumme des Updates konnte nicht von GitHub geholt werden.",
+"Couldn’t download the update.":"Das Update konnte nicht heruntergeladen werden.",
+"Couldn’t save the update next to Storytime.":"Das Update konnte nicht neben Storytime gespeichert werden.",
+"The download stopped. Try again.":"Der Download wurde unterbrochen. Versuch es noch einmal.",
+"The download didn’t match its checksum, so it wasn’t used.":"Der Download passte nicht zu seiner Prüfsumme und wurde deshalb nicht verwendet.",
+"Couldn’t replace the Storytime file.":"Die Storytime-Datei konnte nicht ersetzt werden.",
+"This copy of Storytime can’t update itself.":"Diese Kopie von Storytime kann sich nicht selbst aktualisieren.",
+"Can’t reach your computer. Changes are kept on this phone and sent when you’re back on the Wi-Fi.":"Dein Computer ist nicht erreichbar. Änderungen bleiben auf diesem Handy und werden gesendet, sobald du wieder im WLAN bist.",
+"Connected to your computer again. Your changes are saved there.":"Wieder mit deinem Computer verbunden. Deine Änderungen sind dort gespeichert.",
+"Open your library on a phone or tablet that’s on the same Wi-Fi as this computer. Everything stays on your computer; the phone just looks at it. If the Wi-Fi drops while Storytime is open on the phone, it keeps working, and your changes go to the computer when you’re back.":"Öffne deine Bibliothek auf einem Handy oder Tablet im selben WLAN wie dieser Computer. Alles bleibt auf deinem Computer; das Handy schaut nur hinein. Fällt das WLAN weg, während Storytime auf dem Handy offen ist, läuft es weiter, und deine Änderungen kommen auf den Computer, sobald du zurück bist."
 },
 patterns:{
 "{n}nd read":"{}. Lektüre","{n}rd read":"{}. Lektüre","{n}th read":"{}. Lektüre","{n}st read":"{}. Lektüre","right on pace · {n} to go":"genau im Plan · noch {}","{n} short":"{} zu wenig","Reading goal for {n}:":"Leseziel für {}:","Books to read in {n}":"Bücher, die du {} lesen willst",
@@ -2303,6 +2672,27 @@ patterns:{
 "Your library folder isn’t available right now ({}). Showing the library saved on this computer.":"Dein Bibliotheksordner ist gerade nicht verfügbar ({}). Angezeigt wird die auf diesem Computer gespeicherte Bibliothek.","Stopped after {n} books:":"Nach {} {1|Buch|Büchern} gestoppt:","Filled in {n} details from {}.":"{} {1|Angabe|Angaben} aus {} ergänzt.","Filled in {n} detail from {}.":"{} Angabe aus {} ergänzt.",
 "Restore {n} books from this backup (made {d})? Books, authors and publishers from the backup are added to this library; any with the same entry are replaced.":"{} {1|Buch|Bücher} aus dieser Sicherung (vom {}) wiederherstellen?\n\nBücher, Autoren und Verlage aus der Sicherung werden dieser Bibliothek hinzugefügt; gleiche Einträge werden ersetzt.","Restore {n} book from this backup (made {d})? Books, authors and publishers from the backup are added to this library; any with the same entry are replaced.":"{} Buch aus dieser Sicherung (vom {}) wiederherstellen?\n\nBücher, Autoren und Verlage aus der Sicherung werden dieser Bibliothek hinzugefügt; gleiche Einträge werden ersetzt.",
 "{} · {}":"{} · {}","#{n} {}, {}":"Nr. {} {}, {}","{} #{n}":"{} Nr. {}","Book {n}":"Buch {}","{} (page {n})":"{} (S. {})",
+// ── 1.7.0
+"Imported {n} books from {}.":"{} {1|Buch|Bücher} aus {} importiert.",
+"Imported {n} book from {}.":"{} {1|Buch|Bücher} aus {} importiert.",
+"Imported {n} books.":"{} {1|Buch|Bücher} importiert.",
+"Imported {n} book.":"{} {1|Buch|Bücher} importiert.",
+"Imported {n} books from {}, skipping {n} already on the shelf.":"{} {1|Buch|Bücher} aus {} importiert, {} schon im Regal übersprungen.",
+"Imported {n} book from {}, skipping {n} already on the shelf.":"{} {1|Buch|Bücher} aus {} importiert, {} schon im Regal übersprungen.",
+"Imported {n} books, skipping {n} already on the shelf.":"{} {1|Buch|Bücher} importiert, {} schon im Regal übersprungen.",
+"Imported {n} book, skipping {n} already on the shelf.":"{} {1|Buch|Bücher} importiert, {} schon im Regal übersprungen.",
+"Imported {n} books from {}; {n} ebooks were too big to attach.":"{} {1|Buch|Bücher} aus {} importiert; {} {3|E-Book war|E-Books waren} zu groß zum Anhängen.",
+"Imported {n} book from {}; {n} ebooks were too big to attach.":"{} {1|Buch|Bücher} aus {} importiert; {} {3|E-Book war|E-Books waren} zu groß zum Anhängen.",
+"Imported {n} books from {}; {n} ebook was too big to attach.":"{} {1|Buch|Bücher} aus {} importiert; {} {3|E-Book war|E-Books waren} zu groß zum Anhängen.",
+"Imported {n} book from {}; {n} ebook was too big to attach.":"{} {1|Buch|Bücher} aus {} importiert; {} {3|E-Book war|E-Books waren} zu groß zum Anhängen.",
+"Stopped after {n} books: the library is full.":"Nach {} {1|Buch|Büchern} angehalten: Die Bibliothek ist voll.",
+"Stopped after {n} book: the library is full.":"Nach {} {1|Buch|Büchern} angehalten: Die Bibliothek ist voll.",
+"Stopped after {n} books: please try again in a moment.":"Nach {} {1|Buch|Büchern} angehalten: Bitte versuch es gleich noch einmal.",
+"Stopped after {n} book: please try again in a moment.":"Nach {} {1|Buch|Büchern} angehalten: Bitte versuch es gleich noch einmal.",
+"Storytime {d} is available.":"Storytime {} ist verfügbar.",
+"Storytime {d} is ready.":"Storytime {} ist bereit.",
+"Downloading the update… {n}%":"Update wird heruntergeladen … {} %",
+"The backup folder isn’t available right now ({}), so backups are going to the folder above.":"Der Sicherungsordner ist gerade nicht verfügbar ({}), daher gehen die Sicherungen in den Ordner oben."
 }};
 // Portuguese (Brazil). Machine-made with Claude and not yet checked by a native speaker: corrections are very
 // welcome (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -2409,7 +2799,7 @@ strings:{
 "Sharing your library between computers":"Compartilhar sua biblioteca entre computadores","Put your library in a folder that a sync app keeps the same on each computer:":"Coloque sua biblioteca numa pasta que um app de sincronização mantém igual em cada computador:","Your books, covers and ebooks are saved in this folder:":"Seus livros, capas e e-books ficam salvos nesta pasta:","Shared folder":"Pasta compartilhada","Folder":"Pasta","Check folder":"Verificar pasta","Go back to the folder on this computer":"Voltar para a pasta deste computador","e.g. ~/Sync/Storytime":"ex.: ~/Sync/Storytime",
 "Changes appear on the other computer within a few seconds of the sync app copying them. If two computers save at the same moment, Syncthing, Nextcloud and Dropbox keep the second version as a conflict copy, and Storytime merges it back in, keeping the later change to each book. With other sync apps, avoid changing books on two computers in the same minute.":"As alterações aparecem no outro computador alguns segundos depois que o app de sincronização as copia. Se dois computadores salvarem ao mesmo tempo, o Syncthing, o Nextcloud e o Dropbox guardam a segunda versão como cópia em conflito, e o Storytime a junta de volta, ficando com a alteração mais recente de cada livro. Com outros apps de sincronização, evite alterar livros em dois computadores no mesmo minuto.",
 "This copy of Storytime is from Flathub, so it can only use folders you’ve given it access to. To use another folder, allow it first in":"Esta cópia do Storytime veio do Flathub, então só pode usar pastas às quais você deu acesso. Para usar outra pasta, libere-a primeiro no",
-"Open your library on a phone or tablet that’s on the same Wi-Fi as this computer. Everything stays on your computer; the phone just looks at it.":"Abra sua biblioteca num celular ou tablet na mesma rede Wi-Fi deste computador. Tudo fica no seu computador; o celular só mostra.","Let phones on this Wi-Fi open my library":"Permitir que celulares desta rede Wi-Fi abram minha biblioteca","Only turn this on at home or on another network you trust: the connection between your phone and computer isn’t encrypted. Turning it off disconnects every phone.":"Só ative em casa ou em outra rede de confiança: a conexão entre o celular e o computador não é criptografada. Desativar desconecta todos os celulares.",
+"Let phones on this Wi-Fi open my library":"Permitir que celulares desta rede Wi-Fi abram minha biblioteca","Only turn this on at home or on another network you trust: the connection between your phone and computer isn’t encrypted. Turning it off disconnects every phone.":"Só ative em casa ou em outra rede de confiança: a conexão entre o celular e o computador não é criptografada. Desativar desconecta todos os celulares.",
 "Install Storytime as an app":"Instalar o Storytime como app","Install Storytime as its own app on this computer":"Instale o Storytime como um app próprio neste computador","Claude didn’t offer this page any install option, which usually means one of these:":"O Claude não ofereceu instalação para esta página, o que normalmente quer dizer uma destas coisas:","Desktop apps aren’t available for this account here.":"Apps para computador não estão disponíveis para esta conta aqui.","On a Team or Enterprise plan, desktop apps may be switched off by your organization; an admin can turn them on.":"Nos planos Team ou Enterprise, sua organização pode ter desativado os apps para computador; um administrador pode ativá-los.","Your Claude desktop app is an older version — update it (Claude menu → Check for Updates) and reopen this page.":"Seu app do Claude para computador está desatualizado — atualize-o (menu Claude → Check for Updates) e abra esta página de novo.","You’re signed out, or using a web browser rather than the Claude desktop app.":"Você saiu da conta ou está usando um navegador em vez do app do Claude para computador.","Check again":"Verificar de novo","Checking…":"Verificando…",
 // ── keyboard shortcuts
 "Close whatever is open":"Fechar o que estiver aberto","Go to Library, Calendar, New releases, Years, Authors":"Ir para Biblioteca, Calendário, Lançamentos, Anos, Autores","Next and previous book in the list":"Próximo e anterior livro da lista","then":"depois","Shift":"Shift","Enter":"Enter","Ctrl":"Ctrl","Cmd":"Cmd","Esc":"Esc","End":"End",
@@ -2454,6 +2844,73 @@ strings:{
 "1st read":"1ª leitura","No finished books yet.":"Nenhum livro terminado ainda.","Not now":"Agora não","Nothing here yet. Add books you’re curious about above.":"Nada aqui ainda. Adicione acima os livros que te deixam curioso.","Reading history":"Histórico de leitura","You haven’t lent any books out.":"Você não emprestou nenhum livro.","Your TBR is empty — add a title above or promote one from Interested.":"Sua lista para ler está vazia — adicione um título acima ou traga um de Interesse.","You’re not reading anything right now. Start something from your TBR!":"Você não está lendo nada agora. Comece algo da sua lista para ler!","You’ve finished everything you started. Impressive.":"Você terminou tudo o que começou. Impressionante.","Goal reached!":"Meta alcançada!","e.g. 24":"ex.: 24","Finish a book this year to see highlights.":"Termine um livro este ano para ver os destaques.",
 // labels for screen readers
 "Library name":"Nome da biblioteca","Paste a backup here":"Cole um backup aqui","Paste here…":"Cole aqui…","What are you thinking at this point in the book?":"O que você está pensando neste ponto do livro?","Where you got it, favourite quotes, who recommended it…":"Onde conseguiu, citações favoritas, quem recomendou…","Books to import, or your exported list":"Livros para importar, ou sua lista exportada","Choose a file to import":"Escolha um arquivo para importar","Choose your Kindle or Kobo highlights file":"Escolha seu arquivo de destaques do Kindle ou Kobo",
+// ── 1.7.0
+"What’s new":"Novidades",
+"In this version":"Nesta versão",
+"Every change, version by version":"Todas as mudanças, versão por versão",
+"Got it":"Entendi",
+"Storytime now speaks Chinese, Korean, Polish and Dutch too: twelve languages in all.":"O Storytime agora também fala chinês, coreano, polonês e holandês: doze idiomas no total.",
+"Import a Calibre library straight from its folder, with covers and EPUB files.":"Importe uma biblioteca do Calibre direto da pasta dela, com capas e arquivos EPUB.",
+"Import your audiobooks and listening progress from Audiobookshelf.":"Importe seus audiolivros e seu progresso de escuta do Audiobookshelf.",
+"The Linux AppImages can update themselves: choose Update now when a new version is out.":"Os AppImages do Linux podem se atualizar sozinhos: escolha Atualizar agora quando sair uma nova versão.",
+"Daily backups can go to a folder you choose, such as a USB drive.":"Os backups diários podem ir para uma pasta que você escolher, como um pen drive.",
+"On a phone, Storytime keeps working if the Wi-Fi drops, and sends your changes when you’re back.":"No celular, o Storytime continua funcionando se o Wi-Fi cair e envia suas alterações quando você voltar.",
+"Clearer colours in the Volcano, Campfire, Patio and Galaxy day themes, and a quicker Years page.":"Cores mais legíveis nos temas diurnos Vulcão, Fogueira, Pátio e Galáxia, e uma página Anos mais rápida.",
+"Sharing and daily backups":"Compartilhamento e backups diários",
+"Daily backups":"Backups diários",
+"Each day Storytime saves a copy of your library, and keeps the last 7. They’re saved in:":"Todo dia o Storytime salva uma cópia da sua biblioteca e mantém as 7 mais recentes. Elas ficam em:",
+"Save them in another folder, such as a USB drive or a cloud folder":"Salvar em outra pasta, como um pen drive ou uma pasta na nuvem",
+"e.g. /run/media/you/USB/Storytime backups":"ex.: /run/media/você/USB/Backups do Storytime",
+"Use this folder":"Usar esta pasta",
+"Keep backups on this computer":"Manter os backups neste computador",
+"Backups are kept on this computer again.":"Os backups voltaram a ficar neste computador.",
+"Backups are now saved in that folder. Today’s copy is already there.":"Os backups agora são salvos nessa pasta. O de hoje já está lá.",
+"Type the full path of a folder.":"Digite o caminho completo de uma pasta.",
+"That folder doesn’t exist. Create it first, or plug in the drive.":"Essa pasta não existe. Crie-a primeiro ou conecte a unidade.",
+"Storytime can’t save in that folder.":"O Storytime não consegue salvar nessa pasta.",
+"That didn’t work.":"Não deu certo.",
+"Choose a Calibre library folder…":"Escolher uma pasta de biblioteca do Calibre…",
+"Choose your Calibre library folder":"Escolha a pasta da sua biblioteca do Calibre",
+"Brings in every book with its cover, series, tags and EPUB file.":"Traz cada livro com capa, série, tags e arquivo EPUB.",
+"Reading your Calibre library…":"Lendo sua biblioteca do Calibre…",
+"No Calibre books found there. Choose the folder that holds metadata.db.":"Nenhum livro do Calibre encontrado aí. Escolha a pasta que contém o metadata.db.",
+"Import from Audiobookshelf":"Importar do Audiobookshelf",
+"Audiobooks and listening progress":"Audiolivros e progresso de escuta",
+"Brings in the audiobooks from your Audiobookshelf server, with covers, series and how far you’ve listened. Finished ones are marked read.":"Traz os audiolivros do seu servidor Audiobookshelf, com capas, séries e quanto você já ouviu. Os terminados ficam marcados como lidos.",
+"Server address":"Endereço do servidor",
+"e.g. http://192.168.1.20:13378":"ex.: http://192.168.1.20:13378",
+"API key":"Chave de API",
+"In Audiobookshelf, make one under":"No Audiobookshelf, crie uma em",
+"Settings → API Keys":"Configurações → Chaves de API",
+"(older versions:":"(versões antigas:",
+"Settings → Users":"Configurações → Usuários",
+", open your user, and copy its API token). Storytime uses it only for this import and doesn’t keep it.":", abra seu usuário e copie o token de API dele). O Storytime só a usa nesta importação e não a guarda.",
+"Connect":"Conectar",
+"Import audiobooks":"Importar audiolivros",
+"Connecting…":"Conectando…",
+"Connected. Choose Import audiobooks to bring them in.":"Conectado. Escolha Importar audiolivros para trazê-los.",
+"That server has no audiobook libraries.":"Esse servidor não tem bibliotecas de audiolivros.",
+"Reading your audiobooks…":"Lendo seus audiolivros…",
+"Audiobookshelf didn’t accept that API key.":"O Audiobookshelf não aceitou essa chave de API.",
+"Type the server address, starting with http:// or https://, and the API key.":"Digite o endereço do servidor, começando com http:// ou https://, e a chave de API.",
+"Couldn’t reach Audiobookshelf at that address.":"Não foi possível acessar o Audiobookshelf nesse endereço.",
+"Update now":"Atualizar agora",
+"Get it":"Baixar",
+"Downloading the update…":"Baixando a atualização…",
+"Restart":"Reiniciar",
+"Restarting…":"Reiniciando…",
+"The update didn’t work. Try again later.":"A atualização não deu certo. Tente mais tarde.",
+"Close Storytime and open it again to finish updating.":"Feche o Storytime e abra de novo para terminar a atualização.",
+"Couldn’t get the update’s checksum from GitHub.":"Não foi possível obter do GitHub a soma de verificação da atualização.",
+"Couldn’t download the update.":"Não foi possível baixar a atualização.",
+"Couldn’t save the update next to Storytime.":"Não foi possível salvar a atualização ao lado do Storytime.",
+"The download stopped. Try again.":"O download parou. Tente de novo.",
+"The download didn’t match its checksum, so it wasn’t used.":"O download não bateu com a soma de verificação, então não foi usado.",
+"Couldn’t replace the Storytime file.":"Não foi possível substituir o arquivo do Storytime.",
+"This copy of Storytime can’t update itself.":"Esta cópia do Storytime não consegue se atualizar sozinha.",
+"Can’t reach your computer. Changes are kept on this phone and sent when you’re back on the Wi-Fi.":"Não foi possível acessar seu computador. As alterações ficam neste celular e são enviadas quando você voltar ao Wi-Fi.",
+"Connected to your computer again. Your changes are saved there.":"Conectado de novo ao seu computador. Suas alterações estão salvas lá.",
+"Open your library on a phone or tablet that’s on the same Wi-Fi as this computer. Everything stays on your computer; the phone just looks at it. If the Wi-Fi drops while Storytime is open on the phone, it keeps working, and your changes go to the computer when you’re back.":"Abra sua biblioteca em um celular ou tablet no mesmo Wi-Fi deste computador. Tudo fica no seu computador; o celular só olha. Se o Wi-Fi cair enquanto o Storytime estiver aberto no celular, ele continua funcionando, e suas alterações vão para o computador quando você voltar."
 },
 patterns:{
 "{n}nd read":"{}ª leitura","{n}rd read":"{}ª leitura","{n}th read":"{}ª leitura","{n}st read":"{}ª leitura","right on pace · {n} to go":"no ritmo certo · faltam {}","{n} short":"faltaram {}","Reading goal for {n}:":"Meta de leitura para {}:","Books to read in {n}":"Livros para ler em {}",
@@ -2486,6 +2943,27 @@ patterns:{
 "Your library folder isn’t available right now ({}). Showing the library saved on this computer.":"Sua pasta da biblioteca não está disponível agora ({}). Mostrando a biblioteca salva neste computador.","Stopped after {n} books:":"Parado depois de {} {1|livro|livros}:","Filled in {n} details from {}.":"{} {1|dado preenchido|dados preenchidos} a partir de {}.","Filled in {n} detail from {}.":"{} dado preenchido a partir de {}.",
 "Restore {n} books from this backup (made {d})? Books, authors and publishers from the backup are added to this library; any with the same entry are replaced.":"Restaurar {} {1|livro|livros} deste backup (feito em {})?\n\nOs livros, autores e editoras do backup são adicionados a esta biblioteca; os que já existem são substituídos.","Restore {n} book from this backup (made {d})? Books, authors and publishers from the backup are added to this library; any with the same entry are replaced.":"Restaurar {} livro deste backup (feito em {})?\n\nOs livros, autores e editoras do backup são adicionados a esta biblioteca; os que já existem são substituídos.",
 "{} · {}":"{} · {}","#{n} {}, {}":"nº {} {}, {}","{} #{n}":"{} nº {}","Book {n}":"Livro {}","{} (page {n})":"{} (p. {})",
+// ── 1.7.0
+"Imported {n} books from {}.":"{} {1|livro importado|livros importados} do {}.",
+"Imported {n} book from {}.":"{} {1|livro importado|livros importados} do {}.",
+"Imported {n} books.":"{} {1|livro importado|livros importados}.",
+"Imported {n} book.":"{} {1|livro importado|livros importados}.",
+"Imported {n} books from {}, skipping {n} already on the shelf.":"{} {1|livro importado|livros importados} do {}; {} que já estavam na estante foram pulados.",
+"Imported {n} book from {}, skipping {n} already on the shelf.":"{} {1|livro importado|livros importados} do {}; {} que já estavam na estante foram pulados.",
+"Imported {n} books, skipping {n} already on the shelf.":"{} {1|livro importado|livros importados}; {} que já estavam na estante foram pulados.",
+"Imported {n} book, skipping {n} already on the shelf.":"{} {1|livro importado|livros importados}; {} que já estavam na estante foram pulados.",
+"Imported {n} books from {}; {n} ebooks were too big to attach.":"{} {1|livro importado|livros importados} do {}; {} {3|e-book era grande demais|e-books eram grandes demais} para anexar.",
+"Imported {n} book from {}; {n} ebooks were too big to attach.":"{} {1|livro importado|livros importados} do {}; {} {3|e-book era grande demais|e-books eram grandes demais} para anexar.",
+"Imported {n} books from {}; {n} ebook was too big to attach.":"{} {1|livro importado|livros importados} do {}; {} {3|e-book era grande demais|e-books eram grandes demais} para anexar.",
+"Imported {n} book from {}; {n} ebook was too big to attach.":"{} {1|livro importado|livros importados} do {}; {} {3|e-book era grande demais|e-books eram grandes demais} para anexar.",
+"Stopped after {n} books: the library is full.":"Parou depois de {} {1|livro|livros}: a biblioteca está cheia.",
+"Stopped after {n} book: the library is full.":"Parou depois de {} {1|livro|livros}: a biblioteca está cheia.",
+"Stopped after {n} books: please try again in a moment.":"Parou depois de {} {1|livro|livros}: tente de novo daqui a pouco.",
+"Stopped after {n} book: please try again in a moment.":"Parou depois de {} {1|livro|livros}: tente de novo daqui a pouco.",
+"Storytime {d} is available.":"O Storytime {} está disponível.",
+"Storytime {d} is ready.":"O Storytime {} está pronto.",
+"Downloading the update… {n}%":"Baixando a atualização… {}%",
+"The backup folder isn’t available right now ({}), so backups are going to the folder above.":"A pasta de backups não está disponível agora ({}), então os backups vão para a pasta acima."
 }};
 // Italian. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -2591,7 +3069,7 @@ strings:{
 "Sharing your library between computers":"Condividere la libreria tra computer","Put your library in a folder that a sync app keeps the same on each computer:":"Metti la tua libreria in una cartella che un'app di sincronizzazione mantiene uguale su ogni computer:","Your books, covers and ebooks are saved in this folder:":"I tuoi libri, copertine ed ebook sono salvati in questa cartella:","Shared folder":"Cartella condivisa","Folder":"Cartella","Check folder":"Controlla la cartella","Go back to the folder on this computer":"Torna alla cartella su questo computer","e.g. ~/Sync/Storytime":"es. ~/Sync/Storytime",
 "Changes appear on the other computer within a few seconds of the sync app copying them. If two computers save at the same moment, Syncthing, Nextcloud and Dropbox keep the second version as a conflict copy, and Storytime merges it back in, keeping the later change to each book. With other sync apps, avoid changing books on two computers in the same minute.":"Le modifiche compaiono sull'altro computer pochi secondi dopo che l'app di sincronizzazione le ha copiate. Se due computer salvano nello stesso momento, Syncthing, Nextcloud e Dropbox tengono la seconda versione come copia in conflitto, e Storytime la riunisce tenendo la modifica più recente di ogni libro. Con altre app di sincronizzazione, evita di modificare libri su due computer nello stesso minuto.",
 "This copy of Storytime is from Flathub, so it can only use folders you’ve given it access to. To use another folder, allow it first in":"Questa copia di Storytime viene da Flathub, quindi può usare solo le cartelle a cui le hai dato accesso. Per usare un'altra cartella, consentila prima in",
-"Open your library on a phone or tablet that’s on the same Wi-Fi as this computer. Everything stays on your computer; the phone just looks at it.":"Apri la tua libreria su un telefono o tablet collegato allo stesso Wi-Fi di questo computer. Tutto resta sul tuo computer; il telefono si limita a guardarlo.","Let phones on this Wi-Fi open my library":"Consenti ai telefoni su questo Wi-Fi di aprire la mia libreria","Only turn this on at home or on another network you trust: the connection between your phone and computer isn’t encrypted. Turning it off disconnects every phone.":"Attivalo solo a casa o su un'altra rete di cui ti fidi: la connessione tra telefono e computer non è cifrata. Disattivandolo, tutti i telefoni vengono scollegati.",
+"Let phones on this Wi-Fi open my library":"Consenti ai telefoni su questo Wi-Fi di aprire la mia libreria","Only turn this on at home or on another network you trust: the connection between your phone and computer isn’t encrypted. Turning it off disconnects every phone.":"Attivalo solo a casa o su un'altra rete di cui ti fidi: la connessione tra telefono e computer non è cifrata. Disattivandolo, tutti i telefoni vengono scollegati.",
 "Install Storytime as an app":"Installa Storytime come app","Install Storytime as its own app on this computer":"Installa Storytime come app a sé su questo computer","Claude didn’t offer this page any install option, which usually means one of these:":"Claude non ha offerto a questa pagina un'opzione di installazione, di solito per uno di questi motivi:","Desktop apps aren’t available for this account here.":"Le app desktop non sono disponibili qui per questo account.","On a Team or Enterprise plan, desktop apps may be switched off by your organization; an admin can turn them on.":"Con un piano Team o Enterprise, le app desktop possono essere disattivate dalla tua organizzazione; un amministratore può attivarle.","Your Claude desktop app is an older version — update it (Claude menu → Check for Updates) and reopen this page.":"La tua app desktop di Claude è una versione vecchia: aggiornala (menu Claude → Check for Updates) e riapri questa pagina.","You’re signed out, or using a web browser rather than the Claude desktop app.":"Non hai effettuato l'accesso, o stai usando un browser invece dell'app desktop di Claude.","Check again":"Controlla di nuovo","Checking…":"Controllo…",
 // ── keyboard shortcuts
 "Close whatever is open":"Chiudi ciò che è aperto","Go to Library, Calendar, New releases, Years, Authors":"Vai a Libreria, Calendario, Novità, Anni, Autori","Next and previous book in the list":"Libro successivo e precedente nell'elenco","then":"poi","Shift":"Maiusc","Enter":"Invio","Ctrl":"Ctrl","Cmd":"Cmd","Esc":"Esc","End":"Fine",
@@ -2631,7 +3109,74 @@ strings:{
 "Copy":"Copia","Size":"Dimensione","Line spacing":"Interlinea","Margins":"Margini","Ragged":"Allineato a sinistra","Justified":"Giustificato","Indented paragraphs":"Paragrafi rientrati","Spaced":"Spaziati","Hyphenate words":"Sillabazione","Default voice":"Voce predefinita","Speed":"Velocità",
 "Hidden wherever it appears in a book, its contents and its file name. One per line.":"Nascosto ovunque compaia in un libro, nel suo indice e nel nome del file. Uno per riga.","Reset to defaults":"Ripristina i valori predefiniti","Highlight colour":"Colore di evidenziazione","Write a note":"Scrivi una nota","Smaller text":"Testo più piccolo","Text size":"Dimensione del testo","Larger text":"Testo più grande","Brightness":"Luminosità","Voice":"Voce","Reading speed":"Velocità di lettura","One phrase per line":"Una frase per riga","Text to remove from books, one phrase per line":"Testo da togliere dai libri, una frase per riga","Less than a minute":"Meno di un minuto",
 "1st read":"1ª lettura","No finished books yet.":"Ancora nessun libro finito.","Not now":"Non ora","Nothing here yet. Add books you’re curious about above.":"Ancora niente qui. Aggiungi sopra i libri che ti incuriosiscono.","Reading history":"Storico delle letture","You haven’t lent any books out.":"Non hai prestato nessun libro.","Your TBR is empty — add a title above or promote one from Interested.":"La tua lista Da leggere è vuota: aggiungi un titolo sopra o promuovine uno da Mi interessa.","You’re not reading anything right now. Start something from your TBR!":"Non stai leggendo niente al momento. Inizia qualcosa dalla tua lista Da leggere!","You’ve finished everything you started. Impressive.":"Hai finito tutto quello che hai iniziato. Notevole.","Goal reached!":"Obiettivo raggiunto!","e.g. 24":"es. 24","Finish a book this year to see highlights.":"Finisci un libro quest'anno per vedere i momenti salienti.",
-"Library name":"Nome della libreria","Paste a backup here":"Incolla qui un backup","Paste here…":"Incolla qui…","What are you thinking at this point in the book?":"Cosa pensi a questo punto del libro?","Where you got it, favourite quotes, who recommended it…":"Dove l'hai preso, citazioni preferite, chi te l'ha consigliato…","Books to import, or your exported list":"Libri da importare, o il tuo elenco esportato","Choose a file to import":"Scegli un file da importare","Choose your Kindle or Kobo highlights file":"Scegli il file delle evidenziazioni del Kindle o del Kobo"
+"Library name":"Nome della libreria","Paste a backup here":"Incolla qui un backup","Paste here…":"Incolla qui…","What are you thinking at this point in the book?":"Cosa pensi a questo punto del libro?","Where you got it, favourite quotes, who recommended it…":"Dove l'hai preso, citazioni preferite, chi te l'ha consigliato…","Books to import, or your exported list":"Libri da importare, o il tuo elenco esportato","Choose a file to import":"Scegli un file da importare","Choose your Kindle or Kobo highlights file":"Scegli il file delle evidenziazioni del Kindle o del Kobo",
+// ── 1.7.0
+"What’s new":"Novità",
+"In this version":"In questa versione",
+"Every change, version by version":"Tutte le modifiche, versione per versione",
+"Got it":"Ho capito",
+"Storytime now speaks Chinese, Korean, Polish and Dutch too: twelve languages in all.":"Storytime ora parla anche cinese, coreano, polacco e olandese: dodici lingue in tutto.",
+"Import a Calibre library straight from its folder, with covers and EPUB files.":"Importa una libreria di Calibre direttamente dalla sua cartella, con copertine e file EPUB.",
+"Import your audiobooks and listening progress from Audiobookshelf.":"Importa i tuoi audiolibri e i progressi di ascolto da Audiobookshelf.",
+"The Linux AppImages can update themselves: choose Update now when a new version is out.":"Le AppImage per Linux possono aggiornarsi da sole: scegli Aggiorna ora quando esce una nuova versione.",
+"Daily backups can go to a folder you choose, such as a USB drive.":"I backup giornalieri possono andare in una cartella a tua scelta, come una chiavetta USB.",
+"On a phone, Storytime keeps working if the Wi-Fi drops, and sends your changes when you’re back.":"Sul telefono, Storytime continua a funzionare se cade il Wi-Fi e invia le tue modifiche quando torni.",
+"Clearer colours in the Volcano, Campfire, Patio and Galaxy day themes, and a quicker Years page.":"Colori più leggibili nei temi diurni Vulcano, Falò, Patio e Galassia, e una pagina Anni più veloce.",
+"Sharing and daily backups":"Condivisione e backup giornalieri",
+"Daily backups":"Backup giornalieri",
+"Each day Storytime saves a copy of your library, and keeps the last 7. They’re saved in:":"Ogni giorno Storytime salva una copia della tua libreria e tiene le ultime 7. Si trovano in:",
+"Save them in another folder, such as a USB drive or a cloud folder":"Salvali in un’altra cartella, come una chiavetta USB o una cartella nel cloud",
+"e.g. /run/media/you/USB/Storytime backups":"es. /run/media/tu/USB/Backup di Storytime",
+"Use this folder":"Usa questa cartella",
+"Keep backups on this computer":"Tieni i backup su questo computer",
+"Backups are kept on this computer again.":"I backup tornano a essere salvati su questo computer.",
+"Backups are now saved in that folder. Today’s copy is already there.":"Ora i backup vengono salvati in quella cartella. Quello di oggi è già lì.",
+"Type the full path of a folder.":"Scrivi il percorso completo di una cartella.",
+"That folder doesn’t exist. Create it first, or plug in the drive.":"Quella cartella non esiste. Creala prima, o collega l’unità.",
+"Storytime can’t save in that folder.":"Storytime non può salvare in quella cartella.",
+"That didn’t work.":"Non ha funzionato.",
+"Choose a Calibre library folder…":"Scegli una cartella di libreria Calibre…",
+"Choose your Calibre library folder":"Scegli la cartella della tua libreria Calibre",
+"Brings in every book with its cover, series, tags and EPUB file.":"Porta ogni libro con copertina, serie, etichette e file EPUB.",
+"Reading your Calibre library…":"Lettura della tua libreria Calibre…",
+"No Calibre books found there. Choose the folder that holds metadata.db.":"Nessun libro di Calibre trovato lì. Scegli la cartella che contiene metadata.db.",
+"Import from Audiobookshelf":"Importa da Audiobookshelf",
+"Audiobooks and listening progress":"Audiolibri e progressi di ascolto",
+"Brings in the audiobooks from your Audiobookshelf server, with covers, series and how far you’ve listened. Finished ones are marked read.":"Porta gli audiolibri dal tuo server Audiobookshelf, con copertine, serie e fin dove hai ascoltato. Quelli finiti vengono segnati come letti.",
+"Server address":"Indirizzo del server",
+"e.g. http://192.168.1.20:13378":"es. http://192.168.1.20:13378",
+"API key":"Chiave API",
+"In Audiobookshelf, make one under":"In Audiobookshelf, creane una in",
+"Settings → API Keys":"Impostazioni → Chiavi API",
+"(older versions:":"(versioni precedenti:",
+"Settings → Users":"Impostazioni → Utenti",
+", open your user, and copy its API token). Storytime uses it only for this import and doesn’t keep it.":", apri il tuo utente e copia il suo token API). Storytime la usa solo per questa importazione e non la conserva.",
+"Connect":"Connetti",
+"Import audiobooks":"Importa audiolibri",
+"Connecting…":"Connessione…",
+"Connected. Choose Import audiobooks to bring them in.":"Connesso. Scegli Importa audiolibri per portarli qui.",
+"That server has no audiobook libraries.":"Quel server non ha librerie di audiolibri.",
+"Reading your audiobooks…":"Lettura dei tuoi audiolibri…",
+"Audiobookshelf didn’t accept that API key.":"Audiobookshelf non ha accettato quella chiave API.",
+"Type the server address, starting with http:// or https://, and the API key.":"Scrivi l’indirizzo del server, che inizia con http:// o https://, e la chiave API.",
+"Couldn’t reach Audiobookshelf at that address.":"Impossibile raggiungere Audiobookshelf a quell’indirizzo.",
+"Update now":"Aggiorna ora",
+"Get it":"Scarica",
+"Downloading the update…":"Download dell’aggiornamento…",
+"Restart":"Riavvia",
+"Restarting…":"Riavvio…",
+"The update didn’t work. Try again later.":"L’aggiornamento non ha funzionato. Riprova più tardi.",
+"Close Storytime and open it again to finish updating.":"Chiudi Storytime e riaprilo per completare l’aggiornamento.",
+"Couldn’t get the update’s checksum from GitHub.":"Impossibile ottenere da GitHub il checksum dell’aggiornamento.",
+"Couldn’t download the update.":"Impossibile scaricare l’aggiornamento.",
+"Couldn’t save the update next to Storytime.":"Impossibile salvare l’aggiornamento accanto a Storytime.",
+"The download stopped. Try again.":"Il download si è interrotto. Riprova.",
+"The download didn’t match its checksum, so it wasn’t used.":"Il download non corrispondeva al suo checksum, quindi non è stato usato.",
+"Couldn’t replace the Storytime file.":"Impossibile sostituire il file di Storytime.",
+"This copy of Storytime can’t update itself.":"Questa copia di Storytime non può aggiornarsi da sola.",
+"Can’t reach your computer. Changes are kept on this phone and sent when you’re back on the Wi-Fi.":"Impossibile raggiungere il computer. Le modifiche restano su questo telefono e vengono inviate quando torni sul Wi-Fi.",
+"Connected to your computer again. Your changes are saved there.":"Di nuovo connesso al computer. Le tue modifiche sono salvate lì.",
+"Open your library on a phone or tablet that’s on the same Wi-Fi as this computer. Everything stays on your computer; the phone just looks at it. If the Wi-Fi drops while Storytime is open on the phone, it keeps working, and your changes go to the computer when you’re back.":"Apri la tua libreria su un telefono o tablet collegato allo stesso Wi-Fi di questo computer. Tutto resta sul tuo computer; il telefono si limita a guardarlo. Se il Wi-Fi cade mentre Storytime è aperto sul telefono, continua a funzionare e le tue modifiche arrivano al computer quando torni."
 },
 patterns:{
 "{n}nd read":"{}ª lettura","{n}rd read":"{}ª lettura","{n}th read":"{}ª lettura","{n}st read":"{}ª lettura","right on pace · {n} to go":"in pari col ritmo · ne mancano {}","{n} short":"ne mancano {}","Reading goal for {n}:":"Obiettivo di lettura per il {}:","Books to read in {n}":"Libri da leggere nel {}",
@@ -2663,7 +3208,28 @@ patterns:{
 "Already scanned ISBN {n}.":"ISBN {} già scansionato.","ISBN {n} scanned.":"ISBN {} scansionato.","Got it: ISBN {n}":"Preso: ISBN {}","That’s barcode {n}, which isn’t a book’s ISBN. Look for the one starting 978 or 979.":"Questo è il codice {}, che non è l'ISBN di un libro. Cerca quello che inizia con 978 o 979.","Cover from {}. Save the book to keep it.":"Copertina da {}. Salva il libro per tenerla.","Deleted the record for {}. Their books are untouched.":"Eliminata la scheda di {}. I suoi libri restano intatti.","Couldn’t find anything about this {}.":"Non ho trovato nulla su questo {}.",
 "Your library folder isn’t available right now ({}). Showing the library saved on this computer.":"La cartella della tua libreria non è disponibile adesso ({}). Mostro la libreria salvata su questo computer.","Stopped after {n} books:":"Interrotto dopo {} libri:","Filled in {n} details from {}.":"{} {1|dettaglio compilato|dettagli compilati} da {}.","Filled in {n} detail from {}.":"{} dettaglio compilato da {}.",
 "Restore {n} books from this backup (made {d})? Books, authors and publishers from the backup are added to this library; any with the same entry are replaced.":"Ripristinare {} libri da questo backup (creato il {})? Libri, autori ed editori del backup vengono aggiunti a questa libreria; quelli con la stessa voce vengono sostituiti.","Restore {n} book from this backup (made {d})? Books, authors and publishers from the backup are added to this library; any with the same entry are replaced.":"Ripristinare {} libro da questo backup (creato il {})? Libri, autori ed editori del backup vengono aggiunti a questa libreria; quelli con la stessa voce vengono sostituiti.",
-"{} · {}":"{} · {}","#{n} {}, {}":"n. {} {}, {}","{} #{n}":"{} n. {}","Book {n}":"Libro {}","{} (page {n})":"{} (pagina {})"
+"{} · {}":"{} · {}","#{n} {}, {}":"n. {} {}, {}","{} #{n}":"{} n. {}","Book {n}":"Libro {}","{} (page {n})":"{} (pagina {})",
+// ── 1.7.0
+"Imported {n} books from {}.":"{} {1|libro importato|libri importati} da {}.",
+"Imported {n} book from {}.":"{} {1|libro importato|libri importati} da {}.",
+"Imported {n} books.":"{} {1|libro importato|libri importati}.",
+"Imported {n} book.":"{} {1|libro importato|libri importati}.",
+"Imported {n} books from {}, skipping {n} already on the shelf.":"{} {1|libro importato|libri importati} da {}, saltati {} già sullo scaffale.",
+"Imported {n} book from {}, skipping {n} already on the shelf.":"{} {1|libro importato|libri importati} da {}, saltati {} già sullo scaffale.",
+"Imported {n} books, skipping {n} already on the shelf.":"{} {1|libro importato|libri importati}, saltati {} già sullo scaffale.",
+"Imported {n} book, skipping {n} already on the shelf.":"{} {1|libro importato|libri importati}, saltati {} già sullo scaffale.",
+"Imported {n} books from {}; {n} ebooks were too big to attach.":"{} {1|libro importato|libri importati} da {}; {} {3|e-book era troppo grande|e-book erano troppo grandi} da allegare.",
+"Imported {n} book from {}; {n} ebooks were too big to attach.":"{} {1|libro importato|libri importati} da {}; {} {3|e-book era troppo grande|e-book erano troppo grandi} da allegare.",
+"Imported {n} books from {}; {n} ebook was too big to attach.":"{} {1|libro importato|libri importati} da {}; {} {3|e-book era troppo grande|e-book erano troppo grandi} da allegare.",
+"Imported {n} book from {}; {n} ebook was too big to attach.":"{} {1|libro importato|libri importati} da {}; {} {3|e-book era troppo grande|e-book erano troppo grandi} da allegare.",
+"Stopped after {n} books: the library is full.":"Interrotto dopo {} {1|libro|libri}: la libreria è piena.",
+"Stopped after {n} book: the library is full.":"Interrotto dopo {} {1|libro|libri}: la libreria è piena.",
+"Stopped after {n} books: please try again in a moment.":"Interrotto dopo {} {1|libro|libri}: riprova tra un momento.",
+"Stopped after {n} book: please try again in a moment.":"Interrotto dopo {} {1|libro|libri}: riprova tra un momento.",
+"Storytime {d} is available.":"Storytime {} è disponibile.",
+"Storytime {d} is ready.":"Storytime {} è pronto.",
+"Downloading the update… {n}%":"Download dell’aggiornamento… {}%",
+"The backup folder isn’t available right now ({}), so backups are going to the folder above.":"La cartella dei backup non è disponibile ora ({}), quindi i backup vanno nella cartella qui sopra."
 }};
 // Japanese. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -2769,7 +3335,7 @@ strings:{
 "Sharing your library between computers":"ライブラリを複数のパソコンで共有","Put your library in a folder that a sync app keeps the same on each computer:":"同期アプリがどのパソコンでも同じ状態に保つフォルダーにライブラリを置きます：","Your books, covers and ebooks are saved in this folder:":"本、表紙、電子書籍はこのフォルダーに保存されています：","Shared folder":"共有フォルダー","Folder":"フォルダー","Check folder":"フォルダーを確認","Go back to the folder on this computer":"このパソコンのフォルダーに戻す","e.g. ~/Sync/Storytime":"例：~/Sync/Storytime",
 "Changes appear on the other computer within a few seconds of the sync app copying them. If two computers save at the same moment, Syncthing, Nextcloud and Dropbox keep the second version as a conflict copy, and Storytime merges it back in, keeping the later change to each book. With other sync apps, avoid changing books on two computers in the same minute.":"同期アプリがコピーすると、数秒でほかのパソコンに変更が表示されます。2台のパソコンが同時に保存した場合、Syncthing・Nextcloud・Dropbox は後の版を競合コピーとして残し、Storytime がそれを本ごとに新しい方の変更を取って統合します。ほかの同期アプリでは、同じ1分間に2台のパソコンで本を変更するのは避けてください。",
 "This copy of Storytime is from Flathub, so it can only use folders you’ve given it access to. To use another folder, allow it first in":"この Storytime は Flathub 版なので、アクセスを許可したフォルダーしか使えません。ほかのフォルダーを使うには、先に次で許可してください：",
-"Open your library on a phone or tablet that’s on the same Wi-Fi as this computer. Everything stays on your computer; the phone just looks at it.":"このパソコンと同じ Wi-Fi にあるスマホやタブレットでライブラリを開きます。すべてはパソコンに残り、スマホは見るだけです。","Let phones on this Wi-Fi open my library":"この Wi-Fi のスマホにライブラリを開くことを許可","Only turn this on at home or on another network you trust: the connection between your phone and computer isn’t encrypted. Turning it off disconnects every phone.":"自宅など信頼できるネットワークでだけオンにしてください。スマホとパソコンの間の通信は暗号化されません。オフにするとすべてのスマホが切断されます。",
+"Let phones on this Wi-Fi open my library":"この Wi-Fi のスマホにライブラリを開くことを許可","Only turn this on at home or on another network you trust: the connection between your phone and computer isn’t encrypted. Turning it off disconnects every phone.":"自宅など信頼できるネットワークでだけオンにしてください。スマホとパソコンの間の通信は暗号化されません。オフにするとすべてのスマホが切断されます。",
 "Install Storytime as an app":"Storytime をアプリとしてインストール","Install Storytime as its own app on this computer":"このパソコンに Storytime を独立したアプリとしてインストール","Claude didn’t offer this page any install option, which usually means one of these:":"Claude がこのページにインストールの選択肢を出しませんでした。たいてい次のどれかが原因です：","Desktop apps aren’t available for this account here.":"このアカウントではここでデスクトップアプリを使えません。","On a Team or Enterprise plan, desktop apps may be switched off by your organization; an admin can turn them on.":"Team または Enterprise プランでは、組織がデスクトップアプリをオフにしていることがあります。管理者がオンにできます。","Your Claude desktop app is an older version — update it (Claude menu → Check for Updates) and reopen this page.":"Claude デスクトップアプリが古いバージョンです。アップデート（Claude メニュー → Check for Updates）してからこのページを開き直してください。","You’re signed out, or using a web browser rather than the Claude desktop app.":"サインアウトしているか、Claude デスクトップアプリではなくブラウザーを使っています。","Check again":"もう一度確認","Checking…":"確認中…",
 // ── keyboard shortcuts
 "Close whatever is open":"開いているものを閉じる","Go to Library, Calendar, New releases, Years, Authors":"ライブラリ、カレンダー、新刊、年別、著者へ移動","Next and previous book in the list":"リストの次の本・前の本","then":"続けて","Shift":"Shift","Enter":"Enter","Ctrl":"Ctrl","Cmd":"Cmd","Esc":"Esc","End":"End",
@@ -2809,7 +3375,74 @@ strings:{
 "Copy":"コピー","Size":"サイズ","Line spacing":"行間","Margins":"余白","Ragged":"左揃え","Justified":"両端揃え","Indented paragraphs":"字下げ段落","Spaced":"段落間を空ける","Hyphenate words":"ハイフネーション","Default voice":"既定の声","Speed":"速さ",
 "Hidden wherever it appears in a book, its contents and its file name. One per line.":"本文、目次、ファイル名のどこに出てきても隠します。1行に1つ。","Reset to defaults":"初期設定に戻す","Highlight colour":"ハイライトの色","Write a note":"メモを書く","Smaller text":"文字を小さく","Text size":"文字の大きさ","Larger text":"文字を大きく","Brightness":"明るさ","Voice":"声","Reading speed":"読む速さ","One phrase per line":"1行に1フレーズ","Text to remove from books, one phrase per line":"本から取り除くテキスト（1行に1フレーズ）","Less than a minute":"1分未満",
 "1st read":"1回目の読書","No finished books yet.":"まだ読み終えた本はありません。","Not now":"今はしない","Nothing here yet. Add books you’re curious about above.":"まだ何もありません。気になる本を上で追加しましょう。","Reading history":"読書の記録","You haven’t lent any books out.":"貸している本はありません。","Your TBR is empty — add a title above or promote one from Interested.":"積読は空です。上でタイトルを追加するか、「気になる」から移しましょう。","You’re not reading anything right now. Start something from your TBR!":"今は何も読んでいません。積読から何か始めましょう！","You’ve finished everything you started. Impressive.":"始めた本をすべて読み終えました。すごい。","Goal reached!":"目標達成！","e.g. 24":"例：24","Finish a book this year to see highlights.":"今年1冊読み終えるとハイライトが表示されます。",
-"Library name":"ライブラリの名前","Paste a backup here":"ここにバックアップを貼り付け","Paste here…":"ここに貼り付け…","What are you thinking at this point in the book?":"本のこの場所で何を思いましたか？","Where you got it, favourite quotes, who recommended it…":"入手先、好きな引用、薦めてくれた人…","Books to import, or your exported list":"読み込む本、または書き出したリスト","Choose a file to import":"読み込むファイルを選ぶ","Choose your Kindle or Kobo highlights file":"Kindle または Kobo のハイライトファイルを選ぶ"
+"Library name":"ライブラリの名前","Paste a backup here":"ここにバックアップを貼り付け","Paste here…":"ここに貼り付け…","What are you thinking at this point in the book?":"本のこの場所で何を思いましたか？","Where you got it, favourite quotes, who recommended it…":"入手先、好きな引用、薦めてくれた人…","Books to import, or your exported list":"読み込む本、または書き出したリスト","Choose a file to import":"読み込むファイルを選ぶ","Choose your Kindle or Kobo highlights file":"Kindle または Kobo のハイライトファイルを選ぶ",
+// ── 1.7.0
+"What’s new":"新機能",
+"In this version":"このバージョン",
+"Every change, version by version":"バージョンごとのすべての変更",
+"Got it":"OK",
+"Storytime now speaks Chinese, Korean, Polish and Dutch too: twelve languages in all.":"Storytime は中国語・韓国語・ポーランド語・オランダ語にも対応し、全部で12言語になりました。",
+"Import a Calibre library straight from its folder, with covers and EPUB files.":"Calibre ライブラリをフォルダーから直接、表紙や EPUB ファイルごと読み込めます。",
+"Import your audiobooks and listening progress from Audiobookshelf.":"Audiobookshelf からオーディオブックと聴取の進み具合を読み込めます。",
+"The Linux AppImages can update themselves: choose Update now when a new version is out.":"Linux 版の AppImage は自分でアップデートできます。新しいバージョンが出たら「今すぐアップデート」を選んでください。",
+"Daily backups can go to a folder you choose, such as a USB drive.":"毎日のバックアップを、USB メモリなど好きなフォルダーに保存できます。",
+"On a phone, Storytime keeps working if the Wi-Fi drops, and sends your changes when you’re back.":"スマホでは Wi-Fi が切れても Storytime が動き続け、戻ったときに変更を送ります。",
+"Clearer colours in the Volcano, Campfire, Patio and Galaxy day themes, and a quicker Years page.":"「火山」「たき火」「テラス」「銀河」の昼テーマの色を読みやすくし、年別ページを速くしました。",
+"Sharing and daily backups":"共有と毎日のバックアップ",
+"Daily backups":"毎日のバックアップ",
+"Each day Storytime saves a copy of your library, and keeps the last 7. They’re saved in:":"Storytime は毎日ライブラリのコピーを保存し、直近7日分を残します。保存先：",
+"Save them in another folder, such as a USB drive or a cloud folder":"USB メモリやクラウドのフォルダーなど、別のフォルダーに保存する",
+"e.g. /run/media/you/USB/Storytime backups":"例：/run/media/you/USB/Storytime バックアップ",
+"Use this folder":"このフォルダーを使う",
+"Keep backups on this computer":"バックアップをこのパソコンに保存する",
+"Backups are kept on this computer again.":"バックアップは再びこのパソコンに保存されます。",
+"Backups are now saved in that folder. Today’s copy is already there.":"バックアップはこれからそのフォルダーに保存されます。今日の分はもう入っています。",
+"Type the full path of a folder.":"フォルダーのフルパスを入力してください。",
+"That folder doesn’t exist. Create it first, or plug in the drive.":"そのフォルダーはありません。先に作るか、ドライブをつないでください。",
+"Storytime can’t save in that folder.":"Storytime はそのフォルダーに保存できません。",
+"That didn’t work.":"うまくいきませんでした。",
+"Choose a Calibre library folder…":"Calibre ライブラリのフォルダーを選ぶ…",
+"Choose your Calibre library folder":"Calibre ライブラリのフォルダーを選んでください",
+"Brings in every book with its cover, series, tags and EPUB file.":"表紙、シリーズ、タグ、EPUB ファイルごと、すべての本を取り込みます。",
+"Reading your Calibre library…":"Calibre ライブラリを読み込んでいます…",
+"No Calibre books found there. Choose the folder that holds metadata.db.":"そこには Calibre の本が見つかりませんでした。metadata.db があるフォルダーを選んでください。",
+"Import from Audiobookshelf":"Audiobookshelf から読み込む",
+"Audiobooks and listening progress":"オーディオブックと聴取の進み具合",
+"Brings in the audiobooks from your Audiobookshelf server, with covers, series and how far you’ve listened. Finished ones are marked read.":"Audiobookshelf サーバーのオーディオブックを、表紙、シリーズ、聴いたところまで取り込みます。聴き終えたものは読了になります。",
+"Server address":"サーバーのアドレス",
+"e.g. http://192.168.1.20:13378":"例：http://192.168.1.20:13378",
+"API key":"API キー",
+"In Audiobookshelf, make one under":"Audiobookshelf の次の場所で作成してください：",
+"Settings → API Keys":"設定 → API キー",
+"(older versions:":"（古いバージョン：",
+"Settings → Users":"設定 → ユーザー",
+", open your user, and copy its API token). Storytime uses it only for this import and doesn’t keep it.":"で自分のユーザーを開き、API トークンをコピー）。Storytime はこの読み込みにだけ使い、保存しません。",
+"Connect":"接続",
+"Import audiobooks":"オーディオブックを読み込む",
+"Connecting…":"接続中…",
+"Connected. Choose Import audiobooks to bring them in.":"接続しました。「オーディオブックを読み込む」で取り込みます。",
+"That server has no audiobook libraries.":"このサーバーにはオーディオブックのライブラリがありません。",
+"Reading your audiobooks…":"オーディオブックを読み込んでいます…",
+"Audiobookshelf didn’t accept that API key.":"Audiobookshelf がこの API キーを受け付けませんでした。",
+"Type the server address, starting with http:// or https://, and the API key.":"http:// または https:// で始まるサーバーのアドレスと、API キーを入力してください。",
+"Couldn’t reach Audiobookshelf at that address.":"そのアドレスで Audiobookshelf につながりませんでした。",
+"Update now":"今すぐアップデート",
+"Get it":"入手",
+"Downloading the update…":"アップデートをダウンロード中…",
+"Restart":"再起動",
+"Restarting…":"再起動しています…",
+"The update didn’t work. Try again later.":"アップデートできませんでした。あとでもう一度お試しください。",
+"Close Storytime and open it again to finish updating.":"Storytime を閉じて開き直すと、アップデートが完了します。",
+"Couldn’t get the update’s checksum from GitHub.":"GitHub からアップデートのチェックサムを取得できませんでした。",
+"Couldn’t download the update.":"アップデートをダウンロードできませんでした。",
+"Couldn’t save the update next to Storytime.":"アップデートを Storytime の隣に保存できませんでした。",
+"The download stopped. Try again.":"ダウンロードが止まりました。もう一度お試しください。",
+"The download didn’t match its checksum, so it wasn’t used.":"ダウンロードしたファイルがチェックサムと一致しなかったため、使いませんでした。",
+"Couldn’t replace the Storytime file.":"Storytime のファイルを置き換えられませんでした。",
+"This copy of Storytime can’t update itself.":"この Storytime は自分でアップデートできません。",
+"Can’t reach your computer. Changes are kept on this phone and sent when you’re back on the Wi-Fi.":"パソコンにつながりません。変更はこのスマホに残り、Wi-Fi に戻ったときに送られます。",
+"Connected to your computer again. Your changes are saved there.":"パソコンに再びつながりました。変更はパソコンに保存されています。",
+"Open your library on a phone or tablet that’s on the same Wi-Fi as this computer. Everything stays on your computer; the phone just looks at it. If the Wi-Fi drops while Storytime is open on the phone, it keeps working, and your changes go to the computer when you’re back.":"このパソコンと同じ Wi-Fi のスマホやタブレットでライブラリを開きます。すべてはパソコンに残り、スマホは見るだけです。スマホで Storytime を開いている間に Wi-Fi が切れても動き続け、戻ったときに変更がパソコンに届きます。"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",
@@ -2841,7 +3474,28 @@ patterns:{
 "Already scanned ISBN {n}.":"ISBN {} はすでに読み取り済みです。","ISBN {n} scanned.":"ISBN {} を読み取りました。","Got it: ISBN {n}":"読み取りました：ISBN {}","That’s barcode {n}, which isn’t a book’s ISBN. Look for the one starting 978 or 979.":"それはバーコード {} で、本の ISBN ではありません。978 か 979 で始まるものを探してください。","Cover from {}. Save the book to keep it.":"{} からの表紙です。本を保存すると残ります。","Deleted the record for {}. Their books are untouched.":"{} の記録を削除しました。本はそのままです。","Couldn’t find anything about this {}.":"この{}については何も見つかりませんでした。",
 "Your library folder isn’t available right now ({}). Showing the library saved on this computer.":"ライブラリのフォルダーが今は使えません（{}）。このパソコンに保存されたライブラリを表示します。","Stopped after {n} books:":"{} 冊で停止：","Filled in {n} details from {}.":"{2} から {1} 項目を補いました。","Filled in {n} detail from {}.":"{2} から {1} 項目を補いました。",
 "Restore {n} books from this backup (made {d})? Books, authors and publishers from the backup are added to this library; any with the same entry are replaced.":"このバックアップ（{2}作成）から {1} 冊を復元しますか？ バックアップの本、著者、出版社がこのライブラリに追加され、同じ項目は置き換えられます。","Restore {n} book from this backup (made {d})? Books, authors and publishers from the backup are added to this library; any with the same entry are replaced.":"このバックアップ（{2}作成）から {1} 冊を復元しますか？ バックアップの本、著者、出版社がこのライブラリに追加され、同じ項目は置き換えられます。",
-"{} · {}":"{} · {}","#{n} {}, {}":"第{}巻 {}、{}","{} #{n}":"{} 第{}巻","Book {n}":"第{}巻","{} (page {n})":"{}（{} ページ）"
+"{} · {}":"{} · {}","#{n} {}, {}":"第{}巻 {}、{}","{} #{n}":"{} 第{}巻","Book {n}":"第{}巻","{} (page {n})":"{}（{} ページ）",
+// ── 1.7.0
+"Imported {n} books from {}.":"{2} から {1} 冊を読み込みました。",
+"Imported {n} book from {}.":"{2} から {1} 冊を読み込みました。",
+"Imported {n} books.":"{} 冊を読み込みました。",
+"Imported {n} book.":"{} 冊を読み込みました。",
+"Imported {n} books from {}, skipping {n} already on the shelf.":"{2} から {1} 冊を読み込みました（すでに本棚にある {3} 冊はスキップ）。",
+"Imported {n} book from {}, skipping {n} already on the shelf.":"{2} から {1} 冊を読み込みました（すでに本棚にある {3} 冊はスキップ）。",
+"Imported {n} books, skipping {n} already on the shelf.":"{} 冊を読み込みました（すでに本棚にある {} 冊はスキップ）。",
+"Imported {n} book, skipping {n} already on the shelf.":"{} 冊を読み込みました（すでに本棚にある {} 冊はスキップ）。",
+"Imported {n} books from {}; {n} ebooks were too big to attach.":"{2} から {1} 冊を読み込みました（{3} 冊の電子書籍は大きすぎて添付できませんでした）。",
+"Imported {n} book from {}; {n} ebooks were too big to attach.":"{2} から {1} 冊を読み込みました（{3} 冊の電子書籍は大きすぎて添付できませんでした）。",
+"Imported {n} books from {}; {n} ebook was too big to attach.":"{2} から {1} 冊を読み込みました（{3} 冊の電子書籍は大きすぎて添付できませんでした）。",
+"Imported {n} book from {}; {n} ebook was too big to attach.":"{2} から {1} 冊を読み込みました（{3} 冊の電子書籍は大きすぎて添付できませんでした）。",
+"Stopped after {n} books: the library is full.":"{} 冊で停止：ライブラリがいっぱいです。",
+"Stopped after {n} book: the library is full.":"{} 冊で停止：ライブラリがいっぱいです。",
+"Stopped after {n} books: please try again in a moment.":"{} 冊で停止：少ししてからもう一度お試しください。",
+"Stopped after {n} book: please try again in a moment.":"{} 冊で停止：少ししてからもう一度お試しください。",
+"Storytime {d} is available.":"Storytime {} が公開されました。",
+"Storytime {d} is ready.":"Storytime {} の準備ができました。",
+"Downloading the update… {n}%":"アップデートをダウンロード中… {}%",
+"The backup folder isn’t available right now ({}), so backups are going to the folder above.":"バックアップ用フォルダーが今は使えないため（{}）、上のフォルダーに保存しています。"
 }};
 {
 const $=id=>document.getElementById(id);
@@ -3748,6 +4402,10 @@ function importFormat(v){
  return '';
 }
 const importHead=h=>String(h||'').replace(/^\uFEFF/,'').trim().toLowerCase().replace(/[_]+/g,' ').replace(/\s+/g,' ');
+// "Imported 12 books from Goodreads, skipping 3 already on the shelf." (kept to a few shapes, so it can be translated)
+const importedMsg=(n,src,skip,noFile)=>{const bk=`Imported ${n} book${n===1?'':'s'}${src?' from '+src:''}`;
+ return noFile&&src?`${bk}; ${noFile} ebook${noFile===1?' was':'s were'} too big to attach.`:skip?`${bk}, skipping ${skip} already on the shelf.`:bk+'.'};
+const stoppedMsg=(n,full)=>`Stopped after ${n} book${n===1?'':'s'}: ${full?'the library is full.':'please try again in a moment.'}`;
 function importRows(rows){
  const head=rows[0].map(importHead);
  const ix=(...names)=>{for(const n of names){const i=head.indexOf(n);if(i>=0)return i}return -1};
@@ -3807,7 +4465,7 @@ function toBooks(text){
  return {source:'',books:t.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const [title,author]=l.split(/\s+(?:—|–|-|by)\s+/i);return clean({title,author})}).filter(b=>b.title)};
 }
 $('importBtn').onclick=()=>{
- $('ioTitle').textContent='Import books';$('ioGo').hidden=false;$('ioFile').hidden=false;$('ioText').value='';$('ioText').readOnly=false;$('ioMsg').textContent='';
+ $('ioTitle').textContent='Import books';$('ioGo').hidden=false;$('ioFile').hidden=false;$('ioCalRow').hidden=false;$('ioText').value='';$('ioText').readOnly=false;$('ioMsg').textContent='';
  $('ioHint').textContent='Choose a Goodreads export (My Books → Import and export → Export library), a StoryGraph export (Manage account → Export StoryGraph library) or a Calibre catalog (Convert books → Create a catalog → CSV), and your shelves, ratings, reviews and dates come across. You can also paste any CSV with a Title column, or one book per line (“Title — Author”).';
  $('io').classList.add('on');$('ioText').focus();
 };
@@ -3819,10 +4477,112 @@ $('ioGo').onclick=async()=>{
  const fresh=list.filter(b=>{if(seen.has(key(b))||(b.isbn&&isbns.has(b.isbn)))return false;seen.add(key(b));if(b.isbn)isbns.add(b.isbn);return true});
  $('ioGo').disabled=true;let n=0;
  try{for(const b of fresh){await put(newId(),b);n++;$('ioMsg').textContent=`Importing ${n} of ${fresh.length}…`;if(col)await new Promise(r=>setTimeout(r,120))}
-  $('io').classList.remove('on');toast(`Imported ${n} book${n===1?'':'s'}${source?' from '+source:''}${list.length>fresh.length?` · skipped ${list.length-fresh.length} already on the shelf`:''}.`)}
- catch(err){$('ioMsg').textContent=`Stopped after ${n} books: `+(err&&err.code==='quota_exceeded'?'the library is full.':'please try again in a moment.')}
+  $('io').classList.remove('on');toast(importedMsg(n,source,list.length-fresh.length))}
+ catch(err){$('ioMsg').textContent=stoppedMsg(n,err&&err.code==='quota_exceeded')}
  finally{$('ioGo').disabled=false}
 };
+
+/* ---------- a Calibre library folder ----------
+   Calibre keeps a metadata.opf next to each book ("Author/Title (12)/metadata.opf"), with cover.jpg and the
+   book's files beside it, so the folder can be read without Calibre's database. */
+function calibreOPF(xml){
+ const doc=new DOMParser().parseFromString(xml,'application/xml');if(doc.querySelector('parsererror'))return null;
+ const all=t=>[...doc.getElementsByTagNameNS('*',t)],txt=t=>(all(t)[0]?.textContent||'').trim();
+ const meta=n=>{const m=all('meta').find(e=>e.getAttribute('name')===n);return m?m.getAttribute('content')||'':''};
+ const role=e=>e.getAttribute('opf:role')||e.getAttributeNS('*','role')||e.getAttribute('role')||'aut';
+ const authors=all('creator').filter(e=>role(e)==='aut').map(e=>e.textContent.trim()).filter(Boolean);
+ let isbn='';for(const e of all('identifier')){const sch=(e.getAttribute('opf:scheme')||e.getAttribute('scheme')||'').toLowerCase(),v=e.textContent.trim();
+  const m=v.match(/^(?:urn:)?isbn:([\dXx-]+)$/i);const d=(sch==='isbn'?v:m?m[1]:'').replace(/[^\dXx]/g,'');if(/^(\d{9}[\dXx]|\d{13})$/.test(d)){isbn=d;break}}
+ const subjects=all('subject').map(e=>e.textContent.trim()).filter(Boolean);
+ let genre='';const tags=[];for(const x of subjects){const g=canonGenre(x,'');if(!genre&&g&&!/^Other/.test(g))genre=g;else tags.push(x)}
+ const date=txt('date'),yr=/^\d{4}/.test(date)&&!date.startsWith('0101')?date.slice(0,4):'';
+ const r=parseFloat(meta('calibre:rating'));
+ return {title:txt('title'),author:authors.join(' & '),isbn,year:yr,publisher:txt('publisher'),genre,tags,
+  series:meta('calibre:series'),seriesN:meta('calibre:series_index'),rating:r>0?Math.round(r)/2:'',status:'unread',format:'E-book'};
+}
+async function readCalibreFolder(files){
+ const dirs=new Map();
+ for(const f of files){const p=f.webkitRelativePath||f.name,i=p.lastIndexOf('/'),d=i<0?'':p.slice(0,i);(dirs.get(d)||dirs.set(d,[]).get(d)).push(f)}
+ const out=[];
+ for(const fs of dirs.values()){
+  const opf=fs.find(f=>f.name==='metadata.opf');if(!opf)continue;
+  const rec=calibreOPF(await opf.text());if(!rec||!rec.title)continue;
+  const cover=fs.find(f=>/^cover\.(jpe?g|png)$/i.test(f.name))||null;
+  const book=fs.find(f=>/\.epub$/i.test(f.name))||fs.find(f=>/\.txt$/i.test(f.name))||null;
+  out.push({rec,cover,book});
+ }
+ return out;
+}
+$('ioCal').addEventListener('change',async e=>{
+ const files=[...e.target.files];e.target.value='';if(!files.length)return;
+ $('ioMsg').textContent='Reading your Calibre library…';
+ let found;try{found=await readCalibreFolder(files)}catch(err){found=[]}
+ if(!found.length){$('ioMsg').textContent='No Calibre books found there. Choose the folder that holds metadata.db.';return}
+ const key=b=>(b.title+'|'+b.author).toLowerCase(),seen=new Set([...books.values()].map(key)),isbns=new Set([...books.values()].map(b=>b.isbn).filter(Boolean));
+ const fresh=found.filter(({rec})=>{const b=clean(rec);if(seen.has(key(b))||(b.isbn&&isbns.has(b.isbn)))return false;seen.add(key(b));if(b.isbn)isbns.add(b.isbn);return true});
+ $('ioGo').disabled=true;$('ioCal').disabled=true;let n=0,noFile=0;
+ try{for(const it of fresh){
+   $('ioMsg').textContent=`Importing ${n+1} of ${fresh.length}…`;
+   const b=clean(it.rec);
+   if(it.cover&&assets)try{b.cover=(await assets.upload(await toCoverBlob(it.cover),{type:'image/jpeg'})).id}catch(e){if(e&&e.code==='quota_or_state')throw e}
+   if(it.book&&assets)try{b.file=await uploadBookFile(it.book)}catch(e){noFile++}
+   await put(newId(),b);n++;if(col)await new Promise(r=>setTimeout(r,150))}
+  $('io').classList.remove('on');
+  toast(importedMsg(n,'Calibre',found.length-fresh.length,noFile))}
+ catch(err){$('ioMsg').textContent=stoppedMsg(n,err&&(err.code==='quota_or_state'||err.code==='quota_exceeded'))}
+ finally{$('ioGo').disabled=false;$('ioCal').disabled=false}
+});
+
+/* ---------- Audiobookshelf ----------
+   Read through the local server (/api/abs), since the server is usually plain http on the home network.
+   The API key is only held in this dialog while it is open. */
+const absCall=async(path,blob)=>{const r=await fetch('/api/abs',{method:'POST',headers:{'X-Storytime':'1','Content-Type':'application/json'},
+  body:JSON.stringify({server:$('absServer').value.trim(),key:$('absKey').value.trim(),path})});
+ if(!r.ok){const e=new Error(String(r.status));e.status=r.status;throw e}return blob?r.blob():r.json()};
+const absErr=e=>e&&e.status===401?'Audiobookshelf didn’t accept that API key.':e&&e.status===400?'Type the server address, starting with http:// or https://, and the API key.':'Couldn’t reach Audiobookshelf at that address.';
+// "The Expanse #3" (or "#3.5"), and several series joined with commas: the first one counts
+const absSeries=s=>{const m=String(s||'').split(/,\s*/)[0].match(/^(.*?)\s*#\s*([\d.]+)\s*$/);return m?{series:m[1],seriesN:m[2]}:{series:String(s||'').split(/,\s*/)[0],seriesN:''}};
+function absBook(it,pr){
+ const md=(it.media&&it.media.metadata)||{},mins=Math.round(((it.media&&it.media.duration)||0)/60),gs=md.genres||[];
+ let genre='';const tags=[];for(const x of gs){const g=canonGenre(x,'');if(!genre&&g&&!/^Other/.test(g))genre=g;else tags.push(x)}
+ const day=ms=>ms?ymd(new Date(ms)):null;
+ const b={title:md.title||'',author:md.authorName||'',...absSeries(md.seriesName),year:md.publishedYear||'',publisher:md.publisher||'',
+  isbn:md.isbn||'',genre,tags,format:'Audiobook',mode:'time',mins:mins||null,status:'unread'};
+ if(pr&&pr.isFinished){b.status='read';b.started=day(pr.startedAt);b.finished=day(pr.finishedAt||pr.lastUpdate)}
+ else if(pr&&pr.progress>0){b.status='reading';b.started=day(pr.startedAt);b.progress=Math.round((pr.currentTime||0)/60);
+  const p=Math.round(pr.progress*100);if(p>0)b.log=[{d:day(pr.lastUpdate)||today(),p}]}
+ return b}
+$('absBtn').onclick=()=>{$('moreMenu').open=false;$('absMsg').textContent='';$('absKey').value='';$('absLibRow').hidden=true;$('absGo').hidden=true;
+ try{$('absServer').value=localStorage.getItem(LS+'-abs')||''}catch(e){}$('absDlg').classList.add('on');($('absServer').value?$('absKey'):$('absServer')).focus()};
+const absShut=()=>{$('absKey').value='';$('absDlg').classList.remove('on')};
+$('absClose').onclick=absShut;
+$('absDlg').addEventListener('click',e=>{if(e.target===$('absDlg'))absShut()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('absDlg').classList.contains('on'))absShut()});
+$('absConnect').onclick=async()=>{$('absMsg').textContent='Connecting…';$('absGo').hidden=true;$('absLibRow').hidden=true;
+ try{const j=await absCall('/api/libraries'),libs=(j.libraries||[]).filter(l=>l.mediaType!=='podcast');
+  try{localStorage.setItem(LS+'-abs',$('absServer').value.trim())}catch(e){}
+  if(!libs.length){$('absMsg').textContent='That server has no audiobook libraries.';return}
+  $('absLib').innerHTML=libs.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
+  $('absLibRow').hidden=libs.length<2;$('absGo').hidden=false;$('absMsg').textContent='Connected. Choose Import audiobooks to bring them in.'}
+ catch(e){$('absMsg').textContent=absErr(e)}};
+$('absGo').onclick=async()=>{
+ const lib=$('absLib').value;if(!/^[\w-]+$/.test(lib))return;$('absGo').disabled=true;$('absConnect').disabled=true;$('absMsg').textContent='Reading your audiobooks…';let n=0;
+ try{
+  const [items,me]=await Promise.all([absCall(`/api/libraries/${lib}/items?limit=0&minified=1`),absCall('/api/me')]);
+  const prog=new Map((me.mediaProgress||[]).filter(p=>!p.episodeId).map(p=>[p.libraryItemId,p]));
+  const list=(items.results||[]).map(it=>({it,b:clean(absBook(it,prog.get(it.id)))})).filter(x=>x.b.title);
+  const key=b=>(b.title+'|'+b.author).toLowerCase(),seen=new Set([...books.values()].map(key));
+  const fresh=list.filter(({b})=>{if(seen.has(key(b)))return false;seen.add(key(b));return true});
+  for(const {it,b} of fresh){$('absMsg').textContent=`Importing ${n+1} of ${fresh.length}…`;
+   if(assets&&/^[\w-]+$/.test(it.id))try{b.cover=(await assets.upload(await toCoverBlob(await absCall(`/api/items/${it.id}/cover`,true)),{type:'image/jpeg'})).id}catch(e){if(e&&e.code==='quota_or_state')throw e}
+   await put(newId(),b);n++;if(col)await new Promise(r=>setTimeout(r,150))}
+  $('absKey').value='';$('absDlg').classList.remove('on');
+  toast(importedMsg(n,'Audiobookshelf',list.length-fresh.length))}
+ catch(e){$('absMsg').textContent=n?stoppedMsg(n,e&&e.code==='quota_or_state'):absErr(e)}
+ finally{$('absGo').disabled=false;$('absConnect').disabled=false}
+};
+// the desktop apps only: the request has to go through Storytime's own server on this computer
+$('absBtn').hidden=!(window.__STORYTIME_STANDALONE&&/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname));
 /* ---------- reading timer: time a reading session, then say how far you got ---------- */
 let timerNow=null;try{timerNow=JSON.parse(localStorage.getItem(LS+'-timer')||'null')}catch(e){}
 let timerTick=0;
@@ -4107,11 +4867,19 @@ async function libDo(mode){
   return}
  $('libRes').textContent='Done. Reloading…';setTimeout(()=>location.reload(),400);
 }
-$('libBtn').onclick=()=>{$('moreMenu').open=false;$('libPath').value='';$('libFlat').hidden=!window.__STORYTIME_FLATPAK;$('libf').classList.add('on');libShow().catch(()=>{$('libRes').textContent='Couldn’t reach the Storytime app.'})};
+$('libBtn').onclick=()=>{$('moreMenu').open=false;$('libPath').value='';$('libFlat').hidden=!window.__STORYTIME_FLATPAK;$('libf').classList.add('on');$('bakRes').textContent='';bakApi('GET').then(({j})=>bakShow(j)).catch(()=>{});libShow().catch(()=>{$('libRes').textContent='Couldn’t reach the Storytime app.'})};
 $('libCheck').onclick=()=>libDo('check');
 $('libPath').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();libDo('check')}});
 $('libRes').addEventListener('click',e=>{const b=e.target.closest('[data-libgo]');if(b){b.disabled=true;libDo(b.dataset.libgo)}});
 $('libDefault').onclick=async()=>{$('libRes').textContent='Working…';const {ok,j}=await libApi('POST',{mode:'default'});if(ok){$('libRes').textContent='Done. Reloading…';setTimeout(()=>location.reload(),400)}else $('libRes').textContent=j.error||'That didn’t work.'};
+// daily backups: where they go
+const bakApi=async(method,body)=>{const r=await fetch('/api/backups',{method,headers:{'X-Storytime':'1','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});return {ok:r.ok,j:await r.json().catch(()=>({}))}};
+const bakShow=j=>{$('bakCur').textContent=j.path||'';$('bakDefault').hidden=!!j.isDefault;
+ if(j.missing)$('bakRes').textContent=`The backup folder isn’t available right now (${j.missing}), so backups are going to the folder above.`};
+async function bakSet(body){$('bakRes').textContent='Working…';try{const {ok,j}=await bakApi('POST',body);if(ok){bakShow(j);$('bakPath').value='';$('bakRes').textContent=body.mode==='default'?'Backups are kept on this computer again.':'Backups are now saved in that folder. Today’s copy is already there.'}else $('bakRes').textContent=j.error||'That didn’t work.'}catch(e){$('bakRes').textContent='Couldn’t reach the Storytime app.'}}
+$('bakSet').onclick=()=>bakSet({path:$('bakPath').value});
+$('bakPath').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();bakSet({path:$('bakPath').value})}});
+$('bakDefault').onclick=()=>bakSet({mode:'default'});
 $('libClose').onclick=()=>$('libf').classList.remove('on');
 $('libf').addEventListener('click',e=>{if(e.target===$('libf'))$('libf').classList.remove('on')});
 // the desktop apps: show the menu item, and warn if the shared folder is missing
@@ -4121,7 +4889,9 @@ if(window.__STORYTIME_STANDALONE&&!REMOTE){$('libBtn').hidden=false;$('phoneBtn'
  setTimeout(()=>libApi('GET').then(({j})=>{if(j&&j.missing)toast(`Your library folder isn’t available right now (${j.missing}). Showing the library saved on this computer.`)}).catch(()=>{}),1500)}
 // another computer changed the shared library: refresh, once nothing is open for editing
 window.addEventListener('storytime-library-changed',()=>{const go=()=>{if(document.querySelector('.modal.on')||!$('reader').hidden)return setTimeout(go,3000);location.reload()};go()});
-
+// on a phone: the Wi-Fi dropped, or came back (the storage keeps changes on the phone meanwhile)
+window.addEventListener('storytime-offline',()=>toast('Can’t reach your computer. Changes are kept on this phone and sent when you’re back on the Wi-Fi.'));
+window.addEventListener('storytime-online',()=>toast('Connected to your computer again. Your changes are saved there.'));
 /* ---------- barcode scanning: the camera reads the ISBN (EAN-13) on the back of a book ---------- */
 // widths of the four bars/spaces of each digit, in modules; G codes are L codes reversed
 const EAN_L=['3211','2221','2122','1411','1132','1231','1114','1312','1213','3112'].map(x=>[...x].map(Number));
@@ -4355,7 +5125,7 @@ $('exportBtn').onclick=async()=>{
  const cols=['title','author','series','seriesN','isbn','genre','tags','status','mode','progress','started','finished','rating','year','pages','publisher','format','location','lentTo','notes','added'];
  const q=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
  const csv=[cols.join(','),...view().map(b=>cols.map(c=>q(c==='tags'?(b.tags||[]).join('; '):b[c])).join(','))].join('\n');
- $('ioTitle').textContent='Export';$('ioGo').hidden=true;$('ioFile').hidden=true;$('ioText').value=csv;$('ioText').readOnly=true;
+ $('ioTitle').textContent='Export';$('ioGo').hidden=true;$('ioFile').hidden=true;$('ioCalRow').hidden=true;$('ioText').value=csv;$('ioText').readOnly=true;
  $('ioHint').textContent='Your catalog as CSV (the books currently shown). It is being copied to your clipboard; you can also select the text below.';
  $('io').classList.add('on');
  try{await navigator.clipboard.writeText(csv);$('ioMsg').textContent='Copied to clipboard.'}catch(e){$('ioText').select();$('ioMsg').textContent='Select all and copy.'}
@@ -5417,9 +6187,17 @@ const nextDay=d=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+1);return y
 function pctIn(b,P,key){if(key<P.s)return 0;if(P.f&&P.f<=key)return 100;let p=0;for(const x of b.log||[])if(x.d>=P.s&&x.d<P.e&&x.d<=key&&x.p>p)p=x.p;return p}
 function pctAt(b,key){const ps=periods(b);let P=ps[0];for(const x of ps)if(x.s<=key)P=x;return pctIn(b,P,key)}
 function pagesIn(b,from,to,typ){let d=0;for(const P of periods(b))d+=Math.max(0,pctIn(b,P,to)-pctIn(b,P,from));if(d<=0)return {n:0,est:false};const L=lenOf(b,typ);return {n:L.n*d/100,est:L.est}}
+// worked out once per year until a book changes, so the "every year" table and coming back are quick
+const yearCache=new Map();let yearCacheKey=null;
 function yearStats(Y,typ){
- const from=`${Y-1}-12-31`,to=`${Y}-12-31`,all=[...books.entries()].map(([id,b])=>({id,...b}));
- const fin=all.flatMap(b=>finishes(b).filter(r=>r.f.startsWith(Y)).map(r=>({...b,started:r.s,finished:r.f,readN:r.n}))).sort((a,b)=>a.finished.localeCompare(b.finished));
+ const ck=books.size+'/'+booksVer;if(yearCacheKey!==books||yearCache.ck!==ck){yearCache.clear();yearCacheKey=books;yearCache.ck=ck}
+ const key=Y+'/'+typ;if(!yearCache.has(key))yearCache.set(key,yearStatsNow(Y,typ));return yearCache.get(key)}
+function yearStatsNow(Y,typ){
+ const from=`${Y-1}-12-31`,to=`${Y}-12-31`,fin=[],all=[];
+ // only books with some reading history can count towards a year
+ for(const [id,b] of books){if(!(b.log||[]).length&&!(b.reads||[]).length&&!(b.status==='read'&&b.finished))continue;
+  all.push(b);for(const r of finishes(b))if(r.f.startsWith(Y))fin.push({id,...b,started:r.s,finished:r.f,readN:r.n})}
+ fin.sort((a,b)=>a.finished.localeCompare(b.finished));
  let pages=0,est=false,estN=0;const months=MON.map(()=>({pages:0,books:0}));
  for(const b of all){const r=pagesIn(b,from,to,typ);if(r.n>0){pages+=r.n;if(r.est){est=true;estN++}}else continue;
   for(let m=0;m<12;m++){const mm=String(m+1).padStart(2,'0'),nx=m===11?`${Y}-12-31`:`${Y}-${String(m+2).padStart(2,'0')}-00`;months[m].pages+=pagesIn(b,`${Y}-${mm}-00`,nx,typ).n}}
@@ -7724,8 +8502,28 @@ async function updCheck(force){
   if(!force&&seen===tag)return;
   try{localStorage.setItem(LS+'-updseen',tag)}catch(e){}
   const url=/^https:\/\/github\.com\//.test(j.html_url||'')?j.html_url:'https://github.com/'+REPO+'/releases/latest';
-  toastAct('Storytime '+tag.replace(/^v/i,'')+' is available.','Get it',()=>window.open(url,'_blank','noopener'));
+  // the Linux AppImages can fetch and swap in the new version themselves; the others open the release page
+  let can=false;try{can=!!(await (await fetch('/api/update',{headers:{'X-Storytime':'1'}})).json()).can}catch(e){}
+  if(can)toastAct('Storytime '+tag.replace(/^v/i,'')+' is available.','Update now',()=>updNow(tag));
+  else toastAct('Storytime '+tag.replace(/^v/i,'')+' is available.','Get it',()=>window.open(url,'_blank','noopener'));
  }catch(e){if(force)toast('Couldn’t check for updates.')}
+}
+// one-click update: download (checked against the release's checksums), swap in, restart
+async function updNow(tag){
+ const api=(body)=>fetch('/api/update',{method:body?'POST':'GET',headers:{'X-Storytime':'1','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined}).then(r=>r.json());
+ try{let s=await api({tag});
+  while(s.state==='downloading'){quietToast(s.total?`Downloading the update… ${Math.floor(s.done/s.total*100)}%`:'Downloading the update…');await new Promise(r=>setTimeout(r,700));s=await api()}
+  if(s.state!=='ready'){toast(s.error||'The update didn’t work. Try again later.');return}
+  toastAct(`Storytime ${tag.replace(/^v/i,'')} is ready.`,'Restart',async()=>{
+   toast('Restarting…');await api({mode:'restart'}).catch(()=>{});
+   // the Desktop app: closing the window ends this copy, and the new one opens in a moment
+   if(/Electron/.test(navigator.userAgent)){setTimeout(()=>window.close(),300);return}
+   // the small AppImage: the new copy takes over the same address, so this page just reloads
+   let down=false;for(let i=0;i<60;i++){await new Promise(r=>setTimeout(r,1000));
+    const ok=await fetch('/api/ping',{headers:{'X-Storytime':'1'},cache:'no-store'}).then(r=>r.ok,()=>false);
+    if(!ok)down=true;else if(down||i>8){location.reload();return}}
+   toast('Close Storytime and open it again to finish updating.')})}
+ catch(e){toast('The update didn’t work. Try again later.')}
 }
 // the Flathub version is updated by the software centre, so it doesn't look for releases itself
 if(window.__STORYTIME_STANDALONE&&!window.__STORYTIME_FLATPAK){
@@ -7733,6 +8531,26 @@ if(window.__STORYTIME_STANDALONE&&!window.__STORYTIME_FLATPAK){
  $('updChk').addEventListener('change',()=>{const on=$('updChk').checked;try{localStorage.setItem(LS+'-upd',on?'on':'off')}catch(e){}updShow();if(on)updCheck(true);else toast('Update notices are off.')});
  setTimeout(()=>updCheck(false),8000);
 }
+
+// "What's new": shown once, the first time a newer version opens (not on a first install or in the demo),
+// and any time from More → What's new. Keep only the newest version's notes here; the CHANGELOG has the rest.
+const NEWS={v:'1.7.0',items:[
+ 'Storytime now speaks Chinese, Korean, Polish and Dutch too: twelve languages in all.',
+ 'Import a Calibre library straight from its folder, with covers and EPUB files.',
+ 'Import your audiobooks and listening progress from Audiobookshelf.',
+ 'The Linux AppImages can update themselves: choose Update now when a new version is out.',
+ 'Daily backups can go to a folder you choose, such as a USB drive.',
+ 'On a phone, Storytime keeps working if the Wi-Fi drops, and sends your changes when you’re back.',
+ 'Clearer colours in the Volcano, Campfire, Patio and Galaxy day themes, and a quicker Years page.',
+]};
+function newsShow(){$('moreMenu').open=false;$('newsSubH').textContent='Storytime '+NEWS.v;
+ $('newsList').innerHTML=NEWS.items.map(t=>`<li>${esc(t)}</li>`).join('');$('newsDlg').classList.add('on')}
+$('newsBtn').onclick=newsShow;
+$('newsClose').onclick=()=>$('newsDlg').classList.remove('on');
+$('newsDlg').addEventListener('click',e=>{if(e.target===$('newsDlg'))$('newsDlg').classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('newsDlg').classList.contains('on'))$('newsDlg').classList.remove('on')});
+{let prev='';try{prev=localStorage.getItem(LS+'-seenver')||'';localStorage.setItem(LS+'-seenver',APP_VERSION)}catch(e){}
+ if(prev&&newerVer(APP_VERSION,prev)&&NEWS.v===APP_VERSION&&!document.getElementById('demoBar'))setTimeout(newsShow,1500)}
 
 /* ---------- the library's name ---------- */
 const NAME_DEF='Storytime';

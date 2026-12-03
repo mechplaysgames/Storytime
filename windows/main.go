@@ -8,6 +8,7 @@ package main
 import (
 	"context"
 	"crypto/rand"
+	"crypto/sha256"
 	"crypto/subtle"
 	"embed"
 	"encoding/base64"
@@ -17,6 +18,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -472,6 +474,268 @@ func loadDB() {
 	}
 }
 
+var absPath = regexp.MustCompile(`^/api/(libraries|me|libraries/[\w-]{1,80}/items\?[\w=&.%-]{0,200}|items/[\w-]{1,80}/cover)$`)
+
+func absGet(server, key, path string) (int, string, []byte) {
+	server = strings.TrimRight(strings.TrimSpace(server), "/")
+	u, err := url.Parse(server)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || !absPath.MatchString(path) || key == "" {
+		return 400, "application/json", []byte(`{"error":"bad request"}`)
+	}
+	req, _ := http.NewRequest("GET", server+path, nil)
+	req.Header.Set("Authorization", "Bearer "+strings.TrimSpace(key))
+	req.Header.Set("User-Agent", ua)
+	resp, err := client.Do(req)
+	if err != nil {
+		return 502, "application/json", []byte(`{"error":"unreachable"}`)
+	}
+	defer resp.Body.Close()
+	b, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<20))
+	ct := resp.Header.Get("Content-Type")
+	if ct == "" {
+		ct = "application/octet-stream"
+	}
+	return resp.StatusCode, ct, b
+}
+
+// One-click updates for the Desktop AppImage (Electron around this server; $APPIMAGE is its file):
+// download the newest release's AppImage next to it, check it against the release's SHA256SUMS.txt,
+// then swap it in. The page then asks for a restart and closes its window.
+var upd struct {
+	sync.Mutex
+	State, Err, Tag string
+	Done, Total     int64
+}
+
+var tagRe = regexp.MustCompile(`^v\d{1,3}\.\d{1,3}\.\d{1,3}$`)
+
+const updAsset = "Storytime-Desktop-x86_64.AppImage"
+
+var updBase = "https://github.com/mechplaysgames/Storytime/releases/download/"
+
+func updCan() bool {
+	p := os.Getenv("APPIMAGE")
+	if p == "" || os.Getenv("FLATPAK_ID") != "" {
+		return false
+	}
+	st, err := os.Stat(filepath.Dir(p))
+	if err != nil || !st.IsDir() {
+		return false
+	}
+	test := filepath.Join(filepath.Dir(p), ".storytime-write-test")
+	if os.WriteFile(test, nil, 0o600) != nil {
+		return false
+	}
+	os.Remove(test)
+	return true
+}
+
+func updInfo() map[string]any {
+	upd.Lock()
+	defer upd.Unlock()
+	return map[string]any{"can": updCan(), "state": upd.State, "error": upd.Err, "tag": upd.Tag, "done": upd.Done, "total": upd.Total}
+}
+
+func updFail(msg string) {
+	upd.Lock()
+	upd.State, upd.Err = "error", msg
+	upd.Unlock()
+}
+
+func updRun(tag string) {
+	base := updBase + tag + "/"
+	// the checksum first: without it nothing is swapped in
+	want := ""
+	if resp, err := client.Get(base + "SHA256SUMS.txt"); err == nil {
+		b, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<16))
+		resp.Body.Close()
+		for _, line := range strings.Split(string(b), "\n") {
+			if f := strings.Fields(line); len(f) == 2 && strings.TrimPrefix(f[1], "*") == updAsset && len(f[0]) == 64 {
+				want = strings.ToLower(f[0])
+			}
+		}
+	}
+	if want == "" {
+		updFail("Couldn’t get the update’s checksum from GitHub.")
+		return
+	}
+	dl := &http.Client{Timeout: 30 * time.Minute}
+	resp, err := dl.Get(base + updAsset)
+	if err != nil || resp.StatusCode != 200 {
+		updFail("Couldn’t download the update.")
+		return
+	}
+	defer resp.Body.Close()
+	dst := os.Getenv("APPIMAGE")
+	tmp := filepath.Join(filepath.Dir(dst), ".storytime-update.tmp")
+	f, err := os.OpenFile(tmp, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o755)
+	if err != nil {
+		updFail("Couldn’t save the update next to Storytime.")
+		return
+	}
+	upd.Lock()
+	upd.Total = resp.ContentLength
+	upd.Unlock()
+	h := sha256.New()
+	buf := make([]byte, 256<<10)
+	for {
+		n, rerr := resp.Body.Read(buf)
+		if n > 0 {
+			f.Write(buf[:n])
+			h.Write(buf[:n])
+			upd.Lock()
+			upd.Done += int64(n)
+			upd.Unlock()
+		}
+		if rerr == io.EOF {
+			break
+		}
+		if rerr != nil {
+			f.Close()
+			os.Remove(tmp)
+			updFail("The download stopped. Try again.")
+			return
+		}
+	}
+	f.Close()
+	if hex.EncodeToString(h.Sum(nil)) != want {
+		os.Remove(tmp)
+		updFail("The download didn’t match its checksum, so it wasn’t used.")
+		return
+	}
+	os.Chmod(tmp, 0o755)
+	if err := os.Rename(tmp, dst); err != nil {
+		os.Remove(tmp)
+		updFail("Couldn’t replace the Storytime file.")
+		return
+	}
+	upd.Lock()
+	upd.State = "ready"
+	upd.Unlock()
+}
+
+func updStart(tag string) (int, map[string]any) {
+	if !updCan() {
+		return 400, map[string]any{"error": "This copy of Storytime can’t update itself."}
+	}
+	if !tagRe.MatchString(tag) {
+		return 400, map[string]any{"error": "bad version"}
+	}
+	upd.Lock()
+	busy := upd.State == "downloading"
+	if !busy {
+		upd.State, upd.Err, upd.Tag, upd.Done, upd.Total = "downloading", "", tag, 0, 0
+	}
+	upd.Unlock()
+	if !busy {
+		go updRun(tag)
+	}
+	return 200, updInfo()
+}
+
+// Daily backups go to dataDir/daily-backups, or to a folder the user chose (a USB drive, a cloud
+// folder); dataDir/backup-folder holds its path. If that folder isn't there (drive unplugged), they
+// go to the usual place instead.
+func backupPtr() string { return filepath.Join(dataDir, "backup-folder") }
+
+func chosenBackupDir() string {
+	b, _ := os.ReadFile(backupPtr())
+	return strings.TrimSpace(string(b))
+}
+
+func backupDir() string {
+	if p := chosenBackupDir(); p != "" {
+		if st, err := os.Stat(p); err == nil && st.IsDir() {
+			return p
+		}
+	}
+	return filepath.Join(dataDir, "daily-backups")
+}
+
+func backupInfo() map[string]any {
+	p, def := chosenBackupDir(), filepath.Join(dataDir, "daily-backups")
+	missing := ""
+	if p != "" && backupDir() != p {
+		missing = p
+	}
+	return map[string]any{"path": backupDir(), "default": def, "isDefault": p == "", "missing": missing}
+}
+
+// POST /api/backups {path} uses that folder from now on (and saves today's copy there); {mode:"default"} goes back
+func setBackups(mode, raw string) (int, map[string]any) {
+	if mode == "default" {
+		os.Remove(backupPtr())
+		return 200, backupInfo()
+	}
+	path := strings.TrimSpace(raw)
+	if strings.HasPrefix(path, "~") {
+		if h, err := os.UserHomeDir(); err == nil {
+			path = filepath.Join(h, strings.TrimPrefix(path[1:], string(filepath.Separator)))
+		}
+	}
+	if path == "" || !filepath.IsAbs(path) {
+		return 400, map[string]any{"error": "Type the full path of a folder."}
+	}
+	path = filepath.Clean(path)
+	if st, err := os.Stat(path); err != nil || !st.IsDir() {
+		return 400, map[string]any{"error": "That folder doesn’t exist. Create it first, or plug in the drive."}
+	}
+	test := filepath.Join(path, ".storytime-write-test")
+	if os.WriteFile(test, []byte("ok"), 0o600) != nil {
+		return 400, map[string]any{"error": "Storytime can’t save in that folder."}
+	}
+	os.Remove(test)
+	if err := os.WriteFile(backupPtr(), []byte(path), 0o600); err != nil {
+		return 500, map[string]any{"error": err.Error()}
+	}
+	if b, err := json.Marshal(db); err == nil {
+		os.WriteFile(filepath.Join(path, "db-"+time.Now().Format("2006-01-02")+".json"), b, 0o600)
+	}
+	return 200, backupInfo()
+}
+
+// POST /api/db: a list of set and delete operations from the page
+func dbPost(w http.ResponseWriter, r *http.Request) {
+	var ops []struct {
+		Op   string          `json:"op"`
+		Path string          `json:"path"`
+		Data json.RawMessage `json:"data"`
+		T    int64           `json:"t"` // when it was made, for a change that waited on a phone without Wi-Fi
+	}
+	body, _ := io.ReadAll(io.LimitReader(r.Body, 64<<20))
+	if json.Unmarshal(body, &ops) != nil {
+		send(w, 400, "application/json", []byte("{}"))
+		return
+	}
+	mu.Lock()
+	fresh()                                             // changes synced in from another computer come first; ours go on top
+	marks, now := syncMarks(db), time.Now().UnixMilli() // when each entry changed here, for merging conflict copies
+	for _, op := range ops {
+		if op.Path == "" || len(op.Path) > 600 || op.Path == syncKey {
+			continue
+		}
+		ts := now
+		if op.T > 0 && op.T < now {
+			ts = op.T
+		}
+		// a change made earlier (offline) than the one already here doesn't overwrite it
+		if m, ok := marks[op.Path]; ok && m[0] > ts {
+			continue
+		}
+		if op.Op == "delete" {
+			delete(db, op.Path)
+			marks[op.Path] = syncMark{ts, 1}
+		} else if op.Op == "set" {
+			db[op.Path] = op.Data
+			marks[op.Path] = syncMark{ts, 0}
+		}
+	}
+	db[syncKey], _ = json.Marshal(marks)
+	saveDB()
+	mu.Unlock()
+	send(w, 200, "application/json", []byte("{}"))
+}
+
 func saveDB() {
 	b, _ := json.Marshal(db)
 	tmp := dbFile + ".tmp"
@@ -479,8 +743,8 @@ func saveDB() {
 		os.Rename(tmp, dbFile)
 	}
 	dbSig = fileSig(dbFile)
-	// one dated copy per day, last 7 kept
-	bdir := filepath.Join(dataDir, "daily-backups")
+	// one dated copy per day, last 7 kept, in the backup folder chosen under More → Library folder
+	bdir := backupDir()
 	os.MkdirAll(bdir, 0o700)
 	dst := filepath.Join(bdir, "db-"+time.Now().Format("2006-01-02")+".json")
 	if _, err := os.Stat(dst); os.IsNotExist(err) {
@@ -488,7 +752,10 @@ func saveDB() {
 		ents, _ := os.ReadDir(bdir)
 		names := []string{}
 		for _, e := range ents {
-			names = append(names, e.Name())
+			// only Storytime's own copies: the folder may be one the user keeps other things in
+			if n := e.Name(); strings.HasPrefix(n, "db-") && strings.HasSuffix(n, ".json") && !e.IsDir() {
+				names = append(names, n)
+			}
 		}
 		sort.Strings(names)
 		for len(names) > 7 {
@@ -564,7 +831,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 			send(w, 403, "text/html; charset=utf-8", []byte(page+pageText(r, 0)+`</body>`))
 			return
 		}
-		if p == "/api/library" || p == "/api/phone" || p == "/api/quit" {
+		if p == "/api/library" || p == "/api/backups" || p == "/api/abs" || p == "/api/update" || p == "/api/phone" || p == "/api/quit" {
 			send(w, 403, "text/plain", nil)
 			return
 		}
@@ -693,6 +960,49 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		b, _ := json.Marshal(phoneInfo())
 		phoneMu.Unlock()
 		send(w, 200, "application/json", b)
+	case p == "/api/update" && r.Method == "GET":
+		b, _ := json.Marshal(updInfo())
+		send(w, 200, "application/json", b)
+	case p == "/api/update" && r.Method == "POST":
+		var req struct{ Tag, Mode string }
+		body, _ := io.ReadAll(io.LimitReader(r.Body, 1<<12))
+		json.Unmarshal(body, &req)
+		if req.Mode == "restart" {
+			upd.Lock()
+			ready := upd.State == "ready"
+			upd.Unlock()
+			if !ready || relaunchLater(os.Getenv("APPIMAGE")) != nil {
+				send(w, 400, "application/json", []byte(`{"error":"not ready"}`))
+				return
+			}
+			send(w, 200, "application/json", []byte(`{}`))
+			return
+		}
+		code, out := updStart(req.Tag)
+		b, _ := json.Marshal(out)
+		send(w, code, "application/json", b)
+	case p == "/api/abs" && r.Method == "POST":
+		// Audiobookshelf, usually on the home network over plain http: the page can't reach it itself, so the
+		// request goes from here, with the API key the user typed (it isn't stored). Only the few reads the import needs.
+		var req struct{ Server, Key, Path string }
+		body, _ := io.ReadAll(io.LimitReader(r.Body, 1<<16))
+		json.Unmarshal(body, &req)
+		code, ct, out := absGet(req.Server, req.Key, req.Path)
+		send(w, code, ct, out)
+	case p == "/api/backups" && r.Method == "GET":
+		mu.Lock()
+		b, _ := json.Marshal(backupInfo())
+		mu.Unlock()
+		send(w, 200, "application/json", b)
+	case p == "/api/backups" && r.Method == "POST":
+		var req struct{ Path, Mode string }
+		body, _ := io.ReadAll(io.LimitReader(r.Body, 1<<16))
+		json.Unmarshal(body, &req)
+		mu.Lock()
+		code, out := setBackups(req.Mode, req.Path)
+		mu.Unlock()
+		b, _ := json.Marshal(out)
+		send(w, code, "application/json", b)
 	case p == "/api/library" && r.Method == "GET":
 		mu.Lock()
 		b, _ := json.Marshal(libInfo())
@@ -728,35 +1038,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		go func() { time.Sleep(200 * time.Millisecond); os.Exit(0) }()
 		return
 	case p == "/api/db" && r.Method == "POST":
-		var ops []struct {
-			Op   string          `json:"op"`
-			Path string          `json:"path"`
-			Data json.RawMessage `json:"data"`
-		}
-		body, _ := io.ReadAll(io.LimitReader(r.Body, 64<<20))
-		if json.Unmarshal(body, &ops) != nil {
-			send(w, 400, "application/json", []byte("{}"))
-			return
-		}
-		mu.Lock()
-		fresh()                                             // changes synced in from another computer come first; ours go on top
-		marks, now := syncMarks(db), time.Now().UnixMilli() // when each entry changed here, for merging conflict copies
-		for _, op := range ops {
-			if op.Path == "" || len(op.Path) > 600 || op.Path == syncKey {
-				continue
-			}
-			if op.Op == "delete" {
-				delete(db, op.Path)
-				marks[op.Path] = syncMark{now, 1}
-			} else if op.Op == "set" {
-				db[op.Path] = op.Data
-				marks[op.Path] = syncMark{now, 0}
-			}
-		}
-		db[syncKey], _ = json.Marshal(marks)
-		saveDB()
-		mu.Unlock()
-		send(w, 200, "application/json", []byte("{}"))
+		dbPost(w, r)
 	case p == "/_blob" && r.Method == "POST":
 		b, _ := io.ReadAll(io.LimitReader(r.Body, 25<<20+1))
 		if len(b) == 0 || len(b) > 25<<20 {

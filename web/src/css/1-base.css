@@ -557,3 +557,9 @@ button.sm{min-height:36px;padding:0 12px;font-size:14px}
 
 /* Japanese has no spaces, so short column headings could break between any two characters */
 :lang(ja) th{white-space:nowrap}
+
+/* What's new */
+.newscard{max-width:520px}.newslist{margin:6px 0 14px;padding-left:1.2em;display:grid;gap:8px}
+.bakh{font-size:1.05rem;margin:18px 0 4px}
+.iocal{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0}
+.iocal[hidden]{display:none}

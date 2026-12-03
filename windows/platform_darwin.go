@@ -3,6 +3,7 @@
 package main
 
 import (
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -46,3 +47,6 @@ func showError(msg string) {
 	exec.Command("osascript", "-e",
 		`display dialog "`+esc+`" with title "Storytime" buttons {"OK"} default button "OK" with icon stop`).Run()
 }
+
+// only the Linux AppImages update themselves
+func relaunchLater(path string) error { return errors.New("not an AppImage") }

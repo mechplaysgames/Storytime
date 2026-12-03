@@ -8,14 +8,41 @@
   // ---- storage: every document lives at a path; the server writes them to db.json ----
   let store = null, ready = null, pending = [], flushT = 0;
   const listeners = new Set();
-  const load = () => ready || (ready = api('/api/db').then(r => r.json()).then(j => { store = new Map(Object.entries(j || {})); }).catch(() => { store = new Map(); }));
+  // On a phone (opened over the Wi-Fi), the library and any unsent changes are also kept on the phone,
+  // so it keeps working when the Wi-Fi drops while Storytime is open: changes wait there and go to the
+  // computer when it's back. Each change carries its time, so a newer change made on the computer wins.
+  const PHONE = !/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname);
+  const idb = (() => {
+    let dbp = null;
+    const open = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open('storytime-phone', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+    const tx = (mode, f) => open().then(d => new Promise((res, rej) => { const t = d.transaction('kv', mode), st = t.objectStore('kv'), q = f(st); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }));
+    return { get: k => tx('readonly', st => st.get(k)).catch(() => undefined), set: (k, v) => tx('readwrite', st => st.put(v, k)).catch(() => { }) };
+  })();
+  let offline = false, snapT = 0;
+  const setOffline = (v) => { if (v !== offline) { offline = v; window.dispatchEvent(new Event(v ? 'storytime-offline' : 'storytime-online')); } };
+  const saveSnap = () => { if (!PHONE) return; clearTimeout(snapT); snapT = setTimeout(() => idb.set('snap', Object.fromEntries(store)), 1500); };
+  const saveQueue = () => { if (PHONE) idb.set('queue', pending.slice()); };
+  const apply = (op) => { if (op.op === 'delete') store.delete(op.path); else if (op.op === 'set') store.set(op.path, op.data); };
+  const load = () => ready || (ready = (async () => {
+    let j = null;
+    try { const r = await api('/api/db'); if (!r.ok) throw 0; j = await r.json(); } catch (e) { j = null; }
+    const waiting = PHONE ? (await idb.get('queue')) || [] : [];
+    if (j) store = new Map(Object.entries(j || {}));
+    else if (PHONE) { const snap = await idb.get('snap'); store = new Map(Object.entries(snap || {})); setOffline(true); }
+    else store = new Map();
+    // changes made on this phone that the computer hasn't had yet
+    if (waiting.length) { waiting.forEach(apply); pending = waiting.concat(pending); flushT = setTimeout(flush, 500); }
+    saveSnap();
+  })());
   const flush = (keepalive) => {
     clearTimeout(flushT); if (!pending.length) return;
     const ops = pending; pending = [];
     return api('/api/db', { method: 'POST', body: JSON.stringify(ops), headers: { 'Content-Type': 'application/json' }, keepalive: !!keepalive })
-      .catch(() => { pending = ops.concat(pending); flushT = setTimeout(flush, 2000); });
+      .then(r => { if (!r.ok) throw 0; setOffline(false); saveQueue(); })
+      .catch(() => { pending = ops.concat(pending); saveQueue(); if (PHONE) setOffline(true); flushT = setTimeout(flush, PHONE ? 5000 : 2000); });
   };
-  const queue = (op) => { pending.push(op); clearTimeout(flushT); flushT = setTimeout(flush, 150); };
+  const queue = (op) => { op.t = Date.now(); pending.push(op); saveQueue(); saveSnap(); clearTimeout(flushT); flushT = setTimeout(flush, 150); };
+  addEventListener('online', () => { if (pending.length) flush(); });
   addEventListener('pagehide', () => flush(true));
   // a change counter per collection, so listeners don't compare the whole library on every save
   const ver = new Map(), bump = (p) => { const c = p.slice(0, p.lastIndexOf('/')); ver.set(c, (ver.get(c) || 0) + 1); };
@@ -116,6 +143,7 @@
     if (build === null) build = b; else if (b && b !== build) location.reload();
     const x = j && j.ext;
     if (ext === null || x === undefined) ext = x; else if (x !== ext && !pending.length) { ext = x; window.dispatchEvent(new Event('storytime-library-changed')); }
-  }).catch(() => { });
+    if (offline) { setOffline(false); if (pending.length) flush(); }
+  }).catch(() => { if (PHONE) setOffline(true); });
   ping(); setInterval(ping, 15000);
 })();

@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"syscall"
 )
 
 func userDataDir() string {
@@ -34,3 +35,10 @@ func legacyDataDir() string {
 func openWindow(url string) { exec.Command("xdg-open", url).Start() }
 
 func showError(msg string) { fmt.Fprintln(os.Stderr, msg) }
+
+// start the updated AppImage once this copy has gone (the Desktop app's window closes itself), in its own session
+func relaunchLater(path string) error {
+	c := exec.Command("sh", "-c", `sleep 2; exec "$0"`, path)
+	c.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
+	return c.Start()
+}

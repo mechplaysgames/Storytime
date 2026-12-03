@@ -88,8 +88,28 @@ async function updCheck(force){
   if(!force&&seen===tag)return;
   try{localStorage.setItem(LS+'-updseen',tag)}catch(e){}
   const url=/^https:\/\/github\.com\//.test(j.html_url||'')?j.html_url:'https://github.com/'+REPO+'/releases/latest';
-  toastAct('Storytime '+tag.replace(/^v/i,'')+' is available.','Get it',()=>window.open(url,'_blank','noopener'));
+  // the Linux AppImages can fetch and swap in the new version themselves; the others open the release page
+  let can=false;try{can=!!(await (await fetch('/api/update',{headers:{'X-Storytime':'1'}})).json()).can}catch(e){}
+  if(can)toastAct('Storytime '+tag.replace(/^v/i,'')+' is available.','Update now',()=>updNow(tag));
+  else toastAct('Storytime '+tag.replace(/^v/i,'')+' is available.','Get it',()=>window.open(url,'_blank','noopener'));
  }catch(e){if(force)toast('Couldn’t check for updates.')}
+}
+// one-click update: download (checked against the release's checksums), swap in, restart
+async function updNow(tag){
+ const api=(body)=>fetch('/api/update',{method:body?'POST':'GET',headers:{'X-Storytime':'1','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined}).then(r=>r.json());
+ try{let s=await api({tag});
+  while(s.state==='downloading'){quietToast(s.total?`Downloading the update… ${Math.floor(s.done/s.total*100)}%`:'Downloading the update…');await new Promise(r=>setTimeout(r,700));s=await api()}
+  if(s.state!=='ready'){toast(s.error||'The update didn’t work. Try again later.');return}
+  toastAct(`Storytime ${tag.replace(/^v/i,'')} is ready.`,'Restart',async()=>{
+   toast('Restarting…');await api({mode:'restart'}).catch(()=>{});
+   // the Desktop app: closing the window ends this copy, and the new one opens in a moment
+   if(/Electron/.test(navigator.userAgent)){setTimeout(()=>window.close(),300);return}
+   // the small AppImage: the new copy takes over the same address, so this page just reloads
+   let down=false;for(let i=0;i<60;i++){await new Promise(r=>setTimeout(r,1000));
+    const ok=await fetch('/api/ping',{headers:{'X-Storytime':'1'},cache:'no-store'}).then(r=>r.ok,()=>false);
+    if(!ok)down=true;else if(down||i>8){location.reload();return}}
+   toast('Close Storytime and open it again to finish updating.')})}
+ catch(e){toast('The update didn’t work. Try again later.')}
 }
 // the Flathub version is updated by the software centre, so it doesn't look for releases itself
 if(window.__STORYTIME_STANDALONE&&!window.__STORYTIME_FLATPAK){
@@ -97,6 +117,26 @@ if(window.__STORYTIME_STANDALONE&&!window.__STORYTIME_FLATPAK){
  $('updChk').addEventListener('change',()=>{const on=$('updChk').checked;try{localStorage.setItem(LS+'-upd',on?'on':'off')}catch(e){}updShow();if(on)updCheck(true);else toast('Update notices are off.')});
  setTimeout(()=>updCheck(false),8000);
 }
+
+// "What's new": shown once, the first time a newer version opens (not on a first install or in the demo),
+// and any time from More → What's new. Keep only the newest version's notes here; the CHANGELOG has the rest.
+const NEWS={v:'1.7.0',items:[
+ 'Storytime now speaks Chinese, Korean, Polish and Dutch too: twelve languages in all.',
+ 'Import a Calibre library straight from its folder, with covers and EPUB files.',
+ 'Import your audiobooks and listening progress from Audiobookshelf.',
+ 'The Linux AppImages can update themselves: choose Update now when a new version is out.',
+ 'Daily backups can go to a folder you choose, such as a USB drive.',
+ 'On a phone, Storytime keeps working if the Wi-Fi drops, and sends your changes when you’re back.',
+ 'Clearer colours in the Volcano, Campfire, Patio and Galaxy day themes, and a quicker Years page.',
+]};
+function newsShow(){$('moreMenu').open=false;$('newsSubH').textContent='Storytime '+NEWS.v;
+ $('newsList').innerHTML=NEWS.items.map(t=>`<li>${esc(t)}</li>`).join('');$('newsDlg').classList.add('on')}
+$('newsBtn').onclick=newsShow;
+$('newsClose').onclick=()=>$('newsDlg').classList.remove('on');
+$('newsDlg').addEventListener('click',e=>{if(e.target===$('newsDlg'))$('newsDlg').classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('newsDlg').classList.contains('on'))$('newsDlg').classList.remove('on')});
+{let prev='';try{prev=localStorage.getItem(LS+'-seenver')||'';localStorage.setItem(LS+'-seenver',APP_VERSION)}catch(e){}
+ if(prev&&newerVer(APP_VERSION,prev)&&NEWS.v===APP_VERSION&&!document.getElementById('demoBar'))setTimeout(newsShow,1500)}
 
 /* ---------- the library's name ---------- */
 const NAME_DEF='Storytime';

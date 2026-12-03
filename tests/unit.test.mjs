@@ -484,3 +484,46 @@ test('translations: Italian plurals and Japanese word order', () => {
   assert.equal(it('Lord of the Flies'), null);
   assert.equal(ja('Lord of the Flies'), null);
 });
+
+// the phone keeps working when the Wi-Fi drops: changes wait on the phone and go to the computer later
+test('phone: changes made without Wi-Fi are kept and sent later, with their time', async () => {
+  const shim = readFileSync(new URL('../linux/AppDir/usr/share/storytime/shim.js', import.meta.url), 'utf8');
+  // a tiny IndexedDB that keeps things in memory, shared between "page loads"
+  const kv = new Map();
+  const indexedDB = { open() { const r = {}; setTimeout(() => { r.result = { createObjectStore() { }, transaction() {
+    const t = {}; const st = { get: k => { const q = { result: kv.get(k) }; return q; }, put: (v, k) => { kv.set(k, structuredClone(v)); } };
+    t.objectStore = () => st; setTimeout(() => t.oncomplete && t.oncomplete()); return t; } }; r.onsuccess(); }); return r; } };
+  let online = true, server = { 'books/a': { title: 'On the computer' } };
+  const posts = [];
+  const fetch = async (p, o = {}) => {
+    if (!online) throw new TypeError('offline');
+    if (p === '/api/db' && (o.method || 'GET') === 'GET') return { ok: true, json: async () => structuredClone(server) };
+    if (p === '/api/db') { const ops = JSON.parse(o.body); posts.push(...ops); ops.forEach(op => op.op === 'set' ? server[op.path] = op.data : delete server[op.path]); return { ok: true, json: async () => ({}) }; }
+    return { ok: true, json: async () => ({}) };
+  };
+  const boot = () => {
+    const events = [], win = { addEventListener() { }, dispatchEvent: e => events.push(e.type) };
+    new Function('window', 'location', 'fetch', 'indexedDB', 'addEventListener', 'setInterval', 'document', 'Event', shim)(
+      win, { hostname: '192.168.1.5' }, fetch, indexedDB, () => { }, () => 0, {}, class { constructor(t) { this.type = t; } });
+    return { db: win.claude.use('db'), events };
+  };
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  let { db } = boot(); db = await db;
+  assert.equal((await db.doc('books/a').get()).data().title, 'On the computer');
+  // the Wi-Fi drops; a change is made on the phone
+  online = false;
+  await db.doc('books/b').set({ title: 'Added on the bus' });
+  await sleep(2000);
+  assert.equal(posts.length, 0);
+  // the page is reloaded while still offline: the library and the waiting change are still there
+  let b2 = boot(); const db2 = await b2.db;
+  assert.equal((await db2.doc('books/a').get()).data().title, 'On the computer');
+  assert.equal((await db2.doc('books/b').get()).data().title, 'Added on the bus');
+  assert.ok(b2.events.includes('storytime-offline'));
+  // back on the Wi-Fi: the change goes to the computer, with the time it was made
+  online = true;
+  const b3 = boot(); await b3.db; await sleep(900);
+  const sent = posts.find(p => p.path === 'books/b');
+  assert.ok(sent && sent.t > 0 && sent.t <= Date.now());
+  assert.equal(server['books/b'].title, 'Added on the bus');
+});

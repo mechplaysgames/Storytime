@@ -18,6 +18,7 @@
        <button type="button" class="mi" id="scanBtn" role="menuitem">Scan barcodes<small>Hold books up to your camera</small></button>
        <button type="button" class="mi" id="importBtn" role="menuitem">Import a list<small>Goodreads, StoryGraph, Calibre, CSV</small></button>
        <label class="mi" id="ebHead" role="menuitem"><input type="file" id="ebMany" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,.txt,application/epub+zip,application/pdf,application/x-mobipocket-ebook,text/plain" multiple hidden>Add ebook files<small>EPUB, PDF, Kindle</small></label>
+       <button type="button" class="mi" id="absBtn" role="menuitem" hidden>Import from Audiobookshelf<small>Audiobooks and listening progress</small></button>
        <button type="button" class="mi" id="kinBtn" role="menuitem">Import highlights<small>From a Kindle or Kobo</small></button>
       </div>
       <div class="mgrp" role="group" aria-labelledby="mg1"><div class="mgh" id="mg1">Tidy up</div>
@@ -32,7 +33,7 @@
        <button type="button" class="mi" id="exportBtn" role="menuitem">Export as CSV<small>Open it in a spreadsheet</small></button>
        <button type="button" class="mi" id="printBtn" role="menuitem">Print a list<small>On paper or as a PDF</small></button>
        <button type="button" class="mi" id="phoneBtn" role="menuitem" hidden>Use on your phone<small>Open it on the same Wi-Fi</small></button>
-       <button type="button" class="mi" id="libBtn" role="menuitem" hidden>Library folder<small>Share it between computers</small></button>
+       <button type="button" class="mi" id="libBtn" role="menuitem" hidden>Library folder<small>Sharing and daily backups</small></button>
       </div>
       <div class="mgrp" role="group" aria-labelledby="mg3"><div class="mgh" id="mg3">Settings &amp; help</div>
        <button type="button" class="mi" id="themeBtn" role="menuitem">Theme<small>Beach, forest, galaxy and more</small></button>
@@ -40,6 +41,7 @@
        <button type="button" class="mi" id="renameBtn" role="menuitem">Rename<small>Name your library</small></button>
        <button type="button" class="mi" id="installMi" role="menuitem">Install as app<small id="installMiSub">Its own window and icon</small></button>
        <label class="mi mchk" id="updBtn" role="menuitemcheckbox" hidden><input type="checkbox" id="updChk"><span>Update notices<small id="updSub">Checks GitHub once a day</small></span></label>
+       <button type="button" class="mi" id="newsBtn" role="menuitem">What’s new<small id="newsSub">In this version</small></button>
        <button type="button" class="mi" id="keysBtn" role="menuitem">Keyboard shortcuts<small>Press ? any time</small></button>
        <a class="mi" id="bugBtn" role="menuitem" href="https://github.com/mechplaysgames/Storytime/issues/new/choose" target="_blank" rel="noopener noreferrer">Report a problem<small>Opens a form on GitHub</small></a>
       </div>
@@ -274,6 +276,7 @@
  <p class="hint" id="ioHint"></p>
  <textarea id="ioText" style="min-height:220px;font-size:14px" aria-label="Books to import, or your exported list"></textarea>
  <input type="file" id="ioFile" accept=".csv,text/csv,text/plain" style="margin-top:10px" aria-label="Choose a file to import">
+ <p class="iocal" id="ioCalRow"><label class="btn" for="ioCal">Choose a Calibre library folder…</label><input type="file" id="ioCal" webkitdirectory multiple hidden aria-label="Choose your Calibre library folder"> <span class="hint">Brings in every book with its cover, series, tags and EPUB file.</span></p>
  <div class="row"><span class="hint" id="ioMsg"></span><div class="acts" style="margin-left:auto"><button type="button" id="ioClose">Close</button><button class="pri" type="button" id="ioGo">Import books</button></div></div>
 </div></div>
 
@@ -299,6 +302,26 @@
  <p class="hint" id="dupSub"></p>
  <div class="duplist" id="dupList"></div>
  <div class="row"><span class="hint" id="dupMsg" aria-live="polite"></span><div class="acts" style="margin-left:auto"><button type="button" id="dupClose">Close</button><button type="button" class="pri" id="dupAll" hidden>Merge all</button></div></div>
+</div></div>
+
+<div class="modal" id="newsDlg" role="dialog" aria-modal="true" aria-labelledby="newsH"><div class="card newscard">
+ <h2 id="newsH">What’s new</h2>
+ <p class="hint" id="newsSubH" data-noi18n></p>
+ <ul class="newslist" id="newsList"></ul>
+ <div class="row"><a class="hint" id="newsAll" href="https://github.com/mechplaysgames/Storytime/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Every change, version by version</a><button type="button" class="pri" id="newsClose" style="margin-left:auto">Got it</button></div>
+</div></div>
+
+<div class="modal" id="absDlg" role="dialog" aria-modal="true" aria-labelledby="absH"><div class="card libfcard">
+ <h2 id="absH">Import from Audiobookshelf</h2>
+ <p class="hint">Brings in the audiobooks from your Audiobookshelf server, with covers, series and how far you’ve listened. Finished ones are marked read.</p>
+ <label for="absServer">Server address</label>
+ <input id="absServer" autocomplete="off" spellcheck="false" placeholder="e.g. http://192.168.1.20:13378">
+ <label for="absKey">API key</label>
+ <input id="absKey" type="password" autocomplete="off" spellcheck="false">
+ <p class="hint">In Audiobookshelf, make one under <b>Settings → API Keys</b> (older versions: <b>Settings → Users</b>, open your user, and copy its API token). Storytime uses it only for this import and doesn’t keep it.</p>
+ <div class="librow" id="absLibRow" hidden><select id="absLib" aria-label="Library"></select></div>
+ <div class="libres" id="absMsg" aria-live="polite"></div>
+ <div class="row"><div class="acts" style="margin-left:auto"><button type="button" id="absClose">Close</button><button type="button" id="absConnect">Connect</button><button type="button" class="pri" id="absGo" hidden>Import audiobooks</button></div></div>
 </div></div>
 
 <div class="modal" id="prt" role="dialog" aria-modal="true" aria-labelledby="prtH"><div class="card prtcard">
@@ -333,7 +356,7 @@
 
 <div class="modal" id="phone" role="dialog" aria-modal="true" aria-labelledby="phoneH"><div class="card phonecard">
  <h2 id="phoneH">Use on your phone</h2>
- <p class="hint">Open your library on a phone or tablet that’s on the same Wi-Fi as this computer. Everything stays on your computer; the phone just looks at it.</p>
+ <p class="hint">Open your library on a phone or tablet that’s on the same Wi-Fi as this computer. Everything stays on your computer; the phone just looks at it. If the Wi-Fi drops while Storytime is open on the phone, it keeps working, and your changes go to the computer when you’re back.</p>
  <label class="tog phonetog"><input type="checkbox" id="phoneOn"> <b>Let phones on this Wi-Fi open my library</b></label>
  <div id="phoneBody"></div>
  <p class="hint phonewarn">Only turn this on at home or on another network you trust: the connection between your phone and computer isn’t encrypted. Turning it off disconnects every phone.</p>
@@ -352,7 +375,14 @@
  <label for="libPath">Folder</label>
  <div class="librow"><input id="libPath" autocomplete="off" spellcheck="false"><button type="button" id="libCheck">Check folder</button></div>
  <div class="libres" id="libRes" aria-live="polite"></div>
- <div class="row"><button type="button" class="lnk" id="libDefault" hidden>Go back to the folder on this computer</button><div class="acts" style="margin-left:auto"><button type="button" id="libClose">Close</button></div></div>
+ <div class="row"><button type="button" class="lnk" id="libDefault" hidden>Go back to the folder on this computer</button></div>
+ <h3 class="bakh">Daily backups</h3>
+ <p class="hint">Each day Storytime saves a copy of your library, and keeps the last 7. They’re saved in:</p>
+ <p class="libpath"><code id="bakCur"></code></p>
+ <label for="bakPath">Save them in another folder, such as a USB drive or a cloud folder</label>
+ <div class="librow"><input id="bakPath" autocomplete="off" spellcheck="false" placeholder="e.g. /run/media/you/USB/Storytime backups"><button type="button" id="bakSet">Use this folder</button></div>
+ <div class="libres" id="bakRes" aria-live="polite"></div>
+ <div class="row"><button type="button" class="lnk" id="bakDefault" hidden>Keep backups on this computer</button><div class="acts" style="margin-left:auto"><button type="button" id="libClose">Close</button></div></div>
 </div></div>
 
 <div class="modal" id="scan" role="dialog" aria-modal="true" aria-labelledby="scanH" style="z-index:31"><div class="card scancard">
