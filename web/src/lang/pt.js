@@ -17,7 +17,7 @@ strings:{
 "Download covers":"Baixar capas","Find covers online":"Encontrar capas na internet","Import covers":"Importar capas","From images or ebooks":"De imagens ou e-books","Cover library":"Biblioteca de capas","Every cover you’ve stored":"Todas as capas salvas",
 "Save & share":"Salvar e compartilhar","Back up or restore":"Backup ou restauração","Everything in one file":"Tudo num só arquivo","Export as CSV":"Exportar como CSV","Open it in a spreadsheet":"Abra numa planilha","Print a list":"Imprimir uma lista","On paper or as a PDF":"No papel ou em PDF",
 "Use on your phone":"Usar no celular","Open it on the same Wi-Fi":"Abra na mesma rede Wi-Fi","Library folder":"Pasta da biblioteca","Share it between computers":"Compartilhe entre computadores",
-"Settings & help":"Ajustes e ajuda","Theme":"Tema","Beach, forest, galaxy and more":"Praia, floresta, galáxia e mais","Language":"Idioma","Automatic":"Automático","Rename":"Renomear","Name your library":"Dê um nome à sua biblioteca",
+"Settings & help":"Ajustes e ajuda","Theme":"Tema","Beach, forest, galaxy and more":"Praia, floresta, galáxia e mais","Language":"Idioma","Automatic":"Automático","Help translate…":"Ajudar a traduzir…","Rename":"Renomear","Name your library":"Dê um nome à sua biblioteca",
 "Install as app":"Instalar como app","Its own window and icon":"Janela e ícone próprios","Update notices":"Avisos de atualização","Checks GitHub once a day":"Verifica o GitHub uma vez por dia","Keyboard shortcuts":"Atalhos de teclado","Press ? any time":"Aperte ? a qualquer momento",
 "Report a problem":"Relatar um problema","Opens a form on GitHub":"Abre um formulário no GitHub","Source & downloads":"Código e downloads","· MIT":"· MIT",
 // ── statuses and filters

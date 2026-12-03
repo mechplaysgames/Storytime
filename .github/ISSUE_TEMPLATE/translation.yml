@@ -1,0 +1,45 @@
+name: Fix a translation
+description: Wrong, awkward or missing words in Storytime's Spanish, Russian, French, German, Portuguese, Italian or Japanese.
+labels: [translation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! The translations were made by machine, so corrections from people who speak the language are the best way to improve them.
+        You can also reply in the review discussion for your language, or edit the file in [`web/src/lang`](https://github.com/mechplaysgames/Storytime/tree/main/web/src/lang) yourself.
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - Español
+        - Русский
+        - Français
+        - Deutsch
+        - Português
+        - Italiano
+        - 日本語
+        - A language Storytime doesn't have yet
+    validations:
+      required: true
+  - type: textarea
+    id: fixes
+    attributes:
+      label: What should change?
+      description: One per line is easiest. Say where you saw it if it's not obvious.
+      placeholder: |
+        "Envies" on the filter chips → "Liste d’envies"
+        Settings → Theme: "Thème" is fine, but the descriptions are too long on a phone
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Storytime version
+      description: Shown at the bottom of the More menu. Leave empty if you used the live demo.
+  - type: checkboxes
+    id: credit
+    attributes:
+      label: Credit
+      options:
+        - label: Add my GitHub name to the list of translators

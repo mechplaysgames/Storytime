@@ -17,7 +17,7 @@ strings:{
 "Download covers":"Cover herunterladen","Find covers online":"Cover online finden","Import covers":"Cover importieren","From images or ebooks":"Aus Bildern oder E-Books","Cover library":"Cover-Sammlung","Every cover you’ve stored":"Alle gespeicherten Cover",
 "Save & share":"Speichern & teilen","Back up or restore":"Sichern oder wiederherstellen","Everything in one file":"Alles in einer Datei","Export as CSV":"Als CSV exportieren","Open it in a spreadsheet":"In einer Tabellenkalkulation öffnen","Print a list":"Liste drucken","On paper or as a PDF":"Auf Papier oder als PDF",
 "Use on your phone":"Auf dem Handy nutzen","Open it on the same Wi-Fi":"Im selben WLAN öffnen","Library folder":"Bibliotheksordner","Share it between computers":"Zwischen Computern teilen",
-"Settings & help":"Einstellungen & Hilfe","Theme":"Design","Beach, forest, galaxy and more":"Strand, Wald, Galaxie und mehr","Language":"Sprache","Automatic":"Automatisch","Rename":"Umbenennen","Name your library":"Gib deiner Bibliothek einen Namen",
+"Settings & help":"Einstellungen & Hilfe","Theme":"Design","Beach, forest, galaxy and more":"Strand, Wald, Galaxie und mehr","Language":"Sprache","Automatic":"Automatisch","Help translate…":"Beim Übersetzen helfen …","Rename":"Umbenennen","Name your library":"Gib deiner Bibliothek einen Namen",
 "Install as app":"Als App installieren","Its own window and icon":"Eigenes Fenster und Symbol","Update notices":"Update-Hinweise","Checks GitHub once a day":"Prüft GitHub einmal am Tag","Keyboard shortcuts":"Tastenkürzel","Press ? any time":"Drück jederzeit ?",
 "Report a problem":"Problem melden","Opens a form on GitHub":"Öffnet ein Formular auf GitHub","Source & downloads":"Quellcode & Downloads","· MIT":"· MIT",
 // ── statuses and filters

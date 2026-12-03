@@ -62,7 +62,10 @@ async function restoreBackup(text){
 const APP_VERSION='1.5.0';
 $('appVer').textContent=APP_VERSION;
 const REPO='mechplaysgames/Storytime';
-const PLATFORM=window.__STORYTIME_STANDALONE?(/Windows/.test(navigator.userAgent)?'Windows app':/Macintosh|Mac OS X/.test(navigator.userAgent)?'Mac app':'Linux AppImage'):'Claude artifact';
+const PLATFORM=(()=>{const u=navigator.userAgent;
+ if(!window.__STORYTIME_STANDALONE)return /mechplaysgames\.github\.io/.test(location.hostname)?'Live demo':'Claude artifact';
+ if(window.__STORYTIME_FLATPAK)return 'Flatpak';
+ return /Windows/.test(u)?'Windows app':/Macintosh|Mac OS X/.test(u)?'Mac app':/Electron/.test(u)?'Linux Desktop AppImage':'Linux AppImage'})();
 // "Report a problem" opens the bug form with the version and platform already filled in
 $('bugBtn').addEventListener('click',()=>{$('moreMenu').open=false});
 $('bugBtn').href='https://github.com/'+REPO+'/issues/new?template=bug.yml&version='+encodeURIComponent(APP_VERSION)+'&platform='+encodeURIComponent(PLATFORM);
@@ -357,10 +360,13 @@ $('moreMenu').addEventListener('toggle',()=>{const m=$('moreMenu').querySelector
  if(!$('moreMenu').open||innerWidth<=760)return;const r=m.getBoundingClientRect();if(r.left<8)m.style.right=(r.left-8)+'px'});
 // language: "Automatic" follows the computer's language when Storytime has it
 {const sel=$('langSel'),cur=I18N.chosen();
- sel.innerHTML=`<option value="auto">${esc(_t('Automatic'))}</option>`+I18N.list().map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');
- sel.value=I18N.list().some(([k])=>k===cur)?cur:'auto';
+ sel.innerHTML=`<option value="auto">${esc(_t('Automatic'))}</option>`+I18N.list().map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('')+`<option value="help">${esc(_t('Help translate…'))}</option>`;
+ const keep=()=>sel.value=I18N.list().some(([k])=>k===I18N.chosen())?I18N.chosen():'auto';keep();
  sel.onclick=e=>e.stopPropagation();
- sel.onchange=()=>I18N.set(sel.value)}
+ // the last choice opens the "Fix a translation" form for the language in use, instead of switching
+ sel.onchange=()=>{if(sel.value!=='help')return I18N.set(sel.value);
+  const n=(I18N.list().find(([k])=>k===I18N.lang)||[])[1];
+  window.open('https://github.com/'+REPO+'/issues/new?template=translation.yml'+(n?'&language='+encodeURIComponent(n):'')+'&version='+encodeURIComponent(APP_VERSION),'_blank','noopener');keep()}}
 $('themeBtn').onclick=()=>{$('moreMenu').open=false;$('themeDlg').classList.add('on');applyMode(mode);renderLooks();setTimeout(()=>$('thGrid').querySelector('[aria-pressed=true]')?.focus(),30)};
 $('thGrid').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b)applyLook(b.dataset.pick,true)});
 $('thClose').onclick=()=>$('themeDlg').classList.remove('on');

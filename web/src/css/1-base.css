@@ -554,3 +554,6 @@ button.sm{min-height:36px;padding:0 12px;font-size:14px}
 .sharecred{margin:12px 0 4px;font-size:15px}
 /* long single words in some languages (German "Durchschnittsbewertung") break with a hyphen instead of running out of their tile */
 .stat span,.yh span,.yh small,.sgt span{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;min-width:0}
+
+/* Japanese has no spaces, so short column headings could break between any two characters */
+:lang(ja) th{white-space:nowrap}

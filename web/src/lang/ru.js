@@ -18,7 +18,7 @@ strings:{
 "Download covers":"Скачать обложки","Find covers online":"Найти обложки в интернете","Import covers":"Импорт обложек","From images or ebooks":"Из картинок или электронных книг","Cover library":"Библиотека обложек","Every cover you’ve stored":"Все сохранённые обложки",
 "Save & share":"Сохранить и поделиться","Back up or restore":"Резервная копия","Everything in one file":"Всё в одном файле","Export as CSV":"Экспорт в CSV","Open it in a spreadsheet":"Откройте в таблице","Print a list":"Печать списка","On paper or as a PDF":"На бумаге или в PDF",
 "Use on your phone":"На телефоне","Open it on the same Wi-Fi":"Откройте в той же сети Wi-Fi","Library folder":"Папка библиотеки","Share it between computers":"Общая для нескольких компьютеров",
-"Settings & help":"Настройки и помощь","Theme":"Тема","Beach, forest, galaxy and more":"Пляж, лес, галактика и другие","Language":"Язык","Automatic":"Автоматически","Rename":"Переименовать","Name your library":"Назовите свою библиотеку",
+"Settings & help":"Настройки и помощь","Theme":"Тема","Beach, forest, galaxy and more":"Пляж, лес, галактика и другие","Language":"Язык","Automatic":"Автоматически","Help translate…":"Помочь с переводом…","Rename":"Переименовать","Name your library":"Назовите свою библиотеку",
 "Install as app":"Установить как приложение","Its own window and icon":"Своё окно и значок","Update notices":"Уведомления об обновлениях","Checks GitHub once a day":"Проверяет GitHub раз в день","Keyboard shortcuts":"Сочетания клавиш","Press ? any time":"Нажмите ? в любой момент",
 "Report a problem":"Сообщить о проблеме","Opens a form on GitHub":"Открывает форму на GitHub","Source & downloads":"Исходный код и загрузки","· MIT":"· MIT",
 // ── statuses and filters

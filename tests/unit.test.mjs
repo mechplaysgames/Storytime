@@ -472,3 +472,15 @@ test('translations: German and Portuguese plurals', () => {
   assert.equal(de('Lord of the Flies'), null);
   assert.equal(pt('Lord of the Flies'), null);
 });
+
+test('translations: Italian plurals and Japanese word order', () => {
+  const it = language('it').tr, ja = language('ja').tr;
+  assert.equal(it('1 books'), '1 libro');
+  assert.equal(it('3 books'), '3 libri');
+  assert.equal(it('Showing 3 of 31 books'), '3 di 31 libri mostrati');
+  assert.equal(ja('3 books'), '3 冊');
+  assert.equal(ja('12 books finished in 2026'), '12 冊読了（2026年）');
+  assert.equal(ja('Filled in 4 details from Open Library.'), 'Open Library から 4 項目を補いました。');
+  assert.equal(it('Lord of the Flies'), null);
+  assert.equal(ja('Lord of the Flies'), null);
+});

@@ -22,7 +22,7 @@ SAME = {
     'Dropbox', 'Google Drive', 'OneDrive', 'Nextcloud', 'Syncthing', 'Flatseal', 'Open Library ↗', 'Kindle:', 'Kobo:',
     'Ctrl', 'Cmd', 'Shift', 'Enter', 'Esc', 'End', 'Aa', 'Storytime demo', 'Literata', 'Georgia', 'Palatino', 'Charter',
     'Merriweather', 'Atkinson Hyperlegible', 'Inter', 'Monospace', 'English', 'Español', 'Русский', 'Français',
-    'Deutsch', 'Português', 'Patio',
+    'Deutsch', 'Português', 'Italiano', '日本語', 'Patio',
 }
 
 COLLECT = r"""(()=>{window.__seen=window.__seen||new Set();const S=window.__seen;
