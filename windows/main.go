@@ -83,6 +83,121 @@ func fresh() {
 		loadDB()
 		ext++
 	}
+	mergeConflicts(false)
+}
+
+// When two computers change the shared library before the sync app has passed the changes on, the
+// sync app keeps one db.json and saves the other as a conflict copy ("db.sync-conflict-….json" from
+// Syncthing, "db (… conflicted copy …).json" from Dropbox or Nextcloud). Storytime merges those copies
+// back in: "_sync" in db.json records when each entry was last changed, and the later change wins.
+const syncKey = "_sync"
+
+var (
+	conflictRe = regexp.MustCompile(`(?i)^db[ .(_-].*conflict.*\.json$`)
+	lastMerge  time.Time
+)
+
+type syncMark [2]int64 // when (ms), and 1 if it was deleted
+
+func syncMarks(d map[string]json.RawMessage) map[string]syncMark {
+	m := map[string]syncMark{}
+	if raw, ok := d[syncKey]; ok {
+		json.Unmarshal(raw, &m)
+	}
+	return m
+}
+
+// bring theirs into ours, entry by entry, keeping the later change; returns how many entries changed
+func mergeDB(ours, theirs map[string]json.RawMessage) int {
+	so, st := syncMarks(ours), syncMarks(theirs)
+	paths := map[string]bool{}
+	for _, m := range []map[string]json.RawMessage{ours, theirs} {
+		for k := range m {
+			paths[k] = true
+		}
+	}
+	for _, m := range []map[string]syncMark{so, st} {
+		for k := range m {
+			paths[k] = true
+		}
+	}
+	delete(paths, syncKey)
+	changed := 0
+	for p := range paths {
+		ta, tb := so[p][0], st[p][0]
+		tv, inTheirs := theirs[p]
+		ov, inOurs := ours[p]
+		if tb > ta {
+			if inTheirs && st[p][1] == 0 {
+				if !inOurs || string(ov) != string(tv) {
+					ours[p] = tv
+					changed++
+				}
+			} else if inOurs {
+				delete(ours, p)
+				changed++
+			}
+			so[p] = st[p]
+		} else if ta == 0 && tb == 0 && inTheirs && !inOurs {
+			ours[p] = tv // neither side says when: keep it rather than lose it
+			changed++
+		}
+	}
+	ours[syncKey], _ = json.Marshal(so)
+	return changed
+}
+
+// merge any conflict copies of db.json in the library folder, then move them out of it (call with mu held)
+func mergeConflicts(force bool) int {
+	if !force && time.Since(lastMerge) < 5*time.Second {
+		return 0
+	}
+	lastMerge = time.Now()
+	ents, err := os.ReadDir(libDir)
+	if err != nil {
+		return 0
+	}
+	total, found := 0, false
+	keep := filepath.Join(dataDir, "sync-conflicts")
+	for _, e := range ents {
+		name := e.Name()
+		if e.IsDir() || !conflictRe.MatchString(name) {
+			continue
+		}
+		src := filepath.Join(libDir, name)
+		b, err := os.ReadFile(src)
+		if err != nil {
+			continue
+		}
+		theirs := map[string]json.RawMessage{}
+		if json.Unmarshal(b, &theirs) != nil {
+			continue // still being written, or not a library: leave it for next time
+		}
+		total += mergeDB(db, theirs)
+		found = true
+		os.MkdirAll(keep, 0o700)
+		dst := filepath.Join(keep, strconv.FormatInt(time.Now().Unix(), 10)+"-"+name)
+		if os.Rename(src, dst) != nil {
+			if copyFile(src, dst) == nil {
+				os.Remove(src)
+			}
+		}
+	}
+	if found {
+		if old, _ := os.ReadDir(keep); len(old) > 20 {
+			names := []string{}
+			for _, e := range old {
+				names = append(names, e.Name())
+			}
+			sort.Strings(names)
+			for _, n := range names[:len(names)-20] {
+				os.Remove(filepath.Join(keep, n))
+			}
+		}
+		saveDB()
+		ext++
+	}
+	return total
 }
 
 func libInfo() map[string]any {
@@ -598,7 +713,13 @@ func handler(w http.ResponseWriter, r *http.Request) {
 	case p == "/api/db" && r.Method == "GET":
 		mu.Lock()
 		fresh()
-		b, _ := json.Marshal(db)
+		out := make(map[string]json.RawMessage, len(db))
+		for k, v := range db {
+			if k != syncKey {
+				out[k] = v
+			}
+		}
+		b, _ := json.Marshal(out)
 		mu.Unlock()
 		send(w, 200, "application/json", b)
 	case p == "/api/quit" && r.Method == "POST":
@@ -618,17 +739,21 @@ func handler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		mu.Lock()
-		fresh() // changes synced in from another computer come first; ours go on top
+		fresh()                                             // changes synced in from another computer come first; ours go on top
+		marks, now := syncMarks(db), time.Now().UnixMilli() // when each entry changed here, for merging conflict copies
 		for _, op := range ops {
-			if op.Path == "" || len(op.Path) > 600 {
+			if op.Path == "" || len(op.Path) > 600 || op.Path == syncKey {
 				continue
 			}
 			if op.Op == "delete" {
 				delete(db, op.Path)
+				marks[op.Path] = syncMark{now, 1}
 			} else if op.Op == "set" {
 				db[op.Path] = op.Data
+				marks[op.Path] = syncMark{now, 0}
 			}
 		}
+		db[syncKey], _ = json.Marshal(marks)
 		saveDB()
 		mu.Unlock()
 		send(w, 200, "application/json", []byte("{}"))

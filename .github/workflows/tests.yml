@@ -51,7 +51,7 @@ jobs:
         run: ./build.sh
 
       - name: Windows code checks
-        run: cd windows && GOOS=windows go vet ./... && go vet ./...
+        run: cd windows && GOOS=windows go vet ./... && go vet ./... && go test ./...
 
       - name: AppImage opens and contains the app
         run: |

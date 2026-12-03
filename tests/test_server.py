@@ -146,7 +146,26 @@ class LibraryFolderTest(unittest.TestCase):
         # our own next change keeps theirs
         self.call("POST", "/api/db", [{"op": "set", "path": "books/c", "data": {"title": "Also mine"}}])
         with open(os.path.join(shared, "db.json")) as f:
-            self.assertEqual(sorted(json.load(f)), ["books/a", "books/b", "books/c"])
+            saved = json.load(f)
+        self.assertEqual(sorted(k for k in saved if k != "_sync"), ["books/a", "books/b", "books/c"])
+        self.assertIn("books/c", saved["_sync"])  # when each change was made here, for merging
+        # two computers changed it at once: the sync app kept a conflict copy, and Storytime merges it
+        later = int(time.time() * 1000) + 60000
+        theirs = {"books/a": {"title": "Changed on the laptop"}, "books/b": d["books/b"], "books/d": {"title": "New on the laptop"},
+                  "_sync": {"books/a": [later, 0], "books/d": [later, 0], "books/c": [later, 1], "books/b": [1, 0]}}
+        name = "db.sync-conflict-20261202-101010-LAPTOP.json"
+        with open(os.path.join(shared, name), "w") as f:
+            json.dump(theirs, f)
+        time.sleep(5.2)  # conflict copies are looked for every few seconds
+        _, db = self.call("GET", "/api/db")
+        self.assertNotIn("_sync", db)
+        self.assertEqual(db["books/a"]["title"], "Changed on the laptop")  # their later change wins
+        self.assertEqual(db["books/d"]["title"], "New on the laptop")
+        self.assertNotIn("books/c", db)                                   # deleted there later
+        self.assertEqual(db["books/b"]["title"], "From the laptop")
+        self.assertFalse(os.path.exists(os.path.join(shared, name)))       # moved out of the shared folder
+        self.assertTrue(any(n.endswith(name) for n in os.listdir(os.path.join(self.data, "sync-conflicts"))))
+        self.call("POST", "/api/db", [{"op": "set", "path": "books/c", "data": {"title": "Also mine"}}])
         st, out = self.call("POST", "/api/library", {"path": os.path.join(self.sync, "missing", "deeper"), "mode": "check"})
         self.assertEqual(st, 400)
         st, out = self.call("POST", "/api/library", {"mode": "default"})

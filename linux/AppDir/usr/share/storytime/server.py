@@ -138,6 +138,82 @@ def save_db():
                 pass
 
 
+# When two computers change the shared library before the sync app has passed the changes on, the
+# sync app keeps one db.json and saves the other as a conflict copy ("db.sync-conflict-….json" from
+# Syncthing, "db (… conflicted copy …).json" from Dropbox or Nextcloud). Storytime merges those copies
+# back in: "_sync" in db.json records when each entry was last changed, and the later change wins.
+SYNC = "_sync"
+CONFLICT_RE = re.compile(r"^db[ .(_-].*conflict.*\.json$", re.I)
+_last_merge = 0.0
+
+
+def stamp(path, deleted=False):
+    """Note that this entry was just changed here. Call with the lock held."""
+    DB.setdefault(SYNC, {})[path] = [int(time.time() * 1000), 1 if deleted else 0]
+
+
+def merge(ours, theirs):
+    """Bring theirs into ours, entry by entry, keeping the later change. Returns how many entries changed."""
+    so, st = ours.setdefault(SYNC, {}), theirs.get(SYNC) or {}
+    if not isinstance(st, dict):
+        st = {}
+    changed = 0
+    for path in (set(ours) | set(theirs) | set(so) | set(st)) - {SYNC}:
+        ta = (so.get(path) or [0])[0]
+        tb = (st.get(path) or [0])[0]
+        if tb > ta:
+            if path in theirs and not (st.get(path) or [0, 0])[1]:
+                if ours.get(path) != theirs[path]:
+                    ours[path] = theirs[path]
+                    changed += 1
+            elif path in ours:
+                del ours[path]
+                changed += 1
+            so[path] = st[path]
+        elif tb == 0 and ta == 0 and path in theirs and path not in ours:
+            ours[path] = theirs[path]   # neither side says when: keep it rather than lose it
+            changed += 1
+    return changed
+
+
+def merge_conflicts(force=False):
+    """Merge any conflict copies of db.json in the library folder, then move them out of it. Call with the lock held."""
+    global _last_merge, EXT
+    if not force and time.time() - _last_merge < 5:
+        return 0
+    _last_merge = time.time()
+    try:
+        names = [n for n in os.listdir(LIB) if CONFLICT_RE.match(n)]
+    except OSError:
+        return 0
+    total = 0
+    for name in sorted(names):
+        src = os.path.join(LIB, name)
+        try:
+            with open(src, encoding="utf-8") as f:
+                theirs = json.load(f)
+        except Exception:
+            continue   # still being written, or not a library: leave it for next time
+        if not isinstance(theirs, dict):
+            continue
+        total += merge(DB, theirs)
+        keep = os.path.join(DATA, "sync-conflicts")
+        os.makedirs(keep, exist_ok=True)
+        try:
+            shutil.move(src, os.path.join(keep, "%d-%s" % (int(time.time()), name)))
+        except OSError:
+            pass
+        for old in sorted(os.listdir(keep))[:-20]:
+            try:
+                os.remove(os.path.join(keep, old))
+            except OSError:
+                pass
+    if names:
+        save_db()
+        EXT += 1
+    return total
+
+
 def fresh():
     """If db.json was changed by something else since we last read it, read it again. Call with the lock held."""
     global DB, EXT
@@ -145,6 +221,7 @@ def fresh():
     if s is not None and s != DB_SIG:
         DB = load_db()
         EXT += 1
+    merge_conflicts()
 
 
 def lib_info():
@@ -457,7 +534,7 @@ class H(BaseHTTPRequestHandler):
         if p == "/api/db":
             with lock:
                 fresh()
-                return self._send(200, json.dumps(DB, ensure_ascii=False))
+                return self._send(200, json.dumps({k: v for k, v in DB.items() if k != SYNC}, ensure_ascii=False))
         if p == "/api/library":
             with lock:
                 return self._send(200, json.dumps(lib_info()))
@@ -506,12 +583,14 @@ class H(BaseHTTPRequestHandler):
                 fresh()  # changes synced in from another computer come first; ours go on top
                 for op in ops if isinstance(ops, list) else [ops]:
                     path = str(op.get("path", ""))
-                    if not path or len(path) > 600:
+                    if not path or len(path) > 600 or path == SYNC:
                         continue
                     if op.get("op") == "delete":
                         DB.pop(path, None)
+                        stamp(path, True)
                     elif op.get("op") == "set":
                         DB[path] = op.get("data")
+                        stamp(path)
                 save_db()
             return self._send(200, "{}")
         if p == "/api/library":

@@ -61,7 +61,7 @@ Each download's SHA-256 checksum is in `SHA256SUMS.txt` on the release page.
 - **Scan barcodes** with your webcam to add books, one or a whole shelf at a time.
 - **Share my year:** a picture of your year in books, ready to post.
 - **Use it on your phone:** open your library on a phone or tablet on the same Wi-Fi by scanning a QR code (desktop apps).
-- **One library on two computers:** keep it in a Syncthing, Dropbox, Nextcloud or OneDrive folder (desktop apps).
+- **One library on two computers:** keep it in a Syncthing, Dropbox, Nextcloud or OneDrive folder (desktop apps). If both computers save at once, Storytime merges the sync app's conflict copy back in, keeping the later change to each book (Syncthing, Dropbox and Nextcloud).
 - **Tags:** your own labels on books, to filter and search by.
 - **Audiobooks:** track them by hours and minutes listened.
 - **Kindle and Kobo highlights:** import them and your highlights and notes appear on each book.
