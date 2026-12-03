@@ -65,6 +65,9 @@ jobs:
       - name: Bundle the fonts
         run: python3 tools/fetch_fonts.py fonts
 
+      - name: Tools
+        run: python3 -m pip install --break-system-packages pillow || python3 -m pip install pillow
+
       - name: Build the Mac desktop app
         run: ./build.sh desktop-mac
 

@@ -87,6 +87,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Tools
+        run: python3 -m pip install --break-system-packages pillow || python3 -m pip install pillow
+
       - name: Build the Mac desktop app
         run: ./build.sh desktop-mac
 

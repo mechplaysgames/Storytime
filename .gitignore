@@ -12,3 +12,4 @@ linux/desktop/dist/
 linux/desktop/package-lock.json
 # the website, built by tools/make_site.py
 _site/
+linux/desktop/icon.icns

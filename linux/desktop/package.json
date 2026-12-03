@@ -63,7 +63,7 @@
         }
       ],
       "category": "public.app-category.productivity",
-      "icon": "icon.png",
+      "icon": "icon.icns",
       "identity": "-",
       "hardenedRuntime": false,
       "x64ArchFiles": "Contents/Resources/storytime-server",

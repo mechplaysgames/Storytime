@@ -73,6 +73,8 @@ if [ "$target" = "desktop-mac" ]; then
   (cd windows && GOOS=darwin GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o ../linux/desktop/server/storytime-server-amd64 .)
   lipo -create -output linux/desktop/server/storytime-server linux/desktop/server/storytime-server-arm64 linux/desktop/server/storytime-server-amd64
   rm linux/desktop/server/storytime-server-arm64 linux/desktop/server/storytime-server-amd64
+  # the Mac icon file, made from the 256-pixel icon (electron-builder won't scale up a PNG); needs Pillow
+  python3 -c "import sys; sys.path.insert(0, 'tools'); from make_macapp import icns; open('linux/desktop/icon.icns', 'wb').write(icns('linux/desktop/icon.png'))"
   (cd linux/desktop && npm install --no-audit --no-fund && npx electron-builder --mac dmg --universal --publish never)
   cp linux/desktop/dist/Storytime-Desktop-macOS.dmg dist/
   echo "Built dist/Storytime-Desktop-macOS.dmg"
