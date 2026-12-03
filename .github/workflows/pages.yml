@@ -18,7 +18,7 @@ on:
       - ".github/workflows/pages.yml"
 
 permissions:
-  contents: read
+  contents: read   # also lets it download the latest release's .flatpak
   pages: write
   id-token: write
 
@@ -33,6 +33,23 @@ jobs:
       - uses: actions/checkout@v5
       - name: Build the site and demo
         run: python3 tools/make_site.py _site
+
+      - name: The Flatpak repository (flatpak/repo), made from the latest release's .flatpak
+        continue-on-error: true   # the website still goes up if this part fails
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq flatpak ostree >/dev/null
+          if gh release download --repo "$GITHUB_REPOSITORY" --pattern Storytime-x86_64.flatpak --dir "$RUNNER_TEMP"; then
+            ostree init --mode=archive-z2 --repo=_site/flatpak/repo
+            flatpak build-import-bundle _site/flatpak/repo "$RUNNER_TEMP/Storytime-x86_64.flatpak"
+            flatpak build-update-repo --title=Storytime --prune _site/flatpak/repo
+            # check it works the way people will use it
+            flatpak --user remote-add --no-gpg-verify check "file://$PWD/_site/flatpak/repo"
+            flatpak --user remote-ls check | grep io.github.mechplaysgames.Storytime
+          else
+            echo "::warning::No release has a .flatpak yet, so the site has no Flatpak repository this time."
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

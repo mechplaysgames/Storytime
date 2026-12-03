@@ -24,7 +24,14 @@ Get the latest version from **[Releases](https://github.com/mechplaysgames/Story
 
 No installer is needed. Your library is stored on your computer, not online.
 
-**Linux:** make the file executable, then double-click it, or run `chmod +x Storytime-x86_64.AppImage && ./Storytime-x86_64.AppImage`. It opens in an app window if you have Chrome, Chromium, Brave, Edge or Vivaldi, including Flatpak versions, and in your default browser otherwise. To use the Flatpak instead, run `flatpak install --user Storytime-x86_64.flatpak` and open Storytime from your app menu. It uses the same library as the AppImages (`~/.local/share/storytime`), and you update it by installing the newer file the same way. All three Linux versions share one library, so you can switch between them. The small one opens in a browser; the Desktop one is a normal program with its own window and taskbar icon.
+**Linux:** make the file executable, then double-click it, or run `chmod +x Storytime-x86_64.AppImage && ./Storytime-x86_64.AppImage`. It opens in an app window if you have Chrome, Chromium, Brave, Edge or Vivaldi, including Flatpak versions, and in your default browser otherwise. To use the Flatpak instead, add Storytime's own Flatpak repository once; then `flatpak update`, or your software centre, keeps it up to date:
+
+```
+flatpak remote-add --user --no-gpg-verify --if-not-exists storytime https://mechplaysgames.github.io/Storytime/flatpak/repo
+flatpak install --user storytime io.github.mechplaysgames.Storytime
+```
+
+Opening the downloaded `Storytime-x86_64.flatpak` sets up the same updates. The Flatpak uses the same library as the AppImages (`~/.local/share/storytime`). All three Linux versions share one library, so you can switch between them. The small one opens in a browser; the Desktop one is a normal program with its own window and taskbar icon.
 
 To add the small one to your app menu, run it once with `--install` (`--uninstall` takes it out again), or use [Gear Lever](https://flathub.org/apps/it.mijorus.gearlever) or AppImageLauncher. Gear Lever can also update Storytime for you, because the AppImage carries its update information.
 

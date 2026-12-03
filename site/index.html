@@ -88,6 +88,7 @@ footer a{color:var(--mut)}
  .hero{padding-top:20px}
 }
 .tour{display:block;width:100%;height:auto;margin-top:28px;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.18);background:#eee}
+pre.cmd{background:var(--card,#f4efe7);border:1px solid var(--line,#e6ddd0);border-radius:10px;padding:10px 12px;overflow-x:auto;font-size:13px;line-height:1.5;margin:6px 0 10px}pre.cmd code{background:none;padding:0}
 </style>
 </head>
 <body>
@@ -217,7 +218,11 @@ footer a{color:var(--mut)}
   </div>
   <details class="how">
    <summary>First time opening it? Your system may ask you to confirm</summary>
-   <p><b>Linux:</b> make the file executable, then double-click it, or run <code>chmod +x Storytime-Desktop-x86_64.AppImage</code>. <a href="https://flathub.org/apps/it.mijorus.gearlever">Gear Lever</a> can add it to your app menu and keep it up to date. For the Flatpak, run <code>flatpak install --user Storytime-x86_64.flatpak</code>.</p>
+   <p><b>Linux:</b> make the file executable, then double-click it, or run <code>chmod +x Storytime-Desktop-x86_64.AppImage</code>. <a href="https://flathub.org/apps/it.mijorus.gearlever">Gear Lever</a> can add it to your app menu and keep it up to date.</p>
+   <p><b>Flatpak:</b> add Storytime's own Flatpak repository once, and <code>flatpak update</code> (or your software centre) keeps it up to date:</p>
+   <pre class="cmd"><code>flatpak remote-add --user --no-gpg-verify --if-not-exists storytime https://mechplaysgames.github.io/Storytime/flatpak/repo
+flatpak install --user storytime io.github.mechplaysgames.Storytime</code></pre>
+   <p>Or download the <a href="https://github.com/mechplaysgames/Storytime/releases/latest/download/Storytime-x86_64.flatpak">.flatpak file</a> and open it: it sets up the same updates.</p>
    <p><b>Windows:</b> Storytime isn't code-signed yet, so Windows shows "Windows protected your PC" the first time. Choose <b>More info → Run anyway</b>.</p>
    <p><b>Mac:</b> Storytime isn't notarized by Apple yet, so macOS says it can't check it for malware. Choose <b>Done</b>, then go to <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b> next to Storytime.</p>
    <p>Every release lists its files' checksums in <code>SHA256SUMS.txt</code> on the <a href="https://github.com/mechplaysgames/Storytime/releases/latest">release page</a>.</p>

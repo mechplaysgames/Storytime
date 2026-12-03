@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: write
+  actions: write   # to republish the website (and its Flatpak repository) once the release has its files
 
 jobs:
   mac:
@@ -90,6 +91,12 @@ jobs:
           upload-artifact: false
           mirror-screenshots-url: https://dl.flathub.org/media
 
+      - name: Point the bundle at Storytime's Flatpak repository, so installing it also sets up updates
+        run: |
+          flatpak build-bundle --repo-url=https://mechplaysgames.github.io/Storytime/flatpak/repo/ \
+            --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
+            repo Storytime-x86_64.flatpak io.github.mechplaysgames.Storytime master
+
       - uses: actions/upload-artifact@v6
         with:
           name: storytime-flatpak
@@ -150,6 +157,12 @@ jobs:
           if [ -f dist/Storytime-x86_64.flatpak ]; then files="$files dist/Storytime-x86_64.flatpak"; else echo "::warning::No Flatpak this time. Re-run the failed Flatpak job to add it."; fi
           if [ -f dist/Storytime-macOS.dmg ]; then files="$files dist/Storytime-macOS.dmg"; else echo "::warning::No Mac app this time (no Mac machine was free). Re-run the failed Mac job to add it."; fi
           gh release upload "$TAG" $files --clobber
+
+      - name: Republish the website, so its Flatpak repository has this version
+        if: github.event_name == 'release' || inputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
 
       - uses: actions/upload-artifact@v6
         with:

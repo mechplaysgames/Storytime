@@ -1,0 +1,7 @@
+[Flatpak Repo]
+Title=Storytime
+Url=https://mechplaysgames.github.io/Storytime/flatpak/repo/
+Homepage=https://mechplaysgames.github.io/Storytime/
+Comment=Catalog, track and read your books
+Description=Storytime's own Flatpak repository: add it once and flatpak update keeps Storytime current.
+Icon=https://mechplaysgames.github.io/Storytime/icon.png
