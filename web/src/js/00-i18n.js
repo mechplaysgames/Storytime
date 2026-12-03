@@ -92,8 +92,10 @@ const I18N=(()=>{
    else if(m.type==='attributes'&&!skip(m.target)){const v=m.target.getAttribute(m.attributeName);if(v){const t=tr(v);if(t!=null&&t!==v)m.target.setAttribute(m.attributeName,t)}}
   }}finally{obs.takeRecords();busy=false}
  }
+ let loaded=false;
+ const ensure=()=>{if(!loaded){loaded=true;lang=pick();load(lang)}};
  function start(){
-  lang=pick();load(lang);
+  ensure();
   document.documentElement.lang=lang;
   if(!dict)return;
   walk(document.body);const tt=tr(document.title);if(tt)document.title=tt;
@@ -114,8 +116,8 @@ const I18N=(()=>{
   // the language's letters aren't all in the heading font, so the reader's fonts (Literata) are loaded too
   get needsFonts(){return !!(dict&&I18N_LANGS[lang]&&I18N_LANGS[lang].fonts)},
   // the locale for dates: the chosen language, or the computer's own when it's English
-  get locale(){const l=dict?lang:pick();return l==='en'||!I18N_LANGS[l]?undefined:l},
-  t:s=>{const r=tr(String(s));return r==null?s:r},
+  get locale(){ensure();const l=lang;return l==='en'||!I18N_LANGS[l]?undefined:l},
+  t:s=>{ensure();const r=tr(String(s));return r==null?s:r},
   list:()=>[['en','English'],...Object.entries(I18N_LANGS).map(([k,L])=>[k,L.name])],
   set(code){try{code==='auto'?localStorage.removeItem(KEY):localStorage.setItem(KEY,code)}catch(e){}location.reload()},
   chosen(){try{return localStorage.getItem(KEY)||'auto'}catch(e){return 'auto'}},

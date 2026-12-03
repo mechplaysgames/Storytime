@@ -44,7 +44,7 @@ tests/              tests for the page's logic and the servers
 
 Storytime is written in English, and the words on screen are swapped for another language as they appear. Each language is one file in `web/src/lang/`, such as `es.js` for Spanish. Book titles, authors and anything people type are never changed.
 
-**To fix a translation**, find the English text in the language's file and change the text after the colon. The Spanish, Russian and French were made by machine with Claude and haven't been checked by native speakers yet, so corrections are very welcome. Small fixes can be suggested in [Discussions](https://github.com/mechplaysgames/Storytime/discussions) if you'd rather not open a pull request.
+**To fix a translation**, find the English text in the language's file and change the text after the colon. The Spanish, Russian, French, German and Portuguese were made by machine with Claude and haven't been checked by native speakers yet, so corrections are very welcome. Small fixes can be suggested in [Discussions](https://github.com/mechplaysgames/Storytime/discussions) if you'd rather not open a pull request.
 
 **To add a language**, copy `es.js` to a file named after the language's two-letter code (`fr.js`, `de.js`), change `I18N_LANGS.es` and `name` at the top, translate the text on the right of each line, and add the file to `web/src/order.txt` under `lang/es.js`. It then appears under **More → Language**, and is chosen automatically for people whose computer uses that language.
 
@@ -53,7 +53,7 @@ The file has two parts:
 - `strings` are whole pieces of text: `"Add a book":"Añadir un libro"`.
 - `patterns` are text with something filled in. In the English, `{n}` stands for a number, `{d}` for a date and `{}` for anything else: `"Show {n} more":"Mostrar {} más"`. In your translation, `{}` puts the pieces back in the same order; use `{1}`, `{2}` and so on to put them in a different order. Where a word changes with the number, list its forms after the piece's number, in the order one, few, many: `"{n} books":"{} {1|книга|книги|книг}"` gives 1 книга, 3 книги, 5 книг (see `ru.js`). Prefer `{n}` and `{d}` over `{}`, so a book title can't be mistaken for one of these.
 
-To see what still shows in English, open Storytime in your language and look around; then run `node --test tests/` to check the file. Dates and month names follow the chosen language by themselves. If the language's letters aren't in the heading font (Young Serif has no Cyrillic, for example), add `fonts:true` after its `name`, as `ru.js` does, so headings use Literata instead. The Desktop app's menu and the few pages the server shows by itself have their own short lists of text, in `linux/desktop/main.js`, `windows/main.go` and `linux/AppDir/usr/share/storytime/server.py`.
+To see what still shows in English, run `python3 tools/check_translations.py`: it opens the demo, goes through every page and dialog, and lists any text a language has no entry for (it runs on every push too). Then `node --test tests/` checks the files themselves. Dates and month names follow the chosen language by themselves. If the language's letters aren't in the heading font (Young Serif has no Cyrillic, for example), add `fonts:true` after its `name`, as `ru.js` does, so headings use Literata instead. The Desktop app's menu and the few pages the server shows by itself have their own short lists of text, in `linux/desktop/main.js`, `windows/main.go` and `linux/AppDir/usr/share/storytime/server.py`.
 
 ## Privacy
 

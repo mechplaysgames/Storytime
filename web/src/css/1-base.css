@@ -339,6 +339,7 @@ td .bar{margin-top:6px;max-width:140px;height:5px}
 .yh{padding:16px 18px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
 .yh.big{background:var(--wood);color:#f4eadf;border-color:transparent}
 .yh b{display:block;font:clamp(30px,4vw,44px)/1 "Young Serif","Literata",serif;white-space:nowrap}.yh span{font-size:14px;color:var(--mut)}.yh.big span{color:#e2cfbd}
+.yh b .u{font-style:normal;font-size:.5em;margin-left:.08em}
 .yh small{display:block;font-size:12px;color:var(--mut);margin-top:4px}.yh.big small{color:#d9c3ad}
 .ygoal{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:16px;padding:12px 16px;border:1px solid var(--line);border-radius:14px}
 .ygoal .bar{flex:1 1 220px;height:12px}.ygoal input{width:90px}.ygoal b{font-variant-numeric:tabular-nums}
@@ -551,3 +552,5 @@ button.sm{min-height:36px;padding:0 12px;font-size:14px}
 @media(prefers-reduced-motion:reduce){.spine{transition:none}}
 
 .sharecred{margin:12px 0 4px;font-size:15px}
+/* long single words in some languages (German "Durchschnittsbewertung") break with a hyphen instead of running out of their tile */
+.stat span,.yh span,.yh small,.sgt span{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;min-width:0}

@@ -461,3 +461,14 @@ test('translations: French uses the singular for 0 and 1', () => {
   assert.equal(tr('Showing 3 of 31 books'), '3 sur 31 livres');
   assert.equal(tr('Lord of the Flies'), null);
 });
+
+test('translations: German and Portuguese plurals', () => {
+  const de = language('de').tr, pt = language('pt').tr;
+  assert.equal(de('1 books'), '1 Buch');
+  assert.equal(de('0 books'), '0 Bücher');
+  assert.equal(de('Showing 3 of 31 books'), '3 von 31 Büchern');
+  assert.equal(pt('1 books'), '1 livro');
+  assert.equal(pt('2 books'), '2 livros');
+  assert.equal(de('Lord of the Flies'), null);
+  assert.equal(pt('Lord of the Flies'), null);
+});

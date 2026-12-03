@@ -203,7 +203,9 @@ const pct=b=>{if(b.status==='read')return 100;const p=Number(b.progress)||0;
 const pctTxt=b=>Math.round(pct(b))+'%';
 const progTxt=b=>b.mode==='percent'?`${Math.round(b.progress||0)}%`:b.mode==='time'?(b.mins?`${hm(b.progress||0)} of ${hm(b.mins)}`:`${hm(b.progress||0)} in`):(b.pages?`p. ${b.progress||0} of ${b.pages}`:`p. ${b.progress||0}`);
 // audiobook times: minutes ↔ "4h 12m"; typed as "4:12", "4h 12m", "45m" or plain minutes
-const hm=m=>{m=Math.max(0,Math.round(m||0));const h=Math.floor(m/60),r=m%60;return h?(r?`${h}h ${r}m`:`${h}h`):`${r}m`};
+// hours and minutes, with the units in the chosen language ("unit:h" and "unit:m" in its file)
+const hmU=(k,en)=>{const t=_t('unit:'+k);return t==='unit:'+k?en:t};
+const hm=m=>{m=Math.max(0,Math.round(m||0));const h=Math.floor(m/60),r=m%60,H=hmU('h','h'),M=hmU('m','m');return h?(r?`${h}${H} ${r}${M}`:`${h}${H}`):`${r}${M}`};
 const hmc=m=>{m=Math.max(0,Math.round(m||0));return `${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`};
 function parseHM(v){const s=String(v??'').trim().toLowerCase();if(!s)return 0;
  let m=s.match(/^(\d+):(\d{1,2})(?::\d{1,2})?$/);if(m)return +m[1]*60+ +m[2];

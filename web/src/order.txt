@@ -9,6 +9,8 @@ js/00-i18n.js
 lang/es.js
 lang/ru.js
 lang/fr.js
+lang/de.js
+lang/pt.js
 js/01-core.js
 js/02-library.js
 js/03-editor-covers.js

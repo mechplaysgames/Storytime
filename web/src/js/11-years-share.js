@@ -51,7 +51,7 @@ function renderYears(){
   ['',st.pages?Math.round(st.pages/doy).toLocaleString():'0','pages a day','on average'],
   ['',st.avgLen?ap(st.avgLen,st.lenEst):'—','average length','pages per finished book'],
   ['',st.avgR?st.avgR.toFixed(2)+' ★':'—','average rating',`${st.fin.filter(b=>b.rating>0).length} rated`]
- ].map(([c,v,l,sm])=>`<div class="yh ${c}"><b>${v}</b><span>${esc(l)}</span>${sm?`<small>${esc(sm)}</small>`:''}</div>`).join('');
+ ].map(([c,v,l,sm])=>`<div class="yh ${c}"><b>${/^\d/.test(v)&&/\p{L}/u.test(v)&&!/</.test(v)?String(v).replace(/\p{L}[\p{L}.]*/gu,'<i class="u">$&</i>'):v}</b><span>${esc(l)}</span>${sm?`<small>${esc(sm)}</small>`:''}</div>`).join('');
  // goal
  const goal=+goals[yView]||0;
  if(goal&&!goalEdit){const done=st.fin.length,exp=isCur?goal*doy/(Y%4===0?366:365):goal,ahead=Math.round(done-exp);

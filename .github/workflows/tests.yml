@@ -29,6 +29,12 @@ jobs:
       - name: Website and demo build
         run: python3 tools/make_site.py /tmp/site
 
+      - name: Every language translates everything on screen
+        # opens the demo in Chrome (already on GitHub's machines) and checks each file in web/src/lang/
+        run: |
+          python3 -m pip install --quiet playwright
+          python3 tools/check_translations.py /tmp/site
+
       - name: Page logic (author names, ebook limits, version check)
         run: node --test tests/*.test.mjs
 
