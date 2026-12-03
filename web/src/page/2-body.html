@@ -17,7 +17,7 @@
       <div class="mgrp" role="group" aria-labelledby="mg0"><div class="mgh" id="mg0">Add books</div>
        <button type="button" class="mi" id="scanBtn" role="menuitem">Scan barcodes<small>Hold books up to your camera</small></button>
        <button type="button" class="mi" id="importBtn" role="menuitem">Import a list<small>Goodreads, StoryGraph, Calibre, CSV</small></button>
-       <label class="mi" id="ebHead" role="menuitem"><input type="file" id="ebMany" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,.txt,application/epub+zip,application/pdf,application/x-mobipocket-ebook,text/plain" multiple hidden>Add ebook files<small>EPUB, PDF, Kindle</small></label>
+       <label class="mi" id="ebHead" role="menuitem"><input type="file" id="ebMany" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,.txt,.cbz,application/epub+zip,application/pdf,application/x-mobipocket-ebook,text/plain" multiple hidden>Add ebook files<small>EPUB, PDF, Kindle</small></label>
        <button type="button" class="mi" id="absBtn" role="menuitem" hidden>Import from Audiobookshelf<small>Audiobooks and listening progress</small></button>
        <button type="button" class="mi" id="kinBtn" role="menuitem">Import highlights<small>From a Kindle or Kobo</small></button>
       </div>
@@ -213,7 +213,7 @@
   </div>
   <div><div class="lblrow"><label for="author">Author</label><button type="button" class="lnk" data-entopen="authors">Author page</button></div><input id="author" autocomplete="off" list="authorList"><datalist id="authorList"></datalist></div>
   <div><div class="lblrow"><label for="isbn">ISBN</label><button type="button" class="lnk" id="isbnScan" title="Scan the barcode on the back of the book with your camera">📷 Scan barcode</button></div><input id="isbn" inputmode="numeric" autocomplete="off"></div>
-  <div class="full fillrow" id="webRow"><span class="filllbl">Fill in details from</span><div class="acts"><button type="button" class="sm" id="netFill" hidden>The internet</button><button type="button" class="sm" id="webBtn">A web page</button><label class="btn filebtn sm"><input type="file" id="ebFile" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,application/epub+zip,application/pdf,application/x-mobipocket-ebook" hidden>An ebook file</label><button type="button" class="sm" id="aiBtn" hidden>Claude</button></div>
+  <div class="full fillrow" id="webRow"><span class="filllbl">Fill in details from</span><div class="acts"><button type="button" class="sm" id="netFill" hidden>The internet</button><button type="button" class="sm" id="webBtn">A web page</button><label class="btn filebtn sm"><input type="file" id="ebFile" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,.cbz,application/epub+zip,application/pdf,application/x-mobipocket-ebook" hidden>An ebook file</label><button type="button" class="sm" id="aiBtn" hidden>Claude</button></div>
    <p class="hint fillmsg"><span id="webMsg"></span><span id="aiMsg"></span></p></div>
   <div id="aiRow" hidden></div>
   <div><label for="genre">Genre</label><select id="genre"></select><datalist id="genres"></datalist></div>
@@ -263,7 +263,7 @@
  </div>
  <div class="rdrow" id="rdRow" hidden><div><b>Read in Storytime</b><p class="hint" id="rdFileTxt"></p></div>
   <button type="button" class="pri" id="rdOpen">📖 Read</button>
-  <label class="lnk" id="rdAttachL" style="cursor:pointer">Attach file<input type="file" id="rdAttach" accept=".epub,.txt,application/epub+zip,text/plain" hidden></label>
+  <label class="lnk" id="rdAttachL" style="cursor:pointer">Attach file<input type="file" id="rdAttach" accept=".epub,.txt,.cbz,.pdf,application/epub+zip,text/plain,application/pdf,application/vnd.comicbook+zip" hidden></label>
   <button type="button" class="lnk" id="rdRemove">Remove file</button></div>
  <div class="row">
   <button type="button" id="delBtn" hidden>Remove from library</button>
@@ -478,7 +478,7 @@
   <button type="button" class="rdib" data-panel="search" aria-pressed="false" title="Search (/)" aria-label="Search">⌕</button>
   <button type="button" class="rdib" data-panel="notes" aria-pressed="false" title="Highlights &amp; notes" aria-label="Highlights and notes">✎</button>
   <button type="button" class="rdib" data-panel="marks" aria-pressed="false" title="Bookmarks" aria-label="Bookmarks">⚑</button>
-  <button type="button" class="rdib" id="rdSpeak" aria-pressed="false" title="Read aloud" aria-label="Read aloud">🔊</button>
+  <button type="button" class="rdib" id="rdSpeak" aria-pressed="false" title="Read aloud (R)" aria-label="Read aloud">🔊</button>
   <button type="button" class="rdib" id="rdFull" title="Full screen (F)" aria-label="Full screen">⛶</button>
   <button type="button" class="rdib rdaa" id="rdAa" aria-pressed="false" title="Text and layout" aria-label="Text and layout settings"><span>A</span>a</button>
   <button type="button" class="rdib rdmark" id="rdMark" aria-pressed="false" title="Bookmark this page (B)" aria-label="Bookmark this page"></button>
@@ -494,7 +494,7 @@
  <div class="rdbar rdbot">
   <span class="rdchap" id="rdChap" data-noi18n></span>
   <input type="range" id="rdSlider" min="0" max="1000" value="0" aria-label="Place in the book">
-  <span class="rdpct" id="rdPct">0%</span>
+  <button type="button" class="rdpct" id="rdPct" title="Go to (G)" aria-label="Go to a page, percentage or chapter">0%</button>
   <div class="rdinfo"><span id="rdPageInfo"></span><span id="rdTime"></span></div>
  </div>
  <aside class="rdpanel" id="rdPanel" hidden>
@@ -502,7 +502,9 @@
   <div class="rdpbody" id="rdPanelBody"></div>
  </aside>
  <div class="rdpop" id="rdPop" hidden></div>
- <div class="rdend" id="rdEnd" hidden><b>You’ve reached the end.</b><span>How was it?</span><div class="row"><button type="button" class="pri" id="rdEndDone">Mark as finished</button><button type="button" id="rdEndClose">Close the book</button></div></div>
+ <div class="rdauto" id="rdAuto" hidden role="group" aria-label="Auto-scroll"><span>Auto-scroll</span><button type="button" id="rdAutoSlow" aria-label="Slower" title="Slower">−</button><b id="rdAutoSpd" aria-live="polite">4</b><button type="button" id="rdAutoFast" aria-label="Faster" title="Faster">+</button><button type="button" id="rdAutoPause" aria-label="Pause" title="Pause">❚❚</button><button type="button" id="rdAutoStop" aria-label="Stop auto-scroll" title="Stop (A)">✕</button></div>
+  <div class="rdkeys" id="rdKeys" hidden role="dialog" aria-modal="true" aria-labelledby="rdKeysT"><div class="card"><h2 id="rdKeysT">Keyboard shortcuts</h2><table><tbody></tbody></table><div class="row"><button type="button" id="rdKeysClose" style="margin-left:auto">Close</button></div></div></div>
+  <div class="rdend" id="rdEnd" hidden><b>You’ve reached the end.</b><span>How was it?</span><div class="row"><button type="button" class="pri" id="rdEndDone">Mark as finished</button><button type="button" id="rdEndClose">Close the book</button></div></div>
 </div>
 <div class="modal" id="themeDlg" role="dialog" aria-modal="true" aria-labelledby="thTitle" style="z-index:26"><div class="card">
  <h2 id="thTitle">Theme</h2>

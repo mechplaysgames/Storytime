@@ -52,6 +52,11 @@ jobs:
           python3 tools/check_translations.py /tmp/site
 
 
+      - name: The reader (EPUB, comics, PDF, read aloud, look-up, export, go to, auto-scroll)
+        run: |
+          python3 -m pip install --quiet reportlab pillow
+          python3 tools/check_reader.py
+
       - name: Page logic (author names, ebook limits, version check)
         run: node --test tests/*.test.mjs
 
@@ -76,6 +81,8 @@ jobs:
           done
           "$GITHUB_WORKSPACE/dist/Storytime-x86_64.AppImage" --appimage-updateinformation | grep -q '^gh-releases-zsync|mechplaysgames|Storytime|latest|'
           test -f squashfs-root/usr/share/storytime/fonts/ui.css
+          test -f squashfs-root/usr/share/storytime/fonts/od-400-normal.woff2
+          test -f squashfs-root/usr/share/storytime/fonts/pdf-min.mjs
           ! grep -q fonts.googleapis.com squashfs-root/usr/share/storytime/index.html
 
   desktop:

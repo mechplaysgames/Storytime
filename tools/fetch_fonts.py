@@ -5,6 +5,8 @@ usage: fetch_fonts.py OUT_DIR
 
 Writes OUT_DIR/ui.css, OUT_DIR/reader.css, the .woff2 files they use and
 OUT_DIR/LICENSES.txt (every font here is under the SIL Open Font License 1.1).
+Also fetches OpenDyslexic (from Fontsource) and the PDF.js viewer the reader
+uses for PDFs (Apache License 2.0), so both work offline in the desktop apps.
 Needs network access; build.sh carries on without it and the apps then load
 the fonts from Google as before.
 """
@@ -20,6 +22,13 @@ LICENSES = {
     "Merriweather": "merriweather", "Atkinson Hyperlegible": "atkinsonhyperlegible",
     "Inter": "inter", "JetBrains Mono": "jetbrainsmono",
 }
+# OpenDyslexic isn't on Google Fonts; Fontsource serves it (SIL Open Font License 1.1)
+OD = "https://cdn.jsdelivr.net/fontsource/fonts/opendyslexic@5.3.0/latin-%s-%s.woff2"
+OD_LICENSE = "https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5.2.5/LICENSE"
+# PDF.js, for reading PDFs (Apache License 2.0)
+PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/"
+PDFJS_FILES = {"pdf-min.mjs": "build/pdf.min.mjs", "pdf-worker.mjs": "build/pdf.worker.min.mjs"}
+PDFJS_LICENSE = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/LICENSE"
 # keep the alphabets the app is likely to meet; skips e.g. Vietnamese-only and symbol subsets
 KEEP = {"latin", "latin-ext", "cyrillic", "cyrillic-ext", "greek", "greek-ext", "vietnamese"}
 # a current browser's user agent, so Google serves woff2
@@ -64,12 +73,42 @@ def main():
         css = localise(get(url).decode("utf-8"), out)
         with open(os.path.join(out, name), "w", encoding="utf-8") as f:
             f.write(css)
+    # OpenDyslexic, added to the reader's fonts
+    faces = []
+    for w in ("400", "700"):
+        for st in ("normal", "italic"):
+            name = "od-%s-%s.woff2" % (w, st)
+            data = get(OD % (w, st))
+            if data[:4] != b"wOF2":
+                raise SystemExit("not a woff2 file: " + OD % (w, st))
+            with open(os.path.join(out, name), "wb") as f:
+                f.write(data)
+            faces.append("@font-face{font-family:'OpenDyslexic';font-style:%s;font-weight:%s;font-display:swap;src:url(/fonts/%s) format('woff2')}" % (st, w, name))
+    with open(os.path.join(out, "reader.css"), "a", encoding="utf-8") as f:
+        f.write("\n".join(faces) + "\n")
+    # PDF.js: optional, the app falls back to loading it from the web
+    extra = []
+    try:
+        for name, path in PDFJS_FILES.items():
+            data = get(PDFJS + path)
+            if b"pdfjs" not in data[:200000].lower() and b"pdf.js" not in data[:200000].lower():
+                raise ValueError("unexpected content for " + path)
+            with open(os.path.join(out, name), "wb") as f:
+                f.write(data)
+        extra.append("=" * 72 + "\nPDF.js (pdf-min.mjs, pdf-worker.mjs) - Apache License 2.0\n" + "=" * 72 + "\n\n" + get(PDFJS_LICENSE).decode("utf-8").strip() + "\n")
+    except Exception as e:  # noqa: BLE001
+        print("warning: PDF.js not bundled (%s); PDFs will load it from the web" % e)
+    try:
+        od = get(OD_LICENSE).decode("utf-8").strip()
+    except Exception:  # noqa: BLE001
+        od = "OpenDyslexic by Abbie Gonzalez, licensed under the SIL Open Font License 1.1 (https://openfontlicense.org)."
+    extra.insert(0, "=" * 72 + "\nOpenDyslexic\n" + "=" * 72 + "\n\n" + od + "\n")
     parts = []
     for fam, folder in LICENSES.items():
         txt = get("https://raw.githubusercontent.com/google/fonts/main/ofl/%s/OFL.txt" % folder).decode("utf-8")
         parts.append("=" * 72 + "\n" + fam + "\n" + "=" * 72 + "\n\n" + txt.strip() + "\n")
     with open(os.path.join(out, "LICENSES.txt"), "w", encoding="utf-8") as f:
-        f.write("Fonts bundled with Storytime. Each is licensed under the SIL Open Font License 1.1.\n\n" + "\n\n".join(parts))
+        f.write("Fonts bundled with Storytime. Each is licensed under the SIL Open Font License 1.1.\n\n" + "\n\n".join(parts + extra))
     n = len([x for x in os.listdir(out) if x.endswith(".woff2")])
     size = sum(os.path.getsize(os.path.join(out, x)) for x in os.listdir(out))
     print("fonts: %d files, %.1f MB in %s" % (n, size / 1e6, out))

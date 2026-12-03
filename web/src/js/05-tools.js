@@ -60,7 +60,8 @@ async function bulkApply(fn,msg){
 $('selTog').onclick=()=>{selMode=!selMode;if(!selMode)selIds.clear();render()};
 $('bulkDone').onclick=()=>{selMode=false;selIds.clear();render()};
 $('bulkAll').onclick=()=>{const all=view().map(b=>b.id),every=all.every(id=>selIds.has(id));all.forEach(id=>every?selIds.delete(id):selIds.add(id));render()};
-$('bulkSt').onchange=()=>{const st=$('bulkSt').value;if(!st)return;bulkApply(b=>{const x={...b,status:st};if(st==='read'&&!b.finished)x.finished=today();if(st==='tbr'&&b.queue==null)x.queue=endOfQueue();return x},n=>`Moved ${n} book${n===1?'':'s'} to ${STATUS[st]}.`)};
+$('bulkSt').onchange=()=>{const st=$('bulkSt').value;if(!st)return;bulkApply(b=>{let x={...b,status:st};if(st==='read'&&!b.finished)x.finished=today();
+  if(b.status==='read'&&st!=='read'&&st!=='dnf'&&st!=='lent')x=notReadOf(b,st);if(st==='tbr'&&b.queue==null)x.queue=endOfQueue();return x},n=>`Moved ${n} book${n===1?'':'s'} to ${STATUS[st]}.`)};
 $('bulkGenre').onchange=()=>{const g=$('bulkGenre').value;if(!g)return;bulkApply(b=>({...b,genre:g}),n=>`Set the genre of ${n} book${n===1?'':'s'} to ${g}.`)};
 $('bulkTagAdd').onclick=()=>{const t=cleanTags($('bulkTag').value);if(!t.length){$('bulkTag').focus();return}bulkApply(b=>({...b,tags:cleanTags([...(b.tags||[]),...t])}),n=>`Tagged ${n} book${n===1?'':'s'} “${t.join(', ')}”.`)};
 $('bulkTagRm').onclick=()=>{const t=cleanTags($('bulkTag').value).map(x=>x.toLowerCase());if(!t.length){$('bulkTag').focus();return}bulkApply(b=>(b.tags||[]).some(x=>t.includes(x.toLowerCase()))?{...b,tags:(b.tags||[]).filter(x=>!t.includes(x.toLowerCase()))}:null,n=>`Removed the tag from ${n} book${n===1?'':'s'}.`)};

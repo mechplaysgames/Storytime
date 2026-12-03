@@ -389,6 +389,10 @@ $('rlist').addEventListener('click',e=>{
  if(e.target.closest('[data-dnf]'))return setStatus(id,'dnf',{},`Moved “${b.title}” to Did not finish — your progress is kept.`);
  if(e.target.closest('[data-th]')){openBook(id);setTimeout(()=>{$('thSec').scrollIntoView({block:'start'});$('thText').focus()},60);return}
 });
+async function markNotRead(id){
+ const old=books.get(id);if(!old)return false;
+ try{await put(id,clean(notReadOf(old)));toast(`“${old.title}” is back on the shelf, not read.`,()=>put(id,old));return true}catch(e){toast('Could not save. Please try again.');return false}
+}
 async function markDone(id){
  const old=books.get(id);if(!old)return;
  const nb=withProgress(clean({...old,status:'read'}),fullOf(old),old);

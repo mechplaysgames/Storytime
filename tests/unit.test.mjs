@@ -540,3 +540,19 @@ test('translations: Polish plural forms, Chinese and Korean word order, Dutch', 
   assert.equal(nl('2 books'), '2 boeken');
   for (const tr of [pl, zh, ko, nl]) assert.equal(tr('Lord of the Flies'), null);
 });
+
+// "not read": a book marked read by mistake goes back on the shelf, and its 100% day leaves the log
+const nr = load(slice('// "not read"', 'function withProgress'), ['notReadOf']);
+test('notReadOf undoes a finish that was a mistake', () => {
+  const b = { title: 'T', status: 'read', progress: 300, pages: 300, started: '2026-11-01', finished: '2026-12-03',
+    log: [{ d: '2026-11-01', p: 10 }, { d: '2026-12-03', p: 100 }], reads: [{ s: null, f: '2020-01-01' }] };
+  const n = nr.notReadOf(b);
+  assert.equal(n.status, 'unread');
+  assert.equal(n.progress, 0);
+  assert.equal(n.finished, null);
+  assert.equal(n.started, null);
+  assert.deepEqual(n.log, [{ d: '2026-11-01', p: 10 }]);
+  assert.deepEqual(n.reads, b.reads); // earlier reads stay
+  assert.equal(nr.notReadOf(b, 'tbr').status, 'tbr');
+  assert.equal(b.status, 'read'); // the original isn't changed
+});

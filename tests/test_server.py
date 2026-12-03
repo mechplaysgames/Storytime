@@ -74,6 +74,40 @@ class ServerTest(unittest.TestCase):
         r, _ = self.get("/api/db", {"Cookie": self.cookie, "X-Storytime": "1", "Host": "evil.example"})
         self.assertEqual(r.status, 403)
 
+    def test_large_book_file(self):
+        # comics and PDFs are much bigger than ebooks: over the old 25 MB limit, back byte for byte
+        big = b"0123456789abcdef" * (30 * 1024 * 1024 // 16)
+        h = {"Cookie": self.cookie, "X-Storytime": "1", "Content-Type": "application/octet-stream"}
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
+        c.request("POST", "/_blob", body=big, headers=h)
+        r = c.getresponse()
+        out = json.loads(r.read())
+        c.close()
+        self.assertEqual(r.status, 200)
+        r, body = self.get("/_blob/" + out["id"], {"Cookie": self.cookie})
+        self.assertEqual(r.status, 200)
+        self.assertEqual(len(body), len(big))
+        self.assertTrue(body == big)
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        c.request("POST", "/_blob", body=b"", headers=h)
+        self.assertEqual(c.getresponse().status, 400)
+        c.close()
+
+    def test_pdf_viewer_files_are_javascript(self):
+        fonts = os.path.join(os.path.dirname(SERVER), "fonts")
+        made = not os.path.isdir(fonts)
+        os.makedirs(fonts, exist_ok=True)
+        with open(os.path.join(fonts, "pdf-min.mjs"), "w") as f:
+            f.write("export const x=1;")
+        try:
+            r, body = self.get("/fonts/pdf-min.mjs")
+            self.assertEqual(r.status, 200)
+            self.assertTrue(r.getheader("Content-Type").startswith("text/javascript"))
+        finally:
+            os.remove(os.path.join(fonts, "pdf-min.mjs"))
+            if made:
+                os.rmdir(fonts)
+
     def test_font_paths_stay_in_the_fonts_folder(self):
         for p in ("/fonts/../server.py", "/fonts/server.py", "/fonts/%2e%2e/server.py", "/fonts/missing.woff2"):
             self.assertIn(self.get(p)[0].status, (403, 404), p)

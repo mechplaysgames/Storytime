@@ -136,9 +136,12 @@ function drawHist(){
  const all=[...editReads.map((r,i)=>({...r,i})),...(cur?[{...cur,cur:true}]:[])];
  $('rHist').innerHTML=(all.length>1||editReads.length?`<label>Reading history</label><ul>${all.map((r,k)=>`<li><b>${nth(k+1)} read</b><span>${esc(span(r))}</span>${!r.cur&&canEdit?`<button type="button" class="lnk" data-rhdel="${r.i}">Remove</button>`:''}</li>`).join('')}</ul>`:'')
   +(!canEdit?'':rhAdding?`<div class="rhadd"><div><label for="rhS">Started</label><input type="date" id="rhS" max="${today()}"></div><div><label for="rhF">Finished</label><input type="date" id="rhF" max="${today()}"></div><button type="button" class="sm pri" id="rhOk">Add this read</button><button type="button" class="sm" id="rhNo">Cancel</button></div>`
-   :`<div class="acts">${editing&&b&&b.status==='read'?'<button type="button" class="sm" id="rhAgain">↻ Read it again</button>':''}<button type="button" class="sm" id="rhAdd">＋ Add an earlier read</button></div>`);
+   :`<div class="acts">${editing&&b&&b.status==='read'?'<button type="button" class="sm" id="rhAgain">↻ Read it again</button><button type="button" class="sm" id="rhNot" title="Marked as read by mistake? Put it back on the shelf, not read.">✕ Not read</button>':''}<button type="button" class="sm" id="rhAdd">＋ Add an earlier read</button></div>`);
 }
-$('status').addEventListener('change',drawHist);
+$('status').addEventListener('change',()=>{const st=$('status').value;
+ // a finish date only belongs to read and did-not-finish books; left in place, saving would mark the book read again
+ if(st!=='read'&&st!=='dnf'){$('dFin').value='';const b=editing&&books.get(editing);if(b&&b.status==='read'&&pct(b)>=100){setProgVal(0);syncProg()}}
+ drawHist()});
 $('rHist').addEventListener('click',async e=>{
  const t=e.target;
  if(t.id==='rhAdd'){rhAdding=true;drawHist();$('rhF').focus();return}
@@ -147,6 +150,7 @@ $('rHist').addEventListener('click',async e=>{
   if(!f){$('rhF').focus();return}if(s&&s>f){$('dHint').textContent='That read’s start is after its finish.';$('dHint').classList.add('err');return}
   editReads=cleanReads([...editReads,{s,f}]);rhAdding=false;drawHist();$('dHint').classList.remove('err');$('dHint').textContent='Earlier read added. Save the book to keep it.';return}
  const del=t.closest('[data-rhdel]');if(del){editReads.splice(+del.dataset.rhdel,1);drawHist();$('dHint').textContent='Read removed. Save the book to keep the change.';return}
+ if(t.id==='rhNot'){const id=editing;t.disabled=true;if(await markNotRead(id))openBook(id);else t.disabled=false;return}
  if(t.id==='rhAgain'){const id=editing,b=books.get(id);if(!b)return;
   // the finished read moves into the history; this one starts from the beginning today
   const nb=clean({...b,reads:[...(b.reads||[]),{s:b.started||null,f:b.finished}],status:'reading',progress:0,started:today(),finished:null});

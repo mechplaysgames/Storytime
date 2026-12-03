@@ -4,7 +4,7 @@
 
 **[Website](https://mechplaysgames.github.io/Storytime/)** · **[Try the live demo](https://mechplaysgames.github.io/Storytime/demo/)** (no download needed) · **[Download](https://github.com/mechplaysgames/Storytime/releases/latest)**
 
-Storytime keeps your whole reading life in one place, on your own computer. Catalog the books you own by scanning their barcodes or importing from Goodreads, StoryGraph or Calibre. Track what you're reading, rereads, goals and yearly stats. Follow series and favourite authors, with their full bibliographies and new releases. Read EPUBs in the built-in reader, and bring in your Kindle and Kobo highlights. No account, no tracking, and it works offline.
+Storytime keeps your whole reading life in one place, on your own computer. Catalog the books you own by scanning their barcodes or importing from Goodreads, StoryGraph or Calibre. Track what you're reading, rereads, goals and yearly stats. Follow series and favourite authors, with their full bibliographies and new releases. Read EPUBs, PDFs and comics in the built-in reader, and bring in your Kindle and Kobo highlights. No account, no tracking, and it works offline.
 
 ![A short tour of Storytime: the library, searching, a book's details, the year in books, the calendar, what's new, the library in five languages and the Galaxy theme at night](docs/tour.webp)
 
@@ -77,17 +77,20 @@ Each download's SHA-256 checksum is in `SHA256SUMS.txt` on the release page.
 ![The Authors page in the Galaxy theme](docs/authors.png)
 
 ### Built-in e-reader
-Attach an EPUB or text file to any book, or just drop the file onto the app, and read it right there.
+Attach an EPUB, PDF, comic (CBZ) or text file to any book, or just drop the file onto the app, and read it right there.
 
-- **Text:** nine fonts, size, line spacing, margins, justification, hyphenation and paragraph style.
+- **Text:** ten fonts, including OpenDyslexic, plus size, line spacing, margins, justification, hyphenation and paragraph style.
 - **Layout:** one page, two pages side by side, or continuous scroll, with paper, sepia, gray or night page colours and a brightness control.
-- **Navigation:** contents, full-text search, bookmarks, and footnotes that open in place.
-- **Highlights** in four colours, with notes.
-- **Read aloud**, using your computer's voices.
+- **Navigation:** contents, full-text search, bookmarks, footnotes that open in place, and **Go to** (G) a page, percentage or chapter.
+- **Highlights** in four colours, with notes, and an export of them all as Markdown or text.
+- **Look up a word** on Wiktionary by selecting it.
+- **Read aloud**, using your computer's voices, with each word highlighted as it's spoken and a sleep timer.
+- **Comics and PDFs** page by page, as two-page spreads on wide screens, with a PDF's own outline as the contents.
+- **Auto-scroll**, a choice of which side of the page turns forward, and keyboard shortcuts for everything (press ?).
 - **Time left** in the chapter and the book, based on how fast you read.
-- **Your place is saved** and updates your progress and reading calendar.
+- **Your place is saved** and updates your progress, and time in the reader counts toward your reading calendar and yearly stats. The screen stays on while you read.
 
-PDF and Kindle files can be added to the catalog but not read in the app. DRM-protected books can't be opened.
+Kindle files can be added to the catalog but not read in the app, and CBR comics aren't supported (CBZ is). DRM-protected books can't be opened. The desktop apps keep book files up to 400 MB; the web version up to 14 MB.
 
 ![The reader in two-page mode, showing the opening of Pride and Prejudice](docs/reader-1.1.png)
 

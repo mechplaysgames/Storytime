@@ -168,8 +168,8 @@ const clean=b=>(b=withSeries(b),{title:String(b.title||'').trim().slice(0,300),a
 /* moods and pace, as StoryGraph uses them */
 const MOODS=['adventurous','challenging','dark','emotional','funny','hopeful','informative','inspiring','lighthearted','mysterious','reflective','relaxing','sad','tense'];
 const PACES=['slow','medium','fast'];
-/* reading sessions from the timer: day, minutes, and how far the book got (percent before and after) */
-const cleanSessions=a=>Array.isArray(a)?a.filter(x=>x&&ISO_D.test(String(x.d||''))&&Number(x.m)>0).slice(-500).map(x=>({d:String(x.d),m:Math.min(24*60,Math.round(Number(x.m))),p0:clampP(x.p0)??null,p1:clampP(x.p1)??null})):[];
+/* reading sessions from the timer or the reader (r): day, minutes, and how far the book got (percent before and after) */
+const cleanSessions=a=>Array.isArray(a)?a.filter(x=>x&&ISO_D.test(String(x.d||''))&&Number(x.m)>0).slice(-500).map(x=>({d:String(x.d),m:Math.min(24*60,Math.round(Number(x.m))),p0:clampP(x.p0)??null,p1:clampP(x.p1)??null,...(x.r?{r:1}:{})})):[];
 /* tags: your own labels ("book club", "signed copy"); "a, b" or ["a","b"] */
 function cleanTags(t){const out=[],seen=new Set();
  for(let x of (Array.isArray(t)?t:String(t||'').split(/[,;\n]/))){x=String(x).replace(/^#/,'').replace(/\s+/g,' ').trim().slice(0,40);const k=x.toLowerCase();if(x&&!seen.has(k)){seen.add(k);out.push(x)}}
@@ -227,6 +227,10 @@ document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&
 const FMT_D=new Intl.DateTimeFormat(I18N.locale,{month:'short',day:'numeric',year:'numeric'}),fmtDC=new Map();
 const fmtD=d=>{if(!d)return '';let r=fmtDC.get(d);if(r!==undefined)return r;const x=new Date(d+(d.length===10?'T12:00':''));r=isNaN(x)?'':FMT_D.format(x);if(fmtDC.size>20000)fmtDC.clear();fmtDC.set(d,r);return r};
 /* apply progress rules: clamp, auto-start, auto-finish, log the day's reading */
+// "not read": undo a finish that shouldn't have happened. Back on the shelf with no progress or dates,
+// and the day it hit 100% taken out of the log so it doesn't count as pages read. Earlier reads are kept.
+function notReadOf(b,status='unread'){const log=[...(b.log||[])].sort((x,y)=>x.d.localeCompare(y.d));while(log.length&&log[log.length-1].p>=100)log.pop();
+ return {...b,status,progress:0,finished:null,started:null,log}}
 function withProgress(b,value,prev){
  const n={...b};const cap=capOf(n);
  n.progress=Math.max(0,Math.min(cap,Math.round(Number(value)||0)));

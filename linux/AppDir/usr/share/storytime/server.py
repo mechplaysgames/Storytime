@@ -46,7 +46,9 @@ BLOBS = os.path.join(LIB, "blobs")
 DBFILE = os.path.join(LIB, "db.json")
 UA = "Storytime/1.0 (personal book catalog)"
 ID_RE = re.compile(r"^[\w-]{8,64}$")
-FONT_RE = re.compile(r"^[\w-]{1,40}\.(woff2|css|txt)$")
+FONT_RE = re.compile(r"^[\w-]{1,40}\.(woff2|css|txt|mjs)$")
+# book files (comics and PDFs included) can be large; they are written straight to disk
+BLOB_MAX = 400 * 1024 * 1024
 
 os.makedirs(BLOBS, exist_ok=True)
 os.chmod(DATA, 0o700)
@@ -665,7 +667,7 @@ class H(BaseHTTPRequestHandler):
             fp = os.path.join(HERE, "fonts", name)
             if not FONT_RE.match(name) or not os.path.isfile(fp):
                 return self._send(404, "")
-            ct = {"css": "text/css; charset=utf-8", "woff2": "font/woff2", "txt": "text/plain; charset=utf-8"}[name.rsplit(".", 1)[1]]
+            ct = {"css": "text/css; charset=utf-8", "woff2": "font/woff2", "txt": "text/plain; charset=utf-8", "mjs": "text/javascript; charset=utf-8"}[name.rsplit(".", 1)[1]]
             with open(fp, "rb") as f:
                 return self._send(200, f.read(), ct, {"Cache-Control": "max-age=604800"})
         if p.startswith("/_blob/"):
@@ -681,8 +683,22 @@ class H(BaseHTTPRequestHandler):
             meta = fp + ".type"
             if os.path.exists(meta):
                 ct = open(meta).read().strip() or ct
-            with open(fp, "rb") as f:
-                return self._send(200, f.read(), ct, {"Cache-Control": "max-age=31536000, immutable"})
+            size = os.path.getsize(fp)
+            if size <= 8 * 1024 * 1024:
+                with open(fp, "rb") as f:
+                    return self._send(200, f.read(), ct, {"Cache-Control": "max-age=31536000, immutable"})
+            # large files (comics, PDFs) are streamed rather than read into memory
+            self.send_response(200)
+            self.send_header("Content-Type", ct)
+            self.send_header("Content-Length", str(size))
+            self.send_header("Cache-Control", "max-age=31536000, immutable")
+            self.end_headers()
+            try:
+                with open(fp, "rb") as f:
+                    shutil.copyfileobj(f, self.wfile, 1 << 20)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+            return
         if not self._api_ok():
             return self._send(403, "")
         if p == "/api/ping":
@@ -797,12 +813,24 @@ class H(BaseHTTPRequestHandler):
                     code, out = 500, {"error": "Couldn't use that folder: %s" % (e.strerror or e)}
             return self._send(code, json.dumps(out))
         if p == "/_blob":
-            data = self._body()
-            if not data or len(data) > 25 * 1024 * 1024:
+            n = int(self.headers.get("Content-Length") or 0)
+            if n <= 0 or n > BLOB_MAX:
+                if 0 < n <= 64 * 1024 * 1024:
+                    self.rfile.read(n)
                 return self._send(400, "{}")
             bid = uuid.uuid4().hex[:24]
-            with open(os.path.join(BLOBS, bid), "wb") as f:
-                f.write(data)
+            fp = os.path.join(BLOBS, bid)
+            got = 0
+            with open(fp, "wb") as f:
+                while got < n:
+                    chunk = self.rfile.read(min(1 << 20, n - got))
+                    if not chunk:
+                        break
+                    f.write(chunk)
+                    got += len(chunk)
+            if got != n:
+                os.remove(fp)
+                return self._send(400, "{}")
             ct = self.headers.get("Content-Type") or "application/octet-stream"
             with open(os.path.join(BLOBS, bid + ".type"), "w") as f:
                 f.write(ct)

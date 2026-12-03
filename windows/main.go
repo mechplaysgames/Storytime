@@ -32,7 +32,10 @@ import (
 //go:embed web/index.html web/shim.js web/icon.png web/fonts
 var web embed.FS
 
-var fontRe = regexp.MustCompile(`^[\w-]{1,40}\.(woff2|css|txt)$`)
+var fontRe = regexp.MustCompile(`^[\w-]{1,40}\.(woff2|css|txt|mjs)$`)
+
+// book files (comics and PDFs included) can be large; they are written straight to disk
+const blobMax = 400 << 20
 
 var (
 	port     = 47321
@@ -888,6 +891,8 @@ func handler(w http.ResponseWriter, r *http.Request) {
 			ct = "text/css; charset=utf-8"
 		case strings.HasSuffix(name, ".txt"):
 			ct = "text/plain; charset=utf-8"
+		case strings.HasSuffix(name, ".mjs"):
+			ct = "text/javascript; charset=utf-8"
 		}
 		b, err := web.ReadFile("web/fonts/" + name)
 		if ct == "" || err != nil {
@@ -907,7 +912,13 @@ func handler(w http.ResponseWriter, r *http.Request) {
 			send(w, 404, "text/plain", nil)
 			return
 		}
-		b, err := os.ReadFile(filepath.Join(blobDir, id))
+		f, err := os.Open(filepath.Join(blobDir, id))
+		if err != nil {
+			send(w, 404, "text/plain", nil)
+			return
+		}
+		defer f.Close()
+		st, err := f.Stat()
 		if err != nil {
 			send(w, 404, "text/plain", nil)
 			return
@@ -918,7 +929,8 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		}
 		w.Header().Set("Content-Type", ct)
 		w.Header().Set("Cache-Control", "max-age=31536000, immutable")
-		w.Write(b)
+		// streamed from disk: comics and PDFs can be hundreds of megabytes
+		http.ServeContent(w, r, "", st.ModTime(), f)
 		return
 	}
 	if !apiOK(r) {
@@ -1044,15 +1056,22 @@ func handler(w http.ResponseWriter, r *http.Request) {
 	case p == "/api/db" && r.Method == "POST":
 		dbPost(w, r)
 	case p == "/_blob" && r.Method == "POST":
-		b, _ := io.ReadAll(io.LimitReader(r.Body, 25<<20+1))
-		if len(b) == 0 || len(b) > 25<<20 {
-			send(w, 400, "application/json", []byte("{}"))
-			return
-		}
 		rb := make([]byte, 12)
 		rand.Read(rb)
 		id := hex.EncodeToString(rb)
-		os.WriteFile(filepath.Join(blobDir, id), b, 0o600)
+		fp := filepath.Join(blobDir, id)
+		f, err := os.OpenFile(fp, os.O_CREATE|os.O_WRONLY|os.O_EXCL, 0o600)
+		if err != nil {
+			send(w, 500, "application/json", []byte("{}"))
+			return
+		}
+		n, err := io.Copy(f, io.LimitReader(r.Body, blobMax+1))
+		f.Close()
+		if err != nil || n == 0 || n > blobMax {
+			os.Remove(fp)
+			send(w, 400, "application/json", []byte("{}"))
+			return
+		}
 		ct := r.Header.Get("Content-Type")
 		if ct == "" {
 			ct = "application/octet-stream"

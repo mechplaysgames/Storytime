@@ -59,7 +59,7 @@ async function restoreBackup(text){
 }
 
 /* ---------- version ---------- */
-const APP_VERSION='1.7.0';
+const APP_VERSION='1.8.0';
 $('appVer').textContent=APP_VERSION;
 const REPO='mechplaysgames/Storytime';
 const PLATFORM=(()=>{const u=navigator.userAgent;
@@ -120,14 +120,15 @@ if(window.__STORYTIME_STANDALONE&&!window.__STORYTIME_FLATPAK){
 
 // "What's new": shown once, the first time a newer version opens (not on a first install or in the demo),
 // and any time from More → What's new. Keep only the newest version's notes here; the CHANGELOG has the rest.
-const NEWS={v:'1.7.0',items:[
- 'Storytime now speaks Chinese, Korean, Polish and Dutch too: twelve languages in all.',
- 'Import a Calibre library straight from its folder, with covers and EPUB files.',
- 'Import your audiobooks and listening progress from Audiobookshelf.',
- 'The Linux AppImages can update themselves: choose Update now when a new version is out.',
- 'Daily backups can go to a folder you choose, such as a USB drive.',
- 'On a phone, Storytime keeps working if the Wi-Fi drops, and sends your changes when you’re back.',
- 'Clearer colours in the Volcano, Campfire, Patio and Galaxy day themes, and a quicker Years page.',
+const NEWS={v:'1.8.0',items:[
+ 'Read comics (CBZ) and PDFs in the reader, page by page, in a two-page spread on wide screens.',
+ 'Read aloud now highlights each word as it’s spoken, and has a sleep timer.',
+ 'Select a word to look it up on Wiktionary.',
+ 'Export your highlights and notes as Markdown or text.',
+ 'Auto-scroll, a dyslexia-friendly font, and a choice of which side of the page turns forward.',
+ 'Press G to go to a page, a percentage or a chapter, and ? to see every shortcut.',
+ 'The screen stays on while you read, and time in the reader counts toward your reading stats.',
+ 'Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.',
 ]};
 function newsShow(){$('moreMenu').open=false;$('newsSubH').textContent='Storytime '+NEWS.v;
  $('newsList').innerHTML=NEWS.items.map(t=>`<li>${esc(t)}</li>`).join('');$('newsDlg').classList.add('on')}

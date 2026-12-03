@@ -105,6 +105,19 @@
   </keywords>
 
   <releases>
+    <release version="1.8.0" date="2026-12-03">
+      <description>
+        <p>A bigger reader: comics and PDFs, read aloud word by word, and word look-up.</p>
+        <ul>
+          <li>Read comics (CBZ) and PDFs page by page, as two-page spreads on wide screens</li>
+          <li>Read aloud highlights each word as it is spoken, and has a sleep timer</li>
+          <li>Look up a word on Wiktionary, and export highlights and notes as Markdown or text</li>
+          <li>Auto-scroll, the OpenDyslexic font, tap-zone settings, Go to, and a list of keyboard shortcuts</li>
+          <li>The screen stays on while reading, and time in the reader counts toward reading stats</li>
+          <li>Not read: put a book marked read by mistake back on the shelf</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.7.0" date="2026-12-02">
       <description>
         <p>Storytime now speaks twelve languages, imports Calibre libraries and Audiobookshelf, and keeps working on a phone without Wi-Fi.</p>

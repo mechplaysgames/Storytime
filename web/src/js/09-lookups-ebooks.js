@@ -135,7 +135,7 @@ $('webUse').onclick=()=>{
 };
 
 /* ---------- ebook files: read the metadata inside EPUB, PDF and Kindle files ---------- */
-const EB_RE=/\.(epub|pdf|mobi|azw3?|prc|txt)$/i;
+const EB_RE=/\.(epub|pdf|mobi|azw3?|prc|txt|cbz)$/i;
 // minimal zip reader (EPUBs are zips); inflates with the browser's own DecompressionStream
 // limits for ebook files, which are zip archives: real books stay far below these
 const ZIP_MAX_ENTRIES=20000,ZIP_MAX_FILE=64*1024*1024,ZIP_MAX_TOTAL=512*1024*1024;
@@ -175,6 +175,20 @@ function genreFrom(subjects){
   if(g&&g.length<=40)return /^[A-Z\s&,]+$/.test(g)?titleCase(g):g.charAt(0).toUpperCase()+g.slice(1)}
  return '';
 }
+// comics: details from ComicInfo.xml when there is one (most comic tools write it), the first page as the cover
+async function readCbz(buf){
+ const z=openZip(buf),out={kind:'comic'};
+ const pages=[...z.files.keys()].filter(k=>/\.(jpe?g|png|gif|webp|avif|bmp)$/i.test(k)&&!/(^|\/)(__MACOSX|\.)/.test(k)).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'}));
+ if(!pages.length)throw new Error('This comic has no pages Storytime can show.');
+ out.pages=pages.length;
+ const ciName=[...z.files.keys()].find(k=>/(^|\/)comicinfo\.xml$/i.test(k));
+ if(ciName){try{const x=xmlOf(await z.read(ciName)),g=t=>((byLocal(x,t)[0]||{}).textContent||'').trim();
+   const ser=g('Series'),no=g('Number');out.title=g('Title')||(ser?ser+(no?' #'+no:''):'');out.series=ser?ser+(no?' #'+no:''):'';
+   out.author=g('Writer');out.publisher=g('Publisher');out.year=g('Year');out.genre=g('Genre').split(',')[0].trim();out.notes=g('Summary').slice(0,2000);
+   if(Number(g('PageCount'))>0)out.pages=Number(g('PageCount'))}catch(e){}}
+ const first=await z.read(pages[0]).catch(()=>null);
+ if(first){const ext=(pages[0].split('.').pop()||'').toLowerCase();out.cover=new Blob([first],{type:ext==='png'?'image/png':ext==='webp'?'image/webp':ext==='gif'?'image/gif':'image/jpeg'})}
+ return out}
 async function readEpub(buf){
  const z=openZip(buf),out={kind:'EPUB'};
  const cont=await z.read('META-INF/container.xml');if(!cont)throw new Error('no container');
@@ -256,11 +270,11 @@ async function readEbook(file){
  if(file.size>400*1024*1024)throw new Error('That file is too large to read here.');
  const buf=await file.arrayBuffer(),u=new Uint8Array(buf,0,Math.min(buf.byteLength,80)),head=new TextDecoder('latin1').decode(u);
  let m;
- if(u[0]===0x50&&u[1]===0x4B)m=await readEpub(buf);
+ if(u[0]===0x50&&u[1]===0x4B)m=/\.cbz$/i.test(file.name)?await readCbz(buf):await readEpub(buf);
  else if(head.startsWith('%PDF'))m=readPdf(buf);
  else if(/BOOKMOBI|TEXtREAd/.test(head))m=readMobi(buf);
  else if(/\.txt$/i.test(file.name)||file.type==='text/plain'){const w=(new TextDecoder().decode(buf).match(/\S+/g)||[]).length;m={kind:'text',pages:w>2000?Math.round(w/275):null,pagesEstimated:true}}
- else throw new Error('Not an EPUB, PDF, Kindle or text file.');
+ else throw new Error('Not an EPUB, PDF, Kindle, comic or text file.');
  const fn=fromFilename(stripName(file.name.replace(/\.[a-z0-9]+$/i,''))+(file.name.match(/\.[a-z0-9]+$/i)||[''])[0]);
  for(const k of ['title','author','publisher','notes','series','description'])if(typeof m[k]==='string')m[k]=stripName(m[k]);
  if(!m.title){m.title=fn.title;m.titleFromName=true}if(!m.author&&fn.author&&m.titleFromName)m.author=fn.author;
@@ -309,7 +323,7 @@ async function addReadable(files){
 }
 async function addEbooks(files){
  files=[...files].filter(f=>EB_RE.test(f.name)||/epub|pdf|mobipocket|text\/plain/.test(f.type));
- if(!files.length){toast('Those aren’t EPUB, PDF, Kindle or text files.');return}
+ if(!files.length){toast('Those aren’t EPUB, PDF, Kindle, comic or text files.');return}
  if(!canEdit){toast('Only people who can edit this library can add books.');return}
  // readable files are added and ready to open; the rest (PDF, Kindle) work as before
  const readable=assets?files.filter(f=>fileKind(f)):[],rest=files.filter(f=>!readable.includes(f));

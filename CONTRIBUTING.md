@@ -44,6 +44,10 @@ tests/              tests for the page's logic and the servers
 
 Storytime should work with only a keyboard and with a screen reader. `python3 tools/check_accessibility.py` opens the demo and checks every page, view and dialog: every control has a name, pictures have alt text, text meets WCAG contrast, focus moves into each dialog and stays there, and every Tab stop shows a focus ring. It runs on every push in the Classic theme by day and by night; pass themes to check others, for example `python3 tools/check_accessibility.py galaxy:dark beach:light`.
 
+## The reader
+
+`python3 tools/check_reader.py` opens the demo with a test EPUB, comic and PDF it makes itself, and checks the reader: read aloud word by word and the sleep timer, word look-up, highlight export, Go to, auto-scroll, tap zones, keyboard shortcuts, reading time, and the contrast and names of the reader's own controls in every page colour. It runs on every push. Pass a folder to save screenshots: `python3 tools/check_reader.py /tmp/shots`.
+
 ## Speed
 
 `python3 tools/check_speed.py` fills a fresh library with 10,000 made-up books and times opening it, searching, scrolling and changing pages, in English and Japanese (`python3 tools/check_speed.py 20000 ru` for other sizes and languages). As of 1.7.0, on a typical laptop, everything takes under half a second and opening the library under a second. Run it after changes to lists, stats or the translation engine.

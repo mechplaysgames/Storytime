@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.8.0 (December 3, 2026)
+
+A bigger reader.
+
+- **Comics and PDFs in the reader.** Attach a CBZ comic or a PDF to a book (or drop it onto the app) and read it page by page, as two-page spreads on wide screens. A PDF's own outline becomes its contents; a comic's ComicInfo.xml fills in its title, series, writer and year when it's added. PDFs use PDF.js, bundled with the desktop apps. CBR comics aren't supported.
+- **Bigger book files in the desktop apps:** up to 400 MB (was 25 MB), stored as they are and streamed back rather than read into memory. The web version still takes files up to 14 MB.
+- **Read aloud, word by word:** each word is highlighted as it's spoken and the page follows along (where the voice reports its place; most do). **Sleep timer:** stop after 15, 30, 45 or 60 minutes, or at the end of the chapter, always at the end of a paragraph.
+- **Look up a word:** select it and choose **Define** for its meaning from Wiktionary, in the book's language where Wiktionary has it, with links to Wiktionary and Wikipedia. Needs the internet.
+- **Export highlights and notes** as Markdown or text, grouped by chapter, with your bookmarks (**Notes → Export**).
+- **Go to (G):** type a page, a percentage or part of a chapter's name. The percentage at the bottom of the reader opens it too.
+- **Auto-scroll (A)** turns the pages, or scrolls, for you, at a speed you can change as it goes.
+- **OpenDyslexic,** a font some readers with dyslexia find easier, joins the reader's fonts.
+- **Tap zones:** choose whether the left side of the page goes back or forward, whether both sides go forward, or turn tapping off.
+- **Keyboard shortcuts:** `[` and `]` for chapters, `N` notes, `M` bookmarks, `R` read aloud, `A` auto-scroll, `G` go to, and `?` for the whole list.
+- **Keep the screen on** while a book is open (the desktop apps and https; phones on your Wi-Fi don't allow it).
+- **Time in the reader counts as reading:** it's added to the book's reading sessions, so it shows in the calendar and your year, counting only time you're actually reading. It can be turned off in the reader's settings.
+- **Not read:** a book marked read by mistake goes back on the shelf with **✕ Not read** on its card (next to Read it again), with Undo. Its finish date goes, and the day it hit 100% no longer counts as pages read; earlier reads are kept. Moving read books to another status in **Select** does the same.
+- **Fixed:** changing a read book's status in its card and saving marked it read again, because the finish date stayed filled in. Choosing a status other than Read or Did not finish now clears it.
+- **Clearer reader text:** the grey text in the reader (page numbers, time left, setting labels) now meets WCAG contrast in every page colour, and hints and links in the dark page colours are readable too.
+- On phones, **Read aloud** is in the reader's top bar; Notes and Bookmarks are tabs in the Contents panel on small screens.
+- A new test, `tools/check_reader.py`, makes its own EPUB, comic and PDF and checks the reader end to end on every push.
+
 ## 1.7.0 (December 2, 2026)
 
 - **Chinese (Simplified), Korean, Polish and Dutch:** Storytime now speaks twelve languages. Like the others, they were made by machine with Claude and are waiting for native speakers to check them.
