@@ -62,7 +62,7 @@ async function bookFileBytes(file){
  const bin=atob(new TextDecoder().decode(new Uint8Array(buf,EPUB_TAG.length)).replace(/\s+/g,''));const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer;
 }
 const cleanFile=f=>f&&/^[A-Za-z0-9_-]{8,64}$/.test(String(f.id||''))&&['epub','txt','cbz','pdf'].includes(f.type)?{id:String(f.id),type:f.type,name:String(f.name||'').slice(0,200),size:Number(f.size)||0}:null;
-const cleanPos=p=>p&&Number.isFinite(Number(p.s))?{s:Math.max(0,Math.floor(Number(p.s))),f:Math.max(0,Math.min(1,Number(p.f)||0)),p:Math.max(0,Math.min(100,Number(p.p)||0))}:null;
+const cleanPos=p=>p&&Number.isFinite(Number(p.s))?{s:Math.max(0,Math.floor(Number(p.s))),f:Math.max(0,Math.min(1,Number(p.f)||0)),p:Math.max(0,Math.min(100,Number(p.p)||0)),...(/^[\w-]{1,24}$/.test(String(p.dev||''))?{dev:String(p.dev)}:{})}:null;
 const cleanMarks=a=>Array.isArray(a)?a.filter(x=>x&&x.id).slice(0,500).map(x=>({id:String(x.id).slice(0,40),s:Math.max(0,Math.floor(Number(x.s)||0)),f:Math.max(0,Math.min(1,Number(x.f)||0)),p:Math.max(0,Math.min(100,Number(x.p)||0)),label:String(x.label||'').slice(0,160),at:String(x.at||'')})):[];
 const cleanHls=a=>Array.isArray(a)?a.filter(x=>x&&x.id&&x.q).slice(0,2000).map(x=>({id:String(x.id).slice(0,40),s:Math.max(0,Math.floor(Number(x.s)||0)),...(Number.isFinite(Number(x.pg))&&x.pg!==null&&x.pg!==''?{pg:Math.max(0,Math.floor(Number(x.pg)))}:{}),o:Math.max(0,Math.floor(Number(x.o)||0)),l:Math.max(1,Math.min(5000,Math.floor(Number(x.l)||1))),
  q:String(x.q).slice(0,5000),c:HL_COLORS[x.c]?x.c:'y',n:String(x.n||'').slice(0,4000),p:Math.max(0,Math.min(100,Number(x.p)||0)),at:String(x.at||'')})):[];
@@ -267,7 +267,7 @@ async function openReader(id){
  if(p&&p.s<RD.doc.spine.length){s=p.s;f=p.f}
  else if(pct(b)>0&&pct(b)<100){[s,f]=rdFromOverall(pct(b)/100)}
  await rdLoadChapter(s,{f});
- RD.lastSaved=JSON.stringify({s:RD.s,f:RD.f});RD.p0=Math.round(rdOverall()*1000)/10;
+ RD.lastSaved=JSON.stringify({s:RD.s,f:Math.round(RD.f*1e4)/1e4});RD.offerKey='';RD.p0=Math.round(rdOverall()*1000)/10;
  setTimeout(()=>$('rdStage').focus(),50);
 }
 function rdFromOverall(x){const t=x*RD.total;let s=0;for(let i=0;i<RD.cum.length;i++)if(RD.cum[i]<=t)s=i;return [s,Math.max(0,Math.min(0.999,(t-RD.cum[s])/(RD.doc.sizes[s]||1)))]}
@@ -465,12 +465,21 @@ function rdMarkHere(){const b=rdBook();if(!b)return null;const per=RD.scroll?.08
 async function rdSavePos(final){
  clearTimeout(RD.saveT);const b=rdBook();if(!b||!RD.doc||!canEdit)return;
  const pos={s:RD.s,f:Math.round(RD.f*1e4)/1e4,p:Math.round(rdOverall()*1000)/10};const key=JSON.stringify({s:pos.s,f:pos.f});
- if(key===RD.lastSaved&&!final)return;RD.lastSaved=key;
- let nb=clean({...b,pos,...(RD.sess?{sessions:RD.sess}:{})});
+ // the place is only written when you've moved: another device may have read further meanwhile
+ const moved=key!==RD.lastSaved;if(!moved&&!final)return;RD.lastSaved=key;
+ let nb=clean({...b,...(moved?{pos:{...pos,dev:RD_DEV}}:{}),...(RD.sess?{sessions:RD.sess}:{})});
  const ov=pos.p;
  if(b.status!=='read'&&ov>pct(b)+.05&&ov<100){const md=b.mode==='time'?(b.mins?'time':'percent'):b.mode==='percent'||!b.pages?'percent':'pages';nb=withProgress(clean({...nb,mode:md}),md==='percent'?Math.round(ov):md==='time'?Math.round(ov/100*b.mins):Math.round(ov/100*b.pages),b)}
  try{await put(RD.id,nb)}catch(e){}
 }
+
+// this browser or app, so a place saved by another device can be told apart
+const RD_DEV=(()=>{try{let d=localStorage.getItem(LS+'-dev');if(!d){d=newId().slice(0,12);localStorage.setItem(LS+'-dev',d)}return d}catch(e){return 'x'+Math.random().toString(36).slice(2,10)}})();
+// another device read further while the book is open here: offer to catch up (once for each place)
+function rdRemotePos(){const b=rdBook();if(!RD.open||!b||!b.pos||!RD.doc)return;const p=b.pos;
+ if(!p.dev||p.dev===RD_DEV||RD.offerKey===p.dev+':'+p.p)return;
+ if(p.p<=rdOverall()*100+.5)return;RD.offerKey=p.dev+':'+p.p;
+ const id=RD.id;toastAct(`You’ve read further on another device (${Math.round(p.p)}%).`,'Go there',()=>{if(RD.open&&RD.id===id)rdLoadChapter(Math.min(p.s,RD.doc.spine.length-1),{f:p.f})})}
 
 // ---- contents, bookmarks, highlights, search ----
 function rdOpenPanel(name){RD.panel=RD.panel===name?'':name;$('rdPanel').hidden=!RD.panel;
