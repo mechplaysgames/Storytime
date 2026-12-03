@@ -52,7 +52,7 @@ Storytime should work with only a keyboard and with a screen reader. `python3 to
 
 Storytime is written in English, and the words on screen are swapped for another language as they appear. Each language is one file in `web/src/lang/`, such as `es.js` for Spanish. Book titles, authors and anything people type are never changed.
 
-**To fix a translation**, find the English text in the language's file and change the text after the colon. The Spanish, Russian, French, German, Portuguese, Italian and Japanese were made by machine with Claude and haven't been checked by native speakers yet, so corrections are very welcome. If you'd rather not open a pull request, use the [Fix a translation](https://github.com/mechplaysgames/Storytime/issues/new?template=translation.yml) form (also under **More → Language → Help translate…** in the app) or reply in your language's review discussion. Tick the box on the form, or say so in your pull request, to be listed below.
+**To fix a translation**, find the English text in the language's file and change the text after the colon. The Spanish, Russian, French, German, Portuguese, Italian, Japanese, Chinese, Korean, Polish and Dutch were made by machine with Claude and haven't been checked by native speakers yet, so corrections are very welcome. If you'd rather not open a pull request, use the [Fix a translation](https://github.com/mechplaysgames/Storytime/issues/new?template=translation.yml) form (also under **More → Language → Help translate…** in the app) or reply in your language's review discussion. Tick the box on the form, or say so in your pull request, to be listed below.
 
 **Translators who've checked a language:** none yet. Be the first!
 

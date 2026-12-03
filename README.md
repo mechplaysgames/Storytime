@@ -101,9 +101,9 @@ PDF and Kindle files can be added to the catalog but not read in the app. DRM-pr
 
 ### In your language
 
-Storytime is in English, Español, Русский, Français, Deutsch, Português, Italiano and 日本語. It follows your computer's language, or you can choose under **More → Language**. The translations were made with Claude and haven't been checked by native speakers yet: corrections are very welcome, through **More → Language → Help translate…** or the [review discussions](https://github.com/mechplaysgames/Storytime/discussions).
+Storytime is in English, Español, Русский, Français, Deutsch, Português, Italiano, 日本語, 简体中文, 한국어, Polski and Nederlands. It follows your computer's language, or you can choose under **More → Language**. The translations were made with Claude and haven't been checked by native speakers yet: corrections are very welcome, through **More → Language → Help translate…** or the [review discussions](https://github.com/mechplaysgames/Storytime/discussions).
 
-![The Library page in each of Storytime's eight languages](docs/languages.png)
+![The Library page in each of Storytime's twelve languages](docs/languages.png)
 
 ## Your data and privacy
 

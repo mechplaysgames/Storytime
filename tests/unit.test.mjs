@@ -527,3 +527,16 @@ test('phone: changes made without Wi-Fi are kept and sent later, with their time
   assert.ok(sent && sent.t > 0 && sent.t <= Date.now());
   assert.equal(server['books/b'].title, 'Added on the bus');
 });
+
+test('translations: Polish plural forms, Chinese and Korean word order, Dutch', () => {
+  const pl = language('pl').tr, zh = language('zh').tr, ko = language('ko').tr, nl = language('nl').tr;
+  assert.equal(pl('1 books'), '1 książka');
+  assert.equal(pl('3 books'), '3 książki');
+  assert.equal(pl('5 books'), '5 książek');
+  assert.equal(pl('22 books'), '22 książki');
+  assert.equal(zh('12 books finished in 2026'), '2026年读完 12 本');
+  assert.equal(ko('Imported 4 books from Calibre.'), 'Calibre에서 4권을 가져왔어요.');
+  assert.equal(nl('1 books'), '1 boek');
+  assert.equal(nl('2 books'), '2 boeken');
+  for (const tr of [pl, zh, ko, nl]) assert.equal(tr('Lord of the Flies'), null);
+});

@@ -1,5 +1,5 @@
 name: Fix a translation
-description: Wrong, awkward or missing words in Storytime's Spanish, Russian, French, German, Portuguese, Italian or Japanese.
+description: Wrong, awkward or missing words in any of Storytime's languages.
 labels: [translation]
 body:
   - type: markdown
@@ -19,6 +19,10 @@ body:
         - Português
         - Italiano
         - 日本語
+        - 简体中文
+        - 한국어
+        - Polski
+        - Nederlands
         - A language Storytime doesn't have yet
     validations:
       required: true
