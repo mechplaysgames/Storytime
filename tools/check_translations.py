@@ -28,15 +28,16 @@ SAME = {
 COLLECT = r"""(()=>{window.__seen=window.__seen||new Set();const S=window.__seen;
 const SKIPSEL='[data-noi18n],script,style,textarea,code,pre,svg,canvas,video,audio,iframe,[contenteditable]:not([contenteditable=false]),#demoBar';
 const sk=e=>!e||!!e.closest(SKIPSEL);
+const skA=e=>!e||!!e.closest('[data-noi18n],#demoBar');
 const add=s=>{s=(s||'').replace(/\s+/g,' ').trim();if(s&&/[A-Za-z]/.test(s))S.add(s)};
 const ATTRS=['placeholder','title','aria-label','alt','data-tip'];
-const walk=r=>{if(r.nodeType===3){if(!sk(r.parentElement))add(r.nodeValue);return}if(r.nodeType!==1||sk(r))return;
- for(const el of [r,...r.querySelectorAll('*')]){if(sk(el))continue;for(const a of ATTRS)add(el.getAttribute(a));
+const walk=r=>{if(r.nodeType===3){if(!sk(r.parentElement))add(r.nodeValue);return}if(r.nodeType!==1||skA(r))return;
+ for(const el of [r,...r.querySelectorAll('*')]){if(!skA(el))for(const a of ATTRS)add(el.getAttribute(a));if(sk(el))continue;
   for(const n of el.childNodes)if(n.nodeType===3)add(n.nodeValue)}};
 walk(document.body);
 if(!window.__mo){window.__mo=new MutationObserver(l=>l.forEach(m=>{if(m.type==='childList')m.addedNodes.forEach(walk);
   else if(m.type==='characterData'&&!sk(m.target.parentElement))add(m.target.nodeValue);
-  else if(m.type==='attributes'&&!sk(m.target))add(m.target.getAttribute(m.attributeName))}));
+  else if(m.type==='attributes'&&!skA(m.target))add(m.target.getAttribute(m.attributeName))}));
  window.__mo.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS})}
 return S.size})()"""
 

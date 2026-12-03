@@ -65,6 +65,8 @@ const I18N=(()=>{
  const SKIPSEL='[data-noi18n],script,style,textarea,code,pre,svg,canvas,video,audio,iframe,[contenteditable]:not([contenteditable=false])';
  const ATTRSEL=ATTRS.map(a=>`[${a}]`).join(',')+',input[type=button],input[type=submit]';
  const skip=el=>!el||!!el.closest(SKIPSEL);
+ // a label, placeholder or tooltip is the app's own words even on a text box; only marked-off areas keep theirs
+ const skipAttr=el=>!el||!!el.closest('[data-noi18n]');
  function textNode(n){
   const v=n.nodeValue;if(done.get(n)===v)return;
   const t=tr(v);if(t==null){done.delete(n);return}
@@ -78,9 +80,10 @@ const I18N=(()=>{
  }
  function walk(root){
   if(root.nodeType===3){if(!skip(root.parentElement))textNode(root);return}
-  if(root.nodeType!==1||skip(root))return;
+  if(root.nodeType!==1||skipAttr(root))return;
+  attrs(root);const noi=!!root.querySelector('[data-noi18n]');for(const el of root.querySelectorAll(ATTRSEL))if(!noi||!skipAttr(el))attrs(el);
+  if(skip(root))return;
   const inner=!!root.querySelector(SKIPSEL);   // only check each node's ancestors when there's something to skip
-  attrs(root);for(const el of root.querySelectorAll(ATTRSEL))if(!inner||!skip(el))attrs(el);
   const it=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
   for(let n=it.nextNode();n;n=it.nextNode()){if(!/[A-Za-z]/.test(n.nodeValue))continue;if(inner&&skip(n.parentElement))continue;textNode(n)}
  }
@@ -89,7 +92,7 @@ const I18N=(()=>{
   try{for(const m of list){
    if(m.type==='childList')m.addedNodes.forEach(walk);
    else if(m.type==='characterData'){if(!skip(m.target.parentElement))textNode(m.target)}
-   else if(m.type==='attributes'&&!skip(m.target)){const v=m.target.getAttribute(m.attributeName);if(v){const t=tr(v);if(t!=null&&t!==v)m.target.setAttribute(m.attributeName,t)}}
+   else if(m.type==='attributes'&&!skipAttr(m.target)){const v=m.target.getAttribute(m.attributeName);if(v){const t=tr(v);if(t!=null&&t!==v)m.target.setAttribute(m.attributeName,t)}}
   }}finally{obs.takeRecords();busy=false}
  }
  let loaded=false;

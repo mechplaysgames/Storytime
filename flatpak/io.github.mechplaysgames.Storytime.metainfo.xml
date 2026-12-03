@@ -105,6 +105,16 @@
   </keywords>
 
   <releases>
+    <release version="1.5.0" date="2026-12-02">
+      <description>
+        <p>Storytime now speaks German and Portuguese, and the Flatpak keeps itself up to date.</p>
+        <ul>
+          <li>German and Portuguese (Brazil) translations</li>
+          <li>Flatpak updates through flatpak update or your software centre</li>
+          <li>Better with a keyboard and a screen reader: focus follows dialogs, every control has a name, and text meets contrast guidelines in every theme</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.4.0" date="2026-12-02">
       <description>
         <p>Storytime now speaks Russian and French too.</p>

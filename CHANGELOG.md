@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.5.0 (December 2, 2026)
+
+- **German and Portuguese:** chosen automatically from your computer's language, or under **More → Language**, alongside English, Spanish, Russian and French. Like the others, they were made by machine with Claude and are waiting for native speakers to check them.
+- **The Flatpak keeps itself up to date.** Storytime now has its own Flatpak repository on the website. Add it once, and `flatpak update` or your software centre brings new versions:
+  ```
+  flatpak remote-add --user --no-gpg-verify --if-not-exists storytime https://mechplaysgames.github.io/Storytime/flatpak/repo
+  flatpak install --user storytime io.github.mechplaysgames.Storytime
+  ```
+  Opening the release's `Storytime-x86_64.flatpak` sets up the same updates.
+- **Better with a keyboard and a screen reader:** focus moves into each dialog when it opens, stays there while you press Tab and goes back where it was when it closes. Every button and field has a name, and text meets WCAG contrast in every theme (the Beach and Mountains day themes are a shade deeper, and the overdue notice is lighter at night).
+- Hours and minutes use each language's units, and long words in the stat tiles break with a hyphen instead of running out of their tile.
+- Labels, placeholders and tooltips on text boxes are translated too.
+- **Checks on every change:** GitHub now opens the demo in every language and fails if any on-screen text has no translation, and runs an accessibility pass by day and by night (`tools/check_translations.py`, `tools/check_accessibility.py`).
+
 ## 1.4.0 (December 2, 2026)
 
 - **Russian and French:** both are chosen automatically from your computer's language, or under **More → Language**. Words that change with the number follow each language's grammar (1 книга, 3 книги, 5 книг; 0 livre, 2 livres). Like the Spanish, they were made by machine with Claude and are waiting for native speakers to check them: see the pinned [Discussions](https://github.com/mechplaysgames/Storytime/discussions).
