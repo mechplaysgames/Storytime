@@ -25,4 +25,6 @@ render();route();
   if(booted)renderSoon();else render();if(!snap.metadata.fromCache&&!booted){booted=true;autoAuthors();autoMeta();setTimeout(fillGenres,2500);setTimeout(tidyExistingAuthors,1200);setTimeout(tidyGenres,1800);setTimeout(tidySeries,2200)}
  },err=>{clearTimeout(timer);$('notice').textContent=err&&err.code==='revoked'?'':'Your library could not be loaded right now.'});
 })();
+// a language whose letters the heading font lacks loads Literata as well (after translations start)
+queueMicrotask(()=>{if(I18N.needsFonts)rdLoadFonts()});
 }

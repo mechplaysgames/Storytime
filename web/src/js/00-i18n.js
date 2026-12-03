@@ -100,10 +100,20 @@ const I18N=(()=>{
   walk(document.body);const tt=tr(document.title);if(tt)document.title=tt;
   obs=new MutationObserver(onMut);
   obs.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS});
+  // when the app measures something (an element's size or position) right after drawing, translate first:
+  // otherwise the page is laid out once in English and again in this language, which is slow for big lists
+  const flush=()=>{if(!busy){const r=obs.takeRecords();if(r.length)onMut(r)}};
+  const wrap=(proto,names)=>{for(const k of names){const d=Object.getOwnPropertyDescriptor(proto,k);if(!d)continue;
+   if(d.get)Object.defineProperty(proto,k,{...d,get(){flush();return d.get.call(this)}});
+   else if(typeof d.value==='function'){const f=d.value;Object.defineProperty(proto,k,{...d,value:function(...a){flush();return f.apply(this,a)}})}}};
+  wrap(HTMLElement.prototype,['offsetLeft','offsetTop','offsetWidth','offsetHeight']);
+  wrap(Element.prototype,['getBoundingClientRect','getClientRects','clientWidth','clientHeight','scrollWidth','scrollHeight']);
  }
  queueMicrotask(start);
  return {
   get lang(){return lang},
+  // the language's letters aren't all in the heading font, so the reader's fonts (Literata) are loaded too
+  get needsFonts(){return !!(dict&&I18N_LANGS[lang]&&I18N_LANGS[lang].fonts)},
   // the locale for dates: the chosen language, or the computer's own when it's English
   get locale(){const l=dict?lang:pick();return l==='en'||!I18N_LANGS[l]?undefined:l},
   t:s=>{const r=tr(String(s));return r==null?s:r},

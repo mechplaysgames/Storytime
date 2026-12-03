@@ -131,7 +131,7 @@ async function yearImage(Y){
  const typ=typicalPages(),st=yearStats(Y,typ),W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
  {const ft=c.fillText.bind(c),mt=c.measureText.bind(c);c.fillText=(s,...a)=>ft(_t(String(s)),...a);c.measureText=s=>mt(_t(String(s)))}// in the chosen language
  const css=getComputedStyle(document.documentElement),acc=(css.getPropertyValue('--acc')||'#b0306a').trim()||'#b0306a';
- const serif='"Young Serif", Georgia, serif',sans='"Inter Tight", system-ui, sans-serif';
+ const serif='"Young Serif", Literata, Georgia, serif',sans='"Inter Tight", system-ui, sans-serif';
  try{await document.fonts.ready}catch(e){}
  // night-sky background with a soft glow
  const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#1a1230');g.addColorStop(.55,'#2a1838');g.addColorStop(1,'#120d1c');c.fillStyle=g;c.fillRect(0,0,W,H);

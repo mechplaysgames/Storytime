@@ -98,7 +98,7 @@ html[data-mode=dark] .scene .day{display:none!important}html[data-mode=dark] .sc
 .thopt[aria-pressed=true]{border-color:var(--acc)}
 .thopt .pv{position:relative;height:84px;border-radius:8px;overflow:hidden;background:var(--bg)}
 .thopt .pv svg{position:absolute;inset:0;width:100%;height:100%}
-.thopt .pv.classic{background:linear-gradient(#fff,#f4ede5);display:grid;place-items:center;font:20px "Young Serif",serif;color:#4a3122}
+.thopt .pv.classic{background:linear-gradient(#fff,#f4ede5);display:grid;place-items:center;font:20px "Young Serif","Literata",serif;color:#4a3122}
 .thopt b{font-weight:600}.thopt span{font-size:13px;color:var(--mut)}
 .thsw{display:flex;gap:4px}.thsw i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.1)}
 [data-look=classic]{--bg:light-dark(#ffffff,#16110e);--ink:light-dark(#1d1713,#f1e9e0);--mut:light-dark(#6d625a,#a99d93);--line:light-dark(#e7dfd6,#33281f);--card:light-dark(#fbf8f4,#201914);--acc:light-dark(#9c2341,#e0657f);--accInk:light-dark(#fff,#1a0b10)}

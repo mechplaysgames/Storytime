@@ -67,7 +67,7 @@ tr.kfocus,.gc.kfocus{outline:2px solid var(--acc);outline-offset:-2px}
 .pickcard{max-width:620px;width:min(620px,94vw)}
 .pickf{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 16px}.pickf select{width:auto}.plen{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.plen button{all:unset;cursor:pointer;padding:8px 13px;font:500 14px "Inter Tight",sans-serif;border-left:1px solid var(--line)}.plen button:first-child{border-left:0}.plen button[aria-pressed=true]{background:var(--acc);color:var(--accInk)}.plen button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 .pickres{display:grid;grid-template-columns:120px 1fr;gap:18px;align-items:start;min-height:180px}.pickres .cv{width:120px}
-.pickres h3{margin:0 0 4px;font:24px/1.15 "Young Serif",serif}.pickres .why{color:var(--acc);font-weight:600;font-size:14px;margin-top:8px}
+.pickres h3{margin:0 0 4px;font:24px/1.15 "Young Serif","Literata",serif}.pickres .why{color:var(--acc);font-weight:600;font-size:14px;margin-top:8px}
 .pickres.none{display:block;min-height:0}.pickacts{justify-content:flex-end;margin-top:18px}
 .cvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;margin:12px 0 18px;max-height:62vh;overflow:auto;padding:4px}
 .cvopt{all:unset;box-sizing:border-box;display:grid;gap:6px;cursor:pointer;border-radius:10px;padding:6px;border:2px solid transparent}

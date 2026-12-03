@@ -1,7 +1,8 @@
 // Russian. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
 // {1|книга|книги|книг} picks the word form for the number in piece 1 (one, few, many).
-I18N_LANGS.ru={name:"Русский",
+I18N_LANGS.ru={name:"Русский",fonts:true, // the heading font has no Cyrillic: load Literata, which does
+
 strings:{
 // ── pages and the top of the screen
 "Library":"Библиотека","Calendar":"Календарь","For you":"Для вас","Discover":"Обзор","New releases":"Новинки","Authors":"Авторы","Publishers":"Издательства","Years":"Годы","Series":"Серии","Storytime":"Storytime",
