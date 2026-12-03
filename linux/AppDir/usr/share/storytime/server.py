@@ -46,7 +46,7 @@ BLOBS = os.path.join(LIB, "blobs")
 DBFILE = os.path.join(LIB, "db.json")
 UA = "Storytime/1.0 (personal book catalog)"
 ID_RE = re.compile(r"^[\w-]{8,64}$")
-FONT_RE = re.compile(r"^[\w-]{1,40}\.(woff2|css|txt|mjs)$")
+FONT_RE = re.compile(r"^[\w-]{1,40}\.(woff2|css|txt|mjs|gz)$")
 # book files (comics and PDFs included) can be large; they are written straight to disk
 BLOB_MAX = 400 * 1024 * 1024
 
@@ -667,7 +667,7 @@ class H(BaseHTTPRequestHandler):
             fp = os.path.join(HERE, "fonts", name)
             if not FONT_RE.match(name) or not os.path.isfile(fp):
                 return self._send(404, "")
-            ct = {"css": "text/css; charset=utf-8", "woff2": "font/woff2", "txt": "text/plain; charset=utf-8", "mjs": "text/javascript; charset=utf-8"}[name.rsplit(".", 1)[1]]
+            ct = {"css": "text/css; charset=utf-8", "woff2": "font/woff2", "txt": "text/plain; charset=utf-8", "mjs": "text/javascript; charset=utf-8", "gz": "application/gzip"}[name.rsplit(".", 1)[1]]
             with open(fp, "rb") as f:
                 return self._send(200, f.read(), ct, {"Cache-Control": "max-age=604800"})
         if p.startswith("/_blob/"):

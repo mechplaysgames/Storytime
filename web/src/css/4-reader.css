@@ -149,3 +149,4 @@ button.rdpct{border:0;background:none;color:inherit;font:inherit;cursor:pointer;
 .cvw .textLayer mark.find{background:rgba(255,170,0,.6)}
 .cvw.zoomed .textLayer span{cursor:inherit;user-select:none;-webkit-user-select:none}
 ::highlight(rd-word){background-color:color-mix(in srgb,var(--rd-acc,#4a7cff) 42%,transparent)}
+.rddef .rdex{display:block;font-style:italic;color:var(--rd-mut,var(--mut));margin-top:2px}.rddef .rdsrc{margin:0;font-size:12px;color:var(--rd-mut,var(--mut))}

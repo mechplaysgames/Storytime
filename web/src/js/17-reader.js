@@ -570,6 +570,7 @@ $('rdPop').addEventListener('click',async e=>{
    const text=(s.q.length<400?`“${s.q.trim()}”`+(n?'\n\n'+n:''):n)||`“${s.q.trim().slice(0,400)}…”`;
    const ok=await saveThoughts(RD.id,[...(b.thoughts||[]),{id:newId(),text,at:new Date().toISOString(),p:ov,page:b.pages?Math.round(ov/100*b.pages):null}]);if(ok)toast('Added to your thoughts on this book.')},rect);return}
  if(t.closest('[data-define]')){const q=RD.sel.q,rect=RD.sel.rect;rdGetSel().removeAllRanges();rdDefine(q,rect);return}
+ const dw=t.closest('[data-defword]');if(dw){rdDefine(dw.dataset.defword,$('rdPop').getBoundingClientRect());return}
  if(t.closest('[data-copy]')){try{await navigator.clipboard.writeText(RD.sel.q);toast('Copied.')}catch(e){}rdHidePop();return}
  if(t.closest('[data-look]')){const q=RD.sel.q.trim().slice(0,80);rdHidePop();RD.panel='';rdOpenPanel('search');setTimeout(()=>{$('rdFind').value=q;rdSearch(q)},40);return}
  // an existing highlight
@@ -668,16 +669,41 @@ function rdSpeak(){
 // ---- look up a word (Wiktionary) ----
 const rdLookable=q=>{const t=String(q||'').trim();return t.length>0&&t.length<=40&&t.split(/\s+/).length<=3&&/\p{L}/u.test(t)};
 function rdBookLang(){return String((RD.doc&&RD.doc.lang)||document.documentElement.lang||'en').toLowerCase().split(/[-_]/)[0]||'en'}
+// ---- the offline dictionary (desktop apps): Open English WordNet, bundled as /fonts/dict-en.gz ----
+let rdDictP=null;
+function rdDict(){if(!window.__STORYTIME_STANDALONE||!window.DecompressionStream)return Promise.resolve(null);
+ return rdDictP||(rdDictP=(async()=>{const r=await fetch('/fonts/dict-en.gz');if(!r.ok)return null;
+  const j=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();return j&&j.w&&j.d?j:null})().catch(()=>null))}
+const DICT_POS={n:'noun',v:'verb',a:'adjective',r:'adverb'};
+// the word as the dictionary keeps it: "mice" → mouse, "running" → run, "happier" → happy
+// (a form that has been changed says what it likely is: "-ing" a verb, "-er" an adjective, so those meanings come first)
+const DICT_SFX=[["'s",'','n'],['ies','y',''],['ves','f','n'],['ves','fe','n'],['es','',''],['s','',''],['ied','y','v'],['ed','e','v'],['ed','','v'],['ing','e','v'],['ing','','v'],['ier','y','a'],['iest','y','a'],['er','e','a'],['er','','a'],['est','e','a'],['est','','a'],['ly','','r']];
+function rdDictFind(D,word){const w=word.toLowerCase().replace(/’/g,"'").replace(/\s+/g,' ');const tries=[[w,'']];if(D.f&&D.f[w])tries.push([D.f[w],'v']);
+ const m=w.match(/^(.*?)([bdfgklmnprtvz])\2(ed|ing|er|est)$/);if(m)tries.push([m[1]+m[2],/^e/.test(m[3])&&m[3]!=='ed'?'a':'v']);
+ for(const [a,b,p] of DICT_SFX)if(w.endsWith(a)&&w.length>a.length+2)tries.push([w.slice(0,-a.length)+b,p]);
+ const found=tries.filter(([t])=>D.w[t]);if(!found.length)return null;const [t,p]=found[0];
+ // "stopped" is also a form of "stop": offer that too
+ const also=(found.find(([x])=>x!==t)||[])[0]||'';return {word:t,list:D.w[t],pref:p,also}}
+// a couple of meanings from each part of speech first, then more, six at most
+function rdDictItems(D,hit){const parts=hit.list.split(';').map(p=>({k:p[0],pos:DICT_POS[p[0]]||'',ks:p.slice(1).split('.')}));
+ if(hit.pref)parts.sort((x,y)=>(y.k===hit.pref)-(x.k===hit.pref));const pick=parts.map(()=>[]);let n=0;
+ for(const lim of [2,99])parts.forEach((p,i)=>{while(pick[i].length<Math.min(lim,p.ks.length)&&n<6){pick[i].push(p.ks[pick[i].length]);n++}});
+ return parts.flatMap((p,i)=>pick[i].map(k=>({pos:p.pos,t:D.d[+k],ex:(D.e&&D.e[k])||''})))}
 async function rdDefine(word,rect){
  word=word.trim().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'');if(!word)return;
  const lang=rdBookLang(),wiki=`https://en.wiktionary.org/wiki/${encodeURIComponent(word.replace(/ /g,'_'))}`;
  const links=`<div class="rddefl"><a href="${wiki}" target="_blank" rel="noopener noreferrer">Wiktionary</a><a href="https://${esc(lang)}.wikipedia.org/w/index.php?search=${encodeURIComponent(word)}" target="_blank" rel="noopener noreferrer">Wikipedia</a></div>`;
  rdPop(`<div class="rddef"><b>${esc(word)}</b><p class="rdpn">Looking it up…</p></div>`,rect);
  const tok=RD.defTok=(RD.defTok||0)+1;
+ // English books in the desktop apps: the dictionary that comes with them, no internet needed
+ const D=lang==='en'?await rdDict():null;if(tok!==RD.defTok)return;
+ const hit=D&&rdDictFind(D,word);
+ if(hit){const items=rdDictItems(D,hit);
+  rdPop(`<div class="rddef" data-offline><b>${esc(hit.word===word.toLowerCase()?word:hit.word)}</b><ol>${items.map(x=>`<li>${x.pos?`<i>${esc(I18N.t(x.pos))}</i> `:''}${esc(x.t)}${x.ex?`<span class="rdex">“${esc(x.ex)}”</span>`:''}</li>`).join('')}</ol>${hit.also?`<p class="rdpn">${esc(I18N.t('See also:'))} <button type="button" class="lnk" data-defword="${esc(hit.also)}">${esc(hit.also)}</button></p>`:''}<p class="rdsrc">Open English WordNet</p>${links}</div>`,rect);return}
  const get=async w=>{const r=await fetch(`https://en.wiktionary.org/api/rest_v1/page/definition/${encodeURIComponent(w.replace(/ /g,'_'))}`,{headers:{Accept:'application/json'}});if(r.status===404)return null;if(!r.ok)throw new Error('lookup');return r.json()};
  let j=null;
  try{j=await get(word);if(!j&&word!==word.toLowerCase())j=await get(word.toLowerCase())}
- catch(e){if(tok===RD.defTok)rdPop(`<div class="rddef"><b>${esc(word)}</b><p class="rdpn">Couldn’t look that up. Check your internet connection.</p>${links}</div>`,rect);return}
+ catch(e){if(tok===RD.defTok)rdPop(`<div class="rddef"><b>${esc(word)}</b><p class="rdpn">${D?'Not in the dictionary. Look it up online when you’re connected.':'Couldn’t look that up. Check your internet connection.'}</p>${links}</div>`,rect);return}
  if(tok!==RD.defTok)return;
  // the book's language first, then English, then whatever Wiktionary has
  const secs=j?(j[lang]||j.en||Object.values(j)[0]||[]):[];

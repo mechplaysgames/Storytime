@@ -16,6 +16,14 @@ The full license texts are in the upstream repositories linked above.
 
 **Fonts**, from [Google Fonts](https://fonts.google.com): Young Serif, Inter Tight, Literata, Merriweather, Atkinson Hyperlegible, Inter and JetBrains Mono. All are under the SIL Open Font License 1.1. Their licence texts ship with the apps as `fonts/LICENSES.txt`. The Claude version, and desktop builds made without the fonts folder, load the same fonts from Google Fonts instead.
 
+**OpenDyslexic**, by Abbie Gonzalez, from [Fontsource](https://fontsource.org): SIL Open Font License 1.1.
+
+**PDF.js** (`fonts/pdf-min.mjs`, `fonts/pdf-worker.mjs`), by Mozilla, for reading PDFs: Apache License 2.0. Builds without it load PDF.js from the jsDelivr CDN the first time a PDF is opened.
+
+**Open English WordNet 2025** (`fonts/dict-en.gz`), the offline dictionary behind Define for English books, made from https://github.com/globalwordnet/english-wordnet by `tools/build_dictionary.py`: Creative Commons Attribution 4.0 International License, © the Open English WordNet team, based on Princeton WordNet 3.0 (© 2006 Princeton University, WordNet License). Words it doesn't have are looked up on Wiktionary.
+
+The licence texts for all of these ship with the apps in `fonts/LICENSES.txt`.
+
 ## Used at run time (not shipped)
 
 - **Update notices** in the desktop apps read the latest release from the [GitHub API](https://docs.github.com/en/rest/releases/releases).

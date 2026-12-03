@@ -32,7 +32,7 @@ import (
 //go:embed web/index.html web/shim.js web/icon.png web/fonts
 var web embed.FS
 
-var fontRe = regexp.MustCompile(`^[\w-]{1,40}\.(woff2|css|txt|mjs)$`)
+var fontRe = regexp.MustCompile(`^[\w-]{1,40}\.(woff2|css|txt|mjs|gz)$`)
 
 // book files (comics and PDFs included) can be large; they are written straight to disk
 const blobMax = 400 << 20
@@ -893,6 +893,8 @@ func handler(w http.ResponseWriter, r *http.Request) {
 			ct = "text/plain; charset=utf-8"
 		case strings.HasSuffix(name, ".mjs"):
 			ct = "text/javascript; charset=utf-8"
+		case strings.HasSuffix(name, ".gz"):
+			ct = "application/gzip"
 		}
 		b, err := web.ReadFile("web/fonts/" + name)
 		if ct == "" || err != nil {

@@ -108,6 +108,25 @@ class ServerTest(unittest.TestCase):
             if made:
                 os.rmdir(fonts)
 
+    def test_dictionary_is_served_as_is(self):
+        import gzip
+        fonts = os.path.join(os.path.dirname(SERVER), "fonts")
+        made = not os.path.isdir(fonts)
+        os.makedirs(fonts, exist_ok=True)
+        data = gzip.compress(b'{"w":{}}')
+        with open(os.path.join(fonts, "dict-en.gz"), "wb") as f:
+            f.write(data)
+        try:
+            r, body = self.get("/fonts/dict-en.gz")
+            self.assertEqual(r.status, 200)
+            self.assertEqual(r.getheader("Content-Type"), "application/gzip")
+            self.assertIsNone(r.getheader("Content-Encoding"))  # the page unzips it itself
+            self.assertEqual(body, data)
+        finally:
+            os.remove(os.path.join(fonts, "dict-en.gz"))
+            if made:
+                os.rmdir(fonts)
+
     def test_font_paths_stay_in_the_fonts_folder(self):
         for p in ("/fonts/../server.py", "/fonts/server.py", "/fonts/%2e%2e/server.py", "/fonts/missing.woff2"):
             self.assertIn(self.get(p)[0].status, (403, 404), p)

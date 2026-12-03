@@ -5,8 +5,9 @@ usage: fetch_fonts.py OUT_DIR
 
 Writes OUT_DIR/ui.css, OUT_DIR/reader.css, the .woff2 files they use and
 OUT_DIR/LICENSES.txt (every font here is under the SIL Open Font License 1.1).
-Also fetches OpenDyslexic (from Fontsource) and the PDF.js viewer the reader
-uses for PDFs (Apache License 2.0), so both work offline in the desktop apps.
+Also fetches OpenDyslexic (from Fontsource), the PDF.js viewer the reader
+uses for PDFs (Apache License 2.0) and Open English WordNet (CC BY 4.0), made into
+the offline dictionary behind Define (dict-en.gz), so all work offline in the desktop apps.
 Needs network access; build.sh carries on without it and the apps then load
 the fonts from Google as before.
 """
@@ -29,6 +30,32 @@ OD_LICENSE = "https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5.2.5/LICENS
 PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/"
 PDFJS_FILES = {"pdf-min.mjs": "build/pdf.min.mjs", "pdf-worker.mjs": "build/pdf.worker.min.mjs"}
 PDFJS_LICENSE = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/LICENSE"
+# Open English WordNet, for looking up words offline (CC BY 4.0, based on Princeton WordNet)
+OEWN = "https://github.com/globalwordnet/english-wordnet/releases/download/2025-edition/english-wordnet-2025.xml.gz"
+OEWN_NOTICE = """Open English WordNet 2025 (https://github.com/globalwordnet/english-wordnet), used for
+the reader's offline dictionary (dict-en.gz). Copyright the Open English WordNet team,
+licensed under the Creative Commons Attribution 4.0 International License
+(https://creativecommons.org/licenses/by/4.0/). It is derived from Princeton WordNet:
+
+WordNet Release 3.0 This software and database is being provided to you, the LICENSEE, by
+Princeton University under the following license. By obtaining, using and/or copying this
+software and database, you agree that you have read, understood, and will comply with these
+terms and conditions.: Permission to use, copy, modify and distribute this software and
+database and its documentation for any purpose and without fee or royalty is hereby granted,
+provided that you agree to comply with the following copyright notice and statements,
+including the disclaimer, and that the same appear on ALL copies of the software, database
+and documentation, including modifications that you make for internal use or for
+distribution. WordNet 3.0 Copyright 2006 by Princeton University. All rights reserved. THIS
+SOFTWARE AND DATABASE IS PROVIDED "AS IS" AND PRINCETON UNIVERSITY MAKES NO REPRESENTATIONS
+OR WARRANTIES, EXPRESS OR IMPLIED. BY WAY OF EXAMPLE, BUT NOT LIMITATION, PRINCETON
+UNIVERSITY MAKES NO REPRESENTATIONS OR WARRANTIES OF MERCHANT- ABILITY OR FITNESS FOR ANY
+PARTICULAR PURPOSE OR THAT THE USE OF THE LICENSED SOFTWARE, DATABASE OR DOCUMENTATION WILL
+NOT INFRINGE ANY THIRD PARTY PATENTS, COPYRIGHTS, TRADEMARKS OR OTHER RIGHTS. The name of
+Princeton University or Princeton may not be used in advertising or publicity pertaining to
+distribution of the software and/or database. Title to copyright in this software, database
+and any associated documentation shall at all times remain with Princeton University and
+LICENSEE agrees to preserve same.
+"""
 # keep the alphabets the app is likely to meet; skips e.g. Vietnamese-only and symbol subsets
 KEEP = {"latin", "latin-ext", "cyrillic", "cyrillic-ext", "greek", "greek-ext", "vietnamese"}
 # a current browser's user agent, so Google serves woff2
@@ -98,6 +125,23 @@ def main():
         extra.append("=" * 72 + "\nPDF.js (pdf-min.mjs, pdf-worker.mjs) - Apache License 2.0\n" + "=" * 72 + "\n\n" + get(PDFJS_LICENSE).decode("utf-8").strip() + "\n")
     except Exception as e:  # noqa: BLE001
         print("warning: PDF.js not bundled (%s); PDFs will load it from the web" % e)
+    # the offline dictionary: optional, Define then looks words up on Wiktionary
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import build_dictionary, tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            src = os.path.join(tmp, "oewn.xml.gz")
+            with open(src, "wb") as f:
+                f.write(get(OEWN))
+            data = build_dictionary.build(src)
+        if len(data["w"]) < 50000:
+            raise ValueError("only %d words" % len(data["w"]))
+        import gzip, json
+        with open(os.path.join(out, "dict-en.gz"), "wb") as f:
+            f.write(gzip.compress(json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode(), 9, mtime=0))
+        extra.append("=" * 72 + "\nOpen English WordNet (dict-en.gz) - CC BY 4.0\n" + "=" * 72 + "\n\n" + OEWN_NOTICE)
+    except Exception as e:  # noqa: BLE001
+        print("warning: offline dictionary not made (%s); Define will use Wiktionary" % e)
     try:
         od = get(OD_LICENSE).decode("utf-8").strip()
     except Exception:  # noqa: BLE001
@@ -108,7 +152,7 @@ def main():
         txt = get("https://raw.githubusercontent.com/google/fonts/main/ofl/%s/OFL.txt" % folder).decode("utf-8")
         parts.append("=" * 72 + "\n" + fam + "\n" + "=" * 72 + "\n\n" + txt.strip() + "\n")
     with open(os.path.join(out, "LICENSES.txt"), "w", encoding="utf-8") as f:
-        f.write("Fonts bundled with Storytime. Each is licensed under the SIL Open Font License 1.1.\n\n" + "\n\n".join(parts + extra))
+        f.write("Fonts and files bundled with Storytime. The fonts are licensed under the SIL Open Font License 1.1; PDF.js and the dictionary under the licences given with them.\n\n" + "\n\n".join(parts + extra))
     n = len([x for x in os.listdir(out) if x.endswith(".woff2")])
     size = sum(os.path.getsize(os.path.join(out, x)) for x in os.listdir(out))
     print("fonts: %d files, %.1f MB in %s" % (n, size / 1e6, out))

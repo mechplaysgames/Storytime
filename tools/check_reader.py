@@ -93,6 +93,11 @@ def make_pdf(path, n=12):
     c.save()
 
 
+# a tiny offline dictionary, the shape tools/build_dictionary.py makes
+OFFLINE_DICT = __import__("gzip").compress(json.dumps({"v": "test", "d": ["a person who looks after a lighthouse", "to hold on to something"],
+    "e": {"0": "the keeper trimmed the wick"}, "w": {"keeper": "n0", "keep": "v1", "keeps": "n0"}, "f": {"kept": "keep"}}).encode())
+WIKI_ASKED = []
+
 # a stand-in voice: speaks instantly, reports each word, ends each paragraph after a moment
 SPEECH = r"""
 (()=>{const voice={voiceURI:'test-voice',name:'Test voice',lang:'en-US',default:true,localService:true};
@@ -144,7 +149,10 @@ async def main(url, files):
                 if os.path.isdir(PDFJS_DIR):
                     return await r.fulfill(path=os.path.join(PDFJS_DIR, "build", m.group(1)), content_type="text/javascript")
                 return await r.continue_()  # no local copy: the real one, from the web
+            if u.endswith("/fonts/dict-en.gz"):
+                return await r.fulfill(body=OFFLINE_DICT, content_type="application/gzip")
             if "wiktionary.org/api/rest_v1/page/definition/" in u:
+                WIKI_ASKED.append(u)
                 word = u.rsplit("/", 1)[1]
                 if word.lower() in ("keeper", "lighthouse"):
                     return await r.fulfill(json=DEFINITION, headers={"access-control-allow-origin": "*"})
@@ -272,6 +280,28 @@ async def main(url, files):
         check("tower" in txt and "<a" not in txt and "Wiktionary" in txt, "Define shows the definition as plain text, with links")
         if SHOTS:
             await pg.screenshot(path=os.path.join(SHOTS, "define.png"))
+        await pg.keyboard.press("Escape")
+        async def define(word):  # as the menu's See also does (the reader's functions aren't global)
+            await pg.evaluate("w=>{const p=document.getElementById('rdPop');p.hidden=false;p.innerHTML=`<button type=button data-defword='${w}'>x</button>`;p.querySelector('button').click()}", word)
+        # the desktop apps look English words up in the dictionary they bring along, offline
+        WIKI_ASKED.clear()
+        await pg.evaluate("window.__STORYTIME_STANDALONE=true;0")
+        await define("keeper")
+        await pg.wait_for_selector("#rdPop .rddef[data-offline] ol", timeout=5000)
+        txt = await pg.text_content("#rdPop")
+        check("looks after a lighthouse" in txt and "trimmed the wick" in txt and not WIKI_ASKED, "Define works offline from the bundled dictionary (%s)" % txt[:80])
+        await define("kept")
+        await pg.wait_for_function("/hold on to/.test(document.getElementById('rdPop').textContent)", timeout=5000)
+        check("keep" in await pg.text_content("#rdPop .rddef b"), "the offline dictionary finds a word from another form of it")
+        await define("keeps")
+        await pg.wait_for_selector("#rdPop [data-defword=keep]", timeout=5000)
+        await pg.click("#rdPop [data-defword=keep]")
+        await pg.wait_for_function("/hold on to/.test(document.getElementById('rdPop').textContent)", timeout=5000)
+        check(True, "a word that is also a form of another offers that one too")
+        await define("lighthouse")
+        await pg.wait_for_function("/tower/.test(document.getElementById('rdPop').textContent)", timeout=5000)
+        check(len(WIKI_ASKED) == 1, "a word that isn't in it is looked up online")
+        await pg.evaluate("window.__STORYTIME_STANDALONE=false;0")
         await pg.keyboard.press("Escape")
         # highlight something, then export
         await pg.evaluate("""()=>{const root=document.querySelector('#rdStage .rdhost').shadowRoot;const p=[...root.querySelectorAll('p')].find(p=>{const r=p.getBoundingClientRect();return r.width&&r.left>0&&r.right<innerWidth});

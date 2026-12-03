@@ -13,3 +13,6 @@ linux/desktop/package-lock.json
 # the website, built by tools/make_site.py
 _site/
 linux/desktop/icon.icns
+# made by tools/fetch_fonts.py at build time
+fonts/dict-en.gz
+fonts/pdf-*.mjs
