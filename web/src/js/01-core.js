@@ -164,7 +164,7 @@ const clean=b=>(b=withSeries(b),{title:String(b.title||'').trim().slice(0,300),a
  rating:qr(b.rating),notes:String(b.notes||'').slice(0,4000),added:b.added||new Date().toISOString(),updated:new Date().toISOString(),
  cover:/^[A-Za-z0-9_-]{8,64}$/.test(String(b.cover||''))?String(b.cover):'',thoughts:cleanThoughts(b.thoughts),queue:Number.isFinite(Number(b.queue))&&b.queue!==null&&b.queue!==''?Number(b.queue):null,mode:['percent','time'].includes(b.mode)?b.mode:'pages',mins:num(b.mins)>0&&num(b.mins)<100000?num(b.mins):null,progress:Math.max(0,Number(b.progress)||0),started:b.started||null,finished:b.finished||null,
  reads:cleanReads(b.reads),dnfWhy:b.status==='dnf'?String(b.dnfWhy||'').trim().slice(0,300):'',
- meta:['pending','done'].includes(b.meta)?b.meta:'',gq:b.gq?1:0,file:cleanFile(b.file),pos:cleanPos(b.pos),bm:cleanMarks(b.bm),hl:cleanHls(b.hl),log:Array.isArray(b.log)?b.log.filter(x=>x&&x.d).slice(-400).map(x=>({d:String(x.d),p:Math.max(0,Math.min(100,Math.round(Number(x.p)||0)))})):[]});
+ meta:['pending','done'].includes(b.meta)?b.meta:'',...(Number(b.apos)>0&&Number(b.apos)<1e6?{apos:Math.round(Number(b.apos))}:{}),...(/^[\w-]{1,24}$/.test(String(b.adev||''))?{adev:String(b.adev)}:{}),gq:b.gq?1:0,file:cleanFile(b.file),pos:cleanPos(b.pos),bm:cleanMarks(b.bm),hl:cleanHls(b.hl),log:Array.isArray(b.log)?b.log.filter(x=>x&&x.d).slice(-400).map(x=>({d:String(x.d),p:Math.max(0,Math.min(100,Math.round(Number(x.p)||0)))})):[]});
 /* moods and pace, as StoryGraph uses them */
 const MOODS=['adventurous','challenging','dark','emotional','funny','hopeful','informative','inspiring','lighthearted','mysterious','reflective','relaxing','sad','tense'];
 const PACES=['slow','medium','fast'];

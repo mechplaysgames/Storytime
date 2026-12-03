@@ -151,3 +151,23 @@ button.rdpct{border:0;background:none;color:inherit;font:inherit;cursor:pointer;
 ::highlight(rd-word){background-color:color-mix(in srgb,var(--rd-acc,#4a7cff) 42%,transparent)}
 .rddef .rdex{display:block;font-style:italic;color:var(--rd-mut,var(--mut));margin-top:2px}.rddef .rdsrc{margin:0;font-size:12px;color:var(--rd-mut,var(--mut))}
 body.reading .toast{z-index:70;bottom:78px}
+/* the audiobook player */
+.aud{position:fixed;inset:0;z-index:60;display:grid;grid-template-rows:auto 1fr;background:var(--bg);color:var(--ink)}
+.aud[hidden]{display:none}
+.audbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.audbar .rdib{color:inherit}.audbar .rdib[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc)}
+.audt{flex:1;min-width:0;display:grid}.audt b,.audt small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.audt small{color:var(--mut)}
+.audmain{display:grid;justify-items:center;align-content:center;gap:14px;padding:16px;overflow:auto}
+.audart{width:min(300px,62vw,42vh);aspect-ratio:2/3;display:grid}
+.audart>*{width:100%;height:100%;border-radius:10px;box-shadow:0 18px 40px -16px rgba(0,0,0,.45);object-fit:cover}
+.audch{margin:0;font-weight:600;text-align:center;min-height:1.4em;max-width:min(560px,92vw)}
+#audSeek{width:min(560px,92vw);accent-color:var(--acc)}
+.audtimes{width:min(560px,92vw);display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;color:var(--mut);font-size:14px}
+.audctl{display:flex;align-items:center;gap:10px}.audctl button{min-width:52px;min-height:44px;font-size:16px}
+.audctl #audPlay{min-width:72px;min-height:56px;font-size:22px;border-radius:999px}
+.audopts{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:center;font-size:14px}
+.audlist{position:absolute;top:57px;right:0;bottom:0;width:min(380px,92vw);overflow:auto;background:var(--bg);border-left:1px solid var(--line);box-shadow:-12px 0 30px -18px rgba(0,0,0,.35);padding:8px}
+.audlist ol{list-style:none;margin:0;padding:0}.audlist button{width:100%;display:flex;justify-content:space-between;gap:10px;text-align:left;padding:9px 10px;border:0;border-radius:8px;background:none;color:inherit;cursor:pointer}
+.audlist button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}.audlist button[aria-current]{font-weight:600;background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.audlist small{color:var(--mut);font-variant-numeric:tabular-nums}
+body.listening .toast{z-index:70;bottom:20px}

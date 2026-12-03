@@ -135,7 +135,7 @@ $('webUse').onclick=()=>{
 };
 
 /* ---------- ebook files: read the metadata inside EPUB, PDF and Kindle files ---------- */
-const EB_RE=/\.(epub|pdf|mobi|azw3?|prc|txt|cbz)$/i;
+const EB_RE=/\.(epub|pdf|mobi|azw3?|prc|txt|cbz|mp3|m4b|m4a)$/i;
 // minimal zip reader (EPUBs are zips); inflates with the browser's own DecompressionStream
 // limits for ebook files, which are zip archives: real books stay far below these
 const ZIP_MAX_ENTRIES=20000,ZIP_MAX_FILE=64*1024*1024,ZIP_MAX_TOTAL=512*1024*1024;
@@ -267,14 +267,17 @@ function fromFilename(name){
  const parts=base.split(/\s+-\s+/);return parts.length>=2?{title:parts.slice(1).join(' - '),author:parts[0]}:{title:base,author:''};
 }
 async function readEbook(file){
+ let m;
+ if(fileKind(file)==='audio')m=await readAudio(file);
+ else{
  if(file.size>400*1024*1024)throw new Error('That file is too large to read here.');
  const buf=await file.arrayBuffer(),u=new Uint8Array(buf,0,Math.min(buf.byteLength,80)),head=new TextDecoder('latin1').decode(u);
- let m;
  if(u[0]===0x50&&u[1]===0x4B)m=/\.cbz$/i.test(file.name)?await readCbz(buf):await readEpub(buf);
  else if(head.startsWith('%PDF'))m=readPdf(buf);
  else if(/BOOKMOBI|TEXtREAd/.test(head))m=readMobi(buf);
  else if(/\.txt$/i.test(file.name)||file.type==='text/plain'){const w=(new TextDecoder().decode(buf).match(/\S+/g)||[]).length;m={kind:'text',pages:w>2000?Math.round(w/275):null,pagesEstimated:true}}
  else throw new Error('Not an EPUB, PDF, Kindle, comic or text file.');
+ }
  const fn=fromFilename(stripName(file.name.replace(/\.[a-z0-9]+$/i,''))+(file.name.match(/\.[a-z0-9]+$/i)||[''])[0]);
  for(const k of ['title','author','publisher','notes','series','description'])if(typeof m[k]==='string')m[k]=stripName(m[k]);
  if(!m.title){m.title=fn.title;m.titleFromName=true}if(!m.author&&fn.author&&m.titleFromName)m.author=fn.author;
@@ -307,26 +310,28 @@ async function addReadable(files){
   toast(files.length>1?`Reading ${i+1} of ${files.length}: ${f.name}`:`Opening ${f.name}…`);
   let m;try{m=await readEbook(f)}catch(e){errs.push(f.name);why.push(`${fileDesc(f)}: reading it: ${errText(e)}`);continue}
   const sameAuthor=b=>!m.author||!b.author||splitAuthors(b.author).some(a=>splitAuthors(m.author).some(x=>entKey(x)===entKey(a)));
-  const hit=[...books.entries()].find(([,b])=>normT(b.title)===normT(m.title)&&sameAuthor(b));
-  if(hit&&hit[1].file){done.push({id:hit[0],title:hit[1].title,had:true,name:f.name});continue}
+  // an audiobook is its own book on the shelf, next to the ebook or paper copy
+  const au=m.kind==='audio',fmtOK=b=>au?b.format==='Audiobook'||(b.file&&b.file.type==='audio'):!(b.file&&b.file.type==='audio')&&b.format!=='Audiobook';
+  const hit=[...books.entries()].find(([,b])=>normT(b.title)===normT(m.title)&&sameAuthor(b)&&fmtOK(b));
+  if(hit&&hit[1].file){done.push({id:hit[0],title:hit[1].title,had:true,name:f.name,au});continue}
   let file=null;try{file=await uploadBookFile(f)}catch(e){errs.push(`${f.name} (${e&&e.message||'couldn’t be kept'})`);why.push(`${fileDesc(f)}: keeping it: ${errText(e)}`);continue}
-  if(hit){const [id,b]=hit;await put(id,clean({...b,file,pos:null,format:b.format||'E-book'}));done.push({id,title:b.title,attached:true,name:f.name});continue}
+  if(hit){const [id,b]=hit;await put(id,clean({...b,file,pos:null,format:b.format||(au?'Audiobook':'E-book'),...(au&&m.mins&&!b.mins?{mode:'time',mins:m.mins}:{})}));done.push({id,title:b.title,attached:true,name:f.name,au});continue}
   let cover='';if(m.cover&&assets){try{cover=(await assets.upload(await toCoverBlob(m.cover),{type:'image/jpeg'})).id}catch(e){}}
-  const id=newId();await put(id,clean({...Object.fromEntries(EB_FIELDS.map(k=>[k,m[k]])),format:'E-book',status:'unread',cover,file}));done.push({id,title:m.title,added:true,name:f.name});
+  const id=newId();await put(id,clean({...Object.fromEntries(EB_FIELDS.map(k=>[k,m[k]])),...(au?{format:'Audiobook',mode:'time',mins:m.mins||null}:{format:'E-book'}),status:'unread',cover,file}));done.push({id,title:m.title,added:true,name:f.name,au});
   if(col)await new Promise(r=>setTimeout(r,150));
  }
  const bad=errs.length?` Couldn’t open ${errs.join(', ')}.`:'';
  if(done.length===1){const d=done[0];
-  toastAct((d.added?`Added “${d.title}” — ready to read.`:d.attached?`“${d.title}” was already on your shelf — it’s ready to read now.`:`“${d.title}” is already on your shelf and ready to read.`)+bad,'📖 Read now',()=>openReader(d.id))}
- else if(done.length){const a=done.filter(d=>d.added).length;toastAct(`${done.length} books ready to read${a&&a<done.length?` (${a} new)`:''}.`+bad,`📖 Read “${done[0].title.slice(0,24)}”`,()=>openReader(done[0].id))}
+  toastAct((d.au?(d.added?`Added “${d.title}” — ready to listen.`:d.attached?`“${d.title}” was already on your shelf — it’s ready to listen to now.`:`“${d.title}” is already on your shelf and ready to listen to.`):d.added?`Added “${d.title}” — ready to read.`:d.attached?`“${d.title}” was already on your shelf — it’s ready to read now.`:`“${d.title}” is already on your shelf and ready to read.`)+bad,d.au?'🎧 Listen now':'📖 Read now',()=>openReader(d.id))}
+ else if(done.length){const a=done.filter(d=>d.added).length;toastAct(`${done.length} books ready${a&&a<done.length?` (${a} new)`:''}.`+bad,`${done[0].au?'🎧 Listen to':'📖 Read'} “${done[0].title.slice(0,24)}”`,()=>openReader(done[0].id))}
  else if(!why.length)toast(bad.trim()||'Nothing to add.');
  // anything that went wrong comes with its details, for a bug report
  if(why.length)setTimeout(()=>toastErr(done.length?bad.trim():bad.trim()||'Nothing to add.','Adding ebook files',why),done.length?10500:0);
  return {ok:new Set(done.map(d=>d.name)),ids:new Map(done.map(d=>[d.name,d.id]))};
 }
 async function addEbooks(files){
- files=[...files].filter(f=>EB_RE.test(f.name)||/epub|pdf|mobipocket|text\/plain/.test(f.type));
- if(!files.length){toast('Those aren’t EPUB, PDF, Kindle, comic or text files.');return}
+ files=[...files].filter(f=>EB_RE.test(f.name)||/epub|pdf|mobipocket|text\/plain|^audio\//.test(f.type));
+ if(!files.length){toast('Those aren’t EPUB, PDF, Kindle, comic, text or audiobook files.');return}
  if(!canEdit){toast('Only people who can edit this library can add books.');return}
  // readable files are added and ready to open; the rest (PDF, Kindle) work as before
  const readable=assets?files.filter(f=>fileKind(f)):[],rest=files.filter(f=>!readable.includes(f));

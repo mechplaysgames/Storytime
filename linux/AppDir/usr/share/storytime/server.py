@@ -48,7 +48,7 @@ UA = "Storytime/1.0 (personal book catalog)"
 ID_RE = re.compile(r"^[\w-]{8,64}$")
 FONT_RE = re.compile(r"^[\w-]{1,40}\.(woff2|css|txt|mjs|gz)$")
 # book files (comics and PDFs included) can be large; they are written straight to disk
-BLOB_MAX = 400 * 1024 * 1024
+BLOB_MAX = 2048 * 1024 * 1024  # audiobooks can be big
 
 os.makedirs(BLOBS, exist_ok=True)
 os.chmod(DATA, 0o700)

@@ -66,8 +66,10 @@ jobs:
       - name: Font download works
         run: python3 tools/fetch_fonts.py fonts
 
-      - name: Desktop features (inbox folder, offline dictionary) with the real server
-        run: python3 tools/check_desktop.py
+      - name: Desktop features (inbox folder, catalogs, audiobooks, offline dictionary) with the real server
+        run: |
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          python3 tools/check_desktop.py
 
       - name: Build both apps (with the fonts bundled)
         run: ./build.sh

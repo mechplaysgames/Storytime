@@ -1019,6 +1019,26 @@ button.rdpct{border:0;background:none;color:inherit;font:inherit;cursor:pointer;
 ::highlight(rd-word){background-color:color-mix(in srgb,var(--rd-acc,#4a7cff) 42%,transparent)}
 .rddef .rdex{display:block;font-style:italic;color:var(--rd-mut,var(--mut));margin-top:2px}.rddef .rdsrc{margin:0;font-size:12px;color:var(--rd-mut,var(--mut))}
 body.reading .toast{z-index:70;bottom:78px}
+/* the audiobook player */
+.aud{position:fixed;inset:0;z-index:60;display:grid;grid-template-rows:auto 1fr;background:var(--bg);color:var(--ink)}
+.aud[hidden]{display:none}
+.audbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.audbar .rdib{color:inherit}.audbar .rdib[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc)}
+.audt{flex:1;min-width:0;display:grid}.audt b,.audt small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.audt small{color:var(--mut)}
+.audmain{display:grid;justify-items:center;align-content:center;gap:14px;padding:16px;overflow:auto}
+.audart{width:min(300px,62vw,42vh);aspect-ratio:2/3;display:grid}
+.audart>*{width:100%;height:100%;border-radius:10px;box-shadow:0 18px 40px -16px rgba(0,0,0,.45);object-fit:cover}
+.audch{margin:0;font-weight:600;text-align:center;min-height:1.4em;max-width:min(560px,92vw)}
+#audSeek{width:min(560px,92vw);accent-color:var(--acc)}
+.audtimes{width:min(560px,92vw);display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;color:var(--mut);font-size:14px}
+.audctl{display:flex;align-items:center;gap:10px}.audctl button{min-width:52px;min-height:44px;font-size:16px}
+.audctl #audPlay{min-width:72px;min-height:56px;font-size:22px;border-radius:999px}
+.audopts{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:center;font-size:14px}
+.audlist{position:absolute;top:57px;right:0;bottom:0;width:min(380px,92vw);overflow:auto;background:var(--bg);border-left:1px solid var(--line);box-shadow:-12px 0 30px -18px rgba(0,0,0,.35);padding:8px}
+.audlist ol{list-style:none;margin:0;padding:0}.audlist button{width:100%;display:flex;justify-content:space-between;gap:10px;text-align:left;padding:9px 10px;border:0;border-radius:8px;background:none;color:inherit;cursor:pointer}
+.audlist button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}.audlist button[aria-current]{font-weight:600;background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.audlist small{color:var(--mut);font-variant-numeric:tabular-nums}
+body.listening .toast{z-index:70;bottom:20px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1038,7 +1058,7 @@ body.reading .toast{z-index:70;bottom:78px}
       <div class="mgrp" role="group" aria-labelledby="mg0"><div class="mgh" id="mg0">Add books</div>
        <button type="button" class="mi" id="scanBtn" role="menuitem">Scan barcodes<small>Hold books up to your camera</small></button>
        <button type="button" class="mi" id="importBtn" role="menuitem">Import a list<small>Goodreads, StoryGraph, Calibre, CSV</small></button>
-       <label class="mi" id="ebHead" role="menuitem"><input type="file" id="ebMany" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,.txt,.cbz,application/epub+zip,application/pdf,application/x-mobipocket-ebook,text/plain" multiple hidden>Add ebook files<small>EPUB, PDF, Kindle</small></label>
+       <label class="mi" id="ebHead" role="menuitem"><input type="file" id="ebMany" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,.txt,.cbz,.mp3,.m4b,.m4a,audio/mpeg,audio/mp4,application/epub+zip,application/pdf,application/x-mobipocket-ebook,text/plain" multiple hidden>Add ebook files<small>EPUB, PDF, Kindle</small></label>
        <button type="button" class="mi" id="opdsBtn" role="menuitem" hidden>Free ebook catalogs<small>Project Gutenberg and your own</small></button>
        <button type="button" class="mi" id="absBtn" role="menuitem" hidden>Import from Audiobookshelf<small>Audiobooks and listening progress</small></button>
        <button type="button" class="mi" id="kinBtn" role="menuitem">Import highlights<small>From a Kindle or Kobo</small></button>
@@ -1284,9 +1304,9 @@ body.reading .toast{z-index:70;bottom:78px}
    <div class="thlist" id="thList"></div>
   </div>
  </div>
- <div class="rdrow" id="rdRow" hidden><div><b>Read in Storytime</b><p class="hint" id="rdFileTxt"></p></div>
+ <div class="rdrow" id="rdRow" hidden><div><b id="rdRowH">Read in Storytime</b><p class="hint" id="rdFileTxt"></p></div>
   <button type="button" class="pri" id="rdOpen">📖 Read</button>
-  <label class="lnk" id="rdAttachL" style="cursor:pointer">Attach file<input type="file" id="rdAttach" accept=".epub,.txt,.cbz,.pdf,application/epub+zip,text/plain,application/pdf,application/vnd.comicbook+zip" hidden></label>
+  <label class="lnk" id="rdAttachL" style="cursor:pointer">Attach file<input type="file" id="rdAttach" accept=".epub,.txt,.cbz,.pdf,.mp3,.m4b,.m4a,application/epub+zip,text/plain,application/pdf,application/vnd.comicbook+zip,audio/mpeg,audio/mp4" hidden></label>
   <button type="button" class="lnk" id="rdRemove">Remove file</button></div>
  <div class="row">
   <button type="button" id="delBtn" hidden>Remove from library</button>
@@ -1607,9 +1627,27 @@ body.reading .toast{z-index:70;bottom:78px}
  <div class="row"><span class="hint" id="dayMsg"></span><button type="button" id="dayClose" style="margin-left:auto">Close</button></div>
 </div></div>
 
-<div class="dropzone" id="dropzone" hidden><div>Drop ebooks to add them — EPUB and text files are ready to read right away<br><span>EPUB · TXT · PDF · Kindle · or cover images: JPG · PNG</span></div></div>
+<div class="dropzone" id="dropzone" hidden><div>Drop ebooks to add them — EPUB and text files are ready to read right away<br><span>EPUB · TXT · PDF · CBZ · Kindle · MP3 · M4B · or cover images: JPG · PNG</span></div></div>
 
 <div class="dragbar" aria-hidden="true"></div>
+<div class="aud" id="aud" hidden role="dialog" aria-modal="true" aria-labelledby="audTitle">
+ <div class="audbar"><button type="button" class="rdib" id="audClose" aria-label="Close the player" title="Close (Esc)">←</button><div class="audt"><b id="audTitle"></b><small id="audSub"></small></div>
+  <button type="button" class="rdib" id="audChBtn" aria-pressed="false" aria-label="Chapters" title="Chapters">☰</button></div>
+ <div class="audmain">
+  <div class="audart" id="audArt"></div>
+  <p class="audch" id="audCh" aria-live="polite"></p>
+  <input type="range" id="audSeek" min="0" max="1000" value="0" aria-label="Place in the audiobook">
+  <div class="audtimes"><span id="audNow">0:00</span><span id="audLeft"></span></div>
+  <div class="audctl"><button type="button" id="audPrevCh" aria-label="Previous chapter" title="Previous chapter ([)">⏮</button><button type="button" id="audBack" aria-label="Back 15 seconds" title="Back 15 seconds (←)">↺ 15</button>
+   <button type="button" class="pri" id="audPlay" aria-label="Play" title="Play or pause (Space)">▶</button>
+   <button type="button" id="audFwd" aria-label="Forward 30 seconds" title="Forward 30 seconds (→)">30 ↻</button><button type="button" id="audNextCh" aria-label="Next chapter" title="Next chapter (])">⏭</button></div>
+  <div class="audopts"><label>Speed <select id="audRate"><option value="0.75">0.75×</option><option value="0.9">0.9×</option><option value="1">1×</option><option value="1.1">1.1×</option><option value="1.2">1.2×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option><option value="2.5">2.5×</option><option value="3">3×</option></select></label>
+   <label>Sleep timer <select id="audSleep"><option value="">Off</option><option value="5">5 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="ch">End of chapter</option></select></label><span class="hint" id="audSleepLeft"></span></div>
+ </div>
+ <div class="audlist" id="audList" hidden></div>
+ <audio id="audEl" preload="metadata"></audio>
+</div>
+
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
 <script>
@@ -6357,7 +6395,7 @@ const clean=b=>(b=withSeries(b),{title:String(b.title||'').trim().slice(0,300),a
  rating:qr(b.rating),notes:String(b.notes||'').slice(0,4000),added:b.added||new Date().toISOString(),updated:new Date().toISOString(),
  cover:/^[A-Za-z0-9_-]{8,64}$/.test(String(b.cover||''))?String(b.cover):'',thoughts:cleanThoughts(b.thoughts),queue:Number.isFinite(Number(b.queue))&&b.queue!==null&&b.queue!==''?Number(b.queue):null,mode:['percent','time'].includes(b.mode)?b.mode:'pages',mins:num(b.mins)>0&&num(b.mins)<100000?num(b.mins):null,progress:Math.max(0,Number(b.progress)||0),started:b.started||null,finished:b.finished||null,
  reads:cleanReads(b.reads),dnfWhy:b.status==='dnf'?String(b.dnfWhy||'').trim().slice(0,300):'',
- meta:['pending','done'].includes(b.meta)?b.meta:'',gq:b.gq?1:0,file:cleanFile(b.file),pos:cleanPos(b.pos),bm:cleanMarks(b.bm),hl:cleanHls(b.hl),log:Array.isArray(b.log)?b.log.filter(x=>x&&x.d).slice(-400).map(x=>({d:String(x.d),p:Math.max(0,Math.min(100,Math.round(Number(x.p)||0)))})):[]});
+ meta:['pending','done'].includes(b.meta)?b.meta:'',...(Number(b.apos)>0&&Number(b.apos)<1e6?{apos:Math.round(Number(b.apos))}:{}),...(/^[\w-]{1,24}$/.test(String(b.adev||''))?{adev:String(b.adev)}:{}),gq:b.gq?1:0,file:cleanFile(b.file),pos:cleanPos(b.pos),bm:cleanMarks(b.bm),hl:cleanHls(b.hl),log:Array.isArray(b.log)?b.log.filter(x=>x&&x.d).slice(-400).map(x=>({d:String(x.d),p:Math.max(0,Math.min(100,Math.round(Number(x.p)||0)))})):[]});
 /* moods and pace, as StoryGraph uses them */
 const MOODS=['adventurous','challenging','dark','emotional','funny','hopeful','informative','inspiring','lighthearted','mysterious','reflective','relaxing','sad','tense'];
 const PACES=['slow','medium','fast'];
@@ -6543,7 +6581,9 @@ const shelfHTML=b=>{
   const cls=[b.status==='wishlist'||b.status==='interested'?'wish':'',b.status==='dnf'?'dnf':'',b.status==='lent'?'lent':'',b.status==='read'?'done':''].filter(Boolean).join(' ');
   const label=b.title+(b.author?' by '+b.author:'')+(showP?`, ${Math.round(p)}% read`:'')+', '+STATUS[b.status];
   return `<div class="slot"><button class="fb ${cls}" data-id="${esc(b.id)}" title="${esc(b.title)}${b.author?' — '+esc(b.author):''}" aria-label="${esc(label)}">${coverHTML(b)}${showP?`<span class="pct">${Math.round(p)}%</span>`:''}${b.status==='tbr'?'<span class="tag">TBR</span>':''}${b.status==='lent'?'<span class="tag">Lent</span>':''}${b.status==='dnf'?'<span class="tag">DNF</span>':''}</button></div>`};
-const rowHTML=b=>`<tr data-id="${esc(b.id)}" tabindex="0"${selMode&&selIds.has(b.id)?' class="sel"':''}><td><div class="tcell">${selMode?`<input type="checkbox" class="selbox" data-sel tabindex="-1" aria-label="Select ${esc(b.title)}"${selIds.has(b.id)?' checked':''}>`:''}<div class="tcw${b.status==='wishlist'||b.status==='interested'?' wish':''}">${coverHTML(b,'tcv')}${(b.status==='reading'||(pct(b)>0&&pct(b)<100&&b.status!=='read'&&b.status!=='dnf'))?`<span class="tpct">${Math.round(pct(b))}%</span>`:pctBadge(b,'tpct')}</div><div><div class="t">${esc(b.title)}${b.file?'<button type="button" class="rdtag" data-read title="Read this book">📖 Read</button>':''}</div><div class="a">${b.series?`<span class="tser">${esc(serLabel(b))}</span> · `:''}${esc(b.author)}${b.thoughts&&b.thoughts.length?` · ${b.thoughts.length} thought${b.thoughts.length>1?'s':''}`:''}</div>${(b.moods||[]).length||b.pace?`<div class="tmoods">${esc([...(b.moods||[]),b.pace?b.pace+' pace':''].filter(Boolean).join(' · '))}</div>`:''}${(b.tags||[]).length?`<div class="ttags">${b.tags.map(t=>`<button type="button" class="tagc" data-tag="${esc(t)}" title="Show books tagged ${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}</div></div></td>
+// the quick button on a book with a file: read it, or listen to an audiobook
+const rdTag=b=>b.file.type==='audio'?'<button type="button" class="rdtag" data-read title="Listen to this audiobook">🎧 Listen</button>':'<button type="button" class="rdtag" data-read title="Read this book">📖 Read</button>';
+const rowHTML=b=>`<tr data-id="${esc(b.id)}" tabindex="0"${selMode&&selIds.has(b.id)?' class="sel"':''}><td><div class="tcell">${selMode?`<input type="checkbox" class="selbox" data-sel tabindex="-1" aria-label="Select ${esc(b.title)}"${selIds.has(b.id)?' checked':''}>`:''}<div class="tcw${b.status==='wishlist'||b.status==='interested'?' wish':''}">${coverHTML(b,'tcv')}${(b.status==='reading'||(pct(b)>0&&pct(b)<100&&b.status!=='read'&&b.status!=='dnf'))?`<span class="tpct">${Math.round(pct(b))}%</span>`:pctBadge(b,'tpct')}</div><div><div class="t">${esc(b.title)}${b.file?rdTag(b):''}</div><div class="a">${b.series?`<span class="tser">${esc(serLabel(b))}</span> · `:''}${esc(b.author)}${b.thoughts&&b.thoughts.length?` · ${b.thoughts.length} thought${b.thoughts.length>1?'s':''}`:''}</div>${(b.moods||[]).length||b.pace?`<div class="tmoods">${esc([...(b.moods||[]),b.pace?b.pace+' pace':''].filter(Boolean).join(' · '))}</div>`:''}${(b.tags||[]).length?`<div class="ttags">${b.tags.map(t=>`<button type="button" class="tagc" data-tag="${esc(t)}" title="Show books tagged ${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}</div></div></td>
   <td>${esc(b.genre)}</td><td><span class="pill ${esc(b.status)}${loanLate(b)>0?' late':''}">${esc(STATUS[b.status])}${b.status==='lent'&&b.lentTo?' · '+esc(b.lentTo):''}${b.status==='reading'?' · '+pctTxt(b):''}</span>${b.status==='lent'&&b.lentDue?`<div class="a">${esc(loanTxt(b))}</div>`:''}
    ${b.status==='reading'||(b.status==='lent'&&pct(b)>0)?`<div class="bar"><i style="width:${pct(b).toFixed(1)}%"></i></div>`:''}${b.status==='read'&&b.finished?`<div class="a">Finished ${esc(fmtD(b.finished))}${(b.reads||[]).length?`<span class="rrtag">Read ${finishes(b).length}×</span>`:''}</div>`:''}${b.status==='reading'&&(b.reads||[]).length?`<div class="a">${esc(nth(b.reads.length+1))} read</div>`:''}${b.status==='dnf'?`<div class="a">Stopped at ${esc(progTxt(b))}${b.dnfWhy?' · '+esc(b.dnfWhy):''}</div>`:''}</td>
   <td>${b.rating?`<span class="stars" role="img" aria-label="${fmtR(b.rating)} out of 5 stars"><span class="srow" style="--s:16px">${starRow(b.rating)}</span><b>${fmtR(b.rating)}</b></span>`:''}</td>
@@ -6557,7 +6597,7 @@ function renderKeep(){const row=$('keepRow');if(!row)return;
  const list=on?[...books.entries()].filter(([,b])=>b.file&&b.pos&&b.status!=='read'&&b.status!=='dnf'&&pct(b)<100).sort((x,y)=>String(y[1].updated||'').localeCompare(String(x[1].updated||''))).slice(0,3):[];
  row.hidden=!list.length;if(!list.length){$('keepCards').innerHTML='';return}
  $('keepCards').innerHTML=list.map(([id,b])=>{const p=Math.round(pct(b));return `<div class="kcard">${coverHTML(b,'kcv')}<div class="kbody"><b>${esc(b.title)}</b>${b.author?`<span>${esc(b.author)}</span>`:''}
-  <span class="kbar" role="img" aria-label="${p}% read"><i style="width:${p}%"></i></span><span class="kp">${p}%</span></div><button type="button" class="pri sm" data-keep="${esc(id)}">📖 Continue</button></div>`}).join('')}
+  <span class="kbar" role="img" aria-label="${p}% read"><i style="width:${p}%"></i></span><span class="kp">${p}%</span></div><button type="button" class="pri sm" data-keep="${esc(id)}">${b.file.type==='audio'?'🎧':'📖'} Continue</button></div>`}).join('')}
 const gridHTML=b=>{const p=pct(b),inProg=b.status==='reading'||(p>0&&p<100&&b.status!=='read'&&b.status!=='dnf');
   const cls=[b.status==='wishlist'||b.status==='interested'?'wish':'',b.status==='dnf'?'dnf':''].filter(Boolean).join(' ');
   return `<div class="gc ${cls}${selMode&&selIds.has(b.id)?' sel':''}" role="button" tabindex="0" data-id="${esc(b.id)}" aria-label="${esc(b.title+(b.author?' by '+b.author:'')+', '+STATUS[b.status]+(inProg||libTab==='library'?`, ${Math.round(p)}% read`:''))}">
@@ -6813,7 +6853,7 @@ function renderReading(){
     <button type="button" data-go>Update</button>
     <button type="button" data-add="${step[0]}">+${b.mode==='time'?hm(step[0]):step[0]}${b.mode==='percent'?'%':''}</button>
    </div>
-   <div class="rlinks">${b.file?'<button type="button" class="lnk" data-read><b>📖 Keep reading</b></button>':''}<button type="button" class="lnk" data-th>Add a thought</button>${['pages','percent',...(b.format==='Audiobook'||b.mins||b.mode==='time'?['time']:[])].filter(m=>m!==b.mode).slice(0,b.format==='Audiobook'?2:1).map(m=>`<button type="button" class="lnk" data-m="${m}">Track by ${m==='percent'?'%':m}</button>`).join('')}<button type="button" class="lnk" data-timer>${timerNow&&timerNow.id===b.id?'⏱ Timing…':'⏱ Start timer'}</button><button type="button" class="lnk" data-dnf>Didn’t finish</button><button type="button" class="pri sm" data-done>Finished</button></div>`:''}
+   <div class="rlinks">${b.file?(b.file.type==='audio'?'<button type="button" class="lnk" data-read><b>🎧 Keep listening</b></button>':'<button type="button" class="lnk" data-read><b>📖 Keep reading</b></button>'):''}<button type="button" class="lnk" data-th>Add a thought</button>${['pages','percent',...(b.format==='Audiobook'||b.mins||b.mode==='time'?['time']:[])].filter(m=>m!==b.mode).slice(0,b.format==='Audiobook'?2:1).map(m=>`<button type="button" class="lnk" data-m="${m}">Track by ${m==='percent'?'%':m}</button>`).join('')}<button type="button" class="lnk" data-timer>${timerNow&&timerNow.id===b.id?'⏱ Timing…':'⏱ Start timer'}</button><button type="button" class="lnk" data-dnf>Didn’t finish</button><button type="button" class="pri sm" data-done>Finished</button></div>`:''}
   </article>`}).join('');
 }
 const convert=(b,mode)=>{ // keep the same position when switching units
@@ -8283,7 +8323,7 @@ $('webUse').onclick=()=>{
 };
 
 /* ---------- ebook files: read the metadata inside EPUB, PDF and Kindle files ---------- */
-const EB_RE=/\.(epub|pdf|mobi|azw3?|prc|txt|cbz)$/i;
+const EB_RE=/\.(epub|pdf|mobi|azw3?|prc|txt|cbz|mp3|m4b|m4a)$/i;
 // minimal zip reader (EPUBs are zips); inflates with the browser's own DecompressionStream
 // limits for ebook files, which are zip archives: real books stay far below these
 const ZIP_MAX_ENTRIES=20000,ZIP_MAX_FILE=64*1024*1024,ZIP_MAX_TOTAL=512*1024*1024;
@@ -8415,14 +8455,17 @@ function fromFilename(name){
  const parts=base.split(/\s+-\s+/);return parts.length>=2?{title:parts.slice(1).join(' - '),author:parts[0]}:{title:base,author:''};
 }
 async function readEbook(file){
+ let m;
+ if(fileKind(file)==='audio')m=await readAudio(file);
+ else{
  if(file.size>400*1024*1024)throw new Error('That file is too large to read here.');
  const buf=await file.arrayBuffer(),u=new Uint8Array(buf,0,Math.min(buf.byteLength,80)),head=new TextDecoder('latin1').decode(u);
- let m;
  if(u[0]===0x50&&u[1]===0x4B)m=/\.cbz$/i.test(file.name)?await readCbz(buf):await readEpub(buf);
  else if(head.startsWith('%PDF'))m=readPdf(buf);
  else if(/BOOKMOBI|TEXtREAd/.test(head))m=readMobi(buf);
  else if(/\.txt$/i.test(file.name)||file.type==='text/plain'){const w=(new TextDecoder().decode(buf).match(/\S+/g)||[]).length;m={kind:'text',pages:w>2000?Math.round(w/275):null,pagesEstimated:true}}
  else throw new Error('Not an EPUB, PDF, Kindle, comic or text file.');
+ }
  const fn=fromFilename(stripName(file.name.replace(/\.[a-z0-9]+$/i,''))+(file.name.match(/\.[a-z0-9]+$/i)||[''])[0]);
  for(const k of ['title','author','publisher','notes','series','description'])if(typeof m[k]==='string')m[k]=stripName(m[k]);
  if(!m.title){m.title=fn.title;m.titleFromName=true}if(!m.author&&fn.author&&m.titleFromName)m.author=fn.author;
@@ -8455,26 +8498,28 @@ async function addReadable(files){
   toast(files.length>1?`Reading ${i+1} of ${files.length}: ${f.name}`:`Opening ${f.name}…`);
   let m;try{m=await readEbook(f)}catch(e){errs.push(f.name);why.push(`${fileDesc(f)}: reading it: ${errText(e)}`);continue}
   const sameAuthor=b=>!m.author||!b.author||splitAuthors(b.author).some(a=>splitAuthors(m.author).some(x=>entKey(x)===entKey(a)));
-  const hit=[...books.entries()].find(([,b])=>normT(b.title)===normT(m.title)&&sameAuthor(b));
-  if(hit&&hit[1].file){done.push({id:hit[0],title:hit[1].title,had:true,name:f.name});continue}
+  // an audiobook is its own book on the shelf, next to the ebook or paper copy
+  const au=m.kind==='audio',fmtOK=b=>au?b.format==='Audiobook'||(b.file&&b.file.type==='audio'):!(b.file&&b.file.type==='audio')&&b.format!=='Audiobook';
+  const hit=[...books.entries()].find(([,b])=>normT(b.title)===normT(m.title)&&sameAuthor(b)&&fmtOK(b));
+  if(hit&&hit[1].file){done.push({id:hit[0],title:hit[1].title,had:true,name:f.name,au});continue}
   let file=null;try{file=await uploadBookFile(f)}catch(e){errs.push(`${f.name} (${e&&e.message||'couldn’t be kept'})`);why.push(`${fileDesc(f)}: keeping it: ${errText(e)}`);continue}
-  if(hit){const [id,b]=hit;await put(id,clean({...b,file,pos:null,format:b.format||'E-book'}));done.push({id,title:b.title,attached:true,name:f.name});continue}
+  if(hit){const [id,b]=hit;await put(id,clean({...b,file,pos:null,format:b.format||(au?'Audiobook':'E-book'),...(au&&m.mins&&!b.mins?{mode:'time',mins:m.mins}:{})}));done.push({id,title:b.title,attached:true,name:f.name,au});continue}
   let cover='';if(m.cover&&assets){try{cover=(await assets.upload(await toCoverBlob(m.cover),{type:'image/jpeg'})).id}catch(e){}}
-  const id=newId();await put(id,clean({...Object.fromEntries(EB_FIELDS.map(k=>[k,m[k]])),format:'E-book',status:'unread',cover,file}));done.push({id,title:m.title,added:true,name:f.name});
+  const id=newId();await put(id,clean({...Object.fromEntries(EB_FIELDS.map(k=>[k,m[k]])),...(au?{format:'Audiobook',mode:'time',mins:m.mins||null}:{format:'E-book'}),status:'unread',cover,file}));done.push({id,title:m.title,added:true,name:f.name,au});
   if(col)await new Promise(r=>setTimeout(r,150));
  }
  const bad=errs.length?` Couldn’t open ${errs.join(', ')}.`:'';
  if(done.length===1){const d=done[0];
-  toastAct((d.added?`Added “${d.title}” — ready to read.`:d.attached?`“${d.title}” was already on your shelf — it’s ready to read now.`:`“${d.title}” is already on your shelf and ready to read.`)+bad,'📖 Read now',()=>openReader(d.id))}
- else if(done.length){const a=done.filter(d=>d.added).length;toastAct(`${done.length} books ready to read${a&&a<done.length?` (${a} new)`:''}.`+bad,`📖 Read “${done[0].title.slice(0,24)}”`,()=>openReader(done[0].id))}
+  toastAct((d.au?(d.added?`Added “${d.title}” — ready to listen.`:d.attached?`“${d.title}” was already on your shelf — it’s ready to listen to now.`:`“${d.title}” is already on your shelf and ready to listen to.`):d.added?`Added “${d.title}” — ready to read.`:d.attached?`“${d.title}” was already on your shelf — it’s ready to read now.`:`“${d.title}” is already on your shelf and ready to read.`)+bad,d.au?'🎧 Listen now':'📖 Read now',()=>openReader(d.id))}
+ else if(done.length){const a=done.filter(d=>d.added).length;toastAct(`${done.length} books ready${a&&a<done.length?` (${a} new)`:''}.`+bad,`${done[0].au?'🎧 Listen to':'📖 Read'} “${done[0].title.slice(0,24)}”`,()=>openReader(done[0].id))}
  else if(!why.length)toast(bad.trim()||'Nothing to add.');
  // anything that went wrong comes with its details, for a bug report
  if(why.length)setTimeout(()=>toastErr(done.length?bad.trim():bad.trim()||'Nothing to add.','Adding ebook files',why),done.length?10500:0);
  return {ok:new Set(done.map(d=>d.name)),ids:new Map(done.map(d=>[d.name,d.id]))};
 }
 async function addEbooks(files){
- files=[...files].filter(f=>EB_RE.test(f.name)||/epub|pdf|mobipocket|text\/plain/.test(f.type));
- if(!files.length){toast('Those aren’t EPUB, PDF, Kindle, comic or text files.');return}
+ files=[...files].filter(f=>EB_RE.test(f.name)||/epub|pdf|mobipocket|text\/plain|^audio\//.test(f.type));
+ if(!files.length){toast('Those aren’t EPUB, PDF, Kindle, comic, text or audiobook files.');return}
  if(!canEdit){toast('Only people who can edit this library can add books.');return}
  // readable files are added and ready to open; the rest (PDF, Kindle) work as before
  const readable=assets?files.filter(f=>fileKind(f)):[],rest=files.filter(f=>!readable.includes(f));
@@ -10617,9 +10662,9 @@ function rdSaveSettings(){try{localStorage.setItem(LS+'-reader',JSON.stringify(R
 let rdRef=null;
 
 // files: EPUB or plain text, kept with the book
-const fileKind=(f)=>/\.epub$/i.test(f.name)||f.type==='application/epub+zip'?'epub':/\.cbz$/i.test(f.name)||/comicbook\+zip|x-cbz/.test(f.type)?'cbz':
+const fileKind=(f)=>/\.(mp3|m4b|m4a)$/i.test(f.name)||/^audio\/(mpeg|mp3|mp4|x-m4a|x-m4b|aac)/.test(f.type)?'audio':/\.epub$/i.test(f.name)||f.type==='application/epub+zip'?'epub':/\.cbz$/i.test(f.name)||/comicbook\+zip|x-cbz/.test(f.type)?'cbz':
  /\.pdf$/i.test(f.name)||f.type==='application/pdf'?'pdf':(/\.txt$/i.test(f.name)||f.type==='text/plain'?'txt':null);
-const FILE_KIND_NAME={epub:'EPUB',txt:'Text',cbz:'Comic',pdf:'PDF'};
+const FILE_KIND_NAME={epub:'EPUB',txt:'Text',cbz:'Comic',pdf:'PDF',audio:'Audiobook'};
 // Claude's file storage takes text but not EPUB, so an EPUB is stored as base64 text
 // behind a short header, and unpacked again when the book is opened.
 const EPUB_TAG='STORYTIME-EPUB-BASE64\n';
@@ -10627,8 +10672,12 @@ const b64of=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode
 async function uploadBookFile(f){
  const t=fileKind(f);if(!t||!assets)return null;
  let blob,type='text/plain';
+ // audiobooks: the desktop apps only (they're big), up to 2 GB, kept with their type so they play
+ if(t==='audio'){if(!window.__STORYTIME_STANDALONE)throw new Error('Audiobooks can be kept in the Storytime desktop apps.');
+  if(f.size>2048*1024*1024)throw new Error('That audiobook is over 2 GB — too big to keep here.');
+  type=/\.mp3$/i.test(f.name)||/mpeg|mp3/.test(f.type)?'audio/mpeg':'audio/mp4';blob=new Blob([await f.arrayBuffer()],{type})}
  // the desktop apps keep files as they are, up to 400 MB; elsewhere binary files go in as text
- if(t!=='txt'&&window.__STORYTIME_STANDALONE){if(f.size>400*1024*1024)throw new Error('That file is over 400 MB — too big to keep here.');
+ else if(t!=='txt'&&window.__STORYTIME_STANDALONE){if(f.size>400*1024*1024)throw new Error('That file is over 400 MB — too big to keep here.');
   // read it in first: a file dropped into the Flatpak comes through the desktop's document portal,
   // and the browser engine won't send one of those straight from disk
   blob=new Blob([await f.arrayBuffer()],{type:'application/octet-stream'});type='application/octet-stream'}
@@ -10649,7 +10698,7 @@ async function bookFileBytes(file){
  if(head!==EPUB_TAG)return buf;
  const bin=atob(new TextDecoder().decode(new Uint8Array(buf,EPUB_TAG.length)).replace(/\s+/g,''));const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer;
 }
-const cleanFile=f=>f&&/^[A-Za-z0-9_-]{8,64}$/.test(String(f.id||''))&&['epub','txt','cbz','pdf'].includes(f.type)?{id:String(f.id),type:f.type,name:String(f.name||'').slice(0,200),size:Number(f.size)||0}:null;
+const cleanFile=f=>f&&/^[A-Za-z0-9_-]{8,64}$/.test(String(f.id||''))&&['epub','txt','cbz','pdf','audio'].includes(f.type)?{id:String(f.id),type:f.type,name:String(f.name||'').slice(0,200),size:Number(f.size)||0}:null;
 const cleanPos=p=>p&&Number.isFinite(Number(p.s))?{s:Math.max(0,Math.floor(Number(p.s))),f:Math.max(0,Math.min(1,Number(p.f)||0)),p:Math.max(0,Math.min(100,Number(p.p)||0)),...(/^[\w-]{1,24}$/.test(String(p.dev||''))?{dev:String(p.dev)}:{})}:null;
 const cleanMarks=a=>Array.isArray(a)?a.filter(x=>x&&x.id).slice(0,500).map(x=>({id:String(x.id).slice(0,40),s:Math.max(0,Math.floor(Number(x.s)||0)),f:Math.max(0,Math.min(1,Number(x.f)||0)),p:Math.max(0,Math.min(100,Number(x.p)||0)),label:String(x.label||'').slice(0,160),at:String(x.at||'')})):[];
 const cleanHls=a=>Array.isArray(a)?a.filter(x=>x&&x.id&&x.q).slice(0,2000).map(x=>({id:String(x.id).slice(0,40),s:Math.max(0,Math.floor(Number(x.s)||0)),...(Number.isFinite(Number(x.pg))&&x.pg!==null&&x.pg!==''?{pg:Math.max(0,Math.floor(Number(x.pg)))}:{}),o:Math.max(0,Math.floor(Number(x.o)||0)),l:Math.max(1,Math.min(5000,Math.floor(Number(x.l)||1))),
@@ -10835,6 +10884,7 @@ function rdEl(){return $('reader')}
 function rdBook(){return RD.id&&books.get(RD.id)}
 async function openReader(id){
  const b=books.get(id);if(!b||!b.file){toast('Attach an EPUB, PDF, comic or text file to this book to read it here.');return}
+ if(b.file.type==='audio'){openAudio(id);return}
  rdLoadFonts();if(RS.font==='dyslexic')rdLoadOD();RD.id=id;RD.open=true;RD.panel='';RD.actMs=0;RD.sess=null;RD.tickAt=Date.now();RD.lastAct=Date.now();RD.auto=false;$('rdAuto').hidden=true;$('rdKeys').hidden=true;rdWake();
  rdEl().hidden=false;document.body.classList.add('reading');
  $('rdTitle').textContent=b.title;$('rdSub').textContent=b.author||'';
@@ -11561,13 +11611,14 @@ let pendingFile=null;
 function rdDrawRow(){
  const b=editing&&books.get(editing),f=(b&&b.file)||pendingFile;
  $('rdRow').hidden=!canEdit&&!f;
- $('rdFileTxt').textContent=f?`${stripName(f.name||'')||'Book file'} · ${FILE_KIND_NAME[f.type]||'Text'} · ${(f.size/1048576).toFixed(1)} MB`:'Attach an EPUB, PDF, comic (CBZ) or text file to read this book here.';
+ $('rdFileTxt').textContent=f?`${stripName(f.name||'')||'Book file'} · ${FILE_KIND_NAME[f.type]||'Text'} · ${(f.size/1048576).toFixed(1)} MB`:'Attach an EPUB, PDF, comic (CBZ) or text file to read this book here, or an audiobook (MP3, M4B) to listen.';
+ const au=!!f&&f.type==='audio';$('rdOpen').textContent=au?'🎧 Listen':'📖 Read';$('rdRowH').textContent=au?'Listen in Storytime':'Read in Storytime';
  $('rdOpen').hidden=!(b&&b.file);$('rdRemove').hidden=!f||!canEdit;$('rdAttachL').hidden=!canEdit;
  $('rdAttachL').firstChild.textContent=f?'Replace file':'Attach file';
 }
 $('rdOpen').onclick=()=>{const id=editing;closeBook();openReader(id)};
 $('rdAttach').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
- if(!fileKind(f)){toast('Storytime can read EPUB, PDF, comic (CBZ) and text (.txt) files.');return}
+ if(!fileKind(f)){toast('Storytime can read EPUB, PDF, comic (CBZ) and text (.txt) files, and play MP3 and M4B audiobooks.');return}
  $('rdFileTxt').textContent='Uploading '+f.name+'…';
  try{const rec=await uploadBookFile(f);if(!rec)throw new Error('Couldn’t keep that file here.');
   if(editing&&books.get(editing)){const b=books.get(editing);await put(editing,clean({...b,file:rec,pos:null}));toast('File attached — you can read it now.')}else{pendingFile=rec}
@@ -11931,6 +11982,189 @@ $('opdsBtn').onclick=async()=>{$('moreMenu').open=false;$('opDlg').classList.add
 $('opClose').onclick=()=>$('opDlg').classList.remove('on');
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('opDlg').classList.contains('on')&&$('reader').hidden)$('opDlg').classList.remove('on')});
 $('opdsBtn').hidden=!opdsOK();
+/* ---------- audiobooks: MP3, M4B and M4A files, played here ----------
+   The file is kept like an ebook (desktop apps only: audiobooks are big) and played straight from the
+   app's server, which lets the player jump anywhere without loading it all. Chapters come from the file
+   itself (M4B chapter lists, MP3 chapter frames); the place you reached is kept in seconds, and the book's
+   progress follows it in time. */
+const AUD_LS=LS+'-aud';
+const AU={open:false,id:null,ch:[],dur:0,saveT:0,played:0,lastT:0,sleepAt:0,sleepCh:-1,fade:0};
+function audPrefs(){try{return {rate:1,sleep:'',...JSON.parse(localStorage.getItem(AUD_LS)||'{}')}}catch(e){return {rate:1,sleep:''}}}
+function audSetPref(k,v){try{localStorage.setItem(AUD_LS,JSON.stringify({...audPrefs(),[k]:v}))}catch(e){}}
+const audEl=()=>$('audEl');
+const audTime=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+
+// ---- reading the file's own details: from a File (adding a book) or from the server (playing) ----
+const audFileSrc=f=>({size:f.size,read:async(a,n)=>new Uint8Array(await f.slice(a,Math.min(f.size,a+n)).arrayBuffer())});
+async function audUrlSrc(url){
+ const r=await fetch(url,{headers:{Range:'bytes=0-15'}});if(r.status!==206){try{r.body&&r.body.cancel()}catch(e){}return null}
+ const size=Number(String(r.headers.get('Content-Range')||'').split('/')[1])||0;await r.arrayBuffer();if(!size)return null;
+ return {size,read:async(a,n)=>{const z=Math.min(size,a+n)-1;if(z<a)return new Uint8Array(0);const q=await fetch(url,{headers:{Range:`bytes=${a}-${z}`}});
+  if(q.status!==206)throw new Error('no ranges');return new Uint8Array(await q.arrayBuffer())}}}
+const audStr=(u,a,n)=>{let s='';for(let i=a;i<a+n&&i<u.length;i++)s+=String.fromCharCode(u[i]);return s};
+const audDV=u=>new DataView(u.buffer,u.byteOffset,u.byteLength);
+async function audMeta(src){if(!src||src.size<16)return {chapters:[]};const h=await src.read(0,16);
+ try{if(audStr(h,0,3)==='ID3')return await audID3(src);if(audStr(h,4,4)==='ftyp')return await audMP4(src)}catch(e){}
+ return {chapters:[]}}
+// M4B / M4A: the 'moov' box has the details, a Nero chapter list ('chpl') and/or a QuickTime chapter track
+async function audMP4(src){const out={chapters:[]};let pos=0,moov=null;
+ for(let k=0;k<200&&pos+8<=src.size;k++){const h=await src.read(pos,16),dv=audDV(h);let size=dv.getUint32(0);const type=audStr(h,4,4);
+  if(size===1)size=Number(dv.getBigUint64(8));else if(size===0)size=src.size-pos;if(size<8)break;
+  if(type==='moov'){if(size<=80e6)moov=await src.read(pos,size);break}pos+=size}
+ if(!moov)return out;
+ const dv=audDV(moov);
+ const kids=(s,e)=>{const r=[];let p=s;while(p+8<=e){let n=dv.getUint32(p),hl=8;const t=audStr(moov,p+4,4);if(n===1){n=Number(dv.getBigUint64(p+8));hl=16}else if(n===0)n=e-p;if(n<hl||p+n>e)break;r.push({t,s:p+hl,e:p+n});p+=n}return r};
+ const one=(list,t)=>list.find(x=>x.t===t);
+ const top=kids(8,moov.length);
+ const mvhd=one(top,'mvhd');if(mvhd){const v=moov[mvhd.s];const ts=v?dv.getUint32(mvhd.s+20):dv.getUint32(mvhd.s+12),d=v?Number(dv.getBigUint64(mvhd.s+24)):dv.getUint32(mvhd.s+16);if(ts)out.duration=d/ts}
+ const udta=one(top,'udta');
+ if(udta){const u=kids(udta.s,udta.e);const meta=one(u,'meta');
+  if(meta){const ilst=one(kids(meta.s+4,meta.e),'ilst');
+   if(ilst)for(const it of kids(ilst.s,ilst.e)){const d=one(kids(it.s,it.e),'data');if(!d)continue;const kind=dv.getUint32(d.s)&0xffffff,val=moov.subarray(d.s+8,d.e);
+    const txt=()=>new TextDecoder().decode(val).replace(/\0+$/,'').trim();
+    if(it.t==='\xa9nam')out.title=txt();else if(it.t==='\xa9ART'||it.t==='aART')out.author=out.author||txt();else if(it.t==='\xa9alb')out.album=txt();
+    else if(it.t==='\xa9day')out.year=(txt().match(/\d{4}/)||[''])[0];else if(it.t==='\xa9wrt')out.narrator=txt();
+    else if(it.t==='covr'&&!out.cover&&val.length>100)out.cover=new Blob([val.slice()],{type:kind===14?'image/png':'image/jpeg'})}}
+  const chpl=one(u,'chpl');
+  if(chpl){let p=chpl.s;const ver=moov[p];p+=4;if(ver)p+=4;let n=moov[p++];
+   for(let i=0;i<n&&p+9<=chpl.e;i++){const t=Number(dv.getBigUint64(p))/1e7,l=moov[p+8];const title=new TextDecoder().decode(moov.subarray(p+9,p+9+l));p+=9+l;out.chapters.push({t,title})}}}
+ // a QuickTime chapter track (what ffmpeg and most M4B tools write)
+ if(!out.chapters.length){const traks=top.filter(x=>x.t==='trak').map(tk=>{const c=kids(tk.s,tk.e);const tkhd=one(c,'tkhd');
+   const id=tkhd?(moov[tkhd.s]?dv.getUint32(tkhd.s+20):dv.getUint32(tkhd.s+12)):0;const tref=one(c,'tref'),chap=tref&&one(kids(tref.s,tref.e),'chap');
+   return {id,c,chap:chap?Array.from({length:(chap.e-chap.s)/4},(_,i)=>dv.getUint32(chap.s+i*4)):[]}});
+  const want=new Set(traks.flatMap(t=>t.chap));const tr=traks.find(t=>want.has(t.id));
+  if(tr){const mdia=one(tr.c,'mdia'),m=kids(mdia.s,mdia.e),mdhd=one(m,'mdhd'),ts=moov[mdhd.s]?dv.getUint32(mdhd.s+20):dv.getUint32(mdhd.s+12);
+   const minf=one(m,'minf'),stbl=one(kids(minf.s,minf.e),'stbl'),st=kids(stbl.s,stbl.e);
+   const stts=one(st,'stts'),stsz=one(st,'stsz'),stsc=one(st,'stsc'),stco=one(st,'stco')||one(st,'co64'),big=stco&&stco.t==='co64';
+   const times=[];let t=0;for(let i=0,n=dv.getUint32(stts.s+4);i<n;i++){const c=dv.getUint32(stts.s+8+i*8),d=dv.getUint32(stts.s+12+i*8);for(let j=0;j<c;j++){times.push(t/ts);t+=d}}
+   const fixed=dv.getUint32(stsz.s+4),count=dv.getUint32(stsz.s+8),sizes=Array.from({length:count},(_,i)=>fixed||dv.getUint32(stsz.s+12+i*4));
+   const chunks=Array.from({length:dv.getUint32(stco.s+4)},(_,i)=>big?Number(dv.getBigUint64(stco.s+8+i*8)):dv.getUint32(stco.s+8+i*4));
+   const runs=Array.from({length:dv.getUint32(stsc.s+4)},(_,i)=>[dv.getUint32(stsc.s+8+i*12),dv.getUint32(stsc.s+12+i*12)]);
+   const offs=[];let si=0;for(let ci=0;ci<chunks.length&&si<count;ci++){const run=runs.filter(r=>r[0]<=ci+1).pop();let o=chunks[ci];for(let j=0;j<(run?run[1]:1)&&si<count;j++){offs.push(o);o+=sizes[si++]}}
+   if(offs.length&&count<2000){const lo=Math.min(...offs),hi=Math.max(...offs.map((o,i)=>o+sizes[i]));
+    const blob=hi-lo<4e6?await src.read(lo,hi-lo):null;
+    for(let i=0;i<offs.length;i++){const b=blob?blob.subarray(offs[i]-lo,offs[i]-lo+sizes[i]):await src.read(offs[i],sizes[i]);if(b.length<2)continue;
+     const l=(b[0]<<8)|b[1],raw=b.subarray(2,2+l);const title=raw[0]===0xfe&&raw[1]===0xff?new TextDecoder('utf-16be').decode(raw.subarray(2)):raw[0]===0xff&&raw[1]===0xfe?new TextDecoder('utf-16le').decode(raw.subarray(2)):new TextDecoder().decode(raw);
+     out.chapters.push({t:times[i]||0,title})}}}}
+ out.chapters=out.chapters.filter(c=>Number.isFinite(c.t)).sort((a,b)=>a.t-b.t);return out}
+// MP3: an ID3v2 tag at the start, with chapter frames (CHAP) where the file has them
+async function audID3(src){const out={chapters:[]};const h=await src.read(0,10),ver=h[3],flags=h[5];
+ const ss=(b,p)=>((b[p]&127)<<21)|((b[p+1]&127)<<14)|((b[p+2]&127)<<7)|(b[p+3]&127);
+ const size=ss(h,6);if(ver<3||ver>4)return out;let tag=await src.read(10,Math.min(size,16e6));
+ if(flags&0x80&&ver===3){const r=[];for(let i=0;i<tag.length;i++){r.push(tag[i]);if(tag[i]===0xff&&tag[i+1]===0)i++}tag=new Uint8Array(r)}
+ const dv=audDV(tag);let p=0;if(flags&0x40)p=ver===4?ss(tag,0):dv.getUint32(0)+4;
+ const text=(b)=>{const enc=b[0];let s=b.subarray(1);
+  const d=enc===0?new TextDecoder('latin1'):enc===3?new TextDecoder():enc===2?new TextDecoder('utf-16be'):s[0]===0xfe?new TextDecoder('utf-16be'):new TextDecoder('utf-16le');
+  if(enc===1&&(s[0]===0xff||s[0]===0xfe))s=s.subarray(2);return d.decode(s).replace(/\0[\s\S]*$/,'').trim()};
+ const frames=(buf,from,to,fn)=>{const v=audDV(buf);let q=from;while(q+10<=to){const id=audStr(buf,q,4);if(!/^[A-Z0-9]{4}$/.test(id))break;
+   const n=ver===4?ss(buf,q+4):v.getUint32(q+4);if(n<=0||q+10+n>to)break;fn(id,buf.subarray(q+10,q+10+n));q+=10+n}};
+ frames(tag,p,tag.length,(id,b)=>{
+  if(id==='TIT2')out.title=text(b);else if(id==='TPE1')out.author=text(b);else if(id==='TALB')out.album=text(b);else if(id==='TPE2')out.author=out.author||text(b);
+  else if((id==='TYER'||id==='TDRC')&&!out.year)out.year=(text(b).match(/\d{4}/)||[''])[0];
+  else if(id==='TLEN'){const ms=Number(text(b));if(ms>0)out.duration=ms/1000}
+  else if(id==='APIC'&&!out.cover){const enc=b[0];let q=1;while(q<b.length&&b[q])q++;const mime=audStr(b,1,q-1)||'image/jpeg';q+=2;
+   if(enc===1||enc===2){while(q+1<b.length&&(b[q]||b[q+1]))q+=2;q+=2}else{while(q<b.length&&b[q])q++;q++}
+   if(b.length-q>100)out.cover=new Blob([b.slice(q)],{type:/png/.test(mime)?'image/png':'image/jpeg'})}
+  else if(id==='CHAP'){let q=0;while(q<b.length&&b[q])q++;q++;const v=audDV(b);if(q+16>b.length)return;const t=v.getUint32(q)/1000;let title='';
+   frames(b,q+16,b.length,(sid,sb)=>{if(sid==='TIT2')title=text(sb)});out.chapters.push({t,title})}});
+ out.chapters.sort((a,b)=>a.t-b.t);return out}
+// how long it plays, from the browser itself
+function audDuration(url){return new Promise(res=>{const a=new Audio();let done=false;const fin=v=>{if(done)return;done=true;a.removeAttribute('src');try{a.load()}catch(e){}res(v)};
+ a.preload='metadata';a.onloadedmetadata=()=>fin(Number.isFinite(a.duration)?a.duration:0);a.onerror=()=>fin(0);setTimeout(()=>fin(0),15000);a.src=url})}
+// adding an audiobook file: its details, as readEbook gives them for ebooks
+async function readAudio(file){const m=await audMeta(audFileSrc(file));const u=URL.createObjectURL(file);
+ let dur=m.duration||0;if(!dur)dur=await audDuration(u);URL.revokeObjectURL(u);
+ return {kind:'audio',title:m.album||m.title||'',author:m.author||'',year:m.year||'',cover:m.cover||null,mins:dur?Math.round(dur/60):null,chapters:m.chapters.length}}
+
+// ---- the player ----
+const audBook=()=>AU.id&&books.get(AU.id);
+const audChAt=t=>{let k=-1;for(let i=0;i<AU.ch.length;i++)if(AU.ch[i].t<=t+.25)k=i;return k};
+async function openAudio(id){const b=books.get(id);if(!b||!b.file)return;
+ if(!window.__STORYTIME_STANDALONE){toast('Audiobooks play in the Storytime desktop apps.');return}
+ if(AU.open)closeAudio();
+ Object.assign(AU,{open:true,id,ch:[],dur:(b.mins||0)*60,played:0,lastT:performance.now(),sleepAt:0,sleepCh:-1,sess:null,p0:null,offer:''});
+ const el=audEl(),pr=audPrefs();
+ $('aud').hidden=false;document.body.classList.add('listening');$('audTitle').textContent=b.title;$('audSub').textContent=b.author||'';
+ $('audArt').innerHTML=coverHTML(b,'audcv');$('audList').hidden=true;$('audChBtn').setAttribute('aria-pressed','false');
+ $('audRate').value=String(pr.rate);$('audSleep').value='';$('audCh').textContent='';audDrawList();
+ el.src='/_blob/'+b.file.id;el.playbackRate=Number(pr.rate)||1;el.defaultPlaybackRate=el.playbackRate;
+ const start=Math.max(0,Number(b.apos)||0);
+ el.onloadedmetadata=()=>{if(Number.isFinite(el.duration))AU.dur=el.duration;if(start&&start<AU.dur-3)el.currentTime=start;AU.p0=Math.round(start/Math.max(1,AU.dur)*1000)/10;audDraw();
+  // the length in minutes, for the book's progress
+  const bb=audBook();if(bb&&canEdit&&AU.dur&&Math.round(AU.dur/60)!==bb.mins)put(AU.id,clean({...bb,mins:Math.round(AU.dur/60),mode:'time'})).catch(()=>{})};
+ el.play().catch(()=>{});audDraw();
+ audUrlSrc(el.src).then(s=>s?audMeta(s):{chapters:[]}).then(m=>{if(AU.id!==id)return;AU.ch=(m.chapters||[]).filter((c,i,a)=>!i||c.t>a[i-1].t);audDrawList();audDraw()}).catch(()=>{});
+ audMedia(b);setTimeout(()=>$('audPlay').focus(),50)}
+function closeAudio(){if(!AU.open)return;const el=audEl();audSave(true);el.pause();clearTimeout(AU.fadeT);el.volume=1;
+ AU.open=false;$('aud').hidden=true;document.body.classList.remove('listening');el.removeAttribute('src');try{el.load()}catch(e){}
+ try{navigator.mediaSession.metadata=null}catch(e){}render()}
+function audDraw(){if(!AU.open)return;const el=audEl(),t=el.currentTime||0,d=AU.dur||el.duration||0;
+ $('audNow').textContent=audTime(t);$('audLeft').textContent='−'+audTime(Math.max(0,d-t)/(el.playbackRate||1));
+ if(!AU.seeking)$('audSeek').value=d?Math.round(t/d*1000):0;$('audSeek').setAttribute('aria-valuetext',`${audTime(t)} of ${audTime(d)}`);
+ const k=audChAt(t);$('audCh').textContent=k>=0?(AU.ch[k].title||`Chapter ${k+1}`):'';
+ const playing=!el.paused;$('audPlay').textContent=playing?'❚❚':'▶';$('audPlay').setAttribute('aria-label',playing?'Pause':'Play');
+ $('audPrevCh').disabled=$('audNextCh').disabled=!AU.ch.length;
+ $('audSleepLeft').textContent=AU.sleepAt?`${Math.max(1,Math.ceil((AU.sleepAt-Date.now())/60000))} min`:AU.sleepCh>=0?I18N.t('end of chapter'):'';
+ const cur=$('audList').querySelector('[aria-current]'),nw=$('audList').querySelector(`[data-ach="${k}"]`);if(cur!==nw){if(cur)cur.removeAttribute('aria-current');if(nw)nw.setAttribute('aria-current','true')}
+ try{if(d&&navigator.mediaSession.setPositionState)navigator.mediaSession.setPositionState({duration:d,position:Math.min(t,d),playbackRate:el.playbackRate||1})}catch(e){}}
+function audDrawList(){const L=$('audList');
+ L.innerHTML=AU.ch.length?`<ol>${AU.ch.map((c,i)=>`<li><button type="button" data-ach="${i}"><span>${esc(c.title||`Chapter ${i+1}`)}</span><small>${audTime(c.t)}</small></button></li>`).join('')}</ol>`:`<p class="hint">${esc(I18N.t('This audiobook has no chapter list.'))}</p>`}
+function audSeekTo(t){const el=audEl();el.currentTime=Math.max(0,Math.min((AU.dur||el.duration||0)-.5,t));audDraw();clearTimeout(AU.saveT);AU.saveT=setTimeout(()=>audSave(false),1500)}
+function audChapter(dir){const el=audEl(),t=el.currentTime,k=audChAt(t);if(!AU.ch.length){audSeekTo(t+dir*300);return}
+ // back: the start of this chapter, or the one before if you're just past its start
+ if(dir<0)audSeekTo(k>0&&t-AU.ch[k].t<4?AU.ch[k-1].t:k>=0?AU.ch[k].t:0);else if(k+1<AU.ch.length)audSeekTo(AU.ch[k+1].t)}
+function audToggle(){const el=audEl();if(el.paused){el.volume=1;el.play().catch(()=>{})}else el.pause()}
+// listening counts as reading: progress in time, and today's time logged like the reader's
+async function audSave(final){const b=audBook(),el=audEl();if(!b||!canEdit||!AU.dur)return;const t=el.currentTime||0;
+ const mins=Math.floor(AU.played/60);
+ if(!final&&Math.abs(t-(Number(b.apos)||0))<2&&mins<1)return;
+ const p=Math.round(t/AU.dur*1000)/10;let nb={...b,apos:Math.round(t),adev:RD_DEV,pos:{s:0,f:Math.round(t/AU.dur*1e4)/1e4,p,dev:RD_DEV}};
+ if(mins>=1&&RS.log){AU.played-=mins*60;const d=today(),ss=[...(b.sessions||[])],k=ss.findIndex(x=>x.d===d&&x.r);
+  if(k>=0)ss[k]={...ss[k],m:ss[k].m+mins,p1:p};else ss.push({d,m:mins,p0:AU.p0??p,p1:p,r:1});nb.sessions=ss}
+ nb=clean({...nb,mode:'time',mins:Math.round(AU.dur/60)});
+ if(b.status!=='read'||t<AU.dur-5)nb=withProgress(nb,Math.round(t/60),b);
+ try{await put(AU.id,nb)}catch(e){}}
+// another device listened further: offer to catch up
+function audRemote(){const b=audBook();if(!AU.open||!b||!b.adev||b.adev===RD_DEV)return;const t=Number(b.apos)||0,here=audEl().currentTime||0;
+ if(t<=here+30||AU.offer===b.adev+':'+t)return;AU.offer=b.adev+':'+t;const id=AU.id;
+ toastAct(`You’ve listened further on another device (${audTime(t)}).`,'Go there',()=>{if(AU.open&&AU.id===id)audSeekTo(t)})}
+// lock screen and headphone buttons
+function audMedia(b){if(!('mediaSession' in navigator))return;
+ try{const art=document.querySelector('#audArt img');navigator.mediaSession.metadata=new MediaMetadata({title:b.title,artist:b.author||'',album:b.series||'',artwork:art&&art.src?[{src:art.src}]:[]})}catch(e){}
+ const set=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}};
+ set('play',()=>{audEl().play().catch(()=>{})});set('pause',()=>audEl().pause());
+ set('seekbackward',e=>audSeekTo(audEl().currentTime-(e&&e.seekOffset||15)));set('seekforward',e=>audSeekTo(audEl().currentTime+(e&&e.seekOffset||30)));
+ set('previoustrack',()=>audChapter(-1));set('nexttrack',()=>audChapter(1));set('seekto',e=>{if(e&&Number.isFinite(e.seekTime))audSeekTo(e.seekTime)})}
+// sleep timer: a gentle fade, then pause
+function audSleepCheck(){if(!AU.open)return;const el=audEl();if(el.paused)return;
+ const stop=()=>{AU.sleepAt=0;AU.sleepCh=-1;$('audSleep').value='';let v=1;const step=()=>{v-=.1;if(v<=0){el.pause();el.volume=1;toast('Sleep timer: paused.');return}el.volume=Math.max(0,v);AU.fadeT=setTimeout(step,400)};step()};
+ if(AU.sleepAt&&Date.now()>=AU.sleepAt)stop();
+ else if(AU.sleepCh>=0){const k=audChAt(el.currentTime);if(k!==AU.sleepCh&&k>=0)stop()}}
+(()=>{const el=audEl();
+ el.addEventListener('timeupdate',()=>{const now=performance.now();if(!el.paused){AU.played+=Math.min(2,(now-AU.lastT)/1000)}AU.lastT=now;audDraw();audSleepCheck()});
+ el.addEventListener('play',()=>{AU.lastT=performance.now();audDraw()});
+ el.addEventListener('pause',()=>{audDraw();audSave(false)});
+ el.addEventListener('ended',async()=>{audDraw();await audSave(true);const b=audBook();if(b&&canEdit&&b.status!=='read')toastAct(`Finished “${b.title}”.`,'Mark as read',()=>markDone(AU.id||b.id))});
+ el.addEventListener('error',()=>{if(AU.open&&el.getAttribute('src'))toast('This audiobook file couldn’t be played.')});
+ setInterval(()=>{if(AU.open&&!el.paused)audSave(false)},20000);
+ $('audPlay').onclick=audToggle;$('audBack').onclick=()=>audSeekTo(el.currentTime-15);$('audFwd').onclick=()=>audSeekTo(el.currentTime+30);
+ $('audPrevCh').onclick=()=>audChapter(-1);$('audNextCh').onclick=()=>audChapter(1);
+ $('audSeek').addEventListener('input',()=>{AU.seeking=true;const d=AU.dur||el.duration||0;$('audNow').textContent=audTime($('audSeek').value/1000*d)});
+ $('audSeek').addEventListener('change',()=>{AU.seeking=false;audSeekTo($('audSeek').value/1000*(AU.dur||el.duration||0))});
+ $('audRate').onchange=()=>{const r=Number($('audRate').value)||1;el.playbackRate=el.defaultPlaybackRate=r;audSetPref('rate',r);audDraw()};
+ $('audSleep').onchange=()=>{const v=$('audSleep').value;AU.sleepAt=/^\d+$/.test(v)?Date.now()+Number(v)*60000:0;AU.sleepCh=v==='ch'?audChAt(el.currentTime):-1;
+  if(v==='ch'&&AU.sleepCh<0&&!AU.ch.length){AU.sleepAt=Date.now()+30*60000;toast('This audiobook has no chapters: the timer is set for 30 minutes.')}audDraw()};
+ $('audChBtn').onclick=()=>{const L=$('audList');L.hidden=!L.hidden;$('audChBtn').setAttribute('aria-pressed',String(!L.hidden));if(!L.hidden){const c=L.querySelector('[aria-current]');if(c)c.scrollIntoView({block:'center'})}};
+ $('audList').addEventListener('click',e=>{const c=e.target.closest('[data-ach]');if(c){audSeekTo(AU.ch[+c.dataset.ach].t);if(el.paused)el.play().catch(()=>{})}});
+ $('audClose').onclick=closeAudio;
+ document.addEventListener('keydown',e=>{if(!AU.open||e.target.closest('input,select,textarea')&&e.key!=='Escape')return;
+  if(e.key==='Escape'){if(!$('audList').hidden){$('audList').hidden=true;$('audChBtn').setAttribute('aria-pressed','false');return}closeAudio();e.stopImmediatePropagation();return}
+  if(e.key===' '&&!e.target.closest('button')){e.preventDefault();audToggle()}
+  else if(e.key==='ArrowLeft'){e.preventDefault();audSeekTo(el.currentTime-15)}else if(e.key==='ArrowRight'){e.preventDefault();audSeekTo(el.currentTime+30)}
+  else if(e.key==='['){audChapter(-1)}else if(e.key===']'){audChapter(1)}},true);
+ addEventListener('pagehide',()=>{if(AU.open)audSave(true)});
+ document.addEventListener('visibilitychange',()=>{if(AU.open&&document.hidden)audSave(true)});
+})();
 /* ---------- back up / restore ---------- */
 const BLOB_RE=/^[\w-]{8,64}$/;
 async function makeBackup(withImg){
@@ -12371,7 +12605,7 @@ render();route();
  const timer=setTimeout(()=>{$('notice').textContent=books.size?'Showing your saved copy; it may be out of date.':'Your library can’t be reached yet — still trying.'},10000);
  col.onSnapshot(snap=>{
   books=new Map(snap.docs.map(x=>[x.id,x.data()]));
-  if(RD.open)setTimeout(rdRemotePos,0);
+  if(RD.open)setTimeout(rdRemotePos,0);if(AU.open)setTimeout(audRemote,0);
   if(!snap.metadata.fromCache){clearTimeout(timer);$('notice').textContent=canEdit?'Saved automatically and kept in sync across your devices.':''}
   if(booted)renderSoon();else render();if(!snap.metadata.fromCache&&!booted){booted=true;autoAuthors();autoMeta();setTimeout(fillGenres,2500);setTimeout(tidyExistingAuthors,1200);setTimeout(tidyGenres,1800);setTimeout(tidySeries,2200)}
  },err=>{clearTimeout(timer);$('notice').textContent=err&&err.code==='revoked'?'':'Your library could not be loaded right now.'});

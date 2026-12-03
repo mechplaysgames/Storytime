@@ -17,7 +17,7 @@
       <div class="mgrp" role="group" aria-labelledby="mg0"><div class="mgh" id="mg0">Add books</div>
        <button type="button" class="mi" id="scanBtn" role="menuitem">Scan barcodes<small>Hold books up to your camera</small></button>
        <button type="button" class="mi" id="importBtn" role="menuitem">Import a list<small>Goodreads, StoryGraph, Calibre, CSV</small></button>
-       <label class="mi" id="ebHead" role="menuitem"><input type="file" id="ebMany" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,.txt,.cbz,application/epub+zip,application/pdf,application/x-mobipocket-ebook,text/plain" multiple hidden>Add ebook files<small>EPUB, PDF, Kindle</small></label>
+       <label class="mi" id="ebHead" role="menuitem"><input type="file" id="ebMany" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,.txt,.cbz,.mp3,.m4b,.m4a,audio/mpeg,audio/mp4,application/epub+zip,application/pdf,application/x-mobipocket-ebook,text/plain" multiple hidden>Add ebook files<small>EPUB, PDF, Kindle</small></label>
        <button type="button" class="mi" id="opdsBtn" role="menuitem" hidden>Free ebook catalogs<small>Project Gutenberg and your own</small></button>
        <button type="button" class="mi" id="absBtn" role="menuitem" hidden>Import from Audiobookshelf<small>Audiobooks and listening progress</small></button>
        <button type="button" class="mi" id="kinBtn" role="menuitem">Import highlights<small>From a Kindle or Kobo</small></button>
@@ -263,9 +263,9 @@
    <div class="thlist" id="thList"></div>
   </div>
  </div>
- <div class="rdrow" id="rdRow" hidden><div><b>Read in Storytime</b><p class="hint" id="rdFileTxt"></p></div>
+ <div class="rdrow" id="rdRow" hidden><div><b id="rdRowH">Read in Storytime</b><p class="hint" id="rdFileTxt"></p></div>
   <button type="button" class="pri" id="rdOpen">📖 Read</button>
-  <label class="lnk" id="rdAttachL" style="cursor:pointer">Attach file<input type="file" id="rdAttach" accept=".epub,.txt,.cbz,.pdf,application/epub+zip,text/plain,application/pdf,application/vnd.comicbook+zip" hidden></label>
+  <label class="lnk" id="rdAttachL" style="cursor:pointer">Attach file<input type="file" id="rdAttach" accept=".epub,.txt,.cbz,.pdf,.mp3,.m4b,.m4a,application/epub+zip,text/plain,application/pdf,application/vnd.comicbook+zip,audio/mpeg,audio/mp4" hidden></label>
   <button type="button" class="lnk" id="rdRemove">Remove file</button></div>
  <div class="row">
   <button type="button" id="delBtn" hidden>Remove from library</button>
@@ -586,9 +586,27 @@
  <div class="row"><span class="hint" id="dayMsg"></span><button type="button" id="dayClose" style="margin-left:auto">Close</button></div>
 </div></div>
 
-<div class="dropzone" id="dropzone" hidden><div>Drop ebooks to add them — EPUB and text files are ready to read right away<br><span>EPUB · TXT · PDF · Kindle · or cover images: JPG · PNG</span></div></div>
+<div class="dropzone" id="dropzone" hidden><div>Drop ebooks to add them — EPUB and text files are ready to read right away<br><span>EPUB · TXT · PDF · CBZ · Kindle · MP3 · M4B · or cover images: JPG · PNG</span></div></div>
 
 <div class="dragbar" aria-hidden="true"></div>
+<div class="aud" id="aud" hidden role="dialog" aria-modal="true" aria-labelledby="audTitle">
+ <div class="audbar"><button type="button" class="rdib" id="audClose" aria-label="Close the player" title="Close (Esc)">←</button><div class="audt"><b id="audTitle"></b><small id="audSub"></small></div>
+  <button type="button" class="rdib" id="audChBtn" aria-pressed="false" aria-label="Chapters" title="Chapters">☰</button></div>
+ <div class="audmain">
+  <div class="audart" id="audArt"></div>
+  <p class="audch" id="audCh" aria-live="polite"></p>
+  <input type="range" id="audSeek" min="0" max="1000" value="0" aria-label="Place in the audiobook">
+  <div class="audtimes"><span id="audNow">0:00</span><span id="audLeft"></span></div>
+  <div class="audctl"><button type="button" id="audPrevCh" aria-label="Previous chapter" title="Previous chapter ([)">⏮</button><button type="button" id="audBack" aria-label="Back 15 seconds" title="Back 15 seconds (←)">↺ 15</button>
+   <button type="button" class="pri" id="audPlay" aria-label="Play" title="Play or pause (Space)">▶</button>
+   <button type="button" id="audFwd" aria-label="Forward 30 seconds" title="Forward 30 seconds (→)">30 ↻</button><button type="button" id="audNextCh" aria-label="Next chapter" title="Next chapter (])">⏭</button></div>
+  <div class="audopts"><label>Speed <select id="audRate"><option value="0.75">0.75×</option><option value="0.9">0.9×</option><option value="1">1×</option><option value="1.1">1.1×</option><option value="1.2">1.2×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option><option value="2.5">2.5×</option><option value="3">3×</option></select></label>
+   <label>Sleep timer <select id="audSleep"><option value="">Off</option><option value="5">5 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="ch">End of chapter</option></select></label><span class="hint" id="audSleepLeft"></span></div>
+ </div>
+ <div class="audlist" id="audList" hidden></div>
+ <audio id="audEl" preload="metadata"></audio>
+</div>
+
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 
 <script>

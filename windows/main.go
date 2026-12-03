@@ -35,7 +35,7 @@ var web embed.FS
 var fontRe = regexp.MustCompile(`^[\w-]{1,40}\.(woff2|css|txt|mjs|gz)$`)
 
 // book files (comics and PDFs included) can be large; they are written straight to disk
-const blobMax = 400 << 20
+const blobMax = 2048 << 20 // audiobooks can be big
 
 var (
 	port       = 47321

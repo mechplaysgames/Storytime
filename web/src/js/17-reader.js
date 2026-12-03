@@ -29,9 +29,9 @@ function rdSaveSettings(){try{localStorage.setItem(LS+'-reader',JSON.stringify(R
 let rdRef=null;
 
 // files: EPUB or plain text, kept with the book
-const fileKind=(f)=>/\.epub$/i.test(f.name)||f.type==='application/epub+zip'?'epub':/\.cbz$/i.test(f.name)||/comicbook\+zip|x-cbz/.test(f.type)?'cbz':
+const fileKind=(f)=>/\.(mp3|m4b|m4a)$/i.test(f.name)||/^audio\/(mpeg|mp3|mp4|x-m4a|x-m4b|aac)/.test(f.type)?'audio':/\.epub$/i.test(f.name)||f.type==='application/epub+zip'?'epub':/\.cbz$/i.test(f.name)||/comicbook\+zip|x-cbz/.test(f.type)?'cbz':
  /\.pdf$/i.test(f.name)||f.type==='application/pdf'?'pdf':(/\.txt$/i.test(f.name)||f.type==='text/plain'?'txt':null);
-const FILE_KIND_NAME={epub:'EPUB',txt:'Text',cbz:'Comic',pdf:'PDF'};
+const FILE_KIND_NAME={epub:'EPUB',txt:'Text',cbz:'Comic',pdf:'PDF',audio:'Audiobook'};
 // Claude's file storage takes text but not EPUB, so an EPUB is stored as base64 text
 // behind a short header, and unpacked again when the book is opened.
 const EPUB_TAG='STORYTIME-EPUB-BASE64\n';
@@ -39,8 +39,12 @@ const b64of=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode
 async function uploadBookFile(f){
  const t=fileKind(f);if(!t||!assets)return null;
  let blob,type='text/plain';
+ // audiobooks: the desktop apps only (they're big), up to 2 GB, kept with their type so they play
+ if(t==='audio'){if(!window.__STORYTIME_STANDALONE)throw new Error('Audiobooks can be kept in the Storytime desktop apps.');
+  if(f.size>2048*1024*1024)throw new Error('That audiobook is over 2 GB — too big to keep here.');
+  type=/\.mp3$/i.test(f.name)||/mpeg|mp3/.test(f.type)?'audio/mpeg':'audio/mp4';blob=new Blob([await f.arrayBuffer()],{type})}
  // the desktop apps keep files as they are, up to 400 MB; elsewhere binary files go in as text
- if(t!=='txt'&&window.__STORYTIME_STANDALONE){if(f.size>400*1024*1024)throw new Error('That file is over 400 MB — too big to keep here.');
+ else if(t!=='txt'&&window.__STORYTIME_STANDALONE){if(f.size>400*1024*1024)throw new Error('That file is over 400 MB — too big to keep here.');
   // read it in first: a file dropped into the Flatpak comes through the desktop's document portal,
   // and the browser engine won't send one of those straight from disk
   blob=new Blob([await f.arrayBuffer()],{type:'application/octet-stream'});type='application/octet-stream'}
@@ -61,7 +65,7 @@ async function bookFileBytes(file){
  if(head!==EPUB_TAG)return buf;
  const bin=atob(new TextDecoder().decode(new Uint8Array(buf,EPUB_TAG.length)).replace(/\s+/g,''));const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer;
 }
-const cleanFile=f=>f&&/^[A-Za-z0-9_-]{8,64}$/.test(String(f.id||''))&&['epub','txt','cbz','pdf'].includes(f.type)?{id:String(f.id),type:f.type,name:String(f.name||'').slice(0,200),size:Number(f.size)||0}:null;
+const cleanFile=f=>f&&/^[A-Za-z0-9_-]{8,64}$/.test(String(f.id||''))&&['epub','txt','cbz','pdf','audio'].includes(f.type)?{id:String(f.id),type:f.type,name:String(f.name||'').slice(0,200),size:Number(f.size)||0}:null;
 const cleanPos=p=>p&&Number.isFinite(Number(p.s))?{s:Math.max(0,Math.floor(Number(p.s))),f:Math.max(0,Math.min(1,Number(p.f)||0)),p:Math.max(0,Math.min(100,Number(p.p)||0)),...(/^[\w-]{1,24}$/.test(String(p.dev||''))?{dev:String(p.dev)}:{})}:null;
 const cleanMarks=a=>Array.isArray(a)?a.filter(x=>x&&x.id).slice(0,500).map(x=>({id:String(x.id).slice(0,40),s:Math.max(0,Math.floor(Number(x.s)||0)),f:Math.max(0,Math.min(1,Number(x.f)||0)),p:Math.max(0,Math.min(100,Number(x.p)||0)),label:String(x.label||'').slice(0,160),at:String(x.at||'')})):[];
 const cleanHls=a=>Array.isArray(a)?a.filter(x=>x&&x.id&&x.q).slice(0,2000).map(x=>({id:String(x.id).slice(0,40),s:Math.max(0,Math.floor(Number(x.s)||0)),...(Number.isFinite(Number(x.pg))&&x.pg!==null&&x.pg!==''?{pg:Math.max(0,Math.floor(Number(x.pg)))}:{}),o:Math.max(0,Math.floor(Number(x.o)||0)),l:Math.max(1,Math.min(5000,Math.floor(Number(x.l)||1))),
@@ -247,6 +251,7 @@ function rdEl(){return $('reader')}
 function rdBook(){return RD.id&&books.get(RD.id)}
 async function openReader(id){
  const b=books.get(id);if(!b||!b.file){toast('Attach an EPUB, PDF, comic or text file to this book to read it here.');return}
+ if(b.file.type==='audio'){openAudio(id);return}
  rdLoadFonts();if(RS.font==='dyslexic')rdLoadOD();RD.id=id;RD.open=true;RD.panel='';RD.actMs=0;RD.sess=null;RD.tickAt=Date.now();RD.lastAct=Date.now();RD.auto=false;$('rdAuto').hidden=true;$('rdKeys').hidden=true;rdWake();
  rdEl().hidden=false;document.body.classList.add('reading');
  $('rdTitle').textContent=b.title;$('rdSub').textContent=b.author||'';
@@ -973,13 +978,14 @@ let pendingFile=null;
 function rdDrawRow(){
  const b=editing&&books.get(editing),f=(b&&b.file)||pendingFile;
  $('rdRow').hidden=!canEdit&&!f;
- $('rdFileTxt').textContent=f?`${stripName(f.name||'')||'Book file'} · ${FILE_KIND_NAME[f.type]||'Text'} · ${(f.size/1048576).toFixed(1)} MB`:'Attach an EPUB, PDF, comic (CBZ) or text file to read this book here.';
+ $('rdFileTxt').textContent=f?`${stripName(f.name||'')||'Book file'} · ${FILE_KIND_NAME[f.type]||'Text'} · ${(f.size/1048576).toFixed(1)} MB`:'Attach an EPUB, PDF, comic (CBZ) or text file to read this book here, or an audiobook (MP3, M4B) to listen.';
+ const au=!!f&&f.type==='audio';$('rdOpen').textContent=au?'🎧 Listen':'📖 Read';$('rdRowH').textContent=au?'Listen in Storytime':'Read in Storytime';
  $('rdOpen').hidden=!(b&&b.file);$('rdRemove').hidden=!f||!canEdit;$('rdAttachL').hidden=!canEdit;
  $('rdAttachL').firstChild.textContent=f?'Replace file':'Attach file';
 }
 $('rdOpen').onclick=()=>{const id=editing;closeBook();openReader(id)};
 $('rdAttach').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
- if(!fileKind(f)){toast('Storytime can read EPUB, PDF, comic (CBZ) and text (.txt) files.');return}
+ if(!fileKind(f)){toast('Storytime can read EPUB, PDF, comic (CBZ) and text (.txt) files, and play MP3 and M4B audiobooks.');return}
  $('rdFileTxt').textContent='Uploading '+f.name+'…';
  try{const rec=await uploadBookFile(f);if(!rec)throw new Error('Couldn’t keep that file here.');
   if(editing&&books.get(editing)){const b=books.get(editing);await put(editing,clean({...b,file:rec,pos:null}));toast('File attached — you can read it now.')}else{pendingFile=rec}

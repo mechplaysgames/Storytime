@@ -60,6 +60,27 @@ def opds_server(epub_path):
     return srv, asked
 
 
+def make_audiobooks(d):
+    """Two short audiobooks with chapters and covers (needs ffmpeg): an M4B and an MP3."""
+    if not shutil.which("ffmpeg"):
+        return None
+    from PIL import Image
+    Image.new("RGB", (300, 450), (40, 90, 140)).save(os.path.join(d, "cover.jpg"))
+    out = []
+    for name, title, ext, codec in (("voyage", "The Sea Voyage", "m4b", "aac"), ("harbour", "Harbour Lights", "mp3", "libmp3lame")):
+        meta = os.path.join(d, name + ".txt")
+        with open(meta, "w") as f:
+            f.write(";FFMETADATA1\ntitle=%s\nartist=Ada Testwright\nalbum=%s\ndate=1911\n" % (title, title))
+            for a, b, t in ((0, 60000, "Setting Sail"), (60000, 130000, "The Storm"), (130000, 180000, "Landfall")):
+                f.write("[CHAPTER]\nTIMEBASE=1/1000\nSTART=%d\nEND=%d\ntitle=%s\n" % (a, b, t))
+        path = os.path.join(d, "%s.%s" % (name, ext))
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=440:duration=180", "-i", meta, "-i", os.path.join(d, "cover.jpg"),
+                        "-map", "0:a", "-map", "2:v", "-map_metadata", "1", "-map_chapters", "1", "-c:a", codec, "-b:a", "32k", "-c:v", "mjpeg"]
+                       + (["-disposition:v", "attached_pic"] if ext == "m4b" else ["-id3v2_version", "3"]) + [path], check=True)
+        out.append(path)
+    return out
+
+
 def free_port():
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
@@ -70,7 +91,7 @@ async def main(url, home):
     from playwright.async_api import async_playwright
     inbox = os.path.join(home, "Downloads", "Storytime Inbox")
     async with async_playwright() as pw:
-        br = await pw.chromium.launch(executable_path=shutil.which("google-chrome") or shutil.which("chromium") or None)
+        br = await pw.chromium.launch(executable_path=shutil.which("google-chrome") or shutil.which("chromium") or None, args=["--autoplay-policy=no-user-gesture-required"])
         pg = await br.new_page(viewport={"width": 1300, "height": 900}, locale="en-US")
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -158,6 +179,62 @@ async def main(url, home):
         check(True, "a catalog you added can be removed")
         await pg.click("#opClose")
         osrv.shutdown()
+
+        # ---------- audiobooks ----------
+        books_q = """(async()=>{const db=await claude.use('db');const all=await db.collection('books').get();return all.docs.map(x=>({id:x.id,...x.data()})).filter(b=>b.file&&b.file.type==='audio').map(b=>({id:b.id,t:b.title,a:b.author,f:b.format,m:b.mode,mins:b.mins,c:!!b.cover,apos:b.apos||0,st:b.status,pr:b.progress}))})()"""
+        aud = make_audiobooks(tempfile.mkdtemp())
+        if aud:
+            await pg.set_input_files("#ebMany", aud)
+            for _ in range(60):
+                got = await pg.evaluate(books_q)
+                if len(got) == 2:
+                    break
+                await pg.wait_for_timeout(500)
+            got = sorted(got, key=lambda b: b["t"])
+            check([(b["t"], b["a"], b["f"], b["m"], b["mins"], b["c"]) for b in got] == [("Harbour Lights", "Ada Testwright", "Audiobook", "time", 3, True), ("The Sea Voyage", "Ada Testwright", "Audiobook", "time", 3, True)],
+                  "MP3 and M4B files are added as audiobooks, with their details, length and cover (%s)" % json.dumps(got))
+            mp3 = got[0]["id"]
+            await pg.evaluate("location.hash='#library';0")
+            await pg.wait_for_timeout(800)
+            check((await pg.text_content('tr[data-id="%s"] [data-read]' % mp3)).strip() == "🎧 Listen", "an audiobook in the list says Listen")
+            await pg.click('tr[data-id="%s"] .t' % mp3)
+            await pg.wait_for_selector("#rdOpen", state="visible")
+            check((await pg.text_content("#rdOpen")).strip() == "🎧 Listen", "and so does its button in the book's details")
+            await pg.click("#rdOpen")
+            await pg.wait_for_selector("#aud:not([hidden])")
+            await pg.wait_for_function("document.getElementById('audList').querySelectorAll('[data-ach]').length===3", timeout=10000)
+            check(await pg.evaluate("[...document.querySelectorAll('#audList [data-ach] span')].map(s=>s.textContent).join('|')") == "Setting Sail|The Storm|Landfall", "the player lists the file's chapters")
+            await pg.wait_for_function("!document.getElementById('audEl').paused", timeout=10000)
+            check(True, "it plays")
+            await pg.click("#audChBtn")
+            await pg.click('#audList [data-ach="1"]')
+            await pg.wait_for_timeout(600)
+            t = await pg.evaluate("document.getElementById('audEl').currentTime")
+            check(60 <= t < 65 and await pg.text_content("#audCh") == "The Storm", "a chapter in the list plays from its start (%.1f s)" % t)
+            await pg.select_option("#audRate", "1.5")
+            check(await pg.evaluate("document.getElementById('audEl').playbackRate") == 1.5, "the speed can be changed")
+            await pg.keyboard.press("Escape")  # the chapter list
+            await pg.keyboard.press("BracketRight")
+            await pg.wait_for_timeout(400)
+            t = await pg.evaluate("document.getElementById('audEl').currentTime")
+            check(130 <= t < 135, "] goes to the next chapter (%.1f s)" % t)
+            if os.environ.get("SHOTS"):
+                await pg.click("#audChBtn")
+                await pg.screenshot(path=os.path.join(os.environ["SHOTS"], "player.png"))
+                await pg.click("#audChBtn")
+            await pg.select_option("#audSleep", "ch")
+            check("end of chapter" in await pg.text_content("#audSleepLeft"), "the sleep timer can stop at the end of the chapter")
+            await pg.keyboard.press("Escape")
+            await pg.wait_for_selector("#aud", state="hidden")
+            await pg.wait_for_timeout(800)
+            b = [x for x in await pg.evaluate(books_q) if x["id"] == mp3][0]
+            check(130 <= b["apos"] < 140 and b["st"] == "reading" and b["pr"] == 2, "closing keeps the place, and the book is in progress by time (%s)" % json.dumps(b))
+            await pg.click('tr[data-id="%s"] [data-read]' % mp3)
+            await pg.wait_for_function("document.getElementById('audEl').currentTime>=129", timeout=10000)
+            check(await pg.evaluate("document.getElementById('audEl').playbackRate") == 1.5, "it opens where you stopped, at your speed")
+            await pg.keyboard.press("Escape")
+        else:
+            print("skip audiobooks (needs ffmpeg)")
 
         # ---------- the dictionary that comes with the app ----------
         if os.path.exists(os.path.join(ROOT, "fonts", "dict-en.gz")):
