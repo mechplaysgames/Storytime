@@ -20,7 +20,8 @@ Get the latest version from **[Releases](https://github.com/mechplaysgames/Story
 | **Linux** (its own window, ~100 MB) | `Storytime-Desktop-x86_64.AppImage` | FUSE. Everything else is built in. |
 | **Linux** (Flatpak) | `Storytime-x86_64.flatpak` | Flatpak, with Flathub added (it fetches the shared runtime the first time). Bazzite and SteamOS have both already. |
 | **Windows 10/11** | `Storytime.exe` | Nothing. It opens in Microsoft Edge, which comes with Windows. |
-| **macOS 11 or later** | `Storytime-macOS.dmg` | Nothing. Runs on Apple Silicon and Intel Macs. It opens in its own window with Chrome, Edge or Brave, or in Safari. |
+| **macOS 11 or later** (its own window, ~200 MB) | `Storytime-Desktop-macOS.dmg` | Nothing. Runs on Apple Silicon and Intel Macs, with its own window and Dock icon. |
+| **macOS 11 or later** (small, ~10 MB) | `Storytime-macOS.dmg` | Nothing. It opens in its own window with Chrome, Edge or Brave, or in Safari. |
 
 No installer is needed. Your library is stored on your computer, not online.
 
@@ -39,7 +40,7 @@ To open Storytime in a particular browser instead of your default one, run it on
 
 **Windows:** the app isn't code-signed yet, so the first time you run it Windows shows *"Windows protected your PC"*. Choose **More info → Run anyway**.
 
-**Mac:** open the .dmg and drag Storytime into Applications. The app isn't notarized by Apple yet, so the first time you open it macOS says it can't check it for malware. Choose **Done**, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to Storytime. Storytime has no Dock icon; it runs quietly in the background while its window is open and stops on its own after you close it.
+**Mac:** open the .dmg and drag Storytime into Applications. The app isn't notarized by Apple yet, so the first time you open it macOS says it can't check it for malware. Choose **Done**, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to Storytime. The Desktop version is a normal Mac app with its own window and Dock icon. The small version has no Dock icon; it runs quietly in the background while its window is open and stops on its own after you close it. Both use the same library (`~/Library/Application Support/Storytime`), so you can switch between them.
 
 Each download's SHA-256 checksum is in `SHA256SUMS.txt` on the release page.
 
@@ -167,7 +168,7 @@ tools/appimage-runtime-x86_64   the AppImage type 2 runtime
 
 **Changing the page:** edit the files in `web/src`, then run `python3 tools/join.py` (or `./build.sh`) and commit both the pieces and `web/index.html`. The pieces are plain text cut from the page at section boundaries, joined in order with nothing added, so the page's code shares one scope just as before. To add a piece, put it in `web/src/css` or `web/src/js` and list it in `web/src/order.txt`.
 
-Every push runs the tests and the Linux and Windows builds (`.github/workflows/tests.yml`). The Mac app is built and started on a real Mac only when Mac-related files change, or when you run the **Mac** workflow yourself from the Actions tab (`.github/workflows/mac.yml`), because GitHub's Mac machines are often busy. If no Mac machine is free when a release is published, the Linux and Windows downloads are attached anyway; re-run the failed Mac job from the Actions tab to add the Mac app. Publishing a GitHub Release runs `.github/workflows/release.yml`, which bundles the fonts, builds all three apps (the Mac one on a Mac, where it is signed and packaged) and attaches them, with the `.zsync` update file and checksums, to the release.
+Every push runs the tests and the Linux and Windows builds (`.github/workflows/tests.yml`). The Mac app is built and started on a real Mac only when Mac-related files change, or when you run the **Mac** workflow yourself from the Actions tab (`.github/workflows/mac.yml`), because GitHub's Mac machines are often busy. If no Mac machine is free when a release is published, the Linux and Windows downloads are attached anyway; re-run the failed Mac job from the Actions tab to add the Mac app. Publishing a GitHub Release runs `.github/workflows/release.yml`, which bundles the fonts, builds every app (the Mac ones on a Mac, where they are signed and packaged) and attaches them, with the `.zsync` update file and checksums, to the release.
 
 ## Problems and ideas
 

@@ -7701,7 +7701,8 @@ const REPO='mechplaysgames/Storytime';
 const PLATFORM=(()=>{const u=navigator.userAgent;
  if(!window.__STORYTIME_STANDALONE)return /mechplaysgames\.github\.io/.test(location.hostname)?'Live demo':'Claude artifact';
  if(window.__STORYTIME_FLATPAK)return 'Flatpak';
- return /Windows/.test(u)?'Windows app':/Macintosh|Mac OS X/.test(u)?'Mac app':/Electron/.test(u)?'Linux Desktop AppImage':'Linux AppImage'})();
+ const mac=/Macintosh|Mac OS X/.test(u),el=/Electron/.test(u);
+ return /Windows/.test(u)?'Windows app':mac?(el?'Mac Desktop app':'Mac app'):el?'Linux Desktop AppImage':'Linux AppImage'})();
 // "Report a problem" opens the bug form with the version and platform already filled in
 $('bugBtn').addEventListener('click',()=>{$('moreMenu').open=false});
 $('bugBtn').href='https://github.com/'+REPO+'/issues/new?template=bug.yml&version='+encodeURIComponent(APP_VERSION)+'&platform='+encodeURIComponent(PLATFORM);
