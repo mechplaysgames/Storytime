@@ -105,6 +105,16 @@
   </keywords>
 
   <releases>
+    <release version="1.6.0" date="2026-12-02">
+      <description>
+        <p>Storytime now speaks Italian and Japanese, comes as a desktop app for Mac, and merges changes from two computers sharing one library.</p>
+        <ul>
+          <li>Italian and Japanese translations, and a Help translate choice under Language</li>
+          <li>A Mac app with its own window and Dock icon, for Apple Silicon and Intel</li>
+          <li>Libraries shared through Syncthing, Dropbox or Nextcloud: when two computers save at once, the sync app's conflict copy is merged back in, keeping the later change to each book</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.5.0" date="2026-12-02">
       <description>
         <p>Storytime now speaks German and Portuguese, and the Flatpak keeps itself up to date.</p>

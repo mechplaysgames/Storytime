@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.6.0 (December 2, 2026)
+
+- **Italian and Japanese:** chosen automatically from your computer's language, or under **More → Language**. Storytime now speaks eight languages. Like the others, they were made by machine with Claude and are waiting for native speakers to check them.
+- **Help translate…** at the end of the Language list opens a short "Fix a translation" form on GitHub, with your language already picked. There are review discussions for every language too.
+- **A Mac app with its own window.** `Storytime-Desktop-macOS.dmg` is the same desktop app as on Linux, with a Dock icon and the Mac's own menus, for Apple Silicon and Intel. It shares its library with the small Mac app.
+- **Two computers, one library, no lost changes.** If your library is in a Syncthing, Dropbox or Nextcloud folder and two computers save at the same moment, the sync app keeps a conflict copy. Storytime now merges that copy back in, keeping the later change to each book, and moves it to `sync-conflicts` in its data folder (the last 20 are kept).
+- **Report a problem** now says whether you use the Flatpak, a Desktop app or the live demo.
+- The website has a picture of the library in every language, and the README shows all eight.
+- Japanese table headings stay on one line.
+
 ## 1.5.0 (December 2, 2026)
 
 - **German and Portuguese:** chosen automatically from your computer's language, or under **More → Language**, alongside English, Spanish, Russian and French. Like the others, they were made by machine with Claude and are waiting for native speakers to check them.
