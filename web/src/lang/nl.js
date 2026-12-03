@@ -298,7 +298,9 @@ strings:{
 "✕ Not read":"✕ Niet gelezen",
 "Marked as read by mistake? Put it back on the shelf, not read.":"Per ongeluk als gelezen gemarkeerd? Zet het terug op de plank, ongelezen.",
 // ── 1.8.0
-"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"Per ongeluk een boek als gelezen gemarkeerd? ‘Niet gelezen’ op de kaart zet het terug op de plank."
+"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"Per ongeluk een boek als gelezen gemarkeerd? ‘Niet gelezen’ op de kaart zet het terug op de plank.",
+// ── 1.8.1
+"Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.":"Voorlezen gestopt: de stem kon dit boek niet voorlezen. Probeer een andere stem bij Aa → Voorlezen."
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",
@@ -365,6 +367,7 @@ patterns:{
 // ── 1.8.0,
 // ── 1.8.0
 "“{}” is back on the shelf, not read.":"‘{}’ staat weer ongelezen op de plank.",
-// ── 1.8.0
+// ── 1.8.0,
+// ── 1.8.1
 
 }};

@@ -182,6 +182,15 @@ async def main(url, files):
         await pg.keyboard.press("r")
         await pg.wait_for_timeout(200)
         check(await pg.evaluate("!(CSS.highlights&&CSS.highlights.get('rd-word'))"), "word highlight clears when reading stops")
+        # a voice that fails every time stops with a message instead of racing through the book
+        start = await info()
+        await pg.evaluate("window.__realSpeak=speechSynthesis.speak;speechSynthesis.speak=u=>setTimeout(()=>u.onerror&&u.onerror({error:'synthesis-failed'}),5);0")
+        await pg.keyboard.press("r")
+        await pg.wait_for_timeout(800)
+        toast = await pg.evaluate("[...document.querySelectorAll('.toast,#toast,[role=status]')].map(e=>e.textContent).join('|')")
+        check(await pg.get_attribute("#rdSpeak", "aria-pressed") == "false" and "couldn’t read" in toast and await info() == start,
+              "a failing voice stops read aloud with a message, on the same page")
+        await pg.evaluate("speechSynthesis.speak=window.__realSpeak;0")
         # sleep timer: end of chapter (chapter 2 is short)
         await pg.keyboard.press("]")
         await pg.wait_for_timeout(800)

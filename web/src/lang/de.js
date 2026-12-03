@@ -303,7 +303,9 @@ strings:{
 "✕ Not read":"✕ Nicht gelesen",
 "Marked as read by mistake? Put it back on the shelf, not read.":"Aus Versehen als gelesen markiert? Zurück ins Regal, als ungelesen.",
 // ── 1.8.0
-"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"Ein Buch aus Versehen als gelesen markiert? „Nicht gelesen“ auf seiner Karte stellt es zurück ins Regal."
+"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"Ein Buch aus Versehen als gelesen markiert? „Nicht gelesen“ auf seiner Karte stellt es zurück ins Regal.",
+// ── 1.8.1
+"Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.":"Vorlesen beendet: Die Stimme konnte dieses Buch nicht vorlesen. Probiere eine andere Stimme unter Aa → Vorlesen."
 },
 patterns:{
 "{n}nd read":"{}. Lektüre","{n}rd read":"{}. Lektüre","{n}th read":"{}. Lektüre","{n}st read":"{}. Lektüre","right on pace · {n} to go":"genau im Plan · noch {}","{n} short":"{} zu wenig","Reading goal for {n}:":"Leseziel für {}:","Books to read in {n}":"Bücher, die du {} lesen willst",
@@ -370,6 +372,7 @@ patterns:{
 // ── 1.8.0,
 // ── 1.8.0
 "“{}” is back on the shelf, not read.":"„{}“ steht wieder ungelesen im Regal.",
-// ── 1.8.0
+// ── 1.8.0,
+// ── 1.8.1
 
 }};

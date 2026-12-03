@@ -105,6 +105,11 @@
   </keywords>
 
   <releases>
+    <release version="1.8.1" date="2026-12-03">
+      <description>
+        <p>Fixes dragging EPUB files onto the Flatpak, and read aloud with some Linux voices.</p>
+      </description>
+    </release>
     <release version="1.8.0" date="2026-12-03">
       <description>
         <p>A bigger reader: comics and PDFs, read aloud word by word, and word look-up.</p>

@@ -298,7 +298,9 @@ strings:{
 "✕ Not read":"✕ 안 읽음",
 "Marked as read by mistake? Put it back on the shelf, not read.":"실수로 다 읽음으로 표시했나요? 안 읽은 책으로 책장에 되돌립니다.",
 // ── 1.8.0
-"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"실수로 다 읽음으로 표시했나요? 책 카드의 ‘안 읽음’을 누르면 책장으로 돌아갑니다."
+"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"실수로 다 읽음으로 표시했나요? 책 카드의 ‘안 읽음’을 누르면 책장으로 돌아갑니다.",
+// ── 1.8.1
+"Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.":"소리 내어 읽기를 멈췄습니다. 이 음성으로는 이 책을 읽을 수 없습니다. Aa → 소리 내어 읽기에서 다른 음성을 고르세요."
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",
@@ -365,6 +367,7 @@ patterns:{
 // ── 1.8.0,
 // ── 1.8.0
 "“{}” is back on the shelf, not read.":"‘{}’을(를) 안 읽은 책으로 책장에 되돌렸습니다.",
-// ── 1.8.0
+// ── 1.8.0,
+// ── 1.8.1
 
 }};

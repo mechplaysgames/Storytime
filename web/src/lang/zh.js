@@ -298,7 +298,9 @@ strings:{
 "✕ Not read":"✕ 未读",
 "Marked as read by mistake? Put it back on the shelf, not read.":"误标为已读？把它放回书架，设为未读。",
 // ── 1.8.0
-"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"误把书标成了已读？在它的卡片上点“未读”，就能放回书架。"
+"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"误把书标成了已读？在它的卡片上点“未读”，就能放回书架。",
+// ── 1.8.1
+"Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.":"已停止朗读：这个语音无法朗读这本书。请在 Aa → 朗读 中换一个语音。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",
@@ -365,6 +367,7 @@ patterns:{
 // ── 1.8.0,
 // ── 1.8.0
 "“{}” is back on the shelf, not read.":"《{}》已放回书架，设为未读。",
-// ── 1.8.0
+// ── 1.8.0,
+// ── 1.8.1
 
 }};

@@ -41,7 +41,9 @@ async function uploadBookFile(f){
  let blob,type='text/plain';
  // the desktop apps keep files as they are, up to 400 MB; elsewhere binary files go in as text
  if(t!=='txt'&&window.__STORYTIME_STANDALONE){if(f.size>400*1024*1024)throw new Error('That file is over 400 MB — too big to keep here.');
-  blob=f;type='application/octet-stream'}
+  // read it in first: a file dropped into the Flatpak comes through the desktop's document portal,
+  // and the browser engine won't send one of those straight from disk
+  blob=new Blob([await f.arrayBuffer()],{type:'application/octet-stream'});type='application/octet-stream'}
  else if(t!=='txt'){if(f.size>14.5*1024*1024)throw new Error(t==='epub'?'That EPUB is over 14 MB — too big to keep here.':'That file is over 14 MB — too big to keep here. The desktop apps take files up to 400 MB.');
   blob=new Blob([EPUB_TAG,b64of(new Uint8Array(await f.arrayBuffer()))],{type:'text/plain'})}
  else{if(f.size>19*1024*1024)throw new Error('That text file is over 19 MB — too big to keep here.');
@@ -576,6 +578,9 @@ function rdShowWord(r){
  // keep the word on screen: turn the page, or scroll, when reading runs past it
  if(!RD.scroll){const p=rdPageOfRect(rc);if(p!==RD.page&&p>=0&&p<RD.pages)rdGo(p)}
  else{const vr=RD.view.getBoundingClientRect();if(rc.bottom>vr.bottom-60||rc.top<vr.top+20)RD.view.scrollTop+=rc.top-vr.top-RD.view.clientHeight*.35}}
+// the language to read in: the book's own, when it's a proper language code ("en", "pt-BR"), else the app's
+function rdSpeechLang(){const l=String((RD.doc&&RD.doc.lang)||'').trim().replace('_','-');
+ return /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/i.test(l)&&!/^(eng|und|mul)$/i.test(l)?l:(document.documentElement.lang||'en')}
 function rdSleepLeft(){return RD.sleepAt?Math.max(0,Math.ceil((RD.sleepAt-Date.now())/60000)):0}
 function rdSpeak(){
  if(RD.speaking){rdSpeakStop();return}
@@ -601,10 +606,15 @@ function rdSpeak(){
   if(!RD.scroll){const p=rdPageOfRect(el.getBoundingClientRect());if(p!==RD.page&&p>=0)rdGo(p)}else el.scrollIntoView({block:'center'});
   const sm=rdSpokenMap(el);
   const u=new SpeechSynthesisUtterance(sm.text);u.rate=RS.rate||1;
-  const v=rdVoices().find(x=>x.voiceURI===RS.voice);if(v)u.voice=v;u.lang=(v&&v.lang)||RD.doc.lang||document.documentElement.lang||'en';
+  const v=rdVoices().find(x=>x.voiceURI===RS.voice);if(v)u.voice=v;u.lang=(v&&v.lang)||rdSpeechLang();
   // follow along word by word, where the voice reports its place
   if(RS.words!==false)u.onboundary=e=>{if(!RD.speaking||e.name&&e.name!=='word')return;const r=rdWordAt(sm,e.charIndex,e.charLength);if(r)rdShowWord(r)};
-  u.onend=()=>next();u.onerror=()=>{if(RD.speaking)next()};speechSynthesis.speak(u)};
+  u.onend=()=>{RD.speakErrs=0;next()};
+  // a voice that fails on every paragraph would otherwise race silently through the book
+  u.onerror=e=>{if(!RD.speaking||e&&/interrupted|canceled/.test(e.error||''))return;
+   if(++RD.speakErrs>=2){rdSpeakStop();toast('Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.');return}next()};
+  speechSynthesis.speak(u)};
+ RD.speakErrs=0;
  next();
 }
 

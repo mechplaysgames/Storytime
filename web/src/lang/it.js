@@ -298,7 +298,9 @@ strings:{
 "✕ Not read":"✕ Non letto",
 "Marked as read by mistake? Put it back on the shelf, not read.":"Segnato come letto per sbaglio? Rimettilo sullo scaffale, non letto.",
 // ── 1.8.0
-"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"Hai segnato un libro come letto per sbaglio? «Non letto», nella sua scheda, lo rimette sullo scaffale."
+"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"Hai segnato un libro come letto per sbaglio? «Non letto», nella sua scheda, lo rimette sullo scaffale.",
+// ── 1.8.1
+"Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.":"Lettura ad alta voce interrotta: la voce non è riuscita a leggere questo libro. Prova un’altra voce in Aa → Leggi ad alta voce."
 },
 patterns:{
 "{n}nd read":"{}ª lettura","{n}rd read":"{}ª lettura","{n}th read":"{}ª lettura","{n}st read":"{}ª lettura","right on pace · {n} to go":"in pari col ritmo · ne mancano {}","{n} short":"ne mancano {}","Reading goal for {n}:":"Obiettivo di lettura per il {}:","Books to read in {n}":"Libri da leggere nel {}",
@@ -365,6 +367,7 @@ patterns:{
 // ── 1.8.0,
 // ── 1.8.0
 "“{}” is back on the shelf, not read.":"«{}» è di nuovo sullo scaffale, non letto.",
-// ── 1.8.0
+// ── 1.8.0,
+// ── 1.8.1
 
 }};

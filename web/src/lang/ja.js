@@ -298,7 +298,9 @@ strings:{
 "✕ Not read":"✕ 未読に戻す",
 "Marked as read by mistake? Put it back on the shelf, not read.":"間違えて読了にしましたか？未読として本棚に戻します。",
 // ── 1.8.0
-"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"間違えて読了にした本は、カードの「未読に戻す」で本棚に戻せます。"
+"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"間違えて読了にした本は、カードの「未読に戻す」で本棚に戻せます。",
+// ── 1.8.1
+"Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.":"読み上げを止めました。この音声ではこの本を読めませんでした。Aa → 読み上げで別の音声を選んでください。"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",
@@ -365,6 +367,7 @@ patterns:{
 // ── 1.8.0,
 // ── 1.8.0
 "“{}” is back on the shelf, not read.":"「{}」を未読として本棚に戻しました。",
-// ── 1.8.0
+// ── 1.8.0,
+// ── 1.8.1
 
 }};

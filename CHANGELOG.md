@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.1 (December 3, 2026)
+
+- **Fixed: dragging an EPUB onto the Flatpak** failed with "Couldn't keep that file here." Files that come in through the desktop's document portal are now read in first, as 1.7 did, before they're kept.
+- **Fixed: read aloud could race through a book in silence.** 1.8.0 passed the book's own language tag to the voice, and EPUBs that write it as "eng" or "English" made some Linux voices fail on every paragraph. Only proper language codes are passed now, and if a voice still fails twice in a row, read aloud stops and says so.
+
 ## 1.8.0 (December 3, 2026)
 
 A bigger reader.

@@ -299,7 +299,9 @@ strings:{
 "✕ Not read":"✕ Не прочитана",
 "Marked as read by mistake? Put it back on the shelf, not read.":"Отметили прочитанной по ошибке? Верните её на полку непрочитанной.",
 // ── 1.8.0
-"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"Отметили книгу прочитанной по ошибке? Кнопка «Не прочитана» в её карточке вернёт её на полку."
+"Marked a book as read by mistake? Not read, on its card, puts it back on the shelf.":"Отметили книгу прочитанной по ошибке? Кнопка «Не прочитана» в её карточке вернёт её на полку.",
+// ── 1.8.1
+"Read aloud stopped: the voice couldn’t read this book. Try another voice in Aa → Read aloud.":"Чтение вслух остановлено: голос не смог прочитать эту книгу. Выберите другой голос в Aa → Чтение вслух."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
@@ -366,6 +368,7 @@ patterns:{
 // ── 1.8.0,
 // ── 1.8.0
 "“{}” is back on the shelf, not read.":"«{}» снова на полке, непрочитанная.",
-// ── 1.8.0
+// ── 1.8.0,
+// ── 1.8.1
 
 }};
