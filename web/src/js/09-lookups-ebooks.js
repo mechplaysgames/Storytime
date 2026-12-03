@@ -292,7 +292,7 @@ async function ebookIntoForm(file){
  let m;try{m=await readEbook(file)}catch(e){$('webMsg').textContent=e.message&&!/zip|opf|container|mobi/.test(e.message)?e.message:'Couldn’t read that file — it may be damaged or protected (DRM).';return}
  const fresh=!editing;let n=0;
  for(const k of EB_FIELDS){const v=m[k];if(!v)continue;if($(k).value.trim()&&!fresh)continue;$(k).value=k==='year'||k==='pages'?(num(v)??''):String(v);n++}
- if(!editing||$('format').value!=='E-book'){$('format').value='E-book'}
+ if(m.kind==='audio')$('format').value='Audiobook';else if(!editing||$('format').value!=='E-book'){$('format').value='E-book'}
  syncProg();if(!editCover)drawCoverPrev();
  $('webMsg').textContent=n?`Read ${n} detail${n>1?'s':''} from the ${m.kind} file${m.pagesEstimated&&$('pages').value?' (page count estimated from its length)':''}. Check them before saving.`:'That file had no details the form was missing.';
  if(m.cover&&(!editCover||fresh))await uploadCover(m.cover,$('cvMsg'));

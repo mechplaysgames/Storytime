@@ -173,7 +173,7 @@ document.addEventListener('keydown',e=>{
 $('f').addEventListener('submit',async e=>{
  e.preventDefault();if(!canEdit)return;
  const raw={};F.forEach(k=>raw[k]=$(k).value);raw.rating=rating;
- const old=editing&&books.get(editing);if(old){raw.added=old.added;raw.started=old.started;raw.finished=old.finished;raw.log=old.log;raw.thoughts=old.thoughts;raw.reads=old.reads;raw.dnfWhy=old.dnfWhy;raw.meta=old.meta;raw.gq=old.gq;raw.file=old.file;raw.pos=old.pos;raw.bm=old.bm;raw.hl=old.hl}
+ const old=editing&&books.get(editing);if(old){raw.added=old.added;raw.started=old.started;raw.finished=old.finished;raw.log=old.log;raw.thoughts=old.thoughts;raw.reads=old.reads;raw.dnfWhy=old.dnfWhy;raw.meta=old.meta;raw.gq=old.gq;raw.file=old.file;raw.pos=old.pos;raw.bm=old.bm;raw.hl=old.hl;raw.apos=old.apos;raw.adev=old.adev}
  if(!raw.file&&pendingFile)raw.file=pendingFile;
  raw.tags=cleanTags($('tags').value);raw.moods=editMoods;raw.pace=editPace;
  if(old)raw.sessions=old.sessions;

@@ -140,6 +140,8 @@ button.rdpct{border:0;background:none;color:inherit;font:inherit;cursor:pointer;
 .cvw .textLayer :is(span,br){color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0% 0%;user-select:text;-webkit-user-select:text}
 .cvw .textLayer > :not(.markedContent),.cvw .textLayer .markedContent span:not(.markedContent){z-index:1;--font-height:0;font-size:calc(var(--text-scale-factor) * var(--font-height));--scale-x:1;--rotate:0deg;transform:rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv))}
 .cvw .textLayer .markedContent{display:contents}
+.cvw .textLayer .endOfContent{display:block;position:absolute;inset:100% 0 0;z-index:0;cursor:default;user-select:none;-webkit-user-select:none}
+.cvw .textLayer.selecting .endOfContent{top:0}
 .cvw .textLayer span[role=img]{user-select:none;-webkit-user-select:none;cursor:default}
 .cvw .textLayer ::selection{background:color-mix(in srgb,AccentColor 40%,transparent);color:transparent}
 .cvw .textLayer mark{display:inline;padding:0;margin:0;border:0;font-size:inherit;color:transparent;border-radius:2px;mix-blend-mode:multiply}

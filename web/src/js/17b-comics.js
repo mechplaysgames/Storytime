@@ -207,6 +207,7 @@ function cvPlaceLayer(im,L){if(!im.naturalWidth||!L._w||!im.isConnected)return;
  const [px,py]=getComputedStyle(im).objectPosition.split(' ').map(v=>/right|bottom/.test(v)?1:/left|top/.test(v)?0:parseFloat(v)/100);
  L.style.left=(im.offsetLeft+(bw-cw)*(isNaN(px)?.5:px))+'px';L.style.top=(im.offsetTop+(bh-ch)*(isNaN(py)?.5:py))+'px';
  L.style.setProperty('--total-scale-factor',cw/L._w)}
+document.addEventListener('pointerup',()=>{document.querySelectorAll('.textLayer.selecting').forEach(l=>l.classList.remove('selecting'))});
 function cvPlaceAll(){const cv=RD.cv;if(!cv)return;cv.el.querySelectorAll('.textLayer').forEach(L=>{const im=L.previousElementSibling;if(im&&im.localName==='img')cvPlaceLayer(im,L)})}
 function cvAddLayer(im){const cv=RD.cv,doc=RD.doc;if(!cv||!doc||doc.fmt!=='pdf'||!doc.tc||!im.isConnected)return Promise.resolve(null);const i=+im.dataset.i;
  // a trimmed picture no longer lines up with the page's words
@@ -214,7 +215,11 @@ function cvAddLayer(im){const cv=RD.cv,doc=RD.doc;if(!cv||!doc||doc.fmt!=='pdf'|
  let L=im.nextElementSibling&&im.nextElementSibling.classList.contains('textLayer')?im.nextElementSibling:null;
  if(!L){L=document.createElement('div');L.className='textLayer';L.dataset.li=i;im.after(L);
   L._ready=(async()=>{const r=await doc.tc(i);if(!L.isConnected||RD.doc!==doc)return L;L._w=r.w;L._h=r.h;cvPlaceLayer(im,L);
-   const lib=await rdLoadPdfLib();await new lib.TextLayer({textContentSource:r.tc,container:L,viewport:r.vp}).render();cvPlaceLayer(im,L);cvPaintHl(L);return L})().catch(()=>L)}
+   const lib=await rdLoadPdfLib();await new lib.TextLayer({textContentSource:r.tc,container:L,viewport:r.vp}).render();
+   // as in PDF.js's own viewer: while dragging, a cover behind the words keeps the selection from jumping between lines
+   const end=document.createElement('div');end.className='endOfContent';L.append(end);
+   L.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')L.classList.add('selecting')});
+   cvPlaceLayer(im,L);cvPaintHl(L);return L})().catch(()=>L)}
  else cvPlaceLayer(im,L);
  return L._ready}
 // wait for a page's words (the picture loads first)

@@ -1008,6 +1008,8 @@ button.rdpct{border:0;background:none;color:inherit;font:inherit;cursor:pointer;
 .cvw .textLayer :is(span,br){color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0% 0%;user-select:text;-webkit-user-select:text}
 .cvw .textLayer > :not(.markedContent),.cvw .textLayer .markedContent span:not(.markedContent){z-index:1;--font-height:0;font-size:calc(var(--text-scale-factor) * var(--font-height));--scale-x:1;--rotate:0deg;transform:rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv))}
 .cvw .textLayer .markedContent{display:contents}
+.cvw .textLayer .endOfContent{display:block;position:absolute;inset:100% 0 0;z-index:0;cursor:default;user-select:none;-webkit-user-select:none}
+.cvw .textLayer.selecting .endOfContent{top:0}
 .cvw .textLayer span[role=img]{user-select:none;-webkit-user-select:none;cursor:default}
 .cvw .textLayer ::selection{background:color-mix(in srgb,AccentColor 40%,transparent);color:transparent}
 .cvw .textLayer mark{display:inline;padding:0;margin:0;border:0;font-size:inherit;color:transparent;border-radius:2px;mix-blend-mode:multiply}
@@ -8319,7 +8321,7 @@ document.addEventListener('keydown',e=>{
 $('f').addEventListener('submit',async e=>{
  e.preventDefault();if(!canEdit)return;
  const raw={};F.forEach(k=>raw[k]=$(k).value);raw.rating=rating;
- const old=editing&&books.get(editing);if(old){raw.added=old.added;raw.started=old.started;raw.finished=old.finished;raw.log=old.log;raw.thoughts=old.thoughts;raw.reads=old.reads;raw.dnfWhy=old.dnfWhy;raw.meta=old.meta;raw.gq=old.gq;raw.file=old.file;raw.pos=old.pos;raw.bm=old.bm;raw.hl=old.hl}
+ const old=editing&&books.get(editing);if(old){raw.added=old.added;raw.started=old.started;raw.finished=old.finished;raw.log=old.log;raw.thoughts=old.thoughts;raw.reads=old.reads;raw.dnfWhy=old.dnfWhy;raw.meta=old.meta;raw.gq=old.gq;raw.file=old.file;raw.pos=old.pos;raw.bm=old.bm;raw.hl=old.hl;raw.apos=old.apos;raw.adev=old.adev}
  if(!raw.file&&pendingFile)raw.file=pendingFile;
  raw.tags=cleanTags($('tags').value);raw.moods=editMoods;raw.pace=editPace;
  if(old)raw.sessions=old.sessions;
@@ -9723,7 +9725,7 @@ async function ebookIntoForm(file){
  let m;try{m=await readEbook(file)}catch(e){$('webMsg').textContent=e.message&&!/zip|opf|container|mobi/.test(e.message)?e.message:'Couldn’t read that file — it may be damaged or protected (DRM).';return}
  const fresh=!editing;let n=0;
  for(const k of EB_FIELDS){const v=m[k];if(!v)continue;if($(k).value.trim()&&!fresh)continue;$(k).value=k==='year'||k==='pages'?(num(v)??''):String(v);n++}
- if(!editing||$('format').value!=='E-book'){$('format').value='E-book'}
+ if(m.kind==='audio')$('format').value='Audiobook';else if(!editing||$('format').value!=='E-book'){$('format').value='E-book'}
  syncProg();if(!editCover)drawCoverPrev();
  $('webMsg').textContent=n?`Read ${n} detail${n>1?'s':''} from the ${m.kind} file${m.pagesEstimated&&$('pages').value?' (page count estimated from its length)':''}. Check them before saving.`:'That file had no details the form was missing.';
  if(m.cover&&(!editCover||fresh))await uploadCover(m.cover,$('cvMsg'));
@@ -11914,11 +11916,13 @@ const EPUB_TAG='STORYTIME-EPUB-BASE64\n';
 const b64of=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
 async function uploadBookFile(f){
  const t=fileKind(f);if(!t||!assets)return null;
- let blob,type='text/plain';
+ let blob,type='text/plain',retry=null;
  // audiobooks: the desktop apps only (they're big), up to 2 GB, kept with their type so they play
  if(t==='audio'){if(!window.__STORYTIME_STANDALONE)throw new Error('Audiobooks can be kept in the Storytime desktop apps.');
   if(f.size>2048*1024*1024)throw new Error('That audiobook is over 2 GB — too big to keep here.');
-  type=/\.mp3$/i.test(f.name)||/mpeg|mp3/.test(f.type)?'audio/mpeg':'audio/mp4';blob=new Blob([await f.arrayBuffer()],{type})}
+  type=/\.mp3$/i.test(f.name)||/mpeg|mp3/.test(f.type)?'audio/mpeg':'audio/mp4';
+  // sent straight from disk (an audiobook can be a gigabyte or more); read in first only if that fails (the Flatpak's portal)
+  blob=f.slice(0,f.size,type);retry=f.size<1536*1024*1024?async()=>new Blob([await f.arrayBuffer()],{type}):null}
  // the desktop apps keep files as they are, up to 400 MB; elsewhere binary files go in as text
  else if(t!=='txt'&&window.__STORYTIME_STANDALONE){if(f.size>400*1024*1024)throw new Error('That file is over 400 MB — too big to keep here.');
   // read it in first: a file dropped into the Flatpak comes through the desktop's document portal,
@@ -11930,7 +11934,7 @@ async function uploadBookFile(f){
   // stored as UTF-8 whatever its original encoding
   const buf=await f.arrayBuffer();let txt=new TextDecoder('utf-8').decode(buf);if((txt.match(/\uFFFD/g)||[]).length>20)txt=new TextDecoder('windows-1252').decode(buf);
   blob=new Blob([txt],{type:'text/plain'})}
- let up;try{up=await assets.upload(blob,{type})}
+ let up;try{try{up=await assets.upload(blob,{type})}catch(e){if(!retry)throw e;up=await assets.upload(await retry(),{type})}}
  catch(e){const err=new Error(e&&e.code==='too_large'?'That file is too big to keep here.':e&&e.code==='quota_or_state'?'Storage for this library is full.':'Couldn’t keep that file here'+(e&&e.code?` (${e.code})`:'')+'.');err.cause=e;throw err}
  return {id:up.id,type:t,name:(stripName(String(f.name).replace(/\.[a-z0-9]+$/i,''))||'book')+(String(f.name).match(/\.[a-z0-9]+$/i)||[''])[0],size:f.size};
 }
@@ -12558,7 +12562,7 @@ function rdSpeak(){
 
 // ---- look up a word (Wiktionary) ----
 const rdLookable=q=>{const t=String(q||'').trim();return t.length>0&&t.length<=40&&t.split(/\s+/).length<=3&&/\p{L}/u.test(t)};
-function rdBookLang(){return String((RD.doc&&RD.doc.lang)||document.documentElement.lang||'en').toLowerCase().split(/[-_]/)[0]||'en'}
+function rdBookLang(){const l=String((RD.doc&&RD.doc.lang)||document.documentElement.lang||'en').toLowerCase().split(/[-_]/)[0]||'en';return /^(eng|english)$/.test(l)?'en':l}
 // ---- the offline dictionary (desktop apps): Open English WordNet, bundled as /fonts/dict-en.gz ----
 let rdDictP=null;
 function rdDict(){if(!window.__STORYTIME_STANDALONE||!window.DecompressionStream)return Promise.resolve(null);
@@ -12587,13 +12591,18 @@ async function rdDefine(word,rect){
  const tok=RD.defTok=(RD.defTok||0)+1;
  // English books in the desktop apps: the dictionary that comes with them, no internet needed
  const D=lang==='en'?await rdDict():null;if(tok!==RD.defTok)return;
+ // offline: the meanings of a word found in the bundled dictionary
+ const offline=(D,hit)=>{const items=rdDictItems(D,hit);
+  rdPop(`<div class="rddef" data-offline><b>${esc(hit.word===word.toLowerCase()?word:hit.word)}</b><ol>${items.map(x=>`<li>${x.pos?`<i>${esc(I18N.t(x.pos))}</i> `:''}${esc(x.t)}${x.ex?`<span class="rdex">“${esc(x.ex)}”</span>`:''}</li>`).join('')}</ol>${hit.also?`<p class="rdpn">${esc(I18N.t('See also:'))} <button type="button" class="lnk" data-defword="${esc(hit.also)}">${esc(hit.also)}</button></p>`:''}<p class="rdsrc">Open English WordNet</p>${links}</div>`,rect);};
  const hit=D&&rdDictFind(D,word);
- if(hit){const items=rdDictItems(D,hit);
-  rdPop(`<div class="rddef" data-offline><b>${esc(hit.word===word.toLowerCase()?word:hit.word)}</b><ol>${items.map(x=>`<li>${x.pos?`<i>${esc(I18N.t(x.pos))}</i> `:''}${esc(x.t)}${x.ex?`<span class="rdex">“${esc(x.ex)}”</span>`:''}</li>`).join('')}</ol>${hit.also?`<p class="rdpn">${esc(I18N.t('See also:'))} <button type="button" class="lnk" data-defword="${esc(hit.also)}">${esc(hit.also)}</button></p>`:''}<p class="rdsrc">Open English WordNet</p>${links}</div>`,rect);return}
+ if(hit){offline(D,hit);return}
  const get=async w=>{const r=await fetch(`https://en.wiktionary.org/api/rest_v1/page/definition/${encodeURIComponent(w.replace(/ /g,'_'))}`,{headers:{Accept:'application/json'}});if(r.status===404)return null;if(!r.ok)throw new Error('lookup');return r.json()};
  let j=null;
  try{j=await get(word);if(!j&&word!==word.toLowerCase())j=await get(word.toLowerCase())}
- catch(e){if(tok===RD.defTok)rdPop(`<div class="rddef"><b>${esc(word)}</b><p class="rdpn">${D?'Not in the dictionary. Look it up online when you’re connected.':'Couldn’t look that up. Check your internet connection.'}</p>${links}</div>`,rect);return}
+ catch(e){
+  // no internet: the bundled English dictionary may still know it (a PDF or comic doesn't say its language)
+  if(!D){const D2=await rdDict(),h2=D2&&rdDictFind(D2,word);if(tok!==RD.defTok)return;if(h2){offline(D2,h2);return}}
+  if(tok===RD.defTok)rdPop(`<div class="rddef"><b>${esc(word)}</b><p class="rdpn">${D?'Not in the dictionary. Look it up online when you’re connected.':'Couldn’t look that up. Check your internet connection.'}</p>${links}</div>`,rect);return}
  if(tok!==RD.defTok)return;
  // the book's language first, then English, then whatever Wiktionary has
  const secs=j?(j[lang]||j.en||Object.values(j)[0]||[]):[];
@@ -12864,10 +12873,12 @@ $('rdAttach').addEventListener('change',async e=>{const f=e.target.files[0];e.ta
  if(!fileKind(f)){toast('Storytime can read EPUB, PDF, comic (CBZ) and text (.txt) files, and play MP3 and M4B audiobooks.');return}
  $('rdFileTxt').textContent='Uploading '+f.name+'…';
  try{const rec=await uploadBookFile(f);if(!rec)throw new Error('Couldn’t keep that file here.');
-  if(editing&&books.get(editing)){const b=books.get(editing);await put(editing,clean({...b,file:rec,pos:null}));toast('File attached — you can read it now.')}else{pendingFile=rec}
+  if(editing&&books.get(editing)){const b=books.get(editing),au=rec.type==='audio';
+   // an audiobook file makes the book an audiobook, its progress counted in time (its length is learned when it first plays)
+   await put(editing,clean({...b,file:rec,pos:null,apos:0,...(au?{format:'Audiobook',mode:'time'}:{})}));toast(au?'File attached — you can listen to it now.':'File attached — you can read it now.')}else{pendingFile=rec;if(rec.type==='audio'){$('format').value='Audiobook'}}
  }catch(err){toastErr(err&&err.message||'Couldn’t attach that file.','Attaching a file to a book',[fileDesc(f),errText(err)])}
  rdDrawRow()});
-$('rdRemove').onclick=async()=>{if(editing&&books.get(editing)){const b=books.get(editing);await put(editing,clean({...b,file:null,pos:null}))}pendingFile=null;rdDrawRow()};
+$('rdRemove').onclick=async()=>{if(editing&&books.get(editing)){const b=books.get(editing);await put(editing,clean({...b,file:null,pos:null,apos:0}))}pendingFile=null;rdDrawRow()};
 
 /* ---------- comics and PDFs: their own viewer ----------
    Pages are pictures, so they skip the text layout: one page or a two-page spread at a time (or a
@@ -13078,6 +13089,7 @@ function cvPlaceLayer(im,L){if(!im.naturalWidth||!L._w||!im.isConnected)return;
  const [px,py]=getComputedStyle(im).objectPosition.split(' ').map(v=>/right|bottom/.test(v)?1:/left|top/.test(v)?0:parseFloat(v)/100);
  L.style.left=(im.offsetLeft+(bw-cw)*(isNaN(px)?.5:px))+'px';L.style.top=(im.offsetTop+(bh-ch)*(isNaN(py)?.5:py))+'px';
  L.style.setProperty('--total-scale-factor',cw/L._w)}
+document.addEventListener('pointerup',()=>{document.querySelectorAll('.textLayer.selecting').forEach(l=>l.classList.remove('selecting'))});
 function cvPlaceAll(){const cv=RD.cv;if(!cv)return;cv.el.querySelectorAll('.textLayer').forEach(L=>{const im=L.previousElementSibling;if(im&&im.localName==='img')cvPlaceLayer(im,L)})}
 function cvAddLayer(im){const cv=RD.cv,doc=RD.doc;if(!cv||!doc||doc.fmt!=='pdf'||!doc.tc||!im.isConnected)return Promise.resolve(null);const i=+im.dataset.i;
  // a trimmed picture no longer lines up with the page's words
@@ -13085,7 +13097,11 @@ function cvAddLayer(im){const cv=RD.cv,doc=RD.doc;if(!cv||!doc||doc.fmt!=='pdf'|
  let L=im.nextElementSibling&&im.nextElementSibling.classList.contains('textLayer')?im.nextElementSibling:null;
  if(!L){L=document.createElement('div');L.className='textLayer';L.dataset.li=i;im.after(L);
   L._ready=(async()=>{const r=await doc.tc(i);if(!L.isConnected||RD.doc!==doc)return L;L._w=r.w;L._h=r.h;cvPlaceLayer(im,L);
-   const lib=await rdLoadPdfLib();await new lib.TextLayer({textContentSource:r.tc,container:L,viewport:r.vp}).render();cvPlaceLayer(im,L);cvPaintHl(L);return L})().catch(()=>L)}
+   const lib=await rdLoadPdfLib();await new lib.TextLayer({textContentSource:r.tc,container:L,viewport:r.vp}).render();
+   // as in PDF.js's own viewer: while dragging, a cover behind the words keeps the selection from jumping between lines
+   const end=document.createElement('div');end.className='endOfContent';L.append(end);
+   L.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')L.classList.add('selecting')});
+   cvPlaceLayer(im,L);cvPaintHl(L);return L})().catch(()=>L)}
  else cvPlaceLayer(im,L);
  return L._ready}
 // wait for a page's words (the picture loads first)
@@ -13338,8 +13354,9 @@ async function openAudio(id){const b=books.get(id);if(!b||!b.file)return;
  el.play().catch(()=>{});audDraw();
  audUrlSrc(el.src).then(s=>s?audMeta(s):{chapters:[]}).then(m=>{if(AU.id!==id)return;AU.ch=(m.chapters||[]).filter((c,i,a)=>!i||c.t>a[i-1].t);audDrawList();audDraw()}).catch(()=>{});
  audMedia(b);setTimeout(()=>$('audPlay').focus(),50)}
-function closeAudio(){if(!AU.open)return;const el=audEl();audSave(true);el.pause();clearTimeout(AU.fadeT);el.volume=1;
- AU.open=false;$('aud').hidden=true;document.body.classList.remove('listening');el.removeAttribute('src');try{el.load()}catch(e){}
+function closeAudio(){if(!AU.open)return;const el=audEl();audSave(true);
+ // closed before the player stops: stopping and unloading it must not save a place of 0
+ AU.open=false;el.pause();clearTimeout(AU.fadeT);clearTimeout(AU.saveT);el.volume=1;$('aud').hidden=true;document.body.classList.remove('listening');el.removeAttribute('src');try{el.load()}catch(e){}
  try{navigator.mediaSession.metadata=null}catch(e){}render()}
 function audDraw(){if(!AU.open)return;const el=audEl(),t=el.currentTime||0,d=AU.dur||el.duration||0;
  $('audNow').textContent=audTime(t);$('audLeft').textContent='−'+audTime(Math.max(0,d-t)/(el.playbackRate||1));
@@ -13358,14 +13375,16 @@ function audChapter(dir){const el=audEl(),t=el.currentTime,k=audChAt(t);if(!AU.c
  if(dir<0)audSeekTo(k>0&&t-AU.ch[k].t<4?AU.ch[k-1].t:k>=0?AU.ch[k].t:0);else if(k+1<AU.ch.length)audSeekTo(AU.ch[k+1].t)}
 function audToggle(){const el=audEl();if(el.paused){el.volume=1;el.play().catch(()=>{})}else el.pause()}
 // listening counts as reading: progress in time, and today's time logged like the reader's
-async function audSave(final){const b=audBook(),el=audEl();if(!b||!canEdit||!AU.dur)return;const t=el.currentTime||0;
+async function audSave(final){const b=audBook(),el=audEl();if(!AU.open||!b||!canEdit||!AU.dur||!el.getAttribute('src'))return;const t=el.currentTime||0;
  const mins=Math.floor(AU.played/60);
  if(!final&&Math.abs(t-(Number(b.apos)||0))<2&&mins<1)return;
  const p=Math.round(t/AU.dur*1000)/10;let nb={...b,apos:Math.round(t),adev:RD_DEV,pos:{s:0,f:Math.round(t/AU.dur*1e4)/1e4,p,dev:RD_DEV}};
  if(mins>=1&&RS.log){AU.played-=mins*60;const d=today(),ss=[...(b.sessions||[])],k=ss.findIndex(x=>x.d===d&&x.r);
   if(k>=0)ss[k]={...ss[k],m:ss[k].m+mins,p1:p};else ss.push({d,m:mins,p0:AU.p0??p,p1:p,r:1});nb.sessions=ss}
  nb=clean({...nb,mode:'time',mins:Math.round(AU.dur/60)});
- if(b.status!=='read'||t<AU.dur-5)nb=withProgress(nb,Math.round(t/60),b);
+ // progress only moves forward, as in the reader, and never finishes the book by itself (a seek to the end
+ // shouldn't mark it read): the end of the audiobook offers that instead
+ const m=Math.round(t/60);if(b.status!=='read'&&t<AU.dur-5&&m>(Number(b.progress)||0))nb=withProgress(nb,m,b);
  try{await put(AU.id,nb)}catch(e){}}
 // another device listened further: offer to catch up
 function audRemote(){const b=audBook();if(!AU.open||!b||!b.adev||b.adev===RD_DEV)return;const t=Number(b.apos)||0,here=audEl().currentTime||0;
@@ -13404,7 +13423,9 @@ function audSleepCheck(){if(!AU.open)return;const el=audEl();if(el.paused)return
   if(e.key==='Escape'){if(!$('audList').hidden){$('audList').hidden=true;$('audChBtn').setAttribute('aria-pressed','false');return}closeAudio();e.stopImmediatePropagation();return}
   if(e.key===' '&&!e.target.closest('button')){e.preventDefault();audToggle()}
   else if(e.key==='ArrowLeft'){e.preventDefault();audSeekTo(el.currentTime-15)}else if(e.key==='ArrowRight'){e.preventDefault();audSeekTo(el.currentTime+30)}
-  else if(e.key==='['){audChapter(-1)}else if(e.key===']'){audChapter(1)}},true);
+  else if(e.key==='['){audChapter(-1)}else if(e.key===']'){audChapter(1)}
+  // the library's own shortcuts stay quiet behind the player
+  e.stopPropagation()},true);
  addEventListener('pagehide',()=>{if(AU.open)audSave(true)});
  document.addEventListener('visibilitychange',()=>{if(AU.open&&document.hidden)audSave(true)});
 })();

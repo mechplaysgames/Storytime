@@ -3,7 +3,8 @@
 and the bundled dictionary. Starts linux/AppDir/usr/share/storytime/server.py from a copy, with a
 made-up home folder, and drives the desktop page in Chromium.
 
-usage: check_desktop.py   (needs playwright; run tools/fetch_fonts.py fonts first to include the dictionary)
+usage: check_desktop.py [--go]   (needs playwright; run tools/fetch_fonts.py fonts first to include the dictionary)
+  --go  use the Windows/Flatpak/Desktop server (windows/, built here with Go) instead of the Linux one
 """
 import asyncio, base64, http.server, json, os, shutil, socket, subprocess, sys, tempfile, threading, time
 
@@ -235,11 +236,30 @@ async def main(url, home):
             await pg.wait_for_selector("#aud", state="hidden")
             await pg.wait_for_timeout(800)
             b = [x for x in await pg.evaluate(books_q) if x["id"] == mp3][0]
+            await pg.wait_for_timeout(1500)
+            b = [x for x in await pg.evaluate(books_q) if x["id"] == mp3][0]
             check(130 <= b["apos"] < 140 and b["st"] == "reading" and b["pr"] == 2, "closing keeps the place, and the book is in progress by time (%s)" % json.dumps(b))
             await pg.click('tr[data-id="%s"] [data-read]' % mp3)
             await pg.wait_for_function("document.getElementById('audEl').currentTime>=129", timeout=10000)
             check(await pg.evaluate("document.getElementById('audEl').playbackRate") == 1.5, "it opens where you stopped, at your speed")
             await pg.keyboard.press("Escape")
+            await pg.wait_for_selector("#aud", state="hidden")
+            # saving the book's details keeps the place
+            await pg.click('tr[data-id="%s"] .t' % mp3)
+            await pg.wait_for_selector("#save", state="visible")
+            await pg.click("#save")
+            await pg.wait_for_timeout(800)
+            b = [x for x in await pg.evaluate(books_q) if x["id"] == mp3][0]
+            check(b["apos"] >= 129, "saving the book's details keeps the listening place (%s)" % b["apos"])
+            # a jump to the very end doesn't finish the book by itself
+            await pg.click('tr[data-id="%s"] [data-read]' % mp3)
+            await pg.wait_for_function("document.getElementById('audEl').currentTime>=129", timeout=10000)
+            await pg.evaluate("(()=>{const s=document.getElementById('audSeek');s.value=1000;s.dispatchEvent(new Event('change'))})()")
+            await pg.wait_for_timeout(600)
+            await pg.keyboard.press("Escape")
+            await pg.wait_for_timeout(800)
+            b = [x for x in await pg.evaluate(books_q) if x["id"] == mp3][0]
+            check(b["st"] == "reading", "jumping to the end doesn't mark it read (%s)" % b["st"])
         else:
             print("skip audiobooks (needs ffmpeg)")
 
@@ -268,7 +288,25 @@ if __name__ == "__main__":
     os.makedirs(os.path.join(home, "Downloads"))
     port = free_port()
     env = dict(os.environ, HOME=home, XDG_DATA_HOME=os.path.join(home, ".local", "share"), STORYTIME_PORT=str(port))
-    proc = subprocess.Popen([sys.executable, os.path.join(app, "server.py"), "--no-window"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    cmd = [sys.executable, os.path.join(app, "server.py"), "--no-window"]
+    if "--go" in sys.argv:
+        # the Go server embeds windows/web: fill it as build.sh does, then build it here
+        web = os.path.join(ROOT, "windows", "web")
+        shutil.rmtree(web, ignore_errors=True)
+        os.makedirs(os.path.join(web, "fonts"))
+        shutil.copy(os.path.join(app, "index.html"), web)
+        for f in ("shim.js", "icon.png"):
+            shutil.copy(os.path.join(app, f), web)
+        if os.path.isdir(fonts):
+            for f in os.listdir(fonts):
+                shutil.copy(os.path.join(fonts, f), os.path.join(web, "fonts"))
+        else:
+            open(os.path.join(web, "fonts", "none.txt"), "w").write("none")
+        exe = os.path.join(tmp, "storytime-server")
+        subprocess.run(["go", "build", "-o", exe, "."], cwd=os.path.join(ROOT, "windows"), check=True, env=dict(os.environ, CGO_ENABLED="0"))
+        cmd = [exe, "--no-window"]
+        print("using the Go server")
+    proc = subprocess.Popen(cmd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         tok = os.path.join(home, ".local", "share", "storytime", "token")
         for _ in range(100):

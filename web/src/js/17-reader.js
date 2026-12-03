@@ -38,11 +38,13 @@ const EPUB_TAG='STORYTIME-EPUB-BASE64\n';
 const b64of=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
 async function uploadBookFile(f){
  const t=fileKind(f);if(!t||!assets)return null;
- let blob,type='text/plain';
+ let blob,type='text/plain',retry=null;
  // audiobooks: the desktop apps only (they're big), up to 2 GB, kept with their type so they play
  if(t==='audio'){if(!window.__STORYTIME_STANDALONE)throw new Error('Audiobooks can be kept in the Storytime desktop apps.');
   if(f.size>2048*1024*1024)throw new Error('That audiobook is over 2 GB — too big to keep here.');
-  type=/\.mp3$/i.test(f.name)||/mpeg|mp3/.test(f.type)?'audio/mpeg':'audio/mp4';blob=new Blob([await f.arrayBuffer()],{type})}
+  type=/\.mp3$/i.test(f.name)||/mpeg|mp3/.test(f.type)?'audio/mpeg':'audio/mp4';
+  // sent straight from disk (an audiobook can be a gigabyte or more); read in first only if that fails (the Flatpak's portal)
+  blob=f.slice(0,f.size,type);retry=f.size<1536*1024*1024?async()=>new Blob([await f.arrayBuffer()],{type}):null}
  // the desktop apps keep files as they are, up to 400 MB; elsewhere binary files go in as text
  else if(t!=='txt'&&window.__STORYTIME_STANDALONE){if(f.size>400*1024*1024)throw new Error('That file is over 400 MB — too big to keep here.');
   // read it in first: a file dropped into the Flatpak comes through the desktop's document portal,
@@ -54,7 +56,7 @@ async function uploadBookFile(f){
   // stored as UTF-8 whatever its original encoding
   const buf=await f.arrayBuffer();let txt=new TextDecoder('utf-8').decode(buf);if((txt.match(/\uFFFD/g)||[]).length>20)txt=new TextDecoder('windows-1252').decode(buf);
   blob=new Blob([txt],{type:'text/plain'})}
- let up;try{up=await assets.upload(blob,{type})}
+ let up;try{try{up=await assets.upload(blob,{type})}catch(e){if(!retry)throw e;up=await assets.upload(await retry(),{type})}}
  catch(e){const err=new Error(e&&e.code==='too_large'?'That file is too big to keep here.':e&&e.code==='quota_or_state'?'Storage for this library is full.':'Couldn’t keep that file here'+(e&&e.code?` (${e.code})`:'')+'.');err.cause=e;throw err}
  return {id:up.id,type:t,name:(stripName(String(f.name).replace(/\.[a-z0-9]+$/i,''))||'book')+(String(f.name).match(/\.[a-z0-9]+$/i)||[''])[0],size:f.size};
 }
@@ -682,7 +684,7 @@ function rdSpeak(){
 
 // ---- look up a word (Wiktionary) ----
 const rdLookable=q=>{const t=String(q||'').trim();return t.length>0&&t.length<=40&&t.split(/\s+/).length<=3&&/\p{L}/u.test(t)};
-function rdBookLang(){return String((RD.doc&&RD.doc.lang)||document.documentElement.lang||'en').toLowerCase().split(/[-_]/)[0]||'en'}
+function rdBookLang(){const l=String((RD.doc&&RD.doc.lang)||document.documentElement.lang||'en').toLowerCase().split(/[-_]/)[0]||'en';return /^(eng|english)$/.test(l)?'en':l}
 // ---- the offline dictionary (desktop apps): Open English WordNet, bundled as /fonts/dict-en.gz ----
 let rdDictP=null;
 function rdDict(){if(!window.__STORYTIME_STANDALONE||!window.DecompressionStream)return Promise.resolve(null);
@@ -711,13 +713,18 @@ async function rdDefine(word,rect){
  const tok=RD.defTok=(RD.defTok||0)+1;
  // English books in the desktop apps: the dictionary that comes with them, no internet needed
  const D=lang==='en'?await rdDict():null;if(tok!==RD.defTok)return;
+ // offline: the meanings of a word found in the bundled dictionary
+ const offline=(D,hit)=>{const items=rdDictItems(D,hit);
+  rdPop(`<div class="rddef" data-offline><b>${esc(hit.word===word.toLowerCase()?word:hit.word)}</b><ol>${items.map(x=>`<li>${x.pos?`<i>${esc(I18N.t(x.pos))}</i> `:''}${esc(x.t)}${x.ex?`<span class="rdex">“${esc(x.ex)}”</span>`:''}</li>`).join('')}</ol>${hit.also?`<p class="rdpn">${esc(I18N.t('See also:'))} <button type="button" class="lnk" data-defword="${esc(hit.also)}">${esc(hit.also)}</button></p>`:''}<p class="rdsrc">Open English WordNet</p>${links}</div>`,rect);};
  const hit=D&&rdDictFind(D,word);
- if(hit){const items=rdDictItems(D,hit);
-  rdPop(`<div class="rddef" data-offline><b>${esc(hit.word===word.toLowerCase()?word:hit.word)}</b><ol>${items.map(x=>`<li>${x.pos?`<i>${esc(I18N.t(x.pos))}</i> `:''}${esc(x.t)}${x.ex?`<span class="rdex">“${esc(x.ex)}”</span>`:''}</li>`).join('')}</ol>${hit.also?`<p class="rdpn">${esc(I18N.t('See also:'))} <button type="button" class="lnk" data-defword="${esc(hit.also)}">${esc(hit.also)}</button></p>`:''}<p class="rdsrc">Open English WordNet</p>${links}</div>`,rect);return}
+ if(hit){offline(D,hit);return}
  const get=async w=>{const r=await fetch(`https://en.wiktionary.org/api/rest_v1/page/definition/${encodeURIComponent(w.replace(/ /g,'_'))}`,{headers:{Accept:'application/json'}});if(r.status===404)return null;if(!r.ok)throw new Error('lookup');return r.json()};
  let j=null;
  try{j=await get(word);if(!j&&word!==word.toLowerCase())j=await get(word.toLowerCase())}
- catch(e){if(tok===RD.defTok)rdPop(`<div class="rddef"><b>${esc(word)}</b><p class="rdpn">${D?'Not in the dictionary. Look it up online when you’re connected.':'Couldn’t look that up. Check your internet connection.'}</p>${links}</div>`,rect);return}
+ catch(e){
+  // no internet: the bundled English dictionary may still know it (a PDF or comic doesn't say its language)
+  if(!D){const D2=await rdDict(),h2=D2&&rdDictFind(D2,word);if(tok!==RD.defTok)return;if(h2){offline(D2,h2);return}}
+  if(tok===RD.defTok)rdPop(`<div class="rddef"><b>${esc(word)}</b><p class="rdpn">${D?'Not in the dictionary. Look it up online when you’re connected.':'Couldn’t look that up. Check your internet connection.'}</p>${links}</div>`,rect);return}
  if(tok!==RD.defTok)return;
  // the book's language first, then English, then whatever Wiktionary has
  const secs=j?(j[lang]||j.en||Object.values(j)[0]||[]):[];
@@ -988,8 +995,10 @@ $('rdAttach').addEventListener('change',async e=>{const f=e.target.files[0];e.ta
  if(!fileKind(f)){toast('Storytime can read EPUB, PDF, comic (CBZ) and text (.txt) files, and play MP3 and M4B audiobooks.');return}
  $('rdFileTxt').textContent='Uploading '+f.name+'…';
  try{const rec=await uploadBookFile(f);if(!rec)throw new Error('Couldn’t keep that file here.');
-  if(editing&&books.get(editing)){const b=books.get(editing);await put(editing,clean({...b,file:rec,pos:null}));toast('File attached — you can read it now.')}else{pendingFile=rec}
+  if(editing&&books.get(editing)){const b=books.get(editing),au=rec.type==='audio';
+   // an audiobook file makes the book an audiobook, its progress counted in time (its length is learned when it first plays)
+   await put(editing,clean({...b,file:rec,pos:null,apos:0,...(au?{format:'Audiobook',mode:'time'}:{})}));toast(au?'File attached — you can listen to it now.':'File attached — you can read it now.')}else{pendingFile=rec;if(rec.type==='audio'){$('format').value='Audiobook'}}
  }catch(err){toastErr(err&&err.message||'Couldn’t attach that file.','Attaching a file to a book',[fileDesc(f),errText(err)])}
  rdDrawRow()});
-$('rdRemove').onclick=async()=>{if(editing&&books.get(editing)){const b=books.get(editing);await put(editing,clean({...b,file:null,pos:null}))}pendingFile=null;rdDrawRow()};
+$('rdRemove').onclick=async()=>{if(editing&&books.get(editing)){const b=books.get(editing);await put(editing,clean({...b,file:null,pos:null,apos:0}))}pendingFile=null;rdDrawRow()};
 

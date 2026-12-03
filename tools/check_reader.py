@@ -563,7 +563,22 @@ async def main(url, files):
         hlpos = await pg.evaluate("""(()=>{const m=document.querySelector('#rdStage .textLayer mark.hl.g');const r=document.createRange();r.selectNodeContents(m);const t=r.getBoundingClientRect(),a=m.getBoundingClientRect();
           return {dx:Math.round(Math.abs(a.left-t.left)),dy:Math.round(Math.abs(a.top-t.top)),dw:Math.round(Math.abs(a.width-t.width)),cs:getComputedStyle(m).display+' '+getComputedStyle(m).position}})()""")
         check(hlpos["dx"] < 3 and hlpos["dy"] < 4 and hlpos["dw"] < 4, "the highlight sits on its words (%s)" % json.dumps(hlpos))
+        # with a real mouse: dragging across the words selects them, and doesn't turn the page
+        await pg.keyboard.press("Escape")  # the Notes panel
+        await pg.wait_for_timeout(300)
+        before = await info()
+        r = await pg.evaluate("""(()=>{const sp=[...document.querySelectorAll('#rdStage .textLayer span')].find(s=>/brass lantern/.test(s.textContent)&&s.getBoundingClientRect().width>0);const b=sp.getBoundingClientRect();return [b.left+2,b.top+b.height/2,b.right-2]})()""")
+        await pg.mouse.move(r[0], r[1])
+        await pg.mouse.down()
+        await pg.mouse.move((r[0] + r[2]) / 2, r[1], steps=6)
+        await pg.mouse.move(r[2], r[1], steps=6)
+        await pg.mouse.up()
+        await pg.wait_for_timeout(400)
+        picked = await pg.evaluate("getSelection().toString()")
+        check(len(picked) > 15 and "brass" in picked and await info() == before and await pg.is_visible("#rdPop [data-hlc]"), "dragging with the mouse picks words on a PDF page (%r)" % picked[:40])
+        check(picked.startswith("The brass") or picked.startswith("he brass"), "the pick starts where the mouse went down (%r)" % picked[:20])
         await pg.keyboard.press("Escape")
+        await pg.evaluate("getSelection().removeAllRanges()")
         await pg.evaluate("window.__spoken=[]")
         await pg.click("#rdSpeak")
         await pg.wait_for_function("window.__spoken.length>=3", timeout=15000)

@@ -111,8 +111,9 @@ async function openAudio(id){const b=books.get(id);if(!b||!b.file)return;
  el.play().catch(()=>{});audDraw();
  audUrlSrc(el.src).then(s=>s?audMeta(s):{chapters:[]}).then(m=>{if(AU.id!==id)return;AU.ch=(m.chapters||[]).filter((c,i,a)=>!i||c.t>a[i-1].t);audDrawList();audDraw()}).catch(()=>{});
  audMedia(b);setTimeout(()=>$('audPlay').focus(),50)}
-function closeAudio(){if(!AU.open)return;const el=audEl();audSave(true);el.pause();clearTimeout(AU.fadeT);el.volume=1;
- AU.open=false;$('aud').hidden=true;document.body.classList.remove('listening');el.removeAttribute('src');try{el.load()}catch(e){}
+function closeAudio(){if(!AU.open)return;const el=audEl();audSave(true);
+ // closed before the player stops: stopping and unloading it must not save a place of 0
+ AU.open=false;el.pause();clearTimeout(AU.fadeT);clearTimeout(AU.saveT);el.volume=1;$('aud').hidden=true;document.body.classList.remove('listening');el.removeAttribute('src');try{el.load()}catch(e){}
  try{navigator.mediaSession.metadata=null}catch(e){}render()}
 function audDraw(){if(!AU.open)return;const el=audEl(),t=el.currentTime||0,d=AU.dur||el.duration||0;
  $('audNow').textContent=audTime(t);$('audLeft').textContent='−'+audTime(Math.max(0,d-t)/(el.playbackRate||1));
@@ -131,14 +132,16 @@ function audChapter(dir){const el=audEl(),t=el.currentTime,k=audChAt(t);if(!AU.c
  if(dir<0)audSeekTo(k>0&&t-AU.ch[k].t<4?AU.ch[k-1].t:k>=0?AU.ch[k].t:0);else if(k+1<AU.ch.length)audSeekTo(AU.ch[k+1].t)}
 function audToggle(){const el=audEl();if(el.paused){el.volume=1;el.play().catch(()=>{})}else el.pause()}
 // listening counts as reading: progress in time, and today's time logged like the reader's
-async function audSave(final){const b=audBook(),el=audEl();if(!b||!canEdit||!AU.dur)return;const t=el.currentTime||0;
+async function audSave(final){const b=audBook(),el=audEl();if(!AU.open||!b||!canEdit||!AU.dur||!el.getAttribute('src'))return;const t=el.currentTime||0;
  const mins=Math.floor(AU.played/60);
  if(!final&&Math.abs(t-(Number(b.apos)||0))<2&&mins<1)return;
  const p=Math.round(t/AU.dur*1000)/10;let nb={...b,apos:Math.round(t),adev:RD_DEV,pos:{s:0,f:Math.round(t/AU.dur*1e4)/1e4,p,dev:RD_DEV}};
  if(mins>=1&&RS.log){AU.played-=mins*60;const d=today(),ss=[...(b.sessions||[])],k=ss.findIndex(x=>x.d===d&&x.r);
   if(k>=0)ss[k]={...ss[k],m:ss[k].m+mins,p1:p};else ss.push({d,m:mins,p0:AU.p0??p,p1:p,r:1});nb.sessions=ss}
  nb=clean({...nb,mode:'time',mins:Math.round(AU.dur/60)});
- if(b.status!=='read'||t<AU.dur-5)nb=withProgress(nb,Math.round(t/60),b);
+ // progress only moves forward, as in the reader, and never finishes the book by itself (a seek to the end
+ // shouldn't mark it read): the end of the audiobook offers that instead
+ const m=Math.round(t/60);if(b.status!=='read'&&t<AU.dur-5&&m>(Number(b.progress)||0))nb=withProgress(nb,m,b);
  try{await put(AU.id,nb)}catch(e){}}
 // another device listened further: offer to catch up
 function audRemote(){const b=audBook();if(!AU.open||!b||!b.adev||b.adev===RD_DEV)return;const t=Number(b.apos)||0,here=audEl().currentTime||0;
@@ -177,7 +180,9 @@ function audSleepCheck(){if(!AU.open)return;const el=audEl();if(el.paused)return
   if(e.key==='Escape'){if(!$('audList').hidden){$('audList').hidden=true;$('audChBtn').setAttribute('aria-pressed','false');return}closeAudio();e.stopImmediatePropagation();return}
   if(e.key===' '&&!e.target.closest('button')){e.preventDefault();audToggle()}
   else if(e.key==='ArrowLeft'){e.preventDefault();audSeekTo(el.currentTime-15)}else if(e.key==='ArrowRight'){e.preventDefault();audSeekTo(el.currentTime+30)}
-  else if(e.key==='['){audChapter(-1)}else if(e.key===']'){audChapter(1)}},true);
+  else if(e.key==='['){audChapter(-1)}else if(e.key===']'){audChapter(1)}
+  // the library's own shortcuts stay quiet behind the player
+  e.stopPropagation()},true);
  addEventListener('pagehide',()=>{if(AU.open)audSave(true)});
  document.addEventListener('visibilitychange',()=>{if(AU.open&&document.hidden)audSave(true)});
 })();
