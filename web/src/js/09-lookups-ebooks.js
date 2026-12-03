@@ -308,11 +308,11 @@ async function addReadable(files){
   let m;try{m=await readEbook(f)}catch(e){errs.push(f.name);why.push(`${fileDesc(f)}: reading it: ${errText(e)}`);continue}
   const sameAuthor=b=>!m.author||!b.author||splitAuthors(b.author).some(a=>splitAuthors(m.author).some(x=>entKey(x)===entKey(a)));
   const hit=[...books.entries()].find(([,b])=>normT(b.title)===normT(m.title)&&sameAuthor(b));
-  if(hit&&hit[1].file){done.push({id:hit[0],title:hit[1].title,had:true});continue}
+  if(hit&&hit[1].file){done.push({id:hit[0],title:hit[1].title,had:true,name:f.name});continue}
   let file=null;try{file=await uploadBookFile(f)}catch(e){errs.push(`${f.name} (${e&&e.message||'couldn’t be kept'})`);why.push(`${fileDesc(f)}: keeping it: ${errText(e)}`);continue}
-  if(hit){const [id,b]=hit;await put(id,clean({...b,file,pos:null,format:b.format||'E-book'}));done.push({id,title:b.title,attached:true});continue}
+  if(hit){const [id,b]=hit;await put(id,clean({...b,file,pos:null,format:b.format||'E-book'}));done.push({id,title:b.title,attached:true,name:f.name});continue}
   let cover='';if(m.cover&&assets){try{cover=(await assets.upload(await toCoverBlob(m.cover),{type:'image/jpeg'})).id}catch(e){}}
-  const id=newId();await put(id,clean({...Object.fromEntries(EB_FIELDS.map(k=>[k,m[k]])),format:'E-book',status:'unread',cover,file}));done.push({id,title:m.title,added:true});
+  const id=newId();await put(id,clean({...Object.fromEntries(EB_FIELDS.map(k=>[k,m[k]])),format:'E-book',status:'unread',cover,file}));done.push({id,title:m.title,added:true,name:f.name});
   if(col)await new Promise(r=>setTimeout(r,150));
  }
  const bad=errs.length?` Couldn’t open ${errs.join(', ')}.`:'';
@@ -322,6 +322,7 @@ async function addReadable(files){
  else if(!why.length)toast(bad.trim()||'Nothing to add.');
  // anything that went wrong comes with its details, for a bug report
  if(why.length)setTimeout(()=>toastErr(done.length?bad.trim():bad.trim()||'Nothing to add.','Adding ebook files',why),done.length?10500:0);
+ return {ok:new Set(done.map(d=>d.name))};
 }
 async function addEbooks(files){
  files=[...files].filter(f=>EB_RE.test(f.name)||/epub|pdf|mobipocket|text\/plain/.test(f.type));

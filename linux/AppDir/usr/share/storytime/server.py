@@ -272,6 +272,132 @@ def set_backups(req):
     return 200, backup_info()
 
 
+# ---- the inbox folder: files dropped into it are added by the page, then moved aside ----
+INBOX_PTR = os.path.join(DATA, "inbox-folder")
+INBOX_DONE = "Added to Storytime"
+INBOX_EXT = (".epub", ".txt", ".cbz", ".pdf", ".mp3", ".m4b", ".m4a")
+inbox_lock = threading.Lock()
+
+
+def downloads_dir():
+    """The Downloads folder, as the desktop names it (it may be translated, or moved)."""
+    home = os.path.expanduser("~")
+    try:
+        with open(os.path.join(home, ".config", "user-dirs.dirs"), encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if line.startswith("XDG_DOWNLOAD_DIR="):
+                    v = line.split("=", 1)[1].strip('"').replace("$HOME", home, 1)
+                    if os.path.isabs(v):
+                        return v
+    except OSError:
+        pass
+    return os.path.join(home, "Downloads")
+
+
+def inbox_default():
+    return os.path.join(downloads_dir(), "Storytime Inbox")
+
+
+def inbox_chosen():
+    try:
+        with open(INBOX_PTR, encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
+def inbox_files(d):
+    """Files ready to add: known kinds, not hidden, and not still being copied."""
+    out = []
+    try:
+        names = sorted(os.listdir(d))
+    except OSError:
+        return out
+    for n in names:
+        fp = os.path.join(d, n)
+        if n.startswith(".") or not n.lower().endswith(INBOX_EXT) or not os.path.isfile(fp):
+            continue
+        st = os.stat(fp)
+        if st.st_size == 0 or time.time() - st.st_mtime < 3:
+            continue
+        out.append({"name": n, "size": st.st_size})
+        if len(out) >= 200:
+            break
+    return out
+
+
+def inbox_info():
+    p = inbox_chosen()
+    info = {"on": bool(p), "path": p, "default": inbox_default(), "missing": "", "files": []}
+    if p and not os.path.isdir(p):
+        info["missing"] = p
+    elif p:
+        info["files"] = inbox_files(p)
+    return info
+
+
+def inbox_set(req):
+    mode = req.get("mode")
+    if mode == "off":
+        try:
+            os.remove(INBOX_PTR)
+        except OSError:
+            pass
+        return 200, inbox_info()
+    path = str(req.get("path") or "").strip()
+    if mode == "on":
+        path = inbox_default()
+        try:
+            os.makedirs(path, exist_ok=True)
+        except OSError:
+            return 400, {"error": "Storytime couldn’t make the folder %s." % path}
+    path = os.path.expanduser(path)
+    if not path or not os.path.isabs(path):
+        return 400, {"error": "Type the full path of a folder."}
+    path = os.path.normpath(path)
+    if not os.path.isdir(path):
+        return 400, {"error": "That folder doesn’t exist. Create it first, or plug in the drive."}
+    test = os.path.join(path, ".storytime-write-test")
+    try:
+        with open(test, "w") as f:
+            f.write("ok")
+        os.remove(test)
+    except OSError:
+        return 400, {"error": "Storytime can’t save in that folder."}
+    with open(INBOX_PTR, "w", encoding="utf-8") as f:
+        f.write(path)
+    return 200, inbox_info()
+
+
+def inbox_path(name):
+    """A file in the inbox, by its plain name only."""
+    d = inbox_chosen()
+    if not d or not name or name != os.path.basename(name) or name.startswith(".") or not name.lower().endswith(INBOX_EXT):
+        return ""
+    return os.path.join(d, name)
+
+
+def inbox_mark_done(name):
+    fp = inbox_path(name)
+    if not fp:
+        return 400, {"error": "not in the inbox"}
+    if not os.path.exists(fp):
+        return 200, {}
+    dest = os.path.join(os.path.dirname(fp), INBOX_DONE)
+    os.makedirs(dest, exist_ok=True)
+    base, ext = os.path.splitext(name)
+    target, i = os.path.join(dest, name), 2
+    while os.path.exists(target):
+        target = os.path.join(dest, "%s (%d)%s" % (base, i, ext))
+        i += 1
+    try:
+        os.rename(fp, target)
+    except OSError as e:
+        return 500, {"error": str(e)}
+    return 200, {}
+
+
 def save_db():
     tmp = DBFILE + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
@@ -620,6 +746,43 @@ class H(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError):
             pass  # the page moved on before the answer arrived
 
+    def _send_file(self, fp, ct, cache):
+        """A file from disk, streamed (comics, PDFs and audiobooks can be hundreds of megabytes), with byte
+        ranges so an audiobook can start playing from the middle."""
+        size = os.path.getsize(fp)
+        start, end, code = 0, size - 1, 200
+        m = re.match(r"^bytes=(\d*)-(\d*)$", (self.headers.get("Range") or "").strip())
+        if m and size and (m.group(1) or m.group(2)):
+            if m.group(1):
+                start = int(m.group(1))
+                end = min(int(m.group(2)), size - 1) if m.group(2) else size - 1
+            else:
+                start = max(0, size - int(m.group(2)))
+            if start > end or start >= size:
+                return self._send(416, "", "text/plain", {"Content-Range": "bytes */%d" % size})
+            code = 206
+        n = end - start + 1 if size else 0
+        self.send_response(code)
+        self.send_header("Content-Type", ct)
+        self.send_header("Content-Length", str(n))
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Cache-Control", cache)
+        if code == 206:
+            self.send_header("Content-Range", "bytes %d-%d/%d" % (start, end, size))
+        self.end_headers()
+        try:
+            with open(fp, "rb") as f:
+                f.seek(start)
+                left = n
+                while left > 0:
+                    chunk = f.read(min(1 << 20, left))
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
+                    left -= len(chunk)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
     def _body(self):
         n = int(self.headers.get("Content-Length") or 0)
         return self.rfile.read(n) if n else b""
@@ -683,21 +846,7 @@ class H(BaseHTTPRequestHandler):
             meta = fp + ".type"
             if os.path.exists(meta):
                 ct = open(meta).read().strip() or ct
-            size = os.path.getsize(fp)
-            if size <= 8 * 1024 * 1024:
-                with open(fp, "rb") as f:
-                    return self._send(200, f.read(), ct, {"Cache-Control": "max-age=31536000, immutable"})
-            # large files (comics, PDFs) are streamed rather than read into memory
-            self.send_response(200)
-            self.send_header("Content-Type", ct)
-            self.send_header("Content-Length", str(size))
-            self.send_header("Cache-Control", "max-age=31536000, immutable")
-            self.end_headers()
-            try:
-                with open(fp, "rb") as f:
-                    shutil.copyfileobj(f, self.wfile, 1 << 20)
-            except (BrokenPipeError, ConnectionResetError):
-                pass
+            return self._send_file(fp, ct, "max-age=31536000, immutable")
             return
         if not self._api_ok():
             return self._send(403, "")
@@ -716,6 +865,14 @@ class H(BaseHTTPRequestHandler):
         if p == "/api/backups":
             with lock:
                 return self._send(200, json.dumps(backup_info()))
+        if p == "/api/inbox" and not self.lan:
+            with inbox_lock:
+                return self._send(200, json.dumps(inbox_info()))
+        if p == "/api/inbox/file" and not self.lan:
+            fp = inbox_path((parse_qs(u.query).get("name") or [""])[0])
+            if not fp or not os.path.isfile(fp):
+                return self._send(404, "")
+            return self._send_file(fp, "application/octet-stream", "no-store")
         if p == "/api/update":
             return self._send(200, json.dumps(upd_info()))
         if p == "/api/phone":
@@ -793,6 +950,15 @@ class H(BaseHTTPRequestHandler):
             req = req if isinstance(req, dict) else {}
             code, body, ct = abs_get(req.get("server"), req.get("key"), req.get("path"))
             return self._send(code, body, ct)
+        if p in ("/api/inbox", "/api/inbox/done") and not self.lan:
+            try:
+                req = json.loads(self._body() or b"{}")
+            except Exception:
+                return self._send(400, "{}")
+            req = req if isinstance(req, dict) else {}
+            with inbox_lock:
+                code, out = inbox_set(req) if p == "/api/inbox" else inbox_mark_done(str(req.get("name") or ""))
+            return self._send(code, json.dumps(out))
         if p == "/api/backups":
             try:
                 req = json.loads(self._body() or b"{}")

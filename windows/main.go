@@ -939,6 +939,10 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		send(w, 403, "text/plain", nil)
 		return
 	}
+	// the inbox folder is this computer's business, not a phone's
+	if strings.HasPrefix(p, "/api/inbox") && !isLAN(r) && inboxRoute(w, r, p) {
+		return
+	}
 	switch {
 	case p == "/api/ping":
 		pingMu.Lock()

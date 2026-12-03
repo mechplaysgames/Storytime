@@ -93,6 +93,57 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(c.getresponse().status, 400)
         c.close()
 
+    def test_book_files_play_from_the_middle(self):
+        # an audiobook seeks with byte ranges
+        h = {"Cookie": self.cookie, "X-Storytime": "1", "Content-Type": "audio/mpeg"}
+        data = bytes(range(256)) * 40000
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
+        c.request("POST", "/_blob", body=data, headers=h)
+        bid = json.loads(c.getresponse().read())["id"]
+        c.close()
+        r, body = self.get("/_blob/" + bid, {"Cookie": self.cookie, "Range": "bytes=1000-1999"})
+        self.assertEqual(r.status, 206)
+        self.assertEqual(r.getheader("Content-Range"), "bytes 1000-1999/%d" % len(data))
+        self.assertEqual(body, data[1000:2000])
+        r, body = self.get("/_blob/" + bid, {"Cookie": self.cookie, "Range": "bytes=-10"})
+        self.assertEqual(body, data[-10:])
+        r, body = self.get("/_blob/" + bid, {"Cookie": self.cookie, "Range": "bytes=%d-" % len(data)})
+        self.assertEqual(r.status, 416)
+
+    def api(self, method, path, body=None):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        c.request(method, path, body=json.dumps(body) if body is not None else None,
+                  headers={"Cookie": self.cookie, "X-Storytime": "1", "Content-Type": "application/json"})
+        r = c.getresponse()
+        out = r.read()
+        c.close()
+        return r.status, out
+
+    def test_inbox_folder(self):
+        box = tempfile.mkdtemp()
+        try:
+            code, out = self.api("POST", "/api/inbox", {"path": box})
+            self.assertEqual(code, 200)
+            self.assertTrue(json.loads(out)["on"])
+            old = time.time() - 60
+            for n in ("A Book.epub", "notes.docx", ".hidden.pdf", "new.pdf"):
+                with open(os.path.join(box, n), "wb") as f:
+                    f.write(b"book")
+                if n != "new.pdf":
+                    os.utime(os.path.join(box, n), (old, old))
+            code, out = self.api("GET", "/api/inbox")
+            self.assertEqual([f["name"] for f in json.loads(out)["files"]], ["A Book.epub"])
+            code, body = self.api("GET", "/api/inbox/file?name=A%20Book.epub")
+            self.assertEqual((code, body), (200, b"book"))
+            self.assertEqual(self.api("GET", "/api/inbox/file?name=..%2Fx.epub")[0], 404)
+            self.assertEqual(self.api("POST", "/api/inbox/done", {"name": "A Book.epub"})[0], 200)
+            self.assertTrue(os.path.exists(os.path.join(box, "Added to Storytime", "A Book.epub")))
+            self.assertEqual(self.api("POST", "/api/inbox/done", {"name": "../../db.json"})[0], 400)
+            code, out = self.api("POST", "/api/inbox", {"mode": "off"})
+            self.assertFalse(json.loads(out)["on"])
+        finally:
+            shutil.rmtree(box, ignore_errors=True)
+
     def test_pdf_viewer_files_are_javascript(self):
         fonts = os.path.join(os.path.dirname(SERVER), "fonts")
         made = not os.path.isdir(fonts)

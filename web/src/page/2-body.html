@@ -383,7 +383,17 @@
  <label for="bakPath">Save them in another folder, such as a USB drive or a cloud folder</label>
  <div class="librow"><input id="bakPath" autocomplete="off" spellcheck="false" placeholder="e.g. /run/media/you/USB/Storytime backups"><button type="button" id="bakSet">Use this folder</button></div>
  <div class="libres" id="bakRes" aria-live="polite"></div>
- <div class="row"><button type="button" class="lnk" id="bakDefault" hidden>Keep backups on this computer</button><div class="acts" style="margin-left:auto"><button type="button" id="libClose">Close</button></div></div>
+ <div class="row"><button type="button" class="lnk" id="bakDefault" hidden>Keep backups on this computer</button></div>
+ <h3 class="bakh">Inbox folder</h3>
+ <p class="hint">Put EPUB, PDF, comic or text files in this folder and Storytime adds them to your library by itself, ready to read. Save downloads there, or let a sync app fill it from another computer. Added files move into “Added to Storytime” inside it.</p>
+ <label class="chk"><input type="checkbox" id="inbOn"> Add books from an inbox folder</label>
+ <p class="libpath"><code id="inbCur"></code></p>
+ <div id="inbMore" hidden>
+  <label for="inbPath">Use another folder</label>
+  <div class="librow"><input id="inbPath" autocomplete="off" spellcheck="false" placeholder="e.g. /home/you/Sync/Books to add"><button type="button" id="inbSet">Use this folder</button></div>
+ </div>
+ <div class="libres" id="inbRes" aria-live="polite"></div>
+ <div class="row"><button type="button" class="lnk" id="inbDefault" hidden>Use the usual inbox folder</button><div class="acts" style="margin-left:auto"><button type="button" id="libClose">Close</button></div></div>
 </div></div>
 
 <div class="modal" id="scan" role="dialog" aria-modal="true" aria-labelledby="scanH" style="z-index:31"><div class="card scancard">

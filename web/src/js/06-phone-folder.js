@@ -97,7 +97,7 @@ async function libDo(mode){
   return}
  $('libRes').textContent='Done. Reloading…';setTimeout(()=>location.reload(),400);
 }
-$('libBtn').onclick=()=>{$('moreMenu').open=false;$('libPath').value='';$('libFlat').hidden=!window.__STORYTIME_FLATPAK;$('libf').classList.add('on');$('bakRes').textContent='';bakApi('GET').then(({j})=>bakShow(j)).catch(()=>{});libShow().catch(()=>{$('libRes').textContent='Couldn’t reach the Storytime app.'})};
+$('libBtn').onclick=()=>{$('moreMenu').open=false;$('libPath').value='';$('libFlat').hidden=!window.__STORYTIME_FLATPAK;$('libf').classList.add('on');$('bakRes').textContent='';$('inbRes').textContent='';bakApi('GET').then(({j})=>bakShow(j)).catch(()=>{});inbApi('GET').then(({j})=>inbShow(j)).catch(()=>{});libShow().catch(()=>{$('libRes').textContent='Couldn’t reach the Storytime app.'})};
 $('libCheck').onclick=()=>libDo('check');
 $('libPath').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();libDo('check')}});
 $('libRes').addEventListener('click',e=>{const b=e.target.closest('[data-libgo]');if(b){b.disabled=true;libDo(b.dataset.libgo)}});
@@ -110,12 +110,35 @@ async function bakSet(body){$('bakRes').textContent='Working…';try{const {ok,j
 $('bakSet').onclick=()=>bakSet({path:$('bakPath').value});
 $('bakPath').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();bakSet({path:$('bakPath').value})}});
 $('bakDefault').onclick=()=>bakSet({mode:'default'});
+// the inbox folder: books dropped into it (downloads, other apps, a sync app) are added on their own
+const inbApi=async(method,path='',body)=>{const r=await fetch('/api/inbox'+path,{method,headers:{'X-Storytime':'1','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});return {ok:r.ok,j:await r.json().catch(()=>({}))}};
+const inbShow=j=>{$('inbOn').checked=!!j.on;$('inbCur').textContent=j.on?j.path:j.default||'';$('inbMore').hidden=!j.on;$('inbDefault').hidden=!j.on||j.path===j.default;
+ if(j.missing)$('inbRes').textContent=`The inbox folder isn’t available right now (${j.missing}).`};
+async function inbSet(body){$('inbRes').textContent='Working…';try{const {ok,j}=await inbApi('POST','',body);if(ok){inbShow(j);$('inbPath').value='';
+  $('inbRes').textContent=j.on?'Books you put in this folder are added to your library within a few seconds.':'The inbox folder is off.';if(j.on)setTimeout(inbCheck,500)}
+  else{$('inbRes').textContent=j.error||'That didn’t work.';inbApi('GET').then(r=>inbShow(r.j)).catch(()=>{})}}catch(e){$('inbRes').textContent='Couldn’t reach the Storytime app.'}}
+$('inbOn').onchange=()=>inbSet({mode:$('inbOn').checked?'on':'off'});
+$('inbSet').onclick=()=>inbSet({path:$('inbPath').value});
+$('inbPath').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inbSet({path:$('inbPath').value})}});
+$('inbDefault').onclick=()=>inbSet({mode:'on'});
+// every few seconds while Storytime is open: add what's there, then move it into "Added to Storytime"
+let inbBusy=false;const inbTries=new Map();
+async function inbCheck(){if(inbBusy||!canEdit||!assets||document.hidden)return;inbBusy=true;
+ try{const {ok,j}=await inbApi('GET');if(!ok||!j.on)return;
+  // a file that couldn't be added twice stays in the folder (and in the list) until Storytime restarts
+  const want=(j.files||[]).filter(f=>(inbTries.get(f.name)||0)<2&&fileKind({name:f.name,type:''})).slice(0,20);if(!want.length)return;
+  const got=[];for(const f of want){try{const r=await fetch('/api/inbox/file?name='+encodeURIComponent(f.name),{headers:{'X-Storytime':'1'}});if(r.ok)got.push(new File([await r.blob()],f.name))}catch(e){}}
+  if(!got.length)return;
+  const res=await addReadable(got);
+  for(const f of got){if(res&&res.ok.has(f.name))await inbApi('POST','/done',{name:f.name}).catch(()=>{});else inbTries.set(f.name,(inbTries.get(f.name)||0)+1)}
+ }catch(e){}finally{inbBusy=false}}
 $('libClose').onclick=()=>$('libf').classList.remove('on');
 $('libf').addEventListener('click',e=>{if(e.target===$('libf'))$('libf').classList.remove('on')});
 // the desktop apps: show the menu item, and warn if the shared folder is missing
 // on a phone, the computer-only settings stay on the computer
 const REMOTE=!!window.__STORYTIME_STANDALONE&&!/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname);
 if(window.__STORYTIME_STANDALONE&&!REMOTE){$('libBtn').hidden=false;$('phoneBtn').hidden=false;
+ setTimeout(inbCheck,4000);setInterval(inbCheck,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(inbCheck,800)});
  setTimeout(()=>libApi('GET').then(({j})=>{if(j&&j.missing)toast(`Your library folder isn’t available right now (${j.missing}). Showing the library saved on this computer.`)}).catch(()=>{}),1500)}
 // another computer changed the shared library: refresh, once nothing is open for editing
 window.addEventListener('storytime-library-changed',()=>{const go=()=>{if(document.querySelector('.modal.on')||!$('reader').hidden)return setTimeout(go,3000);location.reload()};go()});
