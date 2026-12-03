@@ -585,6 +585,22 @@ button.sm{min-height:36px;padding:0 12px;font-size:14px}
 .kbar{display:block;height:4px;border-radius:2px;background:var(--line);overflow:hidden}.kbar i{display:block;height:100%;background:var(--acc)}
 .kcard .kp{font-size:12px;color:var(--mut)}
 .sergap{font-size:13.5px;color:var(--mut);margin:-2px 0 8px}.sbk.miss .lnk{font-size:12.5px;padding:0;margin-top:2px}
+/* ebook catalogs (OPDS) */
+.opcard{display:grid;gap:12px;max-height:88vh;grid-template-rows:auto auto 1fr}
+.ophead{display:flex;align-items:center;gap:10px}.ophead h2{margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ophead .x{background:none;border:0;font-size:18px;padding:4px 8px;cursor:pointer;color:inherit}
+.opsearch{display:flex;gap:8px}.opsearch input{flex:1}
+.opbody{overflow:auto;min-height:120px}
+.oplist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.oplist li{display:flex;align-items:center;gap:12px}
+.opcat{flex:1;display:grid;gap:2px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:none;color:inherit;cursor:pointer}
+.opcat:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}.opcat small{color:var(--mut)}
+.opbook{padding:8px 0;border-bottom:1px solid var(--line)}.opbook:last-child{border:0}
+.opbook img,.opnoimg{width:48px;height:72px;object-fit:cover;border-radius:4px;flex:none;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.opinfo{flex:1;min-width:0;display:grid;gap:2px}.opinfo small{color:var(--mut)}
+.opsum{font-size:13px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.opbook button{flex:none}
+.opadd{margin-top:14px}.opadd form{display:grid;gap:6px;margin-top:8px}
 /* ===== readability pass: calmer spacing, clearer hierarchy ===== */
 .band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
 header.band{padding-bottom:8px}
@@ -1023,6 +1039,7 @@ body.reading .toast{z-index:70;bottom:78px}
        <button type="button" class="mi" id="scanBtn" role="menuitem">Scan barcodes<small>Hold books up to your camera</small></button>
        <button type="button" class="mi" id="importBtn" role="menuitem">Import a list<small>Goodreads, StoryGraph, Calibre, CSV</small></button>
        <label class="mi" id="ebHead" role="menuitem"><input type="file" id="ebMany" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,.txt,.cbz,application/epub+zip,application/pdf,application/x-mobipocket-ebook,text/plain" multiple hidden>Add ebook files<small>EPUB, PDF, Kindle</small></label>
+       <button type="button" class="mi" id="opdsBtn" role="menuitem" hidden>Free ebook catalogs<small>Project Gutenberg and your own</small></button>
        <button type="button" class="mi" id="absBtn" role="menuitem" hidden>Import from Audiobookshelf<small>Audiobooks and listening progress</small></button>
        <button type="button" class="mi" id="kinBtn" role="menuitem">Import highlights<small>From a Kindle or Kobo</small></button>
       </div>
@@ -1367,6 +1384,12 @@ body.reading .toast{z-index:70;bottom:78px}
  <div id="phoneBody"></div>
  <p class="hint phonewarn">Only turn this on at home or on another network you trust: the connection between your phone and computer isn’t encrypted. Turning it off disconnects every phone.</p>
  <div class="row"><span class="hint" id="phoneMsg" aria-live="polite"></span><div class="acts" style="margin-left:auto"><button type="button" id="phoneClose">Close</button></div></div>
+</div></div>
+
+<div class="modal" id="opDlg" role="dialog" aria-modal="true" aria-labelledby="opTitle"><div class="card opcard">
+ <div class="ophead"><button type="button" id="opBack" class="lnk" hidden aria-label="Back">‹ Back</button><h2 id="opTitle">Ebook catalogs</h2><button type="button" id="opClose" class="x" aria-label="Close">✕</button></div>
+ <form id="opSearchF" class="opsearch" hidden><input type="search" id="opQ" placeholder="Search this catalog" aria-label="Search this catalog"><button type="submit">Search</button></form>
+ <div id="opBody" class="opbody" aria-live="polite"></div>
 </div></div>
 
 <div class="modal" id="libf" role="dialog" aria-modal="true" aria-labelledby="libfH"><div class="card libfcard">
@@ -8447,7 +8470,7 @@ async function addReadable(files){
  else if(!why.length)toast(bad.trim()||'Nothing to add.');
  // anything that went wrong comes with its details, for a bug report
  if(why.length)setTimeout(()=>toastErr(done.length?bad.trim():bad.trim()||'Nothing to add.','Adding ebook files',why),done.length?10500:0);
- return {ok:new Set(done.map(d=>d.name))};
+ return {ok:new Set(done.map(d=>d.name)),ids:new Map(done.map(d=>[d.name,d.id]))};
 }
 async function addEbooks(files){
  files=[...files].filter(f=>EB_RE.test(f.name)||/epub|pdf|mobipocket|text\/plain/.test(f.type));
@@ -11811,6 +11834,103 @@ async function cvSpeak(){let i=RD.cv.i,empty=0;const i0=i;
    const [a,z]=parts[k++];rdUtter(sm.text.slice(a,z),say,(ci,cl)=>{const r=rdWordAt(sm,a+ci,cl);if(r&&rdHasWordHl()){try{CSS.highlights.set('rd-word',new Highlight(r))}catch(e){}}})};
   say()};
  page()}
+/* ---------- ebook catalogs (OPDS): Project Gutenberg, and any catalog you add ----------
+   OPDS is the catalog format of Project Gutenberg, Calibre's content server, Calibre-Web, Kavita, Komga,
+   COPS and others: Atom feeds of books, with links to download them. The desktop apps fetch them through
+   their own server (so any site works, and catalogs on your home network too); the page reads the feed,
+   shows it, and adds a book you pick like an ebook file you dropped in. */
+const OPDS_BUILTIN=[{name:'Project Gutenberg',url:'https://www.gutenberg.org/ebooks/search.opds/',note:'Over 70,000 free ebooks whose copyright has run out'}];
+const OPDS_NS='http://www.w3.org/2005/Atom';
+const OPDS_KINDS=[['application/epub+zip','EPUB'],['application/pdf','PDF'],['application/x-cbz','CBZ'],['application/vnd.comicbook+zip','CBZ'],['text/plain','TXT']];
+const OP={list:[],stack:[],cur:null,busy:false,tok:0};
+const opdsOK=()=>!!window.__STORYTIME_STANDALONE;
+// through the desktop app's server: no cross-site limits; a link with user:password@ signs in
+async function opdsGet(url,bin){const r=await fetch('/api/fetch?'+(bin?'bin=1&':'')+'url='+encodeURIComponent(url),{headers:{'X-Storytime':'1'}});
+ if(r.status===401||r.status===403)throw new Error('This catalog needs a user name and password. Add them to its link: https://name:password@…');
+ if(r.status===413)throw new Error('That file is too big to download here.');
+ if(!r.ok)throw new Error(r.status===502?'Couldn’t reach the catalog. Check the link and your internet connection.':`The catalog answered with an error (${r.status}).`);
+ return bin?r.blob():r.text()}
+const opdsAbs=(href,base)=>{try{return new URL(href,base).href}catch(e){return ''}};
+// one page of a catalog: its title, links (next page, search) and entries (more catalogs, or books)
+function opdsParse(xml,base){
+ const d=new DOMParser().parseFromString(xml,'application/xml');
+ if(d.querySelector('parsererror')||d.documentElement.localName!=='feed')throw new Error('That link isn’t an OPDS catalog.');
+ const kids=(el,n)=>[...el.children].filter(c=>c.localName===n);
+ const txt=(el,n)=>{const c=kids(el,n)[0];return c?c.textContent.replace(/\s+/g,' ').trim():''};
+ const links=el=>kids(el,'link').map(l=>({rel:l.getAttribute('rel')||'',type:(l.getAttribute('type')||'').toLowerCase(),href:opdsAbs(l.getAttribute('href')||'',base),title:l.getAttribute('title')||''})).filter(l=>l.href);
+ const root=d.documentElement,fl=links(root);
+ const feed={title:txt(root,'title')||'Catalog',next:(fl.find(l=>l.rel==='next')||{}).href||'',search:fl.find(l=>l.rel==='search'),entries:[]};
+ for(const e of kids(root,'entry')){const ls=links(e);
+  const acq=ls.filter(l=>/^http:\/\/opds-spec\.org\/acquisition/.test(l.rel)||l.rel==='enclosure')
+   .map(l=>({...l,kind:(OPDS_KINDS.find(([t])=>l.type.startsWith(t))||[])[1]||''})).filter(l=>l.kind);
+  const nav=ls.find(l=>/profile=opds-catalog|application\/atom\+xml/.test(l.type)&&!/acquisition|image|thumbnail/.test(l.rel));
+  const img=ls.find(l=>/thumbnail/.test(l.rel))||ls.find(l=>/opds-spec\.org\/image$|\/cover$/.test(l.rel));
+  const author=kids(e,'author').map(a=>txt(a,'name')).filter(Boolean).join(', ');
+  const summary=(txt(e,'summary')||txt(e,'content')).slice(0,300);
+  feed.entries.push({title:txt(e,'title')||'Untitled',author,summary,acq,nav:acq.length?'':(nav&&nav.href)||'',img:img?img.href:''})}
+ return feed}
+// OpenSearch: the catalog says where its search is
+async function opdsSearchURL(feed){const s=feed.search;if(!s)return '';
+ if(s.href.includes('{searchTerms}'))return s.href;
+ try{const d=new DOMParser().parseFromString(await opdsGet(s.href),'application/xml');
+  const u=[...d.getElementsByTagName('*')].filter(x=>x.localName==='Url').find(x=>/atom|opds/.test(x.getAttribute('type')||''))||[...d.getElementsByTagName('*')].find(x=>x.localName==='Url');
+  return u?opdsAbs(u.getAttribute('template')||'',s.href):''}catch(e){return ''}}
+
+// ---- the window ----
+async function opdsLoadList(){let mine=[];try{const s=await db.doc('meta/opds').get();mine=s.exists&&Array.isArray(s.data().list)?s.data().list:[]}catch(e){}
+ OP.list=[...OPDS_BUILTIN,...mine.filter(c=>c&&/^https?:\/\//.test(c.url||'')).map(c=>({name:String(c.name||'').slice(0,80)||c.url,url:String(c.url),mine:true}))]}
+async function opdsSaveList(){const mine=OP.list.filter(c=>c.mine).map(c=>({name:c.name,url:c.url}));await db.doc('meta/opds').set({list:mine})}
+// a link shown without its password
+const opdsShowURL=u=>{try{const x=new URL(u);return `${x.protocol}//${x.username?decodeURIComponent(x.username)+(x.password?':•••':'')+'@':''}${x.host}${x.pathname}${x.search}`}catch(e){return u}};
+function opdsHome(){OP.stack=[];OP.cur=null;$('opSearchF').hidden=true;$('opBack').hidden=true;$('opTitle').textContent=I18N.t('Ebook catalogs');
+ $('opBody').innerHTML=`<ul class="oplist">${OP.list.map((c,i)=>`<li><button type="button" class="opcat" data-cat="${i}"><b>${esc(c.name)}</b><small>${esc(c.note?I18N.t(c.note):opdsShowURL(c.url))}</small></button>${c.mine&&canEdit?`<button type="button" class="lnk" data-catdel="${i}">${esc(I18N.t('Remove'))}</button>`:''}</li>`).join('')}</ul>
+  ${canEdit?`<details class="opadd"><summary>${esc(I18N.t('Add a catalog'))}</summary><form id="opAddF"><label for="opAddName">${esc(I18N.t('Name'))}</label><input id="opAddName" maxlength="80" autocomplete="off">
+  <label for="opAddUrl">${esc(I18N.t('Catalog link (OPDS)'))}</label><input id="opAddUrl" type="url" required placeholder="http://192.168.1.20:8083/opds" autocomplete="off" spellcheck="false">
+  <p class="hint">${esc(I18N.t('Calibre, Calibre-Web, Kavita, Komga and COPS all have one. For a catalog that asks you to sign in, put your user name and password in the link: http://name:password@…'))}</p>
+  <div class="row"><span class="hint" id="opAddMsg" aria-live="polite"></span><button class="pri" style="margin-left:auto">${esc(I18N.t('Add'))}</button></div></form></details>`:''}`;
+ const f=$('opAddF');if(f)f.onsubmit=async e=>{e.preventDefault();const url=$('opAddUrl').value.trim();$('opAddMsg').textContent=I18N.t('Checking the catalog…');
+  try{const feed=opdsParse(await opdsGet(url),url);OP.list.push({name:$('opAddName').value.trim()||feed.title,url,mine:true});await opdsSaveList();opdsHome()}
+  catch(err){$('opAddMsg').textContent=I18N.t(err.message||'That didn’t work.')}}}
+async function opdsOpen(url,{push=true,title=''}={}){const tok=++OP.tok;
+ if(push&&OP.cur)OP.stack.push(OP.cur);
+ $('opBack').hidden=false;$('opBody').innerHTML=`<p class="hint">${esc(I18N.t('Loading…'))}</p>`;
+ try{const feed=opdsParse(await opdsGet(url),url);if(tok!==OP.tok)return;
+  OP.cur={url,feed:{...feed,title:title||feed.title},more:[]};
+  const su=await opdsSearchURL(feed);if(tok!==OP.tok)return;OP.cur.searchURL=su||((OP.stack[0]||{}).searchURL)||'';
+  opdsDraw()}
+ catch(e){if(tok!==OP.tok)return;OP.cur={url,feed:{title:title||'',entries:[]},error:e.message};$('opBody').innerHTML=`<p class="hint">${esc(I18N.t(e.message||'Couldn’t open the catalog.'))}</p>`}}
+const opdsHave=x=>{const t=normT(x.title);return [...books.entries()].find(([,b])=>normT(b.title)===t&&(!x.author||!b.author||splitAuthors(b.author).some(a=>splitAuthors(x.author).some(y=>entKey(y)===entKey(a)))))};
+function opdsDraw(){const c=OP.cur,f=c.feed,all=[...f.entries,...c.more];$('opTitle').textContent=f.title;
+ $('opSearchF').hidden=!c.searchURL;
+ $('opBody').innerHTML=all.length?`<ul class="oplist">${all.map((x,i)=>{
+   if(x.nav)return `<li><button type="button" class="opcat" data-nav="${i}"><b>${esc(x.title)}</b>${x.summary?`<small>${esc(x.summary.slice(0,140))}</small>`:''}</button></li>`;
+   const h=opdsHave(x),hasFile=h&&h[1].file,best=x.acq.find(a=>a.kind==='EPUB')||x.acq[0];
+   return `<li class="opbook">${x.img?`<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(x.img)}">`:'<span class="opnoimg"></span>'}<span class="opinfo"><b>${esc(x.title)}</b>${x.author?`<small>${esc(x.author)}</small>`:''}${x.summary?`<span class="opsum">${esc(x.summary)}</span>`:''}</span>
+    ${hasFile?`<button type="button" data-opread="${esc(h[0])}">📖 ${esc(I18N.t('Read'))}</button>`:best&&canEdit?`<button type="button" class="pri" data-get="${i}">${esc(I18N.t('Add'))}${x.acq.length>1||best.kind!=='EPUB'?` · ${best.kind}`:''}</button>`:''}</li>`}).join('')}</ul>`
+  :`<p class="hint">${esc(I18N.t('Nothing here.'))}</p>`;
+ if(f.next)$('opBody').insertAdjacentHTML('beforeend',`<div class="row"><button type="button" id="opMore" style="margin:10px auto">${esc(I18N.t('Show more'))}</button></div>`)}
+async function opdsGetBook(x,btn){const a=x.acq.find(l=>l.kind==='EPUB')||x.acq[0];if(!a)return;
+ btn.disabled=true;btn.textContent=I18N.t('Downloading…');
+ try{const blob=await opdsGet(a.href,true);const ext={EPUB:'epub',PDF:'pdf',CBZ:'cbz',TXT:'txt'}[a.kind];
+  const name=(x.title.replace(/[\\/:*?"<>|]+/g,' ').trim().slice(0,80)||'book')+'.'+ext;
+  const res=await addReadable([new File([blob],name,{type:a.type})]);
+  if(res&&res.ok.has(name)){const id=res.ids.get(name);btn.outerHTML=id?`<button type="button" data-opread="${esc(id)}">📖 ${esc(I18N.t('Read'))}</button>`:''}else{btn.disabled=false;btn.textContent=I18N.t('Try again')}}
+ catch(e){btn.disabled=false;btn.textContent=I18N.t('Try again');toastErr(I18N.t(e.message||'Couldn’t download that book.'),'Downloading from a catalog',[a.href.replace(/\/\/[^@/]*@/,'//'),errText(e)])}}
+$('opBody').addEventListener('click',async e=>{
+ const cat=e.target.closest('[data-cat]');if(cat){const c=OP.list[+cat.dataset.cat];opdsOpen(c.url,{title:c.name});return}
+ const del=e.target.closest('[data-catdel]');if(del){OP.list.splice(+del.dataset.catdel,1);await opdsSaveList();opdsHome();return}
+ const nav=e.target.closest('[data-nav]');if(nav){const x=[...OP.cur.feed.entries,...OP.cur.more][+nav.dataset.nav];opdsOpen(x.nav,{title:x.title});return}
+ const get=e.target.closest('[data-get]');if(get){opdsGetBook([...OP.cur.feed.entries,...OP.cur.more][+get.dataset.get],get);return}
+ const rd=e.target.closest('[data-opread]');if(rd){$('opDlg').classList.remove('on');openReader(rd.dataset.opread);return}
+ if(e.target.closest('#opMore')){const c=OP.cur,b=e.target.closest('#opMore');b.disabled=true;
+  try{const f=opdsParse(await opdsGet(c.feed.next),c.feed.next);if(OP.cur!==c)return;c.more.push(...f.entries);c.feed.next=f.next;const y=$('opBody').scrollTop;opdsDraw();$('opBody').scrollTop=y}catch(err){b.disabled=false;toast(I18N.t(err.message))}}});
+$('opBack').onclick=()=>{const prev=OP.stack.pop();if(!prev){opdsHome();return}OP.cur=prev;OP.tok++;opdsDraw()};
+$('opSearchF').onsubmit=e=>{e.preventDefault();const q=$('opQ').value.trim();if(!q||!OP.cur||!OP.cur.searchURL)return;
+ opdsOpen(OP.cur.searchURL.replace('{searchTerms}',encodeURIComponent(q)).replace(/\{[^}]*\?\}/g,''),{title:`“${q}”`})};
+$('opdsBtn').onclick=async()=>{$('moreMenu').open=false;$('opDlg').classList.add('on');$('opQ').value='';await opdsLoadList();opdsHome()};
+$('opClose').onclick=()=>$('opDlg').classList.remove('on');
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('opDlg').classList.contains('on')&&$('reader').hidden)$('opDlg').classList.remove('on')});
+$('opdsBtn').hidden=!opdsOK();
 /* ---------- back up / restore ---------- */
 const BLOB_RE=/^[\w-]{8,64}$/;
 async function makeBackup(withImg){

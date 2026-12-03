@@ -322,7 +322,7 @@ async function addReadable(files){
  else if(!why.length)toast(bad.trim()||'Nothing to add.');
  // anything that went wrong comes with its details, for a bug report
  if(why.length)setTimeout(()=>toastErr(done.length?bad.trim():bad.trim()||'Nothing to add.','Adding ebook files',why),done.length?10500:0);
- return {ok:new Set(done.map(d=>d.name))};
+ return {ok:new Set(done.map(d=>d.name)),ids:new Map(done.map(d=>[d.name,d.id]))};
 }
 async function addEbooks(files){
  files=[...files].filter(f=>EB_RE.test(f.name)||/epub|pdf|mobipocket|text\/plain/.test(f.type));

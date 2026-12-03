@@ -582,13 +582,28 @@ def set_library(req):
     return 200, lib_info()
 
 
+FETCH_MAX = 200 * 1024 * 1024  # ebooks from catalogs can be big (comics, illustrated books)
+
+
 def web_get(url, binary):
-    if not url.startswith("https://"):
-        return 400, b"only https", "text/plain"
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
+    """GET a web page or file for the page. http:// too, for catalogs on the home network (Calibre and
+    the like); a link with name:password@ signs in to such a catalog."""
+    if not url.startswith(("https://", "http://")):
+        return 400, b"only http and https", "text/plain"
+    headers = {"User-Agent": UA, "Accept": "*/*"}
+    u = urlparse(url)
+    if u.username is not None:
+        from urllib.parse import unquote
+        import base64
+        cred = "%s:%s" % (unquote(u.username), unquote(u.password or ""))
+        headers["Authorization"] = "Basic " + base64.b64encode(cred.encode()).decode()
+        url = u._replace(netloc=u.netloc.rsplit("@", 1)[1]).geturl()
+    req = urllib.request.Request(url, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=25, context=ssl.create_default_context()) as r:
-            body = r.read(15 * 1024 * 1024)
+            body = r.read(FETCH_MAX + 1)
+            if len(body) > FETCH_MAX:
+                return 413, b"too big", "text/plain"
             return r.status, body, r.headers.get("Content-Type", "application/octet-stream")
     except urllib.error.HTTPError as e:
         return e.code, b"", "text/plain"

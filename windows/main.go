@@ -38,17 +38,18 @@ var fontRe = regexp.MustCompile(`^[\w-]{1,40}\.(woff2|css|txt|mjs|gz)$`)
 const blobMax = 400 << 20
 
 var (
-	port     = 47321
-	dataDir  string
-	blobDir  string
-	dbFile   string
-	mu       sync.Mutex
-	db       = map[string]json.RawMessage{}
-	lastPing = time.Now()
-	pingMu   sync.Mutex
-	idRe     = regexp.MustCompile(`^[\w-]{8,64}$`)
-	client   = &http.Client{Timeout: 25 * time.Second}
-	token    string // this user's secret: only their browser gets the cookie that opens the library
+	port       = 47321
+	dataDir    string
+	blobDir    string
+	dbFile     string
+	mu         sync.Mutex
+	db         = map[string]json.RawMessage{}
+	lastPing   = time.Now()
+	pingMu     sync.Mutex
+	idRe       = regexp.MustCompile(`^[\w-]{8,64}$`)
+	client     = &http.Client{Timeout: 25 * time.Second}
+	slowClient = &http.Client{Timeout: 10 * time.Minute}
+	token      string // this user's secret: only their browser gets the cookie that opens the library
 	// the library (db.json + blobs/) can live in another folder, such as a Syncthing, Dropbox or
 	// Nextcloud folder shared between computers; dataDir/library-folder holds its path.
 	// The token, port and daily backups always stay in dataDir, on this computer.
@@ -1086,20 +1087,41 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		out, _ := json.Marshal(map[string]string{"id": id, "url": "/_blob/" + id})
 		send(w, 200, "application/json", out)
 	case p == "/api/fetch" && r.Method == "GET":
+		// http:// too, for catalogs on the home network (Calibre and the like); name:password@ signs in
 		u := r.URL.Query().Get("url")
-		if !strings.HasPrefix(u, "https://") {
-			send(w, 400, "text/plain", []byte("only https"))
+		pu, perr := url.Parse(u)
+		if perr != nil || (pu.Scheme != "https" && pu.Scheme != "http") || pu.Host == "" {
+			send(w, 400, "text/plain", []byte("only http and https"))
 			return
 		}
-		req, _ := http.NewRequest("GET", u, nil)
+		user := pu.User
+		pu.User = nil
+		req, err := http.NewRequest("GET", pu.String(), nil)
+		if err != nil {
+			send(w, 400, "text/plain", nil)
+			return
+		}
 		req.Header.Set("User-Agent", ua)
-		resp, err := client.Do(req)
+		if user != nil {
+			pw, _ := user.Password()
+			req.SetBasicAuth(user.Username(), pw)
+		}
+		c := client
+		if r.URL.Query().Get("bin") != "" {
+			c = slowClient // a book file: allow a slow connection time to finish
+		}
+		resp, err := c.Do(req)
 		if err != nil {
 			send(w, 502, "text/plain", []byte(err.Error()))
 			return
 		}
 		defer resp.Body.Close()
-		b, _ := io.ReadAll(io.LimitReader(resp.Body, 15<<20))
+		const fetchMax = 200 << 20 // ebooks from catalogs can be big (comics, illustrated books)
+		b, _ := io.ReadAll(io.LimitReader(resp.Body, fetchMax+1))
+		if len(b) > fetchMax {
+			send(w, 413, "text/plain", []byte("too big"))
+			return
+		}
 		ct := resp.Header.Get("Content-Type")
 		if ct == "" {
 			ct = "application/octet-stream"

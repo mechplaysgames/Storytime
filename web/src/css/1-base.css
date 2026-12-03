@@ -575,3 +575,19 @@ button.sm{min-height:36px;padding:0 12px;font-size:14px}
 .kbar{display:block;height:4px;border-radius:2px;background:var(--line);overflow:hidden}.kbar i{display:block;height:100%;background:var(--acc)}
 .kcard .kp{font-size:12px;color:var(--mut)}
 .sergap{font-size:13.5px;color:var(--mut);margin:-2px 0 8px}.sbk.miss .lnk{font-size:12.5px;padding:0;margin-top:2px}
+/* ebook catalogs (OPDS) */
+.opcard{display:grid;gap:12px;max-height:88vh;grid-template-rows:auto auto 1fr}
+.ophead{display:flex;align-items:center;gap:10px}.ophead h2{margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ophead .x{background:none;border:0;font-size:18px;padding:4px 8px;cursor:pointer;color:inherit}
+.opsearch{display:flex;gap:8px}.opsearch input{flex:1}
+.opbody{overflow:auto;min-height:120px}
+.oplist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.oplist li{display:flex;align-items:center;gap:12px}
+.opcat{flex:1;display:grid;gap:2px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:none;color:inherit;cursor:pointer}
+.opcat:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}.opcat small{color:var(--mut)}
+.opbook{padding:8px 0;border-bottom:1px solid var(--line)}.opbook:last-child{border:0}
+.opbook img,.opnoimg{width:48px;height:72px;object-fit:cover;border-radius:4px;flex:none;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.opinfo{flex:1;min-width:0;display:grid;gap:2px}.opinfo small{color:var(--mut)}
+.opsum{font-size:13px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.opbook button{flex:none}
+.opadd{margin-top:14px}.opadd form{display:grid;gap:6px;margin-top:8px}

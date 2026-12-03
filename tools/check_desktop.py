@@ -5,7 +5,7 @@ made-up home folder, and drives the desktop page in Chromium.
 
 usage: check_desktop.py   (needs playwright; run tools/fetch_fonts.py fonts first to include the dictionary)
 """
-import asyncio, json, os, shutil, socket, subprocess, sys, tempfile, time
+import asyncio, base64, http.server, json, os, shutil, socket, subprocess, sys, tempfile, threading, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -18,6 +18,46 @@ def check(ok, what):
     print(("ok   " if ok else "FAIL ") + what)
     if not ok:
         problems.append(what)
+
+
+# a small OPDS catalog, like Calibre's, that wants a password
+def opds_server(epub_path):
+    with open(epub_path, "rb") as f:
+        epub = f.read()
+    def feed(title, entries, extra=""):
+        return ('<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:opds="http://opds-spec.org/2010/catalog">'
+                '<title>%s</title><link rel="search" type="application/opensearchdescription+xml" href="/opds/search.xml"/>%s%s</feed>' % (title, extra, entries))
+    book = ('<entry><title>%s</title><author><name>%s</name></author><summary>%s</summary>'
+            '<link rel="http://opds-spec.org/image/thumbnail" type="image/png" href="/opds/t.png"/>'
+            '<link rel="http://opds-spec.org/acquisition" type="application/epub+zip" href="%s"/></entry>')
+    pages = {
+        "/opds/root.xml": feed("Home shelf", '<entry><title>New books</title><summary>Added lately</summary>'
+                              '<link rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=acquisition" href="new.xml"/></entry>'),
+        "/opds/new.xml": feed("New books", book % ("The Lamp", "Ada Testwright", "A keeper and a lighthouse.", "/files/lamp.epub")
+                              + book % ("Second Light", "B. Writer", "Another book.", "/files/second.epub"), '<link rel="next" type="application/atom+xml" href="new2.xml"/>'),
+        "/opds/new2.xml": feed("New books", book % ("Third Tide", "C. Author", "Page two.", "/files/third.epub")),
+        "/opds/search.xml": '<?xml version="1.0"?><OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/"><Url type="application/atom+xml" template="/opds/find?q={searchTerms}"/></OpenSearchDescription>',
+    }
+    asked = []
+    class H(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+        def do_GET(self):
+            asked.append(self.path)
+            if self.headers.get("Authorization") != "Basic " + base64.b64encode(b"reader:se cret").decode():
+                self.send_response(401); self.send_header("WWW-Authenticate", 'Basic realm="x"'); self.end_headers(); return
+            if self.path.startswith("/opds/find?q="):
+                body, ct = feed("Search", book % ("Lamp Found", "Ada Testwright", "Found it.", "/files/lamp.epub")).encode(), "application/atom+xml"
+            elif self.path in pages:
+                body, ct = pages[self.path].encode(), "application/atom+xml"
+            elif self.path.startswith("/files/"):
+                body, ct = epub, "application/epub+zip"
+            else:
+                body, ct = b"", "text/plain"
+            self.send_response(200 if body else 404); self.send_header("Content-Type", ct); self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, asked
 
 
 def free_port():
@@ -76,6 +116,48 @@ async def main(url, home):
             await pg.wait_for_timeout(500)
         n2 = len((await pg.evaluate("""(async()=>{const db=await claude.use('db');const all=await db.collection('books').get();return all.docs.map(x=>x.data()).filter(b=>b.file).map(b=>b.file.type).sort().join(',')})()""")).split(","))
         check(n2 == 2 and os.path.exists(os.path.join(added, "The Lamp (2).epub")), "a book that's already there isn't added twice")
+
+        # ---------- ebook catalogs (OPDS) ----------
+        tmpd = tempfile.mkdtemp()
+        make_epub(os.path.join(tmpd, "c.epub"))
+        osrv, asked = opds_server(os.path.join(tmpd, "c.epub"))
+        await pg.evaluate("document.getElementById('moreMenu').open=true;0")
+        await pg.click("#opdsBtn")
+        await pg.wait_for_selector("#opBody .opcat")
+        check("Project Gutenberg" in await pg.text_content("#opBody"), "the catalogs start with Project Gutenberg")
+        await pg.click("#opBody .opadd summary")
+        await pg.fill("#opAddName", "Home shelf")
+        await pg.fill("#opAddUrl", "http://reader:se%%20cret@127.0.0.1:%d/opds/root.xml" % osrv.server_address[1])
+        await pg.click("#opAddF button.pri")
+        await pg.wait_for_selector('#opBody [data-cat="1"]', timeout=10000)
+        shown = await pg.text_content('#opBody [data-cat="1"]')
+        check("Home shelf" in shown and "se cret" not in shown and "se%20cret" not in shown, "a catalog on the home network can be added, its password not shown (%s)" % shown)
+        await pg.click('#opBody [data-cat="1"]')
+        await pg.wait_for_selector("#opBody [data-nav]", timeout=10000)
+        await pg.click("#opBody [data-nav]")
+        await pg.wait_for_selector("#opBody .opbook", timeout=10000)
+        titles = await pg.evaluate("[...document.querySelectorAll('#opBody .opbook b')].map(b=>b.textContent)")
+        check(titles == ["The Lamp", "Second Light"], "its books are listed (%s)" % titles)
+        await pg.click("#opMore")
+        await pg.wait_for_function("document.querySelectorAll('#opBody .opbook').length===3", timeout=10000)
+        check(True, "Show more loads the next page")
+        await pg.click('#opBody .opbook:has-text("Second Light") [data-get]')
+        await pg.wait_for_selector('#opBody .opbook:has-text("Second Light") [data-opread]', timeout=20000)
+        check(any(p == "/files/second.epub" for p in asked), "Add downloads the book, signed in, and it's ready to read")
+        await pg.fill("#opQ", "lamp")
+        await pg.press("#opQ", "Enter")
+        await pg.wait_for_function("/Lamp Found/.test(document.getElementById('opBody').textContent)", timeout=10000)
+        check(any(p.startswith("/opds/find?q=lamp") for p in asked), "search uses the catalog's own search")
+        await pg.click("#opBack")
+        await pg.wait_for_selector("#opBody .opbook")
+        await pg.click("#opBack")
+        await pg.click("#opBack")
+        await pg.wait_for_selector('#opBody [data-catdel="1"]')
+        await pg.click('#opBody [data-catdel="1"]')
+        await pg.wait_for_function("!document.querySelector('#opBody [data-cat=\"1\"]')", timeout=5000)
+        check(True, "a catalog you added can be removed")
+        await pg.click("#opClose")
+        osrv.shutdown()
 
         # ---------- the dictionary that comes with the app ----------
         if os.path.exists(os.path.join(ROOT, "fonts", "dict-en.gz")):

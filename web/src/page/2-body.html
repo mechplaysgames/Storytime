@@ -18,6 +18,7 @@
        <button type="button" class="mi" id="scanBtn" role="menuitem">Scan barcodes<small>Hold books up to your camera</small></button>
        <button type="button" class="mi" id="importBtn" role="menuitem">Import a list<small>Goodreads, StoryGraph, Calibre, CSV</small></button>
        <label class="mi" id="ebHead" role="menuitem"><input type="file" id="ebMany" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,.txt,.cbz,application/epub+zip,application/pdf,application/x-mobipocket-ebook,text/plain" multiple hidden>Add ebook files<small>EPUB, PDF, Kindle</small></label>
+       <button type="button" class="mi" id="opdsBtn" role="menuitem" hidden>Free ebook catalogs<small>Project Gutenberg and your own</small></button>
        <button type="button" class="mi" id="absBtn" role="menuitem" hidden>Import from Audiobookshelf<small>Audiobooks and listening progress</small></button>
        <button type="button" class="mi" id="kinBtn" role="menuitem">Import highlights<small>From a Kindle or Kobo</small></button>
       </div>
@@ -362,6 +363,12 @@
  <div id="phoneBody"></div>
  <p class="hint phonewarn">Only turn this on at home or on another network you trust: the connection between your phone and computer isn’t encrypted. Turning it off disconnects every phone.</p>
  <div class="row"><span class="hint" id="phoneMsg" aria-live="polite"></span><div class="acts" style="margin-left:auto"><button type="button" id="phoneClose">Close</button></div></div>
+</div></div>
+
+<div class="modal" id="opDlg" role="dialog" aria-modal="true" aria-labelledby="opTitle"><div class="card opcard">
+ <div class="ophead"><button type="button" id="opBack" class="lnk" hidden aria-label="Back">‹ Back</button><h2 id="opTitle">Ebook catalogs</h2><button type="button" id="opClose" class="x" aria-label="Close">✕</button></div>
+ <form id="opSearchF" class="opsearch" hidden><input type="search" id="opQ" placeholder="Search this catalog" aria-label="Search this catalog"><button type="submit">Search</button></form>
+ <div id="opBody" class="opbody" aria-live="polite"></div>
 </div></div>
 
 <div class="modal" id="libf" role="dialog" aria-modal="true" aria-labelledby="libfH"><div class="card libfcard">
