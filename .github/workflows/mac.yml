@@ -9,12 +9,14 @@ on:
     paths:
       - "windows/**"
       - "tools/make_macapp.py"
+      - "linux/desktop/**"
       - "build.sh"
       - ".github/workflows/mac.yml"
   pull_request:
     paths:
       - "windows/**"
       - "tools/make_macapp.py"
+      - "linux/desktop/**"
       - "build.sh"
       - ".github/workflows/mac.yml"
 
@@ -67,4 +69,41 @@ jobs:
         with:
           name: storytime-mac-test-build
           path: dist/Storytime-macOS.dmg
+          retention-days: 14
+
+  desktop-mac:
+    # builds the Mac app with its own window, then opens it on a real Mac and checks the library loads
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: windows/go.mod
+          cache: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Build the Mac desktop app
+        run: ./build.sh desktop-mac
+
+      - name: The app opens its window and loads the library
+        run: |
+          hdiutil attach dist/Storytime-Desktop-macOS.dmg -mountpoint /tmp/sd -nobrowse -quiet
+          app=/tmp/sd/Storytime.app
+          codesign --verify --deep --strict "$app"
+          lipo -archs "$app/Contents/MacOS/Storytime" | grep -q arm64
+          lipo -archs "$app/Contents/MacOS/Storytime" | grep -q x86_64
+          lipo -archs "$app/Contents/Resources/storytime-server" | grep -q x86_64
+          export HOME="$RUNNER_TEMP/home2"; mkdir -p "$HOME"
+          STORYTIME_SMOKE=1 "$app/Contents/MacOS/Storytime" | tee smoke.txt
+          grep -q "SMOKE OK" smoke.txt
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: storytime-desktop-mac-test-build
+          path: dist/Storytime-Desktop-macOS.dmg
           retention-days: 14

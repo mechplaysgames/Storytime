@@ -10,7 +10,8 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --linux AppImage --publish never"
+    "dist": "electron-builder --linux AppImage --publish never",
+    "dist:mac": "electron-builder --mac dmg --universal --publish never"
   },
   "devDependencies": {
     "electron": "^38.0.0",
@@ -20,16 +21,57 @@
     "appId": "io.github.mechplaysgames.storytime",
     "productName": "Storytime",
     "artifactName": "Storytime-Desktop-x86_64.AppImage",
-    "directories": { "output": "dist" },
-    "files": ["main.js", "icon.png"],
-    "extraResources": [{ "from": "server/storytime-server", "to": "storytime-server" }],
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "icon.png"
+    ],
+    "extraResources": [
+      {
+        "from": "server/storytime-server",
+        "to": "storytime-server"
+      }
+    ],
     "linux": {
-      "target": [{ "target": "AppImage", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "category": "Office",
       "icon": "icon.png",
       "executableName": "storytime",
       "synopsis": "Catalog, track and read your books",
-      "desktop": { "entry": { "StartupWMClass": "Storytime" } }
+      "desktop": {
+        "entry": {
+          "StartupWMClass": "Storytime"
+        }
+      }
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.productivity",
+      "icon": "icon.png",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "x64ArchFiles": "Contents/Resources/storytime-server",
+      "artifactName": "Storytime-Desktop-macOS.dmg",
+      "minimumSystemVersion": "11.0"
+    },
+    "dmg": {
+      "title": "Storytime"
     }
   }
 }

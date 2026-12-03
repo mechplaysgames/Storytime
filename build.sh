@@ -5,6 +5,7 @@
 #   ./build.sh          Linux AppImage and Windows exe (from any OS)
 #   ./build.sh desktop  Linux app with its own window, as Storytime-Desktop-x86_64.AppImage
 #                       (needs Node and npm, and internet the first time)
+#   ./build.sh desktop-mac  (on a Mac) the same with its own window, as Storytime-Desktop-macOS.dmg
 #   ./build.sh desktop-update FILE   put the newest Storytime into an existing Desktop AppImage
 #   ./build.sh mac      macOS app as a .dmg (on a Mac: needs Pillow, plus lipo, codesign
 #                       and hdiutil, which come with macOS and its command line tools)
@@ -61,6 +62,20 @@ if [ "$target" = "desktop" ]; then
   (cd linux/desktop && npm install --no-audit --no-fund && npx electron-builder --linux AppImage --publish never)
   cp linux/desktop/dist/Storytime-Desktop-x86_64.AppImage dist/
   echo "Built dist/Storytime-Desktop-x86_64.AppImage"
+  exit 0
+fi
+
+if [ "$target" = "desktop-mac" ]; then
+  # Mac app with its own window (Electron around the same local server), for Apple Silicon and Intel.
+  # Needs a Mac, Node and npm; signed ad hoc, like the small Mac app.
+  if [ "$(uname)" != "Darwin" ]; then echo "The Mac desktop app has to be built on a Mac. GitHub's release build does this." >&2; exit 1; fi
+  (cd windows && GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o ../linux/desktop/server/storytime-server-arm64 .)
+  (cd windows && GOOS=darwin GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o ../linux/desktop/server/storytime-server-amd64 .)
+  lipo -create -output linux/desktop/server/storytime-server linux/desktop/server/storytime-server-arm64 linux/desktop/server/storytime-server-amd64
+  rm linux/desktop/server/storytime-server-arm64 linux/desktop/server/storytime-server-amd64
+  (cd linux/desktop && npm install --no-audit --no-fund && npx electron-builder --mac dmg --universal --publish never)
+  cp linux/desktop/dist/Storytime-Desktop-macOS.dmg dist/
+  echo "Built dist/Storytime-Desktop-macOS.dmg"
   exit 0
 fi
 

@@ -1,6 +1,7 @@
-// Storytime as a Linux desktop app: its own window instead of a browser tab.
+// Storytime as a desktop app (Linux and Mac): its own window instead of a browser tab.
 // It runs the same local server as the Windows and Mac apps (built from windows/), so the
-// library lives in the same place as the small AppImage's: ~/.local/share/storytime.
+// library lives in the same place as the other versions': ~/.local/share/storytime on Linux,
+// ~/Library/Application Support/Storytime on a Mac.
 'use strict';
 const { app, BrowserWindow, Menu, shell } = require('electron');
 const { spawn } = require('child_process');
@@ -9,7 +10,9 @@ const http = require('http');
 const os = require('os');
 const path = require('path');
 
-const dataDir = path.join(process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share'), 'storytime');
+const mac = process.platform === 'darwin';
+const dataDir = mac ? path.join(os.homedir(), 'Library', 'Application Support', 'Storytime')
+  : path.join(process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share'), 'storytime');
 const serverBin = app.isPackaged ? path.join(process.resourcesPath, 'storytime-server') : path.join(__dirname, 'server', 'storytime-server');
 const smoke = !!process.env.STORYTIME_SMOKE; // CI: open, check the page loaded, quit
 
@@ -32,7 +35,7 @@ if (!app.requestSingleInstanceLock()) {
 
 const read = f => { try { return fs.readFileSync(path.join(dataDir, f), 'utf8').trim(); } catch (e) { return ''; } };
 
-// a short log of crashes and hangs, so a problem can be traced afterwards: ~/.local/share/storytime/desktop.log
+// a short log of crashes and hangs, so a problem can be traced afterwards: desktop.log in the data folder
 const logFile = path.join(dataDir, 'desktop.log');
 function log(...a) {
   try {
@@ -91,9 +94,10 @@ const tx = k => (TEXT[lang] || TEXT.en)[k];
 function setMenu(code) {
   lang = code || String(app.getLocale() || 'en').slice(0, 2).toLowerCase();
   Menu.setApplicationMenu(Menu.buildFromTemplate([
-    { label: 'Storytime', submenu: [{ role: 'reload', label: tx('reload') }, { role: 'togglefullscreen', label: tx('full') }, { type: 'separator' }, { role: 'quit', label: tx('quit') }] },
+    // on a Mac the first menu is the app's own, with Hide and Quit where Mac users expect them
+    mac ? { role: 'appMenu' } : { label: 'Storytime', submenu: [{ role: 'reload', label: tx('reload') }, { role: 'togglefullscreen', label: tx('full') }, { type: 'separator' }, { role: 'quit', label: tx('quit') }] },
     { label: tx('edit'), submenu: [{ role: 'undo', label: tx('undo') }, { role: 'redo', label: tx('redo') }, { type: 'separator' }, { role: 'cut', label: tx('cut') }, { role: 'copy', label: tx('copy') }, { role: 'paste', label: tx('paste') }, { role: 'selectAll', label: tx('all') }] },
-    { label: tx('view'), submenu: [{ role: 'zoomIn', label: tx('zin') }, { role: 'zoomOut', label: tx('zout') }, { role: 'resetZoom', label: tx('zreset') }, { type: 'separator' }, { role: 'toggleDevTools', label: tx('dev') }] },
+    { label: tx('view'), submenu: [...(mac ? [{ role: 'reload', label: tx('reload') }, { role: 'togglefullscreen', label: tx('full') }, { type: 'separator' }] : []), { role: 'zoomIn', label: tx('zin') }, { role: 'zoomOut', label: tx('zout') }, { role: 'resetZoom', label: tx('zreset') }, { type: 'separator' }, { role: 'toggleDevTools', label: tx('dev') }] },
   ]));
 }
 
