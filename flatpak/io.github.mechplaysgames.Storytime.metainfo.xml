@@ -105,6 +105,18 @@
   </keywords>
 
   <releases>
+    <release version="1.7.0" date="2026-12-02">
+      <description>
+        <p>Storytime now speaks twelve languages, imports Calibre libraries and Audiobookshelf, and keeps working on a phone without Wi-Fi.</p>
+        <ul>
+          <li>Chinese (Simplified), Korean, Polish and Dutch</li>
+          <li>Import a Calibre library folder with covers and EPUB files, or audiobooks and listening progress from Audiobookshelf</li>
+          <li>Daily backups to a folder you choose, such as a USB drive</li>
+          <li>On a phone, changes made while the Wi-Fi is down are kept and sent later</li>
+          <li>A What's new card after each update, clearer colours in four day themes, and a quicker Years page</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.6.0" date="2026-12-02">
       <description>
         <p>Storytime now speaks Italian and Japanese, comes as a desktop app for Mac, and merges changes from two computers sharing one library.</p>

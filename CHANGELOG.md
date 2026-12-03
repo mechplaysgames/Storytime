@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.7.0 (December 2, 2026)
+
+- **Chinese (Simplified), Korean, Polish and Dutch:** Storytime now speaks twelve languages. Like the others, they were made by machine with Claude and are waiting for native speakers to check them.
+- **Import a Calibre library folder:** **More → Import a list → Choose a Calibre library folder…** brings in every book with its cover, ISBN, series, tags, rating and EPUB file, read from the `metadata.opf` Calibre keeps beside each book.
+- **Import from Audiobookshelf** (desktop apps): your audiobooks with covers, series and length, finished ones marked read and the rest at the minutes you've listened. The request goes through Storytime's own server on your computer; the API key is used for the import and never saved.
+- **One-click updates for the Linux AppImages:** **Update now** downloads the new AppImage, checks it against the release's `SHA256SUMS.txt`, swaps it in and restarts. The first one-click update will be 1.7 → 1.8.
+- **Daily backups to a folder you choose,** such as a USB drive or a cloud folder (**More → Library folder → Daily backups**). If it's unplugged, backups go to the usual place until it's back. Cleaning up old backups now only ever removes Storytime's own `db-*.json` copies.
+- **On a phone, Storytime keeps working if the Wi-Fi drops** while it's open: the library and your changes are kept on the phone and sent when you're back, each with the time you made it, and a newer change made on the computer wins. (A phone still can't open Storytime from scratch away from the computer.)
+- **What's new:** a short card the first time a new version opens, and under **More → What's new** any time.
+- **Clearer colours** in the Volcano, Campfire, Patio and Galaxy day themes, which fell short of WCAG contrast; every theme is now checked by day and night on each change.
+- **Faster Years page** with big libraries, and a speed test (`tools/check_speed.py`) that times a 10,000-book library.
+- A new video tour (`tools/make_tour.py`), and import messages that are translated.
+
 ## 1.6.0 (December 2, 2026)
 
 - **Italian and Japanese:** chosen automatically from your computer's language, or under **More → Language**. Storytime now speaks eight languages. Like the others, they were made by machine with Claude and are waiting for native speakers to check them.
