@@ -21,6 +21,7 @@ jobs:
   mac:
     # the Mac app is signed (ad hoc) and packaged on a Mac
     runs-on: macos-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
 
@@ -50,6 +51,7 @@ jobs:
   desktop-mac:
     # the Mac app with its own window, built and signed (ad hoc) on a Mac
     runs-on: macos-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
 
@@ -190,9 +192,21 @@ jobs:
         run: |
           files="dist/Storytime-x86_64.AppImage dist/Storytime-x86_64.AppImage.zsync dist/Storytime-Desktop-x86_64.AppImage dist/Storytime.exe dist/SHA256SUMS.txt"
           if [ -f dist/Storytime-x86_64.flatpak ]; then files="$files dist/Storytime-x86_64.flatpak"; else echo "::warning::No Flatpak this time. Re-run the failed Flatpak job to add it."; fi
-          if [ -f dist/Storytime-macOS.dmg ]; then files="$files dist/Storytime-macOS.dmg"; else echo "::warning::No Mac app this time (no Mac machine was free). Re-run the failed Mac job to add it."; fi
-          if [ -f dist/Storytime-Desktop-macOS.dmg ]; then files="$files dist/Storytime-Desktop-macOS.dmg"; else echo "::warning::No Mac desktop app this time. Re-run the failed desktop-mac job to add it."; fi
+          if [ -f dist/Storytime-macOS.dmg ]; then files="$files dist/Storytime-macOS.dmg"; else echo "::warning::No Mac app yet (no Mac machine was free); a second try follows."; fi
+          if [ -f dist/Storytime-Desktop-macOS.dmg ]; then files="$files dist/Storytime-Desktop-macOS.dmg"; else echo "::warning::No Mac desktop app yet; a second try follows."; fi
           gh release upload "$TAG" $files --clobber
+
+      - name: No Mac machine was free? Try the Mac apps again on their own
+        if: (github.event_name == 'release' || inputs.tag != '') && (needs.mac.result != 'success' || needs.desktop-mac.result != 'success')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          which=both
+          if [ "${{ needs.mac.result }}" = success ]; then which=desktop-mac; fi
+          if [ "${{ needs.desktop-mac.result }}" = success ]; then which=mac; fi
+          gh workflow run mac-late.yml --repo "$GITHUB_REPOSITORY" --ref main -f tag="$TAG" -f which="$which"
+          echo "::notice::The Mac apps ($which) are being built again by 'Mac apps (second try)'; they'll be added to $TAG when they're ready."
 
       - name: Republish the website, so its Flatpak repository has this version
         if: github.event_name == 'release' || inputs.tag != ''

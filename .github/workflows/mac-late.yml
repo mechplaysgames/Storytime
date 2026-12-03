@@ -1,0 +1,109 @@
+# A second try at the Mac apps for a release, started by "Build and release" when no Mac machine
+# was free the first time. It tries an Apple Silicon Mac, then an Intel one, builds only the Mac
+# files and adds them to the release, so the Linux and Windows files (and their checksums) stay as
+# they are. It can also be run by hand from the Actions tab.
+name: Mac apps (second try)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "The release to add the Mac apps to (for example v2.0.0)"
+        required: true
+      which:
+        description: "mac, desktop-mac or both"
+        required: true
+        default: "both"
+
+permissions:
+  contents: write
+
+jobs:
+  arm:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag }}
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: windows/go.mod
+          cache: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Tools
+        run: python -m pip install pillow
+      - name: Bundle the fonts
+        run: python tools/fetch_fonts.py fonts
+      - name: Build the Mac app
+        if: inputs.which != 'desktop-mac'
+        run: ./build.sh mac
+      - name: Build the Mac desktop app
+        if: inputs.which != 'mac'
+        run: ./build.sh desktop-mac
+      - uses: actions/upload-artifact@v6
+        with:
+          name: storytime-mac-late
+          path: dist/*.dmg
+
+  intel:
+    # only when the Apple Silicon try didn't work out (often: no machine free)
+    needs: arm
+    if: always() && needs.arm.result != 'success'
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag }}
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: windows/go.mod
+          cache: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Tools
+        run: python -m pip install pillow
+      - name: Bundle the fonts
+        run: python tools/fetch_fonts.py fonts
+      - name: Build the Mac app
+        if: inputs.which != 'desktop-mac'
+        run: ./build.sh mac
+      - name: Build the Mac desktop app
+        if: inputs.which != 'mac'
+        run: ./build.sh desktop-mac
+      - uses: actions/upload-artifact@v6
+        with:
+          name: storytime-mac-late
+          path: dist/*.dmg
+
+
+  attach:
+    needs: [arm, intel]
+    if: always() && (needs.arm.result == 'success' || needs.intel.result == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: storytime-mac-late
+          path: dist/
+      - name: Add the Mac apps and their checksums to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          cd dist
+          ls -la
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS.txt
+          for f in *.dmg; do grep -v "  $f\$" SHA256SUMS.txt > s.tmp || true; mv s.tmp SHA256SUMS.txt; sha256sum "$f" >> SHA256SUMS.txt; done
+          cat SHA256SUMS.txt
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" *.dmg SHA256SUMS.txt --clobber
