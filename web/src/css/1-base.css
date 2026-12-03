@@ -374,6 +374,15 @@ td .bar{margin-top:6px;max-width:140px;height:5px}
 .stab a:hover{border-color:var(--mut)}
 .stab a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.stab a[aria-current=page] span{background:rgba(255,255,255,.18);color:var(--bg)}
 .stab a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* the kinds of book: All, Books, Comics, Audiobooks */
+.subtabs .wrap{display:flex;flex-wrap:wrap;align-items:flex-start;column-gap:14px}.subtabs .stab{flex:1 1 auto;min-width:0}
+.ktab{display:flex;gap:2px;padding:3px;margin:4px 0 8px;border:1px solid var(--line);border-radius:99px;background:var(--bg);flex:none}
+.ktab button{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 11px;border:0;border-radius:99px;background:none;color:var(--ink);font:inherit;font-weight:600;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.ktab button span{font-size:11.5px;font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums}
+.ktab button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.ktab button[aria-pressed=true]{background:var(--acc);color:var(--accInk)}.ktab button[aria-pressed=true] span{color:inherit;opacity:.85}
+.subtabs .loanwarn{flex-basis:100%}
+.ktab button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .nextgrid.one{grid-template-columns:minmax(0,1fr)}
 .fb.dnf .cv{filter:grayscale(.65);opacity:.75}
 .pill.dnf{border-style:dashed}

@@ -131,7 +131,7 @@ strings:{
 "Update notices are off.":"업데이트 알림이 꺼져 있어요.","Uploading cover…":"표지 올리는 중…","You have the latest version.":"최신 버전이에요.","curl isn’t available on this computer.":"이 컴퓨터에는 curl이 없어요.","Mark books as read (or rate them) and they’ll be ready to rank here.":"책을 읽음으로 표시하거나 평점을 매기면 여기서 순위를 매길 수 있어요.",
 "Show less":"접기","pages read · add the page count to see a percentage":"쪽 읽음 · 쪽수를 넣으면 퍼센트가 보여요","Based on your most recent read":"최근에 읽은 책 기준",
 "listened · add the audiobook’s length (hours:minutes)":"들음 · 오디오북 길이(시간:분)를 넣어 주세요",
-"Books":"책","Covers stored":"저장된 표지","Currently reading":"읽는 중","Favourites":"최애","Include books on my shelf":"내 책장의 책 포함","On my shelf":"내 책장에 있음","Once:":"한 번:","Pages read":"읽은 쪽","Reading now:":"읽는 중:","Sort":"정렬","Started, not finished":"시작했지만 다 읽지 않음","how":"방법","— they’re saved here too.":". 여기에도 저장돼요.","☆ Favourite":"☆ 최애","★ Favourite":"★ 최애",
+"Covers stored":"저장된 표지","Currently reading":"읽는 중","Favourites":"최애","Include books on my shelf":"내 책장의 책 포함","On my shelf":"내 책장에 있음","Once:":"한 번:","Pages read":"읽은 쪽","Reading now:":"읽는 중:","Sort":"정렬","Started, not finished":"시작했지만 다 읽지 않음","how":"방법","— they’re saved here too.":". 여기에도 저장돼요.","☆ Favourite":"☆ 최애","★ Favourite":"★ 최애",
 "medium pace":"보통 속도","fast pace":"빠른 속도","slow pace":"느린 속도","· sample books by authors in the public domain. Your changes stay in this browser.":"· 저작권이 만료된 작가의 샘플 책. 변경 내용은 이 브라우저에 남아요.",
 "unit:h":"시간","unit:m":"분",
 "Paper":"종이","Sepia":"세피아","Gray":"회색","Night":"밤","Match theme":"테마 따라가기","System sans":"시스템 고딕",
@@ -223,7 +223,7 @@ strings:{
 "Storytime can read EPUB, PDF, comic (CBZ) and text (.txt) files.":"Storytime은 EPUB, PDF, 만화(CBZ), 텍스트(.txt) 파일을 읽을 수 있습니다.",
 "That file is over 400 MB — too big to keep here.":"이 파일은 400 MB가 넘어 여기에 보관하기에는 너무 큽니다.",
 "That file is over 14 MB — too big to keep here. The desktop apps take files up to 400 MB.":"이 파일은 14 MB가 넘어 여기에 보관하기에는 너무 큽니다. 데스크톱 앱은 400 MB까지의 파일을 받을 수 있습니다.",
-"Comic":"만화",
+
 "This comic has no pages Storytime can show.":"이 만화에는 Storytime이 보여 줄 수 있는 페이지가 없습니다.",
 "PDF support couldn’t be loaded. Check your internet connection and try again.":"PDF 기능을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.",
 "This PDF is protected with a password, so it can’t be opened here.":"이 PDF는 비밀번호로 보호되어 있어 여기서 열 수 없습니다.",
@@ -378,7 +378,7 @@ strings:{
 "Couldn’t open the catalog.":"카탈로그를 열 수 없습니다.",
 "Couldn’t download that book.":"그 책을 다운로드할 수 없습니다.",
 "Listen in Storytime":"Storytime에서 듣기",
-"🎧 Listen":"🎧 듣기",
+
 "📖 Read":"📖 읽기",
 "Listen to this audiobook":"이 오디오북 듣기",
 "Read this book":"이 책 읽기",
@@ -421,8 +421,19 @@ strings:{
 "Read further on your phone? The book offers to jump to your place from the other device.":"휴대폰에서 더 읽으셨나요? 책이 다른 기기의 위치로 이동하도록 제안합니다.",
 "A Keep reading row at the top of the All tab, a summary of today’s reading when you close a book, and missing numbers in a series.":"전체 탭 맨 위의 이어 읽기 줄, 책을 닫을 때 보이는 오늘 독서 요약, 시리즈에서 빠진 번호.",
 "Problems come with a Copy details button for bug reports, and phones keep the screen on while you read.":"문제가 생기면 세부 정보 복사 버튼으로 버그를 신고할 수 있고, 휴대폰에서도 읽는 동안 화면이 꺼지지 않습니다.",
-// ── 2.0.0
-
+// ── 2.0.0,
+// ── 2.0.1
+"Kind of book":"책 종류",
+"Books":"책",
+"Comics":"만화",
+"Audiobooks":"오디오북",
+"Comic":"만화",
+"🎧 Listen":"🎧 듣기",
+"Books, Comics and Audiobooks: switch between them beside the Library tabs, or see everything with All.":"책, 만화, 오디오북: 서재 탭 옆에서 전환하거나 전체로 모두 보세요.",
+"The Flatpak plays audiobooks with sound.":"Flatpak에서 오디오북 소리가 나옵니다.",
+"Files dragged in from a folder the Flatpak can’t open now say so, with the ways that work.":"Flatpak이 열 수 없는 폴더에서 끌어온 파일은 이제 그 사실과 가능한 방법을 알려 줍니다.",
+"Storytime can’t open files dragged in from that folder. Use More → Add ebook files to pick them, or move them into Downloads first.":"Storytime은 그 폴더에서 끌어온 파일을 열 수 없습니다. 더 보기 → 전자책 파일 추가로 선택하거나 먼저 다운로드로 옮기세요.",
+"That file came through empty. Try More → Add ebook files to pick it instead.":"파일이 비어 있는 채로 왔습니다. 더 보기 → 전자책 파일 추가로 선택하세요."
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",
@@ -516,5 +527,7 @@ patterns:{
 "🎧 Listen to “{}”":"🎧 “{}” 듣기",
 "📖 Read “{}”":"📖 “{}” 읽기",
 // ── 2.0.0
-"Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"“{}”을(를) 추가했지만 “Added to Storytime”으로 옮기지 못했습니다. Storytime이 받은 파일 폴더에 저장할 수 있는지 확인하세요."
+"Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"“{}”을(를) 추가했지만 “Added to Storytime”으로 옮기지 못했습니다. Storytime이 받은 파일 폴더에 저장할 수 있는지 확인하세요.",
+// ── 2.0.1
+
 }};

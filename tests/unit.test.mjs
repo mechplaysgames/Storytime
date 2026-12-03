@@ -87,6 +87,16 @@ test('version comparison for update notices', () => {
   assert.equal(v.newerVer('0.9', '1.0.0'), false);
 });
 
+test('every place that names the version agrees', async () => {
+  const fs = await import('fs');
+  const page = fs.readFileSync(new URL('../web/src/js/18-settings.js', import.meta.url), 'utf8');
+  const v = page.match(/const APP_VERSION='([^']+)'/)[1];
+  assert.equal(page.match(/const NEWS=\{v:'([^']+)'/)[1], v, "What's new");
+  assert.equal(JSON.parse(fs.readFileSync(new URL('../linux/desktop/package.json', import.meta.url))).version, v, 'the Desktop app (linux/desktop/package.json)');
+  assert.ok(fs.readFileSync(new URL('../CHANGELOG.md', import.meta.url), 'utf8').includes('## ' + v + ' '), 'CHANGELOG.md');
+  assert.ok(fs.readFileSync(new URL('../flatpak/io.github.mechplaysgames.Storytime.metainfo.xml', import.meta.url), 'utf8').includes('release version="' + v + '"'), 'Flatpak release notes');
+});
+
 // a minimal zip writer, enough to feed openZip
 function zip(files) {
   const local = [], central = [];

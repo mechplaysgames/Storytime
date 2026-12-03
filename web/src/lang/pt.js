@@ -132,7 +132,7 @@ strings:{
 "Update notices are off.":"Os avisos de atualização estão desativados.","Uploading cover…":"Enviando capa…","You have the latest version.":"Você está com a versão mais recente.","curl isn’t available on this computer.":"O curl não está disponível neste computador.","Mark books as read (or rate them) and they’ll be ready to rank here.":"Marque livros como lidos (ou dê nota) e eles poderão ser ordenados aqui.",
 "Show less":"Mostrar menos","pages read · add the page count to see a percentage":"páginas lidas · adicione o número de páginas para ver a porcentagem","Based on your most recent read":"Com base na sua leitura mais recente",
 "listened · add the audiobook’s length (hours:minutes)":"ouvido · adicione a duração do audiolivro (horas:minutos)",
-"Books":"Livros","Covers stored":"Capas salvas","Currently reading":"Lendo agora","Favourites":"Favoritos","Include books on my shelf":"Incluir livros da minha estante","On my shelf":"Na minha estante","Once:":"Uma vez:","Pages read":"Páginas lidas","Reading now:":"Lendo agora:","Sort":"Ordenar","Started, not finished":"Começado, não terminado","how":"como","— they’re saved here too.":"— elas também ficam salvas aqui.","☆ Favourite":"☆ Favorito","★ Favourite":"★ Favorito",
+"Covers stored":"Capas salvas","Currently reading":"Lendo agora","Favourites":"Favoritos","Include books on my shelf":"Incluir livros da minha estante","On my shelf":"Na minha estante","Once:":"Uma vez:","Pages read":"Páginas lidas","Reading now:":"Lendo agora:","Sort":"Ordenar","Started, not finished":"Começado, não terminado","how":"como","— they’re saved here too.":"— elas também ficam salvas aqui.","☆ Favourite":"☆ Favorito","★ Favourite":"★ Favorito",
 "medium pace":"ritmo médio","fast pace":"ritmo rápido","slow pace":"ritmo lento","· sample books by authors in the public domain. Your changes stay in this browser.":"· livros de exemplo de autores em domínio público. Suas alterações ficam neste navegador.",
 // hours and minutes after a number (1 h 5 min)
 "unit:h":" h","unit:m":" min",
@@ -228,7 +228,7 @@ strings:{
 "Storytime can read EPUB, PDF, comic (CBZ) and text (.txt) files.":"O Storytime lê arquivos EPUB, PDF, quadrinhos (CBZ) e de texto (.txt).",
 "That file is over 400 MB — too big to keep here.":"Esse arquivo tem mais de 400 MB: é grande demais para guardar aqui.",
 "That file is over 14 MB — too big to keep here. The desktop apps take files up to 400 MB.":"Esse arquivo tem mais de 14 MB: é grande demais para guardar aqui. Os apps para computador aceitam arquivos de até 400 MB.",
-"Comic":"Quadrinho",
+
 "This comic has no pages Storytime can show.":"Este quadrinho não tem páginas que o Storytime consiga mostrar.",
 "PDF support couldn’t be loaded. Check your internet connection and try again.":"Não foi possível carregar o suporte a PDF. Verifique sua conexão com a internet e tente de novo.",
 "This PDF is protected with a password, so it can’t be opened here.":"Este PDF é protegido por senha, então não pode ser aberto aqui.",
@@ -383,7 +383,7 @@ strings:{
 "Couldn’t open the catalog.":"Não foi possível abrir o catálogo.",
 "Couldn’t download that book.":"Não foi possível baixar esse livro.",
 "Listen in Storytime":"Ouvir no Storytime",
-"🎧 Listen":"🎧 Ouvir",
+
 "📖 Read":"📖 Ler",
 "Listen to this audiobook":"Ouvir este audiolivro",
 "Read this book":"Ler este livro",
@@ -426,8 +426,19 @@ strings:{
 "Read further on your phone? The book offers to jump to your place from the other device.":"Leu mais no celular? O livro oferece pular para a posição do outro dispositivo.",
 "A Keep reading row at the top of the All tab, a summary of today’s reading when you close a book, and missing numbers in a series.":"Uma fileira Continuar lendo no topo da aba Todos, um resumo da leitura de hoje ao fechar um livro e os números que faltam numa série.",
 "Problems come with a Copy details button for bug reports, and phones keep the screen on while you read.":"Problemas vêm com um botão Copiar detalhes para relatar bugs, e celulares mantêm a tela ligada enquanto você lê.",
-// ── 2.0.0
-
+// ── 2.0.0,
+// ── 2.0.1
+"Kind of book":"Tipo de livro",
+"Books":"Livros",
+"Comics":"Quadrinhos",
+"Audiobooks":"Audiolivros",
+"Comic":"Quadrinho",
+"🎧 Listen":"🎧 Ouvir",
+"Books, Comics and Audiobooks: switch between them beside the Library tabs, or see everything with All.":"Livros, Quadrinhos e Audiolivros: alterne entre eles ao lado das abas da Biblioteca, ou veja tudo em Todos.",
+"The Flatpak plays audiobooks with sound.":"O Flatpak toca audiolivros com som.",
+"Files dragged in from a folder the Flatpak can’t open now say so, with the ways that work.":"Arquivos arrastados de uma pasta que o Flatpak não consegue abrir agora avisam, com as formas que funcionam.",
+"Storytime can’t open files dragged in from that folder. Use More → Add ebook files to pick them, or move them into Downloads first.":"O Storytime não consegue abrir arquivos arrastados dessa pasta. Use Mais → Adicionar e-books para escolhê-los, ou mova-os antes para Downloads.",
+"That file came through empty. Try More → Add ebook files to pick it instead.":"Esse arquivo chegou vazio. Tente Mais → Adicionar e-books para escolhê-lo."
 },
 patterns:{
 "{n}nd read":"{}ª leitura","{n}rd read":"{}ª leitura","{n}th read":"{}ª leitura","{n}st read":"{}ª leitura","right on pace · {n} to go":"no ritmo certo · faltam {}","{n} short":"faltaram {}","Reading goal for {n}:":"Meta de leitura para {}:","Books to read in {n}":"Livros para ler em {}",
@@ -521,5 +532,7 @@ patterns:{
 "🎧 Listen to “{}”":"🎧 Ouvir “{}”",
 "📖 Read “{}”":"📖 Ler “{}”",
 // ── 2.0.0
-"Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"“{}” adicionado, mas não foi possível movê-lo para “Added to Storytime”. Verifique se o Storytime pode salvar na pasta de entrada."
+"Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"“{}” adicionado, mas não foi possível movê-lo para “Added to Storytime”. Verifique se o Storytime pode salvar na pasta de entrada.",
+// ── 2.0.1
+
 }};

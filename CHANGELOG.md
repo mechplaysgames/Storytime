@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.1 (December 3, 2026)
+
+- **Books, Comics and Audiobooks:** a switch beside the Library tabs shows one kind at a time (with All for everything), and the status tabs, counts and Keep reading row follow it. It appears once your library has more than one kind, and remembers your choice. A comic is a CBZ file, a book with the new **Comic** format, or one whose genre or tags say comics, manga or graphic novel. Searching for "audiobooks" or "comics" works too.
+- **Fixed: no sound from audiobooks in the Flatpak.** It was never allowed to play sound; it is now.
+- **Files dragged into the Flatpak from a folder it can't open** used to fail with "Couldn't keep that file here (8)". Storytime now says what happened and how to add them: More → Add ebook files, or move them into Downloads first.
+- The Desktop app's own version number said 1.9.0; it now matches, and a test keeps every version number in step.
+
 ## 2.0.0 (December 3, 2026)
 
 Audiobooks, free ebook catalogs, an inbox folder, and PDFs you can search and read aloud.

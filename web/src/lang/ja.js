@@ -131,7 +131,7 @@ strings:{
 "Update notices are off.":"アップデートのお知らせはオフです。","Uploading cover…":"表紙をアップロード中…","You have the latest version.":"最新のバージョンです。","curl isn’t available on this computer.":"このパソコンでは curl を使えません。","Mark books as read (or rate them) and they’ll be ready to rank here.":"本を読了にする（または評価する）と、ここでランキングできるようになります。",
 "Show less":"閉じる","pages read · add the page count to see a percentage":"ページ読了 · ページ数を入れるとパーセントが表示されます","Based on your most recent read":"最新の読書に基づく",
 "listened · add the audiobook’s length (hours:minutes)":"聴取 · オーディオブックの長さ（時間:分）を入れてください",
-"Books":"本","Covers stored":"保存した表紙","Currently reading":"読書中","Favourites":"お気に入り","Include books on my shelf":"本棚にある本を含める","On my shelf":"本棚にある","Once:":"1回：","Pages read":"読んだページ","Reading now:":"読書中：","Sort":"並べ替え","Started, not finished":"読み始めたが未読了","how":"方法","— they’re saved here too.":"。ここにも保存されます。","☆ Favourite":"☆ お気に入り","★ Favourite":"★ お気に入り",
+"Covers stored":"保存した表紙","Currently reading":"読書中","Favourites":"お気に入り","Include books on my shelf":"本棚にある本を含める","On my shelf":"本棚にある","Once:":"1回：","Pages read":"読んだページ","Reading now:":"読書中：","Sort":"並べ替え","Started, not finished":"読み始めたが未読了","how":"方法","— they’re saved here too.":"。ここにも保存されます。","☆ Favourite":"☆ お気に入り","★ Favourite":"★ お気に入り",
 "medium pace":"ふつうのテンポ","fast pace":"速いテンポ","slow pace":"ゆっくりしたテンポ","· sample books by authors in the public domain. Your changes stay in this browser.":"· パブリックドメインの著者によるサンプルの本。変更はこのブラウザーに残ります。",
 "unit:h":"時間","unit:m":"分",
 "Paper":"紙","Sepia":"セピア","Gray":"グレー","Night":"夜","Match theme":"テーマに合わせる","System sans":"システムのゴシック体",
@@ -223,7 +223,7 @@ strings:{
 "Storytime can read EPUB, PDF, comic (CBZ) and text (.txt) files.":"StorytimeはEPUB、PDF、コミック（CBZ）、テキスト（.txt）のファイルを読めます。",
 "That file is over 400 MB — too big to keep here.":"このファイルは400 MBを超えていて、ここに保存するには大きすぎます。",
 "That file is over 14 MB — too big to keep here. The desktop apps take files up to 400 MB.":"このファイルは14 MBを超えていて、ここに保存するには大きすぎます。デスクトップアプリなら400 MBまでのファイルを保存できます。",
-"Comic":"コミック",
+
 "This comic has no pages Storytime can show.":"このコミックには、Storytimeで表示できるページがありません。",
 "PDF support couldn’t be loaded. Check your internet connection and try again.":"PDFの表示機能を読み込めませんでした。インターネット接続を確認して、もう一度お試しください。",
 "This PDF is protected with a password, so it can’t be opened here.":"このPDFはパスワードで保護されているため、ここでは開けません。",
@@ -378,7 +378,7 @@ strings:{
 "Couldn’t open the catalog.":"カタログを開けませんでした。",
 "Couldn’t download that book.":"その本をダウンロードできませんでした。",
 "Listen in Storytime":"Storytime で聴く",
-"🎧 Listen":"🎧 聴く",
+
 "📖 Read":"📖 読む",
 "Listen to this audiobook":"このオーディオブックを聴く",
 "Read this book":"この本を読む",
@@ -421,8 +421,19 @@ strings:{
 "Read further on your phone? The book offers to jump to your place from the other device.":"スマホで先まで読みましたか? 本が別のデバイスの位置へ移動するよう提案します。",
 "A Keep reading row at the top of the All tab, a summary of today’s reading when you close a book, and missing numbers in a series.":"すべてタブの上に「続きを読む」の列、本を閉じたときの今日の読書のまとめ、シリーズの抜けている番号。",
 "Problems come with a Copy details button for bug reports, and phones keep the screen on while you read.":"問題が起きたときは「詳細をコピー」ボタンでバグを報告でき、スマホでも読書中は画面が消えません。",
-// ── 2.0.0
-
+// ── 2.0.0,
+// ── 2.0.1
+"Kind of book":"本の種類",
+"Books":"本",
+"Comics":"コミック",
+"Audiobooks":"オーディオブック",
+"Comic":"コミック",
+"🎧 Listen":"🎧 聴く",
+"Books, Comics and Audiobooks: switch between them beside the Library tabs, or see everything with All.":"本・コミック・オーディオブック: ライブラリのタブの横で切り替えられます。すべて ですべてを表示。",
+"The Flatpak plays audiobooks with sound.":"Flatpak でオーディオブックの音が出るようになりました。",
+"Files dragged in from a folder the Flatpak can’t open now say so, with the ways that work.":"Flatpak が開けないフォルダーからドラッグしたファイルは、その旨と使える方法を表示します。",
+"Storytime can’t open files dragged in from that folder. Use More → Add ebook files to pick them, or move them into Downloads first.":"Storytime はそのフォルダーからドラッグしたファイルを開けません。その他 → 電子書籍ファイルを追加 で選ぶか、先にダウンロードに移してください。",
+"That file came through empty. Try More → Add ebook files to pick it instead.":"そのファイルは空で届きました。その他 → 電子書籍ファイルを追加 で選んでください。"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",
@@ -516,5 +527,7 @@ patterns:{
 "🎧 Listen to “{}”":"🎧 「{}」を聴く",
 "📖 Read “{}”":"📖 「{}」を読む",
 // ── 2.0.0
-"Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"「{}」を追加しましたが、「Added to Storytime」に移動できませんでした。Storytime が受信フォルダーに保存できるか確認してください。"
+"Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"「{}」を追加しましたが、「Added to Storytime」に移動できませんでした。Storytime が受信フォルダーに保存できるか確認してください。",
+// ── 2.0.1
+
 }};

@@ -131,7 +131,7 @@ strings:{
 "Update notices are off.":"更新通知已关闭。","Uploading cover…":"正在上传封面…","You have the latest version.":"你用的是最新版本。","curl isn’t available on this computer.":"这台电脑上没有 curl。","Mark books as read (or rate them) and they’ll be ready to rank here.":"把书标记为已读（或评分），就可以在这里排名了。",
 "Show less":"收起","pages read · add the page count to see a percentage":"已读页数 · 添加页数后可显示百分比","Based on your most recent read":"根据你最近读的一本书",
 "listened · add the audiobook’s length (hours:minutes)":"已听 · 请添加有声书时长（小时:分钟）",
-"Books":"图书","Covers stored":"已保存的封面","Currently reading":"正在读","Favourites":"最爱","Include books on my shelf":"包括我书架上的书","On my shelf":"在我的书架上","Once:":"一次：","Pages read":"已读页数","Reading now:":"正在读：","Sort":"排序","Started, not finished":"已开始，未读完","how":"方法","— they’re saved here too.":"：它们也会保存在这里。","☆ Favourite":"☆ 最爱","★ Favourite":"★ 最爱",
+"Covers stored":"已保存的封面","Currently reading":"正在读","Favourites":"最爱","Include books on my shelf":"包括我书架上的书","On my shelf":"在我的书架上","Once:":"一次：","Pages read":"已读页数","Reading now:":"正在读：","Sort":"排序","Started, not finished":"已开始，未读完","how":"方法","— they’re saved here too.":"：它们也会保存在这里。","☆ Favourite":"☆ 最爱","★ Favourite":"★ 最爱",
 "medium pace":"中等节奏","fast pace":"快节奏","slow pace":"慢节奏","· sample books by authors in the public domain. Your changes stay in this browser.":"· 公有领域作者的示例图书。你的更改只保存在这个浏览器中。",
 "unit:h":"小时","unit:m":"分钟",
 "Paper":"纸张","Sepia":"棕褐","Gray":"灰色","Night":"夜间","Match theme":"跟随主题","System sans":"系统无衬线字体",
@@ -223,7 +223,7 @@ strings:{
 "Storytime can read EPUB, PDF, comic (CBZ) and text (.txt) files.":"Storytime 可以阅读 EPUB、PDF、漫画（CBZ）和文本（.txt）文件。",
 "That file is over 400 MB — too big to keep here.":"这个文件超过 400 MB，太大了，无法保存在这里。",
 "That file is over 14 MB — too big to keep here. The desktop apps take files up to 400 MB.":"这个文件超过 14 MB，太大了，无法保存在这里。桌面应用可以保存最大 400 MB 的文件。",
-"Comic":"漫画",
+
 "This comic has no pages Storytime can show.":"这本漫画里没有 Storytime 能显示的页面。",
 "PDF support couldn’t be loaded. Check your internet connection and try again.":"无法加载 PDF 支持。请检查网络连接后重试。",
 "This PDF is protected with a password, so it can’t be opened here.":"这个 PDF 有密码保护，无法在这里打开。",
@@ -378,7 +378,7 @@ strings:{
 "Couldn’t open the catalog.":"无法打开目录。",
 "Couldn’t download that book.":"无法下载这本书。",
 "Listen in Storytime":"在 Storytime 中收听",
-"🎧 Listen":"🎧 收听",
+
 "📖 Read":"📖 阅读",
 "Listen to this audiobook":"收听这本有声书",
 "Read this book":"阅读这本书",
@@ -421,8 +421,19 @@ strings:{
 "Read further on your phone? The book offers to jump to your place from the other device.":"在手机上读得更远了?书会提示你跳到另一台设备的位置。",
 "A Keep reading row at the top of the All tab, a summary of today’s reading when you close a book, and missing numbers in a series.":"全部标签顶部的“继续阅读”一栏、合上书时的今日阅读小结,以及系列中缺少的序号。",
 "Problems come with a Copy details button for bug reports, and phones keep the screen on while you read.":"出现问题时有“复制详情”按钮方便报告错误,手机在阅读时也保持屏幕常亮。",
-// ── 2.0.0
-
+// ── 2.0.0,
+// ── 2.0.1
+"Kind of book":"书的类型",
+"Books":"图书",
+"Comics":"漫画",
+"Audiobooks":"有声书",
+"Comic":"漫画",
+"🎧 Listen":"🎧 收听",
+"Books, Comics and Audiobooks: switch between them beside the Library tabs, or see everything with All.":"图书、漫画和有声书:在书库标签旁切换,或用“全部”查看所有内容。",
+"The Flatpak plays audiobooks with sound.":"Flatpak 版播放有声书现在有声音了。",
+"Files dragged in from a folder the Flatpak can’t open now say so, with the ways that work.":"从 Flatpak 无法打开的文件夹拖入的文件,现在会说明原因并给出可行的方法。",
+"Storytime can’t open files dragged in from that folder. Use More → Add ebook files to pick them, or move them into Downloads first.":"Storytime 无法打开从该文件夹拖入的文件。请用 更多 → 添加电子书文件 来选择,或先把它们移到“下载”。",
+"That file came through empty. Try More → Add ebook files to pick it instead.":"这个文件是空的。请用 更多 → 添加电子书文件 来选择。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",
@@ -516,5 +527,7 @@ patterns:{
 "🎧 Listen to “{}”":"🎧 收听《{}》",
 "📖 Read “{}”":"📖 阅读《{}》",
 // ── 2.0.0
-"Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"已添加“{}”,但无法移到“Added to Storytime”。请检查 Storytime 能否在收件文件夹中保存。"
+"Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"已添加“{}”,但无法移到“Added to Storytime”。请检查 Storytime 能否在收件文件夹中保存。",
+// ── 2.0.1
+
 }};

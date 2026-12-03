@@ -59,7 +59,7 @@ async function restoreBackup(text){
 }
 
 /* ---------- version ---------- */
-const APP_VERSION='2.0.0';
+const APP_VERSION='2.0.1';
 $('appVer').textContent=APP_VERSION;
 const REPO='mechplaysgames/Storytime';
 const PLATFORM=(()=>{const u=navigator.userAgent;
@@ -120,15 +120,15 @@ if(window.__STORYTIME_STANDALONE&&!window.__STORYTIME_FLATPAK){
 
 // "What's new": shown once, the first time a newer version opens (not on a first install or in the demo),
 // and any time from More → What's new. Keep only the newest version's notes here; the CHANGELOG has the rest.
-const NEWS={v:'2.0.0',items:[
+const NEWS={v:'2.0.1',items:[
+ 'Books, Comics and Audiobooks: switch between them beside the Library tabs, or see everything with All.',
+ 'The Flatpak plays audiobooks with sound.',
+ 'Files dragged in from a folder the Flatpak can’t open now say so, with the ways that work.',
  'Audiobooks: add MP3 and M4B files and listen here, with chapters, speed, a sleep timer and your place kept to the second (desktop apps).',
  'Free ebook catalogs: browse and search Project Gutenberg, or your own Calibre, Kavita or Komga library, and add books with one click.',
  'An inbox folder: put ebook and audiobook files in it, from downloads or a sync app, and they’re added by themselves.',
  'PDFs with text can be searched, highlighted and read aloud, like ebooks.',
  'Define works offline in the desktop apps, with a dictionary of 126,000 English words.',
- 'Read further on your phone? The book offers to jump to your place from the other device.',
- 'A Keep reading row at the top of the All tab, a summary of today’s reading when you close a book, and missing numbers in a series.',
- 'Problems come with a Copy details button for bug reports, and phones keep the screen on while you read.',
 ]};
 function newsShow(){$('moreMenu').open=false;$('newsSubH').textContent='Storytime '+NEWS.v;
  $('newsList').innerHTML=NEWS.items.map(t=>`<li>${esc(t)}</li>`).join('');$('newsDlg').classList.add('on')}

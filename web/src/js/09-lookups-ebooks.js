@@ -305,8 +305,10 @@ $('ebFile').addEventListener('change',async e=>{const f=e.target.files[0];e.targ
 // many files: add each as an e-book on the shelf
 // EPUB and text files go straight onto the shelf, ready to read; a book you already have gets the file
 async function addReadable(files){
- const done=[],errs=[],why=[];
+ const done=[],errs=[],why=[];let unreachable=0;
  for(const [i,f] of files.entries()){
+  // a file dragged in from a folder the Flatpak may not open arrives empty
+  if(!f.size){unreachable++;why.push(`${fileDesc(f)}: arrived empty (a folder the app can't open?)`);continue}
   toast(files.length>1?`Reading ${i+1} of ${files.length}: ${f.name}`:`Opening ${f.name}…`);
   let m;try{m=await readEbook(f)}catch(e){errs.push(f.name);why.push(`${fileDesc(f)}: reading it: ${errText(e)}`);continue}
   const sameAuthor=b=>!m.author||!b.author||splitAuthors(b.author).some(a=>splitAuthors(m.author).some(x=>entKey(x)===entKey(a)));
@@ -320,13 +322,14 @@ async function addReadable(files){
   const id=newId();await put(id,clean({...Object.fromEntries(EB_FIELDS.map(k=>[k,m[k]])),...(au?{format:'Audiobook',mode:'time',mins:m.mins||null}:{format:'E-book'}),status:'unread',cover,file}));done.push({id,title:m.title,added:true,name:f.name,au});
   if(col)await new Promise(r=>setTimeout(r,150));
  }
+ if(unreachable)setTimeout(()=>toastErr(window.__STORYTIME_FLATPAK?`Storytime can’t open files dragged in from that folder. Use More → Add ebook files to pick them, or move them into Downloads first.`:`That file came through empty. Try More → Add ebook files to pick it instead.`,'Adding ebook files',why),done.length?10500:0);
  const bad=errs.length?` Couldn’t open ${errs.join(', ')}.`:'';
  if(done.length===1){const d=done[0];
   toastAct((d.au?(d.added?`Added “${d.title}” — ready to listen.`:d.attached?`“${d.title}” was already on your shelf — it’s ready to listen to now.`:`“${d.title}” is already on your shelf and ready to listen to.`):d.added?`Added “${d.title}” — ready to read.`:d.attached?`“${d.title}” was already on your shelf — it’s ready to read now.`:`“${d.title}” is already on your shelf and ready to read.`)+bad,d.au?'🎧 Listen now':'📖 Read now',()=>openReader(d.id))}
  else if(done.length){const a=done.filter(d=>d.added).length;toastAct(`${done.length} books ready${a&&a<done.length?` (${a} new)`:''}.`+bad,`${done[0].au?'🎧 Listen to':'📖 Read'} “${done[0].title.slice(0,24)}”`,()=>openReader(done[0].id))}
  else if(!why.length)toast(bad.trim()||'Nothing to add.');
  // anything that went wrong comes with its details, for a bug report
- if(why.length)setTimeout(()=>toastErr(done.length?bad.trim():bad.trim()||'Nothing to add.','Adding ebook files',why),done.length?10500:0);
+ if(errs.length)setTimeout(()=>toastErr(done.length?bad.trim():bad.trim()||'Nothing to add.','Adding ebook files',why),done.length?10500:0);
  return {ok:new Set(done.map(d=>d.name)),ids:new Map(done.map(d=>[d.name,d.id]))};
 }
 async function addEbooks(files){

@@ -131,7 +131,7 @@ strings:{
 "Update notices are off.":"Powiadomienia o aktualizacjach są wyłączone.","Uploading cover…":"Wgrywam okładkę…","You have the latest version.":"Masz najnowszą wersję.","curl isn’t available on this computer.":"curl nie jest dostępny na tym komputerze.","Mark books as read (or rate them) and they’ll be ready to rank here.":"Oznacz książki jako przeczytane (lub oceń je), a będzie można je tu uszeregować.",
 "Show less":"Pokaż mniej","pages read · add the page count to see a percentage":"przeczytanych stron · dodaj liczbę stron, aby zobaczyć procent","Based on your most recent read":"Na podstawie ostatniej lektury",
 "listened · add the audiobook’s length (hours:minutes)":"przesłuchane · dodaj długość audiobooka (godziny:minuty)",
-"Books":"Książki","Covers stored":"Zapisane okładki","Currently reading":"Czytam teraz","Favourites":"Ulubione","Include books on my shelf":"Uwzględnij książki na mojej półce","On my shelf":"Na mojej półce","Once:":"Raz:","Pages read":"Przeczytane strony","Reading now:":"Czytam teraz:","Sort":"Sortuj","Started, not finished":"Zaczęte, nieukończone","how":"jak","— they’re saved here too.":": też są tu zapisywane.","☆ Favourite":"☆ Ulubiona","★ Favourite":"★ Ulubiona",
+"Covers stored":"Zapisane okładki","Currently reading":"Czytam teraz","Favourites":"Ulubione","Include books on my shelf":"Uwzględnij książki na mojej półce","On my shelf":"Na mojej półce","Once:":"Raz:","Pages read":"Przeczytane strony","Reading now:":"Czytam teraz:","Sort":"Sortuj","Started, not finished":"Zaczęte, nieukończone","how":"jak","— they’re saved here too.":": też są tu zapisywane.","☆ Favourite":"☆ Ulubiona","★ Favourite":"★ Ulubiona",
 "medium pace":"średnie tempo","fast pace":"szybkie tempo","slow pace":"wolne tempo","· sample books by authors in the public domain. Your changes stay in this browser.":"· przykładowe książki autorów z domeny publicznej. Twoje zmiany zostają w tej przeglądarce.",
 "unit:h":" godz.","unit:m":" min",
 "Paper":"Papier","Sepia":"Sepia","Gray":"Szary","Night":"Noc","Match theme":"Jak motyw","System sans":"Systemowa bezszeryfowa",
@@ -223,7 +223,7 @@ strings:{
 "Storytime can read EPUB, PDF, comic (CBZ) and text (.txt) files.":"Storytime czyta pliki EPUB, PDF, komiksy (CBZ) i pliki tekstowe (.txt).",
 "That file is over 400 MB — too big to keep here.":"Ten plik ma ponad 400 MB — jest za duży, by go tu przechowywać.",
 "That file is over 14 MB — too big to keep here. The desktop apps take files up to 400 MB.":"Ten plik ma ponad 14 MB — jest za duży, by go tu przechowywać. Aplikacje na komputer przyjmują pliki do 400 MB.",
-"Comic":"Komiks",
+
 "This comic has no pages Storytime can show.":"Ten komiks nie ma stron, które Storytime może wyświetlić.",
 "PDF support couldn’t be loaded. Check your internet connection and try again.":"Nie udało się wczytać obsługi PDF. Sprawdź połączenie z internetem i spróbuj ponownie.",
 "This PDF is protected with a password, so it can’t be opened here.":"Ten PDF jest chroniony hasłem, więc nie można go tu otworzyć.",
@@ -378,7 +378,7 @@ strings:{
 "Couldn’t open the catalog.":"Nie udało się otworzyć katalogu.",
 "Couldn’t download that book.":"Nie udało się pobrać tej książki.",
 "Listen in Storytime":"Słuchaj w Storytime",
-"🎧 Listen":"🎧 Słuchaj",
+
 "📖 Read":"📖 Czytaj",
 "Listen to this audiobook":"Słuchaj tego audiobooka",
 "Read this book":"Czytaj tę książkę",
@@ -421,8 +421,19 @@ strings:{
 "Read further on your phone? The book offers to jump to your place from the other device.":"Czytasz dalej na telefonie? Książka zaproponuje przejście do miejsca z innego urządzenia.",
 "A Keep reading row at the top of the All tab, a summary of today’s reading when you close a book, and missing numbers in a series.":"Rząd Czytaj dalej na górze karty Wszystkie, podsumowanie dzisiejszego czytania po zamknięciu książki i brakujące numery w serii.",
 "Problems come with a Copy details button for bug reports, and phones keep the screen on while you read.":"Problemy mają przycisk Kopiuj szczegóły do zgłaszania błędów, a telefony nie wygaszają ekranu podczas czytania.",
-// ── 2.0.0
-
+// ── 2.0.0,
+// ── 2.0.1
+"Kind of book":"Rodzaj książki",
+"Books":"Książki",
+"Comics":"Komiksy",
+"Audiobooks":"Audiobooki",
+"Comic":"Komiks",
+"🎧 Listen":"🎧 Słuchaj",
+"Books, Comics and Audiobooks: switch between them beside the Library tabs, or see everything with All.":"Książki, Komiksy i Audiobooki: przełączaj się między nimi obok kart Biblioteki albo zobacz wszystko w Wszystkie.",
+"The Flatpak plays audiobooks with sound.":"Flatpak odtwarza audiobooki z dźwiękiem.",
+"Files dragged in from a folder the Flatpak can’t open now say so, with the ways that work.":"Pliki przeciągnięte z folderu, którego Flatpak nie może otworzyć, teraz to mówią i podpowiadają, co działa.",
+"Storytime can’t open files dragged in from that folder. Use More → Add ebook files to pick them, or move them into Downloads first.":"Storytime nie może otworzyć plików przeciągniętych z tego folderu. Wybierz je w Więcej → Dodaj pliki e-booków albo najpierw przenieś je do Pobranych.",
+"That file came through empty. Try More → Add ebook files to pick it instead.":"Ten plik dotarł pusty. Wybierz go w Więcej → Dodaj pliki e-booków."
 },
 patterns:{
 "{n}nd read":"{}. czytanie","{n}rd read":"{}. czytanie","{n}th read":"{}. czytanie","{n}st read":"{}. czytanie","right on pace · {n} to go":"zgodnie z tempem · zostało {}","{n} short":"brakuje {}","Reading goal for {n}:":"Cel czytelniczy na {}:","Books to read in {n}":"Książki do przeczytania w {}",
@@ -516,5 +527,7 @@ patterns:{
 "🎧 Listen to “{}”":"🎧 Słuchaj „{}”",
 "📖 Read “{}”":"📖 Czytaj „{}”",
 // ── 2.0.0
-"Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"Dodano „{}”, ale nie udało się przenieść do „Added to Storytime”. Sprawdź, czy Storytime może zapisywać w folderze skrzynki."
+"Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"Dodano „{}”, ale nie udało się przenieść do „Added to Storytime”. Sprawdź, czy Storytime może zapisywać w folderze skrzynki.",
+// ── 2.0.1
+
 }};

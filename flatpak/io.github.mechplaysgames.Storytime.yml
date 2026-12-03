@@ -16,6 +16,8 @@ finish-args:
   - --share=ipc
   - --socket=wayland
   - --socket=fallback-x11
+  # sound: audiobooks (and read aloud)
+  - --socket=pulseaudio
   # book details and covers from Open Library, Google Books and Wikidata; phone access on the home network
   - --share=network
   # the GPU, and the camera for scanning barcodes

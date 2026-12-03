@@ -55,7 +55,7 @@
  <div class="stats lib" id="stats"></div>
 </div></header>
 
-<nav class="books subtabs" aria-label="Book lists"><div class="wrap"><div class="stab" id="stabs"></div><div class="loanwarn" id="loanWarn" role="status" hidden></div></div></nav>
+<nav class="books subtabs" aria-label="Book lists"><div class="wrap"><div class="stab" id="stabs"></div><div class="ktab" id="ktabs" role="group" aria-label="Kind of book" hidden></div><div class="loanwarn" id="loanWarn" role="status" hidden></div></div></nav>
 
 <section class="lib band rband" id="readingBand" hidden aria-labelledby="rTitle"><div class="wrap">
  <div class="rhead"><h2 id="rTitle">Currently reading</h2><span class="hint" id="rSum"></span></div>
@@ -226,7 +226,7 @@
    <div><label for="seriesN">Book number</label><input id="seriesN" type="number" inputmode="decimal" min="0" step="0.5" placeholder="1"></div></div>
   <div><div class="lblrow"><label for="publisher">Publisher</label><button type="button" class="lnk" data-entopen="publishers">Publisher page</button></div><input id="publisher" autocomplete="off" list="pubList"><datalist id="pubList"></datalist></div>
   <div><label for="location">Shelf / location</label><input id="location" placeholder="e.g. Living room, top shelf" autocomplete="off"></div>
-  <div><label for="format">Format</label><select id="format"><option>Hardcover</option><option>Paperback</option><option>E-book</option><option>Audiobook</option></select></div>
+  <div><label for="format">Format</label><select id="format"><option>Hardcover</option><option>Paperback</option><option>E-book</option><option>Audiobook</option><option>Comic</option></select></div>
   <div id="lentWrap" class="lentrow"><div><label for="lentTo">Lent to</label><input id="lentTo" autocomplete="off"></div><div><label for="lentDue">Due back</label><input id="lentDue" type="date"></div></div>
   <div class="full prog">
    <div class="phead"><label for="progress">Progress</label>

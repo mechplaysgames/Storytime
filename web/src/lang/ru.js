@@ -133,7 +133,7 @@ strings:{
 "Update notices are off.":"Уведомления об обновлениях выключены.","Uploading cover…":"Загружаем обложку…","You have the latest version.":"У вас последняя версия.","curl isn’t available on this computer.":"На этом компьютере нет curl.","Mark books as read (or rate them) and they’ll be ready to rank here.":"Отметьте книги прочитанными (или оцените их), и их можно будет расставить здесь.",
 "Show less":"Свернуть","pages read · add the page count to see a percentage":"страниц прочитано · укажите число страниц, чтобы увидеть процент","Based on your most recent read":"По последней прочитанной книге",
 "listened · add the audiobook’s length (hours:minutes)":"прослушано · укажите длительность аудиокниги (часы:минуты)",
-"Books":"Книги","Covers stored":"Сохранённые обложки","Currently reading":"Читаю сейчас","Favourites":"Избранное","Include books on my shelf":"Включить книги с моей полки","On my shelf":"На моей полке","Once:":"Однажды:","Pages read":"Страниц прочитано","Reading now:":"Читаю сейчас:","Sort":"Сортировка","Started, not finished":"Начата, не дочитана","how":"как","— they’re saved here too.":"— они сохраняются и здесь.","☆ Favourite":"☆ Любимая","★ Favourite":"★ Любимая",
+"Covers stored":"Сохранённые обложки","Currently reading":"Читаю сейчас","Favourites":"Избранное","Include books on my shelf":"Включить книги с моей полки","On my shelf":"На моей полке","Once:":"Однажды:","Pages read":"Страниц прочитано","Reading now:":"Читаю сейчас:","Sort":"Сортировка","Started, not finished":"Начата, не дочитана","how":"как","— they’re saved here too.":"— они сохраняются и здесь.","☆ Favourite":"☆ Любимая","★ Favourite":"★ Любимая",
 "medium pace":"средний темп","fast pace":"быстрый темп","slow pace":"медленный темп","· sample books by authors in the public domain. Your changes stay in this browser.":"· примеры книг авторов из общественного достояния. Ваши изменения остаются в этом браузере.",
 // hours and minutes after a number (1 h 5 min)
 "unit:h":" ч","unit:m":" мин",
@@ -224,7 +224,7 @@ strings:{
 "Storytime can read EPUB, PDF, comic (CBZ) and text (.txt) files.":"Storytime читает файлы EPUB, PDF, комиксы (CBZ) и тексты (.txt).",
 "That file is over 400 MB — too big to keep here.":"Этот файл больше 400 МБ — слишком большой, чтобы хранить его здесь.",
 "That file is over 14 MB — too big to keep here. The desktop apps take files up to 400 MB.":"Этот файл больше 14 МБ — слишком большой, чтобы хранить его здесь. Приложения для компьютера принимают файлы до 400 МБ.",
-"Comic":"Комикс",
+
 "This comic has no pages Storytime can show.":"В этом комиксе нет страниц, которые Storytime может показать.",
 "PDF support couldn’t be loaded. Check your internet connection and try again.":"Не удалось загрузить поддержку PDF. Проверьте подключение к интернету и попробуйте ещё раз.",
 "This PDF is protected with a password, so it can’t be opened here.":"Этот PDF защищён паролем, поэтому его нельзя открыть здесь.",
@@ -379,7 +379,7 @@ strings:{
 "Couldn’t open the catalog.":"Не удалось открыть каталог.",
 "Couldn’t download that book.":"Не удалось скачать эту книгу.",
 "Listen in Storytime":"Слушать в Storytime",
-"🎧 Listen":"🎧 Слушать",
+
 "📖 Read":"📖 Читать",
 "Listen to this audiobook":"Слушать эту аудиокнигу",
 "Read this book":"Читать эту книгу",
@@ -422,8 +422,19 @@ strings:{
 "Read further on your phone? The book offers to jump to your place from the other device.":"Читали дальше на телефоне? Книга предложит перейти к месту с другого устройства.",
 "A Keep reading row at the top of the All tab, a summary of today’s reading when you close a book, and missing numbers in a series.":"Ряд «Продолжить чтение» вверху вкладки «Все», итог сегодняшнего чтения при закрытии книги и недостающие номера в серии.",
 "Problems come with a Copy details button for bug reports, and phones keep the screen on while you read.":"У сообщений о проблемах есть кнопка «Скопировать подробности» для отчётов об ошибках, а телефоны не гасят экран во время чтения.",
-// ── 2.0.0
-
+// ── 2.0.0,
+// ── 2.0.1
+"Kind of book":"Вид книги",
+"Books":"Книги",
+"Comics":"Комиксы",
+"Audiobooks":"Аудиокниги",
+"Comic":"Комикс",
+"🎧 Listen":"🎧 Слушать",
+"Books, Comics and Audiobooks: switch between them beside the Library tabs, or see everything with All.":"Книги, комиксы и аудиокниги: переключайтесь между ними рядом с вкладками библиотеки или смотрите всё во «Все».",
+"The Flatpak plays audiobooks with sound.":"Flatpak воспроизводит аудиокниги со звуком.",
+"Files dragged in from a folder the Flatpak can’t open now say so, with the ways that work.":"Файлы, перетащенные из папки, которую Flatpak не может открыть, теперь сообщают об этом и подсказывают, что сработает.",
+"Storytime can’t open files dragged in from that folder. Use More → Add ebook files to pick them, or move them into Downloads first.":"Storytime не может открыть файлы, перетащенные из этой папки. Выберите их через Ещё → Добавить электронные книги или сначала переместите их в «Загрузки».",
+"That file came through empty. Try More → Add ebook files to pick it instead.":"Файл пришёл пустым. Выберите его через Ещё → Добавить электронные книги."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
@@ -517,5 +528,7 @@ patterns:{
 "🎧 Listen to “{}”":"🎧 Слушать «{}»",
 "📖 Read “{}”":"📖 Читать «{}»",
 // ── 2.0.0
-"Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"«{}» добавлен, но его не удалось переместить в «Added to Storytime». Проверьте, может ли Storytime сохранять в папку входящих."
+"Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"«{}» добавлен, но его не удалось переместить в «Added to Storytime». Проверьте, может ли Storytime сохранять в папку входящих.",
+// ── 2.0.1
+
 }};

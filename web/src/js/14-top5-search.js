@@ -117,11 +117,25 @@ const LTABS=[['library','All',''],['reading','Reading','reading'],['tbr','TBR','
 const LTAB_EMPTY={reading:'You’re not reading anything right now. Start something from your TBR!',tbr:'Your TBR is empty — add a title above or promote one from Interested.',
  interested:'Nothing here yet. Add books you’re curious about above.',read:'No finished books yet.',shelf:'No unread books on your shelf.',wishlist:'Your wishlist is empty.',lent:'You haven’t lent any books out.',dnf:'You’ve finished everything you started. Impressive.'};
 let libTab='library';
+// what kind of book: an audiobook, a comic (a comic file, the Comic format, or a comics, manga or graphic-novel genre or tag), or a book
+const COMIC_RE=/\b(comics?|comic books?|graphic novels?|manga|manhwa|manhua|webtoons?|bandes? dessinées?)\b/i;
+function bookKind(b){if(b.format==='Audiobook'||(b.file&&b.file.type==='audio'))return 'audio';
+ if(b.format==='Comic'||(b.file&&b.file.type==='cbz')||COMIC_RE.test(b.genre||'')||(b.tags||[]).some(t=>COMIC_RE.test(t)))return 'comic';return 'book'}
+const KINDS=[['','All'],['book','Books'],['comic','Comics'],['audio','Audiobooks']];
+// the choice is kept even while the library has one kind (it's loading, say); it only filters when the switch shows
+let libKind='',kindOn=false;try{libKind=localStorage.getItem(LS+'-kind')||''}catch(e){}if(!KINDS.some(k=>k[0]===libKind))libKind='';
+// the kinds of book in the library, beside the status tabs; shown once there's more than one kind
+function renderKinds(){const n={book:0,comic:0,audio:0};for(const b of books.values())n[bookKind(b)]++;
+ const several=Object.values(n).filter(Boolean).length>1;$('ktabs').hidden=!several;
+ kindOn=several;if(!several){$('ktabs').innerHTML='';return}
+ $('ktabs').innerHTML=KINDS.filter(([k])=>!k||n[k]||k===libKind).map(([k,l])=>`<button type="button" data-kind="${k}" aria-pressed="${k===libKind}">${esc(l)}<span>${k?n[k]:books.size}</span></button>`).join('')}
+$('ktabs').addEventListener('click',e=>{const b=e.target.closest('[data-kind]');if(!b)return;libKind=b.dataset.kind;try{localStorage.setItem(LS+'-kind',libKind)}catch(err){}render()});
 function renderTabs(){
- const c={};for(const b of books.values())c[b.status]=(c[b.status]||0)+1;
+ renderKinds();
+ const c={};for(const b of books.values())if(!kindOn||!libKind||bookKind(b)===libKind)c[b.status]=(c[b.status]||0)+1;
  c['#series']=seriesGroups().length;
  $('stabs').innerHTML=LTABS.filter(([k,,st])=>!st||c[st]||k===libTab||['reading','tbr','interested','read'].includes(k))
-  .map(([k,l,st])=>`<a href="#${k}"${k===libTab?' aria-current="page"':''}>${esc(l)}<span>${st?(c[st]||0):books.size}</span></a>`).join('');
+  .map(([k,l,st])=>`<a href="#${k}"${k===libTab?' aria-current="page"':''}>${esc(l)}<span>${st?(c[st]||0):kindOn&&libKind?Object.values(c).reduce((a,x)=>a+x,0)-(c['#series']||0):books.size}</span></a>`).join('');
  const cur=$('stabs').querySelector('[aria-current]');if(cur){const r=$('stabs'),o=cur.offsetLeft-r.offsetLeft;if(o<r.scrollLeft||o+cur.offsetWidth>r.scrollLeft+r.clientWidth)r.scrollLeft=Math.max(0,o-16)}
 }
 function applyLibTab(){
@@ -212,6 +226,8 @@ function parseQuery(q){
  take(/\b(i'?ve read|have read|already read|finished|completed|books i read|i read|read)\b/,()=>stat(['read'],'Read'));
  // formats
  take(/\b(e-?books?|kindle|digital)\b/,()=>({k:'Format',v:'E-book',t:b=>b.format==='E-book'}));
+ take(/\b(audio-?books?|audio)\b/,()=>({k:'Kind',v:'Audiobooks',t:b=>bookKind(b)==='audio'}));
+ take(/\b(comics?|graphic novels?|manga)\b/,()=>({k:'Kind',v:'Comics',t:b=>bookKind(b)==='comic'}));
  take(/\b(audio ?books?|audible|audio)\b/,()=>({k:'Format',v:'Audiobook',t:b=>b.format==='Audiobook'}));
  take(/\b(paperbacks?)\b/,()=>({k:'Format',v:'Paperback',t:b=>b.format==='Paperback'}));
  take(/\b(hardcovers?|hardbacks?)\b/,()=>({k:'Format',v:'Hardcover',t:b=>b.format==='Hardcover'}));

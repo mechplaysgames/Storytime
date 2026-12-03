@@ -131,7 +131,7 @@ strings:{
 "Update notices are off.":"Updatemeldingen staan uit.","Uploading cover…":"Omslag uploaden…","You have the latest version.":"Je hebt de nieuwste versie.","curl isn’t available on this computer.":"curl is niet beschikbaar op deze computer.","Mark books as read (or rate them) and they’ll be ready to rank here.":"Markeer boeken als gelezen (of beoordeel ze) en dan kun je ze hier rangschikken.",
 "Show less":"Minder tonen","pages read · add the page count to see a percentage":"pagina’s gelezen · voeg het aantal pagina’s toe voor een percentage","Based on your most recent read":"Op basis van je laatste boek",
 "listened · add the audiobook’s length (hours:minutes)":"beluisterd · voeg de lengte van het luisterboek toe (uren:minuten)",
-"Books":"Boeken","Covers stored":"Omslagen bewaard","Currently reading":"Nu aan het lezen","Favourites":"Favorieten","Include books on my shelf":"Boeken in mijn kast meenemen","On my shelf":"In mijn kast","Once:":"Eén keer:","Pages read":"Gelezen pagina’s","Reading now:":"Nu aan het lezen:","Sort":"Sorteren","Started, not finished":"Begonnen, niet uitgelezen","how":"hoe","— they’re saved here too.":": ze worden hier ook bewaard.","☆ Favourite":"☆ Favoriet","★ Favourite":"★ Favoriet",
+"Covers stored":"Omslagen bewaard","Currently reading":"Nu aan het lezen","Favourites":"Favorieten","Include books on my shelf":"Boeken in mijn kast meenemen","On my shelf":"In mijn kast","Once:":"Eén keer:","Pages read":"Gelezen pagina’s","Reading now:":"Nu aan het lezen:","Sort":"Sorteren","Started, not finished":"Begonnen, niet uitgelezen","how":"hoe","— they’re saved here too.":": ze worden hier ook bewaard.","☆ Favourite":"☆ Favoriet","★ Favourite":"★ Favoriet",
 "medium pace":"gemiddeld tempo","fast pace":"snel tempo","slow pace":"traag tempo","· sample books by authors in the public domain. Your changes stay in this browser.":"· voorbeeldboeken van auteurs in het publieke domein. Je wijzigingen blijven in deze browser.",
 "unit:h":" u","unit:m":" min",
 "Paper":"Papier","Sepia":"Sepia","Gray":"Grijs","Night":"Nacht","Match theme":"Zoals het thema","System sans":"Schreefloos van het systeem",
@@ -223,7 +223,7 @@ strings:{
 "Storytime can read EPUB, PDF, comic (CBZ) and text (.txt) files.":"Storytime kan EPUB-, pdf-, strip- (CBZ) en tekstbestanden (.txt) lezen.",
 "That file is over 400 MB — too big to keep here.":"Dat bestand is groter dan 400 MB: te groot om hier te bewaren.",
 "That file is over 14 MB — too big to keep here. The desktop apps take files up to 400 MB.":"Dat bestand is groter dan 14 MB: te groot om hier te bewaren. De desktop-apps nemen bestanden tot 400 MB.",
-"Comic":"Strip",
+
 "This comic has no pages Storytime can show.":"Deze strip heeft geen pagina’s die Storytime kan tonen.",
 "PDF support couldn’t be loaded. Check your internet connection and try again.":"Ondersteuning voor pdf kon niet worden geladen. Controleer je internetverbinding en probeer het opnieuw.",
 "This PDF is protected with a password, so it can’t be opened here.":"Deze pdf is beveiligd met een wachtwoord en kan hier niet worden geopend.",
@@ -378,7 +378,7 @@ strings:{
 "Couldn’t open the catalog.":"De catalogus kon niet worden geopend.",
 "Couldn’t download that book.":"Dat boek kon niet worden gedownload.",
 "Listen in Storytime":"Luisteren in Storytime",
-"🎧 Listen":"🎧 Luisteren",
+
 "📖 Read":"📖 Lezen",
 "Listen to this audiobook":"Dit luisterboek beluisteren",
 "Read this book":"Dit boek lezen",
@@ -421,8 +421,19 @@ strings:{
 "Read further on your phone? The book offers to jump to your place from the other device.":"Verder gelezen op je telefoon? Het boek biedt aan naar je plek op het andere apparaat te springen.",
 "A Keep reading row at the top of the All tab, a summary of today’s reading when you close a book, and missing numbers in a series.":"Een rij Verder lezen boven aan het tabblad Alle, een samenvatting van het lezen van vandaag als je een boek sluit, en ontbrekende nummers in een reeks.",
 "Problems come with a Copy details button for bug reports, and phones keep the screen on while you read.":"Problemen hebben een knop Details kopiëren voor foutmeldingen, en telefoons houden het scherm aan terwijl je leest.",
-// ── 2.0.0
-
+// ── 2.0.0,
+// ── 2.0.1
+"Kind of book":"Soort boek",
+"Books":"Boeken",
+"Comics":"Strips",
+"Audiobooks":"Luisterboeken",
+"Comic":"Strip",
+"🎧 Listen":"🎧 Luisteren",
+"Books, Comics and Audiobooks: switch between them beside the Library tabs, or see everything with All.":"Boeken, Strips en Luisterboeken: wissel ertussen naast de Bibliotheek-tabbladen, of zie alles met Alle.",
+"The Flatpak plays audiobooks with sound.":"De Flatpak speelt luisterboeken af met geluid.",
+"Files dragged in from a folder the Flatpak can’t open now say so, with the ways that work.":"Bestanden uit een map die de Flatpak niet kan openen, melden dat nu, met wat wel werkt.",
+"Storytime can’t open files dragged in from that folder. Use More → Add ebook files to pick them, or move them into Downloads first.":"Storytime kan bestanden uit die map niet openen. Kies ze via Meer → E-bookbestanden toevoegen, of zet ze eerst in Downloads.",
+"That file came through empty. Try More → Add ebook files to pick it instead.":"Dat bestand kwam leeg binnen. Kies het via Meer → E-bookbestanden toevoegen."
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",
@@ -516,5 +527,7 @@ patterns:{
 "🎧 Listen to “{}”":"🎧 “{}” beluisteren",
 "📖 Read “{}”":"📖 “{}” lezen",
 // ── 2.0.0
-"Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"“{}” toegevoegd, maar kon het niet naar “Added to Storytime” verplaatsen. Controleer of Storytime in de inboxmap mag opslaan."
+"Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"“{}” toegevoegd, maar kon het niet naar “Added to Storytime” verplaatsen. Controleer of Storytime in de inboxmap mag opslaan.",
+// ── 2.0.1
+
 }};

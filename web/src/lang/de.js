@@ -132,7 +132,7 @@ strings:{
 "Update notices are off.":"Update-Hinweise sind aus.","Uploading cover…":"Cover wird hochgeladen …","You have the latest version.":"Du hast die neueste Version.","curl isn’t available on this computer.":"curl ist auf diesem Computer nicht verfügbar.","Mark books as read (or rate them) and they’ll be ready to rank here.":"Markiere Bücher als gelesen (oder bewerte sie), dann kannst du sie hier ordnen.",
 "Show less":"Weniger anzeigen","pages read · add the page count to see a percentage":"Seiten gelesen · gib die Seitenzahl an, um einen Prozentwert zu sehen","Based on your most recent read":"Basierend auf deinem letzten Buch",
 "listened · add the audiobook’s length (hours:minutes)":"gehört · gib die Länge des Hörbuchs an (Stunden:Minuten)",
-"Books":"Bücher","Covers stored":"Gespeicherte Cover","Currently reading":"Lese ich gerade","Favourites":"Lieblinge","Include books on my shelf":"Bücher aus meinem Regal einschließen","On my shelf":"In meinem Regal","Once:":"Einmal:","Pages read":"Seiten gelesen","Reading now:":"Lese gerade:","Sort":"Sortieren","Started, not finished":"Begonnen, nicht beendet","how":"wie","— they’re saved here too.":"– sie werden auch hier gespeichert.","☆ Favourite":"☆ Liebling","★ Favourite":"★ Liebling",
+"Covers stored":"Gespeicherte Cover","Currently reading":"Lese ich gerade","Favourites":"Lieblinge","Include books on my shelf":"Bücher aus meinem Regal einschließen","On my shelf":"In meinem Regal","Once:":"Einmal:","Pages read":"Seiten gelesen","Reading now:":"Lese gerade:","Sort":"Sortieren","Started, not finished":"Begonnen, nicht beendet","how":"wie","— they’re saved here too.":"– sie werden auch hier gespeichert.","☆ Favourite":"☆ Liebling","★ Favourite":"★ Liebling",
 "medium pace":"mittleres Tempo","fast pace":"schnelles Tempo","slow pace":"langsames Tempo","· sample books by authors in the public domain. Your changes stay in this browser.":"· Beispielbücher gemeinfreier Autoren. Deine Änderungen bleiben in diesem Browser.",
 // hours and minutes after a number (1 Std. 5 Min.)
 "unit:h":" Std.","unit:m":" Min.",
@@ -228,7 +228,7 @@ strings:{
 "Storytime can read EPUB, PDF, comic (CBZ) and text (.txt) files.":"Storytime kann EPUB-, PDF-, Comic- (CBZ) und Textdateien (.txt) lesen.",
 "That file is over 400 MB — too big to keep here.":"Diese Datei ist größer als 400 MB – zu groß, um sie hier aufzubewahren.",
 "That file is over 14 MB — too big to keep here. The desktop apps take files up to 400 MB.":"Diese Datei ist größer als 14 MB – zu groß, um sie hier aufzubewahren. Die Desktop-Apps nehmen Dateien bis 400 MB.",
-"Comic":"Comic",
+
 "This comic has no pages Storytime can show.":"Dieser Comic hat keine Seiten, die Storytime anzeigen kann.",
 "PDF support couldn’t be loaded. Check your internet connection and try again.":"Die PDF-Unterstützung konnte nicht geladen werden. Prüfe deine Internetverbindung und versuche es noch einmal.",
 "This PDF is protected with a password, so it can’t be opened here.":"Dieses PDF ist mit einem Passwort geschützt und kann hier nicht geöffnet werden.",
@@ -383,7 +383,7 @@ strings:{
 "Couldn’t open the catalog.":"Der Katalog konnte nicht geöffnet werden.",
 "Couldn’t download that book.":"Das Buch konnte nicht heruntergeladen werden.",
 "Listen in Storytime":"In Storytime anhören",
-"🎧 Listen":"🎧 Anhören",
+
 "📖 Read":"📖 Lesen",
 "Listen to this audiobook":"Dieses Hörbuch anhören",
 "Read this book":"Dieses Buch lesen",
@@ -426,8 +426,19 @@ strings:{
 "Read further on your phone? The book offers to jump to your place from the other device.":"Auf dem Handy weitergelesen? Das Buch bietet an, zur Stelle vom anderen Gerät zu springen.",
 "A Keep reading row at the top of the All tab, a summary of today’s reading when you close a book, and missing numbers in a series.":"Eine Weiterlesen-Reihe oben im Tab Alle, eine Zusammenfassung des heutigen Lesens beim Schließen eines Buchs und fehlende Nummern einer Reihe.",
 "Problems come with a Copy details button for bug reports, and phones keep the screen on while you read.":"Probleme haben einen Knopf „Details kopieren“ für Fehlermeldungen, und Handys lassen den Bildschirm beim Lesen an.",
-// ── 2.0.0
-
+// ── 2.0.0,
+// ── 2.0.1
+"Kind of book":"Art von Buch",
+"Books":"Bücher",
+"Comics":"Comics",
+"Audiobooks":"Hörbücher",
+"Comic":"Comic",
+"🎧 Listen":"🎧 Anhören",
+"Books, Comics and Audiobooks: switch between them beside the Library tabs, or see everything with All.":"Bücher, Comics und Hörbücher: Wechsle neben den Bibliothek-Tabs zwischen ihnen, oder sieh mit Alle alles.",
+"The Flatpak plays audiobooks with sound.":"Das Flatpak spielt Hörbücher mit Ton.",
+"Files dragged in from a folder the Flatpak can’t open now say so, with the ways that work.":"Dateien aus einem Ordner, den das Flatpak nicht öffnen kann, melden das jetzt, mit Wegen, die funktionieren.",
+"Storytime can’t open files dragged in from that folder. Use More → Add ebook files to pick them, or move them into Downloads first.":"Storytime kann Dateien aus diesem Ordner nicht öffnen. Wähle sie unter Mehr → E-Book-Dateien hinzufügen, oder verschiebe sie zuerst nach Downloads.",
+"That file came through empty. Try More → Add ebook files to pick it instead.":"Die Datei kam leer an. Wähle sie stattdessen unter Mehr → E-Book-Dateien hinzufügen."
 },
 patterns:{
 "{n}nd read":"{}. Lektüre","{n}rd read":"{}. Lektüre","{n}th read":"{}. Lektüre","{n}st read":"{}. Lektüre","right on pace · {n} to go":"genau im Plan · noch {}","{n} short":"{} zu wenig","Reading goal for {n}:":"Leseziel für {}:","Books to read in {n}":"Bücher, die du {} lesen willst",
@@ -521,5 +532,7 @@ patterns:{
 "🎧 Listen to “{}”":"🎧 „{}“ anhören",
 "📖 Read “{}”":"📖 „{}“ lesen",
 // ── 2.0.0
-"Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"„{}“ hinzugefügt, konnte aber nicht nach „Added to Storytime“ verschoben werden. Prüfe, ob Storytime im Eingangsordner speichern darf."
+"Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"„{}“ hinzugefügt, konnte aber nicht nach „Added to Storytime“ verschoben werden. Prüfe, ob Storytime im Eingangsordner speichern darf.",
+// ── 2.0.1
+
 }};

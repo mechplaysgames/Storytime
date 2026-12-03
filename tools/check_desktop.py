@@ -107,6 +107,7 @@ async def main(url, home):
         await pg.evaluate("document.getElementById('moreMenu').open=true;0")
         await pg.click("#libBtn")
         await pg.wait_for_selector("#inbOn")
+        await pg.wait_for_function("/Storytime Inbox/.test(document.getElementById('inbCur').textContent)", timeout=5000)
         check(not await pg.is_checked("#inbOn") and "Storytime Inbox" in await pg.text_content("#inbCur"), "the inbox starts off, suggesting a folder in Downloads")
         await pg.check("#inbOn")
         await pg.wait_for_function("/within a few seconds/.test(document.getElementById('inbRes').textContent)", timeout=5000)
@@ -262,6 +263,38 @@ async def main(url, home):
             check(b["st"] == "reading", "jumping to the end doesn't mark it read (%s)" % b["st"])
         else:
             print("skip audiobooks (needs ffmpeg)")
+
+        # ---------- kinds of book: All, Books, Comics, Audiobooks ----------
+        if aud:
+            await pg.evaluate("location.hash='#library';0")
+            await pg.wait_for_timeout(600)
+            await pg.wait_for_selector("#ktabs:not([hidden])", timeout=5000)
+            kinds = await pg.evaluate("[...document.querySelectorAll('#ktabs button')].map(b=>b.textContent)")
+            check("Audiobooks2" in kinds and any(k.startswith("Books") for k in kinds), "the library offers its kinds of book (%s)" % kinds)
+            await pg.click('#ktabs [data-kind="audio"]')
+            await pg.wait_for_timeout(400)
+            shown = await pg.evaluate("[...document.querySelectorAll('#rows tr[data-id], #bgrid .gc')].length")
+            check(shown == 2, "Audiobooks shows only the audiobooks (%s)" % shown)
+            if os.environ.get("SHOTS"):
+                await pg.screenshot(path=os.path.join(os.environ["SHOTS"], "kinds.png"))
+            await pg.click('#ktabs [data-kind="book"]')
+            await pg.wait_for_timeout(400)
+            shown = await pg.evaluate("[...document.querySelectorAll('#rows tr[data-id]')].map(r=>r.querySelector('.t').textContent)")
+            check(shown and not any("Harbour" in t or "Sea Voyage" in t for t in shown), "Books leaves the audiobooks out (%s)" % shown)
+            await pg.reload()
+            await pg.wait_for_selector("#ktabs:not([hidden])", timeout=10000)
+            check(await pg.get_attribute('#ktabs [data-kind="book"]', "aria-pressed") == "true", "the choice is remembered")
+            await pg.click('#ktabs [data-kind=""]')
+            a = await pg.evaluate(AUDIT)
+            a = {k: v for k, v in a.items() if v}
+            check(not a, "the kind switch passes the accessibility checks (%s)" % json.dumps(a)[:300])
+
+        # a file dropped from a folder the Flatpak can't open arrives empty: say so, with what works
+        await pg.evaluate("""(()=>{window.__STORYTIME_FLATPAK=true;const dt=new DataTransfer();dt.items.add(new File([],'Crone.m4b',{type:'audio/x-m4b'}));
+          window.dispatchEvent(new DragEvent('drop',{dataTransfer:dt,bubbles:true,cancelable:true}))})()""")
+        await pg.wait_for_function("/can’t open files dragged in from that folder/.test(document.getElementById('toastMsg').textContent)", timeout=5000)
+        check(await pg.text_content("#toastBtn") == "Copy details", "a file dragged from a folder the Flatpak can't open says so, with the ways that work")
+        await pg.evaluate("window.__STORYTIME_FLATPAK=false;0")
 
         # ---------- the dictionary that comes with the app ----------
         if os.path.exists(os.path.join(ROOT, "fonts", "dict-en.gz")):

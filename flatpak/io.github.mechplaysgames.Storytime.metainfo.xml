@@ -105,6 +105,16 @@
   </keywords>
 
   <releases>
+    <release version="2.0.1" date="2026-12-03">
+      <description>
+        <p>Switch between books, comics and audiobooks, and sound for audiobooks in the Flatpak.</p>
+        <ul>
+          <li>Books, Comics and Audiobooks switch beside the Library tabs</li>
+          <li>Audiobooks play with sound in the Flatpak</li>
+          <li>Clear advice when a dragged file is in a folder the Flatpak can't open</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.0.0" date="2026-12-03">
       <description>
         <p>Audiobooks, free ebook catalogs, an inbox folder, and PDFs you can search and read aloud.</p>
