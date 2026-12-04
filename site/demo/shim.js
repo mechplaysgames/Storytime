@@ -2,7 +2,7 @@
    but everything is kept in this browser. Nothing is sent anywhere, except book
    lookups, which go straight to Open Library and Google Books. */
 (() => {
-  const KEY = 'storytime-demo-db', VERSION = 1;
+  const KEY = 'storytime-demo-db', VERSION = 2;
   window.__STORYTIME_DEMO = true;
 
   // ---- storage: every document lives at a path, saved to localStorage ----

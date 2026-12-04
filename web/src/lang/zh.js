@@ -433,7 +433,11 @@ strings:{
 "The Flatpak plays audiobooks with sound.":"Flatpak 版播放有声书现在有声音了。",
 "Files dragged in from a folder the Flatpak can’t open now say so, with the ways that work.":"从 Flatpak 无法打开的文件夹拖入的文件,现在会说明原因并给出可行的方法。",
 "Storytime can’t open files dragged in from that folder. Use More → Add ebook files to pick them, or move them into Downloads first.":"Storytime 无法打开从该文件夹拖入的文件。请用 更多 → 添加电子书文件 来选择,或先把它们移到“下载”。",
-"That file came through empty. Try More → Add ebook files to pick it instead.":"这个文件是空的。请用 更多 → 添加电子书文件 来选择。"
+"That file came through empty. Try More → Add ebook files to pick it instead.":"这个文件是空的。请用 更多 → 添加电子书文件 来选择。",
+// ── 2.0.1
+"Every book already has a cover.":"每本书都已有封面。",
+"Every book in your library has a cover.":"书库里的每本书都有封面。",
+"You’ve read every book here. ✓":"这里的书你都读完了。✓"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",
@@ -528,6 +532,7 @@ patterns:{
 "📖 Read “{}”":"📖 阅读《{}》",
 // ── 2.0.0
 "Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"已添加“{}”,但无法移到“Added to Storytime”。请检查 Storytime 能否在收件文件夹中保存。",
+// ── 2.0.1,
 // ── 2.0.1
 
 }};

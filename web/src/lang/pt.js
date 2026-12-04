@@ -438,7 +438,11 @@ strings:{
 "The Flatpak plays audiobooks with sound.":"O Flatpak toca audiolivros com som.",
 "Files dragged in from a folder the Flatpak can’t open now say so, with the ways that work.":"Arquivos arrastados de uma pasta que o Flatpak não consegue abrir agora avisam, com as formas que funcionam.",
 "Storytime can’t open files dragged in from that folder. Use More → Add ebook files to pick them, or move them into Downloads first.":"O Storytime não consegue abrir arquivos arrastados dessa pasta. Use Mais → Adicionar e-books para escolhê-los, ou mova-os antes para Downloads.",
-"That file came through empty. Try More → Add ebook files to pick it instead.":"Esse arquivo chegou vazio. Tente Mais → Adicionar e-books para escolhê-lo."
+"That file came through empty. Try More → Add ebook files to pick it instead.":"Esse arquivo chegou vazio. Tente Mais → Adicionar e-books para escolhê-lo.",
+// ── 2.0.1
+"Every book already has a cover.":"Todos os livros já têm capa.",
+"Every book in your library has a cover.":"Todos os livros da sua biblioteca têm capa.",
+"You’ve read every book here. ✓":"Você leu todos os livros daqui. ✓"
 },
 patterns:{
 "{n}nd read":"{}ª leitura","{n}rd read":"{}ª leitura","{n}th read":"{}ª leitura","{n}st read":"{}ª leitura","right on pace · {n} to go":"no ritmo certo · faltam {}","{n} short":"faltaram {}","Reading goal for {n}:":"Meta de leitura para {}:","Books to read in {n}":"Livros para ler em {}",
@@ -533,6 +537,7 @@ patterns:{
 "📖 Read “{}”":"📖 Ler “{}”",
 // ── 2.0.0
 "Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"“{}” adicionado, mas não foi possível movê-lo para “Added to Storytime”. Verifique se o Storytime pode salvar na pasta de entrada.",
+// ── 2.0.1,
 // ── 2.0.1
 
 }};

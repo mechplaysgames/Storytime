@@ -1,0 +1,345 @@
+{
+ "pp": {
+  "file": "File:PrideAndPrejudiceTitlePage.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:PrideAndPrejudiceTitlePage.jpg",
+  "licence": "Public domain",
+  "artist": "Jane Austen (1775-1817)",
+  "date": "1813"
+ },
+ "emma": {
+  "file": "File:EmmaTitlePage.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:EmmaTitlePage.jpg",
+  "licence": "Public domain",
+  "artist": "Jane Austen",
+  "date": "1816"
+ },
+ "pers": {
+  "file": "File:NorthangerPersuasionTitlePage.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:NorthangerPersuasionTitlePage.jpg",
+  "licence": "Public domain",
+  "artist": "Unknown authorUnknown author",
+  "date": "1818"
+ },
+ "frank": {
+  "file": "File:Christie's_auction_scan_of_Frankenstein_1818.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Christie%27s_auction_scan_of_Frankenstein_1818.jpg",
+  "licence": "Public domain",
+  "artist": "Mary Shelley",
+  "date": "1818"
+ },
+ "drac": {
+  "file": "File:Dracula-First-Edition-1897.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Dracula-First-Edition-1897.jpg",
+  "licence": "Public domain",
+  "artist": "British Library Board",
+  "date": "1897"
+ },
+ "ssc": {
+  "file": "File:ArthurConanDoyle_AStudyInScarlet_annual.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:ArthurConanDoyle_AStudyInScarlet_annual.jpg",
+  "licence": "Public domain",
+  "artist": "David Henry Friston",
+  "date": "1887-12"
+ },
+ "sof": {
+  "file": "File:\"The_Sign_of_the_Four\"_in_Lippincott’s_Monthly_Magazine_(1890).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:%22The_Sign_of_the_Four%22_in_Lippincott%E2%80%99s_Monthly_Magazine_(1890).jpg",
+  "licence": "Public domain",
+  "artist": "Special Collections Toronto Public Library",
+  "date": "2012-10-26 11:15:18"
+ },
+ "adv": {
+  "file": "File:Adventures_of_sherlock_holmes.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Adventures_of_sherlock_holmes.jpg",
+  "licence": "Public domain",
+  "artist": "Rtrace (upload first version)User:ΛΦΠ (upload second version)",
+  "date": "1892"
+ },
+ "hound": {
+  "file": "File:Cover_(Hound_of_Baskervilles,_1902).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cover_(Hound_of_Baskervilles,_1902).jpg",
+  "licence": "Public domain",
+  "artist": "Alfred Garth Jones",
+  "date": "1902"
+ },
+ "agg": {
+  "file": "File:Montgomery_Anne_of_Green_Gables.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Montgomery_Anne_of_Green_Gables.jpg",
+  "licence": "Public domain",
+  "artist": "George Fort Gibbs (1870–1942) (Note: M. A. &amp; W. A. J. Claus did not illustrate the cover)",
+  "date": "1908"
+ },
+ "aoa": {
+  "file": "File:Anne_of_Avonlea--cover_page.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Anne_of_Avonlea--cover_page.jpg",
+  "licence": "Public domain",
+  "artist": "George Fort Gibbs",
+  "date": "1909"
+ },
+ "moby": {
+  "file": "File:Moby-Dick_FE_title_page.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Moby-Dick_FE_title_page.jpg",
+  "licence": "Public domain",
+  "artist": "The original uploader was Chick Bowen at English Wikipedia.",
+  "date": "14 January 2007 (original upload date)"
+ },
+ "tm": {
+  "file": "File:Timemachinebook.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Timemachinebook.jpg",
+  "licence": "Public domain",
+  "artist": "",
+  "date": "1895"
+ },
+ "wotw": {
+  "file": "File:The_War_of_the_Worlds_first_edition.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:The_War_of_the_Worlds_first_edition.jpg",
+  "licence": "Public domain",
+  "artist": "H. G. Wells",
+  "date": "1898"
+ },
+ "lw": {
+  "file": "File:Houghton_AC85.Aℓ194L.1869_pt.2aa_-_Little_Women,_title.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Houghton_AC85.A%E2%84%93194L.1869_pt.2aa_-_Little_Women,_title.jpg",
+  "licence": "Public domain",
+  "artist": "Louisa May Alcott (author), May Alcott (illustrator)",
+  "date": "1868"
+ },
+ "je": {
+  "file": "File:Jane_Eyre_title_page.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Jane_Eyre_title_page.jpg",
+  "licence": "Public domain",
+  "artist": "Unknown authorUnknown author",
+  "date": "Original publication date is 1847"
+ },
+ "wh": {
+  "file": "File:Houghton_Lowell_1238.5_(A)_-_Wuthering_Heights,_1847.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Houghton_Lowell_1238.5_(A)_-_Wuthering_Heights,_1847.jpg",
+  "licence": "Public domain",
+  "artist": "Emily Brontë (under the pseudonym Ellis Bell)",
+  "date": "1847"
+ },
+ "mm": {
+  "file": "File:Middlemarch_1.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Middlemarch_1.jpg",
+  "licence": "Public domain",
+  "artist": "George Eliot/William Blackwood and Sons",
+  "date": "1871"
+ },
+ "monte": {
+  "file": "File:Louis_Français-Dantès_sur_son_rocher.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Louis_Fran%C3%A7ais-Dant%C3%A8s_sur_son_rocher.jpg",
+  "licence": "Public domain",
+  "artist": "François-Louis Français",
+  "date": "1846"
+ },
+ "ge": {
+  "file": "File:Greatexpectations_vol1.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Greatexpectations_vol1.jpg",
+  "licence": "Public domain",
+  "artist": "Chapman &amp; Hall",
+  "date": "1861"
+ },
+ "ttc": {
+  "file": "File:Tales_serial.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Tales_serial.jpg",
+  "licence": "Public domain",
+  "artist": "Chapman &amp; Hall",
+  "date": "1859"
+ },
+ "dg": {
+  "file": "File:Lippincott_doriangray.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Lippincott_doriangray.jpg",
+  "licence": "Public domain",
+  "artist": "Unknown authorUnknown author",
+  "date": "1890-07"
+ },
+ "oz": {
+  "file": "File:The_Wonderful_Wizard_of_Oz,_006.png",
+  "page": "https://commons.wikimedia.org/wiki/File:The_Wonderful_Wizard_of_Oz,_006.png",
+  "licence": "Public domain",
+  "artist": "William Wallace Denslow",
+  "date": "published 1900"
+ },
+ "ti": {
+  "file": "File:Treasure_Island_(title_page,_1883).webp",
+  "page": "https://commons.wikimedia.org/wiki/File:Treasure_Island_(title_page,_1883).webp",
+  "licence": "Public domain",
+  "artist": "Robert Louis Stevenson",
+  "date": "1883-11-14"
+ },
+ "sg": {
+  "file": "File:Houghton_AC85_B9345_911s_-_Secret_Garden,_1911_-_cover.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Houghton_AC85_B9345_911s_-_Secret_Garden,_1911_-_cover.jpg",
+  "licence": "Public domain",
+  "artist": "Maria Louise Kirk",
+  "date": "1911"
+ },
+ "med": {
+  "file": "File:Marcus_Aurelius._De_seipso,_seu_vita_sua_(Xylander,_1558).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Marcus_Aurelius._De_seipso,_seu_vita_sua_(Xylander,_1558).jpg",
+  "licence": "Public domain",
+  "artist": "Marcus Aurelius",
+  "date": ""
+ },
+ "oos": {
+  "file": "File:Origin_of_Species_title_page.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Origin_of_Species_title_page.jpg",
+  "licence": "Public domain",
+  "artist": "John Murray, Publisher",
+  "date": "1859"
+ },
+ "wp": {
+  "file": "File:Tolstoy_-_War_and_Peace_-_first_edition,_1869.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Tolstoy_-_War_and_Peace_-_first_edition,_1869.jpg",
+  "licence": "Public domain",
+  "artist": "Leo Tolstoy",
+  "date": ""
+ },
+ "alice": {
+  "file": "File:Alice's_Adventures_in_Wonderland_cover_(1865).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Alice%27s_Adventures_in_Wonderland_cover_(1865).jpg",
+  "licence": "Public domain",
+  "artist": "Lewis Carroll",
+  "date": "1865-11-26"
+ },
+ "jungle": {
+  "file": "File:JunglebookCover.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:JunglebookCover.jpg",
+  "licence": "Public domain",
+  "artist": "Illustrated by John Lockwood Kipling",
+  "date": "1894"
+ },
+ "cotw": {
+  "file": "File:JackLondoncallwild.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:JackLondoncallwild.jpg",
+  "licence": "Public domain",
+  "artist": "The novel is by Jack London. According to web sources, the cover art seems to be by Paul Bransom (1885-1979) or possibly Charles Bull (1874-1932)",
+  "date": "published 1903"
+ },
+ "whitefang": {
+  "file": "File:JackLondonwhitefang1.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:JackLondonwhitefang1.jpg",
+  "licence": "Public domain",
+  "artist": "Jack London",
+  "date": "Originally published 1906"
+ },
+ "huck": {
+  "file": "File:Huckleberry_Finn_book.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Huckleberry_Finn_book.JPG",
+  "licence": "Public domain",
+  "artist": "E. W. Kemble",
+  "date": "1884"
+ },
+ "wiw": {
+  "file": "File:The_Wind_in_the_Willows_cover.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:The_Wind_in_the_Willows_cover.jpg",
+  "licence": "Public domain",
+  "artist": "W. Graham Robertson/Kenneth Grahame",
+  "date": "1908-10-08"
+ },
+ "alp": {
+  "file": "File:A_Little_Princess_cover.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:A_Little_Princess_cover.jpg",
+  "licence": "Public domain",
+  "artist": "Published by Scribner's, NY, 1905",
+  "date": "1905"
+ },
+ "bb": {
+  "file": "File:BlackBeautyCoverFirstEd1877.jpeg",
+  "page": "https://commons.wikimedia.org/wiki/File:BlackBeautyCoverFirstEd1877.jpeg",
+  "licence": "Public domain",
+  "artist": "Unknown authorUnknown author",
+  "date": "1877"
+ },
+ "invis": {
+  "file": "File:Wells_-_The_Invisible_Man_-_Pearson_cover_1897.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Wells_-_The_Invisible_Man_-_Pearson_cover_1897.jpg",
+  "licence": "Public domain",
+  "artist": "Unknown authorUnknown author",
+  "date": "1897"
+ },
+ "80days": {
+  "file": "File:Verne_Tour_du_Monde.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Verne_Tour_du_Monde.jpg",
+  "licence": "Public domain",
+  "artist": "Jean Engel / Jules Verne",
+  "date": "1873-01-30"
+ },
+ "20k": {
+  "file": "File:Houghton_FC8_V5946_869ve_-_Verne,_frontispiece.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Houghton_FC8_V5946_869ve_-_Verne,_frontispiece.jpg",
+  "licence": "Public domain",
+  "artist": "Edouard Riou (1833-1900), Alphonse Marie de Neuville (1835-1885), Jules Verne (author)",
+  "date": "1871"
+ },
+ "pimp": {
+  "file": "File:Thescarletpimpernel1908.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Thescarletpimpernel1908.jpg",
+  "licence": "Public domain",
+  "artist": "Baroness Emma Orczy",
+  "date": ""
+ },
+ "rkm": {
+  "file": "File:Front_cover_King_Solomon's_Mines_1887.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Front_cover_King_Solomon%27s_Mines_1887.jpg",
+  "licence": "Public domain",
+  "artist": "unknown / неизвестен",
+  "date": "1887"
+ },
+ "ozland": {
+  "file": "File:Marvelous_land_of_oz.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Marvelous_land_of_oz.jpg",
+  "licence": "Public domain",
+  "artist": "John R. Neill",
+  "date": "1904"
+ },
+ "prophet": {
+  "file": "File:The_Prophet_(Gibran).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:The_Prophet_(Gibran).jpg",
+  "licence": "Public domain",
+  "artist": "Kahlil Gibran",
+  "date": "1923"
+ },
+ "velveteen": {
+  "file": "File:The_Velveteen_Rabbit_pg_1.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:The_Velveteen_Rabbit_pg_1.jpg",
+  "licence": "Public domain",
+  "artist": "Margery Williams",
+  "date": "1922"
+ },
+ "dolittle": {
+  "file": "File:Story_of_Doctor_Dolittle.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Story_of_Doctor_Dolittle.jpg",
+  "licence": "Public domain",
+  "artist": "Hugh Lofting",
+  "date": "1920"
+ },
+ "heidi": {
+  "file": "File:Spyri_Heidi_Cover_1887.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Spyri_Heidi_Cover_1887.jpg",
+  "licence": "Public domain",
+  "artist": "Original artist is unknown/uncredited. (Signed \"W C 84\")",
+  "date": "1887"
+ },
+ "zenda": {
+  "file": "File:Hope_Prisoner_of_Zenda_cover.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Hope_Prisoner_of_Zenda_cover.jpg",
+  "licence": "Public domain",
+  "artist": "Anthony Hope",
+  "date": "1895"
+ },
+ "lostworld": {
+  "file": "File:Lost_world.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Lost_world.jpg",
+  "licence": "Public domain",
+  "artist": "",
+  "date": ""
+ },
+ "thirty9": {
+  "file": "File:ThirtyNineSteps.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:ThirtyNineSteps.jpg",
+  "licence": "Public domain",
+  "artist": "Originally published by William Blackwood and Sons, Edinburgh.",
+  "date": "1915-10"
+ }
+}

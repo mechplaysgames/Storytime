@@ -433,7 +433,11 @@ strings:{
 "The Flatpak plays audiobooks with sound.":"De Flatpak speelt luisterboeken af met geluid.",
 "Files dragged in from a folder the Flatpak can’t open now say so, with the ways that work.":"Bestanden uit een map die de Flatpak niet kan openen, melden dat nu, met wat wel werkt.",
 "Storytime can’t open files dragged in from that folder. Use More → Add ebook files to pick them, or move them into Downloads first.":"Storytime kan bestanden uit die map niet openen. Kies ze via Meer → E-bookbestanden toevoegen, of zet ze eerst in Downloads.",
-"That file came through empty. Try More → Add ebook files to pick it instead.":"Dat bestand kwam leeg binnen. Kies het via Meer → E-bookbestanden toevoegen."
+"That file came through empty. Try More → Add ebook files to pick it instead.":"Dat bestand kwam leeg binnen. Kies het via Meer → E-bookbestanden toevoegen.",
+// ── 2.0.1
+"Every book already has a cover.":"Elk boek heeft al een omslag.",
+"Every book in your library has a cover.":"Elk boek in je bibliotheek heeft een omslag.",
+"You’ve read every book here. ✓":"Je hebt elk boek hier gelezen. ✓"
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",
@@ -528,6 +532,7 @@ patterns:{
 "📖 Read “{}”":"📖 “{}” lezen",
 // ── 2.0.0
 "Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"“{}” toegevoegd, maar kon het niet naar “Added to Storytime” verplaatsen. Controleer of Storytime in de inboxmap mag opslaan.",
+// ── 2.0.1,
 // ── 2.0.1
 
 }};

@@ -187,18 +187,18 @@ async def main(url, files):
                 await pg.wait_for_timeout(200)
 
         # ---------- EPUB ----------
-        await attach("demo-gg", files["epub"])
+        await attach("demo-cotw", files["epub"])
         check(await pg.evaluate("window.__wake") >= 1, "keeps the screen on when a book opens")
         # a phone on your Wi-Fi has no wake lock: a silent video keeps the screen on instead
         await close()
         await pg.evaluate("Object.defineProperty(navigator,'wakeLock',{value:undefined,configurable:true});0")
-        await pg.click('#bgrid .gc[data-id$="demo-gg"]')
+        await pg.click('#bgrid .gc[data-id$="demo-cotw"]')
         await pg.click("#rdOpen")
         await pg.wait_for_timeout(1500)
         check(await pg.evaluate("(()=>{const v=document.querySelector('video[aria-hidden]');return !!v&&!v.paused&&v.muted})()"), "without a wake lock, a silent video keeps the screen on")
         await close()
         check(await pg.evaluate("(()=>{const v=document.querySelector('video[aria-hidden]');return !!v&&v.paused})()"), "and it stops when the book closes")
-        await pg.click('#bgrid .gc[data-id$="demo-gg"]')
+        await pg.click('#bgrid .gc[data-id$="demo-cotw"]')
         await pg.click("#rdOpen")
         await pg.wait_for_timeout(1200)
         page_before = await info()
@@ -369,7 +369,7 @@ async def main(url, files):
         check(await pg.is_visible("#rdEndNext") and "Hound of the Baskervilles" in await pg.text_content("#rdEndNext"),
               "the end of a book offers the next in its series (%s)" % await pg.text_content("#rdEndNext"))
         await close()
-        await pg.click('#bgrid .gc[data-id$="demo-gg"]')
+        await pg.click('#bgrid .gc[data-id$="demo-cotw"]')
         await pg.click("#rdOpen")
         await pg.wait_for_timeout(1500)
         # dyslexia font
@@ -641,9 +641,9 @@ async def main(url, files):
               "a comic is added with its ComicInfo details, cover and file (%s)" % json.dumps(made))
 
         # ---------- reading time ----------
-        sess_before = await pg.evaluate("(async()=>{const db=await claude.use('db');const d=await db.doc('books/demo-gg').get();return (d.data().sessions||[]).length})()")
+        sess_before = await pg.evaluate("(async()=>{const db=await claude.use('db');const d=await db.doc('books/demo-cotw').get();return (d.data().sessions||[]).length})()")
         await pg.clock.install()
-        await pg.click('#bgrid .gc[data-id$="demo-gg"]')
+        await pg.click('#bgrid .gc[data-id$="demo-cotw"]')
         await pg.click("#rdOpen")
         await pg.clock.run_for(3000)
         for _ in range(9):  # 9 × 15 s = 2¼ minutes of steady reading
@@ -651,7 +651,7 @@ async def main(url, files):
             await pg.clock.run_for(15000)
         await pg.keyboard.press("Escape")
         await pg.clock.run_for(2000)
-        sess = await pg.evaluate("(async()=>{const db=await claude.use('db');const d=await db.doc('books/demo-gg').get();return d.data().sessions||[]})()")
+        sess = await pg.evaluate("(async()=>{const db=await claude.use('db');const d=await db.doc('books/demo-cotw').get();return d.data().sessions||[]})()")
         last = sess[-1] if sess else {}
         summary = await pg.text_content("#toastMsg")
         check(summary.startswith("Today:") and "of reading" in summary, "closing the book sums up today (%s)" % summary)
@@ -668,10 +668,10 @@ async def main(url, files):
         await pg.wait_for_timeout(1500)
         check(await pg.is_visible("#reader"), "Continue opens the book where you stopped")
         # another device reads further while the book is open here
-        setpos = """p=>(async()=>{const db=await claude.use('db');const r=db.doc('books/demo-gg');const d=(await r.get()).data();await r.set({...d,pos:p})})()"""
-        getpos = """(async()=>{const db=await claude.use('db');return (await db.doc('books/demo-gg').get()).data().pos})()"""
+        setpos = """p=>(async()=>{const db=await claude.use('db');const r=db.doc('books/demo-cotw');const d=(await r.get()).data();await r.set({...d,pos:p})})()"""
+        getpos = """(async()=>{const db=await claude.use('db');return (await db.doc('books/demo-cotw').get()).data().pos})()"""
         await close()
-        await pg.click('#bgrid .gc[data-id$="demo-gg"]')
+        await pg.click('#bgrid .gc[data-id$="demo-cotw"]')
         await pg.click("#rdOpen")
         await pg.clock.run_for(2000)
         await pg.keyboard.press("Home")  # back to the start of the chapter, and saved
@@ -683,7 +683,7 @@ async def main(url, files):
         await close()
         pos = await pg.evaluate(getpos)
         check(pos.get("dev") == "phone1" and pos.get("p") == 76.9, "closing the book here doesn't undo the other device's place (%s)" % json.dumps(pos))
-        await pg.click('#bgrid .gc[data-id$="demo-gg"]')
+        await pg.click('#bgrid .gc[data-id$="demo-cotw"]')
         await pg.click("#rdOpen")
         for _ in range(16):  # the book opens over a few real and fake-clock moments
             await pg.wait_for_timeout(500)

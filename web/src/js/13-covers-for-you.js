@@ -221,6 +221,9 @@ function knownBooks(scope){
 let clibRunning=false,clibStop=false;
 function renderClib(){
  if(!$('clib').classList.contains('on'))return;
+ // redrawn while open (covers arrive one by one): keep the keyboard focus inside the window
+ const fin=$('clib').contains(document.activeElement)||document.activeElement===document.body;
+ queueMicrotask(()=>{if(fin&&$('clib').classList.contains('on')&&!$('clib').contains(document.activeElement)){const f=$('clib').querySelector('button:not([disabled]),[href],input,select,textarea,[tabindex]:not([tabindex="-1"])');if(f)f.focus()}});
  const lib=knownBooks('library'),all=knownBooks('all'),has=x=>COVERS.has(x.key)||[...books.values()].some(b=>b.cover&&coverKey(b.title,b.author)===x.key);
  const libHave=lib.filter(has).length,allHave=all.filter(has).length;
  $('clibStats').innerHTML=`<div><b>${COVERS.size}</b><span>covers stored</span></div>

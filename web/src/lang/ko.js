@@ -433,7 +433,11 @@ strings:{
 "The Flatpak plays audiobooks with sound.":"Flatpak에서 오디오북 소리가 나옵니다.",
 "Files dragged in from a folder the Flatpak can’t open now say so, with the ways that work.":"Flatpak이 열 수 없는 폴더에서 끌어온 파일은 이제 그 사실과 가능한 방법을 알려 줍니다.",
 "Storytime can’t open files dragged in from that folder. Use More → Add ebook files to pick them, or move them into Downloads first.":"Storytime은 그 폴더에서 끌어온 파일을 열 수 없습니다. 더 보기 → 전자책 파일 추가로 선택하거나 먼저 다운로드로 옮기세요.",
-"That file came through empty. Try More → Add ebook files to pick it instead.":"파일이 비어 있는 채로 왔습니다. 더 보기 → 전자책 파일 추가로 선택하세요."
+"That file came through empty. Try More → Add ebook files to pick it instead.":"파일이 비어 있는 채로 왔습니다. 더 보기 → 전자책 파일 추가로 선택하세요.",
+// ── 2.0.1
+"Every book already has a cover.":"모든 책에 이미 표지가 있습니다.",
+"Every book in your library has a cover.":"서재의 모든 책에 표지가 있습니다.",
+"You’ve read every book here. ✓":"여기 있는 책을 모두 읽었습니다. ✓"
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",
@@ -528,6 +532,7 @@ patterns:{
 "📖 Read “{}”":"📖 “{}” 읽기",
 // ── 2.0.0
 "Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"“{}”을(를) 추가했지만 “Added to Storytime”으로 옮기지 못했습니다. Storytime이 받은 파일 폴더에 저장할 수 있는지 확인하세요.",
+// ── 2.0.1,
 // ── 2.0.1
 
 }};

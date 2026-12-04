@@ -433,7 +433,11 @@ strings:{
 "The Flatpak plays audiobooks with sound.":"Flatpak でオーディオブックの音が出るようになりました。",
 "Files dragged in from a folder the Flatpak can’t open now say so, with the ways that work.":"Flatpak が開けないフォルダーからドラッグしたファイルは、その旨と使える方法を表示します。",
 "Storytime can’t open files dragged in from that folder. Use More → Add ebook files to pick them, or move them into Downloads first.":"Storytime はそのフォルダーからドラッグしたファイルを開けません。その他 → 電子書籍ファイルを追加 で選ぶか、先にダウンロードに移してください。",
-"That file came through empty. Try More → Add ebook files to pick it instead.":"そのファイルは空で届きました。その他 → 電子書籍ファイルを追加 で選んでください。"
+"That file came through empty. Try More → Add ebook files to pick it instead.":"そのファイルは空で届きました。その他 → 電子書籍ファイルを追加 で選んでください。",
+// ── 2.0.1
+"Every book already has a cover.":"すべての本にすでに表紙があります。",
+"Every book in your library has a cover.":"ライブラリのすべての本に表紙があります。",
+"You’ve read every book here. ✓":"ここにある本はすべて読みました。✓"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",
@@ -528,6 +532,7 @@ patterns:{
 "📖 Read “{}”":"📖 「{}」を読む",
 // ── 2.0.0
 "Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"「{}」を追加しましたが、「Added to Storytime」に移動できませんでした。Storytime が受信フォルダーに保存できるか確認してください。",
+// ── 2.0.1,
 // ── 2.0.1
 
 }};

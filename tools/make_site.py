@@ -10,7 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, '_site'))
 SITE, FONTS = os.path.join(ROOT, 'site'), os.path.join(ROOT, 'fonts')
 
-BAR = '''<div id="demoBar" role="note"><span><b>Storytime demo</b> · sample books by authors in the public domain. Your changes stay in this browser.</span>
+BAR = '''<div id="demoBar" role="note"><span><b>Storytime demo</b> · public-domain books with their original covers (<a class="dbc" href="cover-credits.html">credits</a>). Your changes stay in this browser.</span>
 <span class="dbacts"><button type="button" onclick="storytimeDemoReset()">Start over</button><a href="../#download">Get Storytime</a></span></div>
 '''
 BAR_CSS = '''<style>
@@ -19,6 +19,7 @@ BAR_CSS = '''<style>
 #demoBar .dbacts{display:flex;gap:8px}
 #demoBar button,#demoBar a{display:inline-flex;align-items:center;line-height:1.35;font:inherit;font-weight:600;border:1px solid #f3c06b;border-radius:999px;padding:3px 12px;background:transparent;color:#f6eee4;text-decoration:none;cursor:pointer}
 #demoBar a{background:#f3c06b;color:#2b2118}
+#demoBar a.dbc{display:inline;border:0;padding:0;background:none;color:#f3c06b;text-decoration:underline;font-weight:400}
 @media print{#demoBar{display:none}}
 </style>
 '''
@@ -28,6 +29,41 @@ def sub1(s, a, b, what):
     if s.count(a) < 1:
         sys.exit(f'make_site: could not {what}')
     return s.replace(a, b)
+
+
+def demo_covers(dest):
+    """The sample books' covers, served where the page looks for stored covers (_blob/<id>), and a page crediting them."""
+    import html, json
+    src = os.path.join(SITE, 'demo', 'covers')
+    credits = json.load(open(os.path.join(src, 'credits.json'), encoding='utf-8'))
+    blob = os.path.join(dest, '_blob')
+    os.makedirs(blob, exist_ok=True)
+    for k in credits:
+        shutil.copy(os.path.join(src, k + '.jpg'), os.path.join(blob, 'pdcover-' + k))
+    seed = open(os.path.join(SITE, 'demo', 'seed.js'), encoding='utf-8').read()
+    titles = {}
+    for m in re.findall(r"\['(\w+)', (?:'((?:[^'\\\\]|\\\\.)*)'|\"([^\"]*)\")", seed):
+        titles.setdefault(m[0], (m[1] or m[2]).replace("\\'", "'"))  # the book list comes first
+    sortkey = lambda t: re.sub(r'^(the|a|an) ', '', t.lower())
+    def who(a):
+        # Commons' artist field as plain words: unescaped, not doubled, and no uploader notes
+        a = re.sub(r'\s+', ' ', html.unescape(a or '')).strip()
+        m = re.fullmatch(r'(.+?)\s*\1', a)
+        a = m.group(1) if m else a
+        return 'Unknown artist' if not a or re.search(r'User:|upload|unknown', a, re.I) else a
+    rows = ''.join(
+        f'<li><img src="_blob/pdcover-{k}" alt="" loading="lazy"><div><b>{html.escape(titles.get(k, k))}</b>'
+        f'<span>{html.escape(who(c["artist"]))}{" · " + html.escape(c["date"]) if c["date"] else ""}</span>'
+        f'<span>{html.escape(c["licence"])} · <a href="{html.escape(c["page"])}">{html.escape(c["file"])}</a> on Wikimedia Commons</span></div></li>'
+        for k, c in sorted(credits.items(), key=lambda kv: sortkey(titles.get(kv[0], kv[0]))))
+    open(os.path.join(dest, 'cover-credits.html'), 'w', encoding='utf-8').write(f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cover credits · Storytime demo</title><link rel="icon" href="icon.png">
+<style>body{{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:2em auto;padding:0 16px;color:#2b2118;background:#f7f4ee}}a{{color:#9c2341}}
+ul{{list-style:none;padding:0;display:grid;gap:12px}}li{{display:flex;gap:14px;align-items:center}}img{{width:56px;height:84px;object-fit:cover;border-radius:4px;flex:none;background:#ddd}}
+li div{{display:grid}}li span{{font-size:14px;color:#5d5147}}</style>
+<h1>Cover credits</h1>
+<p>Every book in the <a href="./">Storytime demo</a> shows an early cover or title page of that book, scanned and shared on Wikimedia Commons, where each is marked as in the public domain. The pictures were resized for the demo. Thank you to everyone who scanned and shared them.</p>
+<ul>{rows}</ul></html>''')
 
 
 def build_demo(dest):
@@ -57,6 +93,7 @@ def build_demo(dest):
     for f in ('shim.js', 'seed.js', 'sw.js'):
         shutil.copy(os.path.join(SITE, 'demo', f), dest)
     shutil.copy(os.path.join(ROOT, 'linux', 'desktop', 'icon.png'), os.path.join(dest, 'icon.png'))
+    demo_covers(dest)
     fd = os.path.join(dest, 'fonts'); os.makedirs(fd, exist_ok=True)
     for f in os.listdir(FONTS):
         if f.endswith('.css'):
