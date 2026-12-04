@@ -8,7 +8,7 @@ function cvBookPref(k){const p=cvPrefs()[RD.id]||{};return p[k]}
 function cvSetBookPref(k,v){try{const all=cvPrefs();all[RD.id]={...(all[RD.id]||{}),[k]:v};localStorage.setItem(CV_LS,JSON.stringify(all))}catch(e){}}
 const cvRTL=()=>{const v=cvBookPref('rtl');return v!=null?!!v:!!(RD.doc&&RD.doc.manga)};
 const cvCoverAlone=()=>cvBookPref('pair')!==true; // two-page spreads start with the cover on its own
-function cvMode(){const L=RS.clayout||'auto';if(L==='strip')return 'strip';
+function cvMode(){const L=RS.clayout||'auto';if(L==='strip')return 'strip';if(RS.cpanel&&cvFit()==='page')return 'single';
  const W=$('rdStage').clientWidth,H=$('rdStage').clientHeight;
  if(L==='double')return W>=640?'double':'single';if(L==='single')return 'single';return W>=1000&&W/H>1.2?'double':'single'}
 // for the settings panel, also when no comic is open
@@ -75,7 +75,7 @@ function cvBuild(keep){const cv=RD.cv;if(!cv)return;
 function cvSetPos(i){const s=Math.floor(i/PIC_GROUP);RD.s=s;RD.pages=RD.doc.sizes[s];RD.page=i-s*PIC_GROUP;RD.f=RD.pages>1?RD.page/RD.pages:0}
 async function cvDraw(dir){
  const cv=RD.cv;if(!cv)return;const view=cv.views[cv.v]||[0];cv.i=view[0];cvSetPos(cv.i);
- cvResetZoom(true);
+ cvResetZoom(true);cv.pi=null;cv.el.classList.remove('panelled');{const m=cv.el.querySelector('.cvmask');if(m)m.hidden=true}if(!cv.panels)cv.panels=new Map();
  const box=document.createElement('div');box.className='cvp';box.style.setProperty('--n',view.length);
  const order=cvRTL()?[...view].reverse():view;
  for(const i of order){const im=document.createElement('img');im.alt=`Page ${i+1}`;im.draggable=false;im.dataset.i=i;
@@ -84,7 +84,7 @@ async function cvDraw(dir){
   im.onload=()=>{cvLearn(i,im.naturalWidth,im.naturalHeight);im.style.aspectRatio='';cvAddLayer(im);cvPlaceAll()};box.append(im)}
  // slide in from the side it came from (no movement when you'd rather not have it)
  const old=cv.el.querySelector('.cvp');
- if(old&&dir&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const W=cv.el.clientWidth;const sgn=dir*(cvRTL()?-1:1);
+ if(old&&dir&&!cvPanelOn()&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const W=cv.el.clientWidth;const sgn=dir*(cvRTL()?-1:1);
   box.style.transform=`translateX(${sgn*W}px)`;cv.el.append(box);requestAnimationFrame(()=>{box.style.transition='transform .22s ease';old.style.transition='transform .22s ease';box.style.transform='';old.style.transform=`translateX(${-sgn*W}px)`;setTimeout(()=>old.remove(),240)})}
  else{cv.el.innerHTML='';cv.el.append(box)}
  cv.box=box;cv.el.scrollTop=0;cv.el.scrollLeft=0;
@@ -92,17 +92,21 @@ async function cvDraw(dir){
  // the next spreads (and the one before) get ready while you read
  for(const k of [cv.v+1,cv.v+2,cv.v-1])for(const i of (cv.views[k]||[]))cvPreload(i);
  rdAfterMove(true);
+ if(cvPanelOn())cvPanelsReady(dir);
 }
 function cvGo(i,dir=0){const cv=RD.cv;if(!cv)return;i=Math.max(0,Math.min(RD.doc.pageCount-1,i));
  if(cv.mode==='strip'){const p=cv.el.querySelector(`[data-i="${i}"]`);if(p){cv.el.scrollTop=p.offsetTop;cv.i=i;cvSetPos(i);rdAfterMove(false)}return}
  cv.i=i;cv.v=cvViewOf(i);cvDraw(dir)}
-const cvAtEnd=()=>{const cv=RD.cv;if(!cv)return false;if(cv.mode==='strip'){const e=cv.el;return e.scrollTop+e.clientHeight>=e.scrollHeight-4}return cv.v>=cv.views.length-1};
+const cvAtEnd=()=>{const cv=RD.cv;if(!cv)return false;if(cv.mode==='strip'){const e=cv.el;return e.scrollTop+e.clientHeight>=e.scrollHeight-4}
+ return cv.v>=cv.views.length-1&&!(cvPanelOn()&&(cv.pi==null||cv.pi<(cv.pn||1)-1))};
 function cvNext(){const cv=RD.cv;if(!cv)return;
+ if(cvPanelStep(1))return;
  if(cv.mode==='strip'){const e=cv.el;if(cvAtEnd()){rdEndReached();return}e.scrollBy({top:e.clientHeight*.9,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
  // fit width: read down the page first
  if(cvFit()!=='page'&&cv.z===1){const e=cv.el;if(e.scrollTop+e.clientHeight<e.scrollHeight-4){e.scrollBy({top:e.clientHeight*.85,behavior:'smooth'});return}}
  if(cv.v>=cv.views.length-1){rdEndReached();return}cv.v++;cvDraw(1)}
 function cvPrev(){const cv=RD.cv;if(!cv)return;
+ if(cvPanelStep(-1))return;
  if(cv.mode==='strip'){cv.el.scrollBy({top:-cv.el.clientHeight*.9,behavior:'smooth'});return}
  if(cvFit()!=='page'&&cv.z===1&&cv.el.scrollTop>4){cv.el.scrollBy({top:-cv.el.clientHeight*.85,behavior:'smooth'});return}
  if(cv.v<=0)return;cv.v--;cvDraw(-1)}
@@ -147,12 +151,14 @@ function cvWire(el){
   if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.abs(dx)>6||Math.abs(dy)>6)moved=true;
   if(cv.mode==='strip')return;
   // zoomed in: drag to look around
+  if(cv.z>1&&cv.pi!=null)return; // panel view: a swipe moves to the next panel instead
   if(cv.z>1){cv.tx=start.tx+dx;cv.ty=start.ty+dy;cvClamp();cv.zAnim=false;cvApply();return}
   // a swipe moves the page with your finger
   if(start.type==='touch'&&cvFit()==='page'&&Math.abs(dx)>Math.abs(dy)&&cv.box){cv.box.style.transition='none';cv.box.style.transform=`translateX(${dx}px)`}});
  const end=e=>{const cv=RD.cv;if(!cv)return;cv.ptrs.delete(e.pointerId);if(pinch){if(cv.ptrs.size<2)pinch=null;start=null;return}
   if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y,dt=Date.now()-start.t,s=start;start=null;
   if(cv.mode==='strip'){if(!moved)cvTap(e,s);return}
+  if(cv.pi!=null&&moved){if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>30){((dx<0)!==cvRTL())?cvNext():cvPrev()}return}
   if(cv.z>1){if(!moved)cvTap(e,s);return}
   if(s.type==='touch'&&moved&&cvFit()==='page'){const W=el.clientWidth;
    if(Math.abs(dx)>Math.abs(dy)&&(Math.abs(dx)>W*.18||(Math.abs(dx)>40&&dt<300))){const fwd=(dx<0)!==cvRTL();
@@ -168,13 +174,14 @@ function cvWire(el){
   const onText=s.type==='mouse'&&under&&under.closest&&!!under.closest('.textLayer span');
   const now=Date.now(),dbl=now-lastTap<320&&Math.abs(e.clientX-(cv.lastTapX||0))<40;lastTap=now;cv.lastTapX=e.clientX;
   if(dbl&&onText)return;
-  if(dbl&&cv.mode!=='strip'){clearTimeout(tapT);cv.z>1?cvResetZoom():cvZoomAt(2.5,e.clientX,e.clientY,true);return}
+  if(dbl&&cv.mode!=='strip'&&cv.pi==null){clearTimeout(tapT);cv.z>1?cvResetZoom():cvZoomAt(2.5,e.clientX,e.clientY,true);return}
   const side=x<.28?-1:x>.72?1:0;
-  if(side&&cv.z===1&&RS.tap!=='off'){let fwd=RS.tap==='forward'?true:RS.tap==='reverse'?side<0:side>0;if(cvRTL()&&RS.tap!=='forward')fwd=!fwd;fwd?rdNext():rdPrev();return}
+  if(side&&(cv.z===1||cv.pi!=null)&&RS.tap!=='off'){let fwd=RS.tap==='forward'?true:RS.tap==='reverse'?side<0:side>0;if(cvRTL()&&RS.tap!=='forward')fwd=!fwd;fwd?rdNext():rdPrev();return}
   clearTimeout(tapT);tapT=setTimeout(()=>rdShowChrome(!RD.chrome),cv.mode==='strip'?0:260)};
  el.addEventListener('wheel',e=>{const cv=RD.cv;if(!cv)return;
   if(e.ctrlKey||e.metaKey){e.preventDefault();cvZoomAt(cv.z*Math.exp(-e.deltaY*.0025),e.clientX,e.clientY);return}
   if(cv.mode==='strip')return; // the strip scrolls by itself
+  if(cv.pi!=null){e.preventDefault();if(Math.abs(e.deltaY)+Math.abs(e.deltaX)>30&&Date.now()-(cv.wheelT||0)>350){cv.wheelT=Date.now();(e.deltaY||e.deltaX)>0?cvNext():cvPrev()}return}
   if(cv.z>1){e.preventDefault();cv.tx-=e.deltaX;cv.ty-=e.deltaY;cvClamp();cv.zAnim=false;cvApply();return}
   if(cvFit()!=='page'){const atB=el.scrollTop+el.clientHeight>=el.scrollHeight-2,atT=el.scrollTop<=1;if(!(e.deltaY>0&&atB)&&!(e.deltaY<0&&atT))return}
   e.preventDefault();const d=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX;if(Math.abs(d)<8)return;
@@ -262,3 +269,70 @@ async function cvSpeak(){let i=RD.cv.i,empty=0;const i0=i;
    const [a,z]=parts[k++];rdUtter(sm.text.slice(a,z),say,(ci,cl)=>{const r=rdWordAt(sm,a+ci,cl);if(r&&rdHasWordHl()){try{CSS.highlights.set('rd-word',new Highlight(r))}catch(e){}}})};
   say()};
  page()}
+
+// ---- panel view: one panel at a time, zoomed to fill the screen ----
+// The panels are found in the picture itself: the gutters between them are rows and columns of the page's
+// own background colour (usually white or black), so the page is cut along them, rows first, then the
+// panels in each row, left to right (right to left for manga). A page with no clear gutters is one panel.
+function cvFindPanels(im){
+ const nw=im.naturalWidth,nh=im.naturalHeight;if(!nw||!nh)return null;
+ const sc=Math.min(1,500/Math.max(nw,nh)),W=Math.max(8,Math.round(nw*sc)),H=Math.max(8,Math.round(nh*sc));
+ let d;try{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,W,H);d=x.getImageData(0,0,W,H).data}catch(e){return null}
+ const g=new Uint8Array(W*H);for(let i=0;i<W*H;i++)g[i]=(d[i*4]*3+d[i*4+1]*6+d[i*4+2])/10;
+ // the background: the most common shade around the edge
+ const hist=new Uint32Array(256);for(let x=0;x<W;x++){hist[g[x]]++;hist[g[(H-1)*W+x]]++}for(let y=0;y<H;y++){hist[g[y*W]]++;hist[g[y*W+W-1]]++}
+ let bg=0;for(let v=1;v<256;v++)if(hist[v]>hist[bg])bg=v;
+ const isBg=v=>Math.abs(v-bg)<=40;
+ const rowClear=(y,x0,x1)=>{let n=0;for(let x=x0;x<x1;x++)if(!isBg(g[y*W+x]))if(++n>(x1-x0)*0.015)return false;return true};
+ const colClear=(x,y0,y1)=>{let n=0;for(let y=y0;y<y1;y++)if(!isBg(g[y*W+x]))if(++n>(y1-y0)*0.015)return false;return true};
+ const minGap=Math.max(2,Math.round(Math.min(W,H)*0.006)),out=[];
+ // the stretches between gutters along one direction
+ const bands=(n,clear,min)=>{const r=[];let s=-1,gap=0;
+  for(let i=0;i<n;i++){if(clear(i)){gap++;if(s>=0&&gap>=minGap){r.push([s,i-gap+1]);s=-1}}else{if(s<0)s=i;gap=0}}
+  if(s>=0)r.push([s,n]);return r.filter(([a,b])=>b-a>=min)};
+ const cut=(x0,y0,x1,y1,depth,horiz)=>{
+  const rows=bands(y1-y0,i=>rowClear(y0+i,x0,x1),H*0.04).map(([a,b])=>[y0+a,y0+b]);
+  const cols=bands(x1-x0,i=>colClear(x0+i,y0,y1),W*0.06).map(([a,b])=>[x0+a,x0+b]);
+  if(depth<6&&horiz&&rows.length>1){for(const [a,b] of rows)cut(x0,a,x1,b,depth+1,false);return}
+  if(depth<6&&cols.length>1){const cs=cvRTL()?cols.slice().reverse():cols;for(const [a,b] of cs)cut(a,y0,b,y1,depth+1,true);return}
+  if(depth<6&&!horiz&&rows.length>1){for(const [a,b] of rows)cut(x0,a,x1,b,depth+1,false);return}
+  // a panel: trimmed to what's drawn in it
+  const ys=rows.length?[rows[0][0],rows[rows.length-1][1]]:[y0,y1],xs=cols.length?[cols[0][0],cols[cols.length-1][1]]:[x0,x1];
+  out.push({x:xs[0]/W,y:ys[0]/H,w:(xs[1]-xs[0])/W,h:(ys[1]-ys[0])/H})};
+ cut(0,0,W,H,0,true);
+ const ps=out.filter(p=>p.w*p.h>0.012);
+ return ps.length>=2&&ps.length<=24?ps:[{x:0,y:0,w:1,h:1}]}
+const cvPanelOn=()=>!!RS.cpanel&&RD.cv&&RD.cv.mode!=='strip'&&cvFit()==='page';
+// every panel on the screen, in reading order, as [image, rect in the picture]
+function cvPanelList(){const cv=RD.cv;if(!cv||!cv.box)return [];const ims=[...cv.box.querySelectorAll('img')];if(cvRTL())ims.reverse();
+ const all=[];for(const im of ims){const i=+im.dataset.i;let ps=cv.panels.get(i);
+  if(!ps&&im.complete&&im.naturalWidth){ps=cvFindPanels(im)||[{x:0,y:0,w:1,h:1}];cv.panels.set(i,ps)}
+  for(const p of ps||[{x:0,y:0,w:1,h:1}])all.push([im,p])}
+ return all}
+function cvShowPanel(k,anim=true){const cv=RD.cv;if(!cv)return;const list=cvPanelList();if(!list.length)return;
+ k=Math.max(0,Math.min(list.length-1,k));cv.pi=k;cv.pn=list.length;
+ const [im,p]=list[k];cv.z=1;cv.tx=cv.ty=0;cv.zAnim=false;cvApply();
+ const er=cv.el.getBoundingClientRect(),r=im.getBoundingClientRect();
+ // the drawn picture inside the image box (object-fit: contain)
+ const s=Math.min(r.width/im.naturalWidth,r.height/im.naturalHeight),dw=im.naturalWidth*s,dh=im.naturalHeight*s,ox=r.left+(r.width-dw)/2,oy=r.top+(r.height-dh)/2;
+ const pw=p.w*dw,ph=p.h*dh,cx=ox+(p.x+p.w/2)*dw-(er.left+er.width/2),cy=oy+(p.y+p.h/2)*dh-(er.top+er.height/2);
+ const z=Math.max(1,Math.min(6,Math.min(er.width/pw,er.height/ph)*0.96));
+ cv.z=z;cv.tx=-cx*z;cv.ty=-cy*z;cv.zAnim=anim&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(cvAtEnd())rdEndReached();else $('rdEnd').hidden=true;
+ cv.box.style.transition=cv.zAnim?'transform .32s ease':'none';cv.box.style.transform=`translate(${cv.tx}px,${cv.ty}px) scale(${cv.z})`;cv.el.classList.add('zoomed','panelled');
+ // everything around the panel is dimmed, so the next one doesn't show beside it
+ let m=cv.el.querySelector('.cvmask');if(!m){m=document.createElement('div');m.className='cvmask';m.setAttribute('aria-hidden','true');cv.el.append(m)}
+ const mw=pw*z,mh=ph*z;m.style.transition=cv.zAnim?'all .32s ease':'none';Object.assign(m.style,{left:(er.width-mw)/2+'px',top:(er.height-mh)/2+'px',width:mw+'px',height:mh+'px'});m.hidden=false;
+ rdUpdateChrome()}
+// after a page is drawn in panel view: its first panel (its last, going back)
+async function cvPanelsReady(dir){const cv=RD.cv;if(!cvPanelOn()||!cv.box)return;
+ await Promise.all([...cv.box.querySelectorAll('img')].map(im=>im.decode?im.decode().catch(()=>{}):null));
+ if(!RD.cv||!cvPanelOn())return;cvShowPanel(dir<0?cvPanelList().length-1:0,false)}
+function cvPanelStep(d){const cv=RD.cv;if(!cvPanelOn()||cv.pi==null)return false;
+ const n=cvPanelList().length,k=cv.pi+d;if(k<0||k>=n)return false;cvShowPanel(k);return true}
+function cvSetPanel(on){RS.cpanel=!!on;rdSaveSettings();const cv=RD.cv;if(!cv)return;
+ $('rdPanels').setAttribute('aria-pressed',String(!!on));
+ // the layout changes with it (panel view shows one page at a time), so the page is drawn again
+ cv.pi=null;cv.el.classList.remove('panelled');{const m=cv.el.querySelector('.cvmask');if(m)m.remove()}cvResetZoom(true);cvBuild(true)}
+// a new window size: the same panel, fitted again
+addEventListener('resize',()=>{const cv=RD.cv;if(cv&&cv.pi!=null&&cvPanelOn())requestAnimationFrame(()=>cvShowPanel(cv.pi,false))});

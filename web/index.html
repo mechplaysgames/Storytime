@@ -667,6 +667,17 @@ button.danger{color:var(--acc)}
 .cdbform{display:grid;gap:8px}.cdbform h3{margin:8px 0 0}.cdbform input{width:100%}.cdbform>button.sm{justify-self:start}
 .cdbgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media (max-width:560px){.cdbgrid{grid-template-columns:1fr}}
+/* comics: a series as a stack of issues */
+.gstack{cursor:pointer}
+.gstack .gcw{position:relative}
+.gstk{position:absolute;inset:6px -6px -6px 6px;border-radius:6px;background:color-mix(in srgb,var(--ink) 22%,var(--bg));box-shadow:4px 4px 0 color-mix(in srgb,var(--ink) 12%,var(--bg))}
+.gstack .gcv{position:relative}
+.gcount{position:absolute;top:6px;left:6px;min-width:24px;padding:2px 7px;border-radius:99px;background:var(--acc);color:var(--accInk);font-size:12px;font-weight:700;text-align:center}
+.cserbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:6px 0 14px}
+.cserh{display:grid}.cserh h2{margin:0;font-size:22px}
+.cserbar #cserNext{margin-left:auto}
+/* the Read button and badges sit over a real cover picture, not under it */
+.gread,.gcount,.gcw>.gpct,.gcw>.gbar,.gcw>.gdone{z-index:2}
 /* ===== readability pass: calmer spacing, clearer hierarchy ===== */
 .band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
 header.band{padding-bottom:8px}
@@ -1107,6 +1118,15 @@ body.reading .toast{z-index:70;bottom:78px}
 .audlist button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}.audlist button[aria-current]{font-weight:600;background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .audlist small{color:var(--mut);font-variant-numeric:tabular-nums}
 body.listening .toast{z-index:70;bottom:20px}
+/* comics: the page you'd land on, above the slider; panel view */
+.rdbot{position:relative}
+.rdpeek{position:absolute;bottom:calc(100% + 6px);width:110px;padding:5px;border-radius:8px;background:var(--rd-bg,var(--bg));box-shadow:0 6px 24px #0004;display:grid;gap:3px;justify-items:center;pointer-events:none;z-index:5}
+.rdpeek img{width:100px;height:150px;object-fit:contain;background:color-mix(in srgb,var(--rd-ink,var(--ink)) 8%,transparent);border-radius:4px}
+.rdpeek span{font-size:12px;font-weight:700;color:var(--rd-ink,var(--ink))}
+.cvw.panelled{background:#000}
+#rdPanels[hidden]{display:none}#rdPanels[aria-pressed=true]{color:var(--rd-acc,var(--acc))}
+.cvmask{position:absolute;z-index:2;pointer-events:none;border-radius:2px;box-shadow:0 0 0 200vmax rgba(0,0,0,.94)}
+.cvmask[hidden]{display:none}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1303,7 +1323,8 @@ body.listening .toast{z-index:70;bottom:20px}
   <div class="vbar"><button type="button" class="sm" id="selTog" aria-pressed="false" title="Select books to change many at once">☑ Select</button><div class="vtog" role="group" aria-label="Show books as"><button type="button" data-bv="list" aria-pressed="true">☰ List</button><button type="button" data-bv="grid" aria-pressed="false">▦ Covers</button></div>
   <div class="vtog gsz" role="group" aria-label="Cover size" id="gSize" hidden><button type="button" data-gs="s" aria-label="Small covers" title="Small covers">S</button><button type="button" data-gs="m" aria-label="Medium covers" title="Medium covers">M</button><button type="button" data-gs="l" aria-label="Large covers" title="Large covers">L</button></div><span class="hint vcount" id="vCount"></span></div>
  </div>
- <div class="bgrid" id="bgrid" hidden></div>
+ <div class="cserbar" id="cserBar" hidden><button type="button" class="sm" id="cserBack">‹ All comics</button><div class="cserh"><h2 id="cserName"></h2><span class="hint" id="cserInfo"></span></div><button type="button" class="pri sm" id="cserNext" hidden></button></div>
+<div class="bgrid" id="bgrid" hidden></div>
  <table class="stack"><thead><tr><th>Book</th><th>Genre</th><th>Status</th><th class="sortable" id="rateTh" aria-sort="none">Rating <span class="arr" id="rateArr"></span></th><th class="n">Year</th><th class="n">Pages</th><th>Shelf</th></tr></thead><tbody id="rows"></tbody></table>
  <div class="empty" id="empty" hidden></div>
 </div></main>
@@ -1693,6 +1714,7 @@ body.listening .toast{z-index:70;bottom:20px}
   <button type="button" class="rdib" data-panel="notes" aria-pressed="false" title="Highlights &amp; notes" aria-label="Highlights and notes">✎</button>
   <button type="button" class="rdib" data-panel="marks" aria-pressed="false" title="Bookmarks" aria-label="Bookmarks">⚑</button>
   <button type="button" class="rdib" id="rdSpeak" aria-pressed="false" title="Read aloud (R)" aria-label="Read aloud">🔊</button>
+  <button type="button" class="rdib" id="rdPanels" title="Panel view (V)" aria-label="Panel view" aria-pressed="false" hidden>▦</button>
   <button type="button" class="rdib" id="rdFull" title="Full screen (F)" aria-label="Full screen">⛶</button>
   <button type="button" class="rdib rdaa" id="rdAa" aria-pressed="false" title="Text and layout" aria-label="Text and layout settings"><span>A</span>a</button>
   <button type="button" class="rdib rdmark" id="rdMark" aria-pressed="false" title="Bookmark this page (B)" aria-label="Bookmark this page"></button>
@@ -1707,9 +1729,10 @@ body.listening .toast{z-index:70;bottom:20px}
  </div>
  <div class="rdbar rdbot">
   <span class="rdchap" id="rdChap" data-noi18n></span>
+  <div class="rdpeek" id="rdPeek" hidden aria-hidden="true"><img alt=""><span></span></div>
   <input type="range" id="rdSlider" min="0" max="1000" value="0" aria-label="Place in the book">
   <button type="button" class="rdpct" id="rdPct" title="Go to (G)" aria-label="Go to a page, percentage or chapter">0%</button>
-  <div class="rdinfo"><span id="rdPageInfo"></span><span id="rdTime"></span></div>
+  <div class="rdinfo"><span id="rdPageInfo"></span><span id="rdPanelInfo" hidden></span><span id="rdTime"></span></div>
  </div>
  <aside class="rdpanel" id="rdPanel" hidden>
   <div class="rdtabs" id="rdPanelTabs" role="tablist"><button type="button" role="tab" data-tab="toc">Contents</button><button type="button" role="tab" data-tab="pages">Pages</button><button type="button" role="tab" data-tab="search">Search</button><button type="button" role="tab" data-tab="notes">Notes</button><button type="button" role="tab" data-tab="marks">Bookmarks</button><button type="button" class="rdib" id="rdPanelClose" aria-label="Close panel">✕</button></div>
@@ -2524,7 +2547,18 @@ strings:{
 "comics":"cómics",
 "audiobooks":"audiolibros",
 // ── 2.2.0 places news
-"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Los cómics y los audiolibros tienen ahora su propio lugar: Libros, Cómics y Audiolibros están uno al lado del otro arriba, cada uno con sus listas de Leyendo, TBR y demás."
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Los cómics y los audiolibros tienen ahora su propio lugar: Libros, Cómics y Audiolibros están uno al lado del otro arriba, cada uno con sus listas de Leyendo, TBR y demás.",
+// ── 2.3.0
+"‹ All comics":"‹ Todos los cómics",
+"Panel view":"Vista por viñetas",
+"Panel view (V)":"Vista por viñetas (V)",
+"Panel view (comics)":"Vista por viñetas (cómics)",
+"Panel view: one panel at a time. Tap or use the arrow keys to move on.":"Vista por viñetas: una viñeta cada vez. Toca o usa las flechas para avanzar.",
+"Panel view off.":"Vista por viñetas desactivada.",
+// ── 2.3.0 news
+"Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"Los cómics se ordenan solos por serie y número, y cada serie es una pila en la vista de portadas: ábrela para ver sus números en orden, con el siguiente por leer.",
+"Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"Vista por viñetas para cómics (▦ en el lector, o V): una viñeta cada vez, ampliada para llenar la pantalla, encontrada en la página por sus calles.",
+"Dragging the page slider in a comic shows the page you’d land on.":"Al arrastrar la barra de páginas de un cómic se ve la página a la que llegarías."
 },
 patterns:{
 "{n}nd read":"{}.ª lectura","{n}rd read":"{}.ª lectura","{n}th read":"{}.ª lectura","{n}st read":"{}.ª lectura","right on pace · {n} to go":"justo a tiempo · faltan {}","{n} short":"faltaron {}","Reading goal for {n}:":"Objetivo de lectura para {}:","Books to read in {n}":"Libros para leer en {}",
@@ -2647,7 +2681,17 @@ patterns:{
 "Filled in {n} detail. Check them, then save.":"{} dato completado. Revísalo y guarda.",
 // ── 2.2.0 news,
 // ── 2.2.0 places,
-// ── 2.2.0 places news
+// ── 2.2.0 places news,
+// ── 2.3.0
+"Panel {n} of {n}":"Viñeta {} de {}",
+"{n} issues":"{} números",
+"All {n} read":"Los {} leídos",
+"{n} of {n} read":"{} de {} leídos",
+"{}: {n} issues, {n} read":"{}: {} números, {} leídos",
+"{n} issues · {n} read":"{} números · {} leídos",
+"{n} issue · {n} read":"{} número · {} leídos",
+"📖 Read {}":"📖 Leer {}",
+// ── 2.3.0 news
 
 }};
 // Russian. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
@@ -3240,7 +3284,18 @@ strings:{
 "comics":"комиксы",
 "audiobooks":"аудиокниги",
 // ── 2.2.0 places news
-"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"У комиксов и аудиокниг теперь своё место: Книги, Комиксы и Аудиокниги стоят рядом наверху, и у каждого свои списки «Читаю», TBR и остальные."
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"У комиксов и аудиокниг теперь своё место: Книги, Комиксы и Аудиокниги стоят рядом наверху, и у каждого свои списки «Читаю», TBR и остальные.",
+// ── 2.3.0
+"‹ All comics":"‹ Все комиксы",
+"Panel view":"Просмотр по панелям",
+"Panel view (V)":"Просмотр по панелям (V)",
+"Panel view (comics)":"Просмотр по панелям (комиксы)",
+"Panel view: one panel at a time. Tap or use the arrow keys to move on.":"Просмотр по панелям: по одной панели. Нажимайте или используйте стрелки, чтобы идти дальше.",
+"Panel view off.":"Просмотр по панелям выключен.",
+// ── 2.3.0 news
+"Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"Комиксы сами сортируются по серии и номеру, а каждая серия — стопка в режиме обложек: откройте её, чтобы увидеть выпуски по порядку и следующий к прочтению.",
+"Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"Просмотр по панелям для комиксов (▦ в читалке или V): по одной панели, во весь экран; панели находятся по просветам на странице.",
+"Dragging the page slider in a comic shows the page you’d land on.":"Если тянуть ползунок страниц в комиксе, видно страницу, на которую попадёте."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
@@ -3363,7 +3418,17 @@ patterns:{
 "Filled in {n} detail. Check them, then save.":"Дополнено данных: {}. Проверьте их и сохраните.",
 // ── 2.2.0 news,
 // ── 2.2.0 places,
-// ── 2.2.0 places news
+// ── 2.2.0 places news,
+// ── 2.3.0
+"Panel {n} of {n}":"Панель {} из {}",
+"{n} issues":"Выпусков: {}",
+"All {n} read":"Прочитаны все {}",
+"{n} of {n} read":"Прочитано {} из {}",
+"{}: {n} issues, {n} read":"{}: выпусков: {}, прочитано: {}",
+"{n} issues · {n} read":"Выпусков: {} · прочитано: {}",
+"{n} issue · {n} read":"Выпусков: {} · прочитано: {}",
+"📖 Read {}":"📖 Читать {}",
+// ── 2.3.0 news
 
 }};
 // French. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
@@ -3960,7 +4025,18 @@ strings:{
 "comics":"BD",
 "audiobooks":"livres audio",
 // ── 2.2.0 places news
-"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Les BD et les livres audio ont maintenant leur propre place : Livres, BD et Livres audio sont côte à côte en haut, chacun avec ses listes En cours, À lire et les autres."
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Les BD et les livres audio ont maintenant leur propre place : Livres, BD et Livres audio sont côte à côte en haut, chacun avec ses listes En cours, À lire et les autres.",
+// ── 2.3.0
+"‹ All comics":"‹ Toutes les BD",
+"Panel view":"Vue case par case",
+"Panel view (V)":"Vue case par case (V)",
+"Panel view (comics)":"Vue case par case (BD)",
+"Panel view: one panel at a time. Tap or use the arrow keys to move on.":"Vue case par case : une case à la fois. Touchez ou utilisez les flèches pour avancer.",
+"Panel view off.":"Vue case par case désactivée.",
+// ── 2.3.0 news
+"Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"Les BD se trient d’elles-mêmes par série et numéro, et chaque série est une pile dans la vue Couvertures : ouvrez-la pour voir ses numéros dans l’ordre, avec le prochain à lire.",
+"Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"Vue case par case pour les BD (▦ dans le lecteur, ou V) : une case à la fois, agrandie à tout l’écran, repérée dans la page grâce aux gouttières.",
+"Dragging the page slider in a comic shows the page you’d land on.":"En faisant glisser la barre de pages d’une BD, vous voyez la page où vous arriverez."
 },
 patterns:{
 "{n}nd read":"{}e lecture","{n}rd read":"{}e lecture","{n}th read":"{}e lecture","{n}st read":"{}e lecture","right on pace · {n} to go":"pile dans les temps · encore {}","{n} short":"il en manquait {}","Reading goal for {n}:":"Objectif de lecture pour {} :","Books to read in {n}":"Livres à lire en {}",
@@ -4083,7 +4159,17 @@ patterns:{
 "Filled in {n} detail. Check them, then save.":"{} info complétée. Vérifiez-la, puis enregistrez.",
 // ── 2.2.0 news,
 // ── 2.2.0 places,
-// ── 2.2.0 places news
+// ── 2.2.0 places news,
+// ── 2.3.0
+"Panel {n} of {n}":"Case {} sur {}",
+"{n} issues":"{} numéros",
+"All {n} read":"Les {} lus",
+"{n} of {n} read":"{} lus sur {}",
+"{}: {n} issues, {n} read":"{} : {} numéros, {} lus",
+"{n} issues · {n} read":"{} numéros · {} lus",
+"{n} issue · {n} read":"{} numéro · {} lus",
+"📖 Read {}":"📖 Lire {}",
+// ── 2.3.0 news
 
 }};
 // German. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
@@ -4680,7 +4766,18 @@ strings:{
 "comics":"Comics",
 "audiobooks":"Hörbücher",
 // ── 2.2.0 places news
-"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Comics und Hörbücher haben jetzt ihren eigenen Platz: Bücher, Comics und Hörbücher stehen oben nebeneinander, jeweils mit eigenen Listen wie Lese ich, TBR und den anderen."
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Comics und Hörbücher haben jetzt ihren eigenen Platz: Bücher, Comics und Hörbücher stehen oben nebeneinander, jeweils mit eigenen Listen wie Lese ich, TBR und den anderen.",
+// ── 2.3.0
+"‹ All comics":"‹ Alle Comics",
+"Panel view":"Panel-Ansicht",
+"Panel view (V)":"Panel-Ansicht (V)",
+"Panel view (comics)":"Panel-Ansicht (Comics)",
+"Panel view: one panel at a time. Tap or use the arrow keys to move on.":"Panel-Ansicht: ein Panel nach dem anderen. Tippe oder nutze die Pfeiltasten zum Weiterlesen.",
+"Panel view off.":"Panel-Ansicht aus.",
+// ── 2.3.0 news
+"Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"Comics sortieren sich selbst nach Serie und Heftnummer, und jede Serie ist in der Cover-Ansicht ein Stapel: Öffne ihn, um die Hefte der Reihe nach zu sehen, mit dem nächsten zum Lesen.",
+"Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"Panel-Ansicht für Comics (▦ im Reader oder V): ein Panel nach dem anderen, bildschirmfüllend vergrößert, in der Seite anhand der Zwischenräume gefunden.",
+"Dragging the page slider in a comic shows the page you’d land on.":"Beim Ziehen des Seitenreglers in einem Comic siehst du die Seite, auf der du landest."
 },
 patterns:{
 "{n}nd read":"{}. Lektüre","{n}rd read":"{}. Lektüre","{n}th read":"{}. Lektüre","{n}st read":"{}. Lektüre","right on pace · {n} to go":"genau im Plan · noch {}","{n} short":"{} zu wenig","Reading goal for {n}:":"Leseziel für {}:","Books to read in {n}":"Bücher, die du {} lesen willst",
@@ -4803,7 +4900,17 @@ patterns:{
 "Filled in {n} detail. Check them, then save.":"{} Detail ergänzt. Prüfe es und speichere dann.",
 // ── 2.2.0 news,
 // ── 2.2.0 places,
-// ── 2.2.0 places news
+// ── 2.2.0 places news,
+// ── 2.3.0
+"Panel {n} of {n}":"Panel {} von {}",
+"{n} issues":"{} Hefte",
+"All {n} read":"Alle {} gelesen",
+"{n} of {n} read":"{} von {} gelesen",
+"{}: {n} issues, {n} read":"{}: {} Hefte, {} gelesen",
+"{n} issues · {n} read":"{} Hefte · {} gelesen",
+"{n} issue · {n} read":"{} Heft · {} gelesen",
+"📖 Read {}":"📖 {} lesen",
+// ── 2.3.0 news
 
 }};
 // Portuguese (Brazil). Machine-made with Claude and not yet checked by a native speaker: corrections are very
@@ -5400,7 +5507,18 @@ strings:{
 "comics":"quadrinhos",
 "audiobooks":"audiolivros",
 // ── 2.2.0 places news
-"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Quadrinhos e audiolivros agora têm o próprio lugar: Livros, Quadrinhos e Audiolivros ficam lado a lado no alto, cada um com suas listas de Lendo, TBR e as outras."
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Quadrinhos e audiolivros agora têm o próprio lugar: Livros, Quadrinhos e Audiolivros ficam lado a lado no alto, cada um com suas listas de Lendo, TBR e as outras.",
+// ── 2.3.0
+"‹ All comics":"‹ Todos os quadrinhos",
+"Panel view":"Visão por quadro",
+"Panel view (V)":"Visão por quadro (V)",
+"Panel view (comics)":"Visão por quadro (quadrinhos)",
+"Panel view: one panel at a time. Tap or use the arrow keys to move on.":"Visão por quadro: um quadro de cada vez. Toque ou use as setas para avançar.",
+"Panel view off.":"Visão por quadro desligada.",
+// ── 2.3.0 news
+"Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"Os quadrinhos se ordenam sozinhos por série e número, e cada série vira uma pilha na visão de capas: abra para ver as edições em ordem, com a próxima a ler.",
+"Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"Visão por quadro para quadrinhos (▦ no leitor, ou V): um quadro de cada vez, ampliado para encher a tela, encontrado na página pelas sarjetas.",
+"Dragging the page slider in a comic shows the page you’d land on.":"Arrastar a barra de páginas de um quadrinho mostra a página em que você vai cair."
 },
 patterns:{
 "{n}nd read":"{}ª leitura","{n}rd read":"{}ª leitura","{n}th read":"{}ª leitura","{n}st read":"{}ª leitura","right on pace · {n} to go":"no ritmo certo · faltam {}","{n} short":"faltaram {}","Reading goal for {n}:":"Meta de leitura para {}:","Books to read in {n}":"Livros para ler em {}",
@@ -5523,7 +5641,17 @@ patterns:{
 "Filled in {n} detail. Check them, then save.":"{} dado preenchido. Confira e salve.",
 // ── 2.2.0 news,
 // ── 2.2.0 places,
-// ── 2.2.0 places news
+// ── 2.2.0 places news,
+// ── 2.3.0
+"Panel {n} of {n}":"Quadro {} de {}",
+"{n} issues":"{} edições",
+"All {n} read":"Todas as {} lidas",
+"{n} of {n} read":"{} de {} lidas",
+"{}: {n} issues, {n} read":"{}: {} edições, {} lidas",
+"{n} issues · {n} read":"{} edições · {} lidas",
+"{n} issue · {n} read":"{} edição · {} lidas",
+"📖 Read {}":"📖 Ler {}",
+// ── 2.3.0 news
 
 }};
 // Italian. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
@@ -6115,7 +6243,18 @@ strings:{
 "comics":"fumetti",
 "audiobooks":"audiolibri",
 // ── 2.2.0 places news
-"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Fumetti e audiolibri ora hanno il loro posto: Libri, Fumetti e Audiolibri stanno uno accanto all’altro in alto, ciascuno con le sue liste In lettura, TBR e le altre."
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Fumetti e audiolibri ora hanno il loro posto: Libri, Fumetti e Audiolibri stanno uno accanto all’altro in alto, ciascuno con le sue liste In lettura, TBR e le altre.",
+// ── 2.3.0
+"‹ All comics":"‹ Tutti i fumetti",
+"Panel view":"Vista per vignette",
+"Panel view (V)":"Vista per vignette (V)",
+"Panel view (comics)":"Vista per vignette (fumetti)",
+"Panel view: one panel at a time. Tap or use the arrow keys to move on.":"Vista per vignette: una vignetta alla volta. Tocca o usa le frecce per andare avanti.",
+"Panel view off.":"Vista per vignette disattivata.",
+// ── 2.3.0 news
+"Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"I fumetti si ordinano da soli per serie e numero, e ogni serie è una pila nella vista Copertine: aprila per vedere i numeri in ordine, con il prossimo da leggere.",
+"Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"Vista per vignette per i fumetti (▦ nel lettore, o V): una vignetta alla volta, ingrandita a tutto schermo, trovata nella pagina grazie agli spazi bianchi.",
+"Dragging the page slider in a comic shows the page you’d land on.":"Trascinando la barra delle pagine di un fumetto vedi la pagina in cui arriverai."
 },
 patterns:{
 "{n}nd read":"{}ª lettura","{n}rd read":"{}ª lettura","{n}th read":"{}ª lettura","{n}st read":"{}ª lettura","right on pace · {n} to go":"in pari col ritmo · ne mancano {}","{n} short":"ne mancano {}","Reading goal for {n}:":"Obiettivo di lettura per il {}:","Books to read in {n}":"Libri da leggere nel {}",
@@ -6238,7 +6377,17 @@ patterns:{
 "Filled in {n} detail. Check them, then save.":"{} dato completato. Controllalo, poi salva.",
 // ── 2.2.0 news,
 // ── 2.2.0 places,
-// ── 2.2.0 places news
+// ── 2.2.0 places news,
+// ── 2.3.0
+"Panel {n} of {n}":"Vignetta {} di {}",
+"{n} issues":"{} numeri",
+"All {n} read":"Tutti i {} letti",
+"{n} of {n} read":"{} di {} letti",
+"{}: {n} issues, {n} read":"{}: {} numeri, {} letti",
+"{n} issues · {n} read":"{} numeri · {} letti",
+"{n} issue · {n} read":"{} numero · {} letti",
+"📖 Read {}":"📖 Leggi {}",
+// ── 2.3.0 news
 
 }};
 // Japanese. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
@@ -6830,7 +6979,18 @@ strings:{
 "comics":"コミック",
 "audiobooks":"オーディオブック",
 // ── 2.2.0 places news
-"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"コミックとオーディオブックに専用の場所ができました。上部に本・コミック・オーディオブックが並び、それぞれに読書中・積読などのリストがあります。"
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"コミックとオーディオブックに専用の場所ができました。上部に本・コミック・オーディオブックが並び、それぞれに読書中・積読などのリストがあります。",
+// ── 2.3.0
+"‹ All comics":"‹ すべてのコミック",
+"Panel view":"コマ表示",
+"Panel view (V)":"コマ表示 (V)",
+"Panel view (comics)":"コマ表示（コミック）",
+"Panel view: one panel at a time. Tap or use the arrow keys to move on.":"コマ表示：1 コマずつ表示します。タップするか矢印キーで進みます。",
+"Panel view off.":"コマ表示をオフにしました。",
+// ── 2.3.0 news
+"Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"コミックはシリーズと号数で自動的に並び、表紙表示ではシリーズごとに 1 つの山になります。開くと号が順番に並び、次に読む号もわかります。",
+"Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"コミックのコマ表示（リーダーの ▦ か V）：1 コマずつ画面いっぱいに拡大します。コマはページの余白から見つけます。",
+"Dragging the page slider in a comic shows the page you’d land on.":"コミックでページのスライダーを動かすと、移動先のページが見えます。"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",
@@ -6953,7 +7113,17 @@ patterns:{
 "Filled in {n} detail. Check them, then save.":"{} 件の情報を入力しました。確認してから保存してください。",
 // ── 2.2.0 news,
 // ── 2.2.0 places,
-// ── 2.2.0 places news
+// ── 2.2.0 places news,
+// ── 2.3.0
+"Panel {n} of {n}":"コマ {} / {}",
+"{n} issues":"{} 号",
+"All {n} read":"{} 号すべて読了",
+"{n} of {n} read":"{} / {} 号読了",
+"{}: {n} issues, {n} read":"{}：{} 号、{} 号読了",
+"{n} issues · {n} read":"{} 号 · {} 号読了",
+"{n} issue · {n} read":"{} 号 · {} 号読了",
+"📖 Read {}":"📖 {} を読む",
+// ── 2.3.0 news
 
 }};
 // Chinese (Simplified). Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
@@ -7545,7 +7715,18 @@ strings:{
 "comics":"漫画",
 "audiobooks":"有声书",
 // ── 2.2.0 places news
-"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"漫画和有声书现在各有自己的位置：顶部并排显示书、漫画和有声书，各自有在读、待读等列表。"
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"漫画和有声书现在各有自己的位置：顶部并排显示书、漫画和有声书，各自有在读、待读等列表。",
+// ── 2.3.0
+"‹ All comics":"‹ 全部漫画",
+"Panel view":"分格浏览",
+"Panel view (V)":"分格浏览 (V)",
+"Panel view (comics)":"分格浏览（漫画）",
+"Panel view: one panel at a time. Tap or use the arrow keys to move on.":"分格浏览：一次看一格。点按或用方向键继续。",
+"Panel view off.":"已关闭分格浏览。",
+// ── 2.3.0 news
+"Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"漫画会自动按系列和期号排序，封面视图里每个系列是一摞：打开就能按顺序看各期，还有下一期可读。",
+"Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"漫画分格浏览（阅读器里的 ▦ 或 V）：一次一格，放大到全屏，按页面上的格间空白找出每一格。",
+"Dragging the page slider in a comic shows the page you’d land on.":"拖动漫画的页面滑块时，会显示你将跳到的那一页。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",
@@ -7668,7 +7849,17 @@ patterns:{
 "Filled in {n} detail. Check them, then save.":"已填写 {} 项信息。请检查后保存。",
 // ── 2.2.0 news,
 // ── 2.2.0 places,
-// ── 2.2.0 places news
+// ── 2.2.0 places news,
+// ── 2.3.0
+"Panel {n} of {n}":"第 {} 格，共 {} 格",
+"{n} issues":"{} 期",
+"All {n} read":"{} 期全部读完",
+"{n} of {n} read":"已读 {} / {} 期",
+"{}: {n} issues, {n} read":"{}：{} 期，已读 {} 期",
+"{n} issues · {n} read":"{} 期 · 已读 {} 期",
+"{n} issue · {n} read":"{} 期 · 已读 {} 期",
+"📖 Read {}":"📖 阅读 {}",
+// ── 2.3.0 news
 
 }};
 // Korean. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
@@ -8260,7 +8451,18 @@ strings:{
 "comics":"만화",
 "audiobooks":"오디오북",
 // ── 2.2.0 places news
-"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"만화와 오디오북에 이제 각자의 자리가 생겼어요. 위쪽에 책, 만화, 오디오북이 나란히 있고, 각각 읽는 중, 읽을 책 등 목록이 따로 있어요."
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"만화와 오디오북에 이제 각자의 자리가 생겼어요. 위쪽에 책, 만화, 오디오북이 나란히 있고, 각각 읽는 중, 읽을 책 등 목록이 따로 있어요.",
+// ── 2.3.0
+"‹ All comics":"‹ 모든 만화",
+"Panel view":"칸 보기",
+"Panel view (V)":"칸 보기 (V)",
+"Panel view (comics)":"칸 보기(만화)",
+"Panel view: one panel at a time. Tap or use the arrow keys to move on.":"칸 보기: 한 번에 한 칸씩 봐요. 탭하거나 화살표 키로 넘기세요.",
+"Panel view off.":"칸 보기를 껐어요.",
+// ── 2.3.0 news
+"Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"만화는 시리즈와 호수로 알아서 정렬되고, 표지 보기에서는 시리즈마다 한 묶음이 돼요. 열면 호가 순서대로 나오고 다음에 읽을 호도 보여요.",
+"Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"만화 칸 보기(리더의 ▦ 또는 V): 한 번에 한 칸씩 화면 가득 확대해요. 칸은 페이지의 여백으로 찾아요.",
+"Dragging the page slider in a comic shows the page you’d land on.":"만화에서 페이지 슬라이더를 끌면 이동할 페이지가 보여요."
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",
@@ -8383,7 +8585,17 @@ patterns:{
 "Filled in {n} detail. Check them, then save.":"정보 {}개를 채웠어요. 확인한 다음 저장하세요.",
 // ── 2.2.0 news,
 // ── 2.2.0 places,
-// ── 2.2.0 places news
+// ── 2.2.0 places news,
+// ── 2.3.0
+"Panel {n} of {n}":"{}/{}칸",
+"{n} issues":"{}호",
+"All {n} read":"{}호 모두 읽음",
+"{n} of {n} read":"{}호 읽음 (전체 {}호)",
+"{}: {n} issues, {n} read":"{}: {}호, {}호 읽음",
+"{n} issues · {n} read":"{}호 · {}호 읽음",
+"{n} issue · {n} read":"{}호 · {}호 읽음",
+"📖 Read {}":"📖 {} 읽기",
+// ── 2.3.0 news
 
 }};
 // Polish. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
@@ -8975,7 +9187,18 @@ strings:{
 "comics":"komiksy",
 "audiobooks":"audiobooki",
 // ── 2.2.0 places news
-"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Komiksy i audiobooki mają teraz własne miejsce: Książki, Komiksy i Audiobooki są obok siebie na górze, każde z własnymi listami Czytam, TBR i pozostałymi."
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Komiksy i audiobooki mają teraz własne miejsce: Książki, Komiksy i Audiobooki są obok siebie na górze, każde z własnymi listami Czytam, TBR i pozostałymi.",
+// ── 2.3.0
+"‹ All comics":"‹ Wszystkie komiksy",
+"Panel view":"Widok kadrów",
+"Panel view (V)":"Widok kadrów (V)",
+"Panel view (comics)":"Widok kadrów (komiksy)",
+"Panel view: one panel at a time. Tap or use the arrow keys to move on.":"Widok kadrów: jeden kadr naraz. Stuknij lub użyj strzałek, by przejść dalej.",
+"Panel view off.":"Widok kadrów wyłączony.",
+// ── 2.3.0 news
+"Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"Komiksy same sortują się według serii i numeru, a każda seria to stos w widoku okładek: otwórz go, by zobaczyć zeszyty po kolei, z kolejnym do przeczytania.",
+"Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"Widok kadrów w komiksach (▦ w czytniku albo V): jeden kadr naraz, powiększony na cały ekran, znaleziony na stronie po odstępach między kadrami.",
+"Dragging the page slider in a comic shows the page you’d land on.":"Przeciąganie suwaka stron w komiksie pokazuje stronę, na którą trafisz."
 },
 patterns:{
 "{n}nd read":"{}. czytanie","{n}rd read":"{}. czytanie","{n}th read":"{}. czytanie","{n}st read":"{}. czytanie","right on pace · {n} to go":"zgodnie z tempem · zostało {}","{n} short":"brakuje {}","Reading goal for {n}:":"Cel czytelniczy na {}:","Books to read in {n}":"Książki do przeczytania w {}",
@@ -9098,7 +9321,17 @@ patterns:{
 "Filled in {n} detail. Check them, then save.":"Uzupełnione dane: {}. Sprawdź je, a potem zapisz.",
 // ── 2.2.0 news,
 // ── 2.2.0 places,
-// ── 2.2.0 places news
+// ── 2.2.0 places news,
+// ── 2.3.0
+"Panel {n} of {n}":"Kadr {} z {}",
+"{n} issues":"Zeszyty: {}",
+"All {n} read":"Przeczytane wszystkie: {}",
+"{n} of {n} read":"Przeczytane: {} z {}",
+"{}: {n} issues, {n} read":"{}: zeszyty: {}, przeczytane: {}",
+"{n} issues · {n} read":"Zeszyty: {} · przeczytane: {}",
+"{n} issue · {n} read":"Zeszyty: {} · przeczytane: {}",
+"📖 Read {}":"📖 Czytaj {}",
+// ── 2.3.0 news
 
 }};
 // Dutch. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
@@ -9690,7 +9923,18 @@ strings:{
 "comics":"strips",
 "audiobooks":"luisterboeken",
 // ── 2.2.0 places news
-"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Strips en luisterboeken hebben nu hun eigen plek: Boeken, Strips en Luisterboeken staan bovenaan naast elkaar, elk met eigen lijsten zoals Aan het lezen, TBR en de rest."
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Strips en luisterboeken hebben nu hun eigen plek: Boeken, Strips en Luisterboeken staan bovenaan naast elkaar, elk met eigen lijsten zoals Aan het lezen, TBR en de rest.",
+// ── 2.3.0
+"‹ All comics":"‹ Alle strips",
+"Panel view":"Paneelweergave",
+"Panel view (V)":"Paneelweergave (V)",
+"Panel view (comics)":"Paneelweergave (strips)",
+"Panel view: one panel at a time. Tap or use the arrow keys to move on.":"Paneelweergave: één paneel tegelijk. Tik of gebruik de pijltjestoetsen om verder te gaan.",
+"Panel view off.":"Paneelweergave uit.",
+// ── 2.3.0 news
+"Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"Strips sorteren zichzelf op serie en nummer, en elke serie is een stapel in de coverweergave: open hem om de nummers op volgorde te zien, met het volgende om te lezen.",
+"Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"Paneelweergave voor strips (▦ in de lezer, of V): één paneel tegelijk, vergroot tot schermvullend, in de pagina gevonden aan de witruimtes.",
+"Dragging the page slider in a comic shows the page you’d land on.":"Als je de paginaschuif van een strip versleept, zie je de pagina waar je uitkomt."
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",
@@ -9813,7 +10057,17 @@ patterns:{
 "Filled in {n} detail. Check them, then save.":"{} gegeven aangevuld. Controleer het en sla dan op.",
 // ── 2.2.0 news,
 // ── 2.2.0 places,
-// ── 2.2.0 places news
+// ── 2.2.0 places news,
+// ── 2.3.0
+"Panel {n} of {n}":"Paneel {} van {}",
+"{n} issues":"{} nummers",
+"All {n} read":"Alle {} gelezen",
+"{n} of {n} read":"{} van {} gelezen",
+"{}: {n} issues, {n} read":"{}: {} nummers, {} gelezen",
+"{n} issues · {n} read":"{} nummers · {} gelezen",
+"{n} issue · {n} read":"{} nummer · {} gelezen",
+"📖 Read {}":"📖 {} lezen",
+// ── 2.3.0 news
 
 }};
 {
@@ -10130,6 +10384,7 @@ function view(){
  if(q)list=list.filter(b=>[b.title,b.author,b.isbn,b.notes,b.publisher,b.location,b.genre,b.lentTo,b.series,...(b.tags||[]),...(b.moods||[]),b.pace?b.pace+' pace':''].join(' ').toLowerCase().includes(q));
  if(fs)list=list.filter(b=>b.status===fs);
  renderKinds();if(kindOn)list=list.filter(b=>bookKind(b)===libKind);
+ if(comicSer&&comicPlace())list=list.filter(b=>b.series&&serKey(b.series)===serKey(comicSer));
  if(fg)list=list.filter(b=>b.genre===fg);
  const by={due:(a,b)=>(!a.lentDue)-(!b.lentDue)||String(a.lentDue).localeCompare(String(b.lentDue))||a.title.localeCompare(b.title),series:(a,b)=>(!a.series)-(!b.series)||serKey(a.series).localeCompare(serKey(b.series))||(a.seriesN??999)-(b.seriesN??999)||a.title.localeCompare(b.title),title:(a,b)=>a.title.localeCompare(b.title),author:(a,b)=>(a.author.split(' ').pop()||'').localeCompare(b.author.split(' ').pop()||'')||a.title.localeCompare(b.title),
   year:(a,b)=>(b.year||0)-(a.year||0),rating:(a,b)=>(b.rating||-1)-(a.rating||-1)||a.title.localeCompare(b.title),ratingAsc:(a,b)=>(a.rating||9)-(b.rating||9)||a.title.localeCompare(b.title),pages:(a,b)=>(b.pages||0)-(a.pages||0),finished:(a,b)=>String(b.finished||'').localeCompare(String(a.finished||''))||a.title.localeCompare(b.title),added:(a,b)=>String(b.added).localeCompare(String(a.added))};
@@ -10141,14 +10396,15 @@ function renderGrid(list){
  g.hidden=!grid;$('rows').closest('table').hidden=grid;$('gSize').hidden=!grid;g.dataset.gs=gsize;
  document.querySelectorAll('[data-bv]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bv===bview)));
  document.querySelectorAll('[data-gs]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gs===gsize)));
- if(!grid){g.innerHTML='';return}
- g.innerHTML=list.slice(0,gridN).map(gridHTML).join('')+moreMark('grid',list.length-gridN);watchMore();
+ if(!grid){g.innerHTML='';drawSerBar();return}
+ drawSerBar();const items=comicStacks(list);
+ g.innerHTML=items.slice(0,gridN).map(x=>x.stack?stackHTML(x):gridHTML(x)).join('')+moreMark('grid',items.length-gridN);watchMore();
 }
 document.querySelector('.bookspg .tools').addEventListener('click',e=>{
- const v=e.target.closest('[data-bv]');if(v){bview=v.dataset.bv;try{localStorage.setItem(LS+'-bview',bview)}catch(err){}render();return}
+ const v=e.target.closest('[data-bv]');if(v){bview=v.dataset.bv;try{localStorage.setItem(comicPlace()?LS+'-bview-comic':LS+'-bview',bview)}catch(err){}render();return}
  const z=e.target.closest('[data-gs]');if(z){gsize=z.dataset.gs;try{localStorage.setItem(LS+'-gsize',gsize)}catch(err){}renderGrid(view())}});
-$('bgrid').addEventListener('click',e=>{const c=e.target.closest('.gc');if(!c)return;if(selMode){e.preventDefault();toggleSel(c.dataset.id);return}if(e.target.closest('[data-read]')){e.stopPropagation();openReader(c.dataset.id);return}openBook(c.dataset.id)});
-$('bgrid').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('gc')){e.preventDefault();openBook(e.target.dataset.id)}});
+$('bgrid').addEventListener('click',e=>{const st=e.target.closest('[data-stack]');if(st){openComicSeries(st.dataset.stack);return}const c=e.target.closest('.gc');if(!c)return;if(selMode){e.preventDefault();toggleSel(c.dataset.id);return}if(e.target.closest('[data-read]')){e.stopPropagation();openReader(c.dataset.id);return}openBook(c.dataset.id)});
+$('bgrid').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('gc')){e.preventDefault();if(e.target.dataset.stack)openComicSeries(e.target.dataset.stack);else openBook(e.target.dataset.id)}});
 /* big libraries: the list, the grid and the shelf are drawn in chunks; more appear as you scroll to the end */
 const CHUNK=200;let curList=[],curKey='',rowsN=CHUNK,gridN=CHUNK,shelfN=100;
 const moreIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)showMore(e.target.dataset.more)}),{rootMargin:'600px 0px'}):null;
@@ -10209,7 +10465,7 @@ function render(){
  const gsel=$('genre'),gcur=gsel.value;
  gsel.innerHTML='<option value="">—</option>'+GENRES.map(g=>`<option>${esc(g)}</option>`).join('');gsel.value=GENRE_SET.has(gcur)?gcur:'';
  const list=view();curList=list;
- {const k=[$('q').value,$('fStatus').value,$('fGenre').value,$('fTag').value,$('sort').value,libTab,libKind,bview].join('\u0001');if(k!==curKey){curKey=k;rowsN=gridN=CHUNK;shelfN=shelfOpen?CHUNK:100}}
+ {const k=[$('q').value,$('fStatus').value,$('fGenre').value,$('fTag').value,$('sort').value,libTab,libKind,bview,comicSer].join('\u0001');if(k!==curKey){curKey=k;rowsN=gridN=CHUNK;shelfN=shelfOpen?CHUNK:100}}
  const small=matchMedia('(max-width:600px)').matches;
  // face-out covers; a progress badge sits in the top-right corner of books in progress
  $('shelf').innerHTML=list.length?list.slice(0,shelfN).map(shelfHTML).join('')+moreMark('shelf',list.length-shelfN)
@@ -10714,7 +10970,6 @@ let qT=0;$('q').addEventListener('input',()=>{clearTimeout(qT);if(books.size>150
 // clicking a tag on a book shows every book with that tag
 $('rows').addEventListener('click',e=>{const t=e.target.closest('[data-tag]');if(!t)return;e.stopPropagation();$('fTag').value=t.dataset.tag;if($('fTag').value!==t.dataset.tag){$('fTag').insertAdjacentHTML('beforeend',`<option>${esc(t.dataset.tag)}</option>`);$('fTag').value=t.dataset.tag}render();$('fTag').scrollIntoView({block:'nearest'})},true);
 try{const s=localStorage.getItem(LS+'-sort');if(s)$('sort').value=s}catch(e){}
-$('sort').addEventListener('change',()=>{try{localStorage.setItem(LS+'-sort',$('sort').value)}catch(e){}});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(render,150)});
 
 let actFn=null;
@@ -13875,7 +14130,7 @@ function route(){
  const view=hk?'books':h==='#for-you'?'rec':h==='#discover'?'discover':h==='#new-releases'?'new':h==='#top-5'?'top':h==='#years'?'years':h==='#authors'?'authors':h==='#publishers'?'publishers':h==='#calendar'?'cal':'books';
  curView=view; // set first: the panels drawn below depend on which page is showing
  // the Library page is home; #reading, #tbr and the other tabs open it on that tab
- if(view==='books'){const nt=LTABS.some(x=>x[0]===t)?t:'library';if(nt!==libTab||!route.done){libTab=nt;route.done=true;applyLibTab()}else if(kindMoved)render()}
+ if(view==='books'){const nt=LTABS.some(x=>x[0]===t)?t:'library';if(nt!==libTab||!route.done){libTab=nt;route.done=true;applyLibTab()}else if(kindMoved)applyLibTab()}
  else if(!route.done){route.done=true;applyLibTab()}
  document.querySelectorAll('.books').forEach(el=>el.classList.toggle('offpage',view!=='books'));
  libPanels();
@@ -13924,12 +14179,11 @@ function renderTabs(){
 function applyLibTab(){
  const t=LTABS.find(x=>x[0]===libTab)||LTABS[0],all=t[0]==='library';
  $('fStatus').value=t[2]&&t[2][0]!=='#'?t[2]:'';
- // the list sorts by what matters for the tab, unless you've picked a sort yourself
- if(!userSorted)$('sort').value=libTab==='read'?'finished':libTab==='lent'?'due':libTab==='tbr'?'added':'added';
+ // the list sorts by what matters for the tab (series order in Comics), unless you've picked a sort yourself for this place
+ renderKinds();$('sort').value=placeSort(libTab);bview=placeView();comicSer='';
  render();
 }
-let userSorted=false;try{userSorted=!!localStorage.getItem(LS+'-sort')}catch(e){}
-$('sort').addEventListener('change',()=>{userSorted=true});
+$('sort').addEventListener('change',()=>{try{localStorage.setItem(SORT_KEY(),$('sort').value)}catch(e){}});
 
 /* ---------- smart search: understands plain-English filters + full-text across everything ---------- */
 const nrm=s=>String(s??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -14115,6 +14369,44 @@ $('sRes').addEventListener('click',async e=>{
   if(status==='tbr')b.queue=endOfQueue();
   fa.disabled=true;try{await put(newId(),b);toast(`Added “${b.title}” — ${STATUS[status]}.`);runSearch()}catch(err){fa.disabled=false;toast('Could not add it.')}}
 });
+/* ---------- Comics: issues in series order, each series one stack you open ---------- */
+// In Comics the list sorts by series and issue number unless you pick another order (Books keeps its own),
+// and the covers view shows each series as a stack: its next unread issue on top, how many you've read.
+let comicSer='';
+const comicPlace=()=>kindOn&&libKind==='comic';
+const SORT_KEY=()=>comicPlace()?LS+'-sort-comic':LS+'-sort';
+function placeSort(tab){
+ if(comicPlace()){let s='';try{s=localStorage.getItem(LS+'-sort-comic')||''}catch(e){}return s||(tab==='read'?'finished':'series')}
+ let s='';try{s=localStorage.getItem(LS+'-sort')||''}catch(e){}
+ return s||(tab==='read'?'finished':tab==='lent'?'due':'added')}
+function placeView(){let v='';try{v=localStorage.getItem(comicPlace()?LS+'-bview-comic':LS+'-bview')||''}catch(e){}return v||(comicPlace()?'grid':'list')}
+// the stacks: series with two or more issues here become one card each, in series order; the rest stay as they are
+function comicStacks(list){
+ if(!comicPlace()||comicSer||$('sort').value!=='series'||$('q').value.trim()||$('fGenre').value||$('fTag').value||selMode)return list;
+ const groups=new Map();for(const b of list)if(b.series){const k=serKey(b.series);(groups.get(k)||groups.set(k,[]).get(k)).push(b)}
+ const out=[],done=new Set();
+ for(const b of list){
+  const k=b.series?serKey(b.series):'',g=k&&groups.get(k);
+  if(!g||g.length<2){out.push(b);continue}
+  if(done.has(k))continue;done.add(k);
+  const items=g.slice().sort((x,y)=>(x.seriesN??999)-(y.seriesN??999)||x.title.localeCompare(y.title));
+  out.push({stack:true,series:items[0].series,items})}
+ return out}
+function stackHTML(s){
+ const n=s.items.length,rd=s.items.filter(b=>b.status==='read').length,next=s.items.find(b=>b.status!=='read'&&b.status!=='dnf')||s.items[0];
+ const p=n?Math.round(rd/n*100):0;
+ return `<div class="gc gstack" role="button" tabindex="0" data-stack="${esc(s.series)}" aria-label="${esc(`${s.series}: ${n} issues, ${rd} read`)}">
+  <div class="gcw"><span class="gstk" aria-hidden="true"></span>${coverHTML(next,'gcv')}<span class="gcount">${n}</span>${rd?`<span class="gbar"><i style="width:${p}%"></i></span>`:''}</div>
+  <div class="gt">${esc(s.series)}</div><div class="gser">${rd===n?`All ${n} read`:rd?`${rd} of ${n} read`:`${n} issues`}</div>${next&&rd<n&&rd?`<div class="ga">Next: ${esc(serLabel(next)||next.title)}</div>`:''}</div>`}
+function openComicSeries(name){comicSer=name;render();const b=$('cserBar');if(b)b.querySelector('button').focus()}
+function closeComicSeries(){const was=comicSer;comicSer='';render();const c=was&&$('bgrid').querySelector(`[data-stack="${CSS.escape(was)}"]`);if(c)c.focus()}
+function drawSerBar(){const bar=$('cserBar');if(!bar)return;const on=!!(comicSer&&comicPlace());bar.hidden=!on;if(!on)return;
+ const its=[...books.entries()].map(([id,b])=>({...b,id})).filter(b=>bookKind(b)==='comic'&&b.series&&serKey(b.series)===serKey(comicSer)),rd=its.filter(b=>b.status==='read').length;
+ $('cserName').textContent=comicSer;$('cserInfo').textContent=`${its.length} issue${its.length===1?'':'s'} · ${rd} read`;
+ const next=its.sort((x,y)=>(x.seriesN??999)-(y.seriesN??999)).find(b=>b.status!=='read'&&b.status!=='dnf'&&b.file);
+ $('cserNext').hidden=!next;if(next){$('cserNext').dataset.id=next.id;$('cserNext').textContent=`📖 Read ${serLabel(next)||next.title}`}}
+$('cserBack').onclick=closeComicSeries;
+$('cserNext').onclick=e=>{const id=e.currentTarget.dataset.id;if(id)openReader(id)};
 // ---- the internet, through the viewer's "Parallel Search" connector (web_search / web_fetch)
 const NET='Parallel Search';let mcpNS=null;const netSchema={};
 let net={q:'',list:null,busy:false,err:''};
@@ -14672,7 +14964,7 @@ $('moreMenu').addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp','Home','
 
 /* ---------- the reader: read EPUB and text files right here ---------- */
 const RD_DEF={strip:'',font:'literata',size:19,lh:1.6,margin:7,align:'justify',hyph:true,indent:true,layout:'auto',theme:'paper',bright:100,wpm:250,rate:1,voice:'',
- words:true,sleep:0,wake:true,log:true,tap:'normal',auto:4,clayout:'auto',cfit:'page',cbg:'page',ctrim:false};
+ words:true,sleep:0,wake:true,log:true,tap:'normal',auto:4,clayout:'auto',cfit:'page',cbg:'page',ctrim:false,cpanel:false};
 let RS={...RD_DEF};try{Object.assign(RS,JSON.parse(localStorage.getItem(LS+'-reader')||'{}'))}catch(e){}
 // text removed from every book: each phrase also catches "www." / "https://" in front of it
 function stripRes(){const ps=String(RS.strip||'').split('\n').map(x=>x.trim()).filter(x=>x.length>=3).slice(0,40);
@@ -15123,6 +15415,8 @@ function rdChapterLabel(){if(!RD.doc)return '';let best=null;for(const t of RD.d
 function rdUpdateChrome(){
  if(!RD.doc)return;const b=rdBook();const ov=rdOverall();
  $('rdChap').textContent=RD.cv&&RD.doc.fmt==='cbz'?'':rdChapterLabel();
+ {const pn=RD.cv&&RD.cv.pi!=null&&cvPanelOn();$('rdPanelInfo').hidden=!pn;$('rdPanelInfo').textContent=pn?`Panel ${RD.cv.pi+1} of ${RD.cv.pn}`:''}
+ $('rdPanels').hidden=!(RD.cv&&RD.cv.mode!=='strip');$('rdPanels').setAttribute('aria-pressed',String(!!RS.cpanel));
  const left=RD.scroll?null:RD.pages-RD.page-1;
  const wordsLeftCh=RD.chLen/5.8*(1-RD.f);const minCh=Math.ceil(wordsLeftCh/(RS.wpm||250));
  const charsPerByte=RD.chLen/(RD.doc.sizes[RD.s]||1);const wordsLeftBook=(RD.total*(1-ov))*charsPerByte/5.8;const minBook=Math.ceil(wordsLeftBook/(RS.wpm||250));
@@ -15506,7 +15800,7 @@ function rdGoto(){if(!RD.doc)return;const b=rdBook(),pics=RD.doc.kind==='pics',p
 
 // ---- keyboard shortcuts ----
 const RD_KEYS=[['→ ← · Space','Next and previous page'],['] [','Next and previous chapter'],['Home End','Start and end of the chapter'],['G','Go to a page, percentage or chapter'],
- ['T','Contents'],['/','Search'],['N','Highlights and notes'],['M','Bookmarks'],['B','Bookmark this page'],['R','Read aloud'],['A','Auto-scroll'],['+ −','Text size, or zoom in comics'],['0','Whole page (comics)'],['F','Full screen'],['?','These shortcuts'],['Esc','Close']];
+ ['T','Contents'],['/','Search'],['N','Highlights and notes'],['M','Bookmarks'],['B','Bookmark this page'],['R','Read aloud'],['A','Auto-scroll'],['+ −','Text size, or zoom in comics'],['0','Whole page (comics)'],['V','Panel view (comics)'],['F','Full screen'],['?','These shortcuts'],['Esc','Close']];
 function rdKeysShow(){const d=$('rdKeys');d.hidden=false;
  d.querySelector('tbody').innerHTML=RD_KEYS.map(([k,t])=>`<tr><td>${k.split(' ').map(x=>x==='·'?' ':`<kbd>${esc(x)}</kbd>`).join(' ')}</td><td>${esc(t)}</td></tr>`).join('');
  setTimeout(()=>$('rdKeysClose').focus(),20)}
@@ -15598,12 +15892,18 @@ document.querySelectorAll('#reader [data-panel]').forEach(b=>b.onclick=()=>{dele
  rdOpenPanel(b.dataset.panel==='toc'&&RD.panel!=='pages'&&RD.panel!=='toc'?rdTocTab():b.dataset.panel==='toc'&&RD.panel==='pages'?'pages':b.dataset.panel)});
 $('rdPanelClose').onclick=()=>rdOpenPanel('');
 $('rdSpeak').onclick=rdSpeak;
+$('rdPanels').onclick=()=>{cvSetPanel(!RS.cpanel);toast(RS.cpanel?'Panel view: one panel at a time. Tap or use the arrow keys to move on.':'Panel view off.')};
 $('rdFull').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await rdEl().requestFullscreen()}catch(e){toast('Full screen isn’t available here.')}};
 $('rdMark').onclick=async()=>{const b=rdBook();if(!b||!canEdit)return;const m=rdMarkHere();
  const bm=m?(b.bm||[]).filter(x=>x.id!==m.id):[...(b.bm||[]),{id:newId(),s:RD.s,f:RD.f,p:Math.round(rdOverall()*1000)/10,label:RD.cv?`Page ${RD.cv.i+1}`:rdPageText().slice(0,120),at:new Date().toISOString()}];
  await put(RD.id,clean({...b,bm}));rdUpdateChrome();toast(m?'Bookmark removed.':'Page bookmarked.')};
 $('rdSlider').addEventListener('change',async e=>{const [s,f]=rdFromOverall(Number(e.target.value)/1000);if(s!==RD.s)await rdLoadChapter(s,{f});else rdGo(Math.round(f*RD.pages),true,f)});
-$('rdSlider').addEventListener('input',e=>{$('rdPct').textContent=Math.round(Number(e.target.value)/10)+'%'});
+$('rdSlider').addEventListener('input',e=>{$('rdPct').textContent=Math.round(Number(e.target.value)/10)+'%';
+ // comics and PDFs: a look at the page you'd land on
+ if(RD.cv&&RD.doc&&RD.doc.thumb){const v=Number(e.target.value)/1000,[s,f]=rdFromOverall(v),i=Math.max(0,Math.min(RD.doc.pageCount-1,s*PIC_GROUP+Math.round(f*(RD.doc.sizes[s]||1))));
+  const pk=$('rdPeek'),sl=e.target.getBoundingClientRect(),bar=pk.parentElement.getBoundingClientRect();pk.hidden=false;pk.style.left=Math.max(0,Math.min(bar.width-110,sl.left-bar.left+v*sl.width-55))+'px';
+  pk.querySelector('span').textContent=String(i+1);pk.dataset.i=i;RD.doc.thumb(i).then(u=>{if(pk.dataset.i===String(i))pk.querySelector('img').src=u}).catch(()=>{})}});
+['change','pointerup','blur'].forEach(t=>$('rdSlider').addEventListener(t,()=>{$('rdPeek').hidden=true}));
 $('rdEndDone').onclick=async()=>{await markDone(RD.id);$('rdEndDone').hidden=true};
 $('rdEndClose').onclick=closeReader;
 $('rdEndNext').onclick=()=>{const id=$('rdEndNext').dataset.id,nb=id&&books.get(id);if(!nb)return;closeReader();if(nb.file)openReader(id);else openBook(id)};
@@ -15635,6 +15935,7 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='+'||e.key==='='){rdSet('size',Math.min(36,RS.size+1),true)}else if(e.key==='-'){rdSet('size',Math.max(12,RS.size-1),true)}
  else if(e.key==='b'||e.key==='B')$('rdMark').click();else if(e.key==='t'||e.key==='T')rdOpenPanel(rdTocTab());else if(e.key==='/'&&!pics){e.preventDefault();rdOpenPanel('search')}
  else if(e.key==='f'||e.key==='F')$('rdFull').click();
+ else if(RD.cv&&(e.key==='v'||e.key==='V')&&!$('rdPanels').hidden)$('rdPanels').click();
  else if(e.key===']'){e.preventDefault();if(RD.doc&&RD.s<RD.doc.spine.length-1)rdLoadChapter(RD.s+1)}else if(e.key==='['){e.preventDefault();if(RD.s>0)rdLoadChapter(RD.s-1)}
  else if(e.key==='n'||e.key==='N'){if(!pics)rdOpenPanel('notes')}else if(e.key==='m'||e.key==='M')rdOpenPanel('marks')
  else if(e.key==='r'||e.key==='R'){if(!pics)rdSpeak()}else if(e.key==='a'||e.key==='A')rdAutoToggle()
@@ -15685,7 +15986,7 @@ function cvBookPref(k){const p=cvPrefs()[RD.id]||{};return p[k]}
 function cvSetBookPref(k,v){try{const all=cvPrefs();all[RD.id]={...(all[RD.id]||{}),[k]:v};localStorage.setItem(CV_LS,JSON.stringify(all))}catch(e){}}
 const cvRTL=()=>{const v=cvBookPref('rtl');return v!=null?!!v:!!(RD.doc&&RD.doc.manga)};
 const cvCoverAlone=()=>cvBookPref('pair')!==true; // two-page spreads start with the cover on its own
-function cvMode(){const L=RS.clayout||'auto';if(L==='strip')return 'strip';
+function cvMode(){const L=RS.clayout||'auto';if(L==='strip')return 'strip';if(RS.cpanel&&cvFit()==='page')return 'single';
  const W=$('rdStage').clientWidth,H=$('rdStage').clientHeight;
  if(L==='double')return W>=640?'double':'single';if(L==='single')return 'single';return W>=1000&&W/H>1.2?'double':'single'}
 // for the settings panel, also when no comic is open
@@ -15752,7 +16053,7 @@ function cvBuild(keep){const cv=RD.cv;if(!cv)return;
 function cvSetPos(i){const s=Math.floor(i/PIC_GROUP);RD.s=s;RD.pages=RD.doc.sizes[s];RD.page=i-s*PIC_GROUP;RD.f=RD.pages>1?RD.page/RD.pages:0}
 async function cvDraw(dir){
  const cv=RD.cv;if(!cv)return;const view=cv.views[cv.v]||[0];cv.i=view[0];cvSetPos(cv.i);
- cvResetZoom(true);
+ cvResetZoom(true);cv.pi=null;cv.el.classList.remove('panelled');{const m=cv.el.querySelector('.cvmask');if(m)m.hidden=true}if(!cv.panels)cv.panels=new Map();
  const box=document.createElement('div');box.className='cvp';box.style.setProperty('--n',view.length);
  const order=cvRTL()?[...view].reverse():view;
  for(const i of order){const im=document.createElement('img');im.alt=`Page ${i+1}`;im.draggable=false;im.dataset.i=i;
@@ -15761,7 +16062,7 @@ async function cvDraw(dir){
   im.onload=()=>{cvLearn(i,im.naturalWidth,im.naturalHeight);im.style.aspectRatio='';cvAddLayer(im);cvPlaceAll()};box.append(im)}
  // slide in from the side it came from (no movement when you'd rather not have it)
  const old=cv.el.querySelector('.cvp');
- if(old&&dir&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const W=cv.el.clientWidth;const sgn=dir*(cvRTL()?-1:1);
+ if(old&&dir&&!cvPanelOn()&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const W=cv.el.clientWidth;const sgn=dir*(cvRTL()?-1:1);
   box.style.transform=`translateX(${sgn*W}px)`;cv.el.append(box);requestAnimationFrame(()=>{box.style.transition='transform .22s ease';old.style.transition='transform .22s ease';box.style.transform='';old.style.transform=`translateX(${-sgn*W}px)`;setTimeout(()=>old.remove(),240)})}
  else{cv.el.innerHTML='';cv.el.append(box)}
  cv.box=box;cv.el.scrollTop=0;cv.el.scrollLeft=0;
@@ -15769,17 +16070,21 @@ async function cvDraw(dir){
  // the next spreads (and the one before) get ready while you read
  for(const k of [cv.v+1,cv.v+2,cv.v-1])for(const i of (cv.views[k]||[]))cvPreload(i);
  rdAfterMove(true);
+ if(cvPanelOn())cvPanelsReady(dir);
 }
 function cvGo(i,dir=0){const cv=RD.cv;if(!cv)return;i=Math.max(0,Math.min(RD.doc.pageCount-1,i));
  if(cv.mode==='strip'){const p=cv.el.querySelector(`[data-i="${i}"]`);if(p){cv.el.scrollTop=p.offsetTop;cv.i=i;cvSetPos(i);rdAfterMove(false)}return}
  cv.i=i;cv.v=cvViewOf(i);cvDraw(dir)}
-const cvAtEnd=()=>{const cv=RD.cv;if(!cv)return false;if(cv.mode==='strip'){const e=cv.el;return e.scrollTop+e.clientHeight>=e.scrollHeight-4}return cv.v>=cv.views.length-1};
+const cvAtEnd=()=>{const cv=RD.cv;if(!cv)return false;if(cv.mode==='strip'){const e=cv.el;return e.scrollTop+e.clientHeight>=e.scrollHeight-4}
+ return cv.v>=cv.views.length-1&&!(cvPanelOn()&&(cv.pi==null||cv.pi<(cv.pn||1)-1))};
 function cvNext(){const cv=RD.cv;if(!cv)return;
+ if(cvPanelStep(1))return;
  if(cv.mode==='strip'){const e=cv.el;if(cvAtEnd()){rdEndReached();return}e.scrollBy({top:e.clientHeight*.9,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
  // fit width: read down the page first
  if(cvFit()!=='page'&&cv.z===1){const e=cv.el;if(e.scrollTop+e.clientHeight<e.scrollHeight-4){e.scrollBy({top:e.clientHeight*.85,behavior:'smooth'});return}}
  if(cv.v>=cv.views.length-1){rdEndReached();return}cv.v++;cvDraw(1)}
 function cvPrev(){const cv=RD.cv;if(!cv)return;
+ if(cvPanelStep(-1))return;
  if(cv.mode==='strip'){cv.el.scrollBy({top:-cv.el.clientHeight*.9,behavior:'smooth'});return}
  if(cvFit()!=='page'&&cv.z===1&&cv.el.scrollTop>4){cv.el.scrollBy({top:-cv.el.clientHeight*.85,behavior:'smooth'});return}
  if(cv.v<=0)return;cv.v--;cvDraw(-1)}
@@ -15824,12 +16129,14 @@ function cvWire(el){
   if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.abs(dx)>6||Math.abs(dy)>6)moved=true;
   if(cv.mode==='strip')return;
   // zoomed in: drag to look around
+  if(cv.z>1&&cv.pi!=null)return; // panel view: a swipe moves to the next panel instead
   if(cv.z>1){cv.tx=start.tx+dx;cv.ty=start.ty+dy;cvClamp();cv.zAnim=false;cvApply();return}
   // a swipe moves the page with your finger
   if(start.type==='touch'&&cvFit()==='page'&&Math.abs(dx)>Math.abs(dy)&&cv.box){cv.box.style.transition='none';cv.box.style.transform=`translateX(${dx}px)`}});
  const end=e=>{const cv=RD.cv;if(!cv)return;cv.ptrs.delete(e.pointerId);if(pinch){if(cv.ptrs.size<2)pinch=null;start=null;return}
   if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y,dt=Date.now()-start.t,s=start;start=null;
   if(cv.mode==='strip'){if(!moved)cvTap(e,s);return}
+  if(cv.pi!=null&&moved){if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>30){((dx<0)!==cvRTL())?cvNext():cvPrev()}return}
   if(cv.z>1){if(!moved)cvTap(e,s);return}
   if(s.type==='touch'&&moved&&cvFit()==='page'){const W=el.clientWidth;
    if(Math.abs(dx)>Math.abs(dy)&&(Math.abs(dx)>W*.18||(Math.abs(dx)>40&&dt<300))){const fwd=(dx<0)!==cvRTL();
@@ -15845,13 +16152,14 @@ function cvWire(el){
   const onText=s.type==='mouse'&&under&&under.closest&&!!under.closest('.textLayer span');
   const now=Date.now(),dbl=now-lastTap<320&&Math.abs(e.clientX-(cv.lastTapX||0))<40;lastTap=now;cv.lastTapX=e.clientX;
   if(dbl&&onText)return;
-  if(dbl&&cv.mode!=='strip'){clearTimeout(tapT);cv.z>1?cvResetZoom():cvZoomAt(2.5,e.clientX,e.clientY,true);return}
+  if(dbl&&cv.mode!=='strip'&&cv.pi==null){clearTimeout(tapT);cv.z>1?cvResetZoom():cvZoomAt(2.5,e.clientX,e.clientY,true);return}
   const side=x<.28?-1:x>.72?1:0;
-  if(side&&cv.z===1&&RS.tap!=='off'){let fwd=RS.tap==='forward'?true:RS.tap==='reverse'?side<0:side>0;if(cvRTL()&&RS.tap!=='forward')fwd=!fwd;fwd?rdNext():rdPrev();return}
+  if(side&&(cv.z===1||cv.pi!=null)&&RS.tap!=='off'){let fwd=RS.tap==='forward'?true:RS.tap==='reverse'?side<0:side>0;if(cvRTL()&&RS.tap!=='forward')fwd=!fwd;fwd?rdNext():rdPrev();return}
   clearTimeout(tapT);tapT=setTimeout(()=>rdShowChrome(!RD.chrome),cv.mode==='strip'?0:260)};
  el.addEventListener('wheel',e=>{const cv=RD.cv;if(!cv)return;
   if(e.ctrlKey||e.metaKey){e.preventDefault();cvZoomAt(cv.z*Math.exp(-e.deltaY*.0025),e.clientX,e.clientY);return}
   if(cv.mode==='strip')return; // the strip scrolls by itself
+  if(cv.pi!=null){e.preventDefault();if(Math.abs(e.deltaY)+Math.abs(e.deltaX)>30&&Date.now()-(cv.wheelT||0)>350){cv.wheelT=Date.now();(e.deltaY||e.deltaX)>0?cvNext():cvPrev()}return}
   if(cv.z>1){e.preventDefault();cv.tx-=e.deltaX;cv.ty-=e.deltaY;cvClamp();cv.zAnim=false;cvApply();return}
   if(cvFit()!=='page'){const atB=el.scrollTop+el.clientHeight>=el.scrollHeight-2,atT=el.scrollTop<=1;if(!(e.deltaY>0&&atB)&&!(e.deltaY<0&&atT))return}
   e.preventDefault();const d=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX;if(Math.abs(d)<8)return;
@@ -15939,6 +16247,73 @@ async function cvSpeak(){let i=RD.cv.i,empty=0;const i0=i;
    const [a,z]=parts[k++];rdUtter(sm.text.slice(a,z),say,(ci,cl)=>{const r=rdWordAt(sm,a+ci,cl);if(r&&rdHasWordHl()){try{CSS.highlights.set('rd-word',new Highlight(r))}catch(e){}}})};
   say()};
  page()}
+
+// ---- panel view: one panel at a time, zoomed to fill the screen ----
+// The panels are found in the picture itself: the gutters between them are rows and columns of the page's
+// own background colour (usually white or black), so the page is cut along them, rows first, then the
+// panels in each row, left to right (right to left for manga). A page with no clear gutters is one panel.
+function cvFindPanels(im){
+ const nw=im.naturalWidth,nh=im.naturalHeight;if(!nw||!nh)return null;
+ const sc=Math.min(1,500/Math.max(nw,nh)),W=Math.max(8,Math.round(nw*sc)),H=Math.max(8,Math.round(nh*sc));
+ let d;try{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,W,H);d=x.getImageData(0,0,W,H).data}catch(e){return null}
+ const g=new Uint8Array(W*H);for(let i=0;i<W*H;i++)g[i]=(d[i*4]*3+d[i*4+1]*6+d[i*4+2])/10;
+ // the background: the most common shade around the edge
+ const hist=new Uint32Array(256);for(let x=0;x<W;x++){hist[g[x]]++;hist[g[(H-1)*W+x]]++}for(let y=0;y<H;y++){hist[g[y*W]]++;hist[g[y*W+W-1]]++}
+ let bg=0;for(let v=1;v<256;v++)if(hist[v]>hist[bg])bg=v;
+ const isBg=v=>Math.abs(v-bg)<=40;
+ const rowClear=(y,x0,x1)=>{let n=0;for(let x=x0;x<x1;x++)if(!isBg(g[y*W+x]))if(++n>(x1-x0)*0.015)return false;return true};
+ const colClear=(x,y0,y1)=>{let n=0;for(let y=y0;y<y1;y++)if(!isBg(g[y*W+x]))if(++n>(y1-y0)*0.015)return false;return true};
+ const minGap=Math.max(2,Math.round(Math.min(W,H)*0.006)),out=[];
+ // the stretches between gutters along one direction
+ const bands=(n,clear,min)=>{const r=[];let s=-1,gap=0;
+  for(let i=0;i<n;i++){if(clear(i)){gap++;if(s>=0&&gap>=minGap){r.push([s,i-gap+1]);s=-1}}else{if(s<0)s=i;gap=0}}
+  if(s>=0)r.push([s,n]);return r.filter(([a,b])=>b-a>=min)};
+ const cut=(x0,y0,x1,y1,depth,horiz)=>{
+  const rows=bands(y1-y0,i=>rowClear(y0+i,x0,x1),H*0.04).map(([a,b])=>[y0+a,y0+b]);
+  const cols=bands(x1-x0,i=>colClear(x0+i,y0,y1),W*0.06).map(([a,b])=>[x0+a,x0+b]);
+  if(depth<6&&horiz&&rows.length>1){for(const [a,b] of rows)cut(x0,a,x1,b,depth+1,false);return}
+  if(depth<6&&cols.length>1){const cs=cvRTL()?cols.slice().reverse():cols;for(const [a,b] of cs)cut(a,y0,b,y1,depth+1,true);return}
+  if(depth<6&&!horiz&&rows.length>1){for(const [a,b] of rows)cut(x0,a,x1,b,depth+1,false);return}
+  // a panel: trimmed to what's drawn in it
+  const ys=rows.length?[rows[0][0],rows[rows.length-1][1]]:[y0,y1],xs=cols.length?[cols[0][0],cols[cols.length-1][1]]:[x0,x1];
+  out.push({x:xs[0]/W,y:ys[0]/H,w:(xs[1]-xs[0])/W,h:(ys[1]-ys[0])/H})};
+ cut(0,0,W,H,0,true);
+ const ps=out.filter(p=>p.w*p.h>0.012);
+ return ps.length>=2&&ps.length<=24?ps:[{x:0,y:0,w:1,h:1}]}
+const cvPanelOn=()=>!!RS.cpanel&&RD.cv&&RD.cv.mode!=='strip'&&cvFit()==='page';
+// every panel on the screen, in reading order, as [image, rect in the picture]
+function cvPanelList(){const cv=RD.cv;if(!cv||!cv.box)return [];const ims=[...cv.box.querySelectorAll('img')];if(cvRTL())ims.reverse();
+ const all=[];for(const im of ims){const i=+im.dataset.i;let ps=cv.panels.get(i);
+  if(!ps&&im.complete&&im.naturalWidth){ps=cvFindPanels(im)||[{x:0,y:0,w:1,h:1}];cv.panels.set(i,ps)}
+  for(const p of ps||[{x:0,y:0,w:1,h:1}])all.push([im,p])}
+ return all}
+function cvShowPanel(k,anim=true){const cv=RD.cv;if(!cv)return;const list=cvPanelList();if(!list.length)return;
+ k=Math.max(0,Math.min(list.length-1,k));cv.pi=k;cv.pn=list.length;
+ const [im,p]=list[k];cv.z=1;cv.tx=cv.ty=0;cv.zAnim=false;cvApply();
+ const er=cv.el.getBoundingClientRect(),r=im.getBoundingClientRect();
+ // the drawn picture inside the image box (object-fit: contain)
+ const s=Math.min(r.width/im.naturalWidth,r.height/im.naturalHeight),dw=im.naturalWidth*s,dh=im.naturalHeight*s,ox=r.left+(r.width-dw)/2,oy=r.top+(r.height-dh)/2;
+ const pw=p.w*dw,ph=p.h*dh,cx=ox+(p.x+p.w/2)*dw-(er.left+er.width/2),cy=oy+(p.y+p.h/2)*dh-(er.top+er.height/2);
+ const z=Math.max(1,Math.min(6,Math.min(er.width/pw,er.height/ph)*0.96));
+ cv.z=z;cv.tx=-cx*z;cv.ty=-cy*z;cv.zAnim=anim&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(cvAtEnd())rdEndReached();else $('rdEnd').hidden=true;
+ cv.box.style.transition=cv.zAnim?'transform .32s ease':'none';cv.box.style.transform=`translate(${cv.tx}px,${cv.ty}px) scale(${cv.z})`;cv.el.classList.add('zoomed','panelled');
+ // everything around the panel is dimmed, so the next one doesn't show beside it
+ let m=cv.el.querySelector('.cvmask');if(!m){m=document.createElement('div');m.className='cvmask';m.setAttribute('aria-hidden','true');cv.el.append(m)}
+ const mw=pw*z,mh=ph*z;m.style.transition=cv.zAnim?'all .32s ease':'none';Object.assign(m.style,{left:(er.width-mw)/2+'px',top:(er.height-mh)/2+'px',width:mw+'px',height:mh+'px'});m.hidden=false;
+ rdUpdateChrome()}
+// after a page is drawn in panel view: its first panel (its last, going back)
+async function cvPanelsReady(dir){const cv=RD.cv;if(!cvPanelOn()||!cv.box)return;
+ await Promise.all([...cv.box.querySelectorAll('img')].map(im=>im.decode?im.decode().catch(()=>{}):null));
+ if(!RD.cv||!cvPanelOn())return;cvShowPanel(dir<0?cvPanelList().length-1:0,false)}
+function cvPanelStep(d){const cv=RD.cv;if(!cvPanelOn()||cv.pi==null)return false;
+ const n=cvPanelList().length,k=cv.pi+d;if(k<0||k>=n)return false;cvShowPanel(k);return true}
+function cvSetPanel(on){RS.cpanel=!!on;rdSaveSettings();const cv=RD.cv;if(!cv)return;
+ $('rdPanels').setAttribute('aria-pressed',String(!!on));
+ // the layout changes with it (panel view shows one page at a time), so the page is drawn again
+ cv.pi=null;cv.el.classList.remove('panelled');{const m=cv.el.querySelector('.cvmask');if(m)m.remove()}cvResetZoom(true);cvBuild(true)}
+// a new window size: the same panel, fitted again
+addEventListener('resize',()=>{const cv=RD.cv;if(cv&&cv.pi!=null&&cvPanelOn())requestAnimationFrame(()=>cvShowPanel(cv.pi,false))});
 /* ---------- ebook catalogs (OPDS): Project Gutenberg, and any catalog you add ----------
    OPDS is the catalog format of Project Gutenberg, Calibre's content server, Calibre-Web, Kavita, Komga,
    COPS and others: Atom feeds of books, with links to download them. The desktop apps fetch them through
@@ -16285,7 +16660,7 @@ async function restoreBackup(text){
 }
 
 /* ---------- version ---------- */
-const APP_VERSION='2.2.0';
+const APP_VERSION='2.3.0';
 $('appVer').textContent=APP_VERSION;
 const REPO='mechplaysgames/Storytime';
 const PLATFORM=(()=>{const u=navigator.userAgent;
@@ -16346,11 +16721,10 @@ if(window.__STORYTIME_STANDALONE&&!window.__STORYTIME_FLATPAK){
 
 // "What's new": shown once, the first time a newer version opens (not on a first install or in the demo),
 // and any time from More → What's new. Keep only the newest version's notes here; the CHANGELOG has the rest.
-const NEWS={v:'2.2.0',items:[
- 'Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.',
- 'Comics get their series, issue number and year from the file name (like “Saga 001 (2012).cbz”) or their folder when there’s no ComicInfo.xml.',
- 'A comic’s cover is the page marked as the front cover, and small credits pages in front of it are skipped.',
- 'Comic databases (More → Comic databases): with a free Comic Vine key or Metron account, new comics fill in their title, writers, publisher, summary and cover, and the book form can look them up.',
+const NEWS={v:'2.3.0',items:[
+ 'Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.',
+ 'Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.',
+ 'Dragging the page slider in a comic shows the page you’d land on.',
 ]};
 function newsShow(){$('moreMenu').open=false;$('newsSubH').textContent='Storytime '+NEWS.v;
  $('newsList').innerHTML=NEWS.items.map(t=>`<li>${esc(t)}</li>`).join('');$('newsDlg').classList.add('on')}

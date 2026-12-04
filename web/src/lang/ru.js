@@ -588,7 +588,18 @@ strings:{
 "comics":"комиксы",
 "audiobooks":"аудиокниги",
 // ── 2.2.0 places news
-"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"У комиксов и аудиокниг теперь своё место: Книги, Комиксы и Аудиокниги стоят рядом наверху, и у каждого свои списки «Читаю», TBR и остальные."
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"У комиксов и аудиокниг теперь своё место: Книги, Комиксы и Аудиокниги стоят рядом наверху, и у каждого свои списки «Читаю», TBR и остальные.",
+// ── 2.3.0
+"‹ All comics":"‹ Все комиксы",
+"Panel view":"Просмотр по панелям",
+"Panel view (V)":"Просмотр по панелям (V)",
+"Panel view (comics)":"Просмотр по панелям (комиксы)",
+"Panel view: one panel at a time. Tap or use the arrow keys to move on.":"Просмотр по панелям: по одной панели. Нажимайте или используйте стрелки, чтобы идти дальше.",
+"Panel view off.":"Просмотр по панелям выключен.",
+// ── 2.3.0 news
+"Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"Комиксы сами сортируются по серии и номеру, а каждая серия — стопка в режиме обложек: откройте её, чтобы увидеть выпуски по порядку и следующий к прочтению.",
+"Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"Просмотр по панелям для комиксов (▦ в читалке или V): по одной панели, во весь экран; панели находятся по просветам на странице.",
+"Dragging the page slider in a comic shows the page you’d land on.":"Если тянуть ползунок страниц в комиксе, видно страницу, на которую попадёте."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
@@ -711,6 +722,16 @@ patterns:{
 "Filled in {n} detail. Check them, then save.":"Дополнено данных: {}. Проверьте их и сохраните.",
 // ── 2.2.0 news,
 // ── 2.2.0 places,
-// ── 2.2.0 places news
+// ── 2.2.0 places news,
+// ── 2.3.0
+"Panel {n} of {n}":"Панель {} из {}",
+"{n} issues":"Выпусков: {}",
+"All {n} read":"Прочитаны все {}",
+"{n} of {n} read":"Прочитано {} из {}",
+"{}: {n} issues, {n} read":"{}: выпусков: {}, прочитано: {}",
+"{n} issues · {n} read":"Выпусков: {} · прочитано: {}",
+"{n} issue · {n} read":"Выпусков: {} · прочитано: {}",
+"📖 Read {}":"📖 Читать {}",
+// ── 2.3.0 news
 
 }};

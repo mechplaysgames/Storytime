@@ -587,7 +587,18 @@ strings:{
 "comics":"fumetti",
 "audiobooks":"audiolibri",
 // ── 2.2.0 places news
-"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Fumetti e audiolibri ora hanno il loro posto: Libri, Fumetti e Audiolibri stanno uno accanto all’altro in alto, ciascuno con le sue liste In lettura, TBR e le altre."
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Fumetti e audiolibri ora hanno il loro posto: Libri, Fumetti e Audiolibri stanno uno accanto all’altro in alto, ciascuno con le sue liste In lettura, TBR e le altre.",
+// ── 2.3.0
+"‹ All comics":"‹ Tutti i fumetti",
+"Panel view":"Vista per vignette",
+"Panel view (V)":"Vista per vignette (V)",
+"Panel view (comics)":"Vista per vignette (fumetti)",
+"Panel view: one panel at a time. Tap or use the arrow keys to move on.":"Vista per vignette: una vignetta alla volta. Tocca o usa le frecce per andare avanti.",
+"Panel view off.":"Vista per vignette disattivata.",
+// ── 2.3.0 news
+"Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"I fumetti si ordinano da soli per serie e numero, e ogni serie è una pila nella vista Copertine: aprila per vedere i numeri in ordine, con il prossimo da leggere.",
+"Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"Vista per vignette per i fumetti (▦ nel lettore, o V): una vignetta alla volta, ingrandita a tutto schermo, trovata nella pagina grazie agli spazi bianchi.",
+"Dragging the page slider in a comic shows the page you’d land on.":"Trascinando la barra delle pagine di un fumetto vedi la pagina in cui arriverai."
 },
 patterns:{
 "{n}nd read":"{}ª lettura","{n}rd read":"{}ª lettura","{n}th read":"{}ª lettura","{n}st read":"{}ª lettura","right on pace · {n} to go":"in pari col ritmo · ne mancano {}","{n} short":"ne mancano {}","Reading goal for {n}:":"Obiettivo di lettura per il {}:","Books to read in {n}":"Libri da leggere nel {}",
@@ -710,6 +721,16 @@ patterns:{
 "Filled in {n} detail. Check them, then save.":"{} dato completato. Controllalo, poi salva.",
 // ── 2.2.0 news,
 // ── 2.2.0 places,
-// ── 2.2.0 places news
+// ── 2.2.0 places news,
+// ── 2.3.0
+"Panel {n} of {n}":"Vignetta {} di {}",
+"{n} issues":"{} numeri",
+"All {n} read":"Tutti i {} letti",
+"{n} of {n} read":"{} di {} letti",
+"{}: {n} issues, {n} read":"{}: {} numeri, {} letti",
+"{n} issues · {n} read":"{} numeri · {} letti",
+"{n} issue · {n} read":"{} numero · {} letti",
+"📖 Read {}":"📖 Leggi {}",
+// ── 2.3.0 news
 
 }};

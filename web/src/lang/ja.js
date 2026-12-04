@@ -587,7 +587,18 @@ strings:{
 "comics":"コミック",
 "audiobooks":"オーディオブック",
 // ── 2.2.0 places news
-"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"コミックとオーディオブックに専用の場所ができました。上部に本・コミック・オーディオブックが並び、それぞれに読書中・積読などのリストがあります。"
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"コミックとオーディオブックに専用の場所ができました。上部に本・コミック・オーディオブックが並び、それぞれに読書中・積読などのリストがあります。",
+// ── 2.3.0
+"‹ All comics":"‹ すべてのコミック",
+"Panel view":"コマ表示",
+"Panel view (V)":"コマ表示 (V)",
+"Panel view (comics)":"コマ表示（コミック）",
+"Panel view: one panel at a time. Tap or use the arrow keys to move on.":"コマ表示：1 コマずつ表示します。タップするか矢印キーで進みます。",
+"Panel view off.":"コマ表示をオフにしました。",
+// ── 2.3.0 news
+"Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"コミックはシリーズと号数で自動的に並び、表紙表示ではシリーズごとに 1 つの山になります。開くと号が順番に並び、次に読む号もわかります。",
+"Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"コミックのコマ表示（リーダーの ▦ か V）：1 コマずつ画面いっぱいに拡大します。コマはページの余白から見つけます。",
+"Dragging the page slider in a comic shows the page you’d land on.":"コミックでページのスライダーを動かすと、移動先のページが見えます。"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",
@@ -710,6 +721,16 @@ patterns:{
 "Filled in {n} detail. Check them, then save.":"{} 件の情報を入力しました。確認してから保存してください。",
 // ── 2.2.0 news,
 // ── 2.2.0 places,
-// ── 2.2.0 places news
+// ── 2.2.0 places news,
+// ── 2.3.0
+"Panel {n} of {n}":"コマ {} / {}",
+"{n} issues":"{} 号",
+"All {n} read":"{} 号すべて読了",
+"{n} of {n} read":"{} / {} 号読了",
+"{}: {n} issues, {n} read":"{}：{} 号、{} 号読了",
+"{n} issues · {n} read":"{} 号 · {} 号読了",
+"{n} issue · {n} read":"{} 号 · {} 号読了",
+"📖 Read {}":"📖 {} を読む",
+// ── 2.3.0 news
 
 }};

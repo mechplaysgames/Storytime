@@ -585,7 +585,18 @@ strings:{
 "comics":"cómics",
 "audiobooks":"audiolibros",
 // ── 2.2.0 places news
-"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Los cómics y los audiolibros tienen ahora su propio lugar: Libros, Cómics y Audiolibros están uno al lado del otro arriba, cada uno con sus listas de Leyendo, TBR y demás."
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Los cómics y los audiolibros tienen ahora su propio lugar: Libros, Cómics y Audiolibros están uno al lado del otro arriba, cada uno con sus listas de Leyendo, TBR y demás.",
+// ── 2.3.0
+"‹ All comics":"‹ Todos los cómics",
+"Panel view":"Vista por viñetas",
+"Panel view (V)":"Vista por viñetas (V)",
+"Panel view (comics)":"Vista por viñetas (cómics)",
+"Panel view: one panel at a time. Tap or use the arrow keys to move on.":"Vista por viñetas: una viñeta cada vez. Toca o usa las flechas para avanzar.",
+"Panel view off.":"Vista por viñetas desactivada.",
+// ── 2.3.0 news
+"Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"Los cómics se ordenan solos por serie y número, y cada serie es una pila en la vista de portadas: ábrela para ver sus números en orden, con el siguiente por leer.",
+"Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"Vista por viñetas para cómics (▦ en el lector, o V): una viñeta cada vez, ampliada para llenar la pantalla, encontrada en la página por sus calles.",
+"Dragging the page slider in a comic shows the page you’d land on.":"Al arrastrar la barra de páginas de un cómic se ve la página a la que llegarías."
 },
 patterns:{
 "{n}nd read":"{}.ª lectura","{n}rd read":"{}.ª lectura","{n}th read":"{}.ª lectura","{n}st read":"{}.ª lectura","right on pace · {n} to go":"justo a tiempo · faltan {}","{n} short":"faltaron {}","Reading goal for {n}:":"Objetivo de lectura para {}:","Books to read in {n}":"Libros para leer en {}",
@@ -708,6 +719,16 @@ patterns:{
 "Filled in {n} detail. Check them, then save.":"{} dato completado. Revísalo y guarda.",
 // ── 2.2.0 news,
 // ── 2.2.0 places,
-// ── 2.2.0 places news
+// ── 2.2.0 places news,
+// ── 2.3.0
+"Panel {n} of {n}":"Viñeta {} de {}",
+"{n} issues":"{} números",
+"All {n} read":"Los {} leídos",
+"{n} of {n} read":"{} de {} leídos",
+"{}: {n} issues, {n} read":"{}: {} números, {} leídos",
+"{n} issues · {n} read":"{} números · {} leídos",
+"{n} issue · {n} read":"{} número · {} leídos",
+"📖 Read {}":"📖 Leer {}",
+// ── 2.3.0 news
 
 }};

@@ -592,7 +592,18 @@ strings:{
 "comics":"Comics",
 "audiobooks":"Hörbücher",
 // ── 2.2.0 places news
-"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Comics und Hörbücher haben jetzt ihren eigenen Platz: Bücher, Comics und Hörbücher stehen oben nebeneinander, jeweils mit eigenen Listen wie Lese ich, TBR und den anderen."
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Comics und Hörbücher haben jetzt ihren eigenen Platz: Bücher, Comics und Hörbücher stehen oben nebeneinander, jeweils mit eigenen Listen wie Lese ich, TBR und den anderen.",
+// ── 2.3.0
+"‹ All comics":"‹ Alle Comics",
+"Panel view":"Panel-Ansicht",
+"Panel view (V)":"Panel-Ansicht (V)",
+"Panel view (comics)":"Panel-Ansicht (Comics)",
+"Panel view: one panel at a time. Tap or use the arrow keys to move on.":"Panel-Ansicht: ein Panel nach dem anderen. Tippe oder nutze die Pfeiltasten zum Weiterlesen.",
+"Panel view off.":"Panel-Ansicht aus.",
+// ── 2.3.0 news
+"Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"Comics sortieren sich selbst nach Serie und Heftnummer, und jede Serie ist in der Cover-Ansicht ein Stapel: Öffne ihn, um die Hefte der Reihe nach zu sehen, mit dem nächsten zum Lesen.",
+"Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"Panel-Ansicht für Comics (▦ im Reader oder V): ein Panel nach dem anderen, bildschirmfüllend vergrößert, in der Seite anhand der Zwischenräume gefunden.",
+"Dragging the page slider in a comic shows the page you’d land on.":"Beim Ziehen des Seitenreglers in einem Comic siehst du die Seite, auf der du landest."
 },
 patterns:{
 "{n}nd read":"{}. Lektüre","{n}rd read":"{}. Lektüre","{n}th read":"{}. Lektüre","{n}st read":"{}. Lektüre","right on pace · {n} to go":"genau im Plan · noch {}","{n} short":"{} zu wenig","Reading goal for {n}:":"Leseziel für {}:","Books to read in {n}":"Bücher, die du {} lesen willst",
@@ -715,6 +726,16 @@ patterns:{
 "Filled in {n} detail. Check them, then save.":"{} Detail ergänzt. Prüfe es und speichere dann.",
 // ── 2.2.0 news,
 // ── 2.2.0 places,
-// ── 2.2.0 places news
+// ── 2.2.0 places news,
+// ── 2.3.0
+"Panel {n} of {n}":"Panel {} von {}",
+"{n} issues":"{} Hefte",
+"All {n} read":"Alle {} gelesen",
+"{n} of {n} read":"{} von {} gelesen",
+"{}: {n} issues, {n} read":"{}: {} Hefte, {} gelesen",
+"{n} issues · {n} read":"{} Hefte · {} gelesen",
+"{n} issue · {n} read":"{} Heft · {} gelesen",
+"📖 Read {}":"📖 {} lesen",
+// ── 2.3.0 news
 
 }};

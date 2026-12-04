@@ -173,3 +173,12 @@ body.reading .toast{z-index:70;bottom:78px}
 .audlist button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}.audlist button[aria-current]{font-weight:600;background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .audlist small{color:var(--mut);font-variant-numeric:tabular-nums}
 body.listening .toast{z-index:70;bottom:20px}
+/* comics: the page you'd land on, above the slider; panel view */
+.rdbot{position:relative}
+.rdpeek{position:absolute;bottom:calc(100% + 6px);width:110px;padding:5px;border-radius:8px;background:var(--rd-bg,var(--bg));box-shadow:0 6px 24px #0004;display:grid;gap:3px;justify-items:center;pointer-events:none;z-index:5}
+.rdpeek img{width:100px;height:150px;object-fit:contain;background:color-mix(in srgb,var(--rd-ink,var(--ink)) 8%,transparent);border-radius:4px}
+.rdpeek span{font-size:12px;font-weight:700;color:var(--rd-ink,var(--ink))}
+.cvw.panelled{background:#000}
+#rdPanels[hidden]{display:none}#rdPanels[aria-pressed=true]{color:var(--rd-acc,var(--acc))}
+.cvmask{position:absolute;z-index:2;pointer-events:none;border-radius:2px;box-shadow:0 0 0 200vmax rgba(0,0,0,.94)}
+.cvmask[hidden]{display:none}

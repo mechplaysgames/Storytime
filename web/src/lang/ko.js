@@ -587,7 +587,18 @@ strings:{
 "comics":"만화",
 "audiobooks":"오디오북",
 // ── 2.2.0 places news
-"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"만화와 오디오북에 이제 각자의 자리가 생겼어요. 위쪽에 책, 만화, 오디오북이 나란히 있고, 각각 읽는 중, 읽을 책 등 목록이 따로 있어요."
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"만화와 오디오북에 이제 각자의 자리가 생겼어요. 위쪽에 책, 만화, 오디오북이 나란히 있고, 각각 읽는 중, 읽을 책 등 목록이 따로 있어요.",
+// ── 2.3.0
+"‹ All comics":"‹ 모든 만화",
+"Panel view":"칸 보기",
+"Panel view (V)":"칸 보기 (V)",
+"Panel view (comics)":"칸 보기(만화)",
+"Panel view: one panel at a time. Tap or use the arrow keys to move on.":"칸 보기: 한 번에 한 칸씩 봐요. 탭하거나 화살표 키로 넘기세요.",
+"Panel view off.":"칸 보기를 껐어요.",
+// ── 2.3.0 news
+"Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"만화는 시리즈와 호수로 알아서 정렬되고, 표지 보기에서는 시리즈마다 한 묶음이 돼요. 열면 호가 순서대로 나오고 다음에 읽을 호도 보여요.",
+"Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"만화 칸 보기(리더의 ▦ 또는 V): 한 번에 한 칸씩 화면 가득 확대해요. 칸은 페이지의 여백으로 찾아요.",
+"Dragging the page slider in a comic shows the page you’d land on.":"만화에서 페이지 슬라이더를 끌면 이동할 페이지가 보여요."
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",
@@ -710,6 +721,16 @@ patterns:{
 "Filled in {n} detail. Check them, then save.":"정보 {}개를 채웠어요. 확인한 다음 저장하세요.",
 // ── 2.2.0 news,
 // ── 2.2.0 places,
-// ── 2.2.0 places news
+// ── 2.2.0 places news,
+// ── 2.3.0
+"Panel {n} of {n}":"{}/{}칸",
+"{n} issues":"{}호",
+"All {n} read":"{}호 모두 읽음",
+"{n} of {n} read":"{}호 읽음 (전체 {}호)",
+"{}: {n} issues, {n} read":"{}: {}호, {}호 읽음",
+"{n} issues · {n} read":"{}호 · {}호 읽음",
+"{n} issue · {n} read":"{}호 · {}호 읽음",
+"📖 Read {}":"📖 {} 읽기",
+// ── 2.3.0 news
 
 }};

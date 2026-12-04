@@ -592,7 +592,18 @@ strings:{
 "comics":"BD",
 "audiobooks":"livres audio",
 // ── 2.2.0 places news
-"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Les BD et les livres audio ont maintenant leur propre place : Livres, BD et Livres audio sont côte à côte en haut, chacun avec ses listes En cours, À lire et les autres."
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Les BD et les livres audio ont maintenant leur propre place : Livres, BD et Livres audio sont côte à côte en haut, chacun avec ses listes En cours, À lire et les autres.",
+// ── 2.3.0
+"‹ All comics":"‹ Toutes les BD",
+"Panel view":"Vue case par case",
+"Panel view (V)":"Vue case par case (V)",
+"Panel view (comics)":"Vue case par case (BD)",
+"Panel view: one panel at a time. Tap or use the arrow keys to move on.":"Vue case par case : une case à la fois. Touchez ou utilisez les flèches pour avancer.",
+"Panel view off.":"Vue case par case désactivée.",
+// ── 2.3.0 news
+"Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"Les BD se trient d’elles-mêmes par série et numéro, et chaque série est une pile dans la vue Couvertures : ouvrez-la pour voir ses numéros dans l’ordre, avec le prochain à lire.",
+"Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"Vue case par case pour les BD (▦ dans le lecteur, ou V) : une case à la fois, agrandie à tout l’écran, repérée dans la page grâce aux gouttières.",
+"Dragging the page slider in a comic shows the page you’d land on.":"En faisant glisser la barre de pages d’une BD, vous voyez la page où vous arriverez."
 },
 patterns:{
 "{n}nd read":"{}e lecture","{n}rd read":"{}e lecture","{n}th read":"{}e lecture","{n}st read":"{}e lecture","right on pace · {n} to go":"pile dans les temps · encore {}","{n} short":"il en manquait {}","Reading goal for {n}:":"Objectif de lecture pour {} :","Books to read in {n}":"Livres à lire en {}",
@@ -715,6 +726,16 @@ patterns:{
 "Filled in {n} detail. Check them, then save.":"{} info complétée. Vérifiez-la, puis enregistrez.",
 // ── 2.2.0 news,
 // ── 2.2.0 places,
-// ── 2.2.0 places news
+// ── 2.2.0 places news,
+// ── 2.3.0
+"Panel {n} of {n}":"Case {} sur {}",
+"{n} issues":"{} numéros",
+"All {n} read":"Les {} lus",
+"{n} of {n} read":"{} lus sur {}",
+"{}: {n} issues, {n} read":"{} : {} numéros, {} lus",
+"{n} issues · {n} read":"{} numéros · {} lus",
+"{n} issue · {n} read":"{} numéro · {} lus",
+"📖 Read {}":"📖 Lire {}",
+// ── 2.3.0 news
 
 }};

@@ -657,3 +657,14 @@ button.danger{color:var(--acc)}
 .cdbform{display:grid;gap:8px}.cdbform h3{margin:8px 0 0}.cdbform input{width:100%}.cdbform>button.sm{justify-self:start}
 .cdbgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media (max-width:560px){.cdbgrid{grid-template-columns:1fr}}
+/* comics: a series as a stack of issues */
+.gstack{cursor:pointer}
+.gstack .gcw{position:relative}
+.gstk{position:absolute;inset:6px -6px -6px 6px;border-radius:6px;background:color-mix(in srgb,var(--ink) 22%,var(--bg));box-shadow:4px 4px 0 color-mix(in srgb,var(--ink) 12%,var(--bg))}
+.gstack .gcv{position:relative}
+.gcount{position:absolute;top:6px;left:6px;min-width:24px;padding:2px 7px;border-radius:99px;background:var(--acc);color:var(--accInk);font-size:12px;font-weight:700;text-align:center}
+.cserbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:6px 0 14px}
+.cserh{display:grid}.cserh h2{margin:0;font-size:22px}
+.cserbar #cserNext{margin-left:auto}
+/* the Read button and badges sit over a real cover picture, not under it */
+.gread,.gcount,.gcw>.gpct,.gcw>.gbar,.gcw>.gdone{z-index:2}

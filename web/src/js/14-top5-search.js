@@ -98,7 +98,7 @@ function route(){
  const view=hk?'books':h==='#for-you'?'rec':h==='#discover'?'discover':h==='#new-releases'?'new':h==='#top-5'?'top':h==='#years'?'years':h==='#authors'?'authors':h==='#publishers'?'publishers':h==='#calendar'?'cal':'books';
  curView=view; // set first: the panels drawn below depend on which page is showing
  // the Library page is home; #reading, #tbr and the other tabs open it on that tab
- if(view==='books'){const nt=LTABS.some(x=>x[0]===t)?t:'library';if(nt!==libTab||!route.done){libTab=nt;route.done=true;applyLibTab()}else if(kindMoved)render()}
+ if(view==='books'){const nt=LTABS.some(x=>x[0]===t)?t:'library';if(nt!==libTab||!route.done){libTab=nt;route.done=true;applyLibTab()}else if(kindMoved)applyLibTab()}
  else if(!route.done){route.done=true;applyLibTab()}
  document.querySelectorAll('.books').forEach(el=>el.classList.toggle('offpage',view!=='books'));
  libPanels();
@@ -147,12 +147,11 @@ function renderTabs(){
 function applyLibTab(){
  const t=LTABS.find(x=>x[0]===libTab)||LTABS[0],all=t[0]==='library';
  $('fStatus').value=t[2]&&t[2][0]!=='#'?t[2]:'';
- // the list sorts by what matters for the tab, unless you've picked a sort yourself
- if(!userSorted)$('sort').value=libTab==='read'?'finished':libTab==='lent'?'due':libTab==='tbr'?'added':'added';
+ // the list sorts by what matters for the tab (series order in Comics), unless you've picked a sort yourself for this place
+ renderKinds();$('sort').value=placeSort(libTab);bview=placeView();comicSer='';
  render();
 }
-let userSorted=false;try{userSorted=!!localStorage.getItem(LS+'-sort')}catch(e){}
-$('sort').addEventListener('change',()=>{userSorted=true});
+$('sort').addEventListener('change',()=>{try{localStorage.setItem(SORT_KEY(),$('sort').value)}catch(e){}});
 
 /* ---------- smart search: understands plain-English filters + full-text across everything ---------- */
 const nrm=s=>String(s??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase();

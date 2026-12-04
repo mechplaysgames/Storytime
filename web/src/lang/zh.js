@@ -587,7 +587,18 @@ strings:{
 "comics":"漫画",
 "audiobooks":"有声书",
 // ── 2.2.0 places news
-"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"漫画和有声书现在各有自己的位置：顶部并排显示书、漫画和有声书，各自有在读、待读等列表。"
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"漫画和有声书现在各有自己的位置：顶部并排显示书、漫画和有声书，各自有在读、待读等列表。",
+// ── 2.3.0
+"‹ All comics":"‹ 全部漫画",
+"Panel view":"分格浏览",
+"Panel view (V)":"分格浏览 (V)",
+"Panel view (comics)":"分格浏览（漫画）",
+"Panel view: one panel at a time. Tap or use the arrow keys to move on.":"分格浏览：一次看一格。点按或用方向键继续。",
+"Panel view off.":"已关闭分格浏览。",
+// ── 2.3.0 news
+"Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"漫画会自动按系列和期号排序，封面视图里每个系列是一摞：打开就能按顺序看各期，还有下一期可读。",
+"Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"漫画分格浏览（阅读器里的 ▦ 或 V）：一次一格，放大到全屏，按页面上的格间空白找出每一格。",
+"Dragging the page slider in a comic shows the page you’d land on.":"拖动漫画的页面滑块时，会显示你将跳到的那一页。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",
@@ -710,6 +721,16 @@ patterns:{
 "Filled in {n} detail. Check them, then save.":"已填写 {} 项信息。请检查后保存。",
 // ── 2.2.0 news,
 // ── 2.2.0 places,
-// ── 2.2.0 places news
+// ── 2.2.0 places news,
+// ── 2.3.0
+"Panel {n} of {n}":"第 {} 格，共 {} 格",
+"{n} issues":"{} 期",
+"All {n} read":"{} 期全部读完",
+"{n} of {n} read":"已读 {} / {} 期",
+"{}: {n} issues, {n} read":"{}：{} 期，已读 {} 期",
+"{n} issues · {n} read":"{} 期 · 已读 {} 期",
+"{n} issue · {n} read":"{} 期 · 已读 {} 期",
+"📖 Read {}":"📖 阅读 {}",
+// ── 2.3.0 news
 
 }};

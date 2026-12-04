@@ -394,6 +394,22 @@ async def main(url, files):
         audit_ok("comic settings", await pg.evaluate(AUDIT))
         check(await pg.is_hidden('#rdSet [data-text]') and await pg.is_visible('#rdSet [data-pics]'), "comic settings replace the text settings")
         await pg.click("#rdAa")
+        # panel view: the panels are found in the picture, in reading order
+        found = await pg.evaluate("""(async()=>{const c=document.createElement('canvas');c.width=600;c.height=900;const x=c.getContext('2d');
+          x.fillStyle='#fff';x.fillRect(0,0,600,900);
+          const panel=(px,py,w,h,col)=>{x.fillStyle=col;x.fillRect(px,py,w,h);x.fillStyle='#fff';for(let i=0;i<40;i++)x.fillRect(px+Math.random()*(w-20),py+Math.random()*(h-20),12,6)};
+          panel(20,20,270,400,'#335');panel(310,20,270,400,'#533');panel(20,440,560,440,'#353');
+          const im=new Image();im.src=c.toDataURL();await im.decode();
+          return cvFindPanels(im).map(p=>[Math.round(p.x*100),Math.round(p.y*100),Math.round(p.w*100),Math.round(p.h*100)])})()""")
+        check(len(found) == 3 and found[0][0] < found[1][0] and found[0][1] == found[1][1] and found[2][1] > found[0][1] + 30,
+              "panel view finds a page's panels in reading order: the top row left to right, then below (%s)" % found)
+        await pg.click("#rdPanels")
+        await pg.wait_for_timeout(900)
+        check(await pg.is_visible("#rdPanelInfo") and (await pg.text_content("#rdPanelInfo")).startswith("Panel 1 of"), "panel view starts at the page's first panel (%s)" % await pg.text_content("#rdPanelInfo"))
+        a = await pg.evaluate(AUDIT) if "AUDIT" in globals() else {}
+        await pg.click("#rdPanels")
+        await pg.wait_for_timeout(500)
+        check(await pg.is_hidden("#rdPanelInfo") and await info() == "Page 1 of 25", "panel view turns off again, back on the same page (%s)" % await info())
         await pg.keyboard.press("ArrowRight")
         await pg.wait_for_timeout(500)
         check(await info() == "Pages 2–3 of 25", "then two pages side by side (%s)" % await info())

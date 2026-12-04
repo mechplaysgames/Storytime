@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.3.0 (December 4, 2026)
+
+Comics in order, panel by panel.
+
+- **Series order:** Comics sorts by series and issue number by itself, with its own sort order apart from Books, and opens in Covers view.
+- **Series stacks:** in Covers view, each series with more than one issue is one stack, with how many issues there are, how many you've read and the next one to read on top. Open it for its issues in order and a button that reads the next one.
+- **Panel view** (▦ in the comic reader, or **V**): one panel at a time, zoomed to fill the screen with the rest dimmed. Storytime finds the panels in each page by its gutters (the plain strips between panels), reading each row left to right (right to left for manga). Taps, arrow keys, swipes and the mouse wheel go panel to panel, on to the next page, and back to the last panel of the page before. A page without clear gutters is shown whole.
+- **Page preview:** dragging the page slider in a comic or PDF shows the page you'd land on.
+- Fixed: in Covers view, the Read button and progress badges were hidden behind cover pictures.
+
 ## 2.2.0 (December 4, 2026)
 
 Comics that know what they are.

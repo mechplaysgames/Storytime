@@ -194,7 +194,8 @@
   <div class="vbar"><button type="button" class="sm" id="selTog" aria-pressed="false" title="Select books to change many at once">☑ Select</button><div class="vtog" role="group" aria-label="Show books as"><button type="button" data-bv="list" aria-pressed="true">☰ List</button><button type="button" data-bv="grid" aria-pressed="false">▦ Covers</button></div>
   <div class="vtog gsz" role="group" aria-label="Cover size" id="gSize" hidden><button type="button" data-gs="s" aria-label="Small covers" title="Small covers">S</button><button type="button" data-gs="m" aria-label="Medium covers" title="Medium covers">M</button><button type="button" data-gs="l" aria-label="Large covers" title="Large covers">L</button></div><span class="hint vcount" id="vCount"></span></div>
  </div>
- <div class="bgrid" id="bgrid" hidden></div>
+ <div class="cserbar" id="cserBar" hidden><button type="button" class="sm" id="cserBack">‹ All comics</button><div class="cserh"><h2 id="cserName"></h2><span class="hint" id="cserInfo"></span></div><button type="button" class="pri sm" id="cserNext" hidden></button></div>
+<div class="bgrid" id="bgrid" hidden></div>
  <table class="stack"><thead><tr><th>Book</th><th>Genre</th><th>Status</th><th class="sortable" id="rateTh" aria-sort="none">Rating <span class="arr" id="rateArr"></span></th><th class="n">Year</th><th class="n">Pages</th><th>Shelf</th></tr></thead><tbody id="rows"></tbody></table>
  <div class="empty" id="empty" hidden></div>
 </div></main>
@@ -584,6 +585,7 @@
   <button type="button" class="rdib" data-panel="notes" aria-pressed="false" title="Highlights &amp; notes" aria-label="Highlights and notes">✎</button>
   <button type="button" class="rdib" data-panel="marks" aria-pressed="false" title="Bookmarks" aria-label="Bookmarks">⚑</button>
   <button type="button" class="rdib" id="rdSpeak" aria-pressed="false" title="Read aloud (R)" aria-label="Read aloud">🔊</button>
+  <button type="button" class="rdib" id="rdPanels" title="Panel view (V)" aria-label="Panel view" aria-pressed="false" hidden>▦</button>
   <button type="button" class="rdib" id="rdFull" title="Full screen (F)" aria-label="Full screen">⛶</button>
   <button type="button" class="rdib rdaa" id="rdAa" aria-pressed="false" title="Text and layout" aria-label="Text and layout settings"><span>A</span>a</button>
   <button type="button" class="rdib rdmark" id="rdMark" aria-pressed="false" title="Bookmark this page (B)" aria-label="Bookmark this page"></button>
@@ -598,9 +600,10 @@
  </div>
  <div class="rdbar rdbot">
   <span class="rdchap" id="rdChap" data-noi18n></span>
+  <div class="rdpeek" id="rdPeek" hidden aria-hidden="true"><img alt=""><span></span></div>
   <input type="range" id="rdSlider" min="0" max="1000" value="0" aria-label="Place in the book">
   <button type="button" class="rdpct" id="rdPct" title="Go to (G)" aria-label="Go to a page, percentage or chapter">0%</button>
-  <div class="rdinfo"><span id="rdPageInfo"></span><span id="rdTime"></span></div>
+  <div class="rdinfo"><span id="rdPageInfo"></span><span id="rdPanelInfo" hidden></span><span id="rdTime"></span></div>
  </div>
  <aside class="rdpanel" id="rdPanel" hidden>
   <div class="rdtabs" id="rdPanelTabs" role="tablist"><button type="button" role="tab" data-tab="toc">Contents</button><button type="button" role="tab" data-tab="pages">Pages</button><button type="button" role="tab" data-tab="search">Search</button><button type="button" role="tab" data-tab="notes">Notes</button><button type="button" role="tab" data-tab="marks">Bookmarks</button><button type="button" class="rdib" id="rdPanelClose" aria-label="Close panel">✕</button></div>

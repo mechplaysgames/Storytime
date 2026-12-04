@@ -587,7 +587,18 @@ strings:{
 "comics":"strips",
 "audiobooks":"luisterboeken",
 // ── 2.2.0 places news
-"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Strips en luisterboeken hebben nu hun eigen plek: Boeken, Strips en Luisterboeken staan bovenaan naast elkaar, elk met eigen lijsten zoals Aan het lezen, TBR en de rest."
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Strips en luisterboeken hebben nu hun eigen plek: Boeken, Strips en Luisterboeken staan bovenaan naast elkaar, elk met eigen lijsten zoals Aan het lezen, TBR en de rest.",
+// ── 2.3.0
+"‹ All comics":"‹ Alle strips",
+"Panel view":"Paneelweergave",
+"Panel view (V)":"Paneelweergave (V)",
+"Panel view (comics)":"Paneelweergave (strips)",
+"Panel view: one panel at a time. Tap or use the arrow keys to move on.":"Paneelweergave: één paneel tegelijk. Tik of gebruik de pijltjestoetsen om verder te gaan.",
+"Panel view off.":"Paneelweergave uit.",
+// ── 2.3.0 news
+"Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"Strips sorteren zichzelf op serie en nummer, en elke serie is een stapel in de coverweergave: open hem om de nummers op volgorde te zien, met het volgende om te lezen.",
+"Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"Paneelweergave voor strips (▦ in de lezer, of V): één paneel tegelijk, vergroot tot schermvullend, in de pagina gevonden aan de witruimtes.",
+"Dragging the page slider in a comic shows the page you’d land on.":"Als je de paginaschuif van een strip versleept, zie je de pagina waar je uitkomt."
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",
@@ -710,6 +721,16 @@ patterns:{
 "Filled in {n} detail. Check them, then save.":"{} gegeven aangevuld. Controleer het en sla dan op.",
 // ── 2.2.0 news,
 // ── 2.2.0 places,
-// ── 2.2.0 places news
+// ── 2.2.0 places news,
+// ── 2.3.0
+"Panel {n} of {n}":"Paneel {} van {}",
+"{n} issues":"{} nummers",
+"All {n} read":"Alle {} gelezen",
+"{n} of {n} read":"{} van {} gelezen",
+"{}: {n} issues, {n} read":"{}: {} nummers, {} gelezen",
+"{n} issues · {n} read":"{} nummers · {} gelezen",
+"{n} issue · {n} read":"{} nummer · {} gelezen",
+"📖 Read {}":"📖 {} lezen",
+// ── 2.3.0 news
 
 }};

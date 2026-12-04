@@ -364,6 +364,86 @@ async def main(url, home):
               "Look up comic details fills in the form and says where the details came from")
         await pg.keyboard.press("Escape")
 
+        # ---------- comics: series stacks, and reading panel by panel ----------
+        from PIL import Image, ImageDraw
+        import io as _io, random as _rnd
+
+        def panel_page(seed):
+            """A page with three panels: two side by side, one wide one below, on white."""
+            r = _rnd.Random(seed)
+            im = Image.new("RGB", (600, 900), "white")
+            d = ImageDraw.Draw(im)
+            for (x, y, w, h) in ((20, 20, 270, 400), (310, 20, 270, 400), (20, 440, 560, 440)):
+                d.rectangle((x, y, x + w, y + h), fill=(r.randrange(40, 120), r.randrange(40, 120), r.randrange(40, 120)))
+                for _ in range(30):
+                    px, py = x + r.randrange(10, w - 30), y + r.randrange(10, h - 20)
+                    d.rectangle((px, py, px + 20, py + 8), fill="white")
+            b = _io.BytesIO()
+            im.save(b, "PNG")
+            return b.getvalue()
+        made = []
+        for n in (2, 3):
+            fp = os.path.join(cdir, "Saga %03d (2012).cbz" % n)
+            with zipfile.ZipFile(fp, "w", zipfile.ZIP_STORED) as z:
+                for i in range(2):
+                    z.writestr("%02d.png" % i, panel_page(n * 10 + i))
+            made.append(fp)
+        await pg.set_input_files("#ebMany", made)
+        await pg.wait_for_function("location.hash==='#comics'", timeout=20000)
+        await pg.wait_for_timeout(1200)
+        await pg.wait_for_selector('#bgrid [data-stack="Saga"]', timeout=10000)
+        stack = await pg.text_content('#bgrid [data-stack="Saga"]')
+        check("3" in stack and await pg.evaluate("[...document.querySelectorAll('#bgrid .gc')].length") == 1,
+              "in Comics, a series is one stack of its issues (%s)" % " ".join(stack.split()))
+        check(await pg.input_value("#sort") == "series", "Comics sorts by series and issue on its own")
+        a = {k: v for k, v in (await pg.evaluate(AUDIT)).items() if v}
+        check(not a, "the series stacks pass the accessibility checks (%s)" % json.dumps(a)[:300])
+        await pg.click('#bgrid [data-stack="Saga"]')
+        await pg.wait_for_selector("#cserBar:not([hidden])")
+        order = await pg.evaluate("[...document.querySelectorAll('#bgrid .gc .gt')].map(e=>e.textContent)")
+        check([t.split(":")[0] for t in order] == ["Saga #1", "Saga #2", "Saga #3"], "opening the stack shows its issues in order (%s)" % order)
+        await pg.mouse.move(2, 2)   # not mid-fade on a cover's Read button
+        await pg.wait_for_timeout(300)
+        a = {k: v for k, v in (await pg.evaluate(AUDIT)).items() if v}
+        check(not a, "the series page passes the accessibility checks (%s)" % json.dumps(a)[:300])
+        await pg.click("#cserNext")
+        await pg.wait_for_selector("#rdPanels:not([hidden])", timeout=10000)
+        check(True, "Read on the series page opens its next unread issue")
+        # Saga #1 has no panels to find (it's noise): read #2 instead, panel by panel
+        await pg.keyboard.press("Escape")
+        await pg.wait_for_timeout(400)
+        await pg.hover('#bgrid .gc:has-text("Saga #2")')
+        await pg.wait_for_timeout(300)
+        await pg.click('#bgrid .gc:has-text("Saga #2") [data-read]')
+        await pg.wait_for_selector("#rdPanels:not([hidden])", timeout=10000)
+        await pg.wait_for_timeout(800)
+        await pg.click("#rdPanels")
+        await pg.wait_for_function("/Panel 1 of 3/.test(document.getElementById('rdPanelInfo').textContent)", timeout=8000)
+        zoom = "(()=>{const m=(document.querySelector('#rdStage .cvp').style.transform||'').match(/scale\\(([\\d.]+)\\)/);return m?+m[1]:1})()"
+        z = await pg.evaluate(zoom)
+        check(z > 1.3, "panel view zooms in on the first panel (×%.2f)" % z)
+        a = {k: v for k, v in (await pg.evaluate(AUDIT)).items() if v}
+        check(not a, "panel view passes the accessibility checks (%s)" % json.dumps(a)[:300])
+        await pg.keyboard.press("ArrowRight")
+        await pg.keyboard.press("ArrowRight")
+        await pg.wait_for_timeout(500)
+        check((await pg.text_content("#rdPanelInfo")) == "Panel 3 of 3", "the arrow keys move panel by panel (%s)" % await pg.text_content("#rdPanelInfo"))
+        await pg.keyboard.press("ArrowRight")
+        await pg.wait_for_function("/Panel 1 of 3/.test(document.getElementById('rdPanelInfo').textContent)&&/Page 2/.test(document.getElementById('rdPageInfo').textContent)", timeout=8000)
+        await pg.wait_for_timeout(600)
+        z = await pg.evaluate(zoom)
+        check(z > 1.3, "after the last panel comes the next page's first, zoomed in on it (×%.2f)" % z)
+        await pg.keyboard.press("ArrowLeft")
+        await pg.wait_for_function("/Panel 3 of 3/.test(document.getElementById('rdPanelInfo').textContent)&&/Page 1/.test(document.getElementById('rdPageInfo').textContent)", timeout=8000)
+        check(True, "and back again lands on the last panel of the page before")
+        await pg.keyboard.press("v")
+        await pg.wait_for_timeout(500)
+        check(await pg.is_hidden("#rdPanelInfo") and await pg.evaluate(zoom) == 1, "V turns panel view off")
+        await pg.keyboard.press("Escape")
+        await pg.wait_for_timeout(400)
+        await pg.click("#cserBack")
+        await pg.wait_for_selector("#cserBar[hidden]", state="attached")
+
         # ---------- people: a profile for each reader ----------
         await pg.evaluate("""(async()=>{const db=await claude.use('db');const c=db.collection('books');
           await c.doc('pp1').set({title:'Grown-up Novel',author:'A. Writer',status:'read',rating:4,format:'Paperback'});

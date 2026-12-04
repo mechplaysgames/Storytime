@@ -221,7 +221,6 @@ let qT=0;$('q').addEventListener('input',()=>{clearTimeout(qT);if(books.size>150
 // clicking a tag on a book shows every book with that tag
 $('rows').addEventListener('click',e=>{const t=e.target.closest('[data-tag]');if(!t)return;e.stopPropagation();$('fTag').value=t.dataset.tag;if($('fTag').value!==t.dataset.tag){$('fTag').insertAdjacentHTML('beforeend',`<option>${esc(t.dataset.tag)}</option>`);$('fTag').value=t.dataset.tag}render();$('fTag').scrollIntoView({block:'nearest'})},true);
 try{const s=localStorage.getItem(LS+'-sort');if(s)$('sort').value=s}catch(e){}
-$('sort').addEventListener('change',()=>{try{localStorage.setItem(LS+'-sort',$('sort').value)}catch(e){}});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(render,150)});
 
 let actFn=null;

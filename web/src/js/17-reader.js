@@ -1,6 +1,6 @@
 /* ---------- the reader: read EPUB and text files right here ---------- */
 const RD_DEF={strip:'',font:'literata',size:19,lh:1.6,margin:7,align:'justify',hyph:true,indent:true,layout:'auto',theme:'paper',bright:100,wpm:250,rate:1,voice:'',
- words:true,sleep:0,wake:true,log:true,tap:'normal',auto:4,clayout:'auto',cfit:'page',cbg:'page',ctrim:false};
+ words:true,sleep:0,wake:true,log:true,tap:'normal',auto:4,clayout:'auto',cfit:'page',cbg:'page',ctrim:false,cpanel:false};
 let RS={...RD_DEF};try{Object.assign(RS,JSON.parse(localStorage.getItem(LS+'-reader')||'{}'))}catch(e){}
 // text removed from every book: each phrase also catches "www." / "https://" in front of it
 function stripRes(){const ps=String(RS.strip||'').split('\n').map(x=>x.trim()).filter(x=>x.length>=3).slice(0,40);
@@ -451,6 +451,8 @@ function rdChapterLabel(){if(!RD.doc)return '';let best=null;for(const t of RD.d
 function rdUpdateChrome(){
  if(!RD.doc)return;const b=rdBook();const ov=rdOverall();
  $('rdChap').textContent=RD.cv&&RD.doc.fmt==='cbz'?'':rdChapterLabel();
+ {const pn=RD.cv&&RD.cv.pi!=null&&cvPanelOn();$('rdPanelInfo').hidden=!pn;$('rdPanelInfo').textContent=pn?`Panel ${RD.cv.pi+1} of ${RD.cv.pn}`:''}
+ $('rdPanels').hidden=!(RD.cv&&RD.cv.mode!=='strip');$('rdPanels').setAttribute('aria-pressed',String(!!RS.cpanel));
  const left=RD.scroll?null:RD.pages-RD.page-1;
  const wordsLeftCh=RD.chLen/5.8*(1-RD.f);const minCh=Math.ceil(wordsLeftCh/(RS.wpm||250));
  const charsPerByte=RD.chLen/(RD.doc.sizes[RD.s]||1);const wordsLeftBook=(RD.total*(1-ov))*charsPerByte/5.8;const minBook=Math.ceil(wordsLeftBook/(RS.wpm||250));
@@ -834,7 +836,7 @@ function rdGoto(){if(!RD.doc)return;const b=rdBook(),pics=RD.doc.kind==='pics',p
 
 // ---- keyboard shortcuts ----
 const RD_KEYS=[['→ ← · Space','Next and previous page'],['] [','Next and previous chapter'],['Home End','Start and end of the chapter'],['G','Go to a page, percentage or chapter'],
- ['T','Contents'],['/','Search'],['N','Highlights and notes'],['M','Bookmarks'],['B','Bookmark this page'],['R','Read aloud'],['A','Auto-scroll'],['+ −','Text size, or zoom in comics'],['0','Whole page (comics)'],['F','Full screen'],['?','These shortcuts'],['Esc','Close']];
+ ['T','Contents'],['/','Search'],['N','Highlights and notes'],['M','Bookmarks'],['B','Bookmark this page'],['R','Read aloud'],['A','Auto-scroll'],['+ −','Text size, or zoom in comics'],['0','Whole page (comics)'],['V','Panel view (comics)'],['F','Full screen'],['?','These shortcuts'],['Esc','Close']];
 function rdKeysShow(){const d=$('rdKeys');d.hidden=false;
  d.querySelector('tbody').innerHTML=RD_KEYS.map(([k,t])=>`<tr><td>${k.split(' ').map(x=>x==='·'?' ':`<kbd>${esc(x)}</kbd>`).join(' ')}</td><td>${esc(t)}</td></tr>`).join('');
  setTimeout(()=>$('rdKeysClose').focus(),20)}
@@ -926,12 +928,18 @@ document.querySelectorAll('#reader [data-panel]').forEach(b=>b.onclick=()=>{dele
  rdOpenPanel(b.dataset.panel==='toc'&&RD.panel!=='pages'&&RD.panel!=='toc'?rdTocTab():b.dataset.panel==='toc'&&RD.panel==='pages'?'pages':b.dataset.panel)});
 $('rdPanelClose').onclick=()=>rdOpenPanel('');
 $('rdSpeak').onclick=rdSpeak;
+$('rdPanels').onclick=()=>{cvSetPanel(!RS.cpanel);toast(RS.cpanel?'Panel view: one panel at a time. Tap or use the arrow keys to move on.':'Panel view off.')};
 $('rdFull').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await rdEl().requestFullscreen()}catch(e){toast('Full screen isn’t available here.')}};
 $('rdMark').onclick=async()=>{const b=rdBook();if(!b||!canEdit)return;const m=rdMarkHere();
  const bm=m?(b.bm||[]).filter(x=>x.id!==m.id):[...(b.bm||[]),{id:newId(),s:RD.s,f:RD.f,p:Math.round(rdOverall()*1000)/10,label:RD.cv?`Page ${RD.cv.i+1}`:rdPageText().slice(0,120),at:new Date().toISOString()}];
  await put(RD.id,clean({...b,bm}));rdUpdateChrome();toast(m?'Bookmark removed.':'Page bookmarked.')};
 $('rdSlider').addEventListener('change',async e=>{const [s,f]=rdFromOverall(Number(e.target.value)/1000);if(s!==RD.s)await rdLoadChapter(s,{f});else rdGo(Math.round(f*RD.pages),true,f)});
-$('rdSlider').addEventListener('input',e=>{$('rdPct').textContent=Math.round(Number(e.target.value)/10)+'%'});
+$('rdSlider').addEventListener('input',e=>{$('rdPct').textContent=Math.round(Number(e.target.value)/10)+'%';
+ // comics and PDFs: a look at the page you'd land on
+ if(RD.cv&&RD.doc&&RD.doc.thumb){const v=Number(e.target.value)/1000,[s,f]=rdFromOverall(v),i=Math.max(0,Math.min(RD.doc.pageCount-1,s*PIC_GROUP+Math.round(f*(RD.doc.sizes[s]||1))));
+  const pk=$('rdPeek'),sl=e.target.getBoundingClientRect(),bar=pk.parentElement.getBoundingClientRect();pk.hidden=false;pk.style.left=Math.max(0,Math.min(bar.width-110,sl.left-bar.left+v*sl.width-55))+'px';
+  pk.querySelector('span').textContent=String(i+1);pk.dataset.i=i;RD.doc.thumb(i).then(u=>{if(pk.dataset.i===String(i))pk.querySelector('img').src=u}).catch(()=>{})}});
+['change','pointerup','blur'].forEach(t=>$('rdSlider').addEventListener(t,()=>{$('rdPeek').hidden=true}));
 $('rdEndDone').onclick=async()=>{await markDone(RD.id);$('rdEndDone').hidden=true};
 $('rdEndClose').onclick=closeReader;
 $('rdEndNext').onclick=()=>{const id=$('rdEndNext').dataset.id,nb=id&&books.get(id);if(!nb)return;closeReader();if(nb.file)openReader(id);else openBook(id)};
@@ -963,6 +971,7 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='+'||e.key==='='){rdSet('size',Math.min(36,RS.size+1),true)}else if(e.key==='-'){rdSet('size',Math.max(12,RS.size-1),true)}
  else if(e.key==='b'||e.key==='B')$('rdMark').click();else if(e.key==='t'||e.key==='T')rdOpenPanel(rdTocTab());else if(e.key==='/'&&!pics){e.preventDefault();rdOpenPanel('search')}
  else if(e.key==='f'||e.key==='F')$('rdFull').click();
+ else if(RD.cv&&(e.key==='v'||e.key==='V')&&!$('rdPanels').hidden)$('rdPanels').click();
  else if(e.key===']'){e.preventDefault();if(RD.doc&&RD.s<RD.doc.spine.length-1)rdLoadChapter(RD.s+1)}else if(e.key==='['){e.preventDefault();if(RD.s>0)rdLoadChapter(RD.s-1)}
  else if(e.key==='n'||e.key==='N'){if(!pics)rdOpenPanel('notes')}else if(e.key==='m'||e.key==='M')rdOpenPanel('marks')
  else if(e.key==='r'||e.key==='R'){if(!pics)rdSpeak()}else if(e.key==='a'||e.key==='A')rdAutoToggle()
