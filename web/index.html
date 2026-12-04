@@ -349,7 +349,7 @@ td .bar{margin-top:6px;max-width:140px;height:5px}
 .yh{padding:16px 18px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
 .yh.big{background:var(--wood);color:#f4eadf;border-color:transparent}
 .yh b{display:block;font:clamp(30px,4vw,44px)/1 "Young Serif","Literata",serif;white-space:nowrap}.yh span{font-size:14px;color:var(--mut)}.yh.big span{color:#e2cfbd}
-.yh b .u{font-style:normal;font-size:.5em;margin-left:.08em}
+.yh b .u{font-style:normal;font-size:.5em;margin-left:.08em}.yh{min-width:0}.yh b{overflow:hidden;text-overflow:clip}
 .yh small{display:block;font-size:12px;color:var(--mut);margin-top:4px}.yh.big small{color:#d9c3ad}
 .ygoal{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:16px;padding:12px 16px;border:1px solid var(--line);border-radius:14px}
 .ygoal .bar{flex:1 1 220px;height:12px}.ygoal input{width:90px}.ygoal b{font-variant-numeric:tabular-nums}
@@ -13604,7 +13604,7 @@ function renderYears(){
   ...(()=>{const tm=[...books.values()].reduce((a,b)=>a+minsOn(b,`${Y}-01-01`,`${Y}-12-31`),0);const ns=[...books.values()].reduce((a,b)=>a+(b.sessions||[]).filter(x=>x.d.startsWith(String(Y))).length,0);return tm?[['',hm(tm),'timed reading',`${ns} session${ns===1?'':'s'}`]]:[]})(),
   ['',st.pages?Math.round(st.pages/doy).toLocaleString():'0','pages a day','on average'],
   ['',st.avgLen?ap(st.avgLen,st.lenEst):'—','average length','pages per finished book'],
-  ['',st.avgR?st.avgR.toFixed(2)+' ★':'—','average rating',`${st.fin.filter(b=>b.rating>0).length} rated`]
+  ['',st.avgR?st.avgR.toFixed(2)+'<i class="u" aria-hidden="true">★</i>':'—','average rating',`${st.fin.filter(b=>b.rating>0).length} rated`]
  ].map(([c,v,l,sm])=>`<div class="yh ${c}"><b>${/^\d/.test(v)&&/\p{L}/u.test(v)&&!/</.test(v)?String(v).replace(/\p{L}[\p{L}.]*/gu,'<i class="u">$&</i>'):v}</b><span>${esc(l)}</span>${sm?`<small>${esc(sm)}</small>`:''}</div>`).join('');
  // goal
  const goal=+goals[yView]||0;

@@ -46,6 +46,12 @@ async def shoot(url, out):
             await pg.goto(url)
             await pg.wait_for_timeout(2500)
             await pg.add_style_tag(content='#demoBar{display:none!important}')
+            # the app as it is on your computer: its own name, and none of the demo's notes about saving
+            await pg.evaluate("document.getElementById('appName').textContent=%r;document.getElementById('notice').style.display='none'"
+                              % ('My library' if lang == 'en' else 'Storytime'))
+            # the library as small covers, every one drawn
+            await pg.evaluate("document.querySelector('[data-bv=grid]')?.click();document.querySelector('[data-gs=s]')?.click()")
+            await pg.wait_for_function("[...document.querySelectorAll('#bgrid img')].slice(0,18).every(i=>i.complete&&i.naturalWidth>0)", timeout=15000)
             await pg.wait_for_timeout(300)
             return ctx, pg
 

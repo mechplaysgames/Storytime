@@ -58,7 +58,7 @@ function renderYears(){
   ...(()=>{const tm=[...books.values()].reduce((a,b)=>a+minsOn(b,`${Y}-01-01`,`${Y}-12-31`),0);const ns=[...books.values()].reduce((a,b)=>a+(b.sessions||[]).filter(x=>x.d.startsWith(String(Y))).length,0);return tm?[['',hm(tm),'timed reading',`${ns} session${ns===1?'':'s'}`]]:[]})(),
   ['',st.pages?Math.round(st.pages/doy).toLocaleString():'0','pages a day','on average'],
   ['',st.avgLen?ap(st.avgLen,st.lenEst):'—','average length','pages per finished book'],
-  ['',st.avgR?st.avgR.toFixed(2)+' ★':'—','average rating',`${st.fin.filter(b=>b.rating>0).length} rated`]
+  ['',st.avgR?st.avgR.toFixed(2)+'<i class="u" aria-hidden="true">★</i>':'—','average rating',`${st.fin.filter(b=>b.rating>0).length} rated`]
  ].map(([c,v,l,sm])=>`<div class="yh ${c}"><b>${/^\d/.test(v)&&/\p{L}/u.test(v)&&!/</.test(v)?String(v).replace(/\p{L}[\p{L}.]*/gu,'<i class="u">$&</i>'):v}</b><span>${esc(l)}</span>${sm?`<small>${esc(sm)}</small>`:''}</div>`).join('');
  // goal
  const goal=+goals[yView]||0;
