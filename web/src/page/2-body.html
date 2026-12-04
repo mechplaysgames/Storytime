@@ -8,6 +8,7 @@
  <div class="top">
   <div><h1 id="appName" class="can" title="Click to rename">Storytime</h1><p class="sub" id="sub">Every book you own, read, lend or want — on one shelf.</p></div>
   <div class="acts" id="editActs">
+   <button type="button" class="whobtn" id="whoBtn" hidden aria-haspopup="dialog"></button>
    <button type="button" id="installBtn" class="pri" hidden title="Install Storytime as its own app on this computer">Install as app</button>
    <button type="button" class="srchbtn" id="srchBtn" aria-keyshortcuts="/ Control+K Meta+K"><span>Search books and authors…</span><kbd>/</kbd></button>
    <button class="pri" id="addBtn">Add a book</button>
@@ -34,7 +35,9 @@
        <button type="button" class="mi" id="exportBtn" role="menuitem">Export as CSV<small>Open it in a spreadsheet</small></button>
        <button type="button" class="mi" id="printBtn" role="menuitem">Print a list<small>On paper or as a PDF</small></button>
        <button type="button" class="mi" id="phoneBtn" role="menuitem" hidden>Use on your phone<small>Open it on the same Wi-Fi</small></button>
+       <button type="button" class="mi" id="awayBtn" role="menuitem" hidden>Use away from home<small>Your library, anywhere</small></button>
        <button type="button" class="mi" id="libBtn" role="menuitem" hidden>Library folder<small>Sharing and daily backups</small></button>
+       <button type="button" class="mi" id="peopleBtn" role="menuitem" hidden>People<small>A profile for each reader</small></button>
       </div>
       <div class="mgrp" role="group" aria-labelledby="mg3"><div class="mgh" id="mg3">Settings &amp; help</div>
        <button type="button" class="mi" id="themeBtn" role="menuitem">Theme<small>Beach, forest, galaxy and more</small></button>
@@ -248,6 +251,7 @@
    <span class="rval" id="rateVal"></span><button type="button" id="rateClear">Clear</button>
    <span class="hint" id="rateHint">Click or drag across the stars — each star splits into quarters. Arrow keys work too.</span></div></div>
   <div class="full moodrow"><div class="lblrow"><label>Mood <span class="hint">· up to 5</span></label><div class="seg pace" role="group" aria-label="Pace" id="paceSeg"><span class="hint">Pace</span><button type="button" data-pace="slow">Slow</button><button type="button" data-pace="medium">Medium</button><button type="button" data-pace="fast">Fast</button></div></div><div class="moods" id="moodChips" role="group" aria-label="Mood"></div></div>
+  <div class="full" id="kidsRow" hidden><label class="tog"><input type="checkbox" id="kidsChk"> Show in kids’ profiles</label></div>
   <div class="full"><label for="tags">Tags <span class="hint">· your own labels, separated by commas</span></label><input id="tags" autocomplete="off" placeholder="e.g. book club, signed copy, summer 2026"><div class="tagsug" id="tagSug"></div></div>
   <div class="full"><label for="notes">Notes</label><textarea id="notes" placeholder="Where you got it, favourite quotes, who recommended it…"></textarea></div>
   <div class="full thoughts" id="thSec">
@@ -354,6 +358,70 @@
   <dt><kbd>Esc</kbd></dt><dd>Close whatever is open</dd>
  </dl>
  <div class="row"><div class="acts" style="margin-left:auto"><button type="button" id="keysClose">Close</button></div></div>
+</div></div>
+
+<div class="modal" id="who" role="dialog" aria-modal="true" aria-labelledby="whoH"><div class="card whocard">
+ <h2 id="whoH">Who’s reading?</h2>
+ <div class="whogrid" id="whoGrid"></div>
+ <form class="whopin" id="whoPin" hidden><label for="whoPinIn" id="whoPinL">PIN</label><input type="password" id="whoPinIn" autocomplete="off" inputmode="numeric" maxlength="64"><button class="pri">Open</button><button type="button" id="whoPinBack">Back</button></form>
+ <p class="hint" id="whoMsg" aria-live="polite"></p>
+ <div class="row"><button type="button" class="lnk" id="whoManage" hidden>Manage people</button><div class="acts" style="margin-left:auto"><button type="button" id="whoClose">Close</button></div></div>
+</div></div>
+
+<div class="modal" id="people" role="dialog" aria-modal="true" aria-labelledby="pplH"><div class="card pplcard">
+ <h2 id="pplH">People</h2>
+ <p class="hint">Everyone shares the same books. Each person has their own reading: what they’ve read, where they are in each book, ratings, highlights, thoughts and goals.</p>
+ <div id="pplList" class="ppllist"></div>
+ <form id="pplAdd" class="ppladd">
+  <h3>Add a person</h3>
+  <div id="pplMeRow" class="pplfirst"><label for="pplMe">Your name</label><input id="pplMe" maxlength="40" autocomplete="off" placeholder="e.g. Alex"><p class="hint">You’ll be the first profile, with your reading as it is now.</p></div>
+  <div class="pplgrid"><div><label for="pplName">Their name</label><input id="pplName" maxlength="40" autocomplete="off"></div>
+  <div><label for="pplEmoji">Picture <span class="hint">· an emoji, optional</span></label><input id="pplEmoji" maxlength="16" autocomplete="off" placeholder="🦊"></div></div>
+  <label class="tog"><input type="checkbox" id="pplKid"> <b>Kids’ profile</b></label>
+  <p class="hint">Kids see only the books you choose for them, and can’t change your catalog or Storytime’s settings.</p>
+  <div class="acts"><button class="pri" id="pplAddBtn">Add</button></div>
+ </form>
+ <p class="hint" id="pplTip" hidden>Give grown-up profiles a PIN, so a kid can’t switch into them.</p>
+ <div class="row"><span class="hint" id="pplMsg" aria-live="polite"></span><div class="acts" style="margin-left:auto"><button type="button" id="pplClose">Close</button></div></div>
+</div></div>
+
+<div class="modal" id="kidsDlg" role="dialog" aria-modal="true" aria-labelledby="kidsH" style="z-index:25"><div class="card kidscard">
+ <h2 id="kidsH">Books for kids</h2>
+ <p class="hint">Kids’ profiles show only the books ticked here.</p>
+ <div class="kidstop"><input type="search" id="kidsQ" placeholder="Find a book" aria-label="Find a book"><button type="button" class="sm" id="kidsAll">Tick children’s books</button></div>
+ <div class="kidslist" id="kidsList"></div>
+ <div class="row"><span class="hint" id="kidsMsg" aria-live="polite"></span><div class="acts" style="margin-left:auto"><button type="button" id="kidsClose">Cancel</button><button type="button" class="pri" id="kidsSave">Save</button></div></div>
+</div></div>
+
+<div class="modal" id="away" role="dialog" aria-modal="true" aria-labelledby="awayH"><div class="card awaycard">
+ <h2 id="awayH">Use away from home</h2>
+ <p class="hint">Read and listen on your phone anywhere, not just on your home Wi-Fi. Your library stays on this computer, so leave it on (and awake) while you’re out.</p>
+ <div class="seg awaymode" role="group" aria-label="How to connect" id="awayMode"><button type="button" data-mode="tailscale" aria-pressed="true">Tailscale <small>Easiest</small></button><button type="button" data-mode="domain" aria-pressed="false">My own web address <small>DuckDNS</small></button></div>
+ <div id="awayTs" class="awaypane">
+  <ol class="awaysteps">
+   <li>Install Tailscale on this computer and on your phone, and sign in to both with the same account. It’s free for personal use and encrypts the connection. <a href="https://tailscale.com/download" target="_blank" rel="noopener noreferrer">Get Tailscale</a></li>
+   <li id="awayTsState"></li>
+   <li>Turn it on below, then scan the code with your phone.</li>
+  </ol>
+ </div>
+ <form id="awayDom" class="awaypane" hidden>
+  <ol class="awaysteps">
+   <li>Sign in to DuckDNS and add a name, or use one you already have. Your token is at the top of that page. <a href="https://www.duckdns.org" target="_blank" rel="noopener noreferrer">Open duckdns.org</a></li>
+   <li>On your router, forward the port below (TCP) to this computer. <span id="awayHomeIp"></span></li>
+   <li>Fill this in and turn it on. Storytime gets a free certificate from Let’s Encrypt, so the connection is encrypted, and keeps your DuckDNS name pointed at home.</li>
+  </ol>
+  <div class="awaygrid">
+   <div><label for="awayDomain">DuckDNS name</label><input id="awayDomain" autocomplete="off" spellcheck="false" placeholder="yourname.duckdns.org"></div>
+   <div><label for="awayPort">Port</label><input id="awayPort" inputmode="numeric" maxlength="5" autocomplete="off" value="8443"></div>
+   <div class="full"><label for="awayToken">DuckDNS token</label><input id="awayToken" type="password" autocomplete="off" spellcheck="false"></div>
+   <div><label for="awayPw">Library password <span class="hint">· at least 8 characters</span></label><input id="awayPw" type="password" autocomplete="new-password"></div>
+   <div><label for="awayPw2">Type it again</label><input id="awayPw2" type="password" autocomplete="new-password"></div>
+  </div>
+  <p class="hint">You’ll sign in with the library password on a new device. Profiles and their PINs work as they do at home.</p>
+ </form>
+ <div id="awayBody" aria-live="polite"></div>
+ <label class="tog"><input type="checkbox" id="awayBoot"> Start Storytime when I log in to this computer</label>
+ <div class="row"><span class="hint" id="awayMsg" aria-live="polite"></span><div class="acts" style="margin-left:auto"><button type="button" id="awayOff" hidden>Turn off</button><button type="button" class="pri" id="awayGo">Turn on</button><button type="button" id="awayClose">Close</button></div></div>
 </div></div>
 
 <div class="modal" id="phone" role="dialog" aria-modal="true" aria-labelledby="phoneH"><div class="card phonecard">

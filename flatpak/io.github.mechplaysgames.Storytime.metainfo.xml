@@ -105,6 +105,17 @@
   </keywords>
 
   <releases>
+    <release version="2.1.0" date="2026-12-04">
+      <description>
+        <p>Profiles for everyone in the house, and your library away from home.</p>
+        <ul>
+          <li>A profile for each reader, with their own reading, places, ratings and goals</li>
+          <li>Kids' profiles that see only the books you choose, and PINs for grown-up profiles</li>
+          <li>Use away from home through Tailscale, or your own DuckDNS address with a free HTTPS certificate</li>
+          <li>Keeps running in the tray while away access is on, and can start when you log in</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.0.1" date="2026-12-03">
       <description>
         <p>Switch between books, comics and audiobooks, and sound for audiobooks in the Flatpak.</p>

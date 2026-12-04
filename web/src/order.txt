@@ -23,6 +23,8 @@ js/03-editor-covers.js
 js/04-import-export.js
 js/05-tools.js
 js/06-phone-folder.js
+js/06b-people.js
+js/06c-away.js
 js/07-scan-highlights.js
 js/08-queue-thoughts-calendar.js
 js/09-lookups-ebooks.js

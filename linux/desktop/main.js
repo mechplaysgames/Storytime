@@ -3,7 +3,7 @@
 // library lives in the same place as the other versions': ~/.local/share/storytime on Linux,
 // ~/Library/Application Support/Storytime on a Mac.
 'use strict';
-const { app, BrowserWindow, Menu, shell } = require('electron');
+const { app, BrowserWindow, Menu, Tray, shell } = require('electron');
 const { spawn } = require('child_process');
 const fs = require('fs');
 const http = require('http');
@@ -24,12 +24,14 @@ try {
 } catch (e) { /* no such setting: the normal sandbox works */ }
 
 app.setName('Storytime');
-let win = null, child = null, server = null;
+let win = null, child = null, server = null, tray = null, watching = false, quitting = false;
+// started at login with --background (More → Use away from home): no window, just the library for your devices
+const background = process.argv.includes('--background');
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+  app.on('second-instance', () => { if (win && !win.isDestroyed()) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } else openWindow(); });
   app.whenReady().then(start);
 }
 
@@ -80,18 +82,18 @@ function bounds() {
 // the window's own words (menu, loading and error screens) in the page's language: its More → Language
 // choice once the page has loaded, the computer's language before that
 const TEXT = {
-  en: { edit: 'Edit', view: 'View', reload: 'Reload', full: 'Toggle Full Screen', quit: 'Quit', undo: 'Undo', redo: 'Redo', cut: 'Cut', copy: 'Copy', paste: 'Paste', all: 'Select All', zin: 'Zoom In', zout: 'Zoom Out', zreset: 'Actual Size', dev: 'Toggle Developer Tools', opening: 'Opening your library…', failed: 'Storytime couldn’t start its library. Close this window and try again.' },
-  es: { edit: 'Edición', view: 'Ver', reload: 'Recargar', full: 'Pantalla completa', quit: 'Salir', undo: 'Deshacer', redo: 'Rehacer', cut: 'Cortar', copy: 'Copiar', paste: 'Pegar', all: 'Seleccionar todo', zin: 'Acercar', zout: 'Alejar', zreset: 'Tamaño real', dev: 'Herramientas de desarrollo', opening: 'Abriendo tu biblioteca…', failed: 'Storytime no pudo iniciar su biblioteca. Cierra esta ventana e inténtalo de nuevo.' },
-  ru: { edit: 'Правка', view: 'Вид', reload: 'Перезагрузить', full: 'Во весь экран', quit: 'Выйти', undo: 'Отменить', redo: 'Повторить', cut: 'Вырезать', copy: 'Копировать', paste: 'Вставить', all: 'Выделить всё', zin: 'Увеличить', zout: 'Уменьшить', zreset: 'Обычный размер', dev: 'Инструменты разработчика', opening: 'Открываем библиотеку…', failed: 'Storytime не смог открыть библиотеку. Закройте окно и попробуйте снова.' },
-  fr: { edit: 'Édition', view: 'Affichage', reload: 'Recharger', full: 'Plein écran', quit: 'Quitter', undo: 'Annuler', redo: 'Rétablir', cut: 'Couper', copy: 'Copier', paste: 'Coller', all: 'Tout sélectionner', zin: 'Zoom avant', zout: 'Zoom arrière', zreset: 'Taille réelle', dev: 'Outils de développement', opening: 'Ouverture de votre bibliothèque…', failed: 'Storytime n’a pas pu ouvrir sa bibliothèque. Fermez cette fenêtre et réessayez.' },
-  de: { edit: 'Bearbeiten', view: 'Ansicht', reload: 'Neu laden', full: 'Vollbild', quit: 'Beenden', undo: 'Rückgängig', redo: 'Wiederholen', cut: 'Ausschneiden', copy: 'Kopieren', paste: 'Einfügen', all: 'Alles auswählen', zin: 'Vergrößern', zout: 'Verkleinern', zreset: 'Originalgröße', dev: 'Entwicklerwerkzeuge', opening: 'Deine Bibliothek wird geöffnet …', failed: 'Storytime konnte seine Bibliothek nicht starten. Schließe dieses Fenster und versuch es erneut.' },
-  pt: { edit: 'Editar', view: 'Exibir', reload: 'Recarregar', full: 'Tela cheia', quit: 'Sair', undo: 'Desfazer', redo: 'Refazer', cut: 'Recortar', copy: 'Copiar', paste: 'Colar', all: 'Selecionar tudo', zin: 'Aumentar zoom', zout: 'Diminuir zoom', zreset: 'Tamanho real', dev: 'Ferramentas de desenvolvedor', opening: 'Abrindo sua biblioteca…', failed: 'O Storytime não conseguiu abrir a biblioteca. Feche esta janela e tente de novo.' },
-  it: { edit: 'Modifica', view: 'Visualizza', reload: 'Ricarica', full: 'Schermo intero', quit: 'Esci', undo: 'Annulla', redo: 'Ripeti', cut: 'Taglia', copy: 'Copia', paste: 'Incolla', all: 'Seleziona tutto', zin: 'Ingrandisci', zout: 'Riduci', zreset: 'Dimensioni reali', dev: 'Strumenti per sviluppatori', opening: 'Apertura della tua libreria…', failed: 'Storytime non è riuscito ad aprire la tua libreria. Chiudi questa finestra e riprova.' },
-  ja: { edit: '編集', view: '表示', reload: '再読み込み', full: '全画面', quit: '終了', undo: '元に戻す', redo: 'やり直す', cut: '切り取り', copy: 'コピー', paste: '貼り付け', all: 'すべて選択', zin: '拡大', zout: '縮小', zreset: '実際のサイズ', dev: '開発者ツール', opening: 'ライブラリを開いています…', failed: 'Storytime はライブラリを開けませんでした。このウィンドウを閉じて、もう一度お試しください。' },
-  zh: { edit: '编辑', view: '视图', reload: '重新加载', full: '全屏', quit: '退出', undo: '撤销', redo: '重做', cut: '剪切', copy: '复制', paste: '粘贴', all: '全选', zin: '放大', zout: '缩小', zreset: '实际大小', dev: '开发者工具', opening: '正在打开你的书库…', failed: 'Storytime 无法打开你的书库。请关闭此窗口后重试。' },
-  ko: { edit: '편집', view: '보기', reload: '새로 고침', full: '전체 화면', quit: '종료', undo: '실행 취소', redo: '다시 실행', cut: '잘라내기', copy: '복사', paste: '붙여넣기', all: '모두 선택', zin: '확대', zout: '축소', zreset: '실제 크기', dev: '개발자 도구', opening: '서재를 여는 중…', failed: 'Storytime이 서재를 열지 못했어요. 이 창을 닫고 다시 해 보세요.' },
-  pl: { edit: 'Edycja', view: 'Widok', reload: 'Wczytaj ponownie', full: 'Pełny ekran', quit: 'Zakończ', undo: 'Cofnij', redo: 'Ponów', cut: 'Wytnij', copy: 'Kopiuj', paste: 'Wklej', all: 'Zaznacz wszystko', zin: 'Powiększ', zout: 'Pomniejsz', zreset: 'Rzeczywisty rozmiar', dev: 'Narzędzia deweloperskie', opening: 'Otwieram bibliotekę…', failed: 'Storytime nie mógł otworzyć biblioteki. Zamknij to okno i spróbuj ponownie.' },
-  nl: { edit: 'Bewerken', view: 'Beeld', reload: 'Opnieuw laden', full: 'Volledig scherm', quit: 'Afsluiten', undo: 'Ongedaan maken', redo: 'Opnieuw', cut: 'Knippen', copy: 'Kopiëren', paste: 'Plakken', all: 'Alles selecteren', zin: 'Inzoomen', zout: 'Uitzoomen', zreset: 'Werkelijke grootte', dev: 'Ontwikkelaarstools', opening: 'Je bibliotheek openen…', failed: 'Storytime kon je bibliotheek niet openen. Sluit dit venster en probeer het opnieuw.' },
+  en: { open: 'Open Storytime', edit: 'Edit', view: 'View', reload: 'Reload', full: 'Toggle Full Screen', quit: 'Quit', undo: 'Undo', redo: 'Redo', cut: 'Cut', copy: 'Copy', paste: 'Paste', all: 'Select All', zin: 'Zoom In', zout: 'Zoom Out', zreset: 'Actual Size', dev: 'Toggle Developer Tools', opening: 'Opening your library…', failed: 'Storytime couldn’t start its library. Close this window and try again.' },
+  es: { open: 'Abrir Storytime', edit: 'Edición', view: 'Ver', reload: 'Recargar', full: 'Pantalla completa', quit: 'Salir', undo: 'Deshacer', redo: 'Rehacer', cut: 'Cortar', copy: 'Copiar', paste: 'Pegar', all: 'Seleccionar todo', zin: 'Acercar', zout: 'Alejar', zreset: 'Tamaño real', dev: 'Herramientas de desarrollo', opening: 'Abriendo tu biblioteca…', failed: 'Storytime no pudo iniciar su biblioteca. Cierra esta ventana e inténtalo de nuevo.' },
+  ru: { open: 'Открыть Storytime', edit: 'Правка', view: 'Вид', reload: 'Перезагрузить', full: 'Во весь экран', quit: 'Выйти', undo: 'Отменить', redo: 'Повторить', cut: 'Вырезать', copy: 'Копировать', paste: 'Вставить', all: 'Выделить всё', zin: 'Увеличить', zout: 'Уменьшить', zreset: 'Обычный размер', dev: 'Инструменты разработчика', opening: 'Открываем библиотеку…', failed: 'Storytime не смог открыть библиотеку. Закройте окно и попробуйте снова.' },
+  fr: { open: 'Ouvrir Storytime', edit: 'Édition', view: 'Affichage', reload: 'Recharger', full: 'Plein écran', quit: 'Quitter', undo: 'Annuler', redo: 'Rétablir', cut: 'Couper', copy: 'Copier', paste: 'Coller', all: 'Tout sélectionner', zin: 'Zoom avant', zout: 'Zoom arrière', zreset: 'Taille réelle', dev: 'Outils de développement', opening: 'Ouverture de votre bibliothèque…', failed: 'Storytime n’a pas pu ouvrir sa bibliothèque. Fermez cette fenêtre et réessayez.' },
+  de: { open: 'Storytime öffnen', edit: 'Bearbeiten', view: 'Ansicht', reload: 'Neu laden', full: 'Vollbild', quit: 'Beenden', undo: 'Rückgängig', redo: 'Wiederholen', cut: 'Ausschneiden', copy: 'Kopieren', paste: 'Einfügen', all: 'Alles auswählen', zin: 'Vergrößern', zout: 'Verkleinern', zreset: 'Originalgröße', dev: 'Entwicklerwerkzeuge', opening: 'Deine Bibliothek wird geöffnet …', failed: 'Storytime konnte seine Bibliothek nicht starten. Schließe dieses Fenster und versuch es erneut.' },
+  pt: { open: 'Abrir o Storytime', edit: 'Editar', view: 'Exibir', reload: 'Recarregar', full: 'Tela cheia', quit: 'Sair', undo: 'Desfazer', redo: 'Refazer', cut: 'Recortar', copy: 'Copiar', paste: 'Colar', all: 'Selecionar tudo', zin: 'Aumentar zoom', zout: 'Diminuir zoom', zreset: 'Tamanho real', dev: 'Ferramentas de desenvolvedor', opening: 'Abrindo sua biblioteca…', failed: 'O Storytime não conseguiu abrir a biblioteca. Feche esta janela e tente de novo.' },
+  it: { open: 'Apri Storytime', edit: 'Modifica', view: 'Visualizza', reload: 'Ricarica', full: 'Schermo intero', quit: 'Esci', undo: 'Annulla', redo: 'Ripeti', cut: 'Taglia', copy: 'Copia', paste: 'Incolla', all: 'Seleziona tutto', zin: 'Ingrandisci', zout: 'Riduci', zreset: 'Dimensioni reali', dev: 'Strumenti per sviluppatori', opening: 'Apertura della tua libreria…', failed: 'Storytime non è riuscito ad aprire la tua libreria. Chiudi questa finestra e riprova.' },
+  ja: { open: 'Storytime を開く', edit: '編集', view: '表示', reload: '再読み込み', full: '全画面', quit: '終了', undo: '元に戻す', redo: 'やり直す', cut: '切り取り', copy: 'コピー', paste: '貼り付け', all: 'すべて選択', zin: '拡大', zout: '縮小', zreset: '実際のサイズ', dev: '開発者ツール', opening: 'ライブラリを開いています…', failed: 'Storytime はライブラリを開けませんでした。このウィンドウを閉じて、もう一度お試しください。' },
+  zh: { open: '打开 Storytime', edit: '编辑', view: '视图', reload: '重新加载', full: '全屏', quit: '退出', undo: '撤销', redo: '重做', cut: '剪切', copy: '复制', paste: '粘贴', all: '全选', zin: '放大', zout: '缩小', zreset: '实际大小', dev: '开发者工具', opening: '正在打开你的书库…', failed: 'Storytime 无法打开你的书库。请关闭此窗口后重试。' },
+  ko: { open: 'Storytime 열기', edit: '편집', view: '보기', reload: '새로 고침', full: '전체 화면', quit: '종료', undo: '실행 취소', redo: '다시 실행', cut: '잘라내기', copy: '복사', paste: '붙여넣기', all: '모두 선택', zin: '확대', zout: '축소', zreset: '실제 크기', dev: '개발자 도구', opening: '서재를 여는 중…', failed: 'Storytime이 서재를 열지 못했어요. 이 창을 닫고 다시 해 보세요.' },
+  pl: { open: 'Otwórz Storytime', edit: 'Edycja', view: 'Widok', reload: 'Wczytaj ponownie', full: 'Pełny ekran', quit: 'Zakończ', undo: 'Cofnij', redo: 'Ponów', cut: 'Wytnij', copy: 'Kopiuj', paste: 'Wklej', all: 'Zaznacz wszystko', zin: 'Powiększ', zout: 'Pomniejsz', zreset: 'Rzeczywisty rozmiar', dev: 'Narzędzia deweloperskie', opening: 'Otwieram bibliotekę…', failed: 'Storytime nie mógł otworzyć biblioteki. Zamknij to okno i spróbuj ponownie.' },
+  nl: { open: 'Storytime openen', edit: 'Bewerken', view: 'Beeld', reload: 'Opnieuw laden', full: 'Volledig scherm', quit: 'Afsluiten', undo: 'Ongedaan maken', redo: 'Opnieuw', cut: 'Knippen', copy: 'Kopiëren', paste: 'Plakken', all: 'Alles selecteren', zin: 'Inzoomen', zout: 'Uitzoomen', zreset: 'Werkelijke grootte', dev: 'Ontwikkelaarstools', opening: 'Je bibliotheek openen…', failed: 'Storytime kon je bibliotheek niet openen. Sluit dit venster en probeer het opnieuw.' },
 };
 let lang = 'en';
 const tx = k => (TEXT[lang] || TEXT.en)[k];
@@ -105,8 +107,34 @@ function setMenu(code) {
   ]));
 }
 
+// while your library is reachable away from home, closing the window leaves Storytime running in the tray
+const awayOn = () => { try { return !!JSON.parse(read('away.json')).on; } catch (e) { return false; } };
+function showTray() {
+  if (tray || mac) return;
+  try {
+    tray = new Tray(path.join(__dirname, 'icon.png'));
+    tray.setToolTip('Storytime');
+    tray.setContextMenu(Menu.buildFromTemplate([{ label: tx('open'), click: () => openWindow() }, { type: 'separator' }, { label: tx('quit'), click: () => { quitting = true; app.quit(); } }]));
+    tray.on('click', () => openWindow());
+  } catch (e) { log('no tray icon:', e.message); }
+}
+
 async function start() {
   setMenu();
+  if (background && !smoke) {
+    startServer();
+    server = await waitForServer();
+    if (!awayOn()) { app.quit(); return; }  // turned off since: nothing to keep running for
+    showTray();
+    watchServer();
+    log('started in the background', app.getVersion());
+    return;
+  }
+  openWindow();
+}
+
+async function openWindow() {
+  if (win && !win.isDestroyed()) { win.show(); win.focus(); return; }
   const b = bounds();
   win = new BrowserWindow({
     width: b.width || 1280, height: b.height || 860, x: b.x, y: b.y, minWidth: 420, minHeight: 500,
@@ -115,13 +143,13 @@ async function start() {
   });
   if (b.maximized) win.maximize();
   win.once('ready-to-show', () => { if (!smoke) win.show(); });
+  win.on('closed', () => { win = null; });
   win.on('close', () => {
     try { fs.writeFileSync(path.join(app.getPath('userData'), 'window.json'), JSON.stringify({ ...win.getNormalBounds(), maximized: win.isMaximized() })); } catch (e) { }
   });
   win.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent('<!doctype html><title>Storytime</title><body style="font:16px system-ui;background:#f7f4ee;color:#5a5348;display:grid;place-items:center;height:100vh;margin:0">' + tx('opening') + '</body>'));
 
-  startServer();
-  server = await waitForServer();
+  if (!server) { startServer(); server = await waitForServer(); }
   if (!server) {
     win.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent('<!doctype html><title>Storytime</title><body style="font:16px system-ui;margin:3em">' + tx('failed') + '</body>'));
     if (smoke) { console.log('SMOKE FAIL: server did not start'); app.exit(1); }
@@ -170,17 +198,25 @@ async function start() {
   });
   win.loadURL(`${origin()}/?t=${server.token}`);
 
-  // if the server stops (another copy of Storytime took over, or it crashed), bring one back
+  watchServer();
+}
+
+// if the server stops (another copy of Storytime took over, or it crashed), bring one back
+function watchServer() {
+  if (watching) return;
+  watching = true;
   let misses = 0;
+  const reload = () => { if (win && !win.isDestroyed()) win.loadURL(`http://127.0.0.1:${server.port}/?t=${server.token}`); };
   setInterval(async () => {
     const port = +read('port'), token = read('token');
-    if (port && token && await ping(port, token)) { misses = 0; if (port !== server.port) { server = { port, token }; win.loadURL(`http://127.0.0.1:${port}/?t=${token}`); } return; }
+    if (port && token && await ping(port, token)) { misses = 0; if (!server || port !== server.port) { server = { port, token }; reload(); } return; }
     if (++misses < 2) return;
     misses = 0; startServer();
     const s = await waitForServer();
-    if (s) { server = s; win.loadURL(`http://127.0.0.1:${s.port}/?t=${s.token}`); }
+    if (s) { server = s; reload(); }
   }, 10000);
 }
 
-app.on('window-all-closed', () => app.quit());
+app.on('window-all-closed', () => { if (!quitting && !smoke && awayOn()) { showTray(); return; } app.quit(); });
+app.on('before-quit', () => { quitting = true; });
 app.on('quit', () => { if (child) child.kill(); });

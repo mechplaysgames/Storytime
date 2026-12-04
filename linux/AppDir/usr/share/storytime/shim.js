@@ -18,17 +18,22 @@
     const tx = (mode, f) => open().then(d => new Promise((res, rej) => { const t = d.transaction('kv', mode), st = t.objectStore('kv'), q = f(st); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }));
     return { get: k => tx('readonly', st => st.get(k)).catch(() => undefined), set: (k, v) => tx('readwrite', st => st.put(v, k)).catch(() => { }) };
   })();
+  // each profile on this device keeps its own copy (see the People settings)
+  const WHO = (() => { try { const w = localStorage.getItem('storytime-who'); return w && w !== 'main' ? ':' + w : ''; } catch (e) { return ''; } })();
+  const pick = () => window.dispatchEvent(new Event('storytime-pick'));
   let offline = false, snapT = 0;
   const setOffline = (v) => { if (v !== offline) { offline = v; window.dispatchEvent(new Event(v ? 'storytime-offline' : 'storytime-online')); } };
-  const saveSnap = () => { if (!PHONE) return; clearTimeout(snapT); snapT = setTimeout(() => idb.set('snap', Object.fromEntries(store)), 1500); };
-  const saveQueue = () => { if (PHONE) idb.set('queue', pending.slice()); };
+  const saveSnap = () => { if (!PHONE) return; clearTimeout(snapT); snapT = setTimeout(() => idb.set('snap' + WHO, Object.fromEntries(store)), 1500); };
+  const saveQueue = () => { if (PHONE) idb.set('queue' + WHO, pending.slice()); };
   const apply = (op) => { if (op.op === 'delete') store.delete(op.path); else if (op.op === 'set') store.set(op.path, op.data); };
   const load = () => ready || (ready = (async () => {
     let j = null;
-    try { const r = await api('/api/db'); if (!r.ok) throw 0; j = await r.json(); } catch (e) { j = null; }
-    const waiting = PHONE ? (await idb.get('queue')) || [] : [];
+    let who = false;
+    try { const r = await api('/api/db'); if (r.status === 409) who = true; if (!r.ok) throw 0; j = await r.json(); } catch (e) { j = null; }
+    if (who) { store = new Map(); pick(); return; }   // this device has to choose who's reading again
+    const waiting = PHONE ? (await idb.get('queue' + WHO)) || [] : [];
     if (j) store = new Map(Object.entries(j || {}));
-    else if (PHONE) { const snap = await idb.get('snap'); store = new Map(Object.entries(snap || {})); setOffline(true); }
+    else if (PHONE) { const snap = await idb.get('snap' + WHO); store = new Map(Object.entries(snap || {})); setOffline(true); }
     else store = new Map();
     // changes made on this phone that the computer hasn't had yet
     if (waiting.length) { waiting.forEach(apply); pending = waiting.concat(pending); flushT = setTimeout(flush, 500); }
@@ -38,11 +43,12 @@
     clearTimeout(flushT); if (!pending.length) return;
     const ops = pending; pending = [];
     return api('/api/db', { method: 'POST', body: JSON.stringify(ops), headers: { 'Content-Type': 'application/json' }, keepalive: !!keepalive })
-      .then(r => { if (!r.ok) throw 0; setOffline(false); saveQueue(); })
+      .then(r => { if (r.status === 409) { pending = ops.concat(pending); saveQueue(); pick(); return; } if (!r.ok) throw 0; setOffline(false); saveQueue(); })
       .catch(() => { pending = ops.concat(pending); saveQueue(); if (PHONE) setOffline(true); flushT = setTimeout(flush, PHONE ? 5000 : 2000); });
   };
   const queue = (op) => { op.t = Date.now(); pending.push(op); saveQueue(); saveSnap(); clearTimeout(flushT); flushT = setTimeout(flush, 150); };
   addEventListener('online', () => { if (pending.length) flush(); });
+  window.__storytimeFlush = () => Promise.resolve(flush()).catch(() => { });
   addEventListener('pagehide', () => flush(true));
   // a change counter per collection, so listeners don't compare the whole library on every save
   const ver = new Map(), bump = (p) => { const c = p.slice(0, p.lastIndexOf('/')); ver.set(c, (ver.get(c) || 0) + 1); };

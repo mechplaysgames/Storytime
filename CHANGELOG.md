@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.1.0 (December 4, 2026)
+
+Profiles for everyone in the house, and your library away from home.
+
+- **Profiles** (More → People, desktop apps): one library, a profile for each reader. The books are shared; each person has their own reading: status, place in each book, ratings, highlights, thoughts, queue, goals, Top 5 and theme. "Who's reading?" asks when Storytime opens on a device, and the button at the top switches. Whoever sets up profiles becomes the first one, with their reading as it was.
+- **Kids' profiles** see only the books you tick (the **Books for kids** list, or **Show in kids' profiles** on a book), and can't add books, change the catalog or reach Storytime's settings. The server enforces this, not just the page.
+- **PINs** for grown-up profiles, so kids can't switch into them. After 5 wrong tries Storytime waits, longer each time. PINs are stored only as salted hashes.
+- **Use away from home** (More → Use away from home, desktop apps):
+  - **Tailscale:** with Tailscale on your computer and phone, scan the code once and your library works at home and away, encrypted, with nothing to set up on your router.
+  - **Your own web address:** give your DuckDNS name and token and choose a library password. Storytime gets a free HTTPS certificate from Let's Encrypt by itself (through DuckDNS, so nothing else needs to be open), renews it a month before it runs out, and keeps your DuckDNS name pointed at home. Forward one port on your router. New devices sign in with the library password or the pairing code; wrong passwords make it wait.
+  - While it's on, Storytime keeps running with its window closed (in the tray, for the Flatpak and Desktop app) and can start when you log in.
+- Phones keep a separate offline copy for each profile.
+
 ## 2.0.1 (December 3, 2026)
 
 - **Books, Comics and Audiobooks:** a switch beside the Library tabs shows one kind at a time (with All for everything), and the status tabs, counts and Keep reading row follow it. It appears once your library has more than one kind, and remembers your choice. A comic is a CBZ file, a book with the new **Comic** format, or one whose genre or tags say comics, manga or graphic novel. Searching for "audiobooks" or "comics" works too.

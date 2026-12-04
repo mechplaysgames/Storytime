@@ -52,6 +52,16 @@ Book pages offer links to search Open Library, Google Books, Goodreads, StoryGra
 
 When you turn on **Use on your phone**, Storytime serves your library on your home network only, to devices that have scanned the pairing code. It isn't reachable from the internet. Turn it off and the pairing stops working.
 
+## Use away from home
+
+**Tailscale:** your devices reach your library through Tailscale's encrypted network. Storytime doesn't talk to Tailscale itself; the Tailscale app on each device does, under Tailscale's own privacy policy.
+
+**Your own web address:** Storytime sends your DuckDNS name and token to DuckDNS every few minutes, so the name points at your home's internet address, and to put up a short-lived check record when it gets a certificate. It asks Let's Encrypt for that certificate, which means your DuckDNS name appears in public certificate logs (as every HTTPS site's name does). Your library then answers at that address over HTTPS, only to devices that paired or signed in with your library password. The token, the password (stored only as a salted hash) and the certificate stay in Storytime's data folder on this computer. Turn it off and every device away from home is disconnected.
+
+## Profiles
+
+Profiles, and each person's reading, are kept in your library like everything else. A PIN is stored only as a salted hash, never as itself.
+
 ## Storytime inside Claude
 
 If you use Storytime as an artifact inside [Claude](https://claude.ai) rather than as a desktop app, your library is stored with your Claude account, and features marked as using Claude (such as recommendations) send the relevant books to Claude. Anthropic's [privacy policy](https://www.anthropic.com/legal/privacy) applies to that version.

@@ -3,6 +3,7 @@ let booted=false;
 render();route();
 (async()=>{
  if(!window.claude||!claude.use){useLocal('Saved in this browser only.');return}
+ await whoStart();
  const [d,u,s,a,mc]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('sample'),claude.use('assets'),claude.use('mcp')]);
  mcpNS=mc;$('netFill').hidden=!mc;
  assets=a;drawCoverPrev();

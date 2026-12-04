@@ -319,6 +319,9 @@ func setLibrary(mode, raw string) (int, map[string]any) {
 func cookieName() string { return "st_" + strconv.Itoa(port) }
 
 func authed(r *http.Request) bool {
+	if isAway(r) {
+		return awayAuthed(r)
+	}
 	if isLAN(r) {
 		phoneMu.Lock()
 		defer phoneMu.Unlock()
@@ -344,7 +347,7 @@ var (
 	}
 	lanSrv  *http.Server
 	lanPort int
-	lanHost = regexp.MustCompile(`^(\d+\.\d+\.\d+\.\d+|[A-Za-z0-9-]+\.local):(\d+)$`)
+	lanHost = regexp.MustCompile(`^(\d+\.\d+\.\d+\.\d+|[A-Za-z0-9-]+\.local|[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.ts\.net):(\d+)$`)
 )
 
 func isLAN(r *http.Request) bool { v, _ := r.Context().Value(lanKey{}).(bool); return v }
@@ -712,26 +715,31 @@ func dbPost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	mu.Lock()
-	fresh()                                             // changes synced in from another computer come first; ours go on top
+	fresh() // changes synced in from another computer come first; ours go on top
+	me := whoOf(r)
+	if me == "" {
+		mu.Unlock()
+		send(w, 409, "application/json", []byte(`{"pick":true}`))
+		return
+	}
 	marks, now := syncMarks(db), time.Now().UnixMilli() // when each entry changed here, for merging conflict copies
 	for _, op := range ops {
-		if op.Path == "" || len(op.Path) > 600 || op.Path == syncKey {
-			continue
-		}
 		ts := now
 		if op.T > 0 && op.T < now {
 			ts = op.T
 		}
-		// a change made earlier (offline) than the one already here doesn't overwrite it
-		if m, ok := marks[op.Path]; ok && m[0] > ts {
-			continue
-		}
-		if op.Op == "delete" {
-			delete(db, op.Path)
-			marks[op.Path] = syncMark{ts, 1}
-		} else if op.Op == "set" {
-			db[op.Path] = op.Data
-			marks[op.Path] = syncMark{ts, 0}
+		for _, x := range route(me, op.Op, op.Path, op.Data) {
+			// a change made earlier (offline) than the one already here doesn't overwrite it
+			if m, ok := marks[x.Path]; ok && m[0] > ts {
+				continue
+			}
+			if x.Op == "delete" {
+				delete(db, x.Path)
+				marks[x.Path] = syncMark{ts, 1}
+			} else if x.Op == "set" {
+				db[x.Path] = x.Data
+				marks[x.Path] = syncMark{ts, 0}
+			}
 		}
 	}
 	db[syncKey], _ = json.Marshal(marks)
@@ -770,6 +778,9 @@ func saveDB() {
 }
 
 func okHost(r *http.Request) bool {
+	if isAway(r) {
+		return awayHost(r)
+	}
 	if isLAN(r) {
 		// an address (192.168.1.20:port) or a name.local, on the phone listener's port: not some other site's name
 		m := lanHost.FindStringSubmatch(r.Host)
@@ -828,18 +839,24 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		const page = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Storytime</title><body style="font:17px system-ui;margin:2em;max-width:30em">`
 		if strings.HasPrefix(p, "/pair/") {
 			phoneMu.Lock()
-			ok := phone.On && phone.Secret != "" && subtle.ConstantTimeCompare([]byte(p[6:]), []byte(phone.Secret)) == 1
-			sec, lp := phone.Secret, lanPort
+			sec, name := "", "stl_"+strconv.Itoa(lanPort)
+			if phone.On {
+				sec = phone.Secret
+			}
 			phoneMu.Unlock()
+			if isAway(r) {
+				sec, name = awaySecret(), "sta_"+strconv.Itoa(awayPortNow())
+			}
+			ok := sec != "" && subtle.ConstantTimeCompare([]byte(p[6:]), []byte(sec)) == 1
 			if ok {
-				http.SetCookie(w, &http.Cookie{Name: "stl_" + strconv.Itoa(lp), Value: sec, Path: "/", MaxAge: 34560000, HttpOnly: true, SameSite: http.SameSiteLaxMode})
+				http.SetCookie(w, &http.Cookie{Name: name, Value: sec, Path: "/", MaxAge: 34560000, HttpOnly: true, SameSite: http.SameSiteLaxMode, Secure: isAway(r)})
 				http.Redirect(w, r, "/", http.StatusFound)
 				return
 			}
 			send(w, 403, "text/html; charset=utf-8", []byte(page+pageText(r, 0)+`</body>`))
 			return
 		}
-		if p == "/api/library" || p == "/api/backups" || p == "/api/abs" || p == "/api/update" || p == "/api/phone" || p == "/api/quit" {
+		if p == "/api/library" || p == "/api/backups" || p == "/api/abs" || p == "/api/update" || p == "/api/phone" || p == "/api/quit" || p == "/api/away" || strings.HasPrefix(p, "/api/inbox") {
 			send(w, 403, "text/plain", nil)
 			return
 		}
@@ -915,6 +932,16 @@ func handler(w http.ResponseWriter, r *http.Request) {
 			send(w, 404, "text/plain", nil)
 			return
 		}
+		mu.Lock()
+		if peopleOn() {
+			me := whoOf(r)
+			if me == "" || (isKid(me) && !kidBlobs()[id]) {
+				mu.Unlock()
+				send(w, 404, "text/plain", nil)
+				return
+			}
+		}
+		mu.Unlock()
 		f, err := os.Open(filepath.Join(blobDir, id))
 		if err != nil {
 			send(w, 404, "text/plain", nil)
@@ -938,6 +965,10 @@ func handler(w http.ResponseWriter, r *http.Request) {
 	}
 	if !apiOK(r) {
 		send(w, 403, "text/plain", nil)
+		return
+	}
+	if kidBlocked(r, p) || (p == "/_blob" && r.Method == "POST" && kidNow(r)) {
+		send(w, 403, "application/json", []byte("{}"))
 		return
 	}
 	// the inbox folder is this computer's business, not a phone's
@@ -1043,16 +1074,31 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		mu.Unlock()
 		b, _ := json.Marshal(out)
 		send(w, code, "application/json", b)
+	case p == "/api/people" && r.Method == "GET":
+		peopleGet(w, r)
+	case strings.HasPrefix(p, "/api/people") && r.Method == "POST":
+		peoplePost(w, r, p)
+	case p == "/api/away" && !isLAN(r) && r.Method == "GET":
+		awayMu.Lock()
+		b, _ := json.Marshal(awayInfo())
+		awayMu.Unlock()
+		send(w, 200, "application/json", b)
+	case p == "/api/away" && !isLAN(r) && r.Method == "POST":
+		body, _ := io.ReadAll(io.LimitReader(r.Body, 1<<14))
+		awayMu.Lock()
+		code, out := awaySet(body)
+		awayMu.Unlock()
+		jsonOut(w, code, out)
 	case p == "/api/db" && r.Method == "GET":
 		mu.Lock()
 		fresh()
-		out := make(map[string]json.RawMessage, len(db))
-		for k, v := range db {
-			if k != syncKey {
-				out[k] = v
-			}
+		me := whoOf(r)
+		if me == "" {
+			mu.Unlock()
+			send(w, 409, "application/json", []byte(`{"pick":true}`))
+			return
 		}
-		b, _ := json.Marshal(out)
+		b, _ := json.Marshal(viewFor(me))
 		mu.Unlock()
 		send(w, 200, "application/json", b)
 	case p == "/api/quit" && r.Method == "POST":
@@ -1270,6 +1316,14 @@ func main() {
 		lanStart()
 		phoneMu.Unlock()
 	}
+	loadSessions()
+	loadAway()
+	awayMu.Lock()
+	if away.On && away.Mode == "domain" && awayCtxLoad() {
+		awayStart()
+	}
+	awayMu.Unlock()
+	go awayTick()
 	if !noWindow {
 		openWindow(url)
 	}
@@ -1281,7 +1335,8 @@ func main() {
 		pingMu.Lock()
 		idle := time.Since(lastPing)
 		pingMu.Unlock()
-		if !noWindow && idle > 75*time.Second {
+		// while your library is reachable away from home, Storytime keeps running with its window closed
+		if !noWindow && idle > 75*time.Second && !awayOnNow() {
 			return
 		}
 	}

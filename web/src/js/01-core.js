@@ -4,7 +4,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const STATUS={unread:'On the shelf',tbr:'To be read',reading:'Reading now',read:'Read',dnf:'Did not finish',interested:'Interested',wishlist:'Wishlist',lent:'Lent out'};
 const NOT_STARTED=['unread','tbr','interested','wishlist'];
 const CLOTH=['#7b2335','#1f4e5f','#5b3a6e','#2d5a3d','#8a5a1c','#34405e','#6e2f1f','#3f5f6b','#7a4e63','#4d4a1f','#24384f','#8c3b2a'];
-const LS='storytime-books';
+// each profile on a shared device keeps its own copy of what's saved in the browser
+const LS='storytime-books'+(()=>{try{const w=localStorage.getItem('storytime-who');return w&&w!=='main'?'-p-'+w:''}catch(e){return ''}})();
 // the app's original name: move saved settings across once
 try{const old=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('home-library-books'))old.push(k)}
  for(const k of old){const n='storytime-books'+k.slice(18);if(localStorage.getItem(n)===null)localStorage.setItem(n,localStorage.getItem(k));localStorage.removeItem(k)}}catch(e){}
@@ -161,7 +162,7 @@ const clean=b=>(b=withSeries(b),{title:String(b.title||'').trim().slice(0,300),a
  tags:cleanTags(b.tags),moods:(Array.isArray(b.moods)?b.moods:String(b.moods||'').split(/[,;]/)).map(x=>String(x).trim().toLowerCase()).filter((x,i,a)=>MOODS.includes(x)&&a.indexOf(x)===i).slice(0,5),pace:PACES.includes(String(b.pace||'').toLowerCase())?String(b.pace).toLowerCase():'',sessions:cleanSessions(b.sessions),
  lentDue:b.status==='lent'&&ISO_D.test(String(b.lentDue||''))?String(b.lentDue):'',
  location:String(b.location||'').trim().slice(0,120),format:String(b.format||'Hardcover').slice(0,20),lentTo:String(b.lentTo||'').trim().slice(0,80),
- rating:qr(b.rating),notes:String(b.notes||'').slice(0,4000),added:b.added||new Date().toISOString(),updated:new Date().toISOString(),
+ rating:qr(b.rating),notes:String(b.notes||'').slice(0,4000),added:b.added||new Date().toISOString(),updated:new Date().toISOString(),...(b.kids?{kids:true}:{}),
  cover:/^[A-Za-z0-9_-]{8,64}$/.test(String(b.cover||''))?String(b.cover):'',thoughts:cleanThoughts(b.thoughts),queue:Number.isFinite(Number(b.queue))&&b.queue!==null&&b.queue!==''?Number(b.queue):null,mode:['percent','time'].includes(b.mode)?b.mode:'pages',mins:num(b.mins)>0&&num(b.mins)<100000?num(b.mins):null,progress:Math.max(0,Number(b.progress)||0),started:b.started||null,finished:b.finished||null,
  reads:cleanReads(b.reads),dnfWhy:b.status==='dnf'?String(b.dnfWhy||'').trim().slice(0,300):'',
  meta:['pending','done'].includes(b.meta)?b.meta:'',...(Number(b.apos)>0&&Number(b.apos)<1e6?{apos:Math.round(Number(b.apos))}:{}),...(/^[\w-]{1,24}$/.test(String(b.adev||''))?{adev:String(b.adev)}:{}),gq:b.gq?1:0,file:cleanFile(b.file),pos:cleanPos(b.pos),bm:cleanMarks(b.bm),hl:cleanHls(b.hl),log:Array.isArray(b.log)?b.log.filter(x=>x&&x.d).slice(-400).map(x=>({d:String(x.d),p:Math.max(0,Math.min(100,Math.round(Number(x.p)||0)))})):[]});

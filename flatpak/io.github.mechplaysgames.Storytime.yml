@@ -26,6 +26,10 @@ finish-args:
   - --filesystem=xdg-data/storytime:create
   # backups, exports and Share my year are saved to Downloads
   - --filesystem=xdg-download
+  # More → Use away from home → Start Storytime when I log in
+  - --filesystem=xdg-config/autostart:create
+  # its icon in the tray while it keeps your library reachable with the window closed
+  - --talk-name=org.kde.StatusNotifierWatcher
 
 modules:
   - name: storytime

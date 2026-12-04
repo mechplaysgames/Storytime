@@ -610,6 +610,52 @@ button.sm{min-height:36px;padding:0 12px;font-size:14px}
 .opsum{font-size:13px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .opbook button{flex:none}
 .opadd{margin-top:14px}.opadd form{display:grid;gap:6px;margin-top:8px}
+/* people: who's reading, and managing profiles */
+.whobtn{display:inline-flex;align-items:center;gap:7px;padding:4px 12px 4px 4px;border-radius:999px}
+.whoface{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;flex:none;font-size:15px;font-weight:700;line-height:1;
+ background:hsl(var(--h) 45% 42%);color:#fff}
+.whoface.big{width:56px;height:56px;font-size:28px}
+.whoname{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.whocard{max-width:620px;width:min(620px,94vw);display:grid;gap:14px}
+.whogrid{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.whoopt{display:grid;justify-items:center;gap:6px;min-width:112px;padding:14px 10px;border-radius:14px}
+.whoopt span:not(.whoface){font-weight:600;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.whoopt small{color:var(--mut);font-size:12px}
+.whoopt.cur{outline:2px solid var(--acc);outline-offset:2px}
+.whopin{display:flex;flex-wrap:wrap;gap:8px;align-items:end;justify-content:center}.whopin label{flex-basis:100%;text-align:center;font-weight:600}
+.whopin input{width:12em;text-align:center;font-size:20px;letter-spacing:.2em}
+.pplcard{max-width:640px;width:min(640px,94vw);display:grid;gap:14px}
+.ppllist{display:grid;gap:10px}
+.pplrow{display:flex;gap:12px;align-items:flex-start;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.pplmain{flex:1;min-width:0;display:grid;gap:8px}
+.pplgrid{display:grid;grid-template-columns:2fr 1fr;gap:8px}.pplgrid input{width:100%}
+.pplacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pplyou{font-size:13px;font-weight:600;color:var(--acc)}
+.pplpin{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.pplpin label{flex-basis:100%}
+.pplconfirm{font-size:14px}
+.ppladd{display:grid;gap:8px;padding-top:6px;border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}.ppladd h3{margin:4px 0 0}
+.pplfirst{display:grid;gap:4px}.pplfirst input{width:100%}
+.tog.sm{font-size:14px}
+button.danger{color:var(--acc)}
+.kidscard{max-width:600px;width:min(600px,94vw);display:grid;gap:12px;max-height:88vh;grid-template-rows:auto auto auto 1fr auto}
+.kidstop{display:flex;gap:8px}.kidstop input{flex:1}
+.kidslist{overflow-y:auto;display:grid;gap:2px;min-height:120px}
+.kidsbook{display:flex;gap:10px;align-items:center;padding:6px 4px;border-radius:8px;cursor:pointer}
+.kidsbook:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+/* a kids' profile: reading, not running the library */
+.kidmode #addBtn,.kidmode #moreMenu .mgrp:has(#scanBtn),.kidmode #moreMenu .mgrp:has(#dupBtn),.kidmode #moreMenu .mgrp:has(#bakBtn),.kidmode #renameBtn,
+.kidmode #updBtn,.kidmode #installMi,.kidmode .quick,.kidmode #navDisc,.kidmode #navNew,.kidmode #navRec{display:none!important}
+.kidmode #appName{pointer-events:none}
+@media (max-width:560px){.whoname{display:none}.whobtn{padding:4px}.pplgrid{grid-template-columns:1fr}}
+/* away from home */
+.awaycard{max-width:640px;width:min(640px,94vw);display:grid;gap:14px}
+.awaymode{display:flex;flex-wrap:wrap;gap:6px}.awaymode button{flex:1;display:grid;gap:2px;padding:10px}.awaymode small{font-weight:400;color:inherit;font-size:12px}
+.awaymode button[aria-pressed=true]{outline:2px solid var(--acc);outline-offset:1px}
+.awaysteps{margin:0;padding-left:1.3em;display:grid;gap:6px}
+.awaygrid{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-top:10px}.awaygrid .full{grid-column:1/-1}.awaygrid input{width:100%}
+.awaywait{font-weight:600}
+@media (max-width:560px){.awaygrid{grid-template-columns:1fr}}
+.awaywarn{color:var(--acc);font-weight:600}
 /* ===== readability pass: calmer spacing, clearer hierarchy ===== */
 .band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
 header.band{padding-bottom:8px}
@@ -1060,6 +1106,7 @@ body.listening .toast{z-index:70;bottom:20px}
  <div class="top">
   <div><h1 id="appName" class="can" title="Click to rename">Storytime</h1><p class="sub" id="sub">Every book you own, read, lend or want — on one shelf.</p></div>
   <div class="acts" id="editActs">
+   <button type="button" class="whobtn" id="whoBtn" hidden aria-haspopup="dialog"></button>
    <button type="button" id="installBtn" class="pri" hidden title="Install Storytime as its own app on this computer">Install as app</button>
    <button type="button" class="srchbtn" id="srchBtn" aria-keyshortcuts="/ Control+K Meta+K"><span>Search books and authors…</span><kbd>/</kbd></button>
    <button class="pri" id="addBtn">Add a book</button>
@@ -1086,7 +1133,9 @@ body.listening .toast{z-index:70;bottom:20px}
        <button type="button" class="mi" id="exportBtn" role="menuitem">Export as CSV<small>Open it in a spreadsheet</small></button>
        <button type="button" class="mi" id="printBtn" role="menuitem">Print a list<small>On paper or as a PDF</small></button>
        <button type="button" class="mi" id="phoneBtn" role="menuitem" hidden>Use on your phone<small>Open it on the same Wi-Fi</small></button>
+       <button type="button" class="mi" id="awayBtn" role="menuitem" hidden>Use away from home<small>Your library, anywhere</small></button>
        <button type="button" class="mi" id="libBtn" role="menuitem" hidden>Library folder<small>Sharing and daily backups</small></button>
+       <button type="button" class="mi" id="peopleBtn" role="menuitem" hidden>People<small>A profile for each reader</small></button>
       </div>
       <div class="mgrp" role="group" aria-labelledby="mg3"><div class="mgh" id="mg3">Settings &amp; help</div>
        <button type="button" class="mi" id="themeBtn" role="menuitem">Theme<small>Beach, forest, galaxy and more</small></button>
@@ -1300,6 +1349,7 @@ body.listening .toast{z-index:70;bottom:20px}
    <span class="rval" id="rateVal"></span><button type="button" id="rateClear">Clear</button>
    <span class="hint" id="rateHint">Click or drag across the stars — each star splits into quarters. Arrow keys work too.</span></div></div>
   <div class="full moodrow"><div class="lblrow"><label>Mood <span class="hint">· up to 5</span></label><div class="seg pace" role="group" aria-label="Pace" id="paceSeg"><span class="hint">Pace</span><button type="button" data-pace="slow">Slow</button><button type="button" data-pace="medium">Medium</button><button type="button" data-pace="fast">Fast</button></div></div><div class="moods" id="moodChips" role="group" aria-label="Mood"></div></div>
+  <div class="full" id="kidsRow" hidden><label class="tog"><input type="checkbox" id="kidsChk"> Show in kids’ profiles</label></div>
   <div class="full"><label for="tags">Tags <span class="hint">· your own labels, separated by commas</span></label><input id="tags" autocomplete="off" placeholder="e.g. book club, signed copy, summer 2026"><div class="tagsug" id="tagSug"></div></div>
   <div class="full"><label for="notes">Notes</label><textarea id="notes" placeholder="Where you got it, favourite quotes, who recommended it…"></textarea></div>
   <div class="full thoughts" id="thSec">
@@ -1406,6 +1456,70 @@ body.listening .toast{z-index:70;bottom:20px}
   <dt><kbd>Esc</kbd></dt><dd>Close whatever is open</dd>
  </dl>
  <div class="row"><div class="acts" style="margin-left:auto"><button type="button" id="keysClose">Close</button></div></div>
+</div></div>
+
+<div class="modal" id="who" role="dialog" aria-modal="true" aria-labelledby="whoH"><div class="card whocard">
+ <h2 id="whoH">Who’s reading?</h2>
+ <div class="whogrid" id="whoGrid"></div>
+ <form class="whopin" id="whoPin" hidden><label for="whoPinIn" id="whoPinL">PIN</label><input type="password" id="whoPinIn" autocomplete="off" inputmode="numeric" maxlength="64"><button class="pri">Open</button><button type="button" id="whoPinBack">Back</button></form>
+ <p class="hint" id="whoMsg" aria-live="polite"></p>
+ <div class="row"><button type="button" class="lnk" id="whoManage" hidden>Manage people</button><div class="acts" style="margin-left:auto"><button type="button" id="whoClose">Close</button></div></div>
+</div></div>
+
+<div class="modal" id="people" role="dialog" aria-modal="true" aria-labelledby="pplH"><div class="card pplcard">
+ <h2 id="pplH">People</h2>
+ <p class="hint">Everyone shares the same books. Each person has their own reading: what they’ve read, where they are in each book, ratings, highlights, thoughts and goals.</p>
+ <div id="pplList" class="ppllist"></div>
+ <form id="pplAdd" class="ppladd">
+  <h3>Add a person</h3>
+  <div id="pplMeRow" class="pplfirst"><label for="pplMe">Your name</label><input id="pplMe" maxlength="40" autocomplete="off" placeholder="e.g. Alex"><p class="hint">You’ll be the first profile, with your reading as it is now.</p></div>
+  <div class="pplgrid"><div><label for="pplName">Their name</label><input id="pplName" maxlength="40" autocomplete="off"></div>
+  <div><label for="pplEmoji">Picture <span class="hint">· an emoji, optional</span></label><input id="pplEmoji" maxlength="16" autocomplete="off" placeholder="🦊"></div></div>
+  <label class="tog"><input type="checkbox" id="pplKid"> <b>Kids’ profile</b></label>
+  <p class="hint">Kids see only the books you choose for them, and can’t change your catalog or Storytime’s settings.</p>
+  <div class="acts"><button class="pri" id="pplAddBtn">Add</button></div>
+ </form>
+ <p class="hint" id="pplTip" hidden>Give grown-up profiles a PIN, so a kid can’t switch into them.</p>
+ <div class="row"><span class="hint" id="pplMsg" aria-live="polite"></span><div class="acts" style="margin-left:auto"><button type="button" id="pplClose">Close</button></div></div>
+</div></div>
+
+<div class="modal" id="kidsDlg" role="dialog" aria-modal="true" aria-labelledby="kidsH" style="z-index:25"><div class="card kidscard">
+ <h2 id="kidsH">Books for kids</h2>
+ <p class="hint">Kids’ profiles show only the books ticked here.</p>
+ <div class="kidstop"><input type="search" id="kidsQ" placeholder="Find a book" aria-label="Find a book"><button type="button" class="sm" id="kidsAll">Tick children’s books</button></div>
+ <div class="kidslist" id="kidsList"></div>
+ <div class="row"><span class="hint" id="kidsMsg" aria-live="polite"></span><div class="acts" style="margin-left:auto"><button type="button" id="kidsClose">Cancel</button><button type="button" class="pri" id="kidsSave">Save</button></div></div>
+</div></div>
+
+<div class="modal" id="away" role="dialog" aria-modal="true" aria-labelledby="awayH"><div class="card awaycard">
+ <h2 id="awayH">Use away from home</h2>
+ <p class="hint">Read and listen on your phone anywhere, not just on your home Wi-Fi. Your library stays on this computer, so leave it on (and awake) while you’re out.</p>
+ <div class="seg awaymode" role="group" aria-label="How to connect" id="awayMode"><button type="button" data-mode="tailscale" aria-pressed="true">Tailscale <small>Easiest</small></button><button type="button" data-mode="domain" aria-pressed="false">My own web address <small>DuckDNS</small></button></div>
+ <div id="awayTs" class="awaypane">
+  <ol class="awaysteps">
+   <li>Install Tailscale on this computer and on your phone, and sign in to both with the same account. It’s free for personal use and encrypts the connection. <a href="https://tailscale.com/download" target="_blank" rel="noopener noreferrer">Get Tailscale</a></li>
+   <li id="awayTsState"></li>
+   <li>Turn it on below, then scan the code with your phone.</li>
+  </ol>
+ </div>
+ <form id="awayDom" class="awaypane" hidden>
+  <ol class="awaysteps">
+   <li>Sign in to DuckDNS and add a name, or use one you already have. Your token is at the top of that page. <a href="https://www.duckdns.org" target="_blank" rel="noopener noreferrer">Open duckdns.org</a></li>
+   <li>On your router, forward the port below (TCP) to this computer. <span id="awayHomeIp"></span></li>
+   <li>Fill this in and turn it on. Storytime gets a free certificate from Let’s Encrypt, so the connection is encrypted, and keeps your DuckDNS name pointed at home.</li>
+  </ol>
+  <div class="awaygrid">
+   <div><label for="awayDomain">DuckDNS name</label><input id="awayDomain" autocomplete="off" spellcheck="false" placeholder="yourname.duckdns.org"></div>
+   <div><label for="awayPort">Port</label><input id="awayPort" inputmode="numeric" maxlength="5" autocomplete="off" value="8443"></div>
+   <div class="full"><label for="awayToken">DuckDNS token</label><input id="awayToken" type="password" autocomplete="off" spellcheck="false"></div>
+   <div><label for="awayPw">Library password <span class="hint">· at least 8 characters</span></label><input id="awayPw" type="password" autocomplete="new-password"></div>
+   <div><label for="awayPw2">Type it again</label><input id="awayPw2" type="password" autocomplete="new-password"></div>
+  </div>
+  <p class="hint">You’ll sign in with the library password on a new device. Profiles and their PINs work as they do at home.</p>
+ </form>
+ <div id="awayBody" aria-live="polite"></div>
+ <label class="tog"><input type="checkbox" id="awayBoot"> Start Storytime when I log in to this computer</label>
+ <div class="row"><span class="hint" id="awayMsg" aria-live="polite"></span><div class="acts" style="margin-left:auto"><button type="button" id="awayOff" hidden>Turn off</button><button type="button" class="pri" id="awayGo">Turn on</button><button type="button" id="awayClose">Close</button></div></div>
 </div></div>
 
 <div class="modal" id="phone" role="dialog" aria-modal="true" aria-labelledby="phoneH"><div class="card phonecard">
@@ -2230,7 +2344,109 @@ strings:{
 // ── 2.0.1
 "Every book already has a cover.":"Todos los libros ya tienen portada.",
 "Every book in your library has a cover.":"Todos los libros de tu biblioteca tienen portada.",
-"You’ve read every book here. ✓":"Has leído todos los libros de aquí. ✓"
+"You’ve read every book here. ✓":"Has leído todos los libros de aquí. ✓",
+// ── 2.1.0
+"A profile for each reader":"Un perfil para cada lector",
+"Books for kids":"Libros para niños",
+"DuckDNS name":"Nombre de DuckDNS",
+"DuckDNS token":"Token de DuckDNS",
+"Easiest":"Lo más fácil",
+"Everyone shares the same books. Each person has their own reading: what they’ve read, where they are in each book, ratings, highlights, thoughts and goals.":"Todos comparten los mismos libros. Cada persona tiene su propia lectura: lo que ha leído, por dónde va en cada libro, sus valoraciones, subrayados, reflexiones y metas.",
+"Fill this in and turn it on. Storytime gets a free certificate from Let’s Encrypt, so the connection is encrypted, and keeps your DuckDNS name pointed at home.":"Rellena esto y actívalo. Storytime obtiene un certificado gratuito de Let’s Encrypt, así que la conexión va cifrada, y mantiene tu nombre de DuckDNS apuntando a tu casa.",
+"Find a book":"Busca un libro",
+"Give grown-up profiles a PIN, so a kid can’t switch into them.":"Pon un PIN a los perfiles de adultos para que un niño no pueda cambiarse a ellos.",
+"How to connect":"Cómo conectarse",
+"Kids see only the books you choose for them, and can’t change your catalog or Storytime’s settings.":"Los niños solo ven los libros que elijas para ellos y no pueden cambiar tu catálogo ni los ajustes de Storytime.",
+"Kids’ profile":"Perfil infantil",
+"Kids’ profiles show only the books ticked here.":"Los perfiles infantiles solo muestran los libros marcados aquí.",
+"Library password":"Contraseña de la biblioteca",
+"Manage people":"Gestionar personas",
+"My own web address":"Mi propia dirección web",
+"On your router, forward the port below (TCP) to this computer.":"En tu router, redirige el puerto de abajo (TCP) a este ordenador.",
+"Open":"Abrir",
+"PIN":"PIN",
+"People":"Personas",
+"Picture":"Imagen",
+"Port":"Puerto",
+"Read and listen on your phone anywhere, not just on your home Wi-Fi. Your library stays on this computer, so leave it on (and awake) while you’re out.":"Lee y escucha en el móvil desde cualquier sitio, no solo con el wifi de casa. Tu biblioteca sigue en este ordenador, así que déjalo encendido (y sin suspender) mientras estás fuera.",
+"Set up profiles":"Configurar perfiles",
+"Show in kids’ profiles":"Mostrar en los perfiles infantiles",
+"Start Storytime when I log in to this computer":"Abrir Storytime al iniciar sesión en este ordenador",
+"Tailscale isn’t running on this computer yet.":"Tailscale aún no está funcionando en este ordenador.",
+"Their name":"Su nombre",
+"Tick children’s books":"Marcar los libros infantiles",
+"Turn it on below, then scan the code with your phone.":"Actívalo abajo y escanea el código con el móvil.",
+"Turn off":"Desactivar",
+"Turn on":"Activar",
+"Type it again":"Escríbela otra vez",
+"Use away from home":"Usar fuera de casa",
+"Who’s reading?":"¿Quién lee?",
+"Your library, anywhere":"Tu biblioteca, en cualquier sitio",
+"Your name":"Tu nombre",
+"You’ll be the first profile, with your reading as it is now.":"Serás el primer perfil, con tu lectura tal como está ahora.",
+"You’ll sign in with the library password on a new device. Profiles and their PINs work as they do at home.":"En un dispositivo nuevo entrarás con la contraseña de la biblioteca. Los perfiles y sus PIN funcionan igual que en casa.",
+"e.g. Alex":"p. ej., Alex",
+"Install Tailscale on this computer and on your phone, and sign in to both with the same account. It’s free for personal use and encrypts the connection.":"Instala Tailscale en este ordenador y en tu móvil, e inicia sesión en ambos con la misma cuenta. Es gratis para uso personal y cifra la conexión.",
+"Get Tailscale":"Descargar Tailscale",
+"Sign in to DuckDNS and add a name, or use one you already have. Your token is at the top of that page.":"Entra en DuckDNS y añade un nombre, o usa uno que ya tengas. Tu token está en la parte de arriba de esa página.",
+"Open duckdns.org":"Abrir duckdns.org",
+"Switch profile":"Cambiar de perfil",
+"Me":"Yo",
+"🔒 PIN":"🔒 PIN",
+"Kids":"Niños",
+"Opening…":"Abriendo…",
+"That PIN isn’t right.":"Ese PIN no es correcto.",
+"This is you":"Eres tú",
+"Change PIN":"Cambiar PIN",
+"Set a PIN":"Poner un PIN",
+"Remove PIN":"Quitar PIN",
+"Choose their books":"Elegir sus libros",
+"New PIN":"PIN nuevo",
+"· 4 or more numbers or letters":"· 4 o más números o letras",
+"Save PIN":"Guardar PIN",
+"Their reading (places, ratings, highlights, thoughts) goes with them. The books stay.":"Su lectura (por dónde va, valoraciones, subrayados, reflexiones) se va con el perfil. Los libros se quedan.",
+"Keep":"Conservar",
+"A PIN needs at least 4 numbers or letters.":"Un PIN necesita al menos 4 números o letras.",
+"Give them a name.":"Ponle un nombre.",
+"Removed.":"Eliminado.",
+"PIN saved.":"PIN guardado.",
+"No books match.":"Ningún libro coincide.",
+"Your library is empty.":"Tu biblioteca está vacía.",
+"Nothing changed.":"No ha cambiado nada.",
+"That profile isn't here any more.":"Ese perfil ya no está.",
+"Profiles can only be changed on the computer, by a grown-up.":"Los perfiles solo se pueden cambiar en el ordenador, y lo hace un adulto.",
+"Up to 30 profiles.":"Hasta 30 perfiles.",
+"The first profile can't be removed.":"El primer perfil no se puede eliminar.",
+"Save changes":"Guardar cambios",
+"Show the code again":"Volver a mostrar el código",
+"Saved. Leave empty to keep it.":"Guardado. Déjalo vacío para conservarlo.",
+"Set. Leave empty to keep it.":"Ya está puesta. Déjalo vacío para conservarla.",
+"Turn Tailscale on on your phone.":"Activa Tailscale en el móvil.",
+"Point your phone’s camera at the code and open the link.":"Apunta la cámara del móvil al código y abre el enlace.",
+"Add it to your home screen. It works at home and away.":"Añádelo a la pantalla de inicio. Funciona en casa y fuera.",
+"Add it to your home screen.":"Añádelo a la pantalla de inicio.",
+"Turned on, but Tailscale isn’t running on this computer, so there’s no address for your phone yet.":"Activado, pero Tailscale no está funcionando en este ordenador, así que aún no hay dirección para tu móvil.",
+"Getting a certificate from Let’s Encrypt. This takes a minute or two…":"Obteniendo un certificado de Let’s Encrypt. Tarda uno o dos minutos…",
+"Storytime keeps running with its window closed while this is on.":"Storytime sigue funcionando con la ventana cerrada mientras esto esté activado.",
+"The two passwords don’t match.":"Las dos contraseñas no coinciden.",
+"Turned off. Devices away from home are disconnected.":"Desactivado. Los dispositivos fuera de casa se han desconectado.",
+"Choose Tailscale or your own address.":"Elige Tailscale o tu propia dirección.",
+"The library password needs at least 8 characters.":"La contraseña de la biblioteca necesita al menos 8 caracteres.",
+"Enter your DuckDNS name, like yourname.duckdns.org.":"Escribe tu nombre de DuckDNS, como tunombre.duckdns.org.",
+"That doesn't look like a DuckDNS token. Copy it from the top of duckdns.org.":"Eso no parece un token de DuckDNS. Cópialo de la parte de arriba de duckdns.org.",
+"Paste your DuckDNS token.":"Pega tu token de DuckDNS.",
+"Choose a port between 1025 and 65535 (or 443).":"Elige un puerto entre 1025 y 65535 (o el 443).",
+"Choose a library password, so you can sign in from anywhere.":"Elige una contraseña para la biblioteca, para poder entrar desde cualquier sitio.",
+"Couldn't open a connection for your devices on this computer.":"No se pudo abrir una conexión para tus dispositivos en este ordenador.",
+"DuckDNS turned that down. Check the name and the token.":"DuckDNS lo ha rechazado. Revisa el nombre y el token.",
+"Let's Encrypt took too long. Try again in a few minutes.":"Let’s Encrypt ha tardado demasiado. Vuelve a intentarlo en unos minutos.",
+"Let's Encrypt couldn't check the address.":"Let’s Encrypt no pudo comprobar la dirección.",
+"Let's Encrypt didn't offer a DNS check.":"Let’s Encrypt no ofreció una comprobación por DNS.",
+// ── 2.1.0 news
+"Profiles: everyone in the house gets their own reading, places, ratings and goals in one shared library (More → People, desktop apps).":"Perfiles: cada persona de la casa tiene su propia lectura, por dónde va, valoraciones y metas en una biblioteca compartida (Más → Personas, apps de escritorio).",
+"Kids’ profiles see only the books you choose, and grown-up profiles can have a PIN.":"Los perfiles infantiles solo ven los libros que elijas, y los perfiles de adultos pueden tener un PIN.",
+"Use away from home: read and listen on your phone anywhere, through Tailscale or your own DuckDNS address with a free HTTPS certificate.":"Usar fuera de casa: lee y escucha en el móvil desde cualquier sitio, con Tailscale o con tu propia dirección de DuckDNS y un certificado HTTPS gratuito.",
+"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Mientras esté activado, las apps de escritorio siguen funcionando con la ventana cerrada y pueden abrirse al iniciar sesión."
 },
 patterns:{
 "{n}nd read":"{}.ª lectura","{n}rd read":"{}.ª lectura","{n}th read":"{}.ª lectura","{n}st read":"{}.ª lectura","right on pace · {n} to go":"justo a tiempo · faltan {}","{n} short":"faltaron {}","Reading goal for {n}:":"Objetivo de lectura para {}:","Books to read in {n}":"Libros para leer en {}",
@@ -2326,7 +2542,26 @@ patterns:{
 // ── 2.0.0
 "Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"Se añadió “{}”, pero no se pudo mover a “Added to Storytime”. Comprueba que Storytime puede guardar en la carpeta de entrada.",
 // ── 2.0.1,
-// ── 2.0.1
+// ── 2.0.1,
+// ── 2.1.0
+"{}: switch profile":"{}: cambiar de perfil",
+"Too many wrong PINs. Try again in {n} seconds.":"Demasiados PIN incorrectos. Vuelve a intentarlo en {} segundos.",
+"{}’s PIN":"PIN de {}",
+"Remove {}?":"¿Eliminar a {}?",
+"Added {}. Choose which books they can see.":"{} añadido. Elige qué libros puede ver.",
+"Added {}.":"{} añadido.",
+"{n} books ticked":"{} libros marcados",
+"{n} book ticked":"{} libro marcado",
+"Updated {n} books for kids’ profiles.":"{} libros actualizados para los perfiles infantiles.",
+"Updated {n} book for kids’ profiles.":"{} libro actualizado para los perfiles infantiles.",
+"Tailscale is running on this computer ({}).":"Tailscale está funcionando en este ordenador ({}).",
+"Its address on your home network is {}.":"Su dirección en la red de casa es {}.",
+"On any other device, open {} and sign in with your library password.":"En cualquier otro dispositivo, abre {} y entra con la contraseña de la biblioteca.",
+"Certificate valid until {}. Storytime renews it on its own.":"Certificado válido hasta el {}. Storytime lo renueva solo.",
+"Port {n} is in use on this computer. Choose another.":"El puerto {} está ocupado en este ordenador. Elige otro.",
+"Couldn't reach Let's Encrypt: {}":"No se pudo conectar con Let’s Encrypt: {}",
+"Couldn't reach DuckDNS: {}":"No se pudo conectar con DuckDNS: {}",
+// ── 2.1.0 news
 
 }};
 // Russian. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
@@ -2769,7 +3004,109 @@ strings:{
 // ── 2.0.1
 "Every book already has a cover.":"У каждой книги уже есть обложка.",
 "Every book in your library has a cover.":"У каждой книги в вашей библиотеке есть обложка.",
-"You’ve read every book here. ✓":"Вы прочитали здесь все книги. ✓"
+"You’ve read every book here. ✓":"Вы прочитали здесь все книги. ✓",
+// ── 2.1.0
+"A profile for each reader":"Отдельный профиль для каждого читателя",
+"Books for kids":"Книги для детей",
+"DuckDNS name":"Имя в DuckDNS",
+"DuckDNS token":"Токен DuckDNS",
+"Easiest":"Проще всего",
+"Everyone shares the same books. Each person has their own reading: what they’ve read, where they are in each book, ratings, highlights, thoughts and goals.":"Книги у всех общие. А чтение у каждого своё: что прочитано, где остановились в каждой книге, оценки, выделения, мысли и цели.",
+"Fill this in and turn it on. Storytime gets a free certificate from Let’s Encrypt, so the connection is encrypted, and keeps your DuckDNS name pointed at home.":"Заполните и включите. Storytime получит бесплатный сертификат Let’s Encrypt, чтобы соединение было зашифровано, и будет держать ваше имя в DuckDNS направленным на дом.",
+"Find a book":"Найти книгу",
+"Give grown-up profiles a PIN, so a kid can’t switch into them.":"Поставьте PIN на профили взрослых, чтобы ребёнок не мог в них переключиться.",
+"How to connect":"Как подключаться",
+"Kids see only the books you choose for them, and can’t change your catalog or Storytime’s settings.":"Дети видят только выбранные для них книги и не могут менять ваш каталог и настройки Storytime.",
+"Kids’ profile":"Детский профиль",
+"Kids’ profiles show only the books ticked here.":"Детские профили показывают только отмеченные здесь книги.",
+"Library password":"Пароль библиотеки",
+"Manage people":"Управлять людьми",
+"My own web address":"Мой собственный адрес",
+"On your router, forward the port below (TCP) to this computer.":"На роутере перенаправьте порт ниже (TCP) на этот компьютер.",
+"Open":"Открыть",
+"PIN":"PIN",
+"People":"Люди",
+"Picture":"Картинка",
+"Port":"Порт",
+"Read and listen on your phone anywhere, not just on your home Wi-Fi. Your library stays on this computer, so leave it on (and awake) while you’re out.":"Читайте и слушайте на телефоне где угодно, а не только в домашнем Wi-Fi. Библиотека остаётся на этом компьютере, поэтому не выключайте его (и не давайте уснуть), пока вас нет.",
+"Set up profiles":"Настроить профили",
+"Show in kids’ profiles":"Показывать в детских профилях",
+"Start Storytime when I log in to this computer":"Запускать Storytime при входе в систему на этом компьютере",
+"Tailscale isn’t running on this computer yet.":"Tailscale на этом компьютере пока не запущен.",
+"Their name":"Имя",
+"Tick children’s books":"Отметить детские книги",
+"Turn it on below, then scan the code with your phone.":"Включите ниже, затем отсканируйте код телефоном.",
+"Turn off":"Выключить",
+"Turn on":"Включить",
+"Type it again":"Повторите",
+"Use away from home":"Вне дома",
+"Who’s reading?":"Кто читает?",
+"Your library, anywhere":"Ваша библиотека, где угодно",
+"Your name":"Ваше имя",
+"You’ll be the first profile, with your reading as it is now.":"Вы станете первым профилем, с вашим чтением как сейчас.",
+"You’ll sign in with the library password on a new device. Profiles and their PINs work as they do at home.":"На новом устройстве вы войдёте с паролем библиотеки. Профили и их PIN работают так же, как дома.",
+"e.g. Alex":"например, Алекс",
+"Install Tailscale on this computer and on your phone, and sign in to both with the same account. It’s free for personal use and encrypts the connection.":"Установите Tailscale на этот компьютер и на телефон и войдите на обоих в одну учётную запись. Для личного использования он бесплатен и шифрует соединение.",
+"Get Tailscale":"Скачать Tailscale",
+"Sign in to DuckDNS and add a name, or use one you already have. Your token is at the top of that page.":"Войдите в DuckDNS и добавьте имя или возьмите уже существующее. Токен находится вверху этой страницы.",
+"Open duckdns.org":"Открыть duckdns.org",
+"Switch profile":"Сменить профиль",
+"Me":"Я",
+"🔒 PIN":"🔒 PIN",
+"Kids":"Дети",
+"Opening…":"Открываем…",
+"That PIN isn’t right.":"PIN неверный.",
+"This is you":"Это вы",
+"Change PIN":"Сменить PIN",
+"Set a PIN":"Задать PIN",
+"Remove PIN":"Убрать PIN",
+"Choose their books":"Выбрать книги",
+"New PIN":"Новый PIN",
+"· 4 or more numbers or letters":"· 4 или больше цифр или букв",
+"Save PIN":"Сохранить PIN",
+"Their reading (places, ratings, highlights, thoughts) goes with them. The books stay.":"Чтение этого человека (места, оценки, выделения, мысли) будет удалено. Книги останутся.",
+"Keep":"Оставить",
+"A PIN needs at least 4 numbers or letters.":"В PIN должно быть не меньше 4 цифр или букв.",
+"Give them a name.":"Укажите имя.",
+"Removed.":"Удалено.",
+"PIN saved.":"PIN сохранён.",
+"No books match.":"Подходящих книг нет.",
+"Your library is empty.":"Ваша библиотека пуста.",
+"Nothing changed.":"Ничего не изменилось.",
+"That profile isn't here any more.":"Этого профиля больше нет.",
+"Profiles can only be changed on the computer, by a grown-up.":"Профили может менять только взрослый, на компьютере.",
+"Up to 30 profiles.":"До 30 профилей.",
+"The first profile can't be removed.":"Первый профиль удалить нельзя.",
+"Save changes":"Сохранить изменения",
+"Show the code again":"Показать код снова",
+"Saved. Leave empty to keep it.":"Сохранён. Оставьте пустым, чтобы не менять.",
+"Set. Leave empty to keep it.":"Задан. Оставьте пустым, чтобы не менять.",
+"Turn Tailscale on on your phone.":"Включите Tailscale на телефоне.",
+"Point your phone’s camera at the code and open the link.":"Наведите камеру телефона на код и откройте ссылку.",
+"Add it to your home screen. It works at home and away.":"Добавьте на главный экран. Работает и дома, и вне дома.",
+"Add it to your home screen.":"Добавьте на главный экран.",
+"Turned on, but Tailscale isn’t running on this computer, so there’s no address for your phone yet.":"Включено, но Tailscale на этом компьютере не запущен, поэтому адреса для телефона пока нет.",
+"Getting a certificate from Let’s Encrypt. This takes a minute or two…":"Получаем сертификат Let’s Encrypt. Это займёт минуту-две…",
+"Storytime keeps running with its window closed while this is on.":"Пока это включено, Storytime работает и с закрытым окном.",
+"The two passwords don’t match.":"Пароли не совпадают.",
+"Turned off. Devices away from home are disconnected.":"Выключено. Устройства вне дома отключены.",
+"Choose Tailscale or your own address.":"Выберите Tailscale или свой адрес.",
+"The library password needs at least 8 characters.":"В пароле библиотеки должно быть не меньше 8 символов.",
+"Enter your DuckDNS name, like yourname.duckdns.org.":"Введите имя в DuckDNS, например yourname.duckdns.org.",
+"That doesn't look like a DuckDNS token. Copy it from the top of duckdns.org.":"Это не похоже на токен DuckDNS. Скопируйте его вверху страницы duckdns.org.",
+"Paste your DuckDNS token.":"Вставьте токен DuckDNS.",
+"Choose a port between 1025 and 65535 (or 443).":"Выберите порт от 1025 до 65535 (или 443).",
+"Choose a library password, so you can sign in from anywhere.":"Придумайте пароль библиотеки, чтобы входить откуда угодно.",
+"Couldn't open a connection for your devices on this computer.":"Не удалось открыть подключение для ваших устройств на этом компьютере.",
+"DuckDNS turned that down. Check the name and the token.":"DuckDNS отказал. Проверьте имя и токен.",
+"Let's Encrypt took too long. Try again in a few minutes.":"Let’s Encrypt отвечал слишком долго. Попробуйте через несколько минут.",
+"Let's Encrypt couldn't check the address.":"Let’s Encrypt не смог проверить адрес.",
+"Let's Encrypt didn't offer a DNS check.":"Let’s Encrypt не предложил проверку через DNS.",
+// ── 2.1.0 news
+"Profiles: everyone in the house gets their own reading, places, ratings and goals in one shared library (More → People, desktop apps).":"Профили: у каждого в доме своё чтение, места, оценки и цели в общей библиотеке (Ещё → Люди, приложения для компьютера).",
+"Kids’ profiles see only the books you choose, and grown-up profiles can have a PIN.":"Детские профили видят только выбранные вами книги, а на профили взрослых можно поставить PIN.",
+"Use away from home: read and listen on your phone anywhere, through Tailscale or your own DuckDNS address with a free HTTPS certificate.":"Вне дома: читайте и слушайте на телефоне где угодно — через Tailscale или свой адрес DuckDNS с бесплатным сертификатом HTTPS.",
+"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Пока это включено, приложения для компьютера работают с закрытым окном и могут запускаться при входе в систему."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
@@ -2865,7 +3202,26 @@ patterns:{
 // ── 2.0.0
 "Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"«{}» добавлен, но его не удалось переместить в «Added to Storytime». Проверьте, может ли Storytime сохранять в папку входящих.",
 // ── 2.0.1,
-// ── 2.0.1
+// ── 2.0.1,
+// ── 2.1.0
+"{}: switch profile":"{}: сменить профиль",
+"Too many wrong PINs. Try again in {n} seconds.":"Слишком много неверных PIN. Попробуйте через {} с.",
+"{}’s PIN":"PIN: {}",
+"Remove {}?":"Удалить профиль «{}»?",
+"Added {}. Choose which books they can see.":"Профиль «{}» добавлен. Выберите, какие книги ему видны.",
+"Added {}.":"Профиль «{}» добавлен.",
+"{n} books ticked":"Отмечено книг: {}",
+"{n} book ticked":"Отмечено книг: {}",
+"Updated {n} books for kids’ profiles.":"Обновлено книг для детских профилей: {}.",
+"Updated {n} book for kids’ profiles.":"Обновлено книг для детских профилей: {}.",
+"Tailscale is running on this computer ({}).":"Tailscale запущен на этом компьютере ({}).",
+"Its address on your home network is {}.":"Его адрес в домашней сети: {}.",
+"On any other device, open {} and sign in with your library password.":"На любом другом устройстве откройте {} и войдите с паролем библиотеки.",
+"Certificate valid until {}. Storytime renews it on its own.":"Сертификат действует до {}. Storytime продлевает его сам.",
+"Port {n} is in use on this computer. Choose another.":"Порт {} на этом компьютере занят. Выберите другой.",
+"Couldn't reach Let's Encrypt: {}":"Не удалось связаться с Let’s Encrypt: {}",
+"Couldn't reach DuckDNS: {}":"Не удалось связаться с DuckDNS: {}",
+// ── 2.1.0 news
 
 }};
 // French. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
@@ -3312,7 +3668,109 @@ strings:{
 // ── 2.0.1
 "Every book already has a cover.":"Chaque livre a déjà une couverture.",
 "Every book in your library has a cover.":"Chaque livre de votre bibliothèque a une couverture.",
-"You’ve read every book here. ✓":"Vous avez lu tous les livres d’ici. ✓"
+"You’ve read every book here. ✓":"Vous avez lu tous les livres d’ici. ✓",
+// ── 2.1.0
+"A profile for each reader":"Un profil pour chaque lecteur",
+"Books for kids":"Livres pour enfants",
+"DuckDNS name":"Nom DuckDNS",
+"DuckDNS token":"Jeton DuckDNS",
+"Easiest":"Le plus simple",
+"Everyone shares the same books. Each person has their own reading: what they’ve read, where they are in each book, ratings, highlights, thoughts and goals.":"Tout le monde partage les mêmes livres. Chaque personne a sa propre lecture : ce qu’elle a lu, où elle en est dans chaque livre, ses notes, surlignages, réflexions et objectifs.",
+"Fill this in and turn it on. Storytime gets a free certificate from Let’s Encrypt, so the connection is encrypted, and keeps your DuckDNS name pointed at home.":"Remplissez ceci et activez-le. Storytime obtient un certificat gratuit auprès de Let’s Encrypt, pour que la connexion soit chiffrée, et garde votre nom DuckDNS pointé vers chez vous.",
+"Find a book":"Trouver un livre",
+"Give grown-up profiles a PIN, so a kid can’t switch into them.":"Donnez un code PIN aux profils adultes, pour qu’un enfant ne puisse pas passer dessus.",
+"How to connect":"Comment se connecter",
+"Kids see only the books you choose for them, and can’t change your catalog or Storytime’s settings.":"Les enfants ne voient que les livres que vous choisissez pour eux, et ne peuvent pas modifier votre catalogue ni les réglages de Storytime.",
+"Kids’ profile":"Profil enfant",
+"Kids’ profiles show only the books ticked here.":"Les profils enfants n’affichent que les livres cochés ici.",
+"Library password":"Mot de passe de la bibliothèque",
+"Manage people":"Gérer les personnes",
+"My own web address":"Ma propre adresse web",
+"On your router, forward the port below (TCP) to this computer.":"Sur votre box, redirigez le port ci-dessous (TCP) vers cet ordinateur.",
+"Open":"Ouvrir",
+"PIN":"Code PIN",
+"People":"Personnes",
+"Picture":"Image",
+"Port":"Port",
+"Read and listen on your phone anywhere, not just on your home Wi-Fi. Your library stays on this computer, so leave it on (and awake) while you’re out.":"Lisez et écoutez sur votre téléphone partout, pas seulement sur le Wi-Fi de la maison. Votre bibliothèque reste sur cet ordinateur : laissez-le allumé (et pas en veille) quand vous êtes dehors.",
+"Set up profiles":"Créer des profils",
+"Show in kids’ profiles":"Afficher dans les profils enfants",
+"Start Storytime when I log in to this computer":"Lancer Storytime quand j’ouvre ma session sur cet ordinateur",
+"Tailscale isn’t running on this computer yet.":"Tailscale ne tourne pas encore sur cet ordinateur.",
+"Their name":"Son nom",
+"Tick children’s books":"Cocher les livres pour enfants",
+"Turn it on below, then scan the code with your phone.":"Activez-le ci-dessous, puis scannez le code avec votre téléphone.",
+"Turn off":"Désactiver",
+"Turn on":"Activer",
+"Type it again":"Retapez-le",
+"Use away from home":"Utiliser hors de chez soi",
+"Who’s reading?":"Qui lit ?",
+"Your library, anywhere":"Votre bibliothèque, partout",
+"Your name":"Votre nom",
+"You’ll be the first profile, with your reading as it is now.":"Vous serez le premier profil, avec votre lecture telle qu’elle est maintenant.",
+"You’ll sign in with the library password on a new device. Profiles and their PINs work as they do at home.":"Sur un nouvel appareil, vous vous connecterez avec le mot de passe de la bibliothèque. Les profils et leurs codes PIN fonctionnent comme à la maison.",
+"e.g. Alex":"ex. Alex",
+"Install Tailscale on this computer and on your phone, and sign in to both with the same account. It’s free for personal use and encrypts the connection.":"Installez Tailscale sur cet ordinateur et sur votre téléphone, et connectez-vous aux deux avec le même compte. C’est gratuit pour un usage personnel et la connexion est chiffrée.",
+"Get Tailscale":"Obtenir Tailscale",
+"Sign in to DuckDNS and add a name, or use one you already have. Your token is at the top of that page.":"Connectez-vous à DuckDNS et ajoutez un nom, ou utilisez-en un que vous avez déjà. Votre jeton est en haut de cette page.",
+"Open duckdns.org":"Ouvrir duckdns.org",
+"Switch profile":"Changer de profil",
+"Me":"Moi",
+"🔒 PIN":"🔒 Code PIN",
+"Kids":"Enfants",
+"Opening…":"Ouverture…",
+"That PIN isn’t right.":"Ce code PIN n’est pas le bon.",
+"This is you":"C’est vous",
+"Change PIN":"Changer le code PIN",
+"Set a PIN":"Définir un code PIN",
+"Remove PIN":"Retirer le code PIN",
+"Choose their books":"Choisir ses livres",
+"New PIN":"Nouveau code PIN",
+"· 4 or more numbers or letters":"· 4 chiffres ou lettres ou plus",
+"Save PIN":"Enregistrer le code PIN",
+"Their reading (places, ratings, highlights, thoughts) goes with them. The books stay.":"Sa lecture (où il en est, notes, surlignages, réflexions) part avec le profil. Les livres restent.",
+"Keep":"Garder",
+"A PIN needs at least 4 numbers or letters.":"Un code PIN doit compter au moins 4 chiffres ou lettres.",
+"Give them a name.":"Donnez-lui un nom.",
+"Removed.":"Supprimé.",
+"PIN saved.":"Code PIN enregistré.",
+"No books match.":"Aucun livre ne correspond.",
+"Your library is empty.":"Votre bibliothèque est vide.",
+"Nothing changed.":"Rien n’a changé.",
+"That profile isn't here any more.":"Ce profil n’existe plus.",
+"Profiles can only be changed on the computer, by a grown-up.":"Les profils ne peuvent être modifiés que sur l’ordinateur, par un adulte.",
+"Up to 30 profiles.":"Jusqu’à 30 profils.",
+"The first profile can't be removed.":"Le premier profil ne peut pas être supprimé.",
+"Save changes":"Enregistrer les modifications",
+"Show the code again":"Afficher à nouveau le code",
+"Saved. Leave empty to keep it.":"Enregistré. Laissez vide pour le garder.",
+"Set. Leave empty to keep it.":"Défini. Laissez vide pour le garder.",
+"Turn Tailscale on on your phone.":"Activez Tailscale sur votre téléphone.",
+"Point your phone’s camera at the code and open the link.":"Pointez l’appareil photo de votre téléphone vers le code et ouvrez le lien.",
+"Add it to your home screen. It works at home and away.":"Ajoutez-le à votre écran d’accueil. Ça marche à la maison comme ailleurs.",
+"Add it to your home screen.":"Ajoutez-le à votre écran d’accueil.",
+"Turned on, but Tailscale isn’t running on this computer, so there’s no address for your phone yet.":"Activé, mais Tailscale ne tourne pas sur cet ordinateur : il n’y a pas encore d’adresse pour votre téléphone.",
+"Getting a certificate from Let’s Encrypt. This takes a minute or two…":"Obtention d’un certificat auprès de Let’s Encrypt. Cela prend une ou deux minutes…",
+"Storytime keeps running with its window closed while this is on.":"Storytime continue de tourner fenêtre fermée tant que ceci est activé.",
+"The two passwords don’t match.":"Les deux mots de passe ne correspondent pas.",
+"Turned off. Devices away from home are disconnected.":"Désactivé. Les appareils hors de chez vous sont déconnectés.",
+"Choose Tailscale or your own address.":"Choisissez Tailscale ou votre propre adresse.",
+"The library password needs at least 8 characters.":"Le mot de passe de la bibliothèque doit compter au moins 8 caractères.",
+"Enter your DuckDNS name, like yourname.duckdns.org.":"Saisissez votre nom DuckDNS, comme votrenom.duckdns.org.",
+"That doesn't look like a DuckDNS token. Copy it from the top of duckdns.org.":"Ça ne ressemble pas à un jeton DuckDNS. Copiez-le en haut de duckdns.org.",
+"Paste your DuckDNS token.":"Collez votre jeton DuckDNS.",
+"Choose a port between 1025 and 65535 (or 443).":"Choisissez un port entre 1025 et 65535 (ou 443).",
+"Choose a library password, so you can sign in from anywhere.":"Choisissez un mot de passe pour la bibliothèque, pour vous connecter de partout.",
+"Couldn't open a connection for your devices on this computer.":"Impossible d’ouvrir une connexion pour vos appareils sur cet ordinateur.",
+"DuckDNS turned that down. Check the name and the token.":"DuckDNS a refusé. Vérifiez le nom et le jeton.",
+"Let's Encrypt took too long. Try again in a few minutes.":"Let’s Encrypt a mis trop de temps. Réessayez dans quelques minutes.",
+"Let's Encrypt couldn't check the address.":"Let’s Encrypt n’a pas pu vérifier l’adresse.",
+"Let's Encrypt didn't offer a DNS check.":"Let’s Encrypt n’a pas proposé de vérification DNS.",
+// ── 2.1.0 news
+"Profiles: everyone in the house gets their own reading, places, ratings and goals in one shared library (More → People, desktop apps).":"Profils : chaque personne de la maison a sa propre lecture, où elle en est, ses notes et ses objectifs, dans une bibliothèque partagée (Plus → Personnes, applis de bureau).",
+"Kids’ profiles see only the books you choose, and grown-up profiles can have a PIN.":"Les profils enfants ne voient que les livres que vous choisissez, et les profils adultes peuvent avoir un code PIN.",
+"Use away from home: read and listen on your phone anywhere, through Tailscale or your own DuckDNS address with a free HTTPS certificate.":"Utiliser hors de chez soi : lisez et écoutez sur votre téléphone partout, via Tailscale ou votre propre adresse DuckDNS avec un certificat HTTPS gratuit.",
+"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Quand c’est activé, les applis de bureau continuent de tourner fenêtre fermée et peuvent démarrer à l’ouverture de session."
 },
 patterns:{
 "{n}nd read":"{}e lecture","{n}rd read":"{}e lecture","{n}th read":"{}e lecture","{n}st read":"{}e lecture","right on pace · {n} to go":"pile dans les temps · encore {}","{n} short":"il en manquait {}","Reading goal for {n}:":"Objectif de lecture pour {} :","Books to read in {n}":"Livres à lire en {}",
@@ -3408,7 +3866,26 @@ patterns:{
 // ── 2.0.0
 "Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"« {} » ajouté, mais impossible de le déplacer dans « Added to Storytime ». Vérifiez que Storytime peut enregistrer dans le dossier de réception.",
 // ── 2.0.1,
-// ── 2.0.1
+// ── 2.0.1,
+// ── 2.1.0
+"{}: switch profile":"{} : changer de profil",
+"Too many wrong PINs. Try again in {n} seconds.":"Trop de codes PIN erronés. Réessayez dans {} secondes.",
+"{}’s PIN":"Code PIN de {}",
+"Remove {}?":"Supprimer {} ?",
+"Added {}. Choose which books they can see.":"{} ajouté. Choisissez les livres qu’il peut voir.",
+"Added {}.":"{} ajouté.",
+"{n} books ticked":"{} livres cochés",
+"{n} book ticked":"{} livre coché",
+"Updated {n} books for kids’ profiles.":"{} livres mis à jour pour les profils enfants.",
+"Updated {n} book for kids’ profiles.":"{} livre mis à jour pour les profils enfants.",
+"Tailscale is running on this computer ({}).":"Tailscale tourne sur cet ordinateur ({}).",
+"Its address on your home network is {}.":"Son adresse sur le réseau de la maison est {}.",
+"On any other device, open {} and sign in with your library password.":"Sur tout autre appareil, ouvrez {} et connectez-vous avec le mot de passe de la bibliothèque.",
+"Certificate valid until {}. Storytime renews it on its own.":"Certificat valide jusqu’au {}. Storytime le renouvelle tout seul.",
+"Port {n} is in use on this computer. Choose another.":"Le port {} est déjà utilisé sur cet ordinateur. Choisissez-en un autre.",
+"Couldn't reach Let's Encrypt: {}":"Impossible de joindre Let’s Encrypt : {}",
+"Couldn't reach DuckDNS: {}":"Impossible de joindre DuckDNS : {}",
+// ── 2.1.0 news
 
 }};
 // German. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
@@ -3855,7 +4332,109 @@ strings:{
 // ── 2.0.1
 "Every book already has a cover.":"Jedes Buch hat schon ein Cover.",
 "Every book in your library has a cover.":"Jedes Buch in deiner Bibliothek hat ein Cover.",
-"You’ve read every book here. ✓":"Du hast hier jedes Buch gelesen. ✓"
+"You’ve read every book here. ✓":"Du hast hier jedes Buch gelesen. ✓",
+// ── 2.1.0
+"A profile for each reader":"Ein Profil für alle, die lesen",
+"Books for kids":"Bücher für Kinder",
+"DuckDNS name":"DuckDNS-Name",
+"DuckDNS token":"DuckDNS-Token",
+"Easiest":"Am einfachsten",
+"Everyone shares the same books. Each person has their own reading: what they’ve read, where they are in each book, ratings, highlights, thoughts and goals.":"Alle teilen sich dieselben Bücher. Jede Person hat ihr eigenes Lesen: was sie gelesen hat, wo sie in jedem Buch steht, Bewertungen, Markierungen, Gedanken und Ziele.",
+"Fill this in and turn it on. Storytime gets a free certificate from Let’s Encrypt, so the connection is encrypted, and keeps your DuckDNS name pointed at home.":"Fülle das aus und schalte es ein. Storytime holt sich ein kostenloses Zertifikat von Let’s Encrypt, damit die Verbindung verschlüsselt ist, und hält deinen DuckDNS-Namen auf dein Zuhause gerichtet.",
+"Find a book":"Buch finden",
+"Give grown-up profiles a PIN, so a kid can’t switch into them.":"Gib Profilen von Erwachsenen eine PIN, damit Kinder nicht hineinwechseln können.",
+"How to connect":"So verbindest du dich",
+"Kids see only the books you choose for them, and can’t change your catalog or Storytime’s settings.":"Kinder sehen nur die Bücher, die du für sie auswählst, und können weder deinen Katalog noch die Einstellungen von Storytime ändern.",
+"Kids’ profile":"Kinderprofil",
+"Kids’ profiles show only the books ticked here.":"Kinderprofile zeigen nur die hier angehakten Bücher.",
+"Library password":"Bibliothekspasswort",
+"Manage people":"Personen verwalten",
+"My own web address":"Meine eigene Webadresse",
+"On your router, forward the port below (TCP) to this computer.":"Leite an deinem Router den Port unten (TCP) an diesen Computer weiter.",
+"Open":"Öffnen",
+"PIN":"PIN",
+"People":"Personen",
+"Picture":"Bild",
+"Port":"Port",
+"Read and listen on your phone anywhere, not just on your home Wi-Fi. Your library stays on this computer, so leave it on (and awake) while you’re out.":"Lies und höre auf deinem Handy überall, nicht nur im WLAN zu Hause. Deine Bibliothek bleibt auf diesem Computer, also lass ihn eingeschaltet (und wach), während du unterwegs bist.",
+"Set up profiles":"Profile einrichten",
+"Show in kids’ profiles":"In Kinderprofilen zeigen",
+"Start Storytime when I log in to this computer":"Storytime starten, wenn ich mich an diesem Computer anmelde",
+"Tailscale isn’t running on this computer yet.":"Tailscale läuft auf diesem Computer noch nicht.",
+"Their name":"Name",
+"Tick children’s books":"Kinderbücher anhaken",
+"Turn it on below, then scan the code with your phone.":"Schalte es unten ein und scanne dann den Code mit deinem Handy.",
+"Turn off":"Ausschalten",
+"Turn on":"Einschalten",
+"Type it again":"Noch einmal eingeben",
+"Use away from home":"Unterwegs nutzen",
+"Who’s reading?":"Wer liest?",
+"Your library, anywhere":"Deine Bibliothek, überall",
+"Your name":"Dein Name",
+"You’ll be the first profile, with your reading as it is now.":"Du wirst das erste Profil, mit deinem Lesestand wie jetzt.",
+"You’ll sign in with the library password on a new device. Profiles and their PINs work as they do at home.":"Auf einem neuen Gerät meldest du dich mit dem Bibliothekspasswort an. Profile und ihre PINs funktionieren wie zu Hause.",
+"e.g. Alex":"z. B. Alex",
+"Install Tailscale on this computer and on your phone, and sign in to both with the same account. It’s free for personal use and encrypts the connection.":"Installiere Tailscale auf diesem Computer und auf deinem Handy und melde dich bei beiden mit demselben Konto an. Für den privaten Gebrauch ist es kostenlos, und die Verbindung ist verschlüsselt.",
+"Get Tailscale":"Tailscale holen",
+"Sign in to DuckDNS and add a name, or use one you already have. Your token is at the top of that page.":"Melde dich bei DuckDNS an und füge einen Namen hinzu, oder nimm einen, den du schon hast. Dein Token steht oben auf dieser Seite.",
+"Open duckdns.org":"duckdns.org öffnen",
+"Switch profile":"Profil wechseln",
+"Me":"Ich",
+"🔒 PIN":"🔒 PIN",
+"Kids":"Kinder",
+"Opening…":"Wird geöffnet …",
+"That PIN isn’t right.":"Diese PIN stimmt nicht.",
+"This is you":"Das bist du",
+"Change PIN":"PIN ändern",
+"Set a PIN":"PIN festlegen",
+"Remove PIN":"PIN entfernen",
+"Choose their books":"Bücher auswählen",
+"New PIN":"Neue PIN",
+"· 4 or more numbers or letters":"· mindestens 4 Ziffern oder Buchstaben",
+"Save PIN":"PIN speichern",
+"Their reading (places, ratings, highlights, thoughts) goes with them. The books stay.":"Das Lesen dieser Person (Stellen, Bewertungen, Markierungen, Gedanken) geht mit. Die Bücher bleiben.",
+"Keep":"Behalten",
+"A PIN needs at least 4 numbers or letters.":"Eine PIN braucht mindestens 4 Ziffern oder Buchstaben.",
+"Give them a name.":"Gib einen Namen ein.",
+"Removed.":"Entfernt.",
+"PIN saved.":"PIN gespeichert.",
+"No books match.":"Keine Bücher passen.",
+"Your library is empty.":"Deine Bibliothek ist leer.",
+"Nothing changed.":"Nichts geändert.",
+"That profile isn't here any more.":"Dieses Profil gibt es nicht mehr.",
+"Profiles can only be changed on the computer, by a grown-up.":"Profile können nur am Computer geändert werden, von einem Erwachsenen.",
+"Up to 30 profiles.":"Bis zu 30 Profile.",
+"The first profile can't be removed.":"Das erste Profil kann nicht entfernt werden.",
+"Save changes":"Änderungen speichern",
+"Show the code again":"Code wieder zeigen",
+"Saved. Leave empty to keep it.":"Gespeichert. Leer lassen, um es zu behalten.",
+"Set. Leave empty to keep it.":"Festgelegt. Leer lassen, um es zu behalten.",
+"Turn Tailscale on on your phone.":"Schalte Tailscale auf deinem Handy ein.",
+"Point your phone’s camera at the code and open the link.":"Richte die Kamera deines Handys auf den Code und öffne den Link.",
+"Add it to your home screen. It works at home and away.":"Füge es zu deinem Startbildschirm hinzu. Es funktioniert zu Hause und unterwegs.",
+"Add it to your home screen.":"Füge es zu deinem Startbildschirm hinzu.",
+"Turned on, but Tailscale isn’t running on this computer, so there’s no address for your phone yet.":"Eingeschaltet, aber Tailscale läuft auf diesem Computer nicht, also gibt es noch keine Adresse für dein Handy.",
+"Getting a certificate from Let’s Encrypt. This takes a minute or two…":"Zertifikat von Let’s Encrypt wird geholt. Das dauert ein, zwei Minuten …",
+"Storytime keeps running with its window closed while this is on.":"Storytime läuft bei geschlossenem Fenster weiter, solange das eingeschaltet ist.",
+"The two passwords don’t match.":"Die beiden Passwörter stimmen nicht überein.",
+"Turned off. Devices away from home are disconnected.":"Ausgeschaltet. Geräte unterwegs sind getrennt.",
+"Choose Tailscale or your own address.":"Wähle Tailscale oder deine eigene Adresse.",
+"The library password needs at least 8 characters.":"Das Bibliothekspasswort braucht mindestens 8 Zeichen.",
+"Enter your DuckDNS name, like yourname.duckdns.org.":"Gib deinen DuckDNS-Namen ein, etwa deinname.duckdns.org.",
+"That doesn't look like a DuckDNS token. Copy it from the top of duckdns.org.":"Das sieht nicht nach einem DuckDNS-Token aus. Kopiere es oben auf duckdns.org.",
+"Paste your DuckDNS token.":"Füge dein DuckDNS-Token ein.",
+"Choose a port between 1025 and 65535 (or 443).":"Wähle einen Port zwischen 1025 und 65535 (oder 443).",
+"Choose a library password, so you can sign in from anywhere.":"Wähle ein Bibliothekspasswort, damit du dich von überall anmelden kannst.",
+"Couldn't open a connection for your devices on this computer.":"Auf diesem Computer ließ sich keine Verbindung für deine Geräte öffnen.",
+"DuckDNS turned that down. Check the name and the token.":"DuckDNS hat das abgelehnt. Prüfe den Namen und das Token.",
+"Let's Encrypt took too long. Try again in a few minutes.":"Let’s Encrypt hat zu lange gebraucht. Versuche es in ein paar Minuten noch einmal.",
+"Let's Encrypt couldn't check the address.":"Let’s Encrypt konnte die Adresse nicht prüfen.",
+"Let's Encrypt didn't offer a DNS check.":"Let’s Encrypt hat keine DNS-Prüfung angeboten.",
+// ── 2.1.0 news
+"Profiles: everyone in the house gets their own reading, places, ratings and goals in one shared library (More → People, desktop apps).":"Profile: Alle im Haushalt haben ihr eigenes Lesen, ihre Stellen, Bewertungen und Ziele in einer gemeinsamen Bibliothek (Mehr → Personen, Desktop-Apps).",
+"Kids’ profiles see only the books you choose, and grown-up profiles can have a PIN.":"Kinderprofile sehen nur die Bücher, die du auswählst, und Profile von Erwachsenen können eine PIN haben.",
+"Use away from home: read and listen on your phone anywhere, through Tailscale or your own DuckDNS address with a free HTTPS certificate.":"Unterwegs nutzen: Lies und höre überall auf deinem Handy, über Tailscale oder deine eigene DuckDNS-Adresse mit kostenlosem HTTPS-Zertifikat.",
+"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Solange das eingeschaltet ist, laufen die Desktop-Apps bei geschlossenem Fenster weiter und können beim Anmelden starten."
 },
 patterns:{
 "{n}nd read":"{}. Lektüre","{n}rd read":"{}. Lektüre","{n}th read":"{}. Lektüre","{n}st read":"{}. Lektüre","right on pace · {n} to go":"genau im Plan · noch {}","{n} short":"{} zu wenig","Reading goal for {n}:":"Leseziel für {}:","Books to read in {n}":"Bücher, die du {} lesen willst",
@@ -3951,7 +4530,26 @@ patterns:{
 // ── 2.0.0
 "Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"„{}“ hinzugefügt, konnte aber nicht nach „Added to Storytime“ verschoben werden. Prüfe, ob Storytime im Eingangsordner speichern darf.",
 // ── 2.0.1,
-// ── 2.0.1
+// ── 2.0.1,
+// ── 2.1.0
+"{}: switch profile":"{}: Profil wechseln",
+"Too many wrong PINs. Try again in {n} seconds.":"Zu viele falsche PINs. Versuche es in {} Sekunden noch einmal.",
+"{}’s PIN":"PIN von {}",
+"Remove {}?":"{} entfernen?",
+"Added {}. Choose which books they can see.":"{} hinzugefügt. Wähle aus, welche Bücher sichtbar sind.",
+"Added {}.":"{} hinzugefügt.",
+"{n} books ticked":"{} Bücher angehakt",
+"{n} book ticked":"{} Buch angehakt",
+"Updated {n} books for kids’ profiles.":"{} Bücher für Kinderprofile aktualisiert.",
+"Updated {n} book for kids’ profiles.":"{} Buch für Kinderprofile aktualisiert.",
+"Tailscale is running on this computer ({}).":"Tailscale läuft auf diesem Computer ({}).",
+"Its address on your home network is {}.":"Seine Adresse im Heimnetz ist {}.",
+"On any other device, open {} and sign in with your library password.":"Öffne auf jedem anderen Gerät {} und melde dich mit dem Bibliothekspasswort an.",
+"Certificate valid until {}. Storytime renews it on its own.":"Zertifikat gültig bis {}. Storytime erneuert es selbst.",
+"Port {n} is in use on this computer. Choose another.":"Port {} ist auf diesem Computer belegt. Wähle einen anderen.",
+"Couldn't reach Let's Encrypt: {}":"Let’s Encrypt nicht erreichbar: {}",
+"Couldn't reach DuckDNS: {}":"DuckDNS nicht erreichbar: {}",
+// ── 2.1.0 news
 
 }};
 // Portuguese (Brazil). Machine-made with Claude and not yet checked by a native speaker: corrections are very
@@ -4398,7 +4996,109 @@ strings:{
 // ── 2.0.1
 "Every book already has a cover.":"Todos os livros já têm capa.",
 "Every book in your library has a cover.":"Todos os livros da sua biblioteca têm capa.",
-"You’ve read every book here. ✓":"Você leu todos os livros daqui. ✓"
+"You’ve read every book here. ✓":"Você leu todos os livros daqui. ✓",
+// ── 2.1.0
+"A profile for each reader":"Um perfil para cada leitor",
+"Books for kids":"Livros para crianças",
+"DuckDNS name":"Nome no DuckDNS",
+"DuckDNS token":"Token do DuckDNS",
+"Easiest":"Mais fácil",
+"Everyone shares the same books. Each person has their own reading: what they’ve read, where they are in each book, ratings, highlights, thoughts and goals.":"Todos compartilham os mesmos livros. Cada pessoa tem a própria leitura: o que leu, onde parou em cada livro, notas, destaques, pensamentos e metas.",
+"Fill this in and turn it on. Storytime gets a free certificate from Let’s Encrypt, so the connection is encrypted, and keeps your DuckDNS name pointed at home.":"Preencha e ative. O Storytime obtém um certificado gratuito do Let’s Encrypt, para a conexão ser criptografada, e mantém seu nome do DuckDNS apontando para sua casa.",
+"Find a book":"Encontrar um livro",
+"Give grown-up profiles a PIN, so a kid can’t switch into them.":"Dê um PIN aos perfis de adultos, para que uma criança não possa entrar neles.",
+"How to connect":"Como conectar",
+"Kids see only the books you choose for them, and can’t change your catalog or Storytime’s settings.":"As crianças veem só os livros que você escolher e não podem mudar seu catálogo nem as configurações do Storytime.",
+"Kids’ profile":"Perfil infantil",
+"Kids’ profiles show only the books ticked here.":"Os perfis infantis mostram só os livros marcados aqui.",
+"Library password":"Senha da biblioteca",
+"Manage people":"Gerenciar pessoas",
+"My own web address":"Meu próprio endereço na web",
+"On your router, forward the port below (TCP) to this computer.":"No seu roteador, encaminhe a porta abaixo (TCP) para este computador.",
+"Open":"Abrir",
+"PIN":"PIN",
+"People":"Pessoas",
+"Picture":"Imagem",
+"Port":"Porta",
+"Read and listen on your phone anywhere, not just on your home Wi-Fi. Your library stays on this computer, so leave it on (and awake) while you’re out.":"Leia e ouça no celular em qualquer lugar, não só no Wi-Fi de casa. Sua biblioteca continua neste computador, então deixe-o ligado (e sem suspender) enquanto estiver fora.",
+"Set up profiles":"Configurar perfis",
+"Show in kids’ profiles":"Mostrar nos perfis infantis",
+"Start Storytime when I log in to this computer":"Abrir o Storytime quando eu entrar neste computador",
+"Tailscale isn’t running on this computer yet.":"O Tailscale ainda não está rodando neste computador.",
+"Their name":"Nome",
+"Tick children’s books":"Marcar livros infantis",
+"Turn it on below, then scan the code with your phone.":"Ative abaixo e escaneie o código com o celular.",
+"Turn off":"Desativar",
+"Turn on":"Ativar",
+"Type it again":"Digite de novo",
+"Use away from home":"Usar fora de casa",
+"Who’s reading?":"Quem está lendo?",
+"Your library, anywhere":"Sua biblioteca, em qualquer lugar",
+"Your name":"Seu nome",
+"You’ll be the first profile, with your reading as it is now.":"Você será o primeiro perfil, com sua leitura como está agora.",
+"You’ll sign in with the library password on a new device. Profiles and their PINs work as they do at home.":"Num dispositivo novo, você entra com a senha da biblioteca. Os perfis e seus PINs funcionam como em casa.",
+"e.g. Alex":"ex.: Alex",
+"Install Tailscale on this computer and on your phone, and sign in to both with the same account. It’s free for personal use and encrypts the connection.":"Instale o Tailscale neste computador e no celular, e entre nos dois com a mesma conta. É grátis para uso pessoal e criptografa a conexão.",
+"Get Tailscale":"Baixar o Tailscale",
+"Sign in to DuckDNS and add a name, or use one you already have. Your token is at the top of that page.":"Entre no DuckDNS e adicione um nome, ou use um que você já tenha. Seu token fica no alto dessa página.",
+"Open duckdns.org":"Abrir duckdns.org",
+"Switch profile":"Trocar de perfil",
+"Me":"Eu",
+"🔒 PIN":"🔒 PIN",
+"Kids":"Crianças",
+"Opening…":"Abrindo…",
+"That PIN isn’t right.":"Esse PIN não está certo.",
+"This is you":"É você",
+"Change PIN":"Mudar o PIN",
+"Set a PIN":"Definir um PIN",
+"Remove PIN":"Remover o PIN",
+"Choose their books":"Escolher os livros",
+"New PIN":"Novo PIN",
+"· 4 or more numbers or letters":"· 4 ou mais números ou letras",
+"Save PIN":"Salvar PIN",
+"Their reading (places, ratings, highlights, thoughts) goes with them. The books stay.":"A leitura (onde parou, notas, destaques, pensamentos) vai junto com o perfil. Os livros ficam.",
+"Keep":"Manter",
+"A PIN needs at least 4 numbers or letters.":"Um PIN precisa de pelo menos 4 números ou letras.",
+"Give them a name.":"Dê um nome.",
+"Removed.":"Removido.",
+"PIN saved.":"PIN salvo.",
+"No books match.":"Nenhum livro corresponde.",
+"Your library is empty.":"Sua biblioteca está vazia.",
+"Nothing changed.":"Nada mudou.",
+"That profile isn't here any more.":"Esse perfil não existe mais.",
+"Profiles can only be changed on the computer, by a grown-up.":"Os perfis só podem ser alterados no computador, por um adulto.",
+"Up to 30 profiles.":"Até 30 perfis.",
+"The first profile can't be removed.":"O primeiro perfil não pode ser removido.",
+"Save changes":"Salvar alterações",
+"Show the code again":"Mostrar o código de novo",
+"Saved. Leave empty to keep it.":"Salvo. Deixe vazio para manter.",
+"Set. Leave empty to keep it.":"Definida. Deixe vazio para manter.",
+"Turn Tailscale on on your phone.":"Ative o Tailscale no celular.",
+"Point your phone’s camera at the code and open the link.":"Aponte a câmera do celular para o código e abra o link.",
+"Add it to your home screen. It works at home and away.":"Adicione à tela inicial. Funciona em casa e fora.",
+"Add it to your home screen.":"Adicione à tela inicial.",
+"Turned on, but Tailscale isn’t running on this computer, so there’s no address for your phone yet.":"Ativado, mas o Tailscale não está rodando neste computador, então ainda não há endereço para o seu celular.",
+"Getting a certificate from Let’s Encrypt. This takes a minute or two…":"Obtendo um certificado do Let’s Encrypt. Leva um ou dois minutos…",
+"Storytime keeps running with its window closed while this is on.":"O Storytime continua rodando com a janela fechada enquanto isto estiver ativado.",
+"The two passwords don’t match.":"As duas senhas não são iguais.",
+"Turned off. Devices away from home are disconnected.":"Desativado. Os dispositivos fora de casa foram desconectados.",
+"Choose Tailscale or your own address.":"Escolha o Tailscale ou seu próprio endereço.",
+"The library password needs at least 8 characters.":"A senha da biblioteca precisa de pelo menos 8 caracteres.",
+"Enter your DuckDNS name, like yourname.duckdns.org.":"Digite seu nome do DuckDNS, como seunome.duckdns.org.",
+"That doesn't look like a DuckDNS token. Copy it from the top of duckdns.org.":"Isso não parece um token do DuckDNS. Copie do alto de duckdns.org.",
+"Paste your DuckDNS token.":"Cole seu token do DuckDNS.",
+"Choose a port between 1025 and 65535 (or 443).":"Escolha uma porta entre 1025 e 65535 (ou 443).",
+"Choose a library password, so you can sign in from anywhere.":"Escolha uma senha para a biblioteca, para entrar de qualquer lugar.",
+"Couldn't open a connection for your devices on this computer.":"Não foi possível abrir uma conexão para seus dispositivos neste computador.",
+"DuckDNS turned that down. Check the name and the token.":"O DuckDNS recusou. Confira o nome e o token.",
+"Let's Encrypt took too long. Try again in a few minutes.":"O Let’s Encrypt demorou demais. Tente de novo em alguns minutos.",
+"Let's Encrypt couldn't check the address.":"O Let’s Encrypt não conseguiu verificar o endereço.",
+"Let's Encrypt didn't offer a DNS check.":"O Let’s Encrypt não ofereceu uma verificação por DNS.",
+// ── 2.1.0 news
+"Profiles: everyone in the house gets their own reading, places, ratings and goals in one shared library (More → People, desktop apps).":"Perfis: cada pessoa da casa tem a própria leitura, onde parou, notas e metas numa biblioteca compartilhada (Mais → Pessoas, apps de desktop).",
+"Kids’ profiles see only the books you choose, and grown-up profiles can have a PIN.":"Os perfis infantis veem só os livros que você escolher, e os perfis de adultos podem ter um PIN.",
+"Use away from home: read and listen on your phone anywhere, through Tailscale or your own DuckDNS address with a free HTTPS certificate.":"Usar fora de casa: leia e ouça no celular em qualquer lugar, pelo Tailscale ou pelo seu próprio endereço do DuckDNS com um certificado HTTPS gratuito.",
+"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Enquanto isso estiver ativado, os apps de desktop continuam rodando com a janela fechada e podem abrir quando você entrar no computador."
 },
 patterns:{
 "{n}nd read":"{}ª leitura","{n}rd read":"{}ª leitura","{n}th read":"{}ª leitura","{n}st read":"{}ª leitura","right on pace · {n} to go":"no ritmo certo · faltam {}","{n} short":"faltaram {}","Reading goal for {n}:":"Meta de leitura para {}:","Books to read in {n}":"Livros para ler em {}",
@@ -4494,7 +5194,26 @@ patterns:{
 // ── 2.0.0
 "Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"“{}” adicionado, mas não foi possível movê-lo para “Added to Storytime”. Verifique se o Storytime pode salvar na pasta de entrada.",
 // ── 2.0.1,
-// ── 2.0.1
+// ── 2.0.1,
+// ── 2.1.0
+"{}: switch profile":"{}: trocar de perfil",
+"Too many wrong PINs. Try again in {n} seconds.":"PINs errados demais. Tente de novo em {} segundos.",
+"{}’s PIN":"PIN de {}",
+"Remove {}?":"Remover {}?",
+"Added {}. Choose which books they can see.":"{} adicionado. Escolha quais livros pode ver.",
+"Added {}.":"{} adicionado.",
+"{n} books ticked":"{} livros marcados",
+"{n} book ticked":"{} livro marcado",
+"Updated {n} books for kids’ profiles.":"{} livros atualizados para os perfis infantis.",
+"Updated {n} book for kids’ profiles.":"{} livro atualizado para os perfis infantis.",
+"Tailscale is running on this computer ({}).":"O Tailscale está rodando neste computador ({}).",
+"Its address on your home network is {}.":"O endereço dele na rede de casa é {}.",
+"On any other device, open {} and sign in with your library password.":"Em qualquer outro dispositivo, abra {} e entre com a senha da biblioteca.",
+"Certificate valid until {}. Storytime renews it on its own.":"Certificado válido até {}. O Storytime renova sozinho.",
+"Port {n} is in use on this computer. Choose another.":"A porta {} está em uso neste computador. Escolha outra.",
+"Couldn't reach Let's Encrypt: {}":"Não foi possível acessar o Let’s Encrypt: {}",
+"Couldn't reach DuckDNS: {}":"Não foi possível acessar o DuckDNS: {}",
+// ── 2.1.0 news
 
 }};
 // Italian. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
@@ -4936,7 +5655,109 @@ strings:{
 // ── 2.0.1
 "Every book already has a cover.":"Ogni libro ha già una copertina.",
 "Every book in your library has a cover.":"Ogni libro della tua biblioteca ha una copertina.",
-"You’ve read every book here. ✓":"Hai letto tutti i libri qui. ✓"
+"You’ve read every book here. ✓":"Hai letto tutti i libri qui. ✓",
+// ── 2.1.0
+"A profile for each reader":"Un profilo per ogni lettore",
+"Books for kids":"Libri per bambini",
+"DuckDNS name":"Nome DuckDNS",
+"DuckDNS token":"Token DuckDNS",
+"Easiest":"Il più semplice",
+"Everyone shares the same books. Each person has their own reading: what they’ve read, where they are in each book, ratings, highlights, thoughts and goals.":"Tutti condividono gli stessi libri. Ognuno ha le proprie letture: cosa ha letto, a che punto è in ogni libro, voti, evidenziazioni, pensieri e obiettivi.",
+"Fill this in and turn it on. Storytime gets a free certificate from Let’s Encrypt, so the connection is encrypted, and keeps your DuckDNS name pointed at home.":"Compila e attiva. Storytime ottiene un certificato gratuito da Let’s Encrypt, così la connessione è cifrata, e tiene il tuo nome DuckDNS puntato verso casa.",
+"Find a book":"Trova un libro",
+"Give grown-up profiles a PIN, so a kid can’t switch into them.":"Dai un PIN ai profili degli adulti, così un bambino non può passarci.",
+"How to connect":"Come collegarsi",
+"Kids see only the books you choose for them, and can’t change your catalog or Storytime’s settings.":"I bambini vedono solo i libri che scegli per loro e non possono modificare il tuo catalogo né le impostazioni di Storytime.",
+"Kids’ profile":"Profilo bambino",
+"Kids’ profiles show only the books ticked here.":"I profili bambino mostrano solo i libri spuntati qui.",
+"Library password":"Password della libreria",
+"Manage people":"Gestisci persone",
+"My own web address":"Il mio indirizzo web",
+"On your router, forward the port below (TCP) to this computer.":"Sul router, inoltra la porta qui sotto (TCP) a questo computer.",
+"Open":"Apri",
+"PIN":"PIN",
+"People":"Persone",
+"Picture":"Immagine",
+"Port":"Porta",
+"Read and listen on your phone anywhere, not just on your home Wi-Fi. Your library stays on this computer, so leave it on (and awake) while you’re out.":"Leggi e ascolta sul telefono ovunque, non solo con il Wi-Fi di casa. La libreria resta su questo computer, quindi lascialo acceso (e non in sospensione) mentre sei fuori.",
+"Set up profiles":"Configura i profili",
+"Show in kids’ profiles":"Mostra nei profili bambino",
+"Start Storytime when I log in to this computer":"Avvia Storytime quando accedo a questo computer",
+"Tailscale isn’t running on this computer yet.":"Tailscale non è ancora attivo su questo computer.",
+"Their name":"Nome",
+"Tick children’s books":"Spunta i libri per bambini",
+"Turn it on below, then scan the code with your phone.":"Attivalo qui sotto, poi scansiona il codice con il telefono.",
+"Turn off":"Disattiva",
+"Turn on":"Attiva",
+"Type it again":"Ripetila",
+"Use away from home":"Usa fuori casa",
+"Who’s reading?":"Chi legge?",
+"Your library, anywhere":"La tua libreria, ovunque",
+"Your name":"Il tuo nome",
+"You’ll be the first profile, with your reading as it is now.":"Sarai il primo profilo, con le tue letture così come sono ora.",
+"You’ll sign in with the library password on a new device. Profiles and their PINs work as they do at home.":"Su un nuovo dispositivo accederai con la password della libreria. I profili e i loro PIN funzionano come a casa.",
+"e.g. Alex":"es. Alex",
+"Install Tailscale on this computer and on your phone, and sign in to both with the same account. It’s free for personal use and encrypts the connection.":"Installa Tailscale su questo computer e sul telefono e accedi a entrambi con lo stesso account. È gratuito per uso personale e cifra la connessione.",
+"Get Tailscale":"Scarica Tailscale",
+"Sign in to DuckDNS and add a name, or use one you already have. Your token is at the top of that page.":"Accedi a DuckDNS e aggiungi un nome, o usane uno che hai già. Il tuo token è in cima a quella pagina.",
+"Open duckdns.org":"Apri duckdns.org",
+"Switch profile":"Cambia profilo",
+"Me":"Io",
+"🔒 PIN":"🔒 PIN",
+"Kids":"Bambini",
+"Opening…":"Apertura…",
+"That PIN isn’t right.":"Il PIN non è corretto.",
+"This is you":"Sei tu",
+"Change PIN":"Cambia PIN",
+"Set a PIN":"Imposta un PIN",
+"Remove PIN":"Rimuovi PIN",
+"Choose their books":"Scegli i suoi libri",
+"New PIN":"Nuovo PIN",
+"· 4 or more numbers or letters":"· 4 o più cifre o lettere",
+"Save PIN":"Salva PIN",
+"Their reading (places, ratings, highlights, thoughts) goes with them. The books stay.":"Le sue letture (segni, voti, evidenziazioni, pensieri) se ne vanno con il profilo. I libri restano.",
+"Keep":"Tieni",
+"A PIN needs at least 4 numbers or letters.":"Un PIN deve avere almeno 4 cifre o lettere.",
+"Give them a name.":"Dagli un nome.",
+"Removed.":"Rimosso.",
+"PIN saved.":"PIN salvato.",
+"No books match.":"Nessun libro corrisponde.",
+"Your library is empty.":"La tua libreria è vuota.",
+"Nothing changed.":"Non è cambiato nulla.",
+"That profile isn't here any more.":"Quel profilo non c’è più.",
+"Profiles can only be changed on the computer, by a grown-up.":"I profili si possono cambiare solo sul computer, da un adulto.",
+"Up to 30 profiles.":"Fino a 30 profili.",
+"The first profile can't be removed.":"Il primo profilo non si può rimuovere.",
+"Save changes":"Salva modifiche",
+"Show the code again":"Mostra di nuovo il codice",
+"Saved. Leave empty to keep it.":"Salvato. Lascia vuoto per tenerlo.",
+"Set. Leave empty to keep it.":"Impostata. Lascia vuoto per tenerla.",
+"Turn Tailscale on on your phone.":"Attiva Tailscale sul telefono.",
+"Point your phone’s camera at the code and open the link.":"Inquadra il codice con la fotocamera del telefono e apri il link.",
+"Add it to your home screen. It works at home and away.":"Aggiungilo alla schermata Home. Funziona a casa e fuori.",
+"Add it to your home screen.":"Aggiungilo alla schermata Home.",
+"Turned on, but Tailscale isn’t running on this computer, so there’s no address for your phone yet.":"Attivato, ma Tailscale non è attivo su questo computer, quindi non c’è ancora un indirizzo per il telefono.",
+"Getting a certificate from Let’s Encrypt. This takes a minute or two…":"Richiesta del certificato a Let’s Encrypt. Ci vogliono un paio di minuti…",
+"Storytime keeps running with its window closed while this is on.":"Storytime resta attivo con la finestra chiusa finché questa opzione è attiva.",
+"The two passwords don’t match.":"Le due password non coincidono.",
+"Turned off. Devices away from home are disconnected.":"Disattivato. I dispositivi fuori casa sono stati scollegati.",
+"Choose Tailscale or your own address.":"Scegli Tailscale o il tuo indirizzo.",
+"The library password needs at least 8 characters.":"La password della libreria deve avere almeno 8 caratteri.",
+"Enter your DuckDNS name, like yourname.duckdns.org.":"Inserisci il tuo nome DuckDNS, tipo tuonome.duckdns.org.",
+"That doesn't look like a DuckDNS token. Copy it from the top of duckdns.org.":"Non sembra un token DuckDNS. Copialo dalla parte alta di duckdns.org.",
+"Paste your DuckDNS token.":"Incolla il tuo token DuckDNS.",
+"Choose a port between 1025 and 65535 (or 443).":"Scegli una porta tra 1025 e 65535 (o 443).",
+"Choose a library password, so you can sign in from anywhere.":"Scegli una password per la libreria, per accedere da ovunque.",
+"Couldn't open a connection for your devices on this computer.":"Impossibile aprire una connessione per i tuoi dispositivi su questo computer.",
+"DuckDNS turned that down. Check the name and the token.":"DuckDNS ha rifiutato. Controlla il nome e il token.",
+"Let's Encrypt took too long. Try again in a few minutes.":"Let’s Encrypt ci ha messo troppo. Riprova tra qualche minuto.",
+"Let's Encrypt couldn't check the address.":"Let’s Encrypt non è riuscito a verificare l’indirizzo.",
+"Let's Encrypt didn't offer a DNS check.":"Let’s Encrypt non ha offerto una verifica DNS.",
+// ── 2.1.0 news
+"Profiles: everyone in the house gets their own reading, places, ratings and goals in one shared library (More → People, desktop apps).":"Profili: ognuno in casa ha le proprie letture, il proprio segno, voti e obiettivi in un’unica libreria condivisa (Altro → Persone, app desktop).",
+"Kids’ profiles see only the books you choose, and grown-up profiles can have a PIN.":"I profili bambino vedono solo i libri che scegli, e i profili degli adulti possono avere un PIN.",
+"Use away from home: read and listen on your phone anywhere, through Tailscale or your own DuckDNS address with a free HTTPS certificate.":"Usa fuori casa: leggi e ascolta sul telefono ovunque, tramite Tailscale o il tuo indirizzo DuckDNS con un certificato HTTPS gratuito.",
+"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Finché è attivo, le app desktop restano attive con la finestra chiusa e possono avviarsi all’accesso."
 },
 patterns:{
 "{n}nd read":"{}ª lettura","{n}rd read":"{}ª lettura","{n}th read":"{}ª lettura","{n}st read":"{}ª lettura","right on pace · {n} to go":"in pari col ritmo · ne mancano {}","{n} short":"ne mancano {}","Reading goal for {n}:":"Obiettivo di lettura per il {}:","Books to read in {n}":"Libri da leggere nel {}",
@@ -5032,7 +5853,26 @@ patterns:{
 // ── 2.0.0
 "Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"“{}” aggiunto, ma non è stato possibile spostarlo in “Added to Storytime”. Controlla che Storytime possa salvare nella cartella di arrivo.",
 // ── 2.0.1,
-// ── 2.0.1
+// ── 2.0.1,
+// ── 2.1.0
+"{}: switch profile":"{}: cambia profilo",
+"Too many wrong PINs. Try again in {n} seconds.":"Troppi PIN sbagliati. Riprova tra {} secondi.",
+"{}’s PIN":"PIN di {}",
+"Remove {}?":"Rimuovere {}?",
+"Added {}. Choose which books they can see.":"{} aggiunto. Scegli quali libri può vedere.",
+"Added {}.":"{} aggiunto.",
+"{n} books ticked":"{} libri spuntati",
+"{n} book ticked":"{} libro spuntato",
+"Updated {n} books for kids’ profiles.":"{} libri aggiornati per i profili bambino.",
+"Updated {n} book for kids’ profiles.":"{} libro aggiornato per i profili bambino.",
+"Tailscale is running on this computer ({}).":"Tailscale è attivo su questo computer ({}).",
+"Its address on your home network is {}.":"Il suo indirizzo nella rete di casa è {}.",
+"On any other device, open {} and sign in with your library password.":"Su qualsiasi altro dispositivo, apri {} e accedi con la password della libreria.",
+"Certificate valid until {}. Storytime renews it on its own.":"Certificato valido fino al {}. Storytime lo rinnova da solo.",
+"Port {n} is in use on this computer. Choose another.":"La porta {} è già in uso su questo computer. Scegline un’altra.",
+"Couldn't reach Let's Encrypt: {}":"Impossibile raggiungere Let’s Encrypt: {}",
+"Couldn't reach DuckDNS: {}":"Impossibile raggiungere DuckDNS: {}",
+// ── 2.1.0 news
 
 }};
 // Japanese. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
@@ -5474,7 +6314,109 @@ strings:{
 // ── 2.0.1
 "Every book already has a cover.":"すべての本にすでに表紙があります。",
 "Every book in your library has a cover.":"ライブラリのすべての本に表紙があります。",
-"You’ve read every book here. ✓":"ここにある本はすべて読みました。✓"
+"You’ve read every book here. ✓":"ここにある本はすべて読みました。✓",
+// ── 2.1.0
+"A profile for each reader":"読む人ごとのプロフィール",
+"Books for kids":"子ども向けの本",
+"DuckDNS name":"DuckDNS の名前",
+"DuckDNS token":"DuckDNS のトークン",
+"Easiest":"いちばん簡単",
+"Everyone shares the same books. Each person has their own reading: what they’ve read, where they are in each book, ratings, highlights, thoughts and goals.":"本はみんなで共有します。読書は一人ひとりのものです。読んだ本、各本の読んでいる位置、評価、ハイライト、感想、目標。",
+"Fill this in and turn it on. Storytime gets a free certificate from Let’s Encrypt, so the connection is encrypted, and keeps your DuckDNS name pointed at home.":"入力して有効にしてください。Storytime が Let’s Encrypt から無料の証明書を取得するので通信は暗号化され、DuckDNS の名前も自宅を指すように保たれます。",
+"Find a book":"本を探す",
+"Give grown-up profiles a PIN, so a kid can’t switch into them.":"大人のプロフィールに PIN を設定すると、子どもが切り替えられなくなります。",
+"How to connect":"つなぎ方",
+"Kids see only the books you choose for them, and can’t change your catalog or Storytime’s settings.":"子どもは選んだ本だけを見られ、カタログや Storytime の設定は変更できません。",
+"Kids’ profile":"子ども用プロフィール",
+"Kids’ profiles show only the books ticked here.":"子ども用プロフィールには、ここでチェックした本だけが表示されます。",
+"Library password":"ライブラリのパスワード",
+"Manage people":"メンバーを管理",
+"My own web address":"自分のウェブアドレス",
+"On your router, forward the port below (TCP) to this computer.":"ルーターで、下のポート（TCP）をこのパソコンに転送してください。",
+"Open":"開く",
+"PIN":"PIN",
+"People":"メンバー",
+"Picture":"アイコン",
+"Port":"ポート",
+"Read and listen on your phone anywhere, not just on your home Wi-Fi. Your library stays on this computer, so leave it on (and awake) while you’re out.":"家の Wi-Fi だけでなく、どこでもスマホで読んだり聴いたりできます。ライブラリはこのパソコンにあるので、外出中は電源を入れたまま（スリープさせずに）にしてください。",
+"Set up profiles":"プロフィールを設定",
+"Show in kids’ profiles":"子ども用プロフィールに表示",
+"Start Storytime when I log in to this computer":"このパソコンにログインしたら Storytime を起動する",
+"Tailscale isn’t running on this computer yet.":"このパソコンではまだ Tailscale が動いていません。",
+"Their name":"名前",
+"Tick children’s books":"子ども向けの本にチェック",
+"Turn it on below, then scan the code with your phone.":"下で有効にして、スマホでコードを読み取ってください。",
+"Turn off":"オフにする",
+"Turn on":"オンにする",
+"Type it again":"もう一度入力",
+"Use away from home":"外出先で使う",
+"Who’s reading?":"誰が読みますか？",
+"Your library, anywhere":"どこでもあなたのライブラリ",
+"Your name":"あなたの名前",
+"You’ll be the first profile, with your reading as it is now.":"あなたが最初のプロフィールになり、今の読書記録がそのまま残ります。",
+"You’ll sign in with the library password on a new device. Profiles and their PINs work as they do at home.":"新しい端末ではライブラリのパスワードでログインします。プロフィールと PIN は家と同じように使えます。",
+"e.g. Alex":"例：Alex",
+"Install Tailscale on this computer and on your phone, and sign in to both with the same account. It’s free for personal use and encrypts the connection.":"このパソコンとスマホに Tailscale をインストールし、両方に同じアカウントでログインしてください。個人利用は無料で、通信は暗号化されます。",
+"Get Tailscale":"Tailscale を入手",
+"Sign in to DuckDNS and add a name, or use one you already have. Your token is at the top of that page.":"DuckDNS にログインして名前を追加するか、今ある名前を使ってください。トークンはそのページの上部にあります。",
+"Open duckdns.org":"duckdns.org を開く",
+"Switch profile":"プロフィールを切り替え",
+"Me":"自分",
+"🔒 PIN":"🔒 PIN",
+"Kids":"子ども",
+"Opening…":"開いています…",
+"That PIN isn’t right.":"PIN が違います。",
+"This is you":"あなたです",
+"Change PIN":"PIN を変更",
+"Set a PIN":"PIN を設定",
+"Remove PIN":"PIN を削除",
+"Choose their books":"本を選ぶ",
+"New PIN":"新しい PIN",
+"· 4 or more numbers or letters":"· 4 文字以上の数字か文字",
+"Save PIN":"PIN を保存",
+"Their reading (places, ratings, highlights, thoughts) goes with them. The books stay.":"このプロフィールの読書記録（位置、評価、ハイライト、感想）も消えます。本は残ります。",
+"Keep":"残す",
+"A PIN needs at least 4 numbers or letters.":"PIN は 4 文字以上の数字か文字にしてください。",
+"Give them a name.":"名前を入力してください。",
+"Removed.":"削除しました。",
+"PIN saved.":"PIN を保存しました。",
+"No books match.":"該当する本がありません。",
+"Your library is empty.":"ライブラリは空です。",
+"Nothing changed.":"変更はありません。",
+"That profile isn't here any more.":"そのプロフィールはもうありません。",
+"Profiles can only be changed on the computer, by a grown-up.":"プロフィールはパソコンで、大人だけが変更できます。",
+"Up to 30 profiles.":"プロフィールは 30 個まで。",
+"The first profile can't be removed.":"最初のプロフィールは削除できません。",
+"Save changes":"変更を保存",
+"Show the code again":"コードをもう一度表示",
+"Saved. Leave empty to keep it.":"保存済みです。変えない場合は空欄のままに。",
+"Set. Leave empty to keep it.":"設定済みです。変えない場合は空欄のままに。",
+"Turn Tailscale on on your phone.":"スマホで Tailscale をオンにしてください。",
+"Point your phone’s camera at the code and open the link.":"スマホのカメラをコードに向けて、リンクを開いてください。",
+"Add it to your home screen. It works at home and away.":"ホーム画面に追加してください。家でも外でも使えます。",
+"Add it to your home screen.":"ホーム画面に追加してください。",
+"Turned on, but Tailscale isn’t running on this computer, so there’s no address for your phone yet.":"オンにしましたが、このパソコンで Tailscale が動いていないため、スマホ用のアドレスがまだありません。",
+"Getting a certificate from Let’s Encrypt. This takes a minute or two…":"Let’s Encrypt から証明書を取得しています。1〜2 分かかります…",
+"Storytime keeps running with its window closed while this is on.":"これがオンの間、Storytime はウィンドウを閉じても動き続けます。",
+"The two passwords don’t match.":"2 つのパスワードが一致しません。",
+"Turned off. Devices away from home are disconnected.":"オフにしました。外出先の端末は切断されました。",
+"Choose Tailscale or your own address.":"Tailscale か自分のアドレスを選んでください。",
+"The library password needs at least 8 characters.":"ライブラリのパスワードは 8 文字以上にしてください。",
+"Enter your DuckDNS name, like yourname.duckdns.org.":"DuckDNS の名前を入力してください（例：yourname.duckdns.org）。",
+"That doesn't look like a DuckDNS token. Copy it from the top of duckdns.org.":"DuckDNS のトークンではないようです。duckdns.org の上部からコピーしてください。",
+"Paste your DuckDNS token.":"DuckDNS のトークンを貼り付けてください。",
+"Choose a port between 1025 and 65535 (or 443).":"1025〜65535（または 443）のポートを選んでください。",
+"Choose a library password, so you can sign in from anywhere.":"どこからでもログインできるよう、ライブラリのパスワードを決めてください。",
+"Couldn't open a connection for your devices on this computer.":"このパソコンで端末用の接続を開けませんでした。",
+"DuckDNS turned that down. Check the name and the token.":"DuckDNS に断られました。名前とトークンを確認してください。",
+"Let's Encrypt took too long. Try again in a few minutes.":"Let’s Encrypt の応答に時間がかかりすぎました。数分後にもう一度お試しください。",
+"Let's Encrypt couldn't check the address.":"Let’s Encrypt がアドレスを確認できませんでした。",
+"Let's Encrypt didn't offer a DNS check.":"Let’s Encrypt が DNS による確認を提示しませんでした。",
+// ── 2.1.0 news
+"Profiles: everyone in the house gets their own reading, places, ratings and goals in one shared library (More → People, desktop apps).":"プロフィール：家族それぞれが、共有のライブラリで自分の読書・位置・評価・目標を持てます（その他 → メンバー、デスクトップアプリ）。",
+"Kids’ profiles see only the books you choose, and grown-up profiles can have a PIN.":"子ども用プロフィールには選んだ本だけが表示され、大人のプロフィールには PIN を設定できます。",
+"Use away from home: read and listen on your phone anywhere, through Tailscale or your own DuckDNS address with a free HTTPS certificate.":"外出先で使う：Tailscale か、無料の HTTPS 証明書付きの自分の DuckDNS アドレスで、どこでもスマホで読んだり聴いたりできます。",
+"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"これがオンの間、デスクトップアプリはウィンドウを閉じても動き続け、ログイン時に起動することもできます。"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",
@@ -5570,7 +6512,26 @@ patterns:{
 // ── 2.0.0
 "Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"「{}」を追加しましたが、「Added to Storytime」に移動できませんでした。Storytime が受信フォルダーに保存できるか確認してください。",
 // ── 2.0.1,
-// ── 2.0.1
+// ── 2.0.1,
+// ── 2.1.0
+"{}: switch profile":"{}：プロフィールを切り替え",
+"Too many wrong PINs. Try again in {n} seconds.":"PIN の間違いが多すぎます。{} 秒後にもう一度お試しください。",
+"{}’s PIN":"{} の PIN",
+"Remove {}?":"{} を削除しますか？",
+"Added {}. Choose which books they can see.":"{} を追加しました。見られる本を選んでください。",
+"Added {}.":"{} を追加しました。",
+"{n} books ticked":"{} 冊にチェック",
+"{n} book ticked":"{} 冊にチェック",
+"Updated {n} books for kids’ profiles.":"子ども用プロフィールの本を {} 冊更新しました。",
+"Updated {n} book for kids’ profiles.":"子ども用プロフィールの本を {} 冊更新しました。",
+"Tailscale is running on this computer ({}).":"このパソコンで Tailscale が動いています（{}）。",
+"Its address on your home network is {}.":"家のネットワークでのアドレスは {} です。",
+"On any other device, open {} and sign in with your library password.":"ほかの端末では {} を開き、ライブラリのパスワードでログインしてください。",
+"Certificate valid until {}. Storytime renews it on its own.":"証明書の有効期限は {} です。Storytime が自動で更新します。",
+"Port {n} is in use on this computer. Choose another.":"このパソコンではポート {} が使われています。別のポートを選んでください。",
+"Couldn't reach Let's Encrypt: {}":"Let’s Encrypt に接続できません：{}",
+"Couldn't reach DuckDNS: {}":"DuckDNS に接続できません：{}",
+// ── 2.1.0 news
 
 }};
 // Chinese (Simplified). Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
@@ -6012,7 +6973,109 @@ strings:{
 // ── 2.0.1
 "Every book already has a cover.":"每本书都已有封面。",
 "Every book in your library has a cover.":"书库里的每本书都有封面。",
-"You’ve read every book here. ✓":"这里的书你都读完了。✓"
+"You’ve read every book here. ✓":"这里的书你都读完了。✓",
+// ── 2.1.0
+"A profile for each reader":"每位读者一个档案",
+"Books for kids":"儿童书",
+"DuckDNS name":"DuckDNS 名称",
+"DuckDNS token":"DuckDNS 令牌",
+"Easiest":"最简单",
+"Everyone shares the same books. Each person has their own reading: what they’ve read, where they are in each book, ratings, highlights, thoughts and goals.":"大家共用同一批书，但阅读各归各：读过什么、每本书读到哪里、评分、划线、想法和目标。",
+"Fill this in and turn it on. Storytime gets a free certificate from Let’s Encrypt, so the connection is encrypted, and keeps your DuckDNS name pointed at home.":"填好后开启。Storytime 会从 Let’s Encrypt 获取免费证书，让连接加密，并让你的 DuckDNS 名称一直指向家里。",
+"Find a book":"查找书",
+"Give grown-up profiles a PIN, so a kid can’t switch into them.":"给大人的档案设个 PIN，孩子就切换不过去了。",
+"How to connect":"连接方式",
+"Kids see only the books you choose for them, and can’t change your catalog or Storytime’s settings.":"孩子只能看到你为他们挑选的书，不能修改你的书目和 Storytime 的设置。",
+"Kids’ profile":"儿童档案",
+"Kids’ profiles show only the books ticked here.":"儿童档案只显示这里勾选的书。",
+"Library password":"书库密码",
+"Manage people":"管理成员",
+"My own web address":"我自己的网址",
+"On your router, forward the port below (TCP) to this computer.":"在路由器上，把下面的端口（TCP）转发到这台电脑。",
+"Open":"打开",
+"PIN":"PIN",
+"People":"成员",
+"Picture":"头像",
+"Port":"端口",
+"Read and listen on your phone anywhere, not just on your home Wi-Fi. Your library stays on this computer, so leave it on (and awake) while you’re out.":"随时随地在手机上阅读和收听，不只是在家里的 Wi-Fi 上。书库还在这台电脑上，所以你出门时请让它保持开机（不要休眠）。",
+"Set up profiles":"设置档案",
+"Show in kids’ profiles":"在儿童档案中显示",
+"Start Storytime when I log in to this computer":"登录这台电脑时启动 Storytime",
+"Tailscale isn’t running on this computer yet.":"这台电脑上还没有运行 Tailscale。",
+"Their name":"名字",
+"Tick children’s books":"勾选儿童书",
+"Turn it on below, then scan the code with your phone.":"在下面开启，然后用手机扫描二维码。",
+"Turn off":"关闭",
+"Turn on":"开启",
+"Type it again":"再输一次",
+"Use away from home":"在外使用",
+"Who’s reading?":"谁在读？",
+"Your library, anywhere":"你的书库，随处可用",
+"Your name":"你的名字",
+"You’ll be the first profile, with your reading as it is now.":"你会成为第一个档案，阅读记录保持现在的样子。",
+"You’ll sign in with the library password on a new device. Profiles and their PINs work as they do at home.":"在新设备上用书库密码登录。档案和它们的 PIN 跟在家时一样。",
+"e.g. Alex":"例如：Alex",
+"Install Tailscale on this computer and on your phone, and sign in to both with the same account. It’s free for personal use and encrypts the connection.":"在这台电脑和手机上安装 Tailscale，并用同一个账号登录。个人使用免费，连接是加密的。",
+"Get Tailscale":"获取 Tailscale",
+"Sign in to DuckDNS and add a name, or use one you already have. Your token is at the top of that page.":"登录 DuckDNS 并添加一个名称，或用你已有的。令牌在那个页面的顶部。",
+"Open duckdns.org":"打开 duckdns.org",
+"Switch profile":"切换档案",
+"Me":"我",
+"🔒 PIN":"🔒 PIN",
+"Kids":"儿童",
+"Opening…":"正在打开…",
+"That PIN isn’t right.":"PIN 不对。",
+"This is you":"这是你",
+"Change PIN":"更改 PIN",
+"Set a PIN":"设置 PIN",
+"Remove PIN":"移除 PIN",
+"Choose their books":"选择书",
+"New PIN":"新 PIN",
+"· 4 or more numbers or letters":"· 4 位或以上的数字或字母",
+"Save PIN":"保存 PIN",
+"Their reading (places, ratings, highlights, thoughts) goes with them. The books stay.":"此人的阅读记录（位置、评分、划线、想法）会一起删除。书会保留。",
+"Keep":"保留",
+"A PIN needs at least 4 numbers or letters.":"PIN 至少需要 4 位数字或字母。",
+"Give them a name.":"请填写名字。",
+"Removed.":"已移除。",
+"PIN saved.":"PIN 已保存。",
+"No books match.":"没有匹配的书。",
+"Your library is empty.":"你的书库是空的。",
+"Nothing changed.":"没有变化。",
+"That profile isn't here any more.":"那个档案已经不在了。",
+"Profiles can only be changed on the computer, by a grown-up.":"只有大人能在电脑上修改档案。",
+"Up to 30 profiles.":"最多 30 个档案。",
+"The first profile can't be removed.":"第一个档案不能移除。",
+"Save changes":"保存更改",
+"Show the code again":"再次显示二维码",
+"Saved. Leave empty to keep it.":"已保存。留空即保持不变。",
+"Set. Leave empty to keep it.":"已设置。留空即保持不变。",
+"Turn Tailscale on on your phone.":"在手机上打开 Tailscale。",
+"Point your phone’s camera at the code and open the link.":"用手机摄像头对准二维码，打开链接。",
+"Add it to your home screen. It works at home and away.":"添加到主屏幕。在家在外都能用。",
+"Add it to your home screen.":"添加到主屏幕。",
+"Turned on, but Tailscale isn’t running on this computer, so there’s no address for your phone yet.":"已开启，但这台电脑上没有运行 Tailscale，所以还没有给手机用的地址。",
+"Getting a certificate from Let’s Encrypt. This takes a minute or two…":"正在从 Let’s Encrypt 获取证书。需要一两分钟…",
+"Storytime keeps running with its window closed while this is on.":"开启期间，Storytime 关闭窗口后仍会继续运行。",
+"The two passwords don’t match.":"两次输入的密码不一致。",
+"Turned off. Devices away from home are disconnected.":"已关闭。在外的设备已断开连接。",
+"Choose Tailscale or your own address.":"请选择 Tailscale 或你自己的地址。",
+"The library password needs at least 8 characters.":"书库密码至少需要 8 个字符。",
+"Enter your DuckDNS name, like yourname.duckdns.org.":"请输入你的 DuckDNS 名称，例如 yourname.duckdns.org。",
+"That doesn't look like a DuckDNS token. Copy it from the top of duckdns.org.":"这看起来不像 DuckDNS 令牌。请从 duckdns.org 顶部复制。",
+"Paste your DuckDNS token.":"粘贴你的 DuckDNS 令牌。",
+"Choose a port between 1025 and 65535 (or 443).":"请选择 1025 到 65535 之间的端口（或 443）。",
+"Choose a library password, so you can sign in from anywhere.":"设置一个书库密码，以便随处登录。",
+"Couldn't open a connection for your devices on this computer.":"无法在这台电脑上为你的设备打开连接。",
+"DuckDNS turned that down. Check the name and the token.":"DuckDNS 拒绝了。请检查名称和令牌。",
+"Let's Encrypt took too long. Try again in a few minutes.":"Let’s Encrypt 响应太慢。请过几分钟再试。",
+"Let's Encrypt couldn't check the address.":"Let’s Encrypt 无法验证这个地址。",
+"Let's Encrypt didn't offer a DNS check.":"Let’s Encrypt 没有提供 DNS 验证。",
+// ── 2.1.0 news
+"Profiles: everyone in the house gets their own reading, places, ratings and goals in one shared library (More → People, desktop apps).":"档案：家里每个人都能在共用的书库里拥有自己的阅读、位置、评分和目标（更多 → 成员，桌面应用）。",
+"Kids’ profiles see only the books you choose, and grown-up profiles can have a PIN.":"儿童档案只看得到你挑选的书，大人的档案可以设置 PIN。",
+"Use away from home: read and listen on your phone anywhere, through Tailscale or your own DuckDNS address with a free HTTPS certificate.":"在外使用：通过 Tailscale，或带免费 HTTPS 证书的你自己的 DuckDNS 地址，随时随地在手机上阅读和收听。",
+"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"开启期间，桌面应用关闭窗口后仍会运行，还可以在登录时启动。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",
@@ -6108,7 +7171,26 @@ patterns:{
 // ── 2.0.0
 "Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"已添加“{}”,但无法移到“Added to Storytime”。请检查 Storytime 能否在收件文件夹中保存。",
 // ── 2.0.1,
-// ── 2.0.1
+// ── 2.0.1,
+// ── 2.1.0
+"{}: switch profile":"{}：切换档案",
+"Too many wrong PINs. Try again in {n} seconds.":"PIN 错误次数过多。请 {} 秒后再试。",
+"{}’s PIN":"{} 的 PIN",
+"Remove {}?":"移除 {}？",
+"Added {}. Choose which books they can see.":"已添加 {}。请选择可以看的书。",
+"Added {}.":"已添加 {}。",
+"{n} books ticked":"已勾选 {} 本书",
+"{n} book ticked":"已勾选 {} 本书",
+"Updated {n} books for kids’ profiles.":"已为儿童档案更新 {} 本书。",
+"Updated {n} book for kids’ profiles.":"已为儿童档案更新 {} 本书。",
+"Tailscale is running on this computer ({}).":"这台电脑上正在运行 Tailscale（{}）。",
+"Its address on your home network is {}.":"它在家庭网络中的地址是 {}。",
+"On any other device, open {} and sign in with your library password.":"在其他任何设备上，打开 {} 并用书库密码登录。",
+"Certificate valid until {}. Storytime renews it on its own.":"证书有效期至 {}。Storytime 会自动续期。",
+"Port {n} is in use on this computer. Choose another.":"这台电脑上的端口 {} 已被占用。请换一个。",
+"Couldn't reach Let's Encrypt: {}":"无法连接 Let’s Encrypt：{}",
+"Couldn't reach DuckDNS: {}":"无法连接 DuckDNS：{}",
+// ── 2.1.0 news
 
 }};
 // Korean. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
@@ -6550,7 +7632,109 @@ strings:{
 // ── 2.0.1
 "Every book already has a cover.":"모든 책에 이미 표지가 있습니다.",
 "Every book in your library has a cover.":"서재의 모든 책에 표지가 있습니다.",
-"You’ve read every book here. ✓":"여기 있는 책을 모두 읽었습니다. ✓"
+"You’ve read every book here. ✓":"여기 있는 책을 모두 읽었습니다. ✓",
+// ── 2.1.0
+"A profile for each reader":"읽는 사람마다 프로필",
+"Books for kids":"아이용 책",
+"DuckDNS name":"DuckDNS 이름",
+"DuckDNS token":"DuckDNS 토큰",
+"Easiest":"가장 쉬움",
+"Everyone shares the same books. Each person has their own reading: what they’ve read, where they are in each book, ratings, highlights, thoughts and goals.":"책은 모두 함께 써요. 독서는 각자의 것이에요. 읽은 책, 책마다 읽은 위치, 평점, 하이라이트, 생각, 목표.",
+"Fill this in and turn it on. Storytime gets a free certificate from Let’s Encrypt, so the connection is encrypted, and keeps your DuckDNS name pointed at home.":"입력하고 켜세요. Storytime이 Let’s Encrypt에서 무료 인증서를 받아 연결을 암호화하고, DuckDNS 이름이 계속 집을 가리키게 해요.",
+"Find a book":"책 찾기",
+"Give grown-up profiles a PIN, so a kid can’t switch into them.":"어른 프로필에 PIN을 걸면 아이가 바꿔 들어갈 수 없어요.",
+"How to connect":"연결 방법",
+"Kids see only the books you choose for them, and can’t change your catalog or Storytime’s settings.":"아이는 골라 준 책만 볼 수 있고, 목록이나 Storytime 설정은 바꿀 수 없어요.",
+"Kids’ profile":"아이 프로필",
+"Kids’ profiles show only the books ticked here.":"아이 프로필에는 여기서 체크한 책만 보여요.",
+"Library password":"서재 비밀번호",
+"Manage people":"사람 관리",
+"My own web address":"내 웹 주소",
+"On your router, forward the port below (TCP) to this computer.":"공유기에서 아래 포트(TCP)를 이 컴퓨터로 포워딩하세요.",
+"Open":"열기",
+"PIN":"PIN",
+"People":"사람",
+"Picture":"그림",
+"Port":"포트",
+"Read and listen on your phone anywhere, not just on your home Wi-Fi. Your library stays on this computer, so leave it on (and awake) while you’re out.":"집 Wi-Fi뿐 아니라 어디서든 휴대폰으로 읽고 들어요. 서재는 이 컴퓨터에 있으니, 밖에 있는 동안 컴퓨터를 켜 두세요(절전 모드 없이).",
+"Set up profiles":"프로필 설정",
+"Show in kids’ profiles":"아이 프로필에 표시",
+"Start Storytime when I log in to this computer":"이 컴퓨터에 로그인하면 Storytime 시작",
+"Tailscale isn’t running on this computer yet.":"이 컴퓨터에서 아직 Tailscale이 실행되고 있지 않아요.",
+"Their name":"이름",
+"Tick children’s books":"아이 책 체크하기",
+"Turn it on below, then scan the code with your phone.":"아래에서 켠 다음 휴대폰으로 코드를 스캔하세요.",
+"Turn off":"끄기",
+"Turn on":"켜기",
+"Type it again":"한 번 더 입력",
+"Use away from home":"집 밖에서 사용",
+"Who’s reading?":"누가 읽나요?",
+"Your library, anywhere":"어디서나 내 서재",
+"Your name":"내 이름",
+"You’ll be the first profile, with your reading as it is now.":"첫 번째 프로필이 되고, 지금 독서 기록이 그대로 남아요.",
+"You’ll sign in with the library password on a new device. Profiles and their PINs work as they do at home.":"새 기기에서는 서재 비밀번호로 로그인해요. 프로필과 PIN은 집에서처럼 작동해요.",
+"e.g. Alex":"예: Alex",
+"Install Tailscale on this computer and on your phone, and sign in to both with the same account. It’s free for personal use and encrypts the connection.":"이 컴퓨터와 휴대폰에 Tailscale을 설치하고, 둘 다 같은 계정으로 로그인하세요. 개인 사용은 무료이고 연결을 암호화해요.",
+"Get Tailscale":"Tailscale 받기",
+"Sign in to DuckDNS and add a name, or use one you already have. Your token is at the top of that page.":"DuckDNS에 로그인해 이름을 추가하거나, 이미 있는 이름을 쓰세요. 토큰은 그 페이지 맨 위에 있어요.",
+"Open duckdns.org":"duckdns.org 열기",
+"Switch profile":"프로필 바꾸기",
+"Me":"나",
+"🔒 PIN":"🔒 PIN",
+"Kids":"아이",
+"Opening…":"여는 중…",
+"That PIN isn’t right.":"PIN이 맞지 않아요.",
+"This is you":"나예요",
+"Change PIN":"PIN 바꾸기",
+"Set a PIN":"PIN 설정",
+"Remove PIN":"PIN 제거",
+"Choose their books":"책 고르기",
+"New PIN":"새 PIN",
+"· 4 or more numbers or letters":"· 숫자나 글자 4개 이상",
+"Save PIN":"PIN 저장",
+"Their reading (places, ratings, highlights, thoughts) goes with them. The books stay.":"이 사람의 독서 기록(위치, 평점, 하이라이트, 생각)도 함께 지워져요. 책은 남아요.",
+"Keep":"유지",
+"A PIN needs at least 4 numbers or letters.":"PIN은 숫자나 글자 4개 이상이어야 해요.",
+"Give them a name.":"이름을 입력하세요.",
+"Removed.":"제거했어요.",
+"PIN saved.":"PIN을 저장했어요.",
+"No books match.":"맞는 책이 없어요.",
+"Your library is empty.":"서재가 비어 있어요.",
+"Nothing changed.":"바뀐 게 없어요.",
+"That profile isn't here any more.":"그 프로필은 이제 없어요.",
+"Profiles can only be changed on the computer, by a grown-up.":"프로필은 컴퓨터에서 어른만 바꿀 수 있어요.",
+"Up to 30 profiles.":"프로필은 30개까지.",
+"The first profile can't be removed.":"첫 번째 프로필은 제거할 수 없어요.",
+"Save changes":"변경 사항 저장",
+"Show the code again":"코드 다시 보기",
+"Saved. Leave empty to keep it.":"저장돼 있어요. 그대로 두려면 비워 두세요.",
+"Set. Leave empty to keep it.":"설정돼 있어요. 그대로 두려면 비워 두세요.",
+"Turn Tailscale on on your phone.":"휴대폰에서 Tailscale을 켜세요.",
+"Point your phone’s camera at the code and open the link.":"휴대폰 카메라로 코드를 비추고 링크를 여세요.",
+"Add it to your home screen. It works at home and away.":"홈 화면에 추가하세요. 집에서도 밖에서도 돼요.",
+"Add it to your home screen.":"홈 화면에 추가하세요.",
+"Turned on, but Tailscale isn’t running on this computer, so there’s no address for your phone yet.":"켰지만 이 컴퓨터에서 Tailscale이 실행되고 있지 않아 휴대폰용 주소가 아직 없어요.",
+"Getting a certificate from Let’s Encrypt. This takes a minute or two…":"Let’s Encrypt에서 인증서를 받는 중이에요. 1~2분 걸려요…",
+"Storytime keeps running with its window closed while this is on.":"이 기능이 켜져 있는 동안 Storytime은 창을 닫아도 계속 실행돼요.",
+"The two passwords don’t match.":"두 비밀번호가 같지 않아요.",
+"Turned off. Devices away from home are disconnected.":"껐어요. 집 밖의 기기는 연결이 끊겼어요.",
+"Choose Tailscale or your own address.":"Tailscale이나 내 주소를 고르세요.",
+"The library password needs at least 8 characters.":"서재 비밀번호는 8자 이상이어야 해요.",
+"Enter your DuckDNS name, like yourname.duckdns.org.":"DuckDNS 이름을 입력하세요. 예: yourname.duckdns.org",
+"That doesn't look like a DuckDNS token. Copy it from the top of duckdns.org.":"DuckDNS 토큰 같지 않아요. duckdns.org 맨 위에서 복사하세요.",
+"Paste your DuckDNS token.":"DuckDNS 토큰을 붙여 넣으세요.",
+"Choose a port between 1025 and 65535 (or 443).":"1025~65535(또는 443) 사이의 포트를 고르세요.",
+"Choose a library password, so you can sign in from anywhere.":"어디서든 로그인할 수 있게 서재 비밀번호를 정하세요.",
+"Couldn't open a connection for your devices on this computer.":"이 컴퓨터에서 기기용 연결을 열 수 없었어요.",
+"DuckDNS turned that down. Check the name and the token.":"DuckDNS가 거절했어요. 이름과 토큰을 확인하세요.",
+"Let's Encrypt took too long. Try again in a few minutes.":"Let’s Encrypt 응답이 너무 오래 걸렸어요. 몇 분 뒤에 다시 해 보세요.",
+"Let's Encrypt couldn't check the address.":"Let’s Encrypt가 주소를 확인하지 못했어요.",
+"Let's Encrypt didn't offer a DNS check.":"Let’s Encrypt가 DNS 확인을 제공하지 않았어요.",
+// ── 2.1.0 news
+"Profiles: everyone in the house gets their own reading, places, ratings and goals in one shared library (More → People, desktop apps).":"프로필: 집에 있는 모두가 함께 쓰는 서재에서 각자의 독서, 위치, 평점, 목표를 가져요(더 보기 → 사람, 데스크톱 앱).",
+"Kids’ profiles see only the books you choose, and grown-up profiles can have a PIN.":"아이 프로필에는 고른 책만 보이고, 어른 프로필에는 PIN을 걸 수 있어요.",
+"Use away from home: read and listen on your phone anywhere, through Tailscale or your own DuckDNS address with a free HTTPS certificate.":"집 밖에서 사용: Tailscale이나 무료 HTTPS 인증서가 있는 내 DuckDNS 주소로 어디서든 휴대폰으로 읽고 들어요.",
+"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"이 기능이 켜져 있는 동안 데스크톱 앱은 창을 닫아도 계속 실행되고, 로그인할 때 시작할 수도 있어요."
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",
@@ -6646,7 +7830,26 @@ patterns:{
 // ── 2.0.0
 "Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"“{}”을(를) 추가했지만 “Added to Storytime”으로 옮기지 못했습니다. Storytime이 받은 파일 폴더에 저장할 수 있는지 확인하세요.",
 // ── 2.0.1,
-// ── 2.0.1
+// ── 2.0.1,
+// ── 2.1.0
+"{}: switch profile":"{}: 프로필 바꾸기",
+"Too many wrong PINs. Try again in {n} seconds.":"틀린 PIN이 너무 많아요. {}초 뒤에 다시 해 보세요.",
+"{}’s PIN":"{}의 PIN",
+"Remove {}?":"{}을(를) 제거할까요?",
+"Added {}. Choose which books they can see.":"{}을(를) 추가했어요. 볼 수 있는 책을 고르세요.",
+"Added {}.":"{}을(를) 추가했어요.",
+"{n} books ticked":"책 {}권 체크함",
+"{n} book ticked":"책 {}권 체크함",
+"Updated {n} books for kids’ profiles.":"아이 프로필용 책 {}권을 업데이트했어요.",
+"Updated {n} book for kids’ profiles.":"아이 프로필용 책 {}권을 업데이트했어요.",
+"Tailscale is running on this computer ({}).":"이 컴퓨터에서 Tailscale이 실행 중이에요({}).",
+"Its address on your home network is {}.":"집 네트워크에서의 주소는 {}이에요.",
+"On any other device, open {} and sign in with your library password.":"다른 기기에서는 {}을(를) 열고 서재 비밀번호로 로그인하세요.",
+"Certificate valid until {}. Storytime renews it on its own.":"인증서는 {}까지 유효해요. Storytime이 알아서 갱신해요.",
+"Port {n} is in use on this computer. Choose another.":"이 컴퓨터에서 포트 {}을(를) 이미 쓰고 있어요. 다른 포트를 고르세요.",
+"Couldn't reach Let's Encrypt: {}":"Let’s Encrypt에 연결할 수 없어요: {}",
+"Couldn't reach DuckDNS: {}":"DuckDNS에 연결할 수 없어요: {}",
+// ── 2.1.0 news
 
 }};
 // Polish. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
@@ -7088,7 +8291,109 @@ strings:{
 // ── 2.0.1
 "Every book already has a cover.":"Każda książka ma już okładkę.",
 "Every book in your library has a cover.":"Każda książka w Twojej bibliotece ma okładkę.",
-"You’ve read every book here. ✓":"Przeczytano tu każdą książkę. ✓"
+"You’ve read every book here. ✓":"Przeczytano tu każdą książkę. ✓",
+// ── 2.1.0
+"A profile for each reader":"Osobny profil dla każdego czytelnika",
+"Books for kids":"Książki dla dzieci",
+"DuckDNS name":"Nazwa w DuckDNS",
+"DuckDNS token":"Token DuckDNS",
+"Easiest":"Najprościej",
+"Everyone shares the same books. Each person has their own reading: what they’ve read, where they are in each book, ratings, highlights, thoughts and goals.":"Wszyscy mają te same książki. Każdy ma własne czytanie: co przeczytał, w którym miejscu jest w każdej książce, oceny, zakreślenia, przemyślenia i cele.",
+"Fill this in and turn it on. Storytime gets a free certificate from Let’s Encrypt, so the connection is encrypted, and keeps your DuckDNS name pointed at home.":"Wypełnij i włącz. Storytime pobierze darmowy certyfikat z Let’s Encrypt, więc połączenie będzie szyfrowane, i będzie kierować Twoją nazwę w DuckDNS do domu.",
+"Find a book":"Znajdź książkę",
+"Give grown-up profiles a PIN, so a kid can’t switch into them.":"Ustaw PIN w profilach dorosłych, żeby dziecko nie mogło się na nie przełączyć.",
+"How to connect":"Jak się połączyć",
+"Kids see only the books you choose for them, and can’t change your catalog or Storytime’s settings.":"Dzieci widzą tylko wybrane dla nich książki i nie mogą zmieniać katalogu ani ustawień Storytime.",
+"Kids’ profile":"Profil dziecka",
+"Kids’ profiles show only the books ticked here.":"Profile dzieci pokazują tylko książki zaznaczone tutaj.",
+"Library password":"Hasło biblioteki",
+"Manage people":"Zarządzaj osobami",
+"My own web address":"Mój własny adres internetowy",
+"On your router, forward the port below (TCP) to this computer.":"Na routerze przekieruj poniższy port (TCP) na ten komputer.",
+"Open":"Otwórz",
+"PIN":"PIN",
+"People":"Osoby",
+"Picture":"Obrazek",
+"Port":"Port",
+"Read and listen on your phone anywhere, not just on your home Wi-Fi. Your library stays on this computer, so leave it on (and awake) while you’re out.":"Czytaj i słuchaj na telefonie wszędzie, nie tylko w domowym Wi-Fi. Biblioteka zostaje na tym komputerze, więc zostaw go włączonego (i nieuśpionego), gdy Cię nie ma.",
+"Set up profiles":"Utwórz profile",
+"Show in kids’ profiles":"Pokazuj w profilach dzieci",
+"Start Storytime when I log in to this computer":"Uruchamiaj Storytime po zalogowaniu się na tym komputerze",
+"Tailscale isn’t running on this computer yet.":"Tailscale jeszcze nie działa na tym komputerze.",
+"Their name":"Imię",
+"Tick children’s books":"Zaznacz książki dla dzieci",
+"Turn it on below, then scan the code with your phone.":"Włącz poniżej, a potem zeskanuj kod telefonem.",
+"Turn off":"Wyłącz",
+"Turn on":"Włącz",
+"Type it again":"Wpisz ponownie",
+"Use away from home":"Poza domem",
+"Who’s reading?":"Kto czyta?",
+"Your library, anywhere":"Twoja biblioteka, wszędzie",
+"Your name":"Twoje imię",
+"You’ll be the first profile, with your reading as it is now.":"Będziesz pierwszym profilem, z czytaniem takim jak teraz.",
+"You’ll sign in with the library password on a new device. Profiles and their PINs work as they do at home.":"Na nowym urządzeniu zalogujesz się hasłem biblioteki. Profile i ich PIN-y działają tak jak w domu.",
+"e.g. Alex":"np. Alex",
+"Install Tailscale on this computer and on your phone, and sign in to both with the same account. It’s free for personal use and encrypts the connection.":"Zainstaluj Tailscale na tym komputerze i na telefonie i zaloguj się na obu tym samym kontem. Do użytku osobistego jest darmowy i szyfruje połączenie.",
+"Get Tailscale":"Pobierz Tailscale",
+"Sign in to DuckDNS and add a name, or use one you already have. Your token is at the top of that page.":"Zaloguj się w DuckDNS i dodaj nazwę albo użyj tej, którą już masz. Token jest na górze tej strony.",
+"Open duckdns.org":"Otwórz duckdns.org",
+"Switch profile":"Zmień profil",
+"Me":"Ja",
+"🔒 PIN":"🔒 PIN",
+"Kids":"Dzieci",
+"Opening…":"Otwieranie…",
+"That PIN isn’t right.":"Ten PIN jest nieprawidłowy.",
+"This is you":"To Ty",
+"Change PIN":"Zmień PIN",
+"Set a PIN":"Ustaw PIN",
+"Remove PIN":"Usuń PIN",
+"Choose their books":"Wybierz książki",
+"New PIN":"Nowy PIN",
+"· 4 or more numbers or letters":"· co najmniej 4 cyfry lub litery",
+"Save PIN":"Zapisz PIN",
+"Their reading (places, ratings, highlights, thoughts) goes with them. The books stay.":"Czytanie tej osoby (miejsca, oceny, zakreślenia, przemyślenia) zniknie razem z nią. Książki zostają.",
+"Keep":"Zostaw",
+"A PIN needs at least 4 numbers or letters.":"PIN musi mieć co najmniej 4 cyfry lub litery.",
+"Give them a name.":"Podaj imię.",
+"Removed.":"Usunięto.",
+"PIN saved.":"PIN zapisany.",
+"No books match.":"Żadna książka nie pasuje.",
+"Your library is empty.":"Twoja biblioteka jest pusta.",
+"Nothing changed.":"Nic się nie zmieniło.",
+"That profile isn't here any more.":"Tego profilu już nie ma.",
+"Profiles can only be changed on the computer, by a grown-up.":"Profile może zmieniać tylko dorosły, na komputerze.",
+"Up to 30 profiles.":"Do 30 profili.",
+"The first profile can't be removed.":"Pierwszego profilu nie można usunąć.",
+"Save changes":"Zapisz zmiany",
+"Show the code again":"Pokaż kod ponownie",
+"Saved. Leave empty to keep it.":"Zapisany. Zostaw puste, aby go zachować.",
+"Set. Leave empty to keep it.":"Ustawione. Zostaw puste, aby zachować.",
+"Turn Tailscale on on your phone.":"Włącz Tailscale na telefonie.",
+"Point your phone’s camera at the code and open the link.":"Skieruj aparat telefonu na kod i otwórz link.",
+"Add it to your home screen. It works at home and away.":"Dodaj do ekranu głównego. Działa w domu i poza nim.",
+"Add it to your home screen.":"Dodaj do ekranu głównego.",
+"Turned on, but Tailscale isn’t running on this computer, so there’s no address for your phone yet.":"Włączone, ale Tailscale nie działa na tym komputerze, więc nie ma jeszcze adresu dla telefonu.",
+"Getting a certificate from Let’s Encrypt. This takes a minute or two…":"Pobieranie certyfikatu z Let’s Encrypt. To potrwa minutę lub dwie…",
+"Storytime keeps running with its window closed while this is on.":"Storytime działa przy zamkniętym oknie, dopóki to jest włączone.",
+"The two passwords don’t match.":"Hasła się różnią.",
+"Turned off. Devices away from home are disconnected.":"Wyłączone. Urządzenia poza domem zostały rozłączone.",
+"Choose Tailscale or your own address.":"Wybierz Tailscale albo własny adres.",
+"The library password needs at least 8 characters.":"Hasło biblioteki musi mieć co najmniej 8 znaków.",
+"Enter your DuckDNS name, like yourname.duckdns.org.":"Wpisz swoją nazwę w DuckDNS, np. twojanazwa.duckdns.org.",
+"That doesn't look like a DuckDNS token. Copy it from the top of duckdns.org.":"To nie wygląda na token DuckDNS. Skopiuj go z góry strony duckdns.org.",
+"Paste your DuckDNS token.":"Wklej token DuckDNS.",
+"Choose a port between 1025 and 65535 (or 443).":"Wybierz port od 1025 do 65535 (albo 443).",
+"Choose a library password, so you can sign in from anywhere.":"Wybierz hasło biblioteki, żeby logować się z dowolnego miejsca.",
+"Couldn't open a connection for your devices on this computer.":"Nie udało się otworzyć połączenia dla Twoich urządzeń na tym komputerze.",
+"DuckDNS turned that down. Check the name and the token.":"DuckDNS odmówił. Sprawdź nazwę i token.",
+"Let's Encrypt took too long. Try again in a few minutes.":"Let’s Encrypt odpowiadał zbyt długo. Spróbuj ponownie za kilka minut.",
+"Let's Encrypt couldn't check the address.":"Let’s Encrypt nie mógł sprawdzić adresu.",
+"Let's Encrypt didn't offer a DNS check.":"Let’s Encrypt nie zaproponował sprawdzenia przez DNS.",
+// ── 2.1.0 news
+"Profiles: everyone in the house gets their own reading, places, ratings and goals in one shared library (More → People, desktop apps).":"Profile: każdy domownik ma własne czytanie, miejsca, oceny i cele we wspólnej bibliotece (Więcej → Osoby, aplikacje na komputer).",
+"Kids’ profiles see only the books you choose, and grown-up profiles can have a PIN.":"Profile dzieci widzą tylko wybrane przez Ciebie książki, a profile dorosłych mogą mieć PIN.",
+"Use away from home: read and listen on your phone anywhere, through Tailscale or your own DuckDNS address with a free HTTPS certificate.":"Poza domem: czytaj i słuchaj na telefonie wszędzie, przez Tailscale albo własny adres DuckDNS z darmowym certyfikatem HTTPS.",
+"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Gdy to jest włączone, aplikacje na komputer działają przy zamkniętym oknie i mogą uruchamiać się po zalogowaniu."
 },
 patterns:{
 "{n}nd read":"{}. czytanie","{n}rd read":"{}. czytanie","{n}th read":"{}. czytanie","{n}st read":"{}. czytanie","right on pace · {n} to go":"zgodnie z tempem · zostało {}","{n} short":"brakuje {}","Reading goal for {n}:":"Cel czytelniczy na {}:","Books to read in {n}":"Książki do przeczytania w {}",
@@ -7184,7 +8489,26 @@ patterns:{
 // ── 2.0.0
 "Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"Dodano „{}”, ale nie udało się przenieść do „Added to Storytime”. Sprawdź, czy Storytime może zapisywać w folderze skrzynki.",
 // ── 2.0.1,
-// ── 2.0.1
+// ── 2.0.1,
+// ── 2.1.0
+"{}: switch profile":"{}: zmień profil",
+"Too many wrong PINs. Try again in {n} seconds.":"Zbyt wiele błędnych PIN-ów. Spróbuj ponownie za {} s.",
+"{}’s PIN":"PIN: {}",
+"Remove {}?":"Usunąć: {}?",
+"Added {}. Choose which books they can see.":"Dodano: {}. Wybierz, które książki ta osoba widzi.",
+"Added {}.":"Dodano: {}.",
+"{n} books ticked":"Zaznaczone książki: {}",
+"{n} book ticked":"Zaznaczone książki: {}",
+"Updated {n} books for kids’ profiles.":"Zaktualizowano książki dla profili dzieci: {}.",
+"Updated {n} book for kids’ profiles.":"Zaktualizowano książki dla profili dzieci: {}.",
+"Tailscale is running on this computer ({}).":"Tailscale działa na tym komputerze ({}).",
+"Its address on your home network is {}.":"Jego adres w sieci domowej to {}.",
+"On any other device, open {} and sign in with your library password.":"Na każdym innym urządzeniu otwórz {} i zaloguj się hasłem biblioteki.",
+"Certificate valid until {}. Storytime renews it on its own.":"Certyfikat ważny do {}. Storytime odnawia go samodzielnie.",
+"Port {n} is in use on this computer. Choose another.":"Port {} jest zajęty na tym komputerze. Wybierz inny.",
+"Couldn't reach Let's Encrypt: {}":"Nie można połączyć się z Let’s Encrypt: {}",
+"Couldn't reach DuckDNS: {}":"Nie można połączyć się z DuckDNS: {}",
+// ── 2.1.0 news
 
 }};
 // Dutch. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
@@ -7626,7 +8950,109 @@ strings:{
 // ── 2.0.1
 "Every book already has a cover.":"Elk boek heeft al een omslag.",
 "Every book in your library has a cover.":"Elk boek in je bibliotheek heeft een omslag.",
-"You’ve read every book here. ✓":"Je hebt elk boek hier gelezen. ✓"
+"You’ve read every book here. ✓":"Je hebt elk boek hier gelezen. ✓",
+// ── 2.1.0
+"A profile for each reader":"Een profiel voor elke lezer",
+"Books for kids":"Boeken voor kinderen",
+"DuckDNS name":"DuckDNS-naam",
+"DuckDNS token":"DuckDNS-token",
+"Easiest":"Het makkelijkst",
+"Everyone shares the same books. Each person has their own reading: what they’ve read, where they are in each book, ratings, highlights, thoughts and goals.":"Iedereen deelt dezelfde boeken. Ieder heeft een eigen leesgeschiedenis: wat ze gelezen hebben, waar ze zijn in elk boek, beoordelingen, markeringen, gedachten en doelen.",
+"Fill this in and turn it on. Storytime gets a free certificate from Let’s Encrypt, so the connection is encrypted, and keeps your DuckDNS name pointed at home.":"Vul dit in en zet het aan. Storytime haalt een gratis certificaat bij Let’s Encrypt, zodat de verbinding versleuteld is, en houdt je DuckDNS-naam op je huis gericht.",
+"Find a book":"Zoek een boek",
+"Give grown-up profiles a PIN, so a kid can’t switch into them.":"Geef profielen van volwassenen een pincode, zodat een kind er niet naartoe kan wisselen.",
+"How to connect":"Hoe je verbindt",
+"Kids see only the books you choose for them, and can’t change your catalog or Storytime’s settings.":"Kinderen zien alleen de boeken die jij voor ze kiest en kunnen je catalogus en de instellingen van Storytime niet wijzigen.",
+"Kids’ profile":"Kinderprofiel",
+"Kids’ profiles show only the books ticked here.":"Kinderprofielen tonen alleen de boeken die hier zijn aangevinkt.",
+"Library password":"Bibliotheekwachtwoord",
+"Manage people":"Mensen beheren",
+"My own web address":"Mijn eigen webadres",
+"On your router, forward the port below (TCP) to this computer.":"Stuur op je router de poort hieronder (TCP) door naar deze computer.",
+"Open":"Openen",
+"PIN":"Pincode",
+"People":"Mensen",
+"Picture":"Afbeelding",
+"Port":"Poort",
+"Read and listen on your phone anywhere, not just on your home Wi-Fi. Your library stays on this computer, so leave it on (and awake) while you’re out.":"Lees en luister overal op je telefoon, niet alleen op de wifi thuis. Je bibliotheek blijft op deze computer, dus laat hem aan (en wakker) als je weg bent.",
+"Set up profiles":"Profielen instellen",
+"Show in kids’ profiles":"Tonen in kinderprofielen",
+"Start Storytime when I log in to this computer":"Storytime starten als ik inlog op deze computer",
+"Tailscale isn’t running on this computer yet.":"Tailscale draait nog niet op deze computer.",
+"Their name":"Naam",
+"Tick children’s books":"Kinderboeken aanvinken",
+"Turn it on below, then scan the code with your phone.":"Zet het hieronder aan en scan dan de code met je telefoon.",
+"Turn off":"Uitzetten",
+"Turn on":"Aanzetten",
+"Type it again":"Nog een keer",
+"Use away from home":"Buiten de deur gebruiken",
+"Who’s reading?":"Wie leest er?",
+"Your library, anywhere":"Je bibliotheek, overal",
+"Your name":"Je naam",
+"You’ll be the first profile, with your reading as it is now.":"Jij wordt het eerste profiel, met je leesgeschiedenis zoals die nu is.",
+"You’ll sign in with the library password on a new device. Profiles and their PINs work as they do at home.":"Op een nieuw apparaat log je in met het bibliotheekwachtwoord. Profielen en hun pincodes werken zoals thuis.",
+"e.g. Alex":"bijv. Alex",
+"Install Tailscale on this computer and on your phone, and sign in to both with the same account. It’s free for personal use and encrypts the connection.":"Installeer Tailscale op deze computer en op je telefoon, en log op beide in met hetzelfde account. Het is gratis voor persoonlijk gebruik en versleutelt de verbinding.",
+"Get Tailscale":"Tailscale downloaden",
+"Sign in to DuckDNS and add a name, or use one you already have. Your token is at the top of that page.":"Log in bij DuckDNS en voeg een naam toe, of gebruik er een die je al hebt. Je token staat bovenaan die pagina.",
+"Open duckdns.org":"duckdns.org openen",
+"Switch profile":"Ander profiel",
+"Me":"Ik",
+"🔒 PIN":"🔒 Pincode",
+"Kids":"Kinderen",
+"Opening…":"Openen…",
+"That PIN isn’t right.":"Die pincode klopt niet.",
+"This is you":"Dit ben jij",
+"Change PIN":"Pincode wijzigen",
+"Set a PIN":"Pincode instellen",
+"Remove PIN":"Pincode verwijderen",
+"Choose their books":"Boeken kiezen",
+"New PIN":"Nieuwe pincode",
+"· 4 or more numbers or letters":"· 4 of meer cijfers of letters",
+"Save PIN":"Pincode opslaan",
+"Their reading (places, ratings, highlights, thoughts) goes with them. The books stay.":"Hun leesgeschiedenis (plekken, beoordelingen, markeringen, gedachten) gaat mee. De boeken blijven.",
+"Keep":"Houden",
+"A PIN needs at least 4 numbers or letters.":"Een pincode heeft minstens 4 cijfers of letters nodig.",
+"Give them a name.":"Geef een naam.",
+"Removed.":"Verwijderd.",
+"PIN saved.":"Pincode opgeslagen.",
+"No books match.":"Geen boeken gevonden.",
+"Your library is empty.":"Je bibliotheek is leeg.",
+"Nothing changed.":"Er is niets veranderd.",
+"That profile isn't here any more.":"Dat profiel bestaat niet meer.",
+"Profiles can only be changed on the computer, by a grown-up.":"Profielen kunnen alleen op de computer worden gewijzigd, door een volwassene.",
+"Up to 30 profiles.":"Maximaal 30 profielen.",
+"The first profile can't be removed.":"Het eerste profiel kan niet worden verwijderd.",
+"Save changes":"Wijzigingen opslaan",
+"Show the code again":"Code opnieuw tonen",
+"Saved. Leave empty to keep it.":"Opgeslagen. Laat leeg om te houden.",
+"Set. Leave empty to keep it.":"Ingesteld. Laat leeg om te houden.",
+"Turn Tailscale on on your phone.":"Zet Tailscale aan op je telefoon.",
+"Point your phone’s camera at the code and open the link.":"Richt de camera van je telefoon op de code en open de link.",
+"Add it to your home screen. It works at home and away.":"Zet het op je beginscherm. Het werkt thuis en onderweg.",
+"Add it to your home screen.":"Zet het op je beginscherm.",
+"Turned on, but Tailscale isn’t running on this computer, so there’s no address for your phone yet.":"Aangezet, maar Tailscale draait niet op deze computer, dus er is nog geen adres voor je telefoon.",
+"Getting a certificate from Let’s Encrypt. This takes a minute or two…":"Certificaat ophalen bij Let’s Encrypt. Dit duurt een minuut of twee…",
+"Storytime keeps running with its window closed while this is on.":"Storytime blijft draaien met het venster dicht zolang dit aanstaat.",
+"The two passwords don’t match.":"De twee wachtwoorden zijn niet gelijk.",
+"Turned off. Devices away from home are disconnected.":"Uitgezet. Apparaten buiten de deur zijn losgekoppeld.",
+"Choose Tailscale or your own address.":"Kies Tailscale of je eigen adres.",
+"The library password needs at least 8 characters.":"Het bibliotheekwachtwoord heeft minstens 8 tekens nodig.",
+"Enter your DuckDNS name, like yourname.duckdns.org.":"Vul je DuckDNS-naam in, zoals jouwnaam.duckdns.org.",
+"That doesn't look like a DuckDNS token. Copy it from the top of duckdns.org.":"Dat lijkt geen DuckDNS-token. Kopieer het bovenaan duckdns.org.",
+"Paste your DuckDNS token.":"Plak je DuckDNS-token.",
+"Choose a port between 1025 and 65535 (or 443).":"Kies een poort tussen 1025 en 65535 (of 443).",
+"Choose a library password, so you can sign in from anywhere.":"Kies een bibliotheekwachtwoord, zodat je overal kunt inloggen.",
+"Couldn't open a connection for your devices on this computer.":"Kon op deze computer geen verbinding voor je apparaten openen.",
+"DuckDNS turned that down. Check the name and the token.":"DuckDNS heeft dat geweigerd. Controleer de naam en de token.",
+"Let's Encrypt took too long. Try again in a few minutes.":"Let’s Encrypt deed er te lang over. Probeer het over een paar minuten opnieuw.",
+"Let's Encrypt couldn't check the address.":"Let’s Encrypt kon het adres niet controleren.",
+"Let's Encrypt didn't offer a DNS check.":"Let’s Encrypt bood geen DNS-controle aan.",
+// ── 2.1.0 news
+"Profiles: everyone in the house gets their own reading, places, ratings and goals in one shared library (More → People, desktop apps).":"Profielen: iedereen in huis heeft een eigen leesgeschiedenis, plekken, beoordelingen en doelen in één gedeelde bibliotheek (Meer → Mensen, desktop-apps).",
+"Kids’ profiles see only the books you choose, and grown-up profiles can have a PIN.":"Kinderprofielen zien alleen de boeken die jij kiest, en profielen van volwassenen kunnen een pincode hebben.",
+"Use away from home: read and listen on your phone anywhere, through Tailscale or your own DuckDNS address with a free HTTPS certificate.":"Buiten de deur gebruiken: lees en luister overal op je telefoon, via Tailscale of je eigen DuckDNS-adres met een gratis HTTPS-certificaat.",
+"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Zolang dat aanstaat, blijven de desktop-apps draaien met het venster dicht en kunnen ze starten als je inlogt."
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",
@@ -7722,7 +9148,26 @@ patterns:{
 // ── 2.0.0
 "Added “{}”, but couldn’t move it into “Added to Storytime”. Check that Storytime can save in the inbox folder.":"“{}” toegevoegd, maar kon het niet naar “Added to Storytime” verplaatsen. Controleer of Storytime in de inboxmap mag opslaan.",
 // ── 2.0.1,
-// ── 2.0.1
+// ── 2.0.1,
+// ── 2.1.0
+"{}: switch profile":"{}: ander profiel",
+"Too many wrong PINs. Try again in {n} seconds.":"Te veel verkeerde pincodes. Probeer het over {} seconden opnieuw.",
+"{}’s PIN":"Pincode van {}",
+"Remove {}?":"{} verwijderen?",
+"Added {}. Choose which books they can see.":"{} toegevoegd. Kies welke boeken zichtbaar zijn.",
+"Added {}.":"{} toegevoegd.",
+"{n} books ticked":"{} boeken aangevinkt",
+"{n} book ticked":"{} boek aangevinkt",
+"Updated {n} books for kids’ profiles.":"{} boeken bijgewerkt voor kinderprofielen.",
+"Updated {n} book for kids’ profiles.":"{} boek bijgewerkt voor kinderprofielen.",
+"Tailscale is running on this computer ({}).":"Tailscale draait op deze computer ({}).",
+"Its address on your home network is {}.":"Het adres op je thuisnetwerk is {}.",
+"On any other device, open {} and sign in with your library password.":"Open op elk ander apparaat {} en log in met het bibliotheekwachtwoord.",
+"Certificate valid until {}. Storytime renews it on its own.":"Certificaat geldig tot {}. Storytime vernieuwt het zelf.",
+"Port {n} is in use on this computer. Choose another.":"Poort {} is op deze computer in gebruik. Kies een andere.",
+"Couldn't reach Let's Encrypt: {}":"Kon Let’s Encrypt niet bereiken: {}",
+"Couldn't reach DuckDNS: {}":"Kon DuckDNS niet bereiken: {}",
+// ── 2.1.0 news
 
 }};
 {
@@ -7731,7 +9176,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const STATUS={unread:'On the shelf',tbr:'To be read',reading:'Reading now',read:'Read',dnf:'Did not finish',interested:'Interested',wishlist:'Wishlist',lent:'Lent out'};
 const NOT_STARTED=['unread','tbr','interested','wishlist'];
 const CLOTH=['#7b2335','#1f4e5f','#5b3a6e','#2d5a3d','#8a5a1c','#34405e','#6e2f1f','#3f5f6b','#7a4e63','#4d4a1f','#24384f','#8c3b2a'];
-const LS='storytime-books';
+// each profile on a shared device keeps its own copy of what's saved in the browser
+const LS='storytime-books'+(()=>{try{const w=localStorage.getItem('storytime-who');return w&&w!=='main'?'-p-'+w:''}catch(e){return ''}})();
 // the app's original name: move saved settings across once
 try{const old=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('home-library-books'))old.push(k)}
  for(const k of old){const n='storytime-books'+k.slice(18);if(localStorage.getItem(n)===null)localStorage.setItem(n,localStorage.getItem(k));localStorage.removeItem(k)}}catch(e){}
@@ -7888,7 +9334,7 @@ const clean=b=>(b=withSeries(b),{title:String(b.title||'').trim().slice(0,300),a
  tags:cleanTags(b.tags),moods:(Array.isArray(b.moods)?b.moods:String(b.moods||'').split(/[,;]/)).map(x=>String(x).trim().toLowerCase()).filter((x,i,a)=>MOODS.includes(x)&&a.indexOf(x)===i).slice(0,5),pace:PACES.includes(String(b.pace||'').toLowerCase())?String(b.pace).toLowerCase():'',sessions:cleanSessions(b.sessions),
  lentDue:b.status==='lent'&&ISO_D.test(String(b.lentDue||''))?String(b.lentDue):'',
  location:String(b.location||'').trim().slice(0,120),format:String(b.format||'Hardcover').slice(0,20),lentTo:String(b.lentTo||'').trim().slice(0,80),
- rating:qr(b.rating),notes:String(b.notes||'').slice(0,4000),added:b.added||new Date().toISOString(),updated:new Date().toISOString(),
+ rating:qr(b.rating),notes:String(b.notes||'').slice(0,4000),added:b.added||new Date().toISOString(),updated:new Date().toISOString(),...(b.kids?{kids:true}:{}),
  cover:/^[A-Za-z0-9_-]{8,64}$/.test(String(b.cover||''))?String(b.cover):'',thoughts:cleanThoughts(b.thoughts),queue:Number.isFinite(Number(b.queue))&&b.queue!==null&&b.queue!==''?Number(b.queue):null,mode:['percent','time'].includes(b.mode)?b.mode:'pages',mins:num(b.mins)>0&&num(b.mins)<100000?num(b.mins):null,progress:Math.max(0,Number(b.progress)||0),started:b.started||null,finished:b.finished||null,
  reads:cleanReads(b.reads),dnfWhy:b.status==='dnf'?String(b.dnfWhy||'').trim().slice(0,300):'',
  meta:['pending','done'].includes(b.meta)?b.meta:'',...(Number(b.apos)>0&&Number(b.apos)<1e6?{apos:Math.round(Number(b.apos))}:{}),...(/^[\w-]{1,24}$/.test(String(b.adev||''))?{adev:String(b.adev)}:{}),gq:b.gq?1:0,file:cleanFile(b.file),pos:cleanPos(b.pos),bm:cleanMarks(b.bm),hl:cleanHls(b.hl),log:Array.isArray(b.log)?b.log.filter(x=>x&&x.d).slice(-400).map(x=>({d:String(x.d),p:Math.max(0,Math.min(100,Math.round(Number(x.p)||0)))})):[]});
@@ -8506,6 +9952,7 @@ function openBook(id){
  $('mTitle').textContent=id?(canEdit?'Edit book':b.title):'Add a book';
  $('delBtn').hidden=!id||!canEdit;$('save').hidden=!canEdit;
  $('f').querySelectorAll('input,select,textarea').forEach(el=>el.disabled=!canEdit);
+ whoEditor(b);
  $('f').style.setProperty('--c',id?CLOTH[hash(b.title+b.author)%CLOTH.length]:'');
  drawCoverPrev();$('webRow').hidden=!canEdit;$('aiMsg').textContent='';$('webMsg').textContent='';
  $('aiMsg').textContent='';
@@ -8559,7 +10006,7 @@ $('rHist').addEventListener('click',async e=>{
 $('cancel').onclick=closeBook;
 $('m').addEventListener('click',e=>{if(e.target===$("m"))closeBook()});
 // Escape closes the window on top: checked in this order, with the book editor and import last
-const ESC_CLOSE=[['phone'],['dup'],['prt'],['keys'],['@select'],['libf'],['bak'],['scan',()=>scanStop()],['share'],['kin'],['pick'],
+const ESC_CLOSE=[['kidsDlg'],['who',()=>{if($('who').dataset.required!=='1')$('who').classList.remove('on')}],['people'],['away',()=>{clearTimeout(awayPoll);$('away').classList.remove('on')}],['phone'],['dup'],['prt'],['keys'],['@select'],['libf'],['bak'],['scan',()=>scanStop()],['share'],['kin'],['pick'],
  ['cvPick',()=>closeCvPick()],['clib'],['inst'],['dl'],['cov'],['srch',()=>closeSearch()],['ent',()=>closeEnt()],['web'],
  ['day',()=>{$('day').classList.remove('on');dayOpen=null}]];
 document.addEventListener('keydown',e=>{
@@ -8573,7 +10020,8 @@ document.addEventListener('keydown',e=>{
 $('f').addEventListener('submit',async e=>{
  e.preventDefault();if(!canEdit)return;
  const raw={};F.forEach(k=>raw[k]=$(k).value);raw.rating=rating;
- const old=editing&&books.get(editing);if(old){raw.added=old.added;raw.started=old.started;raw.finished=old.finished;raw.log=old.log;raw.thoughts=old.thoughts;raw.reads=old.reads;raw.dnfWhy=old.dnfWhy;raw.meta=old.meta;raw.gq=old.gq;raw.file=old.file;raw.pos=old.pos;raw.bm=old.bm;raw.hl=old.hl;raw.apos=old.apos;raw.adev=old.adev}
+ const old=editing&&books.get(editing);if(old){raw.added=old.added;raw.started=old.started;raw.finished=old.finished;raw.log=old.log;raw.thoughts=old.thoughts;raw.reads=old.reads;raw.dnfWhy=old.dnfWhy;raw.meta=old.meta;raw.gq=old.gq;raw.file=old.file;raw.pos=old.pos;raw.bm=old.bm;raw.hl=old.hl;raw.apos=old.apos;raw.adev=old.adev;raw.kids=old.kids}
+ if(!$('kidsRow').hidden)raw.kids=$('kidsChk').checked;
  if(!raw.file&&pendingFile)raw.file=pendingFile;
  raw.tags=cleanTags($('tags').value);raw.moods=editMoods;raw.pace=editPace;
  if(old)raw.sessions=old.sessions;
@@ -9191,6 +10639,207 @@ window.addEventListener('storytime-library-changed',()=>{const go=()=>{if(docume
 // on a phone: the Wi-Fi dropped, or came back (the storage keeps changes on the phone meanwhile)
 window.addEventListener('storytime-offline',()=>toast('Can’t reach your computer. Changes are kept on this phone and sent when you’re back on the Wi-Fi.'));
 window.addEventListener('storytime-online',()=>toast('Connected to your computer again. Your changes are saved there.'));
+/* ---------- people: a profile for each reader of one library (desktop apps and their phones) ---------- */
+// The books are shared; each person's reading (status, place, ratings, highlights, thoughts, goals) is
+// their own. The server keeps them apart and decides what a kids' profile can see; this is the page side.
+let WHO={on:false,me:'main',kid:false,people:[],manage:false};
+const whoKid=()=>WHO.on&&WHO.kid;
+const peopleApi=async(method,path='',body)=>{const r=await fetch('/api/people'+path,{method,headers:{'X-Storytime':'1','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+ return {ok:r.ok,status:r.status,j:await r.json().catch(()=>({}))}};
+const whoHue=id=>hash(String(id))%360;
+const whoFace=(p,big)=>`<span class="whoface${big?' big':''}" style="--h:${whoHue(p.id)}" aria-hidden="true">${esc(p.emoji||String(p.name||'?').trim().charAt(0).toUpperCase()||'?')}</span>`;
+const whoMe=()=>WHO.people.find(p=>p.id===WHO.me)||null;
+const whoKey='storytime-who';
+const whoStored=()=>{try{return localStorage.getItem(whoKey)||'main'}catch(e){return 'main'}};
+const whoStore=id=>{try{if(id&&id!=='main')localStorage.setItem(whoKey,id);else localStorage.removeItem(whoKey)}catch(e){}};
+
+// before the library loads: find out who's reading on this device (and ask, if nobody has chosen yet)
+async function whoStart(){
+ if(!window.__STORYTIME_STANDALONE)return;
+ let r;try{r=await peopleApi('GET')}catch(e){return} // a phone away from the Wi-Fi carries on with its own copy
+ if(!r.ok)return;
+ WHO={...WHO,...r.j};
+ if(WHO.on&&!WHO.me){showWho(true);return new Promise(()=>{})} // choosing reloads the page
+ const me=WHO.on?WHO.me:'main';
+ if(me!==whoStored()){whoStore(me);location.reload();return new Promise(()=>{})}
+ applyWho();
+}
+function applyWho(){
+ const me=whoMe(),b=$('whoBtn');
+ b.hidden=!WHO.on||!me;
+ if(me){b.innerHTML=whoFace(me)+`<span class="whoname">${esc(me.name||'Me')}</span>`;b.title='Switch profile';b.setAttribute('aria-label',`${me.name||'Me'}: switch profile`)}
+ document.body.classList.toggle('kidmode',whoKid());
+ $('peopleBtn').hidden=!window.__STORYTIME_STANDALONE||REMOTE||whoKid();
+}
+function drawWho(required){
+ $('whoGrid').innerHTML=WHO.people.map(p=>`<button type="button" class="whoopt${p.id===WHO.me?' cur':''}" data-pid="${esc(p.id)}">${whoFace(p,1)}<span>${esc(p.name||'Me')}</span>${p.pin?'<small>🔒 PIN</small>':p.kid?'<small>Kids</small>':''}</button>`).join('');
+ $('whoPin').hidden=true;$('whoGrid').hidden=false;$('whoMsg').textContent='';
+ $('whoClose').hidden=required;$('whoManage').hidden=required||!WHO.manage||whoKid()||REMOTE;
+}
+function showWho(required){
+ drawWho(required);$('who').classList.add('on');$('who').dataset.required=required?'1':'';
+ setTimeout(()=>{const c=$('whoGrid').querySelector('.cur')||$('whoGrid').querySelector('button');if(c)c.focus()},30);
+}
+let whoPicked=null;
+async function whoUse(id,pin){
+ $('whoMsg').textContent='Opening…';
+ try{
+  // anything not yet saved goes out as the person who made it
+  if(window.__storytimeFlush)await window.__storytimeFlush();
+  const {ok,status,j}=await peopleApi('POST','/use',{id,pin});
+  if(ok){whoStore(id);location.reload();return}
+  if(status===403){$('whoMsg').textContent='That PIN isn’t right.';$('whoPinIn').select();return}
+  if(status===429){$('whoMsg').textContent=`Too many wrong PINs. Try again in ${j.wait||30} seconds.`;return}
+  $('whoMsg').textContent=j.error||'That didn’t work.';
+ }catch(e){$('whoMsg').textContent='Couldn’t reach the Storytime app.'}
+}
+$('whoGrid').addEventListener('click',e=>{const b=e.target.closest('[data-pid]');if(!b)return;const p=WHO.people.find(x=>x.id===b.dataset.pid);if(!p)return;
+ if(p.id===WHO.me&&$('who').dataset.required!=='1'){$('who').classList.remove('on');return}
+ if(p.pin){whoPicked=p.id;$('whoGrid').hidden=true;$('whoPin').hidden=false;$('whoPinL').textContent=`${p.name||'Me'}’s PIN`;$('whoPinIn').value='';$('whoMsg').textContent='';$('whoPinIn').focus();return}
+ whoUse(p.id)});
+$('whoPin').addEventListener('submit',e=>{e.preventDefault();if(whoPicked)whoUse(whoPicked,$('whoPinIn').value)});
+$('whoPinBack').onclick=()=>{$('whoPin').hidden=true;$('whoGrid').hidden=false;$('whoMsg').textContent='';const b=$('whoGrid').querySelector(`[data-pid="${whoPicked}"]`);if(b)b.focus()};
+$('whoBtn').onclick=()=>showWho(false);
+$('whoClose').onclick=()=>$('who').classList.remove('on');
+$('who').addEventListener('click',e=>{if(e.target===$('who')&&$('who').dataset.required!=='1')$('who').classList.remove('on')});
+$('whoManage').onclick=()=>{$('who').classList.remove('on');openPeople()};
+// the profile this device was using was removed, or its PIN changed: choose again
+window.addEventListener('storytime-pick',()=>{peopleApi('GET').then(({j})=>{WHO={...WHO,...j,me:null};showWho(true)}).catch(()=>{})});
+
+/* managing profiles: on the computer, by a grown-up */
+function drawPeople(){
+ const list=WHO.on?WHO.people:[];
+ $('pplMeRow').hidden=WHO.on;$('pplTip').hidden=!list.some(p=>p.kid)||list.every(p=>p.kid||p.pin);
+ $('pplList').innerHTML=list.map(p=>`<div class="pplrow" data-pid="${esc(p.id)}">${whoFace(p,1)}
+  <div class="pplmain"><div class="pplgrid"><div><label for="pn_${esc(p.id)}">Name</label><input id="pn_${esc(p.id)}" data-f="name" maxlength="40" value="${esc(p.name||'')}" autocomplete="off"></div>
+   <div><label for="pe_${esc(p.id)}">Picture</label><input id="pe_${esc(p.id)}" data-f="emoji" maxlength="16" value="${esc(p.emoji||'')}" autocomplete="off" placeholder="🙂"></div></div>
+   <div class="pplacts">${p.id===WHO.me?'<span class="pplyou">This is you</span>':''}
+    ${p.kid?`<button type="button" class="sm" data-do="books">Choose their books</button>`:`<button type="button" class="sm" data-do="pin">${p.pin?'Change PIN':'Set a PIN'}</button>${p.pin?'<button type="button" class="sm" data-do="nopin">Remove PIN</button>':''}`}
+    ${p.id!=='main'?`<label class="tog sm"><input type="checkbox" data-do="kid"${p.kid?' checked':''}> Kids’ profile</label><button type="button" class="sm danger" data-do="remove">Remove</button>`:''}</div>
+   <form class="pplpin" hidden><label for="pp_${esc(p.id)}">New PIN <span class="hint">· 4 or more numbers or letters</span></label><input id="pp_${esc(p.id)}" type="password" autocomplete="new-password" inputmode="numeric" maxlength="64"><button class="pri sm">Save PIN</button></form>
+   <div class="pplconfirm" hidden><b>Remove ${esc(p.name||'this profile')}?</b> Their reading (places, ratings, highlights, thoughts) goes with them. The books stay. <button type="button" class="sm danger" data-do="removeyes">Remove</button> <button type="button" class="sm" data-do="removeno">Keep</button></div>
+  </div></div>`).join('');
+ $('pplAddBtn').textContent=WHO.on?'Add':'Set up profiles';
+}
+async function pplDo(body){
+ $('pplMsg').textContent='Working…';
+ try{const {ok,j}=await peopleApi('POST','',body);
+  if(!ok){$('pplMsg').textContent=j.error==='pinlen'?'A PIN needs at least 4 numbers or letters.':j.error==='name'?'Give them a name.':(j.error||'That didn’t work.');return null}
+  const first=!WHO.on&&j.on;
+  WHO.people=j.people||WHO.people;WHO.on=!!j.on;if(first)WHO.me='main';if(!WHO.on)WHO.me='main';
+  $('pplMsg').textContent='';drawPeople();applyWho();renderKidsRowHint();return j}
+ catch(e){$('pplMsg').textContent='Couldn’t reach the Storytime app.';return null}
+}
+function openPeople(){$('moreMenu').open=false;drawPeople();$('pplMsg').textContent='';$('people').classList.add('on');
+ peopleApi('GET').then(({j})=>{if(j&&j.people){WHO={...WHO,...j};drawPeople()}}).catch(()=>{});
+ setTimeout(()=>(WHO.on?$('pplName'):$('pplMe')).focus(),30)}
+$('peopleBtn').onclick=openPeople;
+$('pplAdd').addEventListener('submit',async e=>{e.preventDefault();
+ const name=$('pplName').value.trim();if(!name){$('pplMsg').textContent='Give them a name.';$('pplName').focus();return}
+ const j=await pplDo({op:'add',name,emoji:$('pplEmoji').value.trim(),kid:$('pplKid').checked,mainName:$('pplMe').value.trim()});
+ if(j){$('pplName').value='';$('pplEmoji').value='';const kid=$('pplKid').checked;$('pplKid').checked=false;
+  $('pplMsg').textContent=kid?`Added ${name}. Choose which books they can see.`:`Added ${name}.`;
+  if(kid&&j.id)openKids();else $('pplName').focus()}});
+$('pplList').addEventListener('change',e=>{const row=e.target.closest('[data-pid]');if(!row)return;const id=row.dataset.pid;
+ if(e.target.dataset.f)pplDo({op:'edit',id,[e.target.dataset.f]:e.target.value.trim()});
+ else if(e.target.dataset.do==='kid')pplDo({op:'edit',id,kid:e.target.checked})});
+$('pplList').addEventListener('click',async e=>{const b=e.target.closest('[data-do]');if(!b||b.tagName==='INPUT')return;const row=b.closest('[data-pid]'),id=row.dataset.pid;
+ const d=b.dataset.do;
+ if(d==='pin'){const f=row.querySelector('.pplpin');f.hidden=!f.hidden;if(!f.hidden)f.querySelector('input').focus()}
+ else if(d==='nopin')pplDo({op:'pin',id,pin:''});
+ else if(d==='books')openKids();
+ else if(d==='remove'){row.querySelector('.pplconfirm').hidden=false;row.querySelector('[data-do=removeno]').focus()}
+ else if(d==='removeno')row.querySelector('.pplconfirm').hidden=true;
+ else if(d==='removeyes'){const j=await pplDo({op:'remove',id});if(j){$('pplMsg').textContent='Removed.';if(!j.on){whoStore('main')}}}});
+$('pplList').addEventListener('submit',async e=>{e.preventDefault();const row=e.target.closest('[data-pid]');const pin=e.target.querySelector('input').value;
+ const j=await pplDo({op:'pin',id:row.dataset.pid,pin});if(j)$('pplMsg').textContent='PIN saved.'});
+$('pplClose').onclick=()=>$('people').classList.remove('on');
+$('people').addEventListener('click',e=>{if(e.target===$('people'))$('people').classList.remove('on')});
+
+/* which books kids' profiles see */
+let kidsSel=new Set();
+function drawKids(){
+ const q=$('kidsQ').value.trim().toLowerCase();
+ const all=[...books.entries()].filter(([,b])=>b.title).sort((a,b)=>String(a[1].title).localeCompare(String(b[1].title)));
+ const shown=all.filter(([,b])=>!q||(b.title+' '+(b.author||'')).toLowerCase().includes(q));
+ $('kidsList').innerHTML=shown.length?shown.slice(0,600).map(([id,b])=>`<label class="kidsbook"><input type="checkbox" data-id="${esc(id)}"${kidsSel.has(id)?' checked':''}> <span><b>${esc(b.title)}</b>${b.author?` <span class="hint">${esc(b.author)}</span>`:''}</span></label>`).join('')
+  :`<p class="hint">${q?'No books match.':'Your library is empty.'}</p>`;
+ $('kidsMsg').textContent=`${kidsSel.size} book${kidsSel.size===1?'':'s'} ticked`;
+}
+function openKids(){kidsSel=new Set([...books.entries()].filter(([,b])=>b.kids).map(([id])=>id));$('kidsQ').value='';drawKids();$('kidsDlg').classList.add('on');setTimeout(()=>$('kidsQ').focus(),30)}
+$('kidsQ').addEventListener('input',drawKids);
+$('kidsList').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;if(e.target.checked)kidsSel.add(id);else kidsSel.delete(id);$('kidsMsg').textContent=`${kidsSel.size} book${kidsSel.size===1?'':'s'} ticked`});
+$('kidsAll').onclick=()=>{for(const [id,b] of books)if(/children|kids|middle grade|picture book/i.test((b.genre||'')+' '+(b.tags||[]).join(' ')))kidsSel.add(id);drawKids()};
+$('kidsSave').onclick=async()=>{$('kidsSave').disabled=true;let n=0;
+ try{for(const [id,b] of books){const want=kidsSel.has(id);if(!!b.kids!==want){const nb={...b};if(want)nb.kids=true;else delete nb.kids;await put(id,nb);n++}}
+  $('kidsDlg').classList.remove('on');toast(n?`Updated ${n} book${n===1?'':'s'} for kids’ profiles.`:'Nothing changed.')}
+ finally{$('kidsSave').disabled=false}};
+$('kidsClose').onclick=()=>$('kidsDlg').classList.remove('on');
+$('kidsDlg').addEventListener('click',e=>{if(e.target===$('kidsDlg'))$('kidsDlg').classList.remove('on')});
+
+// the book editor: grown-ups choose whether a book shows in kids' profiles; kids change only their own reading
+function renderKidsRowHint(){$('kidsRow').hidden=!(WHO.on&&WHO.people.some(p=>p.kid))||whoKid()}
+function whoEditor(b){
+ renderKidsRowHint();$('kidsChk').checked=!!(b&&b.kids);
+ if(whoKid()){F.forEach(k=>{if(k!=='status')$(k).disabled=true});$('tags').disabled=true;$('delBtn').hidden=true;$('webRow').hidden=true;$('cvActs').hidden=true}
+}
+/* ---------- away from home: Tailscale, or your own web address with HTTPS (desktop apps) ---------- */
+const awayApi=async(method,body)=>{const r=await fetch('/api/away',{method,headers:{'X-Storytime':'1','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+ return {ok:r.ok,j:await r.json().catch(()=>({}))}};
+let awayNow=null,awayMode='tailscale',awayPoll=0;
+function awaySetMode(m){awayMode=m;$('awayMode').querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m?'true':'false'));
+ $('awayTs').hidden=m!=='tailscale';$('awayDom').hidden=m!=='domain';drawAway()}
+function drawAway(){
+ const j=awayNow;if(!j)return;
+ const same=j.on&&j.mode===awayMode;
+ $('awayOff').hidden=!j.on;$('awayGo').textContent=same?(awayMode==='domain'?'Save changes':'Show the code again'):'Turn on';
+ $('awayGo').hidden=same&&awayMode==='tailscale';
+ $('awayBoot').checked=!!j.boot;$('awayBoot').closest('label').hidden=!j.canBoot;
+ $('awayTsState').innerHTML=j.ts&&j.ts.length?`Tailscale is running on this computer (${esc(j.ts[0])}).`
+  :`<span class="awaywarn">Tailscale isn’t running on this computer yet.</span> <button type="button" class="lnk" id="awayRecheck">Check again</button>`;
+ $('awayHomeIp').textContent=j.home&&j.home.length?`Its address on your home network is ${j.home[0]}.`:'';
+ if(!$('awayDomain').value&&j.domain)$('awayDomain').value=j.domain;
+ if(j.port&&document.activeElement!==$('awayPort'))$('awayPort').value=j.port;
+ $('awayToken').placeholder=j.hasToken?'Saved. Leave empty to keep it.':'';
+ $('awayPw').placeholder=$('awayPw2').placeholder=j.hasPw?'Set. Leave empty to keep it.':'';
+ let h='';
+ if(same&&awayMode==='tailscale'){
+  h=j.link?`<div class="phoneqr">${qrSVG(j.link)}<ol><li>Turn Tailscale on on your phone.</li><li>Point your phone’s camera at the code and open the link.</li><li>Add it to your home screen. It works at home and away.</li></ol></div><p class="phonelink">Or type: ${esc(j.link)}</p>`
+   :`<p class="awaywarn">Turned on, but Tailscale isn’t running on this computer, so there’s no address for your phone yet.</p>`}
+ else if(same&&awayMode==='domain'){
+  if(j.cert==='getting'||(!j.listening&&!j.certErr))h=`<p class="awaywait">Getting a certificate from Let’s Encrypt. This takes a minute or two…</p>`;
+  else if(j.certErr)h=`<p class="awaywarn">${esc(j.certErr)}</p>`;
+  if(j.listening&&j.link)h+=`<div class="phoneqr">${qrSVG(j.link)}<ol><li>Point your phone’s camera at the code and open the link.</li><li>Add it to your home screen.</li><li>On any other device, open ${esc(j.url)} and sign in with your library password.</li></ol></div>
+   <p class="hint">Certificate valid until ${esc(fmtD(new Date(j.until*1000).toISOString().slice(0,10)))}. Storytime renews it on its own.</p>`;
+  if(j.ipErr)h+=`<p class="awaywarn">${esc(j.ipErr)}</p>`;
+ }
+ if(j.on)h+=`<p class="hint">Storytime keeps running with its window closed while this is on.</p>`;
+ $('awayBody').innerHTML=h;
+ clearTimeout(awayPoll);
+ if($('away').classList.contains('on')&&j.on&&j.mode==='domain'&&!j.listening&&!j.certErr)awayPoll=setTimeout(awayLoad,3000);
+}
+async function awayLoad(){try{const {j}=await awayApi('GET');awayNow=j;drawAway()}catch(e){$('awayMsg').textContent='Couldn’t reach the Storytime app.'}}
+$('awayBtn').onclick=async()=>{$('moreMenu').open=false;$('awayMsg').textContent='';$('awayBody').innerHTML='';$('away').classList.add('on');
+ await awayLoad();if(awayNow)awaySetMode(awayNow.on&&awayNow.mode?awayNow.mode:'tailscale');
+ setTimeout(()=>{const b=$('awayMode').querySelector('[aria-pressed=true]');if(b)b.focus()},30)};
+$('awayMode').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b){$('awayMsg').textContent='';awaySetMode(b.dataset.mode)}});
+$('awayTs').addEventListener('click',e=>{if(e.target.id==='awayRecheck')awayLoad()});
+async function awaySend(body){$('awayGo').disabled=true;$('awayMsg').textContent='Working…';
+ try{const {ok,j}=await awayApi('POST',body);if(!ok){$('awayMsg').textContent=j.error||'That didn’t work.';return false}
+  awayNow=j;$('awayMsg').textContent='';drawAway();return true}
+ catch(e){$('awayMsg').textContent='Couldn’t reach the Storytime app.';return false}finally{$('awayGo').disabled=false}}
+$('awayGo').onclick=async()=>{
+ const body={on:true,mode:awayMode,boot:$('awayBoot').checked};
+ if(awayMode==='domain'){
+  const pw=$('awayPw').value;if(pw!==$('awayPw2').value){$('awayMsg').textContent='The two passwords don’t match.';$('awayPw2').focus();return}
+  Object.assign(body,{domain:$('awayDomain').value,port:$('awayPort').value,token:$('awayToken').value,password:pw})}
+ if(await awaySend(body)){$('awayToken').value='';$('awayPw').value='';$('awayPw2').value=''}};
+$('awayDom').addEventListener('submit',e=>{e.preventDefault();$('awayGo').click()});
+$('awayOff').onclick=async()=>{if(await awaySend({on:false}))$('awayMsg').textContent='Turned off. Devices away from home are disconnected.'};
+$('awayBoot').onchange=()=>{if(awayNow&&awayNow.on)awaySend({op:'boot',boot:$('awayBoot').checked})};
+$('awayClose').onclick=()=>{clearTimeout(awayPoll);$('away').classList.remove('on')};
+$('away').addEventListener('click',e=>{if(e.target===$('away')){clearTimeout(awayPoll);$('away').classList.remove('on')}});
+if(window.__STORYTIME_STANDALONE&&!REMOTE)$('awayBtn').hidden=false;
 /* ---------- barcode scanning: the camera reads the ISBN (EAN-13) on the back of a book ---------- */
 // widths of the four bars/spaces of each digit, in modules; G codes are L codes reversed
 const EAN_L=['3211','2221','2122','1411','1132','1231','1114','1312','1213','3112'].map(x=>[...x].map(Number));
@@ -13769,7 +15418,7 @@ async function restoreBackup(text){
 }
 
 /* ---------- version ---------- */
-const APP_VERSION='2.0.1';
+const APP_VERSION='2.1.0';
 $('appVer').textContent=APP_VERSION;
 const REPO='mechplaysgames/Storytime';
 const PLATFORM=(()=>{const u=navigator.userAgent;
@@ -13830,15 +15479,11 @@ if(window.__STORYTIME_STANDALONE&&!window.__STORYTIME_FLATPAK){
 
 // "What's new": shown once, the first time a newer version opens (not on a first install or in the demo),
 // and any time from More → What's new. Keep only the newest version's notes here; the CHANGELOG has the rest.
-const NEWS={v:'2.0.1',items:[
- 'Books, Comics and Audiobooks: switch between them beside the Library tabs, or see everything with All.',
- 'The Flatpak plays audiobooks with sound.',
- 'Files dragged in from a folder the Flatpak can’t open now say so, with the ways that work.',
- 'Audiobooks: add MP3 and M4B files and listen here, with chapters, speed, a sleep timer and your place kept to the second (desktop apps).',
- 'Free ebook catalogs: browse and search Project Gutenberg, or your own Calibre, Kavita or Komga library, and add books with one click.',
- 'An inbox folder: put ebook and audiobook files in it, from downloads or a sync app, and they’re added by themselves.',
- 'PDFs with text can be searched, highlighted and read aloud, like ebooks.',
- 'Define works offline in the desktop apps, with a dictionary of 126,000 English words.',
+const NEWS={v:'2.1.0',items:[
+ 'Profiles: everyone in the house gets their own reading, places, ratings and goals in one shared library (More → People, desktop apps).',
+ 'Kids’ profiles see only the books you choose, and grown-up profiles can have a PIN.',
+ 'Use away from home: read and listen on your phone anywhere, through Tailscale or your own DuckDNS address with a free HTTPS certificate.',
+ 'While that’s on, the desktop apps keep running with the window closed, and can start when you log in.',
 ]};
 function newsShow(){$('moreMenu').open=false;$('newsSubH').textContent='Storytime '+NEWS.v;
  $('newsList').innerHTML=NEWS.items.map(t=>`<li>${esc(t)}</li>`).join('');$('newsDlg').classList.add('on')}
@@ -14131,6 +15776,7 @@ let booted=false;
 render();route();
 (async()=>{
  if(!window.claude||!claude.use){useLocal('Saved in this browser only.');return}
+ await whoStart();
  const [d,u,s,a,mc]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('sample'),claude.use('assets'),claude.use('mcp')]);
  mcpNS=mc;$('netFill').hidden=!mc;
  assets=a;drawCoverPrev();

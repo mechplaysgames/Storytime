@@ -600,3 +600,49 @@ button.sm{min-height:36px;padding:0 12px;font-size:14px}
 .opsum{font-size:13px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .opbook button{flex:none}
 .opadd{margin-top:14px}.opadd form{display:grid;gap:6px;margin-top:8px}
+/* people: who's reading, and managing profiles */
+.whobtn{display:inline-flex;align-items:center;gap:7px;padding:4px 12px 4px 4px;border-radius:999px}
+.whoface{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;flex:none;font-size:15px;font-weight:700;line-height:1;
+ background:hsl(var(--h) 45% 42%);color:#fff}
+.whoface.big{width:56px;height:56px;font-size:28px}
+.whoname{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.whocard{max-width:620px;width:min(620px,94vw);display:grid;gap:14px}
+.whogrid{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.whoopt{display:grid;justify-items:center;gap:6px;min-width:112px;padding:14px 10px;border-radius:14px}
+.whoopt span:not(.whoface){font-weight:600;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.whoopt small{color:var(--mut);font-size:12px}
+.whoopt.cur{outline:2px solid var(--acc);outline-offset:2px}
+.whopin{display:flex;flex-wrap:wrap;gap:8px;align-items:end;justify-content:center}.whopin label{flex-basis:100%;text-align:center;font-weight:600}
+.whopin input{width:12em;text-align:center;font-size:20px;letter-spacing:.2em}
+.pplcard{max-width:640px;width:min(640px,94vw);display:grid;gap:14px}
+.ppllist{display:grid;gap:10px}
+.pplrow{display:flex;gap:12px;align-items:flex-start;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.pplmain{flex:1;min-width:0;display:grid;gap:8px}
+.pplgrid{display:grid;grid-template-columns:2fr 1fr;gap:8px}.pplgrid input{width:100%}
+.pplacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pplyou{font-size:13px;font-weight:600;color:var(--acc)}
+.pplpin{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.pplpin label{flex-basis:100%}
+.pplconfirm{font-size:14px}
+.ppladd{display:grid;gap:8px;padding-top:6px;border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}.ppladd h3{margin:4px 0 0}
+.pplfirst{display:grid;gap:4px}.pplfirst input{width:100%}
+.tog.sm{font-size:14px}
+button.danger{color:var(--acc)}
+.kidscard{max-width:600px;width:min(600px,94vw);display:grid;gap:12px;max-height:88vh;grid-template-rows:auto auto auto 1fr auto}
+.kidstop{display:flex;gap:8px}.kidstop input{flex:1}
+.kidslist{overflow-y:auto;display:grid;gap:2px;min-height:120px}
+.kidsbook{display:flex;gap:10px;align-items:center;padding:6px 4px;border-radius:8px;cursor:pointer}
+.kidsbook:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+/* a kids' profile: reading, not running the library */
+.kidmode #addBtn,.kidmode #moreMenu .mgrp:has(#scanBtn),.kidmode #moreMenu .mgrp:has(#dupBtn),.kidmode #moreMenu .mgrp:has(#bakBtn),.kidmode #renameBtn,
+.kidmode #updBtn,.kidmode #installMi,.kidmode .quick,.kidmode #navDisc,.kidmode #navNew,.kidmode #navRec{display:none!important}
+.kidmode #appName{pointer-events:none}
+@media (max-width:560px){.whoname{display:none}.whobtn{padding:4px}.pplgrid{grid-template-columns:1fr}}
+/* away from home */
+.awaycard{max-width:640px;width:min(640px,94vw);display:grid;gap:14px}
+.awaymode{display:flex;flex-wrap:wrap;gap:6px}.awaymode button{flex:1;display:grid;gap:2px;padding:10px}.awaymode small{font-weight:400;color:inherit;font-size:12px}
+.awaymode button[aria-pressed=true]{outline:2px solid var(--acc);outline-offset:1px}
+.awaysteps{margin:0;padding-left:1.3em;display:grid;gap:6px}
+.awaygrid{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-top:10px}.awaygrid .full{grid-column:1/-1}.awaygrid input{width:100%}
+.awaywait{font-weight:600}
+@media (max-width:560px){.awaygrid{grid-template-columns:1fr}}
+.awaywarn{color:var(--acc);font-weight:600}

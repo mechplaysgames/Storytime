@@ -302,6 +302,103 @@ async def main(url, home):
             check(ok.startswith("lantern: "), "the bundled dictionary loads and finds words (%s)" % ok)
         else:
             print("skip the bundled dictionary (run tools/fetch_fonts.py fonts first)")
+        # ---------- people: a profile for each reader ----------
+        await pg.evaluate("""(async()=>{const db=await claude.use('db');const c=db.collection('books');
+          await c.doc('pp1').set({title:'Grown-up Novel',author:'A. Writer',status:'read',rating:4,format:'Paperback'});
+          await c.doc('pp2').set({title:'The Bear Who Read',author:'K. Author',status:'unread',genre:"Children's",format:'Hardcover'})})()""")
+        await pg.wait_for_timeout(600)
+        await pg.evaluate("document.getElementById('moreMenu').open=true;0")
+        await pg.click("#peopleBtn")
+        await pg.wait_for_selector("#people.on")
+        a = {k: v for k, v in (await pg.evaluate(AUDIT)).items() if v}
+        check(not a, "the People window passes the accessibility checks (%s)" % json.dumps(a)[:300])
+        await pg.fill("#pplMe", "Dylan")
+        await pg.fill("#pplName", "Sam")
+        await pg.fill("#pplEmoji", "🦊")
+        await pg.click("#pplAddBtn")
+        await pg.wait_for_function("document.querySelectorAll('#pplList .pplrow').length===2", timeout=5000)
+        check(await pg.is_visible("#whoBtn") and "Dylan" in await pg.text_content("#whoBtn"), "setting up profiles keeps you as the first one, shown at the top")
+        await pg.fill("#pplName", "Kit")
+        await pg.check("#pplKid")
+        await pg.click("#pplAddBtn")
+        await pg.wait_for_selector("#kidsDlg.on")
+        await pg.click("#kidsAll")
+        check(await pg.is_checked('#kidsList input[data-id="pp2"]') and not await pg.is_checked('#kidsList input[data-id="pp1"]'), "“Tick children’s books” picks the children’s books")
+        a = {k: v for k, v in (await pg.evaluate(AUDIT)).items() if v}
+        check(not a, "the kids’ books window passes the accessibility checks (%s)" % json.dumps(a)[:300])
+        await pg.click("#kidsSave")
+        await pg.wait_for_function("!document.getElementById('kidsDlg').classList.contains('on')")
+        await pg.click('#pplList .pplrow:has(input[value="Dylan"]) [data-do="pin"]')
+        await pg.fill('#pplList .pplrow:has(input[value="Dylan"]) .pplpin input', "2468")
+        await pg.click('#pplList .pplrow:has(input[value="Dylan"]) .pplpin button')
+        await pg.wait_for_function("/PIN saved/.test(document.getElementById('pplMsg').textContent)", timeout=5000)
+        await pg.click("#pplClose")
+        # Sam: the same books, their own reading
+        await pg.click("#whoBtn")
+        await pg.wait_for_selector("#who.on")
+        a = {k: v for k, v in (await pg.evaluate(AUDIT)).items() if v}
+        check(not a, "the Who’s reading window passes the accessibility checks (%s)" % json.dumps(a)[:300])
+        async with pg.expect_navigation():
+            await pg.click('#whoGrid [data-pid]:has-text("Sam")')
+        await pg.wait_for_function("/Sam/.test(document.getElementById('whoBtn').textContent)", timeout=20000)
+        await pg.wait_for_timeout(800)
+        st = await pg.evaluate("(async()=>{const db=await claude.use('db');const d=(await db.doc('books/pp1').get()).data();return d.status+'/'+(d.rating||0)})()")
+        check(st == "unread/0" and "Sam" in await pg.text_content("#whoBtn"), "Sam sees the same books without Dylan’s reading (%s)" % st)
+        await pg.evaluate("(async()=>{const db=await claude.use('db');const r=db.doc('books/pp1');const d=(await r.get()).data();await r.set({...d,status:'reading',rating:2})})()")
+        await pg.wait_for_timeout(800)
+        # Kit: only the kids' books, and no catalog changes
+        await pg.click("#whoBtn")
+        async with pg.expect_navigation():
+            await pg.click('#whoGrid [data-pid]:has-text("Kit")')
+        await pg.wait_for_function("document.body.classList.contains('kidmode')", timeout=20000)
+        await pg.wait_for_timeout(800)
+        ids = await pg.evaluate("(async()=>{const db=await claude.use('db');return (await db.collection('books').get()).docs.map(d=>d.id).filter(i=>i.startsWith('pp')).join(',')})()")
+        check(ids == "pp2", "a kids’ profile sees only the books chosen for kids (%s)" % ids)
+        check(not await pg.is_visible("#addBtn") and await pg.is_hidden("#peopleBtn"), "a kids’ profile can’t add books or change profiles")
+        # back to Dylan: the PIN is asked for
+        await pg.click("#whoBtn")
+        await pg.click('#whoGrid [data-pid]:has-text("Dylan")')
+        await pg.wait_for_selector("#whoPin:not([hidden])")
+        await pg.fill("#whoPinIn", "1111")
+        await pg.press("#whoPinIn", "Enter")
+        await pg.wait_for_function("/isn’t right/.test(document.getElementById('whoMsg').textContent)", timeout=5000)
+        check(True, "a wrong PIN is refused")
+        await pg.fill("#whoPinIn", "2468")
+        async with pg.expect_navigation():
+            await pg.press("#whoPinIn", "Enter")
+        await pg.wait_for_function("document.getElementById('whoBtn')&&/Dylan/.test(document.getElementById('whoBtn').textContent)", timeout=20000)
+        await pg.wait_for_timeout(800)
+        st = await pg.evaluate("(async()=>{const db=await claude.use('db');const d=(await db.doc('books/pp1').get()).data();return d.status+'/'+(d.rating||0)})()")
+        check(st == "read/4" and not await pg.evaluate("document.body.classList.contains('kidmode')"), "with the PIN, Dylan is back with his own reading (%s)" % st)
+
+        # ---------- away from home ----------
+        await pg.evaluate("document.getElementById('moreMenu').open=true;0")
+        await pg.click("#awayBtn")
+        await pg.wait_for_selector("#away.on #awayTsState:has-text('Tailscale')")
+        a = {k: v for k, v in (await pg.evaluate(AUDIT)).items() if v}
+        check(not a, "the away-from-home window passes the accessibility checks (%s)" % json.dumps(a)[:300])
+        await pg.click('#awayMode [data-mode="domain"]')
+        a = {k: v for k, v in (await pg.evaluate(AUDIT)).items() if v}
+        check(not a, "…with the web address form showing too (%s)" % json.dumps(a)[:300])
+        await pg.fill("#awayDomain", "example.com")
+        await pg.fill("#awayToken", "a1b2c3d4-e5f6-a7b8-c9d0-e1f2a3b4c5d6")
+        await pg.fill("#awayPw", "correct horse")
+        await pg.fill("#awayPw2", "correct horse")
+        await pg.click("#awayGo")
+        await pg.wait_for_function("/DuckDNS name/.test(document.getElementById('awayMsg').textContent)", timeout=5000)
+        check(True, "a web address that isn't a DuckDNS name is explained")
+        await pg.fill("#awayPw2", "correct horsf")
+        await pg.click("#awayGo")
+        check("don’t match" in await pg.text_content("#awayMsg"), "mismatched passwords are caught before sending")
+        await pg.click('#awayMode [data-mode="tailscale"]')
+        await pg.click("#awayGo")
+        await pg.wait_for_selector("#awayOff:not([hidden])", timeout=5000)
+        check("Tailscale isn’t running" in await pg.text_content("#awayBody"), "with Tailscale not running, it says there's no address yet")
+        await pg.click("#awayOff")
+        await pg.wait_for_function("/Turned off/.test(document.getElementById('awayMsg').textContent)", timeout=5000)
+        check(True, "it turns off again")
+        await pg.click("#awayClose")
+
         check(not errs, "no page errors" + (": " + "; ".join(errs[:3]) if errs else ""))
         await br.close()
 

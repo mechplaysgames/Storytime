@@ -617,6 +617,225 @@ def web_get(url, binary):
         return 502, str(e).encode(), "text/plain"
 
 
+# ---- people: one library, a profile for each person who reads from it ----
+# The catalog (titles, covers, files) is shared. What a person does with a book (whether they've read
+# it, their place, rating, highlights, notes) is theirs. The first person ("main") keeps theirs in the
+# book entries themselves, as every library did before profiles; everyone else's is kept beside them,
+# at pf/<person>/books/<id> and pf/<person>/meta/<name>, and laid over the shared entry when they look.
+# A kids' profile sees only the books marked for kids and can't change the catalog.
+# Profiles (names, PINs) live in the library (people/<id>) so they follow it to another computer;
+# a PIN is stored only as a salted hash and never sent to the page.
+PERSONAL = ("status", "rating", "started", "finished", "progress", "log", "reads", "sessions", "pos", "apos",
+            "adev", "bm", "hl", "thoughts", "queue", "dnfWhy", "mode")
+HOUSE_STATUS = ("wishlist", "interested", "lent")   # what the household has, not what someone has read
+PERSONAL_META = ("reader", "look", "goals", "top5", "recs")
+SHARED_META_FALLBACK = ("reader", "look")            # a new person starts with the library's look
+KID_HIDDEN = ("covers/", "popular/", "meta/opds")
+PID_RE = re.compile(r"^[a-z0-9]{6,24}$")
+SESS_FILE = os.path.join(DATA, "sessions.json")
+SESS = {}
+PIN_FAILS = {}   # person -> [failures, locked until]
+try:
+    with open(SESS_FILE, encoding="utf-8") as _f:
+        SESS.update({k: v for k, v in json.load(_f).items() if isinstance(v, dict)})
+except (OSError, ValueError):
+    pass
+sess_lock = threading.Lock()
+
+
+def save_sess():
+    tmp = SESS_FILE + ".tmp"
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(SESS, f)
+    os.replace(tmp, SESS_FILE)
+
+
+def people():
+    """Everyone with a profile, main first. Call with the lock held."""
+    out = []
+    for k, v in DB.items():
+        if k.startswith("people/") and isinstance(v, dict):
+            pid = k[7:]
+            if pid == "main" or PID_RE.match(pid):
+                out.append((pid, v))
+    if out and not any(p == "main" for p, _ in out):
+        out.append(("main", {}))
+    out.sort(key=lambda x: (x[0] != "main", x[1].get("order") or 0, str(x[1].get("name") or "")))
+    return out
+
+
+def people_on():
+    return any(k.startswith("people/") and k != "people/main" for k in DB)
+
+
+def person(pid):
+    if pid == "main":
+        return DB.get("people/main") or {}
+    v = DB.get("people/" + pid)
+    return v if isinstance(v, dict) else None
+
+
+def public_people():
+    return [{"id": p, "name": str(v.get("name") or ""), "emoji": str(v.get("emoji") or ""), "kid": bool(v.get("kid")) and p != "main",
+             "pin": bool(v.get("pin"))} for p, v in people()]
+
+
+def pin_hash(pin, salt=None, n=120000):
+    import hashlib
+    salt = salt or secrets.token_hex(16)
+    return {"s": salt, "n": n, "h": hashlib.pbkdf2_hmac("sha256", pin.encode(), bytes.fromhex(salt), n).hex()}
+
+
+def pin_ok(rec, pin):
+    if not isinstance(rec, dict) or not rec.get("s") or not rec.get("h"):
+        return False
+    try:
+        h = pin_hash(pin, rec["s"], int(rec.get("n") or 120000))["h"]
+    except (ValueError, TypeError):
+        return False
+    return secrets.compare_digest(h, rec["h"])
+
+
+def sess_new(pid):
+    tok = secrets.token_urlsafe(32)
+    with sess_lock:
+        SESS[tok] = {"p": pid, "t": int(time.time())}
+        if len(SESS) > 500:
+            for k in sorted(SESS, key=lambda k: SESS[k].get("t") or 0)[:len(SESS) - 500]:
+                del SESS[k]
+        save_sess()
+    return tok
+
+
+def sess_drop(tok=None, pid=None):
+    with sess_lock:
+        for k in [k for k, v in SESS.items() if k == tok or (pid and v.get("p") == pid)]:
+            del SESS[k]
+        save_sess()
+
+
+def is_kid(pid):
+    v = person(pid)
+    return pid != "main" and bool(v and v.get("kid"))
+
+
+def kid_ids():
+    return {k[6:] for k, v in DB.items() if k.startswith("books/") and isinstance(v, dict) and v.get("kids")}
+
+
+def kid_blobs():
+    """The stored files (covers, ebooks) the books marked for kids use."""
+    out = set()
+
+    def walk(v):
+        if isinstance(v, str):
+            if ID_RE.match(v):
+                out.add(v)
+            elif v.startswith("/_blob/") and ID_RE.match(v[7:]):
+                out.add(v[7:])
+        elif isinstance(v, dict):
+            for x in v.values():
+                walk(x)
+        elif isinstance(v, list):
+            for x in v:
+                walk(x)
+    for i in kid_ids():
+        walk(DB.get("books/" + i))
+    return out
+
+
+def view(pid):
+    """The library as this person sees it. Call with the lock held."""
+    out = {}
+    if pid == "main" or not people_on():
+        for k, v in DB.items():
+            if k == SYNC or k.startswith("pf/"):
+                continue
+            out[k] = v
+    else:
+        kid = is_kid(pid)
+        kids = kid_ids() if kid else None
+        mine = "pf/%s/" % pid
+        for k, v in DB.items():
+            if k == SYNC or k.startswith("pf/"):
+                continue
+            if kid and k.startswith(KID_HIDDEN):
+                continue
+            if k.startswith("books/") and isinstance(v, dict):
+                bid = k[6:]
+                if kid and bid not in kids:
+                    continue
+                b = {x: y for x, y in v.items() if x not in PERSONAL}
+                if v.get("status") in HOUSE_STATUS:
+                    b["status"] = v["status"]
+                if "mode" in v:
+                    b["mode"] = v["mode"]
+                b.update(DB.get(mine + k) or {})
+                b.setdefault("status", "unread")
+                out[k] = b
+            elif k.startswith("meta/") and k[5:] in PERSONAL_META:
+                if k[5:] in SHARED_META_FALLBACK and mine + k not in DB:
+                    out[k] = v
+            else:
+                out[k] = v
+        for k, v in DB.items():
+            if k.startswith(mine + "meta/") and k[len(mine) + 5:] in PERSONAL_META:
+                out[k[len(mine):]] = v
+    for k in [k for k in out if k.startswith("people/")]:
+        v = out[k]
+        out[k] = {x: y for x, y in v.items() if x != "pin"} if isinstance(v, dict) else v
+        if isinstance(v, dict) and v.get("pin"):
+            out[k]["hasPin"] = True
+    return out
+
+
+def route(pid, op):
+    """Turn one change from this person's page into changes to the library: [(op, path, data)]. Call with the lock held."""
+    path, kind, data = str(op.get("path", "")), op.get("op"), op.get("data")
+    if not path or len(path) > 600 or path == SYNC or path.startswith(("pf/", "people/")):
+        return []
+    if pid == "main" or not people_on():
+        if kind == "delete" and path.startswith("books/") and people_on():
+            return [("delete", path, None)] + [("delete", k, None) for k in DB if k.startswith("pf/") and k.endswith("/" + path)]
+        return [(kind, path, data)]
+    kid = is_kid(pid)
+    mine = "pf/%s/" % pid
+    if path.startswith("books/"):
+        cur = DB.get(path)
+        if kid and not (isinstance(cur, dict) and cur.get("kids")):
+            return []
+        if kind == "delete":
+            if kid:
+                return []
+            return [("delete", path, None)] + [("delete", k, None) for k in DB if k.startswith("pf/") and k.endswith("/" + path)]
+        if kind != "set" or not isinstance(data, dict):
+            return []
+        out = []
+        mine_b = {k: v for k, v in data.items() if k in PERSONAL}
+        if mine_b != DB.get(mine + path):
+            out.append(("set", mine + path, mine_b))
+        if not kid:
+            cur = cur if isinstance(cur, dict) else {}
+            shared = {k: v for k, v in data.items() if k not in PERSONAL}
+            for k in PERSONAL:
+                if k in cur:
+                    shared[k] = cur[k]
+            if "mode" in data and "mode" not in cur:
+                shared["mode"] = data["mode"]
+            if not cur:
+                st = data.get("status")
+                shared["status"] = st if st in HOUSE_STATUS else "unread"
+            if shared != cur:
+                out.append(("set", path, shared))
+        return out
+    if path.startswith("meta/") and path[5:] in PERSONAL_META:
+        return [(kind, mine + path, data)]
+    if kid:
+        return []
+    return [(kind, path, data)]
+
+
 # ---- phones and tablets on the same Wi-Fi (off unless turned on in Storytime) ----
 # A second listener on the local network, separate from the one only this computer can reach.
 # A phone gets in by opening the pairing link (a QR code shown on the computer) once; turning
@@ -748,6 +967,145 @@ class H(BaseHTTPRequestHandler):
         m = c.get(cookie_name())
         return bool(m) and secrets.compare_digest(m.value, TOKEN)
 
+    def _cookie(self, name):
+        c = SimpleCookie()
+        try:
+            c.load(self.headers.get("Cookie", ""))
+        except Exception:
+            return ""
+        m = c.get(name)
+        return m.value if m else ""
+
+    def _who_name(self):
+        return "stw_%d" % PORT
+
+    def _pair_secret(self):
+        return PHONE.get("secret") if PHONE.get("on") else ""
+
+    def _pair_cookie(self):
+        return "stl_%d" % LAN["port"]
+
+    def _secure(self):
+        return ""
+
+    def _who(self):
+        """Who is using this page: "main" when there are no profiles, None when they still have to choose. Call with the lock held."""
+        if not people_on():
+            return "main"
+        s = SESS.get(self._cookie(self._who_name()))
+        if not s:
+            return None
+        pid = s.get("p")
+        return pid if person(pid) is not None else None
+
+    def _people_post(self, p, req):
+        """Choosing who's reading, and (on the computer, by a grown-up) adding and changing profiles."""
+        with lock:
+            fresh()
+            me = self._who()
+            if p == "/api/people/use":
+                pid = str(req.get("id") or "")
+                v = person(pid) if (pid == "main" or PID_RE.match(pid)) else None
+                if v is None or not people_on():
+                    return 404, {"error": "That profile isn't here any more."}, None
+                if v.get("pin"):
+                    f = PIN_FAILS.get(pid) or [0, 0]
+                    if f[1] > time.time():
+                        return 429, {"error": "wait", "wait": int(f[1] - time.time()) + 1}, None
+                    if not pin_ok(v["pin"], str(req.get("pin") or "")):
+                        f[0] += 1
+                        if f[0] >= 5:
+                            f[1] = time.time() + min(3600, 30 * 2 ** (f[0] - 5))
+                        PIN_FAILS[pid] = f
+                        return 403, {"error": "pin"}, None
+                    PIN_FAILS.pop(pid, None)
+                tok = sess_new(pid)
+                old = self._cookie(self._who_name())
+                if old:
+                    sess_drop(old)
+                return 200, {"id": pid}, "%s=%s; Path=/; Max-Age=34560000; HttpOnly; SameSite=Strict%s" % (self._who_name(), tok, self._secure())
+            if p == "/api/people/leave":
+                sess_drop(self._cookie(self._who_name()))
+                return 200, {}, "%s=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict%s" % (self._who_name(), self._secure())
+            # changing profiles: only on the computer itself, and not from a kids' profile
+            if self.lan or (people_on() and (me is None or is_kid(me))):
+                return 403, {"error": "Profiles can only be changed on the computer, by a grown-up."}, None
+            op, pid = req.get("op"), str(req.get("id") or "")
+            name = re.sub(r"\s+", " ", str(req.get("name") or "")).strip()[:40]
+            emoji = str(req.get("emoji") or "")[:16]
+            setc = None
+            if op == "add":
+                if not name:
+                    return 400, {"error": "name"}, None
+                if len(people()) >= 30:
+                    return 400, {"error": "Up to 30 profiles."}, None
+                first = not people_on()
+                if first and "people/main" not in DB:
+                    DB["people/main"] = {"name": re.sub(r"\s+", " ", str(req.get("mainName") or "")).strip()[:40] or "Me", "emoji": str(req.get("mainEmoji") or "")[:16], "order": 0}
+                    stamp("people/main")
+                pid = secrets.token_hex(5)
+                DB["people/" + pid] = {"name": name, "emoji": emoji, "kid": bool(req.get("kid")), "order": int(time.time() * 1000)}
+                stamp("people/" + pid)
+                if first:
+                    # whoever set up profiles here carries on as the first person
+                    setc = "%s=%s; Path=/; Max-Age=34560000; HttpOnly; SameSite=Strict" % (self._who_name(), sess_new("main"))
+            elif op in ("edit", "pin", "remove"):
+                v = person(pid) if (pid == "main" or PID_RE.match(pid)) else None
+                if v is None:
+                    return 404, {"error": "That profile isn't here any more."}, None
+                v = dict(v)
+                if op == "edit":
+                    if name:
+                        v["name"] = name
+                    if "emoji" in req:
+                        v["emoji"] = emoji
+                    if "kid" in req and pid != "main":
+                        v["kid"] = bool(req.get("kid"))
+                        if v["kid"]:
+                            v.pop("pin", None)
+                elif op == "pin":
+                    pin = str(req.get("pin") or "")
+                    if pin and not (4 <= len(pin) <= 64):
+                        return 400, {"error": "pinlen"}, None
+                    if pin:
+                        v["pin"] = pin_hash(pin)
+                    else:
+                        v.pop("pin", None)
+                    PIN_FAILS.pop(pid, None)
+                    # everyone signed in as this person on another device has to enter it again
+                    if pin:
+                        for k in [k for k, x in SESS.items() if x.get("p") == pid and k != self._cookie(self._who_name())]:
+                            sess_drop(k)
+                else:
+                    if pid == "main":
+                        return 400, {"error": "The first profile can't be removed."}, None
+                    for k in [k for k in DB if k == "people/" + pid or k.startswith("pf/%s/" % pid)]:
+                        del DB[k]
+                        stamp(k, True)
+                    sess_drop(pid=pid)
+                    if not people_on() and "people/main" in DB:
+                        del DB["people/main"]
+                        stamp("people/main", True)
+                    save_db()
+                    return 200, {"people": public_people(), "on": people_on()}, None
+                DB["people/" + pid] = v
+                stamp("people/" + pid)
+            else:
+                return 400, {}, None
+            save_db()
+            return 200, {"people": public_people(), "on": people_on(), "id": pid}, setc
+
+    KID_BLOCKED = ("/api/library", "/api/backups", "/api/update", "/api/phone", "/api/inbox", "/api/inbox/file", "/api/inbox/done", "/api/abs", "/api/away")
+
+    def _kid_now(self):
+        with lock:
+            me = self._who()
+            return me is None or is_kid(me)
+
+    def _kid_blocked(self, p):
+        """A kids' profile (or someone who hasn't chosen yet) can't reach the computer's settings."""
+        return p in self.KID_BLOCKED and people_on() and self._kid_now()
+
     def _api_ok(self):
         # every API call carries this header (other web pages can't add it) and this user's cookie
         return self._ok_host() and self.headers.get("X-Storytime") == "1" and self._authed()
@@ -818,10 +1176,11 @@ class H(BaseHTTPRequestHandler):
         p = u.path
         if self.lan:
             if p.startswith("/pair/"):
-                if PHONE.get("on") and PHONE.get("secret") and secrets.compare_digest(p[6:], PHONE["secret"]):
-                    return self._send(302, "", "text/plain", {"Location": "/", "Set-Cookie": "stl_%d=%s; Path=/; Max-Age=34560000; HttpOnly; SameSite=Lax" % (LAN["port"], PHONE["secret"])})
+                sec = self._pair_secret()
+                if sec and secrets.compare_digest(p[6:], sec):
+                    return self._send(302, "", "text/plain", {"Location": "/", "Set-Cookie": "%s=%s; Path=/; Max-Age=34560000; HttpOnly; SameSite=Lax%s" % (self._pair_cookie(), sec, self._secure())})
                 return self._send(403, '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Storytime</title><body style="font:17px system-ui;margin:2em;max-width:30em">' + self._text(0) + '</body>', "text/html; charset=utf-8")
-            if p in ("/api/library", "/api/backups", "/api/update", "/api/phone"):
+            if p in ("/api/library", "/api/backups", "/api/update", "/api/phone", "/api/away", "/api/inbox", "/api/inbox/file"):
                 return self._send(403, "")
         if p in ("/", "/index.html") and self.lan:
             if not self._authed():
@@ -860,6 +1219,11 @@ class H(BaseHTTPRequestHandler):
             bid = p[7:]
             if not ID_RE.match(bid):
                 return self._send(404, "")
+            if people_on():
+                with lock:
+                    me = self._who()
+                    if me is None or (is_kid(me) and bid not in kid_blobs()):
+                        return self._send(404, "")
             fp = os.path.join(BLOBS, bid)
             if not os.path.exists(fp):
                 return self._send(404, "")
@@ -871,15 +1235,25 @@ class H(BaseHTTPRequestHandler):
             return
         if not self._api_ok():
             return self._send(403, "")
+        if self._kid_blocked(p):
+            return self._send(403, "")
         if p == "/api/ping":
             last_ping = time.time()
             with lock:
                 fresh()
                 return self._send(200, json.dumps({"build": BUILD, "ext": EXT}))
+        if p == "/api/people":
+            with lock:
+                fresh()
+                me = self._who()
+                return self._send(200, json.dumps({"on": people_on(), "me": me, "kid": bool(me and is_kid(me)), "people": public_people(), "manage": not self.lan}, ensure_ascii=False))
         if p == "/api/db":
             with lock:
                 fresh()
-                return self._send(200, json.dumps({k: v for k, v in DB.items() if k != SYNC}, ensure_ascii=False))
+                me = self._who()
+                if me is None:
+                    return self._send(409, json.dumps({"pick": True}))
+                return self._send(200, json.dumps(view(me), ensure_ascii=False))
         if p == "/api/library":
             with lock:
                 return self._send(200, json.dumps(lib_info()))
@@ -898,6 +1272,9 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, json.dumps(upd_info()))
         if p == "/api/phone":
             return self._send(200, json.dumps(phone_info()))
+        if p == "/api/away" and not self.lan:
+            with lock:
+                return self._send(200, json.dumps(away_info()))
         if p == "/api/fetch":
             q = parse_qs(u.query)
             url = (q.get("url") or [""])[0]
@@ -909,6 +1286,8 @@ class H(BaseHTTPRequestHandler):
         if not self._api_ok():
             return self._send(403, "")
         p = urlparse(self.path).path
+        if self._kid_blocked(p) or (p == "/_blob" and people_on() and self._kid_now()):
+            return self._send(403, "{}")
         if self.lan and p in ("/api/quit", "/api/library", "/api/backups", "/api/abs", "/api/update", "/api/phone"):
             return self._send(403, "")
         if p == "/api/phone":
@@ -927,6 +1306,14 @@ class H(BaseHTTPRequestHandler):
                 lan_stop()
             save_phone()
             return self._send(200, json.dumps(phone_info()))
+        if p == "/api/away" and not self.lan:
+            try:
+                req = json.loads(self._body() or b"{}")
+            except Exception:
+                return self._send(400, "{}")
+            with lock:
+                code, out = away_set(req if isinstance(req, dict) else {})
+            return self._send(code, json.dumps(out))
         if p == "/api/quit":
             # a newer copy is taking over
             self._send(200, "{}")
@@ -939,23 +1326,33 @@ class H(BaseHTTPRequestHandler):
                 return self._send(400, "{}")
             with lock:
                 fresh()  # changes synced in from another computer come first; ours go on top
+                me = self._who()
+                if me is None:
+                    return self._send(409, json.dumps({"pick": True}))
                 for op in ops if isinstance(ops, list) else [ops]:
-                    path = str(op.get("path", ""))
-                    if not path or len(path) > 600 or path == SYNC:
+                    if not isinstance(op, dict):
                         continue
                     now = int(time.time() * 1000)
                     t = op.get("t") if isinstance(op.get("t"), int) and 0 < op.get("t") < now else now
-                    # a change made earlier (offline, on a phone) than the one already here doesn't overwrite it
-                    if (DB.get(SYNC, {}).get(path) or [0])[0] > t:
-                        continue
-                    if op.get("op") == "delete":
-                        DB.pop(path, None)
-                        stamp(path, True, t)
-                    elif op.get("op") == "set":
-                        DB[path] = op.get("data")
-                        stamp(path, False, t)
+                    for kind, path, data in route(me, op):
+                        # a change made earlier (offline, on a phone) than the one already here doesn't overwrite it
+                        if (DB.get(SYNC, {}).get(path) or [0])[0] > t:
+                            continue
+                        if kind == "delete":
+                            DB.pop(path, None)
+                            stamp(path, True, t)
+                        elif kind == "set":
+                            DB[path] = data
+                            stamp(path, False, t)
                 save_db()
             return self._send(200, "{}")
+        if p.startswith("/api/people"):
+            try:
+                req = json.loads(self._body() or b"{}")
+            except Exception:
+                return self._send(400, "{}")
+            code, out, setc = self._people_post(p, req if isinstance(req, dict) else {})
+            return self._send(code, json.dumps(out, ensure_ascii=False), "application/json", {"Set-Cookie": setc} if setc else None)
         if p == "/api/update":
             try:
                 req = json.loads(self._body() or b"{}")
@@ -1242,7 +1639,7 @@ class LanH(H):
     def _ok_host(self):
         # an address (192.168.1.20:port) or a name.local, on the phone listener's port: not some other site's name
         host = self.headers.get("Host", "")
-        m = re.match(r"^(\d+\.\d+\.\d+\.\d+|[A-Za-z0-9-]+\.local):(\d+)$", host)
+        m = re.match(r"^(\d+\.\d+\.\d+\.\d+|[A-Za-z0-9-]+\.local|[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.ts\.net):(\d+)$", host)
         return bool(m) and int(m.group(2)) == LAN["port"]
 
     def _authed(self):
@@ -1253,6 +1650,633 @@ class LanH(H):
             return False
         m = c.get("stl_%d" % LAN["port"])
         return bool(PHONE.get("on")) and bool(PHONE.get("secret")) and bool(m) and secrets.compare_digest(m.value, PHONE["secret"])
+
+    def _who_name(self):
+        return "stw_%d" % LAN["port"]
+
+
+# ---- away from home: your library from anywhere ----
+# Two ways. Tailscale: the phone listener above already answers on this computer's Tailscale address
+# (100.64.0.0/10, encrypted by Tailscale), so it only has to keep running. Your own web address: a
+# third listener, HTTPS only, at a DuckDNS name with a certificate from Let's Encrypt. Storytime gets
+# and renews the certificate itself (a DNS check through DuckDNS, so no web server on port 80) and
+# keeps the DuckDNS name pointed at this home. Devices get in with the pairing link (QR code) or the
+# library password; profiles and PINs apply on top, as at home.
+import hashlib, base64
+AWAY_FILE = os.path.join(DATA, "away.json")
+AWAY = {"on": False, "mode": "", "domain": "", "token": "", "port": 8443, "pw": None, "secret": "", "boot": False}
+AWAY_STATE = {"cert": "", "certErr": "", "until": 0, "ip": "", "ipErr": "", "ipAt": 0, "busy": False}
+AWAY_SRV = {"srv": None, "port": 0, "ctx": None}
+AWAY_CERT = os.path.join(DATA, "away-cert.pem")
+AWAY_KEY = os.path.join(DATA, "away-key.pem")
+ACME_FILE = os.path.join(DATA, "acme.json")
+ACME_DIR = os.environ.get("STORYTIME_ACME_DIR") or "https://acme-v02.api.letsencrypt.org/directory"
+DUCK = os.environ.get("STORYTIME_DUCKDNS_BASE") or "https://www.duckdns.org"
+DNS_WAIT = float(os.environ.get("STORYTIME_DNS_WAIT") or 40)   # for DuckDNS's change to reach Let's Encrypt
+DOMAIN_RE = re.compile(r"^([a-z0-9][a-z0-9-]{0,62})\.duckdns\.org$")
+SIGNIN_FAILS = {"n": 0, "until": 0.0, "first": 0.0}
+signin_lock = threading.Lock()
+try:
+    with open(AWAY_FILE, encoding="utf-8") as _f:
+        AWAY.update(json.load(_f))
+except (OSError, ValueError):
+    pass
+
+
+def save_away():
+    tmp = AWAY_FILE + ".tmp"
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(AWAY, f)
+    os.replace(tmp, AWAY_FILE)
+
+
+# P-256 signatures, by hand: Python has no public-key crypto of its own, and the app adds no libraries
+_P = 2 ** 256 - 2 ** 224 + 2 ** 192 + 2 ** 96 - 1
+_N = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551
+_B = 0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604b
+_G = (0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296, 0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5)
+
+
+def _ec_add(p1, p2):
+    if p1 is None:
+        return p2
+    if p2 is None:
+        return p1
+    if p1[0] == p2[0]:
+        if (p1[1] + p2[1]) % _P == 0:
+            return None
+        m = (3 * p1[0] * p1[0] - 3) * pow(2 * p1[1], -1, _P) % _P
+    else:
+        m = (p2[1] - p1[1]) * pow(p2[0] - p1[0], -1, _P) % _P
+    x = (m * m - p1[0] - p2[0]) % _P
+    return (x, (m * (p1[0] - x) - p1[1]) % _P)
+
+
+def _ec_mul(k, pt=_G):
+    out = None
+    while k:
+        if k & 1:
+            out = _ec_add(out, pt)
+        pt = _ec_add(pt, pt)
+        k >>= 1
+    return out
+
+
+def ec_new():
+    d = secrets.randbelow(_N - 1) + 1
+    return {"d": d, "pub": _ec_mul(d)}
+
+
+def ec_sign(key, msg):
+    e = int.from_bytes(hashlib.sha256(msg).digest(), "big")
+    while True:
+        k = secrets.randbelow(_N - 1) + 1
+        r = _ec_mul(k)[0] % _N
+        s = pow(k, -1, _N) * (e + r * key["d"]) % _N
+        if r and s:
+            return r, s
+
+
+def _b64u(b):
+    return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
+
+
+def _i32(v):
+    return v.to_bytes(32, "big")
+
+
+def _der(tag, body):
+    n = len(body)
+    if n < 128:
+        ln = bytes([n])
+    else:
+        nb = n.to_bytes((n.bit_length() + 7) // 8, "big")
+        ln = bytes([0x80 | len(nb)]) + nb
+    return bytes([tag]) + ln + body
+
+
+def _der_int(v):
+    b = v.to_bytes(max(1, (v.bit_length() + 8) // 8), "big")
+    return _der(0x02, b)
+
+
+def _der_oid(dotted):
+    parts = [int(x) for x in dotted.split(".")]
+    body = bytes([40 * parts[0] + parts[1]])
+    for p in parts[2:]:
+        enc = [p & 0x7f]
+        p >>= 7
+        while p:
+            enc.insert(0, 0x80 | (p & 0x7f))
+            p >>= 7
+        body += bytes(enc)
+    return _der(0x06, body)
+
+
+def _seq(*xs):
+    return _der(0x30, b"".join(xs))
+
+
+def _pub_bytes(key):
+    return b"\x04" + _i32(key["pub"][0]) + _i32(key["pub"][1])
+
+
+def ec_sig_der(key, msg):
+    r, s = ec_sign(key, msg)
+    return _seq(_der_int(r), _der_int(s))
+
+
+def make_csr(key, domain):
+    P256, ECPUB = "1.2.840.10045.3.1.7", "1.2.840.10045.2.1"
+    name = _seq(_der(0x31, _seq(_der_oid("2.5.4.3"), _der(0x0c, domain.encode()))))
+    spki = _seq(_seq(_der_oid(ECPUB), _der_oid(P256)), _der(0x03, b"\x00" + _pub_bytes(key)))
+    san = _seq(_der(0x82, domain.encode()))
+    ext = _seq(_seq(_der_oid("2.5.29.17"), _der(0x04, san)))
+    attrs = _der(0xa0, _seq(_der_oid("1.2.840.113549.1.9.14"), _der(0x31, ext)))
+    info = _seq(_der_int(0), name, spki, attrs)
+    return _seq(info, _seq(_der_oid("1.2.840.10045.4.3.2")), _der(0x03, b"\x00" + ec_sig_der(key, info)))
+
+
+def key_pem(key):
+    der = _seq(_der_int(1), _der(0x04, _i32(key["d"])), _der(0xa0, _der_oid("1.2.840.10045.3.1.7")), _der(0xa1, _der(0x03, b"\x00" + _pub_bytes(key))))
+    b = base64.b64encode(der).decode()
+    return "-----BEGIN EC PRIVATE KEY-----\n" + "\n".join(b[i:i + 64] for i in range(0, len(b), 64)) + "\n-----END EC PRIVATE KEY-----\n"
+
+
+def _jwk(key):
+    return {"crv": "P-256", "kty": "EC", "x": _b64u(_i32(key["pub"][0])), "y": _b64u(_i32(key["pub"][1]))}
+
+
+class AcmeError(Exception):
+    pass
+
+
+class Acme:
+    """Just enough of RFC 8555 to get a certificate with a DNS check."""
+
+    def __init__(self, key):
+        self.key, self.kid, self.nonce = key, None, None
+        ctx = ssl.create_default_context()
+        if os.environ.get("STORYTIME_ACME_CA"):
+            ctx = ssl.create_default_context(cafile=os.environ["STORYTIME_ACME_CA"])
+        self.ctx = ctx
+        self.dir = self._req(ACME_DIR)[1]
+
+    def _req(self, url, data=None, ctype=None, method=None):
+        req = urllib.request.Request(url, data=data, method=method or ("POST" if data is not None else "GET"),
+                                     headers={"User-Agent": UA, **({"Content-Type": ctype} if ctype else {})})
+        try:
+            r = urllib.request.urlopen(req, timeout=30, context=self.ctx)
+            code, body, h = r.status, r.read(), r.headers
+        except urllib.error.HTTPError as e:
+            code, body, h = e.code, e.read(), e.headers
+        except (urllib.error.URLError, OSError) as e:
+            raise AcmeError("Couldn't reach Let's Encrypt: %s" % getattr(e, "reason", e))
+        if h.get("Replay-Nonce"):
+            self.nonce = h["Replay-Nonce"]
+        try:
+            j = json.loads(body) if body and (h.get("Content-Type") or "").split(";")[0].endswith("json") else body
+        except ValueError:
+            j = body
+        return code, j, h
+
+    def post(self, url, payload, tries=3):
+        if not self.nonce:
+            self._req(self.dir["newNonce"], method="HEAD")
+        prot = {"alg": "ES256", "nonce": self.nonce, "url": url}
+        if self.kid:
+            prot["kid"] = self.kid
+        else:
+            prot["jwk"] = _jwk(self.key)
+        p64 = _b64u(json.dumps(prot).encode())
+        pl64 = "" if payload is None else _b64u(json.dumps(payload).encode())
+        r, s = ec_sign(self.key, (p64 + "." + pl64).encode())
+        body = json.dumps({"protected": p64, "payload": pl64, "signature": _b64u(_i32(r) + _i32(s))}).encode()
+        self.nonce = None
+        code, j, h = self._req(url, body, "application/jose+json")
+        if code == 400 and isinstance(j, dict) and str(j.get("type", "")).endswith(":badNonce") and tries:
+            return self.post(url, payload, tries - 1)
+        if code >= 400:
+            raise AcmeError((j.get("detail") if isinstance(j, dict) else "") or "Let's Encrypt said no (%d)." % code)
+        return code, j, h
+
+    def account(self):
+        _, _, h = self.post(self.dir["newAccount"], {"termsOfServiceAgreed": True})
+        self.kid = h["Location"]
+
+    def thumb(self):
+        return _b64u(hashlib.sha256(json.dumps(_jwk(self.key), sort_keys=True, separators=(",", ":")).encode()).digest())
+
+    def wait(self, url, until=("valid",), bad=("invalid",), secs=180):
+        end = time.time() + secs
+        while True:
+            _, j, h = self.post(url, None)
+            st = j.get("status")
+            if st in until:
+                return j, h
+            if st in bad:
+                err = ""
+                for c in j.get("challenges") or []:
+                    err = err or (c.get("error") or {}).get("detail") or ""
+                err = err or (j.get("error") or {}).get("detail") or ""
+                raise AcmeError(err or "Let's Encrypt couldn't check the address.")
+            if time.time() > end:
+                raise AcmeError("Let's Encrypt took too long. Try again in a few minutes.")
+            time.sleep(min(5, max(1, int(h.get("Retry-After") or 2))))
+
+
+def duck(sub, token, **q):
+    """Ask DuckDNS to do something for this name: update its address, or put up (or take down) the TXT record."""
+    qs = "&".join("%s=%s" % (k, urllib.request.quote(str(v), safe="")) for k, v in dict(domains=sub, token=token, **q).items())
+    try:
+        with urllib.request.urlopen(urllib.request.Request(DUCK + "/update?" + qs, headers={"User-Agent": UA}), timeout=20) as r:
+            text = r.read().decode(errors="replace").strip()
+    except (urllib.error.URLError, OSError) as e:
+        raise AcmeError("Couldn't reach DuckDNS: %s" % getattr(e, "reason", e))
+    if not text.startswith("OK"):
+        raise AcmeError("DuckDNS turned that down. Check the name and the token.")
+    return text
+
+
+def cert_until(pem):
+    """When the first certificate in pem expires (seconds since 1970), read straight from its DER."""
+    m = re.search(r"-----BEGIN CERTIFICATE-----(.+?)-----END CERTIFICATE-----", pem, re.S)
+    if not m:
+        return 0
+    der = base64.b64decode("".join(m.group(1).split()))
+
+    def tlv(b, i):
+        tag, ln = b[i], b[i + 1]
+        i += 2
+        if ln & 0x80:
+            n = ln & 0x7f
+            ln = int.from_bytes(b[i:i + n], "big")
+            i += n
+        return tag, i, i + ln
+
+    _, s, _ = tlv(der, 0)          # Certificate
+    _, s, _ = tlv(der, s)          # TBSCertificate
+    tag, a, e = tlv(der, s)        # version (if there), then serial number
+    if tag == 0xa0:
+        tag, a, e = tlv(der, e)
+    for _ in range(3):             # signature algorithm, issuer, validity
+        tag, a, e = tlv(der, e)
+    _, a1, e1 = tlv(der, a)
+    t2, a2, e2 = tlv(der, e1)
+    raw = der[a2:e2].decode()
+    fmt = "%y%m%d%H%M%SZ" if t2 == 0x17 else "%Y%m%d%H%M%SZ"
+    import calendar
+    return calendar.timegm(time.strptime(raw, fmt))
+
+
+def get_cert():
+    """Get (or renew) the certificate for the away address. Runs in its own thread."""
+    dom = AWAY.get("domain") or ""
+    m = DOMAIN_RE.match(dom)
+    if not m or not AWAY.get("token"):
+        return
+    AWAY_STATE.update(busy=True, certErr="", cert="getting")
+    sub = m.group(1)
+    try:
+        try:
+            with open(ACME_FILE, encoding="utf-8") as f:
+                acc = json.load(f)
+            key = {"d": int(acc["d"]), "pub": _ec_mul(int(acc["d"]))}
+        except (OSError, ValueError, KeyError):
+            key = ec_new()
+            fd = os.open(ACME_FILE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(fd, "w") as f:
+                json.dump({"d": str(key["d"])}, f)
+        a = Acme(key)
+        a.account()
+        _, order, h = a.post(a.dir["newOrder"], {"identifiers": [{"type": "dns", "value": dom}]})
+        ourl = h["Location"]
+        for az in order.get("authorizations") or []:
+            _, z, _ = a.post(az, None)
+            if z.get("status") == "valid":
+                continue
+            ch = [c for c in z.get("challenges") or [] if c.get("type") == "dns-01"]
+            if not ch:
+                raise AcmeError("Let's Encrypt didn't offer a DNS check.")
+            txt = _b64u(hashlib.sha256((ch[0]["token"] + "." + a.thumb()).encode()).digest())
+            duck(sub, AWAY["token"], txt=txt, verbose="true")
+            try:
+                time.sleep(DNS_WAIT)
+                a.post(ch[0]["url"], {})
+                a.wait(az)
+            finally:
+                try:
+                    duck(sub, AWAY["token"], txt="removed", clear="true")
+                except AcmeError:
+                    pass
+        ckey = ec_new()
+        a.post(order["finalize"], {"csr": _b64u(make_csr(ckey, dom))})
+        order, _ = a.wait(ourl, secs=120)
+        code, pem, _ = a.post(order["certificate"], None)
+        pem = pem.decode() if isinstance(pem, bytes) else str(pem)
+        if "BEGIN CERTIFICATE" not in pem:
+            raise AcmeError("Let's Encrypt sent something that isn't a certificate.")
+        for fp, text in ((AWAY_KEY, key_pem(ckey)), (AWAY_CERT, pem)):
+            fd = os.open(fp + ".tmp", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(fd, "w") as f:
+                f.write(text)
+        os.replace(AWAY_KEY + ".tmp", AWAY_KEY)
+        os.replace(AWAY_CERT + ".tmp", AWAY_CERT)
+        AWAY["certFor"] = dom
+        save_away()
+        AWAY_STATE.update(cert="ok", until=cert_until(pem))
+        away_ctx_load()
+        away_start()
+    except (AcmeError, KeyError, TypeError, ValueError) as e:
+        AWAY_STATE.update(cert="error", certErr=str(e) or "That didn't work.")
+    finally:
+        AWAY_STATE["busy"] = False
+
+
+def away_ctx_load():
+    try:
+        with open(AWAY_CERT, encoding="utf-8") as f:
+            pem = f.read()
+        if AWAY.get("certFor") != AWAY.get("domain"):
+            return False
+        ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+        ctx.load_cert_chain(AWAY_CERT, AWAY_KEY)
+        AWAY_SRV["ctx"] = ctx
+        AWAY_STATE.update(until=cert_until(pem), cert="ok" if AWAY_STATE["cert"] != "getting" else "getting")
+        return True
+    except (OSError, ssl.SSLError, ValueError):
+        return False
+
+
+class AwayServer(Server):
+    def get_request(self):
+        sock, addr = self.socket.accept()
+        ctx = AWAY_SRV["ctx"]
+        if ctx is None:
+            sock.close()
+            raise OSError("no certificate")
+        return ctx.wrap_socket(sock, server_side=True, do_handshake_on_connect=False), addr
+
+
+def away_start():
+    if AWAY_SRV["srv"] or not AWAY.get("on") or AWAY.get("mode") != "domain" or not AWAY_SRV["ctx"]:
+        return bool(AWAY_SRV["srv"])
+    try:
+        srv = AwayServer(("0.0.0.0", int(AWAY.get("port") or 8443)), AwayH)
+    except OSError:
+        AWAY_STATE["certErr"] = "Port %s is in use on this computer. Choose another." % AWAY.get("port")
+        return False
+    AWAY_SRV.update(srv=srv, port=int(AWAY.get("port") or 8443))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return True
+
+
+def away_stop():
+    srv = AWAY_SRV["srv"]
+    AWAY_SRV.update(srv=None, port=0)
+    if srv:
+        threading.Thread(target=lambda: (srv.shutdown(), srv.server_close()), daemon=True).start()
+
+
+def away_tick():
+    """Every few minutes while it's on: keep DuckDNS pointed here, and renew the certificate a month early."""
+    while True:
+        try:
+            if AWAY.get("on") and AWAY.get("mode") == "domain":
+                m = DOMAIN_RE.match(AWAY.get("domain") or "")
+                if m and AWAY.get("token") and time.time() - AWAY_STATE["ipAt"] > 300:
+                    AWAY_STATE["ipAt"] = time.time()
+                    try:
+                        duck(m.group(1), AWAY["token"], ip="")
+                        AWAY_STATE.update(ip="ok", ipErr="")
+                    except AcmeError as e:
+                        AWAY_STATE.update(ip="error", ipErr=str(e))
+                if not AWAY_STATE["busy"] and (not AWAY_SRV["ctx"] or AWAY_STATE["until"] - time.time() < 30 * 86400) \
+                        and time.time() - AWAY_STATE.get("tried", 0) > (6 * 3600 if AWAY_STATE["cert"] == "error" else 600):
+                    AWAY_STATE["tried"] = time.time()
+                    get_cert()
+        except Exception:
+            pass
+        time.sleep(20)
+
+
+def ts_ips():
+    return [ip for ip in lan_ips() if ip.startswith("100.") and 64 <= int(ip.split(".")[1]) <= 127]
+
+
+def away_info():
+    on = bool(AWAY.get("on"))
+    out = {"on": on, "mode": AWAY.get("mode") or "", "domain": AWAY.get("domain") or "", "port": int(AWAY.get("port") or 8443),
+           "hasToken": bool(AWAY.get("token")), "hasPw": bool(AWAY.get("pw")), "boot": bool(AWAY.get("boot")), "ts": ts_ips(),
+           "home": [ip for ip in lan_ips() if ip not in ts_ips()], "cert": AWAY_STATE["cert"], "certErr": AWAY_STATE["certErr"],
+           "until": AWAY_STATE["until"], "ip": AWAY_STATE["ip"], "ipErr": AWAY_STATE["ipErr"], "listening": bool(AWAY_SRV["srv"]),
+           "flatpak": bool(os.environ.get("FLATPAK_ID")), "canBoot": bool(os.environ.get("APPIMAGE"))}
+    if on and AWAY.get("mode") == "domain" and AWAY_SRV["srv"]:
+        base = "https://%s%s" % (AWAY["domain"], "" if AWAY_SRV["port"] == 443 else ":%d" % AWAY_SRV["port"])
+        out.update(url=base, link=base + "/pair/" + AWAY["secret"])
+    if on and AWAY.get("mode") == "tailscale" and PHONE.get("on") and LAN["port"]:
+        ts = ts_ips()
+        if ts:
+            out["link"] = "http://%s:%d/pair/%s" % (ts[0], LAN["port"], PHONE["secret"])
+    return out
+
+
+def away_set(req):
+    """Turn it on or off, or change its details. Call with the lock held."""
+    if req.get("op") == "boot":
+        AWAY["boot"] = bool(req.get("boot"))
+        save_away()
+        autostart(AWAY["boot"] and bool(AWAY.get("on")))
+        return 200, away_info()
+    if not req.get("on"):
+        AWAY["on"] = False
+        AWAY["secret"] = ""        # every device has to pair or sign in again next time
+        away_stop()
+        save_away()
+        autostart(False)
+        return 200, away_info()
+    mode = req.get("mode")
+    if mode not in ("tailscale", "domain"):
+        return 400, {"error": "Choose Tailscale or your own address."}
+    pw = str(req.get("password") or "")
+    if pw and len(pw) < 8:
+        return 400, {"error": "The library password needs at least 8 characters."}
+    if mode == "domain":
+        dom = str(req.get("domain") or "").strip().lower().rstrip(".")
+        dom = re.sub(r"^https?://", "", dom).split("/")[0].split(":")[0]
+        if dom and "." not in dom:
+            dom += ".duckdns.org"
+        if not DOMAIN_RE.match(dom):
+            return 400, {"error": "Enter your DuckDNS name, like yourname.duckdns.org."}
+        tok = str(req.get("token") or "").strip()
+        if tok and not re.match(r"^[0-9a-fA-F-]{20,60}$", tok):
+            return 400, {"error": "That doesn't look like a DuckDNS token. Copy it from the top of duckdns.org."}
+        if not tok and not (AWAY.get("token") and dom == AWAY.get("domain")):
+            return 400, {"error": "Paste your DuckDNS token."}
+        try:
+            port = int(req.get("port") or 8443)
+        except (TypeError, ValueError):
+            port = 0
+        if not (port == 443 or 1024 < port < 65536) or port in (PORT, LAN["port"]):
+            return 400, {"error": "Choose a port between 1025 and 65535 (or 443)."}
+        if not pw and not AWAY.get("pw"):
+            return 400, {"error": "Choose a library password, so you can sign in from anywhere."}
+        changed = dom != AWAY.get("domain") or (tok and tok != AWAY.get("token"))
+        if port != AWAY.get("port") or changed:
+            away_stop()
+        AWAY.update(domain=dom, port=port)
+        if tok:
+            AWAY["token"] = tok
+        if changed:
+            AWAY.pop("certFor", None)
+            AWAY_SRV["ctx"] = None
+            AWAY_STATE.update(cert="", certErr="", until=0, ip="", ipAt=0, tried=0)
+    else:
+        if not PHONE.get("on"):
+            PHONE["on"] = True
+            if not lan_start():
+                PHONE["on"] = False
+                return 500, {"error": "Couldn't open a connection for your devices on this computer."}
+            save_phone()
+        away_stop()
+    if pw:
+        AWAY["pw"] = pin_hash(pw)
+        SIGNIN_FAILS.update(n=0, until=0)
+    AWAY.update(on=True, mode=mode)
+    if not AWAY.get("secret"):
+        AWAY["secret"] = secrets.token_urlsafe(24)
+    if "boot" in req:
+        AWAY["boot"] = bool(req.get("boot"))
+    save_away()
+    autostart(bool(AWAY.get("boot")))
+    if mode == "domain":
+        if away_ctx_load():
+            away_start()
+        else:
+            AWAY_STATE.update(tried=0)   # away_tick gets the certificate in the background
+    return 200, away_info()
+
+
+def autostart(on):
+    """Start Storytime (without a window) when you log in, so your library is there when you're out."""
+    d = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "autostart")
+    fp = os.path.join(d, "storytime.desktop")
+    exe = os.environ.get("APPIMAGE")
+    if not on or not exe:
+        try:
+            os.remove(fp)
+        except OSError:
+            pass
+        return
+    try:
+        os.makedirs(d, exist_ok=True)
+        with open(fp, "w") as f:
+            f.write("[Desktop Entry]\nType=Application\nName=Storytime\nComment=Keeps your library reachable away from home\n"
+                    "Exec=\"%s\" --no-window\nX-GNOME-Autostart-enabled=true\nNoDisplay=true\n" % exe)
+    except OSError:
+        pass
+
+
+SIGNIN_TEXT = {
+    "en": ["Library password", "Sign in", "That password isn’t right.", "Too many tries. Wait a minute, then try again.", "Open your Storytime library from anywhere."],
+    "es": ["Contraseña de la biblioteca", "Entrar", "Esa contraseña no es correcta.", "Demasiados intentos. Espera un minuto y vuelve a intentarlo.", "Abre tu biblioteca de Storytime desde cualquier lugar."],
+    "ru": ["Пароль библиотеки", "Войти", "Неверный пароль.", "Слишком много попыток. Подождите минуту и попробуйте снова.", "Откройте свою библиотеку Storytime откуда угодно."],
+    "fr": ["Mot de passe de la bibliothèque", "Se connecter", "Ce mot de passe n’est pas le bon.", "Trop d’essais. Attendez une minute, puis réessayez.", "Ouvrez votre bibliothèque Storytime de n’importe où."],
+    "de": ["Bibliothekspasswort", "Anmelden", "Das Passwort stimmt nicht.", "Zu viele Versuche. Warte eine Minute und versuche es dann erneut.", "Öffne deine Storytime-Bibliothek von überall."],
+    "pt": ["Senha da biblioteca", "Entrar", "Essa senha não está certa.", "Tentativas demais. Espere um minuto e tente de novo.", "Abra sua biblioteca do Storytime de qualquer lugar."],
+    "it": ["Password della libreria", "Accedi", "La password non è corretta.", "Troppi tentativi. Aspetta un minuto e riprova.", "Apri la tua libreria Storytime da qualsiasi luogo."],
+    "ja": ["ライブラリのパスワード", "ログイン", "パスワードが違います。", "試行回数が多すぎます。1分待ってからもう一度お試しください。", "どこからでも Storytime のライブラリを開けます。"],
+    "zh": ["书库密码", "登录", "密码不正确。", "尝试次数过多。请等一分钟后再试。", "随时随地打开你的 Storytime 书库。"],
+    "ko": ["서재 비밀번호", "로그인", "비밀번호가 맞지 않아요.", "시도가 너무 많아요. 1분 뒤에 다시 해 보세요.", "어디서든 Storytime 서재를 열어요."],
+    "pl": ["Hasło biblioteki", "Zaloguj się", "To hasło jest nieprawidłowe.", "Zbyt wiele prób. Odczekaj minutę i spróbuj ponownie.", "Otwieraj swoją bibliotekę Storytime z dowolnego miejsca."],
+    "nl": ["Bibliotheekwachtwoord", "Inloggen", "Dat wachtwoord klopt niet.", "Te veel pogingen. Wacht een minuut en probeer het opnieuw.", "Open je Storytime-bibliotheek waar je ook bent."],
+}
+
+
+class AwayH(H):
+    """Your library at your own web address: HTTPS only, for devices that paired or signed in."""
+    lan = True
+
+    def setup(self):
+        self.request.settimeout(30)
+        self.request.do_handshake()   # here, in this connection's own thread, so a slow one can't hold up the rest
+        super().setup()
+
+    def _ok_host(self):
+        port = AWAY_SRV["port"]
+        host = (self.headers.get("Host", "") or "").lower()
+        dom = AWAY.get("domain") or ""
+        return bool(dom) and host in ((dom,) if port == 443 else ()) + ("%s:%d" % (dom, port),)
+
+    def _pair_secret(self):
+        return AWAY.get("secret") if AWAY.get("on") and AWAY.get("mode") == "domain" else ""
+
+    def _pair_cookie(self):
+        return "sta_%d" % AWAY_SRV["port"]
+
+    def _who_name(self):
+        return "stw_%d" % AWAY_SRV["port"]
+
+    def _secure(self):
+        return "; Secure"
+
+    def _authed(self):
+        s = self._pair_secret()
+        v = self._cookie(self._pair_cookie())
+        return bool(s) and bool(v) and secrets.compare_digest(v, s)
+
+    def _sign(self, i):
+        for part in (self.headers.get("Accept-Language") or "").lower().split(","):
+            code = part.strip()[:2]
+            if code in SIGNIN_TEXT:
+                return SIGNIN_TEXT[code][i]
+        return SIGNIN_TEXT["en"][i]
+
+    def _signin_page(self, msg=""):
+        page = ('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Storytime</title>'
+                '<link rel="icon" href="/icon.png"><body style="font:17px system-ui;margin:0;min-height:100vh;display:grid;place-items:center;background:#f6efe6;color:#2a1d14">'
+                '<form method="post" action="/signin" style="display:grid;gap:12px;padding:28px;max-width:22em;width:88vw;background:#fff;border-radius:16px;box-shadow:0 6px 30px #0002">'
+                '<h1 style="margin:0;font:700 28px Georgia,serif">Storytime</h1><p style="margin:0;color:#6b5a4c">%s</p>'
+                '<label for="pw" style="font-weight:600">%s</label><input id="pw" name="password" type="password" autocomplete="current-password" required autofocus '
+                'style="font:inherit;padding:10px 12px;border:1px solid #c9b8a6;border-radius:10px">'
+                '%s<button style="font:inherit;font-weight:600;padding:10px;border:0;border-radius:10px;background:#7b2335;color:#fff">%s</button></form></body>'
+                % (self._sign(4), self._sign(0), ('<p role="alert" style="margin:0;color:#a3202a">%s</p>' % msg) if msg else "", self._sign(1)))
+        return page
+
+    def do_GET(self):
+        if not self._ok_host():
+            return self._send(403, "")
+        p = urlparse(self.path).path
+        if p == "/signin" or (p in ("/", "/index.html") and not self._authed()):
+            return self._send(200, self._signin_page(), "text/html; charset=utf-8", {"X-Frame-Options": "DENY"})
+        return super().do_GET()
+
+    def do_POST(self):
+        if not self._ok_host():
+            return self._send(403, "")
+        if urlparse(self.path).path != "/signin":
+            return super().do_POST()
+        n = int(self.headers.get("Content-Length") or 0)
+        pw = parse_qs(self.rfile.read(min(n, 4096)).decode(errors="replace")).get("password", [""])[0] if 0 < n else ""
+        now = time.time()
+        with signin_lock:
+            if SIGNIN_FAILS["until"] > now:
+                return self._send(429, self._signin_page(self._sign(3)), "text/html; charset=utf-8")
+            ok = bool(AWAY.get("pw") and self._pair_secret() and pin_ok(AWAY["pw"], pw))
+            if not ok:
+                if now - SIGNIN_FAILS["first"] > 600:
+                    SIGNIN_FAILS.update(n=0, first=now)
+                SIGNIN_FAILS["n"] += 1
+                if SIGNIN_FAILS["n"] >= 5:
+                    SIGNIN_FAILS["until"] = now + min(3600, 60 * 2 ** (SIGNIN_FAILS["n"] - 5))
+            else:
+                SIGNIN_FAILS.update(n=0, until=0)
+        if not ok:
+            time.sleep(1)   # a little slower for guessing, without holding anyone else up
+            return self._send(403, self._signin_page(self._sign(2)), "text/html; charset=utf-8")
+        return self._send(303, "", "text/plain", {"Location": "/", "Set-Cookie": "%s=%s; Path=/; Max-Age=34560000; HttpOnly; SameSite=Lax; Secure" % (self._pair_cookie(), self._pair_secret())})
 
 
 def main():
@@ -1290,12 +2314,16 @@ def main():
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     if PHONE.get("on"):
         lan_start()
+    if AWAY.get("on") and AWAY.get("mode") == "domain" and away_ctx_load():
+        away_start()
+    threading.Thread(target=away_tick, daemon=True).start()
     if "--no-window" not in sys.argv:
         open_window(url)
     last_ping = time.time() + 60  # time to start the browser
     while True:
         time.sleep(5)
-        if "--no-window" not in sys.argv and time.time() - last_ping > 75:
+        # while your library is reachable away from home, Storytime keeps running with its window closed
+        if "--no-window" not in sys.argv and time.time() - last_ping > 75 and not AWAY.get("on"):
             srv.shutdown()
             return
 
