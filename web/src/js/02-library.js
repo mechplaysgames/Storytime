@@ -98,7 +98,11 @@ function showMore(kind){
 }
 document.addEventListener('click',e=>{const m=e.target.closest('[data-more-btn]');if(m){e.stopPropagation();showMore(m.dataset.moreBtn)}},true);
 // one redraw for a burst of saves (bulk edits, imports, background lookups)
-let renderQ=0;function renderSoon(){if(!renderQ)renderQ=requestAnimationFrame(()=>{renderQ=0;render()})}
+// while a big batch of files is being added, the shelf is redrawn every couple of seconds rather than after
+// every single book (redrawing a big library a thousand times over is what made large imports crawl)
+let renderQ=0,renderT=0,BULK=0;
+function renderSoon(){if(BULK){if(!renderT)renderT=setTimeout(()=>{renderT=0;render()},2500);return}
+ if(!renderQ)renderQ=requestAnimationFrame(()=>{renderQ=0;render()})}
 const shelfHTML=b=>{
   const p=pct(b),showP=b.status==='reading'||((b.status==='lent'||b.status==='unread'||b.status==='tbr')&&p>0&&p<100);
   const cls=[b.status==='wishlist'||b.status==='interested'?'wish':'',b.status==='dnf'?'dnf':'',b.status==='lent'?'lent':'',b.status==='read'?'done':''].filter(Boolean).join(' ');

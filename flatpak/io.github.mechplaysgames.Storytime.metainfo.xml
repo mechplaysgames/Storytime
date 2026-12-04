@@ -105,6 +105,15 @@
   </keywords>
 
   <releases>
+    <release version="2.3.1" date="2026-12-04">
+      <description>
+        <p>Big folders, quickly.</p>
+        <ul>
+          <li>Adding a large folder of comics keeps an even pace instead of slowing down</li>
+          <li>Adding the same folder again only brings in what's new</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.3.0" date="2026-12-04">
       <description>
         <p>Comics in order, panel by panel, and whole folders at once.</p>

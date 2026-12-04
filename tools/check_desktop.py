@@ -467,6 +467,8 @@ async def main(url, home):
             with zipfile.ZipFile(os.path.join(top, "Invincible (2003)", "%d.cbz" % n), "w", zipfile.ZIP_STORED) as z:
                 for i in range(2):
                     z.writestr("%02d.png" % i, png(160, 240, n * 3 + i))
+                if n == 10:   # a big one: read from the file a piece at a time, not all at once
+                    z.writestr("99.png", os.urandom(5 * 1024 * 1024))
         make_epub(os.path.join(fdir, "lamp.epub"))
         with zipfile.ZipFile(os.path.join(fdir, "lamp.epub")) as zi, zipfile.ZipFile(os.path.join(top, "A Folder Novel.epub"), "w") as zo:
             for it in zi.infolist():   # the same book under a title of its own, so it isn't a duplicate
@@ -499,6 +501,26 @@ async def main(url, home):
         check(got["inv"] == [[1, 2003, "Comic"], [2, 2003, "Comic"], [10, 2003, "Comic"]],
               "Add a folder brings in every comic in its folders, with the series and year from the folder's name and the issue from the file's (%s)" % got)
         check(got["nov"] >= 1 and got["n"] - before == 4, "…and the book beside them, but not the readme, the picture, the hidden folder or an audiobook in parts (%d added)" % (got["n"] - before))
+        # the same folder again: nothing is opened again; a new comic in it is all that's added
+        await pg.wait_for_timeout(1500)
+        await pg.evaluate("document.getElementById('moreMenu').open=true;0")
+        await pg.set_input_files("#ebDir", top)
+        await pg.wait_for_function("/already in your library/.test(document.getElementById('toastMsg').textContent)", timeout=8000)
+        check("Everything in “My comics” is already in your library." == await pg.text_content("#toastMsg"),
+              "picking the same folder again says it's all there (%r)" % await pg.text_content("#toastMsg"))
+        with zipfile.ZipFile(os.path.join(top, "Invincible (2003)", "11.cbz"), "w", zipfile.ZIP_STORED) as z:
+            z.writestr("00.png", png(160, 240, 99))
+        await pg.wait_for_timeout(500)
+        await pg.evaluate("document.getElementById('moreMenu').open=true;0")
+        await pg.set_input_files("#ebDir", top)
+        await pg.wait_for_function("/Adding 1 new from/.test(document.getElementById('toastMsg').textContent)", timeout=8000)
+        check("(4 already in your library)" in await pg.text_content("#toastMsg"), "…and with a new comic in it, only that one is read")
+        for _ in range(40):
+            got = await pg.evaluate(q)
+            if len(got["inv"]) == 4:
+                break
+            await pg.wait_for_timeout(500)
+        check([x[0] for x in got["inv"]] == [1, 2, 10, 11], "…and added (%s)" % got["inv"])
         # dropping a folder: the same, through the folder entries a drop gives
         dropped = await pg.evaluate("""(async()=>{
           const f=(name,size)=>({isFile:true,isDirectory:false,name,file:(ok)=>ok(new File([new Uint8Array(size)],name))});

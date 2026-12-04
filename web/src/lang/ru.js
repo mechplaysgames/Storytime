@@ -611,7 +611,10 @@ strings:{
 "Add a whole folder at once: drag it onto Storytime, or use More → Add a folder. Comics in a series folder get their series from the folder’s name.":"Добавляйте целую папку сразу: перетащите её в Storytime или выберите Ещё → Добавить папку. Комиксы в папке серии получают название серии из имени папки.",
 // ── 2.3.0 fixes
 "Storytime can’t open a folder dragged in from there. Use More → Add a folder to pick it, or move it into Downloads first.":"Storytime не может открыть папку, перетащенную оттуда. Выберите её через Ещё → Добавить папку или сначала переместите в «Загрузки».",
-"That folder couldn’t be read. Try More → Add a folder to pick it instead.":"Не удалось прочитать эту папку. Попробуйте выбрать её через Ещё → Добавить папку."
+"That folder couldn’t be read. Try More → Add a folder to pick it instead.":"Не удалось прочитать эту папку. Попробуйте выбрать её через Ещё → Добавить папку.",
+// ── 2.3.1
+"Adding a big folder of comics is much faster, and adding the same folder again only brings in what’s new.":"Большая папка комиксов добавляется гораздо быстрее, а повторное добавление той же папки приносит только новое.",
+"Everything in that folder is already in your library.":"Всё из этой папки уже есть в вашей библиотеке."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
@@ -753,5 +756,9 @@ patterns:{
 "Left out {n} other files (pictures, notes and the like).":"Пропущено других файлов: {} (картинки, заметки и подобное).",
 // ── 2.3.0 fixes
 "Left out the audiobook in “{}”: it’s in {n} parts, and Storytime plays audiobooks that are one file (like M4B). Join the parts into one file to add it.":"Аудиокнига в «{}» пропущена: она состоит из {} частей, а Storytime воспроизводит аудиокниги одним файлом (например, M4B). Объедините части в один файл, чтобы добавить её.",
-"Left out {n} audiobooks that are in parts: Storytime plays audiobooks that are one file (like M4B). Join each one’s parts into one file to add it.":"Пропущено аудиокниг из нескольких частей: {}. Storytime воспроизводит аудиокниги одним файлом (например, M4B). Объедините части каждой в один файл, чтобы добавить её."
+"Left out {n} audiobooks that are in parts: Storytime plays audiobooks that are one file (like M4B). Join each one’s parts into one file to add it.":"Пропущено аудиокниг из нескольких частей: {}. Storytime воспроизводит аудиокниги одним файлом (например, M4B). Объедините части каждой в один файл, чтобы добавить её.",
+// ── 2.3.1
+"Everything in “{}” is already in your library.":"Всё из «{}» уже есть в вашей библиотеке.",
+"Adding {n} new from “{}” ({n} already in your library)…":"Добавляю новые из «{2}»: {1} (уже в библиотеке: {3})…",
+"Adding {n} new from the folder ({n} already in your library)…":"Добавляю новые из папки: {1} (уже в библиотеке: {2})…"
 }};

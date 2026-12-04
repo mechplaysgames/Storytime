@@ -164,6 +164,38 @@ function openZip(buf,maxTotal=ZIP_MAX_TOTAL){
   const out=new Uint8Array(got);let o=0;for(const x of parts){out.set(x,o);o+=x.length}return out;
  }};
 }
+// a comic straight from the file on disk: only its table of contents and the pages asked for are read,
+// not the whole file (a folder of big comics would otherwise go through memory twice each)
+async function openZipFile(file){
+ const sz=file.size,tailN=Math.min(sz,70000),tail=new Uint8Array(await file.slice(sz-tailN).arrayBuffer()),tv=new DataView(tail.buffer);let e=-1;
+ for(let i=tail.length-22;i>=0;i--)if(tv.getUint32(i,true)===0x06054b50){e=i;break}
+ if(e<0)throw new Error('not a zip');
+ const n=tv.getUint16(e+10,true),cdSize=tv.getUint32(e+12,true),cdOff=tv.getUint32(e+16,true);
+ if(n>ZIP_MAX_ENTRIES)throw new Error('too many files in this ebook');
+ if(cdOff+cdSize>sz)throw new Error('damaged ebook');
+ const cd=new Uint8Array(await file.slice(cdOff,cdOff+cdSize).arrayBuffer()),dv=new DataView(cd.buffer),files=new Map(),td=new TextDecoder();
+ for(let k=0,p=0;k<n&&p+46<=cd.length&&dv.getUint32(p,true)===0x02014b50;k++){
+  const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),usize=dv.getUint32(p+24,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
+  files.set(td.decode(cd.subarray(p+46,p+46+nl)),{method,csize,usize,off});p+=46+nl+xl+cl}
+ const find=name=>{if(files.has(name))return name;const l=name.toLowerCase();for(const k of files.keys())if(k.toLowerCase()===l)return k;return null};
+ return {files,find,async read(name){
+  const k=find(name);if(!k)return null;const f=files.get(k);
+  if(f.csize>ZIP_MAX_FILE)throw new Error('a file in this ebook is too big');
+  const lh=new DataView(await file.slice(f.off,f.off+30).arrayBuffer());
+  if(lh.byteLength<30||lh.getUint32(0,true)!==0x04034b50)throw new Error('damaged ebook');
+  const start=f.off+30+lh.getUint16(26,true)+lh.getUint16(28,true);
+  const raw=new Uint8Array(await file.slice(start,start+f.csize).arrayBuffer());
+  return openZipEntry(raw,f)}};
+}
+// one entry's bytes, unpacked (in pieces, stopping early, so a booby-trapped file can't fill the memory)
+async function openZipEntry(raw,f){
+ if(f.method===0){if(raw.length>ZIP_MAX_FILE)throw new Error('a file in this ebook is too big');return raw}
+ if(f.method!==8||typeof DecompressionStream==='undefined')throw new Error('unsupported');
+ const rd=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),parts=[];let got=0;
+ for(;;){const {done,value}=await rd.read();if(done)break;got+=value.length;
+  if(got>ZIP_MAX_FILE){rd.cancel().catch(()=>{});throw new Error('a file in this ebook is too big')}
+  parts.push(value)}
+ const out=new Uint8Array(got);let o=0;for(const x of parts){out.set(x,o);o+=x.length}return out}
 const xmlOf=bytes=>new DOMParser().parseFromString(new TextDecoder().decode(bytes),'application/xml');
 const byLocal=(root,name)=>[...root.getElementsByTagName('*')].filter(e=>e.localName===name);
 const joinPath=(base,href)=>{const parts=(base?base.split('/'):[]).concat(decodeURIComponent(href.split('#')[0]).split('/')),out=[];for(const p of parts){if(p==='..')out.pop();else if(p&&p!=='.')out.push(p)}return out.join('/')};
@@ -177,7 +209,7 @@ function genreFrom(subjects){
 }
 // comics: details from ComicInfo.xml when there is one (most comic tools write it), the first page as the cover
 async function readCbz(buf){
- const z=openZip(buf),out={kind:'comic'};
+ const z=buf instanceof Blob?await openZipFile(buf):openZip(buf),out={kind:'comic'};
  const pages=[...z.files.keys()].filter(k=>/\.(jpe?g|png|gif|webp|avif|bmp)$/i.test(k)&&!/(^|\/)(__MACOSX|\.)/.test(k)).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'}));
  if(!pages.length)throw new Error('This comic has no pages Storytime can show.');
  out.pages=pages.length;
@@ -279,6 +311,10 @@ async function readEbook(file){
  if(fileKind(file)==='audio')m=await readAudio(file);
  else{
  if(file.size>400*1024*1024)throw new Error('That file is too large to read here.');
+ // a comic: just the parts needed, read from the file (falling back to reading it all, as before)
+ if(/\.cbz$/i.test(file.name)&&file.size>4*1024*1024)m=await readCbz(file).catch(()=>null);
+ }
+ if(!m){
  const buf=await file.arrayBuffer(),u=new Uint8Array(buf,0,Math.min(buf.byteLength,80)),head=new TextDecoder('latin1').decode(u);
  if(u[0]===0x50&&u[1]===0x4B)m=/\.cbz$/i.test(file.name)?await readCbz(buf):await readEpub(buf);
  else if(head.startsWith('%PDF'))m=readPdf(buf);
@@ -321,6 +357,8 @@ $('ebFile').addEventListener('change',async e=>{const f=e.target.files[0];e.targ
 // EPUB and text files go straight onto the shelf, ready to read; a book you already have gets the file
 async function addReadable(files){
  const done=[],errs=[],why=[];let unreachable=0;
+ const bulk=files.length>3;if(bulk)BULK++;
+ try{
  for(const [i,f] of files.entries()){
   // a file dragged in from a folder the Flatpak may not open arrives empty
   if(!f.size){unreachable++;why.push(`${fileDesc(f)}: arrived empty (a folder the app can't open?)`);continue}
@@ -336,8 +374,9 @@ async function addReadable(files){
   let cover='';if(m.cover&&assets){try{cover=(await assets.upload(await toCoverBlob(m.cover),{type:'image/jpeg'})).id}catch(e){}}
   const id=newId();await put(id,clean({...Object.fromEntries(EB_FIELDS.map(k=>[k,m[k]])),...(au?{format:'Audiobook',mode:'time',mins:m.mins||null}:{format:m.kind==='comic'?'Comic':'E-book'}),status:'unread',cover,file}));done.push({id,title:m.title,added:true,name:f.name,au});
   if(m.kind==='comic')cdbAuto(id);
-  if(col)await new Promise(r=>setTimeout(r,150));
+  if(col&&!bulk)await new Promise(r=>setTimeout(r,150));
  }
+ }finally{if(bulk){BULK--;if(!BULK){clearTimeout(renderT);renderT=0;render()}}}
  // what was just added shows where it went: comics in Comics, audiobooks in Audiobooks
  {const ks=[...new Set(done.filter(d=>d.added).map(d=>d.au?'audio':/\.(cbz|cbr|cb7)$/i.test(d.name)?'comic':'book'))];
   if(ks.length===1&&ks[0]!==libKind&&curView==='books')setTimeout(()=>{renderKinds();if(kindOn)location.hash=KIND_HASH[ks[0]]},600)}
@@ -409,10 +448,16 @@ async function addFolder(files,more){
  if(partSet.size){for(let i=fs.length-1;i>=0;i--)if(partSet.has(fs[i]))fs.splice(i,1)}
  const partMsg=parted.length?(parted.length===1?`Left out the audiobook in “${parted[0][0].split('/').pop()||name}”: it’s in ${parted[0][1].length} parts, and Storytime plays audiobooks that are one file (like M4B). Join the parts into one file to add it.`:`Left out ${parted.length} audiobooks that are in parts: Storytime plays audiobooks that are one file (like M4B). Join each one’s parts into one file to add it.`):'';
  if(!fs.length){toast(partMsg||(name?`No books, comics or audiobooks in “${name}”.`:'No books, comics or audiobooks in that folder.'));return}
- toast(name?`Adding ${fs.length} from “${name}”…`:`Adding ${fs.length} from the folder…`);
+ // the same folder again: what's already in the library (the same file name and size) isn't opened again
+ const kept=new Set();for(const b of books.values())if(b.file&&b.file.size)kept.add(b.file.name+'|'+b.file.size);
+ const total=fs.length;for(let i=fs.length-1;i>=0;i--)if(kept.has(keptName(fs[i].name)+'|'+fs[i].size))fs.splice(i,1);
+ const had=total-fs.length;
+ if(!fs.length){toast(name?`Everything in “${name}” is already in your library.`:'Everything in that folder is already in your library.');return}
+ toast(had?(name?`Adding ${fs.length} new from “${name}” (${had} already in your library)…`:`Adding ${fs.length} new from the folder (${had} already in your library)…`)
+  :name?`Adding ${fs.length} from “${name}”…`:`Adding ${fs.length} from the folder…`);
  await new Promise(r=>setTimeout(r,600));
  await addEbooks(fs);
- const skipped=files.length-fs.length-partSet.size;
+ const skipped=files.length-total-partSet.size;
  const later=[];
  if(partMsg)later.push(partMsg);
  if(more)later.push(`Only the first ${FOLDER_MAX} files in the folder were looked at.`);

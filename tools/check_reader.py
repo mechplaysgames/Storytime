@@ -698,12 +698,17 @@ async def main(url, files):
         await pg.click('#bgrid .gc[data-id$="demo-cotw"]')
         await pg.click("#rdOpen")
         await pg.clock.run_for(2000)
-        await pg.keyboard.press("Home")  # back to the start of the chapter, and saved
+        # back to the start of the chapter, and saved (again if the book hadn't finished opening the first time)
+        for _ in range(6):
+            await pg.keyboard.press("Home")
+            await pg.clock.run_for(1500)
+            if int((await pg.text_content("#rdPct") or "0").strip().rstrip("%") or 0) < 70:
+                break
         await pg.clock.run_for(15000)
         await pg.evaluate(setpos, {"s": 2, "f": 0.5, "p": 76.9, "dev": "phone1"})
         await pg.clock.run_for(1000)
         msg = await pg.text_content("#toastMsg")
-        check("further on another device (77%)" in msg, "reading further on another device is offered while the book is open (%s)" % msg)
+        check("further on another device (77%)" in msg, "reading further on another device is offered while the book is open (%s; here at %s)" % (msg, await pg.text_content("#rdPct")))
         await close()
         pos = await pg.evaluate(getpos)
         check(pos.get("dev") == "phone1" and pos.get("p") == 76.9, "closing the book here doesn't undo the other device's place (%s)" % json.dumps(pos))

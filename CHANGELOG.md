@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.3.1 (December 4, 2026)
+
+Big folders, quickly.
+
+- **Faster big imports:** while a folder of books or comics is being added, the shelf is redrawn every few seconds rather than after every single book. A folder of a thousand comics or more used to get slower and slower and could freeze the app; it now keeps an even pace, several times faster.
+- Comics are read a piece at a time (just the cover and the details), not whole, so a folder of big comics uses far less memory.
+- **The same folder again:** adding a folder you've added before skips everything already in your library (the same file name and size) without opening it, and adds only what's new.
+- Fixed: the average rating's star in Years could stick out of its card.
+
 ## 2.3.0 (December 4, 2026)
 
 Comics in order, panel by panel, and whole folders at once.

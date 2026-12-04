@@ -610,7 +610,10 @@ strings:{
 "Add a whole folder at once: drag it onto Storytime, or use More → Add a folder. Comics in a series folder get their series from the folder’s name.":"フォルダごとまとめて追加:Storytimeにドラッグするか、その他 → フォルダを追加。シリーズのフォルダにあるコミックは、フォルダ名からシリーズが付きます。",
 // ── 2.3.0 fixes
 "Storytime can’t open a folder dragged in from there. Use More → Add a folder to pick it, or move it into Downloads first.":"その場所からドラッグしたフォルダはStorytimeで開けません。その他 → フォルダを追加 で選ぶか、先にダウンロードに移してください。",
-"That folder couldn’t be read. Try More → Add a folder to pick it instead.":"そのフォルダを読み込めませんでした。代わりに その他 → フォルダを追加 で選んでください。"
+"That folder couldn’t be read. Try More → Add a folder to pick it instead.":"そのフォルダを読み込めませんでした。代わりに その他 → フォルダを追加 で選んでください。",
+// ── 2.3.1
+"Adding a big folder of comics is much faster, and adding the same folder again only brings in what’s new.":"コミックの大きなフォルダの追加がずっと速くなり、同じフォルダをもう一度追加すると新しいものだけが入ります。",
+"Everything in that folder is already in your library.":"そのフォルダの中身はすべてライブラリにあります。"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",
@@ -752,5 +755,9 @@ patterns:{
 "Left out {n} other files (pictures, notes and the like).":"ほかのファイル{}件(画像やメモなど)は除外しました。",
 // ── 2.3.0 fixes
 "Left out the audiobook in “{}”: it’s in {n} parts, and Storytime plays audiobooks that are one file (like M4B). Join the parts into one file to add it.":"「{}」のオーディオブックは除外しました。{}個のファイルに分かれていますが、Storytimeは1つのファイル(M4Bなど)のオーディオブックを再生します。追加するには1つのファイルにまとめてください。",
-"Left out {n} audiobooks that are in parts: Storytime plays audiobooks that are one file (like M4B). Join each one’s parts into one file to add it.":"分割された{}件のオーディオブックを除外しました。Storytimeは1つのファイル(M4Bなど)のオーディオブックを再生します。追加するにはそれぞれ1つのファイルにまとめてください。"
+"Left out {n} audiobooks that are in parts: Storytime plays audiobooks that are one file (like M4B). Join each one’s parts into one file to add it.":"分割された{}件のオーディオブックを除外しました。Storytimeは1つのファイル(M4Bなど)のオーディオブックを再生します。追加するにはそれぞれ1つのファイルにまとめてください。",
+// ── 2.3.1
+"Everything in “{}” is already in your library.":"「{}」の中身はすべてライブラリにあります。",
+"Adding {n} new from “{}” ({n} already in your library)…":"「{2}」から新しい{1}件を追加しています(ライブラリにあるもの{3}件)…",
+"Adding {n} new from the folder ({n} already in your library)…":"フォルダから新しい{1}件を追加しています(ライブラリにあるもの{2}件)…"
 }};
