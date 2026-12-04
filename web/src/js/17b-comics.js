@@ -330,7 +330,10 @@ async function cvPanelsReady(dir){const cv=RD.cv;if(!cvPanelOn()||!cv.box)return
  if(!RD.cv||!cvPanelOn())return;cvShowPanel(dir<0?cvPanelList().length-1:0,false)}
 function cvPanelStep(d){const cv=RD.cv;if(!cvPanelOn()||cv.pi==null)return false;
  const n=cvPanelList().length,k=cv.pi+d;if(k<0||k>=n)return false;cvShowPanel(k);return true}
-function cvSetPanel(on){RS.cpanel=!!on;rdSaveSettings();const cv=RD.cv;if(!cv)return;
+function cvSetPanel(on){RS.cpanel=!!on;
+ // panels are zoomed from the whole page, so panel view fits the page (from Fit width or Actual size too)
+ if(on&&cvFit()!=='page'){RS.cfit='page';if(typeof rdRenderSettings==='function')rdRenderSettings()}
+ rdSaveSettings();const cv=RD.cv;if(!cv)return;
  $('rdPanels').setAttribute('aria-pressed',String(!!on));
  // the layout changes with it (panel view shows one page at a time), so the page is drawn again
  cv.pi=null;cv.el.classList.remove('panelled');{const m=cv.el.querySelector('.cvmask');if(m)m.remove()}cvResetZoom(true);cvBuild(true)}

@@ -1226,6 +1226,7 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Content-Type", ct)
         self.send_header("Content-Length", str(n))
         self.send_header("Accept-Ranges", "bytes")
+        self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Cache-Control", cache)
         if code == 206:
             self.send_header("Content-Range", "bytes %d-%d/%d" % (start, end, size))
@@ -1312,6 +1313,8 @@ class H(BaseHTTPRequestHandler):
             meta = fp + ".type"
             if os.path.exists(meta):
                 ct = open(meta).read().strip() or ct
+            if re.search(r"html|xml|svg|javascript|ecmascript|multipart", ct, re.I):
+                ct = "application/octet-stream"   # a stored file is never a page of this app: nothing in it runs here
             return self._send_file(fp, ct, "max-age=31536000, immutable")
             return
         if not self._api_ok():
@@ -2237,6 +2240,8 @@ def away_set(req):
             save_phone()
         away_stop()
     if pw:
+        if AWAY.get("pw") and not pin_ok(AWAY["pw"], pw):
+            AWAY["secret"] = ""    # a new password signs out every device that used the old one
         AWAY["pw"] = pin_hash(pw)
         SIGNIN_FAILS.update(n=0, until=0)
     AWAY.update(on=True, mode=mode)

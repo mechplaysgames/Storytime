@@ -20,7 +20,8 @@ async function whoStart(){
  WHO={...WHO,...r.j};
  if(WHO.on&&!WHO.me){showWho(true);return new Promise(()=>{})} // choosing reloads the page
  const me=WHO.on?WHO.me:'main';
- if(me!==whoStored()){whoStore(me);location.reload();return new Promise(()=>{})}
+ // (only when the choice could be kept: with this browser's storage blocked, reloading would never end)
+ if(me!==whoStored()){whoStore(me);if(whoStored()===me){location.reload();return new Promise(()=>{})}}
  applyWho();
 }
 function applyWho(){

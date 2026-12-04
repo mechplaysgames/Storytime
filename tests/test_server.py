@@ -110,6 +110,16 @@ class ServerTest(unittest.TestCase):
         r, body = self.get("/_blob/" + bid, {"Cookie": self.cookie, "Range": "bytes=%d-" % len(data)})
         self.assertEqual(r.status, 416)
 
+    def test_stored_files_never_run_as_pages(self):
+        h = {"Cookie": self.cookie, "X-Storytime": "1", "Content-Type": "text/html"}
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        c.request("POST", "/_blob", body=b"<script>alert(1)</script>", headers=h)
+        bid = json.loads(c.getresponse().read())["id"]
+        c.close()
+        r, _ = self.get("/_blob/" + bid, {"Cookie": self.cookie})
+        self.assertEqual(r.getheader("Content-Type"), "application/octet-stream")
+        self.assertEqual(r.getheader("X-Content-Type-Options"), "nosniff")
+
     def api(self, method, path, body=None):
         c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
         c.request(method, path, body=json.dumps(body) if body is not None else None,

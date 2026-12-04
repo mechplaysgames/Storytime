@@ -607,7 +607,10 @@ strings:{
 "Looking through the folder…":"正在查看文件夹…",
 "That folder couldn’t be read.":"无法读取该文件夹。",
 "Left out 1 other file (a picture, a note or the like).":"已跳过另外 1 个文件(图片、笔记之类)。",
-"Add a whole folder at once: drag it onto Storytime, or use More → Add a folder. Comics in a series folder get their series from the folder’s name.":"一次添加整个文件夹:把它拖到 Storytime 上,或使用 更多 → 添加文件夹。系列文件夹中的漫画会从文件夹名获得系列名。"
+"Add a whole folder at once: drag it onto Storytime, or use More → Add a folder. Comics in a series folder get their series from the folder’s name.":"一次添加整个文件夹:把它拖到 Storytime 上,或使用 更多 → 添加文件夹。系列文件夹中的漫画会从文件夹名获得系列名。",
+// ── 2.3.0 fixes
+"Storytime can’t open a folder dragged in from there. Use More → Add a folder to pick it, or move it into Downloads first.":"Storytime 无法打开从那里拖入的文件夹。请使用 更多 → 添加文件夹 来选择它,或先把它移到“下载”中。",
+"That folder couldn’t be read. Try More → Add a folder to pick it instead.":"无法读取该文件夹。请改用 更多 → 添加文件夹 来选择它。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",
@@ -746,5 +749,8 @@ patterns:{
 "Adding {n} from “{}”…":"正在从“{2}”添加 {1} 个…",
 "Adding {n} from the folder…":"正在从文件夹添加 {} 个…",
 "Only the first {n} files in the folder were looked at.":"只查看了文件夹中的前 {} 个文件。",
-"Left out {n} other files (pictures, notes and the like).":"已跳过另外 {} 个文件(图片、笔记之类)。"
+"Left out {n} other files (pictures, notes and the like).":"已跳过另外 {} 个文件(图片、笔记之类)。",
+// ── 2.3.0 fixes
+"Left out the audiobook in “{}”: it’s in {n} parts, and Storytime plays audiobooks that are one file (like M4B). Join the parts into one file to add it.":"已跳过“{}”中的有声书:它分为 {} 个部分,而 Storytime 播放的是单个文件的有声书(如 M4B)。把各部分合并成一个文件即可添加。",
+"Left out {n} audiobooks that are in parts: Storytime plays audiobooks that are one file (like M4B). Join each one’s parts into one file to add it.":"已跳过 {} 本分成多个部分的有声书:Storytime 播放的是单个文件的有声书(如 M4B)。把每本的各部分合并成一个文件即可添加。"
 }};

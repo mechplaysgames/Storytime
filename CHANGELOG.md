@@ -10,6 +10,11 @@ Comics in order, panel by panel, and whole folders at once.
 - **Page preview:** dragging the page slider in a comic or PDF shows the page you'd land on.
 - **Whole folders:** drag a folder onto Storytime, or use More → **Add a folder**, and every book, comic and audiobook in it and its folders is added, in name order (issue 2 before issue 10). Comics take their series and year from the folder they're in (`Saga (2012)/001.cbz` is Saga #1, and `Saga/Vol 2/003.cbz` keeps the volume), and files like `Issue 02.cbz` or `Chapter 5.cbz` get their number. Readme and notes files, pictures and hidden folders are left out, and books you already have are skipped.
 - Fixed: in Covers view, the Read button and progress badges were hidden behind cover pictures.
+- Fixed: turning on panel view in Fit width or Actual size did nothing; it now switches to Fit page (and choosing Fit width turns panel view off).
+- Fixed: looking up a large batch of new comics could run into Comic Vine's or Metron's limits and stop for good. Lookups now keep an even pace, and when a site says to slow down they wait a quarter of an hour and carry on where they stopped.
+- Away from home: changing the library password now signs out every device that signed in with the old one.
+- Book files are never served as web pages or scripts, whatever type they were stored with.
+- Fixed: with profiles on, a browser that blocks storage could keep reloading the page.
 
 ## 2.2.0 (December 4, 2026)
 

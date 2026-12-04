@@ -439,6 +439,20 @@ async def main(url, home):
         await pg.keyboard.press("v")
         await pg.wait_for_timeout(500)
         check(await pg.is_hidden("#rdPanelInfo") and await pg.evaluate(zoom) == 1, "V turns panel view off")
+        await pg.click("#rdAa")
+        await pg.click("[data-cfit=width]")
+        await pg.click("#rdAa")
+        await pg.wait_for_timeout(400)
+        await pg.keyboard.press("v")
+        await pg.wait_for_function("/Panel 1 of/.test(document.getElementById('rdPanelInfo').textContent)", timeout=8000)
+        await pg.click("#rdAa")
+        check(await pg.get_attribute("[data-cfit=page]", "aria-pressed") == "true",
+              "panel view from Fit width switches to Fit page, so it works")
+        await pg.click("[data-cfit=width]")
+        await pg.click("#rdAa")
+        await pg.wait_for_timeout(400)
+        check(await pg.is_hidden("#rdPanelInfo") and await pg.evaluate("document.getElementById('rdPanels').getAttribute('aria-pressed')") == "false",
+              "and Fit width turns panel view off")
         await pg.keyboard.press("Escape")
         await pg.wait_for_timeout(400)
         await pg.click("#cserBack")
@@ -466,6 +480,10 @@ async def main(url, home):
             f.write(png(10, 10, 1))
         with open(os.path.join(top, ".hidden", "x.epub"), "wb") as f:
             f.write(b"not really")
+        os.makedirs(os.path.join(top, "An Audiobook in Parts"))
+        for n in (1, 2, 3):   # one audiobook in three files: left out, not three audiobooks
+            with open(os.path.join(top, "An Audiobook in Parts", "%02d - Chapter.mp3" % n), "wb") as f:
+                f.write(b"ID3" + b"\0" * 64)
         before = await pg.evaluate("(async()=>(await (await claude.use('db')).collection('books').get()).docs.length)()")
         await pg.evaluate("document.getElementById('moreMenu').open=true;0")
         check(await pg.is_visible("#ebDirMi"), "More has Add a folder")
@@ -480,7 +498,7 @@ async def main(url, home):
             await pg.wait_for_timeout(500)
         check(got["inv"] == [[1, 2003, "Comic"], [2, 2003, "Comic"], [10, 2003, "Comic"]],
               "Add a folder brings in every comic in its folders, with the series and year from the folder's name and the issue from the file's (%s)" % got)
-        check(got["nov"] >= 1 and got["n"] - before == 4, "…and the book beside them, but not the readme, the picture or the hidden folder (%d added)" % (got["n"] - before))
+        check(got["nov"] >= 1 and got["n"] - before == 4, "…and the book beside them, but not the readme, the picture, the hidden folder or an audiobook in parts (%d added)" % (got["n"] - before))
         # dropping a folder: the same, through the folder entries a drop gives
         dropped = await pg.evaluate("""(async()=>{
           const f=(name,size)=>({isFile:true,isDirectory:false,name,file:(ok)=>ok(new File([new Uint8Array(size)],name))});

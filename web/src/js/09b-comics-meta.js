@@ -118,17 +118,23 @@ function cdbFields(d){
   author:d.writers.join(', '),publisher:d.publisher,year:d.year,pages:d.pages||null,notes:d.summary,genre:d.genre||''}}
 
 /* ---- new comics: filled in on their own when the match is clear ---- */
-const cdbQueue=[];let cdbRunning=false;
-function cdbAuto(id){if(!cdbOK())return;if(!cdbQueue.includes(id))cdbQueue.push(id);setTimeout(()=>{if(!cdbRunning)cdbRun()},1500)}
+const cdbQueue=[];let cdbRunning=false,cdbPause=0,cdbTimer=0;
+// a big folder of comics is looked up one at a time at the pace the sites ask for; told to slow down,
+// it waits a quarter of an hour and carries on where it stopped
+function cdbAuto(id){if(!cdbOK())return;if(!cdbQueue.includes(id))cdbQueue.push(id);cdbLater(1500)}
+function cdbLater(ms){clearTimeout(cdbTimer);cdbTimer=setTimeout(()=>{if(!cdbRunning)cdbRun()},Math.max(ms,cdbPause-Date.now()))}
 async function cdbRun(){
- if(cdbRunning||!cdbOK())return;cdbRunning=true;let n=0,t='';
+ if(cdbRunning||!cdbOK())return;if(Date.now()<cdbPause){cdbLater(0);return}
+ cdbRunning=true;let n=0,t='';
+ const wait=src=>new Promise(r=>setTimeout(r,src==='metron'?3200:1500)); // both sites ask for an unhurried pace
+ const stop=(id,e)=>{if(e.code==='rate'){cdbQueue.unshift(id);cdbPause=Date.now()+15*60000;cdbLater(0)}else cdbQueue.length=0}; // a wrong key: nothing more to try
  try{while(cdbQueue.length){
   const id=cdbQueue.shift(),b=books.get(id);if(!b||!b.series)continue;
-  let list;try{list=await cdbSearch({series:b.series,number:b.seriesN!=null?String(b.seriesN):null,year:b.year})}catch(e){if(e&&e.code)break;continue}
+  let list;try{list=await cdbSearch({series:b.series,number:b.seriesN!=null?String(b.seriesN):null,year:b.year})}catch(e){if(e&&e.code){stop(id,e);break}await wait();continue}
   const top=list[0],next=list[1];
   // only a clear match: the same series and issue, and no second one just as likely
-  if(!top||top.score<8||(next&&next.score>=top.score&&(next.year!==top.year)))continue;
-  let d;try{d=await cdbDetails(top)}catch(e){if(e&&e.code)break;continue}
+  if(!top||top.score<8||(next&&next.score>=top.score&&(next.year!==top.year))){await wait(top&&top.src);continue}
+  let d;try{d=await cdbDetails(top)}catch(e){if(e&&e.code){stop(id,e);break}await wait(top.src);continue}
   const cur=books.get(id);if(!cur)continue;
   const f=cdbFields(d),nb={...cur};
   for(const k of ['author','publisher','year','pages','genre'])if(f[k]&&!nb[k])nb[k]=f[k];
@@ -136,7 +142,7 @@ async function cdbRun(){
   if(d.title&&normT(cur.title)===normT(comicTitle({series:cur.series,number:cur.seriesN!=null?String(cur.seriesN):null})))nb.title=f.title;
   if(!nb.cover&&assets&&d.image){try{const bl=await cdbImage(d.image);if(bl){nb.cover=(await assets.upload(await toCoverBlob(bl),{type:'image/jpeg'})).id}}catch(e){}}
   try{await put(id,clean(nb));n++;t=nb.title}catch(e){break}
-  await new Promise(r=>setTimeout(r,d.src==='cv'?1500:3200)); // both sites ask for an unhurried pace
+  await wait(d.src);
  }}finally{cdbRunning=false}
  if(n)quietToast(n===1?`Filled in details for “${t}” from the comic database.`:`Filled in details for ${n} comics from the comic databases.`)}
 

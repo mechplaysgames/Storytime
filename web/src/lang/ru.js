@@ -608,7 +608,10 @@ strings:{
 "Looking through the folder…":"Просматриваю папку…",
 "That folder couldn’t be read.":"Не удалось прочитать эту папку.",
 "Left out 1 other file (a picture, a note or the like).":"Пропущен 1 другой файл (картинка, заметка или что-то подобное).",
-"Add a whole folder at once: drag it onto Storytime, or use More → Add a folder. Comics in a series folder get their series from the folder’s name.":"Добавляйте целую папку сразу: перетащите её в Storytime или выберите Ещё → Добавить папку. Комиксы в папке серии получают название серии из имени папки."
+"Add a whole folder at once: drag it onto Storytime, or use More → Add a folder. Comics in a series folder get their series from the folder’s name.":"Добавляйте целую папку сразу: перетащите её в Storytime или выберите Ещё → Добавить папку. Комиксы в папке серии получают название серии из имени папки.",
+// ── 2.3.0 fixes
+"Storytime can’t open a folder dragged in from there. Use More → Add a folder to pick it, or move it into Downloads first.":"Storytime не может открыть папку, перетащенную оттуда. Выберите её через Ещё → Добавить папку или сначала переместите в «Загрузки».",
+"That folder couldn’t be read. Try More → Add a folder to pick it instead.":"Не удалось прочитать эту папку. Попробуйте выбрать её через Ещё → Добавить папку."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
@@ -747,5 +750,8 @@ patterns:{
 "Adding {n} from “{}”…":"Добавляю {} из «{}»…",
 "Adding {n} from the folder…":"Добавляю {} из папки…",
 "Only the first {n} files in the folder were looked at.":"Просмотрены только первые {} файлов в папке.",
-"Left out {n} other files (pictures, notes and the like).":"Пропущено других файлов: {} (картинки, заметки и подобное)."
+"Left out {n} other files (pictures, notes and the like).":"Пропущено других файлов: {} (картинки, заметки и подобное).",
+// ── 2.3.0 fixes
+"Left out the audiobook in “{}”: it’s in {n} parts, and Storytime plays audiobooks that are one file (like M4B). Join the parts into one file to add it.":"Аудиокнига в «{}» пропущена: она состоит из {} частей, а Storytime воспроизводит аудиокниги одним файлом (например, M4B). Объедините части в один файл, чтобы добавить её.",
+"Left out {n} audiobooks that are in parts: Storytime plays audiobooks that are one file (like M4B). Join each one’s parts into one file to add it.":"Пропущено аудиокниг из нескольких частей: {}. Storytime воспроизводит аудиокниги одним файлом (например, M4B). Объедините части каждой в один файл, чтобы добавить её."
 }};

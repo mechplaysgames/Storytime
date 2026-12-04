@@ -59,6 +59,9 @@ var (
 	ext        int    // goes up whenever db.json was changed by something else (another computer, via sync)
 )
 
+// kinds of file a browser would run as a page or script
+var activeType = regexp.MustCompile(`(?i)html|xml|svg|javascript|ecmascript|multipart`)
+
 func libPtr() string { return filepath.Join(dataDir, "library-folder") }
 
 func chooseLibDir() string {
@@ -957,7 +960,12 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		if t, err := os.ReadFile(filepath.Join(blobDir, id+".type")); err == nil && len(t) > 0 {
 			ct = strings.TrimSpace(string(t))
 		}
+		// a stored file is never a page of this app: nothing in it runs here
+		if activeType.MatchString(ct) {
+			ct = "application/octet-stream"
+		}
 		w.Header().Set("Content-Type", ct)
+		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Cache-Control", "max-age=31536000, immutable")
 		// streamed from disk: comics and PDFs can be hundreds of megabytes
 		http.ServeContent(w, r, "", st.ModTime(), f)

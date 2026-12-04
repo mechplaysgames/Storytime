@@ -607,7 +607,10 @@ strings:{
 "Looking through the folder…":"Map wordt doorzocht…",
 "That folder couldn’t be read.":"Die map kon niet worden gelezen.",
 "Left out 1 other file (a picture, a note or the like).":"1 ander bestand overgeslagen (een afbeelding, notitie of iets dergelijks).",
-"Add a whole folder at once: drag it onto Storytime, or use More → Add a folder. Comics in a series folder get their series from the folder’s name.":"Voeg een hele map in één keer toe: sleep hem naar Storytime, of gebruik Meer → Map toevoegen. Strips in een seriemap krijgen hun serie uit de mapnaam."
+"Add a whole folder at once: drag it onto Storytime, or use More → Add a folder. Comics in a series folder get their series from the folder’s name.":"Voeg een hele map in één keer toe: sleep hem naar Storytime, of gebruik Meer → Map toevoegen. Strips in een seriemap krijgen hun serie uit de mapnaam.",
+// ── 2.3.0 fixes
+"Storytime can’t open a folder dragged in from there. Use More → Add a folder to pick it, or move it into Downloads first.":"Storytime kan een map die van daar is gesleept niet openen. Gebruik Meer → Map toevoegen om hem te kiezen, of zet hem eerst in Downloads.",
+"That folder couldn’t be read. Try More → Add a folder to pick it instead.":"Die map kon niet worden gelezen. Probeer Meer → Map toevoegen om hem te kiezen."
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",
@@ -746,5 +749,8 @@ patterns:{
 "Adding {n} from “{}”…":"{} toevoegen uit ‘{}’…",
 "Adding {n} from the folder…":"{} toevoegen uit de map…",
 "Only the first {n} files in the folder were looked at.":"Alleen de eerste {} bestanden in de map zijn bekeken.",
-"Left out {n} other files (pictures, notes and the like).":"{} andere bestanden overgeslagen (afbeeldingen, notities en dergelijke)."
+"Left out {n} other files (pictures, notes and the like).":"{} andere bestanden overgeslagen (afbeeldingen, notities en dergelijke).",
+// ── 2.3.0 fixes
+"Left out the audiobook in “{}”: it’s in {n} parts, and Storytime plays audiobooks that are one file (like M4B). Join the parts into one file to add it.":"Het luisterboek in ‘{}’ is overgeslagen: het bestaat uit {} delen, en Storytime speelt luisterboeken die één bestand zijn (zoals M4B). Voeg de delen samen tot één bestand om het toe te voegen.",
+"Left out {n} audiobooks that are in parts: Storytime plays audiobooks that are one file (like M4B). Join each one’s parts into one file to add it.":"{} luisterboeken in delen zijn overgeslagen: Storytime speelt luisterboeken die één bestand zijn (zoals M4B). Voeg de delen van elk samen tot één bestand om het toe te voegen."
 }};

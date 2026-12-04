@@ -607,7 +607,10 @@ strings:{
 "Looking through the folder…":"Controllo della cartella…",
 "That folder couldn’t be read.":"Impossibile leggere quella cartella.",
 "Left out 1 other file (a picture, a note or the like).":"Escluso 1 altro file (un’immagine, una nota o simili).",
-"Add a whole folder at once: drag it onto Storytime, or use More → Add a folder. Comics in a series folder get their series from the folder’s name.":"Aggiungi un’intera cartella in una volta: trascinala su Storytime o usa Altro → Aggiungi una cartella. I fumetti in una cartella di serie prendono la serie dal nome della cartella."
+"Add a whole folder at once: drag it onto Storytime, or use More → Add a folder. Comics in a series folder get their series from the folder’s name.":"Aggiungi un’intera cartella in una volta: trascinala su Storytime o usa Altro → Aggiungi una cartella. I fumetti in una cartella di serie prendono la serie dal nome della cartella.",
+// ── 2.3.0 fixes
+"Storytime can’t open a folder dragged in from there. Use More → Add a folder to pick it, or move it into Downloads first.":"Storytime non può aprire una cartella trascinata da lì. Usa Altro → Aggiungi una cartella per sceglierla, o spostala prima in Download.",
+"That folder couldn’t be read. Try More → Add a folder to pick it instead.":"Impossibile leggere quella cartella. Prova Altro → Aggiungi una cartella per sceglierla."
 },
 patterns:{
 "{n}nd read":"{}ª lettura","{n}rd read":"{}ª lettura","{n}th read":"{}ª lettura","{n}st read":"{}ª lettura","right on pace · {n} to go":"in pari col ritmo · ne mancano {}","{n} short":"ne mancano {}","Reading goal for {n}:":"Obiettivo di lettura per il {}:","Books to read in {n}":"Libri da leggere nel {}",
@@ -746,5 +749,8 @@ patterns:{
 "Adding {n} from “{}”…":"Aggiunta di {} da «{}»…",
 "Adding {n} from the folder…":"Aggiunta di {} dalla cartella…",
 "Only the first {n} files in the folder were looked at.":"Sono stati controllati solo i primi {} file della cartella.",
-"Left out {n} other files (pictures, notes and the like).":"Esclusi altri {} file (immagini, note e simili)."
+"Left out {n} other files (pictures, notes and the like).":"Esclusi altri {} file (immagini, note e simili).",
+// ── 2.3.0 fixes
+"Left out the audiobook in “{}”: it’s in {n} parts, and Storytime plays audiobooks that are one file (like M4B). Join the parts into one file to add it.":"Escluso l’audiolibro in «{}»: è diviso in {} parti, e Storytime riproduce audiolibri in un solo file (come M4B). Unisci le parti in un file per aggiungerlo.",
+"Left out {n} audiobooks that are in parts: Storytime plays audiobooks that are one file (like M4B). Join each one’s parts into one file to add it.":"Esclusi {} audiolibri divisi in parti: Storytime riproduce audiolibri in un solo file (come M4B). Unisci le parti di ciascuno in un file per aggiungerlo."
 }};

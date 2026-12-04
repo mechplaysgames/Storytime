@@ -666,6 +666,9 @@ func awaySet(raw []byte) (int, map[string]any) { // call with awayMu held
 		awayStop()
 	}
 	if req.Password != "" {
+		if away.Pw != nil && !pinOK(away.Pw, req.Password) {
+			away.Secret = "" // a new password signs out every device that used the old one
+		}
 		away.Pw = pinHash(req.Password)
 		signinFails.n, signinFails.until = 0, time.Time{}
 	}

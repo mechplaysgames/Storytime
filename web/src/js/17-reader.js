@@ -893,7 +893,7 @@ $('rdSet').addEventListener('click',e=>{
  if(t.dataset.font){rdSet('font',t.dataset.font,true);rdRenderSettings();return}
  if(t.dataset.tap){rdSet('tap',t.dataset.tap);rdRenderSettings();return}
  if(t.dataset.cl){RS.clayout=t.dataset.cl;rdSaveSettings();if(RD.cv)cvBuild(true);rdRenderSettings();return}
- if(t.dataset.cfit){RS.cfit=t.dataset.cfit;rdSaveSettings();if(RD.cv)cvBuild(true);rdRenderSettings();return}
+ if(t.dataset.cfit){RS.cfit=t.dataset.cfit;if(RS.cfit!=='page'&&RS.cpanel){RS.cpanel=false;$('rdPanels').setAttribute('aria-pressed','false');if(RD.cv){RD.cv.pi=null;RD.cv.el.classList.remove('panelled');RD.cv.el.querySelector('.cvmask')?.remove()}}rdSaveSettings();if(RD.cv)cvBuild(true);rdRenderSettings();return}
  if(t.dataset.cbg){RS.cbg=t.dataset.cbg;rdSaveSettings();if(RD.cv)RD.cv.el.dataset.bg=RS.cbg;rdRenderSettings();return}
  if(t.dataset.rtl){if(RD.cv){cvSetBookPref('rtl',t.dataset.rtl==='1');cvBuild(true)}rdRenderSettings();return}
  if(t.dataset.pair){if(RD.cv){cvSetBookPref('pair',t.dataset.pair==='1');cvBuild(true)}rdRenderSettings();return}

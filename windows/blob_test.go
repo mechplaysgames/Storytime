@@ -57,3 +57,30 @@ func TestLargeBookFile(t *testing.T) {
 }
 
 func cookieFor() *http.Cookie { return &http.Cookie{Name: cookieName(), Value: token} }
+
+// a stored file is never served as a page that could run in Storytime's own window
+func TestStoredFilesNeverRunAsPages(t *testing.T) {
+	dataDir = t.TempDir()
+	blobDir = filepath.Join(dataDir, "blobs")
+	os.MkdirAll(blobDir, 0o700)
+	token = "tok"
+	port = 47811
+	host := "127.0.0.1:47811"
+	r := httptest.NewRequest("POST", "http://127.0.0.1/_blob", bytes.NewReader([]byte("<script>alert(1)</script>")))
+	r.Host = host
+	r.Header.Set("X-Storytime", "1")
+	r.Header.Set("Content-Type", "text/html")
+	r.AddCookie(cookieFor())
+	w := httptest.NewRecorder()
+	handler(w, r)
+	var out struct{ ID string }
+	json.Unmarshal(w.Body.Bytes(), &out)
+	g := httptest.NewRequest("GET", "http://127.0.0.1/_blob/"+out.ID, nil)
+	g.Host = host
+	g.AddCookie(cookieFor())
+	w = httptest.NewRecorder()
+	handler(w, g)
+	if ct := w.Header().Get("Content-Type"); ct != "application/octet-stream" || w.Header().Get("X-Content-Type-Options") != "nosniff" {
+		t.Fatalf("served as %q", ct)
+	}
+}

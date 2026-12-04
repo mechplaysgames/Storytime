@@ -382,17 +382,17 @@ const FOLDER_MAX=2000;
 const relPath=f=>f&&(f.stPath||f.webkitRelativePath)||'';
 // the files under dropped folders (a plain function, so the tests can give it folders of their own)
 function folderFiles(ents){return (async()=>{
- const out=[];let more=false;
+ const out=[];let more=false,failed=0;
  const walk=async(ent,path)=>{
   if(out.length>=FOLDER_MAX){more=true;return}
   if(!ent||/^\./.test(ent.name)||ent.name==='__MACOSX')return;
-  if(ent.isFile){const f=await new Promise((res,rej)=>ent.file(res,rej)).catch(()=>null);
+  if(ent.isFile){const f=await new Promise((res,rej)=>ent.file(res,rej)).catch(()=>null);if(!f)failed++;
    if(f){try{Object.defineProperty(f,'stPath',{value:path+(f.name||ent.name)})}catch(e){}out.push(f)}return}
   if(!ent.isDirectory)return;
   const rd=ent.createReader();let batch;
-  do{batch=await new Promise((res,rej)=>rd.readEntries(res,rej)).catch(()=>[]);for(const c of batch)await walk(c,path+ent.name+'/')}while(batch.length&&out.length<FOLDER_MAX)};
+  do{batch=await new Promise((res,rej)=>rd.readEntries(res,rej)).catch(()=>{failed++;return []});for(const c of batch)await walk(c,path+ent.name+'/')}while(batch.length&&out.length<FOLDER_MAX)};
  for(const e of ents)await walk(e,'');
- return {files:out,more}})()}
+ return {files:out,more,failed}})()}
 function folderName(files){const p=relPath(files[0]);return p.includes('/')?p.split('/')[0]:''}
 async function addFolder(files,more){
  if(!canEdit){toast('Only people who can edit this library can add books.');return}
@@ -400,15 +400,24 @@ async function addFolder(files,more){
  // a readme or notes file beside the comics isn't a book
  const note=f=>/\.txt$/i.test(f.name)&&(/^(read[ _-]?me|license|licence|notes?|info|changelog|credits|comicinfo|scanner|release)\b/i.test(f.name)||f.size<1500);
  const fs=files.filter(f=>(EB_RE.test(f.name)||/^audio\//.test(f.type))&&!note(f)&&!/(^|\/)(\.|__MACOSX\/)/.test(relPath(f))).sort((a,b)=>relPath(a).localeCompare(relPath(b),undefined,{numeric:true,sensitivity:'base'}));
- if(!fs.length){toast(name?`No books, comics or audiobooks in “${name}”.`:'No books, comics or audiobooks in that folder.');return}
+ // an audiobook in parts (a folder of numbered MP3s) would come in as dozens of books: Storytime plays
+ // audiobooks that are one file, so those folders are left out and named
+ const dirOf=f=>relPath(f).split('/').slice(0,-1).join('/'),byDir=new Map();
+ for(const f of fs)if(fileKind(f)==='audio'&&!/\.m4b$/i.test(f.name)){const d=dirOf(f);(byDir.get(d)||byDir.set(d,[]).get(d)).push(f)}
+ const parted=[...byDir].filter(([,g])=>g.length>=2&&g.filter(f=>/\d/.test(f.name.replace(/\.[^.]+$/,''))).length>=g.length*0.6);
+ const partSet=new Set(parted.flatMap(([,g])=>g));
+ if(partSet.size){for(let i=fs.length-1;i>=0;i--)if(partSet.has(fs[i]))fs.splice(i,1)}
+ const partMsg=parted.length?(parted.length===1?`Left out the audiobook in “${parted[0][0].split('/').pop()||name}”: it’s in ${parted[0][1].length} parts, and Storytime plays audiobooks that are one file (like M4B). Join the parts into one file to add it.`:`Left out ${parted.length} audiobooks that are in parts: Storytime plays audiobooks that are one file (like M4B). Join each one’s parts into one file to add it.`):'';
+ if(!fs.length){toast(partMsg||(name?`No books, comics or audiobooks in “${name}”.`:'No books, comics or audiobooks in that folder.'));return}
  toast(name?`Adding ${fs.length} from “${name}”…`:`Adding ${fs.length} from the folder…`);
  await new Promise(r=>setTimeout(r,600));
  await addEbooks(fs);
- const skipped=files.length-fs.length;
+ const skipped=files.length-fs.length-partSet.size;
  const later=[];
+ if(partMsg)later.push(partMsg);
  if(more)later.push(`Only the first ${FOLDER_MAX} files in the folder were looked at.`);
  if(skipped>0)later.push(skipped===1?'Left out 1 other file (a picture, a note or the like).':`Left out ${skipped} other files (pictures, notes and the like).`);
- later.forEach((m,i)=>setTimeout(()=>quietToast(m),11000+i*6000))}
+ later.forEach((m,i)=>setTimeout(()=>toast(m),11000+i*6000))}
 $('ebDir').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';$('moreMenu').open=false;if(fs.length)await addFolder(fs,false)});
 // drag ebook files anywhere onto the page
 let dragDepth=0;
@@ -421,7 +430,7 @@ addEventListener('drop',e=>{if(!hasFiles(e))return;dragDepth=0;$('dropzone').hid
  // a folder (or several): everything in them; its entries have to be taken now, before the drop is over
  {const ents=[...(e.dataTransfer.items||[])].map(i=>i.kind==='file'&&i.webkitGetAsEntry?i.webkitGetAsEntry():null).filter(Boolean);
   if(ents.some(x=>x.isDirectory)&&!$('m').classList.contains('on')){e.preventDefault();e.stopPropagation();
-   toast('Looking through the folder…');folderFiles(ents).then(r=>addFolder(r.files,r.more)).catch(()=>toast('That folder couldn’t be read.'));return}}
+   toast('Looking through the folder…');folderFiles(ents).then(r=>!r.files.length&&r.failed?toast(window.__STORYTIME_FLATPAK?'Storytime can’t open a folder dragged in from there. Use More → Add a folder to pick it, or move it into Downloads first.':'That folder couldn’t be read. Try More → Add a folder to pick it instead.'):addFolder(r.files,r.more)).catch(()=>toast('That folder couldn’t be read.'));return}}
  const fs=[...e.dataTransfer.files];const eb=fs.filter(f=>EB_RE.test(f.name));
  if(!eb.length){if(!e.target.closest||!e.target.closest('#cvPrev,#covDrop')){e.preventDefault();
    const imgs=fs.filter(f=>/^image\//.test(f.type));if(imgs.length&&canEdit&&!$('m').classList.contains('on')){e.stopPropagation();if($('cov').classList.contains('on'))addCoverFiles(imgs);else openCovers(imgs)}}

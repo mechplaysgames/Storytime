@@ -607,7 +607,10 @@ strings:{
 "Looking through the folder…":"폴더를 살펴보는 중…",
 "That folder couldn’t be read.":"그 폴더를 읽을 수 없습니다.",
 "Left out 1 other file (a picture, a note or the like).":"다른 파일 1개(사진, 메모 등)는 제외했습니다.",
-"Add a whole folder at once: drag it onto Storytime, or use More → Add a folder. Comics in a series folder get their series from the folder’s name.":"폴더 전체를 한 번에 추가: Storytime으로 끌어다 놓거나 더 보기 → 폴더 추가를 사용하세요. 시리즈 폴더에 있는 만화는 폴더 이름에서 시리즈를 가져옵니다."
+"Add a whole folder at once: drag it onto Storytime, or use More → Add a folder. Comics in a series folder get their series from the folder’s name.":"폴더 전체를 한 번에 추가: Storytime으로 끌어다 놓거나 더 보기 → 폴더 추가를 사용하세요. 시리즈 폴더에 있는 만화는 폴더 이름에서 시리즈를 가져옵니다.",
+// ── 2.3.0 fixes
+"Storytime can’t open a folder dragged in from there. Use More → Add a folder to pick it, or move it into Downloads first.":"그곳에서 끌어온 폴더는 Storytime에서 열 수 없습니다. 더 보기 → 폴더 추가로 고르거나 먼저 다운로드로 옮기세요.",
+"That folder couldn’t be read. Try More → Add a folder to pick it instead.":"그 폴더를 읽을 수 없습니다. 대신 더 보기 → 폴더 추가로 골라 보세요."
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",
@@ -746,5 +749,8 @@ patterns:{
 "Adding {n} from “{}”…":"“{2}”에서 {1}개 추가하는 중…",
 "Adding {n} from the folder…":"폴더에서 {}개 추가하는 중…",
 "Only the first {n} files in the folder were looked at.":"폴더의 처음 {}개 파일만 살펴보았습니다.",
-"Left out {n} other files (pictures, notes and the like).":"다른 파일 {}개(사진, 메모 등)는 제외했습니다."
+"Left out {n} other files (pictures, notes and the like).":"다른 파일 {}개(사진, 메모 등)는 제외했습니다.",
+// ── 2.3.0 fixes
+"Left out the audiobook in “{}”: it’s in {n} parts, and Storytime plays audiobooks that are one file (like M4B). Join the parts into one file to add it.":"“{}”의 오디오북은 제외했습니다. {}개 파일로 나뉘어 있는데, Storytime은 하나의 파일(M4B 등)로 된 오디오북을 재생합니다. 추가하려면 하나의 파일로 합치세요.",
+"Left out {n} audiobooks that are in parts: Storytime plays audiobooks that are one file (like M4B). Join each one’s parts into one file to add it.":"여러 파일로 나뉜 오디오북 {}개를 제외했습니다. Storytime은 하나의 파일(M4B 등)로 된 오디오북을 재생합니다. 추가하려면 각각 하나의 파일로 합치세요."
 }};

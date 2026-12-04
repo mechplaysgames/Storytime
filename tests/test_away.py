@@ -177,10 +177,23 @@ class AwayTest(unittest.TestCase):
         sec = json.load(open(os.path.join(self.home, "storytime", "away.json")))["secret"]
         r, _ = self.away("GET", "/pair/" + sec, port)
         self.assertEqual(r.status, 302)
+        # saving the same password keeps devices signed in; a new one signs them all out
+        save = {"on": True, "mode": "domain", "domain": DOMAIN, "port": port}
+        self.assertEqual(self.api("POST", "/api/away", dict(save, password="correct horse"))[0], 200)
+        r, _ = self.away("GET", "/api/db", port, headers={"Cookie": cookie, "X-Storytime": "1"})
+        self.assertEqual(r.status, 200)
+        self.assertEqual(self.api("POST", "/api/away", dict(save, password="battery staple"))[0], 200)
+        r, _ = self.away("GET", "/api/db", port, headers={"Cookie": cookie, "X-Storytime": "1"})
+        self.assertEqual(r.status, 403)
+        r, _ = self.away("POST", "/signin", port, body="password=correct+horse", headers={"Content-Type": "application/x-www-form-urlencoded"})
+        self.assertEqual(r.status, 403)
+        r, _ = self.away("POST", "/signin", port, body="password=battery+staple", headers={"Content-Type": "application/x-www-form-urlencoded"})
+        self.assertEqual(r.status, 303)
+        cookie = r.getheader("Set-Cookie").split(";")[0]
         # repeated wrong passwords pause signing in, even with the right one
         for _ in range(5):
             self.away("POST", "/signin", port, body="password=nope", headers={"Content-Type": "application/x-www-form-urlencoded"})
-        r, _ = self.away("POST", "/signin", port, body="password=correct+horse", headers={"Content-Type": "application/x-www-form-urlencoded"})
+        r, _ = self.away("POST", "/signin", port, body="password=battery+staple", headers={"Content-Type": "application/x-www-form-urlencoded"})
         self.assertEqual(r.status, 429)
         # turning it off closes the door, and every device has to sign in again next time
         st, j = self.api("POST", "/api/away", {"on": False})
