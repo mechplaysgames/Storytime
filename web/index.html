@@ -1148,6 +1148,7 @@ body.listening .toast{z-index:70;bottom:20px}
        <button type="button" class="mi" id="scanBtn" role="menuitem">Scan barcodes<small>Hold books up to your camera</small></button>
        <button type="button" class="mi" id="importBtn" role="menuitem">Import a list<small>Goodreads, StoryGraph, Calibre, CSV</small></button>
        <label class="mi" id="ebHead" role="menuitem"><input type="file" id="ebMany" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,.txt,.cbz,.mp3,.m4b,.m4a,audio/mpeg,audio/mp4,application/epub+zip,application/pdf,application/x-mobipocket-ebook,text/plain" multiple hidden>Add ebook files<small>EPUB, PDF, Kindle</small></label>
+       <label class="mi" id="ebDirMi" role="menuitem"><input type="file" id="ebDir" webkitdirectory multiple hidden>Add a folder<small>Every book, comic and audiobook in it</small></label>
        <button type="button" class="mi" id="opdsBtn" role="menuitem" hidden>Free ebook catalogs<small>Project Gutenberg and your own</small></button>
        <button type="button" class="mi" id="cdbMenu" role="menuitem" hidden>Comic databases<small>Details and covers for comics</small></button>
        <button type="button" class="mi" id="absBtn" role="menuitem" hidden>Import from Audiobookshelf<small>Audiobooks and listening progress</small></button>
@@ -1805,7 +1806,7 @@ body.listening .toast{z-index:70;bottom:20px}
  <div class="row"><span class="hint" id="dayMsg"></span><button type="button" id="dayClose" style="margin-left:auto">Close</button></div>
 </div></div>
 
-<div class="dropzone" id="dropzone" hidden><div>Drop ebooks to add them — EPUB and text files are ready to read right away<br><span>EPUB · TXT · PDF · CBZ · Kindle · MP3 · M4B · or cover images: JPG · PNG</span></div></div>
+<div class="dropzone" id="dropzone" hidden><div>Drop ebooks, comics, audiobooks or a whole folder to add them<br><span>EPUB · TXT · PDF · CBZ · Kindle · MP3 · M4B · or cover images: JPG · PNG</span></div></div>
 
 <div class="dragbar" aria-hidden="true"></div>
 <div class="aud" id="aud" hidden role="dialog" aria-modal="true" aria-labelledby="audTitle">
@@ -2558,7 +2559,16 @@ strings:{
 // ── 2.3.0 news
 "Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"Los cómics se ordenan solos por serie y número, y cada serie es una pila en la vista de portadas: ábrela para ver sus números en orden, con el siguiente por leer.",
 "Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"Vista por viñetas para cómics (▦ en el lector, o V): una viñeta cada vez, ampliada para llenar la pantalla, encontrada en la página por sus calles.",
-"Dragging the page slider in a comic shows the page you’d land on.":"Al arrastrar la barra de páginas de un cómic se ve la página a la que llegarías."
+"Dragging the page slider in a comic shows the page you’d land on.":"Al arrastrar la barra de páginas de un cómic se ve la página a la que llegarías.",
+// ── 2.3.0 folders
+"Add a folder":"Añadir una carpeta",
+"Every book, comic and audiobook in it":"Todos los libros, cómics y audiolibros que contiene",
+"Drop ebooks, comics, audiobooks or a whole folder to add them":"Suelta libros electrónicos, cómics, audiolibros o una carpeta entera para añadirlos",
+"No books, comics or audiobooks in that folder.":"No hay libros, cómics ni audiolibros en esa carpeta.",
+"Looking through the folder…":"Revisando la carpeta…",
+"That folder couldn’t be read.":"No se pudo leer esa carpeta.",
+"Left out 1 other file (a picture, a note or the like).":"Se omitió 1 archivo más (una imagen, una nota o similar).",
+"Add a whole folder at once: drag it onto Storytime, or use More → Add a folder. Comics in a series folder get their series from the folder’s name.":"Añade una carpeta entera de una vez: arrástrala a Storytime o usa Más → Añadir una carpeta. Los cómics de una carpeta de serie toman la serie del nombre de la carpeta."
 },
 patterns:{
 "{n}nd read":"{}.ª lectura","{n}rd read":"{}.ª lectura","{n}th read":"{}.ª lectura","{n}st read":"{}.ª lectura","right on pace · {n} to go":"justo a tiempo · faltan {}","{n} short":"faltaron {}","Reading goal for {n}:":"Objetivo de lectura para {}:","Books to read in {n}":"Libros para leer en {}",
@@ -2691,8 +2701,13 @@ patterns:{
 "{n} issues · {n} read":"{} números · {} leídos",
 "{n} issue · {n} read":"{} número · {} leídos",
 "📖 Read {}":"📖 Leer {}",
-// ── 2.3.0 news
-
+// ── 2.3.0 news,
+// ── 2.3.0 folders
+"No books, comics or audiobooks in “{}”.":"No hay libros, cómics ni audiolibros en «{}».",
+"Adding {n} from “{}”…":"Añadiendo {} de «{}»…",
+"Adding {n} from the folder…":"Añadiendo {} de la carpeta…",
+"Only the first {n} files in the folder were looked at.":"Solo se revisaron los primeros {} archivos de la carpeta.",
+"Left out {n} other files (pictures, notes and the like).":"Se omitieron {} archivos más (imágenes, notas y similares)."
 }};
 // Russian. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -3295,7 +3310,16 @@ strings:{
 // ── 2.3.0 news
 "Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"Комиксы сами сортируются по серии и номеру, а каждая серия — стопка в режиме обложек: откройте её, чтобы увидеть выпуски по порядку и следующий к прочтению.",
 "Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"Просмотр по панелям для комиксов (▦ в читалке или V): по одной панели, во весь экран; панели находятся по просветам на странице.",
-"Dragging the page slider in a comic shows the page you’d land on.":"Если тянуть ползунок страниц в комиксе, видно страницу, на которую попадёте."
+"Dragging the page slider in a comic shows the page you’d land on.":"Если тянуть ползунок страниц в комиксе, видно страницу, на которую попадёте.",
+// ── 2.3.0 folders
+"Add a folder":"Добавить папку",
+"Every book, comic and audiobook in it":"Все книги, комиксы и аудиокниги в ней",
+"Drop ebooks, comics, audiobooks or a whole folder to add them":"Перетащите электронные книги, комиксы, аудиокниги или целую папку, чтобы добавить их",
+"No books, comics or audiobooks in that folder.":"В этой папке нет книг, комиксов или аудиокниг.",
+"Looking through the folder…":"Просматриваю папку…",
+"That folder couldn’t be read.":"Не удалось прочитать эту папку.",
+"Left out 1 other file (a picture, a note or the like).":"Пропущен 1 другой файл (картинка, заметка или что-то подобное).",
+"Add a whole folder at once: drag it onto Storytime, or use More → Add a folder. Comics in a series folder get their series from the folder’s name.":"Добавляйте целую папку сразу: перетащите её в Storytime или выберите Ещё → Добавить папку. Комиксы в папке серии получают название серии из имени папки."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
@@ -3428,8 +3452,13 @@ patterns:{
 "{n} issues · {n} read":"Выпусков: {} · прочитано: {}",
 "{n} issue · {n} read":"Выпусков: {} · прочитано: {}",
 "📖 Read {}":"📖 Читать {}",
-// ── 2.3.0 news
-
+// ── 2.3.0 news,
+// ── 2.3.0 folders
+"No books, comics or audiobooks in “{}”.":"В «{}» нет книг, комиксов или аудиокниг.",
+"Adding {n} from “{}”…":"Добавляю {} из «{}»…",
+"Adding {n} from the folder…":"Добавляю {} из папки…",
+"Only the first {n} files in the folder were looked at.":"Просмотрены только первые {} файлов в папке.",
+"Left out {n} other files (pictures, notes and the like).":"Пропущено других файлов: {} (картинки, заметки и подобное)."
 }};
 // French. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -4036,7 +4065,16 @@ strings:{
 // ── 2.3.0 news
 "Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"Les BD se trient d’elles-mêmes par série et numéro, et chaque série est une pile dans la vue Couvertures : ouvrez-la pour voir ses numéros dans l’ordre, avec le prochain à lire.",
 "Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"Vue case par case pour les BD (▦ dans le lecteur, ou V) : une case à la fois, agrandie à tout l’écran, repérée dans la page grâce aux gouttières.",
-"Dragging the page slider in a comic shows the page you’d land on.":"En faisant glisser la barre de pages d’une BD, vous voyez la page où vous arriverez."
+"Dragging the page slider in a comic shows the page you’d land on.":"En faisant glisser la barre de pages d’une BD, vous voyez la page où vous arriverez.",
+// ── 2.3.0 folders
+"Add a folder":"Ajouter un dossier",
+"Every book, comic and audiobook in it":"Tous les livres, BD et livres audio qu’il contient",
+"Drop ebooks, comics, audiobooks or a whole folder to add them":"Déposez des livres numériques, des BD, des livres audio ou un dossier entier pour les ajouter",
+"No books, comics or audiobooks in that folder.":"Aucun livre, BD ou livre audio dans ce dossier.",
+"Looking through the folder…":"Exploration du dossier…",
+"That folder couldn’t be read.":"Ce dossier n’a pas pu être lu.",
+"Left out 1 other file (a picture, a note or the like).":"1 autre fichier laissé de côté (une image, une note ou autre).",
+"Add a whole folder at once: drag it onto Storytime, or use More → Add a folder. Comics in a series folder get their series from the folder’s name.":"Ajoutez un dossier entier d’un coup : faites-le glisser sur Storytime, ou utilisez Plus → Ajouter un dossier. Les BD d’un dossier de série prennent leur série dans le nom du dossier."
 },
 patterns:{
 "{n}nd read":"{}e lecture","{n}rd read":"{}e lecture","{n}th read":"{}e lecture","{n}st read":"{}e lecture","right on pace · {n} to go":"pile dans les temps · encore {}","{n} short":"il en manquait {}","Reading goal for {n}:":"Objectif de lecture pour {} :","Books to read in {n}":"Livres à lire en {}",
@@ -4169,8 +4207,13 @@ patterns:{
 "{n} issues · {n} read":"{} numéros · {} lus",
 "{n} issue · {n} read":"{} numéro · {} lus",
 "📖 Read {}":"📖 Lire {}",
-// ── 2.3.0 news
-
+// ── 2.3.0 news,
+// ── 2.3.0 folders
+"No books, comics or audiobooks in “{}”.":"Aucun livre, BD ou livre audio dans « {} ».",
+"Adding {n} from “{}”…":"Ajout de {} depuis « {} »…",
+"Adding {n} from the folder…":"Ajout de {} depuis le dossier…",
+"Only the first {n} files in the folder were looked at.":"Seuls les {} premiers fichiers du dossier ont été examinés.",
+"Left out {n} other files (pictures, notes and the like).":"{} autres fichiers laissés de côté (images, notes et autres)."
 }};
 // German. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -4777,7 +4820,16 @@ strings:{
 // ── 2.3.0 news
 "Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"Comics sortieren sich selbst nach Serie und Heftnummer, und jede Serie ist in der Cover-Ansicht ein Stapel: Öffne ihn, um die Hefte der Reihe nach zu sehen, mit dem nächsten zum Lesen.",
 "Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"Panel-Ansicht für Comics (▦ im Reader oder V): ein Panel nach dem anderen, bildschirmfüllend vergrößert, in der Seite anhand der Zwischenräume gefunden.",
-"Dragging the page slider in a comic shows the page you’d land on.":"Beim Ziehen des Seitenreglers in einem Comic siehst du die Seite, auf der du landest."
+"Dragging the page slider in a comic shows the page you’d land on.":"Beim Ziehen des Seitenreglers in einem Comic siehst du die Seite, auf der du landest.",
+// ── 2.3.0 folders
+"Add a folder":"Ordner hinzufügen",
+"Every book, comic and audiobook in it":"Alle Bücher, Comics und Hörbücher darin",
+"Drop ebooks, comics, audiobooks or a whole folder to add them":"Lege E-Books, Comics, Hörbücher oder einen ganzen Ordner hier ab, um sie hinzuzufügen",
+"No books, comics or audiobooks in that folder.":"Keine Bücher, Comics oder Hörbücher in diesem Ordner.",
+"Looking through the folder…":"Ordner wird durchsucht …",
+"That folder couldn’t be read.":"Dieser Ordner konnte nicht gelesen werden.",
+"Left out 1 other file (a picture, a note or the like).":"1 andere Datei ausgelassen (ein Bild, eine Notiz oder Ähnliches).",
+"Add a whole folder at once: drag it onto Storytime, or use More → Add a folder. Comics in a series folder get their series from the folder’s name.":"Einen ganzen Ordner auf einmal hinzufügen: auf Storytime ziehen oder Mehr → Ordner hinzufügen. Comics in einem Serienordner bekommen ihre Serie aus dem Ordnernamen."
 },
 patterns:{
 "{n}nd read":"{}. Lektüre","{n}rd read":"{}. Lektüre","{n}th read":"{}. Lektüre","{n}st read":"{}. Lektüre","right on pace · {n} to go":"genau im Plan · noch {}","{n} short":"{} zu wenig","Reading goal for {n}:":"Leseziel für {}:","Books to read in {n}":"Bücher, die du {} lesen willst",
@@ -4910,8 +4962,13 @@ patterns:{
 "{n} issues · {n} read":"{} Hefte · {} gelesen",
 "{n} issue · {n} read":"{} Heft · {} gelesen",
 "📖 Read {}":"📖 {} lesen",
-// ── 2.3.0 news
-
+// ── 2.3.0 news,
+// ── 2.3.0 folders
+"No books, comics or audiobooks in “{}”.":"Keine Bücher, Comics oder Hörbücher in „{}“.",
+"Adding {n} from “{}”…":"{} werden aus „{}“ hinzugefügt …",
+"Adding {n} from the folder…":"{} werden aus dem Ordner hinzugefügt …",
+"Only the first {n} files in the folder were looked at.":"Nur die ersten {} Dateien im Ordner wurden angesehen.",
+"Left out {n} other files (pictures, notes and the like).":"{} andere Dateien ausgelassen (Bilder, Notizen und Ähnliches)."
 }};
 // Portuguese (Brazil). Machine-made with Claude and not yet checked by a native speaker: corrections are very
 // welcome (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -5518,7 +5575,16 @@ strings:{
 // ── 2.3.0 news
 "Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"Os quadrinhos se ordenam sozinhos por série e número, e cada série vira uma pilha na visão de capas: abra para ver as edições em ordem, com a próxima a ler.",
 "Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"Visão por quadro para quadrinhos (▦ no leitor, ou V): um quadro de cada vez, ampliado para encher a tela, encontrado na página pelas sarjetas.",
-"Dragging the page slider in a comic shows the page you’d land on.":"Arrastar a barra de páginas de um quadrinho mostra a página em que você vai cair."
+"Dragging the page slider in a comic shows the page you’d land on.":"Arrastar a barra de páginas de um quadrinho mostra a página em que você vai cair.",
+// ── 2.3.0 folders
+"Add a folder":"Adicionar uma pasta",
+"Every book, comic and audiobook in it":"Todos os livros, quadrinhos e audiolivros nela",
+"Drop ebooks, comics, audiobooks or a whole folder to add them":"Solte e-books, quadrinhos, audiolivros ou uma pasta inteira para adicioná-los",
+"No books, comics or audiobooks in that folder.":"Não há livros, quadrinhos nem audiolivros nessa pasta.",
+"Looking through the folder…":"Procurando na pasta…",
+"That folder couldn’t be read.":"Não foi possível ler essa pasta.",
+"Left out 1 other file (a picture, a note or the like).":"1 outro arquivo foi deixado de fora (uma imagem, uma nota ou algo assim).",
+"Add a whole folder at once: drag it onto Storytime, or use More → Add a folder. Comics in a series folder get their series from the folder’s name.":"Adicione uma pasta inteira de uma vez: arraste-a para o Storytime ou use Mais → Adicionar uma pasta. Quadrinhos numa pasta de série pegam a série do nome da pasta."
 },
 patterns:{
 "{n}nd read":"{}ª leitura","{n}rd read":"{}ª leitura","{n}th read":"{}ª leitura","{n}st read":"{}ª leitura","right on pace · {n} to go":"no ritmo certo · faltam {}","{n} short":"faltaram {}","Reading goal for {n}:":"Meta de leitura para {}:","Books to read in {n}":"Livros para ler em {}",
@@ -5651,8 +5717,13 @@ patterns:{
 "{n} issues · {n} read":"{} edições · {} lidas",
 "{n} issue · {n} read":"{} edição · {} lidas",
 "📖 Read {}":"📖 Ler {}",
-// ── 2.3.0 news
-
+// ── 2.3.0 news,
+// ── 2.3.0 folders
+"No books, comics or audiobooks in “{}”.":"Não há livros, quadrinhos nem audiolivros em “{}”.",
+"Adding {n} from “{}”…":"Adicionando {} de “{}”…",
+"Adding {n} from the folder…":"Adicionando {} da pasta…",
+"Only the first {n} files in the folder were looked at.":"Só os primeiros {} arquivos da pasta foram verificados.",
+"Left out {n} other files (pictures, notes and the like).":"{} outros arquivos foram deixados de fora (imagens, notas e afins)."
 }};
 // Italian. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -6254,7 +6325,16 @@ strings:{
 // ── 2.3.0 news
 "Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"I fumetti si ordinano da soli per serie e numero, e ogni serie è una pila nella vista Copertine: aprila per vedere i numeri in ordine, con il prossimo da leggere.",
 "Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"Vista per vignette per i fumetti (▦ nel lettore, o V): una vignetta alla volta, ingrandita a tutto schermo, trovata nella pagina grazie agli spazi bianchi.",
-"Dragging the page slider in a comic shows the page you’d land on.":"Trascinando la barra delle pagine di un fumetto vedi la pagina in cui arriverai."
+"Dragging the page slider in a comic shows the page you’d land on.":"Trascinando la barra delle pagine di un fumetto vedi la pagina in cui arriverai.",
+// ── 2.3.0 folders
+"Add a folder":"Aggiungi una cartella",
+"Every book, comic and audiobook in it":"Tutti i libri, i fumetti e gli audiolibri che contiene",
+"Drop ebooks, comics, audiobooks or a whole folder to add them":"Trascina qui ebook, fumetti, audiolibri o un’intera cartella per aggiungerli",
+"No books, comics or audiobooks in that folder.":"Nessun libro, fumetto o audiolibro in quella cartella.",
+"Looking through the folder…":"Controllo della cartella…",
+"That folder couldn’t be read.":"Impossibile leggere quella cartella.",
+"Left out 1 other file (a picture, a note or the like).":"Escluso 1 altro file (un’immagine, una nota o simili).",
+"Add a whole folder at once: drag it onto Storytime, or use More → Add a folder. Comics in a series folder get their series from the folder’s name.":"Aggiungi un’intera cartella in una volta: trascinala su Storytime o usa Altro → Aggiungi una cartella. I fumetti in una cartella di serie prendono la serie dal nome della cartella."
 },
 patterns:{
 "{n}nd read":"{}ª lettura","{n}rd read":"{}ª lettura","{n}th read":"{}ª lettura","{n}st read":"{}ª lettura","right on pace · {n} to go":"in pari col ritmo · ne mancano {}","{n} short":"ne mancano {}","Reading goal for {n}:":"Obiettivo di lettura per il {}:","Books to read in {n}":"Libri da leggere nel {}",
@@ -6387,8 +6467,13 @@ patterns:{
 "{n} issues · {n} read":"{} numeri · {} letti",
 "{n} issue · {n} read":"{} numero · {} letti",
 "📖 Read {}":"📖 Leggi {}",
-// ── 2.3.0 news
-
+// ── 2.3.0 news,
+// ── 2.3.0 folders
+"No books, comics or audiobooks in “{}”.":"Nessun libro, fumetto o audiolibro in «{}».",
+"Adding {n} from “{}”…":"Aggiunta di {} da «{}»…",
+"Adding {n} from the folder…":"Aggiunta di {} dalla cartella…",
+"Only the first {n} files in the folder were looked at.":"Sono stati controllati solo i primi {} file della cartella.",
+"Left out {n} other files (pictures, notes and the like).":"Esclusi altri {} file (immagini, note e simili)."
 }};
 // Japanese. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -6990,7 +7075,16 @@ strings:{
 // ── 2.3.0 news
 "Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"コミックはシリーズと号数で自動的に並び、表紙表示ではシリーズごとに 1 つの山になります。開くと号が順番に並び、次に読む号もわかります。",
 "Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"コミックのコマ表示（リーダーの ▦ か V）：1 コマずつ画面いっぱいに拡大します。コマはページの余白から見つけます。",
-"Dragging the page slider in a comic shows the page you’d land on.":"コミックでページのスライダーを動かすと、移動先のページが見えます。"
+"Dragging the page slider in a comic shows the page you’d land on.":"コミックでページのスライダーを動かすと、移動先のページが見えます。",
+// ── 2.3.0 folders
+"Add a folder":"フォルダを追加",
+"Every book, comic and audiobook in it":"中の本・コミック・オーディオブックをすべて",
+"Drop ebooks, comics, audiobooks or a whole folder to add them":"電子書籍・コミック・オーディオブック、またはフォルダごとドロップして追加",
+"No books, comics or audiobooks in that folder.":"そのフォルダには本・コミック・オーディオブックがありません。",
+"Looking through the folder…":"フォルダを調べています…",
+"That folder couldn’t be read.":"そのフォルダを読み込めませんでした。",
+"Left out 1 other file (a picture, a note or the like).":"ほかのファイル1件(画像やメモなど)は除外しました。",
+"Add a whole folder at once: drag it onto Storytime, or use More → Add a folder. Comics in a series folder get their series from the folder’s name.":"フォルダごとまとめて追加:Storytimeにドラッグするか、その他 → フォルダを追加。シリーズのフォルダにあるコミックは、フォルダ名からシリーズが付きます。"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",
@@ -7123,8 +7217,13 @@ patterns:{
 "{n} issues · {n} read":"{} 号 · {} 号読了",
 "{n} issue · {n} read":"{} 号 · {} 号読了",
 "📖 Read {}":"📖 {} を読む",
-// ── 2.3.0 news
-
+// ── 2.3.0 news,
+// ── 2.3.0 folders
+"No books, comics or audiobooks in “{}”.":"「{}」には本・コミック・オーディオブックがありません。",
+"Adding {n} from “{}”…":"「{2}」から{1}件を追加しています…",
+"Adding {n} from the folder…":"フォルダから{}件を追加しています…",
+"Only the first {n} files in the folder were looked at.":"フォルダ内の最初の{}ファイルだけを調べました。",
+"Left out {n} other files (pictures, notes and the like).":"ほかのファイル{}件(画像やメモなど)は除外しました。"
 }};
 // Chinese (Simplified). Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -7726,7 +7825,16 @@ strings:{
 // ── 2.3.0 news
 "Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"漫画会自动按系列和期号排序，封面视图里每个系列是一摞：打开就能按顺序看各期，还有下一期可读。",
 "Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"漫画分格浏览（阅读器里的 ▦ 或 V）：一次一格，放大到全屏，按页面上的格间空白找出每一格。",
-"Dragging the page slider in a comic shows the page you’d land on.":"拖动漫画的页面滑块时，会显示你将跳到的那一页。"
+"Dragging the page slider in a comic shows the page you’d land on.":"拖动漫画的页面滑块时，会显示你将跳到的那一页。",
+// ── 2.3.0 folders
+"Add a folder":"添加文件夹",
+"Every book, comic and audiobook in it":"其中所有的书、漫画和有声书",
+"Drop ebooks, comics, audiobooks or a whole folder to add them":"拖入电子书、漫画、有声书或整个文件夹即可添加",
+"No books, comics or audiobooks in that folder.":"该文件夹中没有书、漫画或有声书。",
+"Looking through the folder…":"正在查看文件夹…",
+"That folder couldn’t be read.":"无法读取该文件夹。",
+"Left out 1 other file (a picture, a note or the like).":"已跳过另外 1 个文件(图片、笔记之类)。",
+"Add a whole folder at once: drag it onto Storytime, or use More → Add a folder. Comics in a series folder get their series from the folder’s name.":"一次添加整个文件夹:把它拖到 Storytime 上,或使用 更多 → 添加文件夹。系列文件夹中的漫画会从文件夹名获得系列名。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",
@@ -7859,8 +7967,13 @@ patterns:{
 "{n} issues · {n} read":"{} 期 · 已读 {} 期",
 "{n} issue · {n} read":"{} 期 · 已读 {} 期",
 "📖 Read {}":"📖 阅读 {}",
-// ── 2.3.0 news
-
+// ── 2.3.0 news,
+// ── 2.3.0 folders
+"No books, comics or audiobooks in “{}”.":"“{}”中没有书、漫画或有声书。",
+"Adding {n} from “{}”…":"正在从“{2}”添加 {1} 个…",
+"Adding {n} from the folder…":"正在从文件夹添加 {} 个…",
+"Only the first {n} files in the folder were looked at.":"只查看了文件夹中的前 {} 个文件。",
+"Left out {n} other files (pictures, notes and the like).":"已跳过另外 {} 个文件(图片、笔记之类)。"
 }};
 // Korean. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -8462,7 +8575,16 @@ strings:{
 // ── 2.3.0 news
 "Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"만화는 시리즈와 호수로 알아서 정렬되고, 표지 보기에서는 시리즈마다 한 묶음이 돼요. 열면 호가 순서대로 나오고 다음에 읽을 호도 보여요.",
 "Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"만화 칸 보기(리더의 ▦ 또는 V): 한 번에 한 칸씩 화면 가득 확대해요. 칸은 페이지의 여백으로 찾아요.",
-"Dragging the page slider in a comic shows the page you’d land on.":"만화에서 페이지 슬라이더를 끌면 이동할 페이지가 보여요."
+"Dragging the page slider in a comic shows the page you’d land on.":"만화에서 페이지 슬라이더를 끌면 이동할 페이지가 보여요.",
+// ── 2.3.0 folders
+"Add a folder":"폴더 추가",
+"Every book, comic and audiobook in it":"안에 있는 모든 책, 만화, 오디오북",
+"Drop ebooks, comics, audiobooks or a whole folder to add them":"전자책, 만화, 오디오북 또는 폴더 전체를 끌어다 놓아 추가하세요",
+"No books, comics or audiobooks in that folder.":"그 폴더에는 책, 만화, 오디오북이 없습니다.",
+"Looking through the folder…":"폴더를 살펴보는 중…",
+"That folder couldn’t be read.":"그 폴더를 읽을 수 없습니다.",
+"Left out 1 other file (a picture, a note or the like).":"다른 파일 1개(사진, 메모 등)는 제외했습니다.",
+"Add a whole folder at once: drag it onto Storytime, or use More → Add a folder. Comics in a series folder get their series from the folder’s name.":"폴더 전체를 한 번에 추가: Storytime으로 끌어다 놓거나 더 보기 → 폴더 추가를 사용하세요. 시리즈 폴더에 있는 만화는 폴더 이름에서 시리즈를 가져옵니다."
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",
@@ -8595,8 +8717,13 @@ patterns:{
 "{n} issues · {n} read":"{}호 · {}호 읽음",
 "{n} issue · {n} read":"{}호 · {}호 읽음",
 "📖 Read {}":"📖 {} 읽기",
-// ── 2.3.0 news
-
+// ── 2.3.0 news,
+// ── 2.3.0 folders
+"No books, comics or audiobooks in “{}”.":"“{}”에는 책, 만화, 오디오북이 없습니다.",
+"Adding {n} from “{}”…":"“{2}”에서 {1}개 추가하는 중…",
+"Adding {n} from the folder…":"폴더에서 {}개 추가하는 중…",
+"Only the first {n} files in the folder were looked at.":"폴더의 처음 {}개 파일만 살펴보았습니다.",
+"Left out {n} other files (pictures, notes and the like).":"다른 파일 {}개(사진, 메모 등)는 제외했습니다."
 }};
 // Polish. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -9198,7 +9325,16 @@ strings:{
 // ── 2.3.0 news
 "Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"Komiksy same sortują się według serii i numeru, a każda seria to stos w widoku okładek: otwórz go, by zobaczyć zeszyty po kolei, z kolejnym do przeczytania.",
 "Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"Widok kadrów w komiksach (▦ w czytniku albo V): jeden kadr naraz, powiększony na cały ekran, znaleziony na stronie po odstępach między kadrami.",
-"Dragging the page slider in a comic shows the page you’d land on.":"Przeciąganie suwaka stron w komiksie pokazuje stronę, na którą trafisz."
+"Dragging the page slider in a comic shows the page you’d land on.":"Przeciąganie suwaka stron w komiksie pokazuje stronę, na którą trafisz.",
+// ── 2.3.0 folders
+"Add a folder":"Dodaj folder",
+"Every book, comic and audiobook in it":"Wszystkie książki, komiksy i audiobooki w nim",
+"Drop ebooks, comics, audiobooks or a whole folder to add them":"Upuść e-booki, komiksy, audiobooki lub cały folder, aby je dodać",
+"No books, comics or audiobooks in that folder.":"W tym folderze nie ma książek, komiksów ani audiobooków.",
+"Looking through the folder…":"Przeglądanie folderu…",
+"That folder couldn’t be read.":"Nie udało się odczytać tego folderu.",
+"Left out 1 other file (a picture, a note or the like).":"Pominięto 1 inny plik (obraz, notatkę lub podobny).",
+"Add a whole folder at once: drag it onto Storytime, or use More → Add a folder. Comics in a series folder get their series from the folder’s name.":"Dodaj cały folder naraz: przeciągnij go na Storytime albo użyj Więcej → Dodaj folder. Komiksy w folderze serii biorą nazwę serii z nazwy folderu."
 },
 patterns:{
 "{n}nd read":"{}. czytanie","{n}rd read":"{}. czytanie","{n}th read":"{}. czytanie","{n}st read":"{}. czytanie","right on pace · {n} to go":"zgodnie z tempem · zostało {}","{n} short":"brakuje {}","Reading goal for {n}:":"Cel czytelniczy na {}:","Books to read in {n}":"Książki do przeczytania w {}",
@@ -9331,8 +9467,13 @@ patterns:{
 "{n} issues · {n} read":"Zeszyty: {} · przeczytane: {}",
 "{n} issue · {n} read":"Zeszyty: {} · przeczytane: {}",
 "📖 Read {}":"📖 Czytaj {}",
-// ── 2.3.0 news
-
+// ── 2.3.0 news,
+// ── 2.3.0 folders
+"No books, comics or audiobooks in “{}”.":"W „{}” nie ma książek, komiksów ani audiobooków.",
+"Adding {n} from “{}”…":"Dodawanie {} z „{}”…",
+"Adding {n} from the folder…":"Dodawanie {} z folderu…",
+"Only the first {n} files in the folder were looked at.":"Przejrzano tylko pierwsze {} plików w folderze.",
+"Left out {n} other files (pictures, notes and the like).":"Pominięto inne pliki: {} (obrazy, notatki i podobne)."
 }};
 // Dutch. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -9934,7 +10075,16 @@ strings:{
 // ── 2.3.0 news
 "Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"Strips sorteren zichzelf op serie en nummer, en elke serie is een stapel in de coverweergave: open hem om de nummers op volgorde te zien, met het volgende om te lezen.",
 "Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"Paneelweergave voor strips (▦ in de lezer, of V): één paneel tegelijk, vergroot tot schermvullend, in de pagina gevonden aan de witruimtes.",
-"Dragging the page slider in a comic shows the page you’d land on.":"Als je de paginaschuif van een strip versleept, zie je de pagina waar je uitkomt."
+"Dragging the page slider in a comic shows the page you’d land on.":"Als je de paginaschuif van een strip versleept, zie je de pagina waar je uitkomt.",
+// ── 2.3.0 folders
+"Add a folder":"Map toevoegen",
+"Every book, comic and audiobook in it":"Alle boeken, strips en luisterboeken erin",
+"Drop ebooks, comics, audiobooks or a whole folder to add them":"Sleep e-books, strips, luisterboeken of een hele map hierheen om ze toe te voegen",
+"No books, comics or audiobooks in that folder.":"Geen boeken, strips of luisterboeken in die map.",
+"Looking through the folder…":"Map wordt doorzocht…",
+"That folder couldn’t be read.":"Die map kon niet worden gelezen.",
+"Left out 1 other file (a picture, a note or the like).":"1 ander bestand overgeslagen (een afbeelding, notitie of iets dergelijks).",
+"Add a whole folder at once: drag it onto Storytime, or use More → Add a folder. Comics in a series folder get their series from the folder’s name.":"Voeg een hele map in één keer toe: sleep hem naar Storytime, of gebruik Meer → Map toevoegen. Strips in een seriemap krijgen hun serie uit de mapnaam."
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",
@@ -10067,8 +10217,13 @@ patterns:{
 "{n} issues · {n} read":"{} nummers · {} gelezen",
 "{n} issue · {n} read":"{} nummer · {} gelezen",
 "📖 Read {}":"📖 {} lezen",
-// ── 2.3.0 news
-
+// ── 2.3.0 news,
+// ── 2.3.0 folders
+"No books, comics or audiobooks in “{}”.":"Geen boeken, strips of luisterboeken in ‘{}’.",
+"Adding {n} from “{}”…":"{} toevoegen uit ‘{}’…",
+"Adding {n} from the folder…":"{} toevoegen uit de map…",
+"Only the first {n} files in the folder were looked at.":"Alleen de eerste {} bestanden in de map zijn bekeken.",
+"Left out {n} other files (pictures, notes and the like).":"{} andere bestanden overgeslagen (afbeeldingen, notities en dergelijke)."
 }};
 {
 const $=id=>document.getElementById(id);
@@ -12528,7 +12683,7 @@ async function readEbook(file){
  }
  // comics: series, issue and year from ComicInfo.xml, then the file and folder names
  if(m.kind==='comic'){
-  const p=parseComicName(file.name,(file.webkitRelativePath||'').split('/').slice(0,-1).join('/')),ci=m.comic||{};
+  const p=parseComicName(file.name,relPath(file).split('/').slice(0,-1).join('/')),ci=m.comic||{};
   const c={...p};for(const k of ['series','number','volume','title','year'])if(ci[k]!=null&&ci[k]!=='')c[k]=ci[k];
   if(c.series){m.title=comicTitle(c);m.series=c.series+(c.number!=null?' #'+c.number:c.volume?' #'+c.volume:'')}
   if(!m.year&&c.year)m.year=c.year;delete m.comic;
@@ -12615,6 +12770,41 @@ async function addEbooks(files){
  if(why.length)toastErr(sum,'Adding ebook files',why);else toast(sum);
 }
 $('ebMany').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';await addEbooks(fs)});
+/* ---- a whole folder: dropped on the page, or picked with More → Add a folder ---- */
+// every book, comic and audiobook in it and its folders, in name order (so a series comes in issue by issue);
+// the folder names come along, so a comic in "Saga/" knows its series
+const FOLDER_MAX=2000;
+const relPath=f=>f&&(f.stPath||f.webkitRelativePath)||'';
+// the files under dropped folders (a plain function, so the tests can give it folders of their own)
+function folderFiles(ents){return (async()=>{
+ const out=[];let more=false;
+ const walk=async(ent,path)=>{
+  if(out.length>=FOLDER_MAX){more=true;return}
+  if(!ent||/^\./.test(ent.name)||ent.name==='__MACOSX')return;
+  if(ent.isFile){const f=await new Promise((res,rej)=>ent.file(res,rej)).catch(()=>null);
+   if(f){try{Object.defineProperty(f,'stPath',{value:path+(f.name||ent.name)})}catch(e){}out.push(f)}return}
+  if(!ent.isDirectory)return;
+  const rd=ent.createReader();let batch;
+  do{batch=await new Promise((res,rej)=>rd.readEntries(res,rej)).catch(()=>[]);for(const c of batch)await walk(c,path+ent.name+'/')}while(batch.length&&out.length<FOLDER_MAX)};
+ for(const e of ents)await walk(e,'');
+ return {files:out,more}})()}
+function folderName(files){const p=relPath(files[0]);return p.includes('/')?p.split('/')[0]:''}
+async function addFolder(files,more){
+ if(!canEdit){toast('Only people who can edit this library can add books.');return}
+ const name=folderName(files);
+ // a readme or notes file beside the comics isn't a book
+ const note=f=>/\.txt$/i.test(f.name)&&(/^(read[ _-]?me|license|licence|notes?|info|changelog|credits|comicinfo|scanner|release)\b/i.test(f.name)||f.size<1500);
+ const fs=files.filter(f=>(EB_RE.test(f.name)||/^audio\//.test(f.type))&&!note(f)&&!/(^|\/)(\.|__MACOSX\/)/.test(relPath(f))).sort((a,b)=>relPath(a).localeCompare(relPath(b),undefined,{numeric:true,sensitivity:'base'}));
+ if(!fs.length){toast(name?`No books, comics or audiobooks in “${name}”.`:'No books, comics or audiobooks in that folder.');return}
+ toast(name?`Adding ${fs.length} from “${name}”…`:`Adding ${fs.length} from the folder…`);
+ await new Promise(r=>setTimeout(r,600));
+ await addEbooks(fs);
+ const skipped=files.length-fs.length;
+ const later=[];
+ if(more)later.push(`Only the first ${FOLDER_MAX} files in the folder were looked at.`);
+ if(skipped>0)later.push(skipped===1?'Left out 1 other file (a picture, a note or the like).':`Left out ${skipped} other files (pictures, notes and the like).`);
+ later.forEach((m,i)=>setTimeout(()=>quietToast(m),11000+i*6000))}
+$('ebDir').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';$('moreMenu').open=false;if(fs.length)await addFolder(fs,false)});
 // drag ebook files anywhere onto the page
 let dragDepth=0;
 const hasFiles=e=>[...(e.dataTransfer?.types||[])].includes('Files');
@@ -12623,6 +12813,10 @@ addEventListener('dragleave',e=>{if(!hasFiles(e))return;dragDepth=Math.max(0,dra
 addEventListener('dragover',e=>{if(hasFiles(e)&&canEdit)e.preventDefault()});
 addEventListener('drop',e=>{if(!hasFiles(e))return;dragDepth=0;$('dropzone').hidden=true;
  if($('cov').classList.contains('on')){if(!e.target.closest||!e.target.closest('#covDrop')){e.preventDefault();e.stopPropagation();addCoverFiles(e.dataTransfer.files)}return}
+ // a folder (or several): everything in them; its entries have to be taken now, before the drop is over
+ {const ents=[...(e.dataTransfer.items||[])].map(i=>i.kind==='file'&&i.webkitGetAsEntry?i.webkitGetAsEntry():null).filter(Boolean);
+  if(ents.some(x=>x.isDirectory)&&!$('m').classList.contains('on')){e.preventDefault();e.stopPropagation();
+   toast('Looking through the folder…');folderFiles(ents).then(r=>addFolder(r.files,r.more)).catch(()=>toast('That folder couldn’t be read.'));return}}
  const fs=[...e.dataTransfer.files];const eb=fs.filter(f=>EB_RE.test(f.name));
  if(!eb.length){if(!e.target.closest||!e.target.closest('#cvPrev,#covDrop')){e.preventDefault();
    const imgs=fs.filter(f=>/^image\//.test(f.type));if(imgs.length&&canEdit&&!$('m').classList.contains('on')){e.stopPropagation();if($('cov').classList.contains('on'))addCoverFiles(imgs);else openCovers(imgs)}}
@@ -12648,11 +12842,24 @@ function parseComicName(name,folder){
  if(iss&&(iss[2]||!(+iss[3]>=1930&&+iss[3]<=2049&&!/\d/.test(iss[1].slice(-2))&&iss[3].length===4))){
   out.series=iss[1].replace(/[\s,:–—-]+$/,'').trim();out.number=iss[3]==='½'?'0.5':String(+iss[3]);if(iss[4])out.number+=iss[4].toUpperCase();
  }else if(/[a-z]/i.test(s))out.series=s;
- if(folder){const f=String(folder).split(/[\\/]/).filter(Boolean).pop()||'';
-  const fy=f.match(/\((19[3-9]\d|20[0-4]\d)\)/);const fn=f.replace(/\s*[\[(][^\])]*[\])]/g,'').replace(/_/g,' ').trim();
-  if(fn&&/[a-z]/i.test(fn)&&!/^(comics?|downloads?|books?|storytime|inbox|manga)$/i.test(fn)){
+ // "Issue 01", "Chapter 3": the word isn't the series — the folder is
+ const generic=/^(issue|chapter|ch\.?|part|episode|ep\.?|no\.?|number|#)$/i.test(out.series||'');
+ const genW=generic?out.series:'';if(generic)delete out.series;
+ if(folder){
+  // the folders, innermost first: "Saga (2012)/Vol 2/" means Saga, volume 2
+  var volF=false;const parts=String(folder).split(/[\\/]/).filter(Boolean).reverse();
+  for(const f of parts){
+   const fy=f.match(/\((19[3-9]\d|20[0-4]\d)\)/);const fn=f.replace(/\s*[\[(][^\])]*[\])]/g,'').replace(/_/g,' ').trim();
+   const fv=fn.match(/^(?:v|vol\.?|volume|tpb|book|season)\s*0*(\d{1,4})$/i);
+   if(fv){if(!out.volume&&out.number==null){out.volume=+fv[1];volF=true}continue}
+   if(!fn||!/[a-z]/i.test(fn)||/^(comics?|downloads?|books?|storytime|inbox|manga|issues?|chapters?)$/i.test(fn))break;
    if(!out.series||(out.number==null&&!out.volume))out.series=fn;
-   if(!out.year&&fy)out.year=+fy[1]}}
+   if(!out.year&&fy)out.year=+fy[1];
+   break}}
+ if(!out.series&&genW)out.series=genW;
+ // "001.cbz" in a series folder: just the issue number
+ if(out.series&&out.number==null&&(!out.volume||volF)){const bare=s.match(/^(?:(?:issue|chapter|ch\.?|part|episode|ep\.?|no\.?|number)\s*)?#?\s*0*(\d{1,4}(?:\.\d{1,2})?)$/i);
+  if(bare&&!(bare[1].length===4&&+bare[1]>=1930&&+bare[1]<=2049))out.number=String(+bare[1])}
  if(out.volume&&out.number==null)out.collected=true;
  return out}
 // the book fields for a comic: "Saga #1", in the series Saga at number 1
@@ -16725,6 +16932,7 @@ const NEWS={v:'2.3.0',items:[
  'Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.',
  'Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.',
  'Dragging the page slider in a comic shows the page you’d land on.',
+ 'Add a whole folder at once: drag it onto Storytime, or use More → Add a folder. Comics in a series folder get their series from the folder’s name.',
 ]};
 function newsShow(){$('moreMenu').open=false;$('newsSubH').textContent='Storytime '+NEWS.v;
  $('newsList').innerHTML=NEWS.items.map(t=>`<li>${esc(t)}</li>`).join('');$('newsDlg').classList.add('on')}
@@ -17023,7 +17231,7 @@ render();route();
  assets=a;drawCoverPrev();
  if(s){$('aiBtn').hidden=false;sampleOK=true;renderRecs()}
  $('genreBtn').hidden=!(s||mc);
- if(u){const c=await u.canEdit();if(c===false){canEdit=false;$('appName').classList.remove('can');$('appName').removeAttribute('title');$('renameBtn').hidden=true;$('editActs').querySelectorAll('#addBtn,#importBtn,#ebHead,#scanBtn,#kinBtn,#dupBtn,#genreBtn,#dlBtn,#covBtn').forEach(b=>b.hidden=true);$('sub').textContent='Browse this library. Click any book for its catalog card.'}}
+ if(u){const c=await u.canEdit();if(c===false){canEdit=false;$('appName').classList.remove('can');$('appName').removeAttribute('title');$('renameBtn').hidden=true;$('editActs').querySelectorAll('#addBtn,#importBtn,#ebHead,#ebDirMi,#scanBtn,#kinBtn,#dupBtn,#genreBtn,#dlBtn,#covBtn').forEach(b=>b.hidden=true);$('sub').textContent='Browse this library. Click any book for its catalog card.'}}
  if(!d){useLocal('Saved in this browser only — sign in to keep your library everywhere.');return}
  db=d;col=db.collection('books');
  topRef=db.doc('meta/top5');nameRef=db.doc('meta/name');nameRef.onSnapshot(d=>{const n=d.exists&&d.data().name;if(n&&n!==appName&&$('appName').getAttribute('contenteditable')!=='true'){applyName(n);try{localStorage.setItem(LS+'-name',appName)}catch(e){}}},()=>{});rdRef=db.doc('meta/reader');rdRef.onSnapshot(d=>{if(d.exists){const x=d.data();delete x.at;const before=JSON.stringify(RS);RS={...RD_DEF,...x,wpm:RS.wpm};if(JSON.stringify(RS)!==before){try{localStorage.setItem(LS+'-reader',JSON.stringify(RS))}catch(e){}if(RD.open){rdApplyTheme();rdRelayout()}}}},()=>{});lookRef=db.doc('meta/look');lookRef.onSnapshot(d=>{const x=d.exists?d.data():{},l=x.look,m=x.mode;if(m&&m!==mode){applyMode(m);try{localStorage.setItem(LS+'-mode',m)}catch(e){}}if(l&&l!==look){applyLook(l);try{localStorage.setItem(LS+'-look',l)}catch(e){}}},()=>{});goalsRef=db.doc('meta/goals');

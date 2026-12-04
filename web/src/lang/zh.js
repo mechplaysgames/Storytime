@@ -598,7 +598,16 @@ strings:{
 // ── 2.3.0 news
 "Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"漫画会自动按系列和期号排序，封面视图里每个系列是一摞：打开就能按顺序看各期，还有下一期可读。",
 "Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"漫画分格浏览（阅读器里的 ▦ 或 V）：一次一格，放大到全屏，按页面上的格间空白找出每一格。",
-"Dragging the page slider in a comic shows the page you’d land on.":"拖动漫画的页面滑块时，会显示你将跳到的那一页。"
+"Dragging the page slider in a comic shows the page you’d land on.":"拖动漫画的页面滑块时，会显示你将跳到的那一页。",
+// ── 2.3.0 folders
+"Add a folder":"添加文件夹",
+"Every book, comic and audiobook in it":"其中所有的书、漫画和有声书",
+"Drop ebooks, comics, audiobooks or a whole folder to add them":"拖入电子书、漫画、有声书或整个文件夹即可添加",
+"No books, comics or audiobooks in that folder.":"该文件夹中没有书、漫画或有声书。",
+"Looking through the folder…":"正在查看文件夹…",
+"That folder couldn’t be read.":"无法读取该文件夹。",
+"Left out 1 other file (a picture, a note or the like).":"已跳过另外 1 个文件(图片、笔记之类)。",
+"Add a whole folder at once: drag it onto Storytime, or use More → Add a folder. Comics in a series folder get their series from the folder’s name.":"一次添加整个文件夹:把它拖到 Storytime 上,或使用 更多 → 添加文件夹。系列文件夹中的漫画会从文件夹名获得系列名。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",
@@ -731,6 +740,11 @@ patterns:{
 "{n} issues · {n} read":"{} 期 · 已读 {} 期",
 "{n} issue · {n} read":"{} 期 · 已读 {} 期",
 "📖 Read {}":"📖 阅读 {}",
-// ── 2.3.0 news
-
+// ── 2.3.0 news,
+// ── 2.3.0 folders
+"No books, comics or audiobooks in “{}”.":"“{}”中没有书、漫画或有声书。",
+"Adding {n} from “{}”…":"正在从“{2}”添加 {1} 个…",
+"Adding {n} from the folder…":"正在从文件夹添加 {} 个…",
+"Only the first {n} files in the folder were looked at.":"只查看了文件夹中的前 {} 个文件。",
+"Left out {n} other files (pictures, notes and the like).":"已跳过另外 {} 个文件(图片、笔记之类)。"
 }};

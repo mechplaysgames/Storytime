@@ -107,11 +107,12 @@
   <releases>
     <release version="2.3.0" date="2026-12-04">
       <description>
-        <p>Comics in order, panel by panel.</p>
+        <p>Comics in order, panel by panel, and whole folders at once.</p>
         <ul>
           <li>Comics sorted by series and issue, with each series a stack of its issues</li>
           <li>Panel view: one panel at a time, zoomed to fill the screen</li>
           <li>A preview of the page while dragging the page slider</li>
+          <li>Add a whole folder of books, comics and audiobooks at once</li>
         </ul>
       </description>
     </release>

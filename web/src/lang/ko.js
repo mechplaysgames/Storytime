@@ -598,7 +598,16 @@ strings:{
 // ── 2.3.0 news
 "Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"만화는 시리즈와 호수로 알아서 정렬되고, 표지 보기에서는 시리즈마다 한 묶음이 돼요. 열면 호가 순서대로 나오고 다음에 읽을 호도 보여요.",
 "Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"만화 칸 보기(리더의 ▦ 또는 V): 한 번에 한 칸씩 화면 가득 확대해요. 칸은 페이지의 여백으로 찾아요.",
-"Dragging the page slider in a comic shows the page you’d land on.":"만화에서 페이지 슬라이더를 끌면 이동할 페이지가 보여요."
+"Dragging the page slider in a comic shows the page you’d land on.":"만화에서 페이지 슬라이더를 끌면 이동할 페이지가 보여요.",
+// ── 2.3.0 folders
+"Add a folder":"폴더 추가",
+"Every book, comic and audiobook in it":"안에 있는 모든 책, 만화, 오디오북",
+"Drop ebooks, comics, audiobooks or a whole folder to add them":"전자책, 만화, 오디오북 또는 폴더 전체를 끌어다 놓아 추가하세요",
+"No books, comics or audiobooks in that folder.":"그 폴더에는 책, 만화, 오디오북이 없습니다.",
+"Looking through the folder…":"폴더를 살펴보는 중…",
+"That folder couldn’t be read.":"그 폴더를 읽을 수 없습니다.",
+"Left out 1 other file (a picture, a note or the like).":"다른 파일 1개(사진, 메모 등)는 제외했습니다.",
+"Add a whole folder at once: drag it onto Storytime, or use More → Add a folder. Comics in a series folder get their series from the folder’s name.":"폴더 전체를 한 번에 추가: Storytime으로 끌어다 놓거나 더 보기 → 폴더 추가를 사용하세요. 시리즈 폴더에 있는 만화는 폴더 이름에서 시리즈를 가져옵니다."
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",
@@ -731,6 +740,11 @@ patterns:{
 "{n} issues · {n} read":"{}호 · {}호 읽음",
 "{n} issue · {n} read":"{}호 · {}호 읽음",
 "📖 Read {}":"📖 {} 읽기",
-// ── 2.3.0 news
-
+// ── 2.3.0 news,
+// ── 2.3.0 folders
+"No books, comics or audiobooks in “{}”.":"“{}”에는 책, 만화, 오디오북이 없습니다.",
+"Adding {n} from “{}”…":"“{2}”에서 {1}개 추가하는 중…",
+"Adding {n} from the folder…":"폴더에서 {}개 추가하는 중…",
+"Only the first {n} files in the folder were looked at.":"폴더의 처음 {}개 파일만 살펴보았습니다.",
+"Left out {n} other files (pictures, notes and the like).":"다른 파일 {}개(사진, 메모 등)는 제외했습니다."
 }};

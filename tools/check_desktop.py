@@ -444,6 +444,51 @@ async def main(url, home):
         await pg.click("#cserBack")
         await pg.wait_for_selector("#cserBar[hidden]", state="attached")
 
+        # ---------- a whole folder at once ----------
+        fdir = tempfile.mkdtemp()
+        top = os.path.join(fdir, "My comics")
+        os.makedirs(os.path.join(top, "Invincible (2003)"))
+        os.makedirs(os.path.join(top, ".hidden"))
+        for n in (1, 2, 10):   # 10 after 2, not after 1
+            with zipfile.ZipFile(os.path.join(top, "Invincible (2003)", "%d.cbz" % n), "w", zipfile.ZIP_STORED) as z:
+                for i in range(2):
+                    z.writestr("%02d.png" % i, png(160, 240, n * 3 + i))
+        make_epub(os.path.join(fdir, "lamp.epub"))
+        with zipfile.ZipFile(os.path.join(fdir, "lamp.epub")) as zi, zipfile.ZipFile(os.path.join(top, "A Folder Novel.epub"), "w") as zo:
+            for it in zi.infolist():   # the same book under a title of its own, so it isn't a duplicate
+                data = zi.read(it.filename)
+                if it.filename.endswith(".opf"):
+                    data = data.replace(b"The Lamp", b"A Folder Novel")
+                zo.writestr(it, data)
+        with open(os.path.join(top, "Invincible (2003)", "readme.txt"), "w") as f:
+            f.write("scanned by somebody")
+        with open(os.path.join(top, "cover.jpg"), "wb") as f:
+            f.write(png(10, 10, 1))
+        with open(os.path.join(top, ".hidden", "x.epub"), "wb") as f:
+            f.write(b"not really")
+        before = await pg.evaluate("(async()=>(await (await claude.use('db')).collection('books').get()).docs.length)()")
+        await pg.evaluate("document.getElementById('moreMenu').open=true;0")
+        check(await pg.is_visible("#ebDirMi"), "More has Add a folder")
+        await pg.set_input_files("#ebDir", top)
+        q = """(async()=>{const db=await claude.use('db');const all=(await db.collection('books').get()).docs.map(x=>x.data());
+          return {inv:all.filter(b=>b.series==='Invincible').map(b=>[b.seriesN,b.year,b.format]).sort((a,b)=>a[0]-b[0]),nov:all.filter(b=>/A Folder Novel/.test(b.title)).length,n:all.length}})()"""
+        got = None
+        for _ in range(80):
+            got = await pg.evaluate(q)
+            if len(got["inv"]) == 3 and got["nov"]:
+                break
+            await pg.wait_for_timeout(500)
+        check(got["inv"] == [[1, 2003, "Comic"], [2, 2003, "Comic"], [10, 2003, "Comic"]],
+              "Add a folder brings in every comic in its folders, with the series and year from the folder's name and the issue from the file's (%s)" % got)
+        check(got["nov"] >= 1 and got["n"] - before == 4, "…and the book beside them, but not the readme, the picture or the hidden folder (%d added)" % (got["n"] - before))
+        # dropping a folder: the same, through the folder entries a drop gives
+        dropped = await pg.evaluate("""(async()=>{
+          const f=(name,size)=>({isFile:true,isDirectory:false,name,file:(ok)=>ok(new File([new Uint8Array(size)],name))});
+          const d=(name,kids)=>({isFile:false,isDirectory:true,name,createReader:()=>{let done=false;return {readEntries:(ok)=>{ok(done?[]:kids);done=true}}}});
+          const r=await folderFiles([d('Drop',[f('a.epub',10),d('Saga',[f('01.cbz',10),f('02.cbz',10)]),d('.git',[f('x.epub',1)])])]);
+          return r.files.map(x=>x.stPath||x.webkitRelativePath)})()""")
+        check(sorted(dropped) == ["Drop/Saga/01.cbz", "Drop/Saga/02.cbz", "Drop/a.epub"], "a dropped folder is read all the way down, with each file's folders (%s)" % dropped)
+
         # ---------- people: a profile for each reader ----------
         await pg.evaluate("""(async()=>{const db=await claude.use('db');const c=db.collection('books');
           await c.doc('pp1').set({title:'Grown-up Novel',author:'A. Writer',status:'read',rating:4,format:'Paperback'});

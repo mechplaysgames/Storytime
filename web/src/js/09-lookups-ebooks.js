@@ -288,7 +288,7 @@ async function readEbook(file){
  }
  // comics: series, issue and year from ComicInfo.xml, then the file and folder names
  if(m.kind==='comic'){
-  const p=parseComicName(file.name,(file.webkitRelativePath||'').split('/').slice(0,-1).join('/')),ci=m.comic||{};
+  const p=parseComicName(file.name,relPath(file).split('/').slice(0,-1).join('/')),ci=m.comic||{};
   const c={...p};for(const k of ['series','number','volume','title','year'])if(ci[k]!=null&&ci[k]!=='')c[k]=ci[k];
   if(c.series){m.title=comicTitle(c);m.series=c.series+(c.number!=null?' #'+c.number:c.volume?' #'+c.volume:'')}
   if(!m.year&&c.year)m.year=c.year;delete m.comic;
@@ -375,6 +375,41 @@ async function addEbooks(files){
  if(why.length)toastErr(sum,'Adding ebook files',why);else toast(sum);
 }
 $('ebMany').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';await addEbooks(fs)});
+/* ---- a whole folder: dropped on the page, or picked with More → Add a folder ---- */
+// every book, comic and audiobook in it and its folders, in name order (so a series comes in issue by issue);
+// the folder names come along, so a comic in "Saga/" knows its series
+const FOLDER_MAX=2000;
+const relPath=f=>f&&(f.stPath||f.webkitRelativePath)||'';
+// the files under dropped folders (a plain function, so the tests can give it folders of their own)
+function folderFiles(ents){return (async()=>{
+ const out=[];let more=false;
+ const walk=async(ent,path)=>{
+  if(out.length>=FOLDER_MAX){more=true;return}
+  if(!ent||/^\./.test(ent.name)||ent.name==='__MACOSX')return;
+  if(ent.isFile){const f=await new Promise((res,rej)=>ent.file(res,rej)).catch(()=>null);
+   if(f){try{Object.defineProperty(f,'stPath',{value:path+(f.name||ent.name)})}catch(e){}out.push(f)}return}
+  if(!ent.isDirectory)return;
+  const rd=ent.createReader();let batch;
+  do{batch=await new Promise((res,rej)=>rd.readEntries(res,rej)).catch(()=>[]);for(const c of batch)await walk(c,path+ent.name+'/')}while(batch.length&&out.length<FOLDER_MAX)};
+ for(const e of ents)await walk(e,'');
+ return {files:out,more}})()}
+function folderName(files){const p=relPath(files[0]);return p.includes('/')?p.split('/')[0]:''}
+async function addFolder(files,more){
+ if(!canEdit){toast('Only people who can edit this library can add books.');return}
+ const name=folderName(files);
+ // a readme or notes file beside the comics isn't a book
+ const note=f=>/\.txt$/i.test(f.name)&&(/^(read[ _-]?me|license|licence|notes?|info|changelog|credits|comicinfo|scanner|release)\b/i.test(f.name)||f.size<1500);
+ const fs=files.filter(f=>(EB_RE.test(f.name)||/^audio\//.test(f.type))&&!note(f)&&!/(^|\/)(\.|__MACOSX\/)/.test(relPath(f))).sort((a,b)=>relPath(a).localeCompare(relPath(b),undefined,{numeric:true,sensitivity:'base'}));
+ if(!fs.length){toast(name?`No books, comics or audiobooks in “${name}”.`:'No books, comics or audiobooks in that folder.');return}
+ toast(name?`Adding ${fs.length} from “${name}”…`:`Adding ${fs.length} from the folder…`);
+ await new Promise(r=>setTimeout(r,600));
+ await addEbooks(fs);
+ const skipped=files.length-fs.length;
+ const later=[];
+ if(more)later.push(`Only the first ${FOLDER_MAX} files in the folder were looked at.`);
+ if(skipped>0)later.push(skipped===1?'Left out 1 other file (a picture, a note or the like).':`Left out ${skipped} other files (pictures, notes and the like).`);
+ later.forEach((m,i)=>setTimeout(()=>quietToast(m),11000+i*6000))}
+$('ebDir').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';$('moreMenu').open=false;if(fs.length)await addFolder(fs,false)});
 // drag ebook files anywhere onto the page
 let dragDepth=0;
 const hasFiles=e=>[...(e.dataTransfer?.types||[])].includes('Files');
@@ -383,6 +418,10 @@ addEventListener('dragleave',e=>{if(!hasFiles(e))return;dragDepth=Math.max(0,dra
 addEventListener('dragover',e=>{if(hasFiles(e)&&canEdit)e.preventDefault()});
 addEventListener('drop',e=>{if(!hasFiles(e))return;dragDepth=0;$('dropzone').hidden=true;
  if($('cov').classList.contains('on')){if(!e.target.closest||!e.target.closest('#covDrop')){e.preventDefault();e.stopPropagation();addCoverFiles(e.dataTransfer.files)}return}
+ // a folder (or several): everything in them; its entries have to be taken now, before the drop is over
+ {const ents=[...(e.dataTransfer.items||[])].map(i=>i.kind==='file'&&i.webkitGetAsEntry?i.webkitGetAsEntry():null).filter(Boolean);
+  if(ents.some(x=>x.isDirectory)&&!$('m').classList.contains('on')){e.preventDefault();e.stopPropagation();
+   toast('Looking through the folder…');folderFiles(ents).then(r=>addFolder(r.files,r.more)).catch(()=>toast('That folder couldn’t be read.'));return}}
  const fs=[...e.dataTransfer.files];const eb=fs.filter(f=>EB_RE.test(f.name));
  if(!eb.length){if(!e.target.closest||!e.target.closest('#cvPrev,#covDrop')){e.preventDefault();
    const imgs=fs.filter(f=>/^image\//.test(f.type));if(imgs.length&&canEdit&&!$('m').classList.contains('on')){e.stopPropagation();if($('cov').classList.contains('on'))addCoverFiles(imgs);else openCovers(imgs)}}

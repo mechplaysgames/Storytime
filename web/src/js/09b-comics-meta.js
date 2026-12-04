@@ -15,11 +15,24 @@ function parseComicName(name,folder){
  if(iss&&(iss[2]||!(+iss[3]>=1930&&+iss[3]<=2049&&!/\d/.test(iss[1].slice(-2))&&iss[3].length===4))){
   out.series=iss[1].replace(/[\s,:–—-]+$/,'').trim();out.number=iss[3]==='½'?'0.5':String(+iss[3]);if(iss[4])out.number+=iss[4].toUpperCase();
  }else if(/[a-z]/i.test(s))out.series=s;
- if(folder){const f=String(folder).split(/[\\/]/).filter(Boolean).pop()||'';
-  const fy=f.match(/\((19[3-9]\d|20[0-4]\d)\)/);const fn=f.replace(/\s*[\[(][^\])]*[\])]/g,'').replace(/_/g,' ').trim();
-  if(fn&&/[a-z]/i.test(fn)&&!/^(comics?|downloads?|books?|storytime|inbox|manga)$/i.test(fn)){
+ // "Issue 01", "Chapter 3": the word isn't the series — the folder is
+ const generic=/^(issue|chapter|ch\.?|part|episode|ep\.?|no\.?|number|#)$/i.test(out.series||'');
+ const genW=generic?out.series:'';if(generic)delete out.series;
+ if(folder){
+  // the folders, innermost first: "Saga (2012)/Vol 2/" means Saga, volume 2
+  var volF=false;const parts=String(folder).split(/[\\/]/).filter(Boolean).reverse();
+  for(const f of parts){
+   const fy=f.match(/\((19[3-9]\d|20[0-4]\d)\)/);const fn=f.replace(/\s*[\[(][^\])]*[\])]/g,'').replace(/_/g,' ').trim();
+   const fv=fn.match(/^(?:v|vol\.?|volume|tpb|book|season)\s*0*(\d{1,4})$/i);
+   if(fv){if(!out.volume&&out.number==null){out.volume=+fv[1];volF=true}continue}
+   if(!fn||!/[a-z]/i.test(fn)||/^(comics?|downloads?|books?|storytime|inbox|manga|issues?|chapters?)$/i.test(fn))break;
    if(!out.series||(out.number==null&&!out.volume))out.series=fn;
-   if(!out.year&&fy)out.year=+fy[1]}}
+   if(!out.year&&fy)out.year=+fy[1];
+   break}}
+ if(!out.series&&genW)out.series=genW;
+ // "001.cbz" in a series folder: just the issue number
+ if(out.series&&out.number==null&&(!out.volume||volF)){const bare=s.match(/^(?:(?:issue|chapter|ch\.?|part|episode|ep\.?|no\.?|number)\s*)?#?\s*0*(\d{1,4}(?:\.\d{1,2})?)$/i);
+  if(bare&&!(bare[1].length===4&&+bare[1]>=1930&&+bare[1]<=2049))out.number=String(+bare[1])}
  if(out.volume&&out.number==null)out.collected=true;
  return out}
 // the book fields for a comic: "Saga #1", in the series Saga at number 1

@@ -589,7 +589,11 @@ test('parseComicName: the usual file names', () => {
 
 test('parseComicName: the folder names the series when the file doesn’t', () => {
   const p = comics.parseComicName;
-  assert.deepEqual(p('001.cbz', 'Comics/Saga (2012)'), { series: 'Saga', year: 2012 });
+  assert.deepEqual(p('001.cbz', 'Comics/Saga (2012)'), { series: 'Saga', year: 2012, number: '1' });
+  assert.deepEqual(p('Issue 02.cbz', 'Saga (2012)'), { number: '2', series: 'Saga', year: 2012 });
+  assert.deepEqual(p('003.cbz', 'Saga (2012)/Vol 2'), { volume: 2, series: 'Saga', year: 2012, number: '3' });
+  assert.deepEqual(p('Saga Vol 2.cbz', 'Saga'), { volume: 2, series: 'Saga', collected: true });
+  assert.deepEqual(p('2012.cbz', 'Saga'), { series: 'Saga' });
   assert.deepEqual(p('Saga 003.cbz', 'Comics/Something else'), { series: 'Saga', number: '3' });
   assert.deepEqual(p('Chapter 3.cbz', 'Downloads'), { series: 'Chapter', number: '3' });
 });

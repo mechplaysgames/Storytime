@@ -598,7 +598,16 @@ strings:{
 // ── 2.3.0 news
 "Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"Strips sorteren zichzelf op serie en nummer, en elke serie is een stapel in de coverweergave: open hem om de nummers op volgorde te zien, met het volgende om te lezen.",
 "Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"Paneelweergave voor strips (▦ in de lezer, of V): één paneel tegelijk, vergroot tot schermvullend, in de pagina gevonden aan de witruimtes.",
-"Dragging the page slider in a comic shows the page you’d land on.":"Als je de paginaschuif van een strip versleept, zie je de pagina waar je uitkomt."
+"Dragging the page slider in a comic shows the page you’d land on.":"Als je de paginaschuif van een strip versleept, zie je de pagina waar je uitkomt.",
+// ── 2.3.0 folders
+"Add a folder":"Map toevoegen",
+"Every book, comic and audiobook in it":"Alle boeken, strips en luisterboeken erin",
+"Drop ebooks, comics, audiobooks or a whole folder to add them":"Sleep e-books, strips, luisterboeken of een hele map hierheen om ze toe te voegen",
+"No books, comics or audiobooks in that folder.":"Geen boeken, strips of luisterboeken in die map.",
+"Looking through the folder…":"Map wordt doorzocht…",
+"That folder couldn’t be read.":"Die map kon niet worden gelezen.",
+"Left out 1 other file (a picture, a note or the like).":"1 ander bestand overgeslagen (een afbeelding, notitie of iets dergelijks).",
+"Add a whole folder at once: drag it onto Storytime, or use More → Add a folder. Comics in a series folder get their series from the folder’s name.":"Voeg een hele map in één keer toe: sleep hem naar Storytime, of gebruik Meer → Map toevoegen. Strips in een seriemap krijgen hun serie uit de mapnaam."
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",
@@ -731,6 +740,11 @@ patterns:{
 "{n} issues · {n} read":"{} nummers · {} gelezen",
 "{n} issue · {n} read":"{} nummer · {} gelezen",
 "📖 Read {}":"📖 {} lezen",
-// ── 2.3.0 news
-
+// ── 2.3.0 news,
+// ── 2.3.0 folders
+"No books, comics or audiobooks in “{}”.":"Geen boeken, strips of luisterboeken in ‘{}’.",
+"Adding {n} from “{}”…":"{} toevoegen uit ‘{}’…",
+"Adding {n} from the folder…":"{} toevoegen uit de map…",
+"Only the first {n} files in the folder were looked at.":"Alleen de eerste {} bestanden in de map zijn bekeken.",
+"Left out {n} other files (pictures, notes and the like).":"{} andere bestanden overgeslagen (afbeeldingen, notities en dergelijke)."
 }};

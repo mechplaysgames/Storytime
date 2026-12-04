@@ -599,7 +599,16 @@ strings:{
 // ── 2.3.0 news
 "Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"Комиксы сами сортируются по серии и номеру, а каждая серия — стопка в режиме обложек: откройте её, чтобы увидеть выпуски по порядку и следующий к прочтению.",
 "Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"Просмотр по панелям для комиксов (▦ в читалке или V): по одной панели, во весь экран; панели находятся по просветам на странице.",
-"Dragging the page slider in a comic shows the page you’d land on.":"Если тянуть ползунок страниц в комиксе, видно страницу, на которую попадёте."
+"Dragging the page slider in a comic shows the page you’d land on.":"Если тянуть ползунок страниц в комиксе, видно страницу, на которую попадёте.",
+// ── 2.3.0 folders
+"Add a folder":"Добавить папку",
+"Every book, comic and audiobook in it":"Все книги, комиксы и аудиокниги в ней",
+"Drop ebooks, comics, audiobooks or a whole folder to add them":"Перетащите электронные книги, комиксы, аудиокниги или целую папку, чтобы добавить их",
+"No books, comics or audiobooks in that folder.":"В этой папке нет книг, комиксов или аудиокниг.",
+"Looking through the folder…":"Просматриваю папку…",
+"That folder couldn’t be read.":"Не удалось прочитать эту папку.",
+"Left out 1 other file (a picture, a note or the like).":"Пропущен 1 другой файл (картинка, заметка или что-то подобное).",
+"Add a whole folder at once: drag it onto Storytime, or use More → Add a folder. Comics in a series folder get their series from the folder’s name.":"Добавляйте целую папку сразу: перетащите её в Storytime или выберите Ещё → Добавить папку. Комиксы в папке серии получают название серии из имени папки."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
@@ -732,6 +741,11 @@ patterns:{
 "{n} issues · {n} read":"Выпусков: {} · прочитано: {}",
 "{n} issue · {n} read":"Выпусков: {} · прочитано: {}",
 "📖 Read {}":"📖 Читать {}",
-// ── 2.3.0 news
-
+// ── 2.3.0 news,
+// ── 2.3.0 folders
+"No books, comics or audiobooks in “{}”.":"В «{}» нет книг, комиксов или аудиокниг.",
+"Adding {n} from “{}”…":"Добавляю {} из «{}»…",
+"Adding {n} from the folder…":"Добавляю {} из папки…",
+"Only the first {n} files in the folder were looked at.":"Просмотрены только первые {} файлов в папке.",
+"Left out {n} other files (pictures, notes and the like).":"Пропущено других файлов: {} (картинки, заметки и подобное)."
 }};

@@ -598,7 +598,16 @@ strings:{
 // ── 2.3.0 news
 "Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"コミックはシリーズと号数で自動的に並び、表紙表示ではシリーズごとに 1 つの山になります。開くと号が順番に並び、次に読む号もわかります。",
 "Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"コミックのコマ表示（リーダーの ▦ か V）：1 コマずつ画面いっぱいに拡大します。コマはページの余白から見つけます。",
-"Dragging the page slider in a comic shows the page you’d land on.":"コミックでページのスライダーを動かすと、移動先のページが見えます。"
+"Dragging the page slider in a comic shows the page you’d land on.":"コミックでページのスライダーを動かすと、移動先のページが見えます。",
+// ── 2.3.0 folders
+"Add a folder":"フォルダを追加",
+"Every book, comic and audiobook in it":"中の本・コミック・オーディオブックをすべて",
+"Drop ebooks, comics, audiobooks or a whole folder to add them":"電子書籍・コミック・オーディオブック、またはフォルダごとドロップして追加",
+"No books, comics or audiobooks in that folder.":"そのフォルダには本・コミック・オーディオブックがありません。",
+"Looking through the folder…":"フォルダを調べています…",
+"That folder couldn’t be read.":"そのフォルダを読み込めませんでした。",
+"Left out 1 other file (a picture, a note or the like).":"ほかのファイル1件(画像やメモなど)は除外しました。",
+"Add a whole folder at once: drag it onto Storytime, or use More → Add a folder. Comics in a series folder get their series from the folder’s name.":"フォルダごとまとめて追加:Storytimeにドラッグするか、その他 → フォルダを追加。シリーズのフォルダにあるコミックは、フォルダ名からシリーズが付きます。"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",
@@ -731,6 +740,11 @@ patterns:{
 "{n} issues · {n} read":"{} 号 · {} 号読了",
 "{n} issue · {n} read":"{} 号 · {} 号読了",
 "📖 Read {}":"📖 {} を読む",
-// ── 2.3.0 news
-
+// ── 2.3.0 news,
+// ── 2.3.0 folders
+"No books, comics or audiobooks in “{}”.":"「{}」には本・コミック・オーディオブックがありません。",
+"Adding {n} from “{}”…":"「{2}」から{1}件を追加しています…",
+"Adding {n} from the folder…":"フォルダから{}件を追加しています…",
+"Only the first {n} files in the folder were looked at.":"フォルダ内の最初の{}ファイルだけを調べました。",
+"Left out {n} other files (pictures, notes and the like).":"ほかのファイル{}件(画像やメモなど)は除外しました。"
 }};

@@ -603,7 +603,16 @@ strings:{
 // ── 2.3.0 news
 "Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.":"Os quadrinhos se ordenam sozinhos por série e número, e cada série vira uma pilha na visão de capas: abra para ver as edições em ordem, com a próxima a ler.",
 "Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.":"Visão por quadro para quadrinhos (▦ no leitor, ou V): um quadro de cada vez, ampliado para encher a tela, encontrado na página pelas sarjetas.",
-"Dragging the page slider in a comic shows the page you’d land on.":"Arrastar a barra de páginas de um quadrinho mostra a página em que você vai cair."
+"Dragging the page slider in a comic shows the page you’d land on.":"Arrastar a barra de páginas de um quadrinho mostra a página em que você vai cair.",
+// ── 2.3.0 folders
+"Add a folder":"Adicionar uma pasta",
+"Every book, comic and audiobook in it":"Todos os livros, quadrinhos e audiolivros nela",
+"Drop ebooks, comics, audiobooks or a whole folder to add them":"Solte e-books, quadrinhos, audiolivros ou uma pasta inteira para adicioná-los",
+"No books, comics or audiobooks in that folder.":"Não há livros, quadrinhos nem audiolivros nessa pasta.",
+"Looking through the folder…":"Procurando na pasta…",
+"That folder couldn’t be read.":"Não foi possível ler essa pasta.",
+"Left out 1 other file (a picture, a note or the like).":"1 outro arquivo foi deixado de fora (uma imagem, uma nota ou algo assim).",
+"Add a whole folder at once: drag it onto Storytime, or use More → Add a folder. Comics in a series folder get their series from the folder’s name.":"Adicione uma pasta inteira de uma vez: arraste-a para o Storytime ou use Mais → Adicionar uma pasta. Quadrinhos numa pasta de série pegam a série do nome da pasta."
 },
 patterns:{
 "{n}nd read":"{}ª leitura","{n}rd read":"{}ª leitura","{n}th read":"{}ª leitura","{n}st read":"{}ª leitura","right on pace · {n} to go":"no ritmo certo · faltam {}","{n} short":"faltaram {}","Reading goal for {n}:":"Meta de leitura para {}:","Books to read in {n}":"Livros para ler em {}",
@@ -736,6 +745,11 @@ patterns:{
 "{n} issues · {n} read":"{} edições · {} lidas",
 "{n} issue · {n} read":"{} edição · {} lidas",
 "📖 Read {}":"📖 Ler {}",
-// ── 2.3.0 news
-
+// ── 2.3.0 news,
+// ── 2.3.0 folders
+"No books, comics or audiobooks in “{}”.":"Não há livros, quadrinhos nem audiolivros em “{}”.",
+"Adding {n} from “{}”…":"Adicionando {} de “{}”…",
+"Adding {n} from the folder…":"Adicionando {} da pasta…",
+"Only the first {n} files in the folder were looked at.":"Só os primeiros {} arquivos da pasta foram verificados.",
+"Left out {n} other files (pictures, notes and the like).":"{} outros arquivos foram deixados de fora (imagens, notas e afins)."
 }};
