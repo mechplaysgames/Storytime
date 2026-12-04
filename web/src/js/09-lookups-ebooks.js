@@ -184,10 +184,18 @@ async function readCbz(buf){
  const ciName=[...z.files.keys()].find(k=>/(^|\/)comicinfo\.xml$/i.test(k));
  if(ciName){try{const x=xmlOf(await z.read(ciName)),g=t=>((byLocal(x,t)[0]||{}).textContent||'').trim();
    const ser=g('Series'),no=g('Number');out.title=g('Title')||(ser?ser+(no?' #'+no:''):'');out.series=ser?ser+(no?' #'+no:''):'';
+   out.comic={series:ser,number:no?String(no).replace(/^0+(?=\d)/,''):null,volume:+g('Volume')||null,title:g('Title'),year:+g('Year')||null};
+   // the page the tagger marked as the front cover
+   const fc=byLocal(x,'Page').find(e=>/frontcover/i.test(e.getAttribute('Type')||''));if(fc&&pages[+fc.getAttribute('Image')])out.coverPage=pages[+fc.getAttribute('Image')];
    out.author=g('Writer');out.publisher=g('Publisher');out.year=g('Year');out.genre=g('Genre').split(',')[0].trim();out.notes=g('Summary').slice(0,2000);
    if(Number(g('PageCount'))>0)out.pages=Number(g('PageCount'))}catch(e){}}
- const first=await z.read(pages[0]).catch(()=>null);
- if(first){const ext=(pages[0].split('.').pop()||'').toLowerCase();out.cover=new Blob([first],{type:ext==='png'?'image/png':ext==='webp'?'image/webp':ext==='gif'?'image/gif':'image/jpeg'})}
+ // otherwise the first page, unless it's a small credits or scanner page in front of the real cover
+ let cp=out.coverPage;
+ if(!cp){cp=pages[0];const sz=pages.slice(0,12).map(k=>(z.files.get(k)||{}).usize||0),mid=[...sz].sort((a,b)=>a-b)[sz.length>>1];
+  for(let i=0;i<Math.min(3,pages.length-1);i++){if(sz[i]&&mid&&sz[i]<mid*0.35&&sz[i+1]>=mid*0.35){cp=pages[i+1];break}if(!(sz[i]&&mid&&sz[i]<mid*0.35))break}}
+ delete out.coverPage;
+ const first=await z.read(cp).catch(()=>null);
+ if(first){const ext=(cp.split('.').pop()||'').toLowerCase();out.cover=new Blob([first],{type:ext==='png'?'image/png':ext==='webp'?'image/webp':ext==='gif'?'image/gif':'image/jpeg'})}
  return out}
 async function readEpub(buf){
  const z=openZip(buf),out={kind:'EPUB'};
@@ -278,6 +286,13 @@ async function readEbook(file){
  else if(/\.txt$/i.test(file.name)||file.type==='text/plain'){const w=(new TextDecoder().decode(buf).match(/\S+/g)||[]).length;m={kind:'text',pages:w>2000?Math.round(w/275):null,pagesEstimated:true}}
  else throw new Error('Not an EPUB, PDF, Kindle, comic or text file.');
  }
+ // comics: series, issue and year from ComicInfo.xml, then the file and folder names
+ if(m.kind==='comic'){
+  const p=parseComicName(file.name,(file.webkitRelativePath||'').split('/').slice(0,-1).join('/')),ci=m.comic||{};
+  const c={...p};for(const k of ['series','number','volume','title','year'])if(ci[k]!=null&&ci[k]!=='')c[k]=ci[k];
+  if(c.series){m.title=comicTitle(c);m.series=c.series+(c.number!=null?' #'+c.number:c.volume?' #'+c.volume:'')}
+  if(!m.year&&c.year)m.year=c.year;delete m.comic;
+ }
  const fn=fromFilename(stripName(file.name.replace(/\.[a-z0-9]+$/i,''))+(file.name.match(/\.[a-z0-9]+$/i)||[''])[0]);
  for(const k of ['title','author','publisher','notes','series','description'])if(typeof m[k]==='string')m[k]=stripName(m[k]);
  if(!m.title){m.title=fn.title;m.titleFromName=true}if(!m.author&&fn.author&&m.titleFromName)m.author=fn.author;
@@ -319,9 +334,13 @@ async function addReadable(files){
   let file=null;try{file=await uploadBookFile(f)}catch(e){errs.push(`${f.name} (${e&&e.message||'couldn’t be kept'})`);why.push(`${fileDesc(f)}: keeping it: ${errText(e)}`);continue}
   if(hit){const [id,b]=hit;await put(id,clean({...b,file,pos:null,format:b.format||(au?'Audiobook':'E-book'),...(au&&m.mins&&!b.mins?{mode:'time',mins:m.mins}:{})}));done.push({id,title:b.title,attached:true,name:f.name,au});continue}
   let cover='';if(m.cover&&assets){try{cover=(await assets.upload(await toCoverBlob(m.cover),{type:'image/jpeg'})).id}catch(e){}}
-  const id=newId();await put(id,clean({...Object.fromEntries(EB_FIELDS.map(k=>[k,m[k]])),...(au?{format:'Audiobook',mode:'time',mins:m.mins||null}:{format:'E-book'}),status:'unread',cover,file}));done.push({id,title:m.title,added:true,name:f.name,au});
+  const id=newId();await put(id,clean({...Object.fromEntries(EB_FIELDS.map(k=>[k,m[k]])),...(au?{format:'Audiobook',mode:'time',mins:m.mins||null}:{format:m.kind==='comic'?'Comic':'E-book'}),status:'unread',cover,file}));done.push({id,title:m.title,added:true,name:f.name,au});
+  if(m.kind==='comic')cdbAuto(id);
   if(col)await new Promise(r=>setTimeout(r,150));
  }
+ // what was just added shows where it went: comics in Comics, audiobooks in Audiobooks
+ {const ks=[...new Set(done.filter(d=>d.added).map(d=>d.au?'audio':/\.(cbz|cbr|cb7)$/i.test(d.name)?'comic':'book'))];
+  if(ks.length===1&&ks[0]!==libKind&&curView==='books')setTimeout(()=>{renderKinds();if(kindOn)location.hash=KIND_HASH[ks[0]]},600)}
  if(unreachable)setTimeout(()=>toastErr(window.__STORYTIME_FLATPAK?`Storytime can’t open files dragged in from that folder. Use More → Add ebook files to pick them, or move them into Downloads first.`:`That file came through empty. Try More → Add ebook files to pick it instead.`,'Adding ebook files',why),done.length?10500:0);
  const bad=errs.length?` Couldn’t open ${errs.join(', ')}.`:'';
  if(done.length===1){const d=done[0];

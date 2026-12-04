@@ -539,7 +539,55 @@ strings:{
 "Profiles: everyone in the house gets their own reading, places, ratings and goals in one shared library (More → People, desktop apps).":"プロフィール：家族それぞれが、共有のライブラリで自分の読書・位置・評価・目標を持てます（その他 → メンバー、デスクトップアプリ）。",
 "Kids’ profiles see only the books you choose, and grown-up profiles can have a PIN.":"子ども用プロフィールには選んだ本だけが表示され、大人のプロフィールには PIN を設定できます。",
 "Use away from home: read and listen on your phone anywhere, through Tailscale or your own DuckDNS address with a free HTTPS certificate.":"外出先で使う：Tailscale か、無料の HTTPS 証明書付きの自分の DuckDNS アドレスで、どこでもスマホで読んだり聴いたりできます。",
-"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"これがオンの間、デスクトップアプリはウィンドウを閉じても動き続け、ログイン時に起動することもできます。"
+"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"これがオンの間、デスクトップアプリはウィンドウを閉じても動き続け、ログイン時に起動することもできます。",
+// ── 2.2.0
+"Look up comic details":"コミックの情報を調べる",
+"Set up comic lookups":"コミック検索を設定",
+"Comic databases":"コミックのデータベース",
+"Details and covers for comics":"コミックの情報と表紙",
+"Storytime can look up a comic’s title, writers, publisher, summary and cover by its series and issue number. Both databases are free; each needs your own account. Storytime keeps the key and password on this computer only.":"Storytime は、シリーズと号数からコミックのタイトル、ライター、出版社、あらすじ、表紙を調べられます。どちらのデータベースも無料で、それぞれ自分のアカウントが必要です。キーとパスワードはこのパソコンにだけ保存されます。",
+"The biggest comic database. Sign in, then copy your API key from the API page.":"最大のコミックデータベースです。ログインして、API ページから API キーをコピーしてください。",
+"Get a Comic Vine API key":"Comic Vine の API キーを取得",
+"Remove the key":"キーを削除",
+"A community comic database. Use the username and password of your Metron account.":"コミュニティが運営するコミックデータベースです。Metron アカウントのユーザー名とパスワードを使います。",
+"Make a Metron account":"Metron のアカウントを作成",
+"Username":"ユーザー名",
+"Password":"パスワード",
+"Remove the account":"アカウントを削除",
+"Comic Vine didn’t accept the API key.":"Comic Vine が API キーを受け付けませんでした。",
+"Metron didn’t accept the username or password.":"Metron がユーザー名かパスワードを受け付けませんでした。",
+"Comic Vine says to slow down. Try again in a while.":"Comic Vine からペースを落とすよう求められました。しばらくしてからもう一度お試しください。",
+"Metron says to slow down. Try again in a minute.":"Metron からペースを落とすよう求められました。1 分後にもう一度お試しください。",
+"The comic database didn’t answer.":"コミックデータベースから応答がありませんでした。",
+"Fill in the series (and issue number) first.":"先にシリーズ（と号数）を入力してください。",
+"No match. Add the issue number and try again.":"見つかりません。号数を加えてもう一度お試しください。",
+"No match in the comic databases. Check the series name and issue number.":"コミックデータベースで見つかりません。シリーズ名と号数を確認してください。",
+"Is this the one?":"これですか？",
+"Which one is it?":"どれですか？",
+"Getting the details…":"情報を取得しています…",
+"Details from Comic Vine":"Comic Vine の情報",
+"Details from Metron":"Metron の情報",
+"Comic Vine and Metron are set up.":"Comic Vine と Metron を設定済みです。",
+"Comic Vine is set up.":"Comic Vine を設定済みです。",
+"Metron is set up.":"Metron を設定済みです。",
+"Neither is set up yet.":"まだどちらも設定されていません。",
+"Saved.":"保存しました。",
+"Add your Metron password too.":"Metron のパスワードも入力してください。",
+"Nothing to save.":"保存するものはありません。",
+"Comic Vine works.":"Comic Vine は使えます。",
+"Metron works.":"Metron は使えます。",
+"Removed the Comic Vine key.":"Comic Vine のキーを削除しました。",
+"Removed the Metron account.":"Metron のアカウントを削除しました。",
+"That doesn't look like a Comic Vine API key. Copy it from comicvine.gamespot.com/api.":"Comic Vine の API キーではないようです。comicvine.gamespot.com/api からコピーしてください。",
+// ── 2.2.0 news
+"Comics get their series, issue number and year from the file name (like “Saga 001 (2012).cbz”) or their folder when there’s no ComicInfo.xml.":"ComicInfo.xml がないコミックも、ファイル名（「Saga 001 (2012).cbz」など）やフォルダからシリーズ・号数・年を読み取ります。",
+"A comic’s cover is the page marked as the front cover, and small credits pages in front of it are skipped.":"コミックの表紙には表紙として指定されたページを使い、その前にある小さなクレジットページは飛ばします。",
+"Comic databases (More → Comic databases): with a free Comic Vine key or Metron account, new comics fill in their title, writers, publisher, summary and cover, and the book form can look them up.":"コミックのデータベース（その他 → コミックのデータベース）：無料の Comic Vine キーか Metron アカウントがあれば、新しいコミックのタイトル・ライター・出版社・あらすじ・表紙を補い、本のフォームからも調べられます。",
+// ── 2.2.0 places
+"comics":"コミック",
+"audiobooks":"オーディオブック",
+// ── 2.2.0 places news
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"コミックとオーディオブックに専用の場所ができました。上部に本・コミック・オーディオブックが並び、それぞれに読書中・積読などのリストがあります。"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",
@@ -654,6 +702,14 @@ patterns:{
 "Port {n} is in use on this computer. Choose another.":"このパソコンではポート {} が使われています。別のポートを選んでください。",
 "Couldn't reach Let's Encrypt: {}":"Let’s Encrypt に接続できません：{}",
 "Couldn't reach DuckDNS: {}":"DuckDNS に接続できません：{}",
-// ── 2.1.0 news
+// ── 2.1.0 news,
+// ── 2.2.0
+"Filled in details for “{}” from the comic database.":"「{}」の情報をコミックデータベースから補いました。",
+"Filled in details for {n} comics from the comic databases.":"{} 冊のコミックの情報をコミックデータベースから補いました。",
+"Filled in {n} details. Check them, then save.":"{} 件の情報を入力しました。確認してから保存してください。",
+"Filled in {n} detail. Check them, then save.":"{} 件の情報を入力しました。確認してから保存してください。",
+// ── 2.2.0 news,
+// ── 2.2.0 places,
+// ── 2.2.0 places news
 
 }};

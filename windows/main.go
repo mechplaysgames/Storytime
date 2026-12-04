@@ -1132,6 +1132,16 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		os.WriteFile(filepath.Join(blobDir, id+".type"), []byte(ct), 0o600)
 		out, _ := json.Marshal(map[string]string{"id": id, "url": "/_blob/" + id})
 		send(w, 200, "application/json", out)
+	case p == "/api/comicdb" && r.Method == "GET":
+		comicDBGet(w, r)
+	case p == "/api/comicdb" && r.Method == "POST":
+		if isLAN(r) || kidNow(r) {
+			send(w, 403, "application/json", []byte("{}"))
+			return
+		}
+		comicDBSet(w, r)
+	case p == "/api/comicdb/get" && r.Method == "GET":
+		comicDBProxy(w, r)
 	case p == "/api/fetch" && r.Method == "GET":
 		// http:// too, for catalogs on the home network (Calibre and the like); name:password@ signs in
 		u := r.URL.Query().Get("url")
@@ -1317,6 +1327,7 @@ func main() {
 		phoneMu.Unlock()
 	}
 	loadSessions()
+	loadComicDB()
 	loadAway()
 	awayMu.Lock()
 	if away.On && away.Mode == "domain" && awayCtxLoad() {

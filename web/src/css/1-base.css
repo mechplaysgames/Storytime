@@ -634,7 +634,7 @@ button.danger{color:var(--acc)}
 .kidsbook:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
 /* a kids' profile: reading, not running the library */
 .kidmode #addBtn,.kidmode #moreMenu .mgrp:has(#scanBtn),.kidmode #moreMenu .mgrp:has(#dupBtn),.kidmode #moreMenu .mgrp:has(#bakBtn),.kidmode #renameBtn,
-.kidmode #updBtn,.kidmode #installMi,.kidmode .quick,.kidmode #navDisc,.kidmode #navNew,.kidmode #navRec{display:none!important}
+.kidmode #updBtn,.kidmode #cdbMenu,.kidmode #installMi,.kidmode .quick,.kidmode #navDisc,.kidmode #navNew,.kidmode #navRec{display:none!important}
 .kidmode #appName{pointer-events:none}
 @media (max-width:560px){.whoname{display:none}.whobtn{padding:4px}.pplgrid{grid-template-columns:1fr}}
 /* away from home */
@@ -646,3 +646,14 @@ button.danger{color:var(--acc)}
 .awaywait{font-weight:600}
 @media (max-width:560px){.awaygrid{grid-template-columns:1fr}}
 .awaywarn{color:var(--acc);font-weight:600}
+/* comic databases */
+.cdbrow{display:grid;gap:6px}.cdbrow .hint:empty{display:none}
+.cdblist{display:grid;gap:6px}
+.cdbpick{display:flex;gap:10px;align-items:center;text-align:left;padding:6px 8px;border-radius:10px}
+.cdbpick small{display:block;color:var(--mut);font-size:12px;font-weight:400}
+.cdbthumb{flex:none;width:40px;height:60px;border-radius:4px;overflow:hidden;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.cdbthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.cdbcard{max-width:560px;width:min(560px,94vw);display:grid;gap:10px}
+.cdbform{display:grid;gap:8px}.cdbform h3{margin:8px 0 0}.cdbform input{width:100%}.cdbform>button.sm{justify-self:start}
+.cdbgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:560px){.cdbgrid{grid-template-columns:1fr}}

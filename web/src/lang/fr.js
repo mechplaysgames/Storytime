@@ -544,7 +544,55 @@ strings:{
 "Profiles: everyone in the house gets their own reading, places, ratings and goals in one shared library (More → People, desktop apps).":"Profils : chaque personne de la maison a sa propre lecture, où elle en est, ses notes et ses objectifs, dans une bibliothèque partagée (Plus → Personnes, applis de bureau).",
 "Kids’ profiles see only the books you choose, and grown-up profiles can have a PIN.":"Les profils enfants ne voient que les livres que vous choisissez, et les profils adultes peuvent avoir un code PIN.",
 "Use away from home: read and listen on your phone anywhere, through Tailscale or your own DuckDNS address with a free HTTPS certificate.":"Utiliser hors de chez soi : lisez et écoutez sur votre téléphone partout, via Tailscale ou votre propre adresse DuckDNS avec un certificat HTTPS gratuit.",
-"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Quand c’est activé, les applis de bureau continuent de tourner fenêtre fermée et peuvent démarrer à l’ouverture de session."
+"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Quand c’est activé, les applis de bureau continuent de tourner fenêtre fermée et peuvent démarrer à l’ouverture de session.",
+// ── 2.2.0
+"Look up comic details":"Rechercher les infos de la BD",
+"Set up comic lookups":"Configurer la recherche de BD",
+"Comic databases":"Bases de données de BD",
+"Details and covers for comics":"Infos et couvertures des BD",
+"Storytime can look up a comic’s title, writers, publisher, summary and cover by its series and issue number. Both databases are free; each needs your own account. Storytime keeps the key and password on this computer only.":"Storytime peut trouver le titre, les scénaristes, l’éditeur, le résumé et la couverture d’une BD à partir de sa série et de son numéro. Les deux bases sont gratuites ; chacune demande votre propre compte. Storytime garde la clé et le mot de passe sur cet ordinateur uniquement.",
+"The biggest comic database. Sign in, then copy your API key from the API page.":"La plus grande base de données de BD. Connectez-vous, puis copiez votre clé d’API depuis la page API.",
+"Get a Comic Vine API key":"Obtenir une clé d’API Comic Vine",
+"Remove the key":"Retirer la clé",
+"A community comic database. Use the username and password of your Metron account.":"Une base de données de BD tenue par la communauté. Utilisez l’identifiant et le mot de passe de votre compte Metron.",
+"Make a Metron account":"Créer un compte Metron",
+"Username":"Identifiant",
+"Password":"Mot de passe",
+"Remove the account":"Retirer le compte",
+"Comic Vine didn’t accept the API key.":"Comic Vine n’a pas accepté la clé d’API.",
+"Metron didn’t accept the username or password.":"Metron n’a pas accepté l’identifiant ou le mot de passe.",
+"Comic Vine says to slow down. Try again in a while.":"Comic Vine demande de ralentir. Réessayez un peu plus tard.",
+"Metron says to slow down. Try again in a minute.":"Metron demande de ralentir. Réessayez dans une minute.",
+"The comic database didn’t answer.":"La base de données de BD n’a pas répondu.",
+"Fill in the series (and issue number) first.":"Indiquez d’abord la série (et le numéro).",
+"No match. Add the issue number and try again.":"Aucun résultat. Ajoutez le numéro et réessayez.",
+"No match in the comic databases. Check the series name and issue number.":"Aucun résultat dans les bases de données de BD. Vérifiez le nom de la série et le numéro.",
+"Is this the one?":"Est-ce celle-ci ?",
+"Which one is it?":"Laquelle est-ce ?",
+"Getting the details…":"Récupération des infos…",
+"Details from Comic Vine":"Infos de Comic Vine",
+"Details from Metron":"Infos de Metron",
+"Comic Vine and Metron are set up.":"Comic Vine et Metron sont configurés.",
+"Comic Vine is set up.":"Comic Vine est configuré.",
+"Metron is set up.":"Metron est configuré.",
+"Neither is set up yet.":"Aucun n’est encore configuré.",
+"Saved.":"Enregistré.",
+"Add your Metron password too.":"Ajoutez aussi votre mot de passe Metron.",
+"Nothing to save.":"Rien à enregistrer.",
+"Comic Vine works.":"Comic Vine fonctionne.",
+"Metron works.":"Metron fonctionne.",
+"Removed the Comic Vine key.":"Clé Comic Vine retirée.",
+"Removed the Metron account.":"Compte Metron retiré.",
+"That doesn't look like a Comic Vine API key. Copy it from comicvine.gamespot.com/api.":"Ça ne ressemble pas à une clé d’API Comic Vine. Copiez-la depuis comicvine.gamespot.com/api.",
+// ── 2.2.0 news
+"Comics get their series, issue number and year from the file name (like “Saga 001 (2012).cbz”) or their folder when there’s no ComicInfo.xml.":"Les BD prennent leur série, leur numéro et leur année dans le nom du fichier (comme « Saga 001 (2012).cbz ») ou leur dossier quand il n’y a pas de ComicInfo.xml.",
+"A comic’s cover is the page marked as the front cover, and small credits pages in front of it are skipped.":"La couverture d’une BD est la page marquée comme couverture, et les petites pages de crédits placées avant sont ignorées.",
+"Comic databases (More → Comic databases): with a free Comic Vine key or Metron account, new comics fill in their title, writers, publisher, summary and cover, and the book form can look them up.":"Bases de données de BD (Plus → Bases de données de BD) : avec une clé Comic Vine ou un compte Metron gratuits, les nouvelles BD complètent leur titre, scénaristes, éditeur, résumé et couverture, et la fiche du livre peut les rechercher.",
+// ── 2.2.0 places
+"comics":"BD",
+"audiobooks":"livres audio",
+// ── 2.2.0 places news
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Les BD et les livres audio ont maintenant leur propre place : Livres, BD et Livres audio sont côte à côte en haut, chacun avec ses listes En cours, À lire et les autres."
 },
 patterns:{
 "{n}nd read":"{}e lecture","{n}rd read":"{}e lecture","{n}th read":"{}e lecture","{n}st read":"{}e lecture","right on pace · {n} to go":"pile dans les temps · encore {}","{n} short":"il en manquait {}","Reading goal for {n}:":"Objectif de lecture pour {} :","Books to read in {n}":"Livres à lire en {}",
@@ -659,6 +707,14 @@ patterns:{
 "Port {n} is in use on this computer. Choose another.":"Le port {} est déjà utilisé sur cet ordinateur. Choisissez-en un autre.",
 "Couldn't reach Let's Encrypt: {}":"Impossible de joindre Let’s Encrypt : {}",
 "Couldn't reach DuckDNS: {}":"Impossible de joindre DuckDNS : {}",
-// ── 2.1.0 news
+// ── 2.1.0 news,
+// ── 2.2.0
+"Filled in details for “{}” from the comic database.":"Infos de « {} » complétées depuis la base de données de BD.",
+"Filled in details for {n} comics from the comic databases.":"Infos de {} BD complétées depuis les bases de données de BD.",
+"Filled in {n} details. Check them, then save.":"{} infos complétées. Vérifiez-les, puis enregistrez.",
+"Filled in {n} detail. Check them, then save.":"{} info complétée. Vérifiez-la, puis enregistrez.",
+// ── 2.2.0 news,
+// ── 2.2.0 places,
+// ── 2.2.0 places news
 
 }};

@@ -539,7 +539,55 @@ strings:{
 "Profiles: everyone in the house gets their own reading, places, ratings and goals in one shared library (More → People, desktop apps).":"档案：家里每个人都能在共用的书库里拥有自己的阅读、位置、评分和目标（更多 → 成员，桌面应用）。",
 "Kids’ profiles see only the books you choose, and grown-up profiles can have a PIN.":"儿童档案只看得到你挑选的书，大人的档案可以设置 PIN。",
 "Use away from home: read and listen on your phone anywhere, through Tailscale or your own DuckDNS address with a free HTTPS certificate.":"在外使用：通过 Tailscale，或带免费 HTTPS 证书的你自己的 DuckDNS 地址，随时随地在手机上阅读和收听。",
-"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"开启期间，桌面应用关闭窗口后仍会运行，还可以在登录时启动。"
+"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"开启期间，桌面应用关闭窗口后仍会运行，还可以在登录时启动。",
+// ── 2.2.0
+"Look up comic details":"查找漫画信息",
+"Set up comic lookups":"设置漫画查找",
+"Comic databases":"漫画数据库",
+"Details and covers for comics":"漫画的信息和封面",
+"Storytime can look up a comic’s title, writers, publisher, summary and cover by its series and issue number. Both databases are free; each needs your own account. Storytime keeps the key and password on this computer only.":"Storytime 可以根据系列和期号查找漫画的标题、编剧、出版社、简介和封面。两个数据库都免费，各需要你自己的账号。密钥和密码只保存在这台电脑上。",
+"The biggest comic database. Sign in, then copy your API key from the API page.":"最大的漫画数据库。登录后，从 API 页面复制你的 API 密钥。",
+"Get a Comic Vine API key":"获取 Comic Vine API 密钥",
+"Remove the key":"移除密钥",
+"A community comic database. Use the username and password of your Metron account.":"社区维护的漫画数据库。使用你的 Metron 账号的用户名和密码。",
+"Make a Metron account":"注册 Metron 账号",
+"Username":"用户名",
+"Password":"密码",
+"Remove the account":"移除账号",
+"Comic Vine didn’t accept the API key.":"Comic Vine 不接受这个 API 密钥。",
+"Metron didn’t accept the username or password.":"Metron 不接受这个用户名或密码。",
+"Comic Vine says to slow down. Try again in a while.":"Comic Vine 要求放慢速度。请过一会儿再试。",
+"Metron says to slow down. Try again in a minute.":"Metron 要求放慢速度。请一分钟后再试。",
+"The comic database didn’t answer.":"漫画数据库没有响应。",
+"Fill in the series (and issue number) first.":"请先填写系列（和期号）。",
+"No match. Add the issue number and try again.":"没有找到。请加上期号再试。",
+"No match in the comic databases. Check the series name and issue number.":"漫画数据库里没有找到。请检查系列名称和期号。",
+"Is this the one?":"是这一本吗？",
+"Which one is it?":"是哪一本？",
+"Getting the details…":"正在获取信息…",
+"Details from Comic Vine":"信息来自 Comic Vine",
+"Details from Metron":"信息来自 Metron",
+"Comic Vine and Metron are set up.":"Comic Vine 和 Metron 都已设置。",
+"Comic Vine is set up.":"Comic Vine 已设置。",
+"Metron is set up.":"Metron 已设置。",
+"Neither is set up yet.":"还都没有设置。",
+"Saved.":"已保存。",
+"Add your Metron password too.":"也请填写 Metron 密码。",
+"Nothing to save.":"没有需要保存的内容。",
+"Comic Vine works.":"Comic Vine 可以使用。",
+"Metron works.":"Metron 可以使用。",
+"Removed the Comic Vine key.":"已移除 Comic Vine 密钥。",
+"Removed the Metron account.":"已移除 Metron 账号。",
+"That doesn't look like a Comic Vine API key. Copy it from comicvine.gamespot.com/api.":"这看起来不像 Comic Vine API 密钥。请从 comicvine.gamespot.com/api 复制。",
+// ── 2.2.0 news
+"Comics get their series, issue number and year from the file name (like “Saga 001 (2012).cbz”) or their folder when there’s no ComicInfo.xml.":"没有 ComicInfo.xml 时，漫画会从文件名（例如“Saga 001 (2012).cbz”）或所在文件夹获取系列、期号和年份。",
+"A comic’s cover is the page marked as the front cover, and small credits pages in front of it are skipped.":"漫画的封面是被标为封面的那一页，前面的小幅制作人员页会被跳过。",
+"Comic databases (More → Comic databases): with a free Comic Vine key or Metron account, new comics fill in their title, writers, publisher, summary and cover, and the book form can look them up.":"漫画数据库（更多 → 漫画数据库）：有了免费的 Comic Vine 密钥或 Metron 账号，新漫画会补全标题、编剧、出版社、简介和封面，书目表单里也能查找。",
+// ── 2.2.0 places
+"comics":"漫画",
+"audiobooks":"有声书",
+// ── 2.2.0 places news
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"漫画和有声书现在各有自己的位置：顶部并排显示书、漫画和有声书，各自有在读、待读等列表。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",
@@ -654,6 +702,14 @@ patterns:{
 "Port {n} is in use on this computer. Choose another.":"这台电脑上的端口 {} 已被占用。请换一个。",
 "Couldn't reach Let's Encrypt: {}":"无法连接 Let’s Encrypt：{}",
 "Couldn't reach DuckDNS: {}":"无法连接 DuckDNS：{}",
-// ── 2.1.0 news
+// ── 2.1.0 news,
+// ── 2.2.0
+"Filled in details for “{}” from the comic database.":"已从漫画数据库补全“{}”的信息。",
+"Filled in details for {n} comics from the comic databases.":"已从漫画数据库补全 {} 本漫画的信息。",
+"Filled in {n} details. Check them, then save.":"已填写 {} 项信息。请检查后保存。",
+"Filled in {n} detail. Check them, then save.":"已填写 {} 项信息。请检查后保存。",
+// ── 2.2.0 news,
+// ── 2.2.0 places,
+// ── 2.2.0 places news
 
 }};

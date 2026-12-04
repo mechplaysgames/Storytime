@@ -540,7 +540,55 @@ strings:{
 "Profiles: everyone in the house gets their own reading, places, ratings and goals in one shared library (More → People, desktop apps).":"Профили: у каждого в доме своё чтение, места, оценки и цели в общей библиотеке (Ещё → Люди, приложения для компьютера).",
 "Kids’ profiles see only the books you choose, and grown-up profiles can have a PIN.":"Детские профили видят только выбранные вами книги, а на профили взрослых можно поставить PIN.",
 "Use away from home: read and listen on your phone anywhere, through Tailscale or your own DuckDNS address with a free HTTPS certificate.":"Вне дома: читайте и слушайте на телефоне где угодно — через Tailscale или свой адрес DuckDNS с бесплатным сертификатом HTTPS.",
-"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Пока это включено, приложения для компьютера работают с закрытым окном и могут запускаться при входе в систему."
+"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Пока это включено, приложения для компьютера работают с закрытым окном и могут запускаться при входе в систему.",
+// ── 2.2.0
+"Look up comic details":"Найти данные комикса",
+"Set up comic lookups":"Настроить поиск комиксов",
+"Comic databases":"Базы данных комиксов",
+"Details and covers for comics":"Данные и обложки комиксов",
+"Storytime can look up a comic’s title, writers, publisher, summary and cover by its series and issue number. Both databases are free; each needs your own account. Storytime keeps the key and password on this computer only.":"Storytime может найти название, сценаристов, издателя, описание и обложку комикса по серии и номеру выпуска. Обе базы бесплатны; для каждой нужна своя учётная запись. Storytime хранит ключ и пароль только на этом компьютере.",
+"The biggest comic database. Sign in, then copy your API key from the API page.":"Самая большая база данных комиксов. Войдите и скопируйте свой ключ API со страницы API.",
+"Get a Comic Vine API key":"Получить ключ API Comic Vine",
+"Remove the key":"Удалить ключ",
+"A community comic database. Use the username and password of your Metron account.":"База данных комиксов, которую ведёт сообщество. Укажите имя пользователя и пароль своей учётной записи Metron.",
+"Make a Metron account":"Создать учётную запись Metron",
+"Username":"Имя пользователя",
+"Password":"Пароль",
+"Remove the account":"Удалить учётную запись",
+"Comic Vine didn’t accept the API key.":"Comic Vine не принял ключ API.",
+"Metron didn’t accept the username or password.":"Metron не принял имя пользователя или пароль.",
+"Comic Vine says to slow down. Try again in a while.":"Comic Vine просит не торопиться. Попробуйте позже.",
+"Metron says to slow down. Try again in a minute.":"Metron просит не торопиться. Попробуйте через минуту.",
+"The comic database didn’t answer.":"База данных комиксов не ответила.",
+"Fill in the series (and issue number) first.":"Сначала укажите серию (и номер выпуска).",
+"No match. Add the issue number and try again.":"Ничего не найдено. Добавьте номер выпуска и попробуйте снова.",
+"No match in the comic databases. Check the series name and issue number.":"В базах данных комиксов ничего не найдено. Проверьте название серии и номер выпуска.",
+"Is this the one?":"Это он?",
+"Which one is it?":"Какой именно?",
+"Getting the details…":"Получаем данные…",
+"Details from Comic Vine":"Данные из Comic Vine",
+"Details from Metron":"Данные из Metron",
+"Comic Vine and Metron are set up.":"Comic Vine и Metron настроены.",
+"Comic Vine is set up.":"Comic Vine настроен.",
+"Metron is set up.":"Metron настроен.",
+"Neither is set up yet.":"Пока ничего не настроено.",
+"Saved.":"Сохранено.",
+"Add your Metron password too.":"Укажите и пароль Metron.",
+"Nothing to save.":"Нечего сохранять.",
+"Comic Vine works.":"Comic Vine работает.",
+"Metron works.":"Metron работает.",
+"Removed the Comic Vine key.":"Ключ Comic Vine удалён.",
+"Removed the Metron account.":"Учётная запись Metron удалена.",
+"That doesn't look like a Comic Vine API key. Copy it from comicvine.gamespot.com/api.":"Это не похоже на ключ API Comic Vine. Скопируйте его на comicvine.gamespot.com/api.",
+// ── 2.2.0 news
+"Comics get their series, issue number and year from the file name (like “Saga 001 (2012).cbz”) or their folder when there’s no ComicInfo.xml.":"Комиксы берут серию, номер и год из имени файла (например, «Saga 001 (2012).cbz») или из папки, если нет ComicInfo.xml.",
+"A comic’s cover is the page marked as the front cover, and small credits pages in front of it are skipped.":"Обложка комикса — страница, отмеченная как обложка, а маленькие страницы с титрами перед ней пропускаются.",
+"Comic databases (More → Comic databases): with a free Comic Vine key or Metron account, new comics fill in their title, writers, publisher, summary and cover, and the book form can look them up.":"Базы данных комиксов (Ещё → Базы данных комиксов): с бесплатным ключом Comic Vine или учётной записью Metron новые комиксы дополняют название, сценаристов, издателя, описание и обложку, а в карточке книги их можно найти.",
+// ── 2.2.0 places
+"comics":"комиксы",
+"audiobooks":"аудиокниги",
+// ── 2.2.0 places news
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"У комиксов и аудиокниг теперь своё место: Книги, Комиксы и Аудиокниги стоят рядом наверху, и у каждого свои списки «Читаю», TBR и остальные."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
@@ -655,6 +703,14 @@ patterns:{
 "Port {n} is in use on this computer. Choose another.":"Порт {} на этом компьютере занят. Выберите другой.",
 "Couldn't reach Let's Encrypt: {}":"Не удалось связаться с Let’s Encrypt: {}",
 "Couldn't reach DuckDNS: {}":"Не удалось связаться с DuckDNS: {}",
-// ── 2.1.0 news
+// ── 2.1.0 news,
+// ── 2.2.0
+"Filled in details for “{}” from the comic database.":"Данные для «{}» дополнены из базы данных комиксов.",
+"Filled in details for {n} comics from the comic databases.":"Дополнены данные комиксов из баз данных комиксов: {}.",
+"Filled in {n} details. Check them, then save.":"Дополнено данных: {}. Проверьте их и сохраните.",
+"Filled in {n} detail. Check them, then save.":"Дополнено данных: {}. Проверьте их и сохраните.",
+// ── 2.2.0 news,
+// ── 2.2.0 places,
+// ── 2.2.0 places news
 
 }};

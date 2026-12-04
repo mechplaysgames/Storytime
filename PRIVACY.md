@@ -58,6 +58,10 @@ When you turn on **Use on your phone**, Storytime serves your library on your ho
 
 **Your own web address:** Storytime sends your DuckDNS name and token to DuckDNS every few minutes, so the name points at your home's internet address, and to put up a short-lived check record when it gets a certificate. It asks Let's Encrypt for that certificate, which means your DuckDNS name appears in public certificate logs (as every HTTPS site's name does). Your library then answers at that address over HTTPS, only to devices that paired or signed in with your library password. The token, the password (stored only as a salted hash) and the certificate stay in Storytime's data folder on this computer. Turn it off and every device away from home is disconnected.
 
+## Comic databases
+
+Only if you add a Comic Vine key or a Metron account (More → Comic databases): to look up a comic, Storytime sends its series name, issue number and year to that site, with your key or account, and downloads the matching cover. Nothing else about your library goes. The key and password are kept in Storytime's data folder on this computer, never in your library and never sent to the page.
+
 ## Profiles
 
 Profiles, and each person's reading, are kept in your library like everything else. A PIN is stored only as a salted hash, never as itself.

@@ -105,6 +105,17 @@
   </keywords>
 
   <releases>
+    <release version="2.2.0" date="2026-12-04">
+      <description>
+        <p>Comics that know what they are.</p>
+        <ul>
+          <li>Books, Comics and Audiobooks each have their own place</li>
+          <li>Series, issue number and year from a comic's file name or folder</li>
+          <li>The real front cover, skipping credits pages</li>
+          <li>Title, writers, publisher, summary and cover from Comic Vine or Metron, with your own free key or account</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.1.0" date="2026-12-04">
       <description>
         <p>Profiles for everyone in the house, and your library away from home.</p>

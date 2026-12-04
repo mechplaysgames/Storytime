@@ -64,6 +64,7 @@ Each download's SHA-256 checksum is in `SHA256SUMS.txt` on the release page.
 - **Share my year:** a picture of your year in books, ready to post.
 - **Use it on your phone:** open your library on a phone or tablet on the same Wi-Fi by scanning a QR code (desktop apps).
 - **Profiles:** a profile for each person in the house, with their own reading, places, ratings and goals over one shared library. Kids' profiles see only the books you choose, and grown-up profiles can have a PIN (desktop apps).
+- **Comics:** series, issue and year from ComicInfo.xml or the file name, the real front cover, and (with a free Comic Vine key or Metron account) the title, writers, publisher, summary and cover looked up for you (desktop apps).
 - **Use away from home:** read and listen on your phone anywhere, through [Tailscale](https://tailscale.com) or your own [DuckDNS](https://www.duckdns.org) address. Storytime gets and renews a free HTTPS certificate from Let's Encrypt itself (desktop apps).
 - **One library on two computers:** keep it in a Syncthing, Dropbox, Nextcloud or OneDrive folder (desktop apps). If both computers save at once, Storytime merges the sync app's conflict copy back in, keeping the later change to each book (Syncthing, Dropbox and Nextcloud).
 - **Tags:** your own labels on books, to filter and search by.

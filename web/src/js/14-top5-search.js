@@ -92,19 +92,22 @@ function libPanels(){
  document.querySelector('main.bookspg').classList.toggle('offpage',!on||t==='tbr'||t==='interested'||t==='series'||rd);
 }
 function route(){
- const h=location.hash,t=h.slice(1);
- const view=h==='#for-you'?'rec':h==='#discover'?'discover':h==='#new-releases'?'new':h==='#top-5'?'top':h==='#years'?'years':h==='#authors'?'authors':h==='#publishers'?'publishers':h==='#calendar'?'cal':'books';
+ const h=location.hash,t=h.slice(1),hk=HASH_KIND[t];
+ // Books, Comics and Audiobooks: the Library page for that kind
+ const kindMoved=hk?setKind(hk):t==='library'?setKind('book'):false;
+ const view=hk?'books':h==='#for-you'?'rec':h==='#discover'?'discover':h==='#new-releases'?'new':h==='#top-5'?'top':h==='#years'?'years':h==='#authors'?'authors':h==='#publishers'?'publishers':h==='#calendar'?'cal':'books';
  curView=view; // set first: the panels drawn below depend on which page is showing
  // the Library page is home; #reading, #tbr and the other tabs open it on that tab
- if(view==='books'){const nt=LTABS.some(x=>x[0]===t)?t:'library';if(nt!==libTab||!route.done){libTab=nt;route.done=true;applyLibTab()}}
+ if(view==='books'){const nt=LTABS.some(x=>x[0]===t)?t:'library';if(nt!==libTab||!route.done){libTab=nt;route.done=true;applyLibTab()}else if(kindMoved)render()}
  else if(!route.done){route.done=true;applyLibTab()}
  document.querySelectorAll('.books').forEach(el=>el.classList.toggle('offpage',view!=='books'));
  libPanels();
  document.querySelectorAll('.calpg').forEach(el=>el.classList.toggle('offpage',view!=='cal'));
  if(view==='cal')renderCal();
  $('topPage').hidden=view!=='top';$('discPage').hidden=view!=='discover';$('newPage').hidden=view!=='new';if(view==='new')renderNew();$('recPage').hidden=view!=='rec';if(view==='rec')renderRecs();if(view==='discover')renderDiscover();$('yrPage').hidden=view!=='years';if(view==='years')renderYears();$('entPage').hidden=view!=='authors'&&view!=='publishers';
- $('navLib').setAttribute('href',libTab&&libTab!=='library'?'#'+libTab:'#library');
- [['navLib','books'],['navCal','cal'],['navRec','rec'],['navDisc','discover'],['navNew','new'],['navAuth','authors'],['navPub','publishers'],['navYears','years'],['navTop','top']].forEach(([id,v])=>$(id).setAttribute('aria-current',v===view?'page':'false'));
+ $('navLib').setAttribute('href',!kindOn&&libTab&&libTab!=='library'?'#'+libTab:'#library');
+ renderKinds();
+ [['navCal','cal'],['navRec','rec'],['navDisc','discover'],['navNew','new'],['navAuth','authors'],['navPub','publishers'],['navYears','years'],['navTop','top']].forEach(([id,v])=>$(id).setAttribute('aria-current',v===view?'page':'false'));
  if(view==='top')renderTop();
  if(view==='authors'||view==='publishers'){if(entKind!==view){entKind=view;$('entQ').value='';$('entShow').value=''}renderEnt()}
 }
@@ -121,21 +124,24 @@ let libTab='library';
 const COMIC_RE=/\b(comics?|comic books?|graphic novels?|manga|manhwa|manhua|webtoons?|bandes? dessinées?)\b/i;
 function bookKind(b){if(b.format==='Audiobook'||(b.file&&b.file.type==='audio'))return 'audio';
  if(b.format==='Comic'||(b.file&&b.file.type==='cbz')||COMIC_RE.test(b.genre||'')||(b.tags||[]).some(t=>COMIC_RE.test(t)))return 'comic';return 'book'}
-const KINDS=[['','All'],['book','Books'],['comic','Comics'],['audio','Audiobooks']];
-// the choice is kept even while the library has one kind (it's loading, say); it only filters when the switch shows
-let libKind='',kindOn=false;try{libKind=localStorage.getItem(LS+'-kind')||''}catch(e){}if(!KINDS.some(k=>k[0]===libKind))libKind='';
-// the kinds of book in the library, beside the status tabs; shown once there's more than one kind
+// books, comics and audiobooks each have their own place: Books (the Library tab), Comics and Audiobooks in the
+// page tabs, once the library has more than one kind. Each has its own Reading, TBR and other lists.
+const KIND_HASH={book:'#library',comic:'#comics',audio:'#audiobooks'},HASH_KIND={comics:'comic',audiobooks:'audio'};
+let libKind='book',kindOn=false;try{libKind=localStorage.getItem(LS+'-kind')||'book'}catch(e){}if(!KIND_HASH[libKind])libKind='book';
+function setKind(k){if(k===libKind)return false;libKind=k;try{localStorage.setItem(LS+'-kind',k)}catch(e){}return true}
 function renderKinds(){const n={book:0,comic:0,audio:0};for(const b of books.values())n[bookKind(b)]++;
- const several=Object.values(n).filter(Boolean).length>1;$('ktabs').hidden=!several;
- kindOn=several;if(!several){$('ktabs').innerHTML='';return}
- $('ktabs').innerHTML=KINDS.filter(([k])=>!k||n[k]||k===libKind).map(([k,l])=>`<button type="button" data-kind="${k}" aria-pressed="${k===libKind}">${esc(l)}<span>${k?n[k]:books.size}</span></button>`).join('')}
-$('ktabs').addEventListener('click',e=>{const b=e.target.closest('[data-kind]');if(!b)return;libKind=b.dataset.kind;try{localStorage.setItem(LS+'-kind',libKind)}catch(err){}render()});
+ const several=Object.values(n).filter(Boolean).length>1;kindOn=several;
+ $('navComics').hidden=!several||!n.comic;$('navAudio').hidden=!several||!n.audio;$('navLib').textContent=several?'Books':'Library';
+ // the place you were in has nothing left (its last comic was deleted, say): back to the books
+ if(several&&!n[libKind]&&booted){setKind(n.book?'book':n.comic?'comic':'audio');if(curView==='books'&&location.hash!==KIND_HASH[libKind]&&(HASH_KIND[location.hash.slice(1)]||location.hash==='#library'))history.replaceState(null,'',KIND_HASH[libKind])}
+ const cur=curView==='books';$('navLib').setAttribute('aria-current',cur&&(!several||libKind==='book')?'page':'false');
+ $('navComics').setAttribute('aria-current',cur&&several&&libKind==='comic'?'page':'false');$('navAudio').setAttribute('aria-current',cur&&several&&libKind==='audio'?'page':'false')}
 function renderTabs(){
  renderKinds();
  const c={};for(const b of books.values())if(!kindOn||!libKind||bookKind(b)===libKind)c[b.status]=(c[b.status]||0)+1;
  c['#series']=seriesGroups().length;
  $('stabs').innerHTML=LTABS.filter(([k,,st])=>!st||c[st]||k===libTab||['reading','tbr','interested','read'].includes(k))
-  .map(([k,l,st])=>`<a href="#${k}"${k===libTab?' aria-current="page"':''}>${esc(l)}<span>${st?(c[st]||0):kindOn&&libKind?Object.values(c).reduce((a,x)=>a+x,0)-(c['#series']||0):books.size}</span></a>`).join('');
+  .map(([k,l,st])=>`<a href="${k==='library'&&kindOn?KIND_HASH[libKind]:'#'+k}"${k===libTab?' aria-current="page"':''}>${esc(l)}<span>${st?(c[st]||0):kindOn&&libKind?Object.values(c).reduce((a,x)=>a+x,0)-(c['#series']||0):books.size}</span></a>`).join('');
  const cur=$('stabs').querySelector('[aria-current]');if(cur){const r=$('stabs'),o=cur.offsetLeft-r.offsetLeft;if(o<r.scrollLeft||o+cur.offsetWidth>r.scrollLeft+r.clientWidth)r.scrollLeft=Math.max(0,o-16)}
 }
 function applyLibTab(){

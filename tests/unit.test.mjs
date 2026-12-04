@@ -566,3 +566,38 @@ test('notReadOf undoes a finish that was a mistake', () => {
   assert.equal(nr.notReadOf(b, 'tbr').status, 'tbr');
   assert.equal(b.status, 'read'); // the original isn't changed
 });
+
+// comics: series, issue, volume and year from the way comic files are usually named
+const comics = load(slice('function parseComicName', '/* ---- the comic databases'), ['parseComicName', 'comicTitle'],
+  'const normT=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();');
+
+test('parseComicName: the usual file names', () => {
+  const p = comics.parseComicName;
+  assert.deepEqual(p('Saga 001 (2012) (Digital) (Empire).cbz'), { year: 2012, series: 'Saga', number: '1' });
+  assert.deepEqual(p('Batman v3 #50 (2018).cbz'), { year: 2018, volume: 3, series: 'Batman', number: '50' });
+  assert.deepEqual(p('Spider-Man 2099 012.cbz'), { series: 'Spider-Man 2099', number: '12' });
+  assert.deepEqual(p('Invincible Vol. 01 (2003).cbz'), { year: 2003, volume: 1, series: 'Invincible', collected: true });
+  assert.deepEqual(p('The_Walking_Dead_100.cbz'), { series: 'The Walking Dead', number: '100' });
+  assert.deepEqual(p('Saga 054 - The War for Phang.cbz'), { title: 'The War for Phang', series: 'Saga', number: '54' });
+  assert.deepEqual(p('2000 AD 2350 (2023).cbz'), { year: 2023, series: '2000 AD', number: '2350' });
+  assert.deepEqual(p('Hawkeye 0.5.cbz'), { series: 'Hawkeye', number: '0.5' });
+  assert.deepEqual(p('X-Men #1 (of 6) (1991).cbz'), { year: 1991, series: 'X-Men', number: '1' });
+  assert.deepEqual(p('Watchmen.cbz'), { series: 'Watchmen' });
+  // a four-digit year at the end is the year, not the issue
+  assert.deepEqual(p('Batman 1989.cbz'), { series: 'Batman 1989' });
+});
+
+test('parseComicName: the folder names the series when the file doesn’t', () => {
+  const p = comics.parseComicName;
+  assert.deepEqual(p('001.cbz', 'Comics/Saga (2012)'), { series: 'Saga', year: 2012 });
+  assert.deepEqual(p('Saga 003.cbz', 'Comics/Something else'), { series: 'Saga', number: '3' });
+  assert.deepEqual(p('Chapter 3.cbz', 'Downloads'), { series: 'Chapter', number: '3' });
+});
+
+test('comicTitle: how a comic is named on the shelf', () => {
+  const t = comics.comicTitle;
+  assert.equal(t({ series: 'Saga', number: '1' }), 'Saga #1');
+  assert.equal(t({ series: 'Saga', number: '54', title: 'The War for Phang' }), 'Saga #54: The War for Phang');
+  assert.equal(t({ series: 'Invincible', volume: 1 }), 'Invincible, Vol. 1');
+  assert.equal(t({ series: 'Watchmen', title: 'Watchmen' }), 'Watchmen');
+});

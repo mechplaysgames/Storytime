@@ -636,9 +636,14 @@ async def main(url, files):
         await pg.set_input_files("#ebMany", files["cbz"])
         await pg.wait_for_function("[...document.querySelectorAll('.toast,#toast,[role=status]')].some(e=>/Night Lamp/.test(e.textContent))", timeout=20000)
         made = await pg.evaluate("""(async()=>{const db=await claude.use('db');const all=await db.collection('books').get();
-          const d=all.docs.map(x=>x.data()).find(b=>b.title==='The Night Lamp');return d&&{a:d.author,y:d.year,p:d.pages,s:d.series,f:d.file&&d.file.type,c:!!d.cover}})()""")
-        check(made and made["a"] == "Ada Testwright" and made["f"] == "cbz" and made["c"] and made["p"] == 25,
-              "a comic is added with its ComicInfo details, cover and file (%s)" % json.dumps(made))
+          const d=all.docs.map(x=>x.data()).find(b=>/Night Lamp/.test(b.title));return d&&{t:d.title,a:d.author,y:d.year,p:d.pages,s:d.series,n:d.seriesN,f:d.file&&d.file.type,c:!!d.cover,k:d.format}})()""")
+        check(made and made["t"] == "Harbour Patrol #3: The Night Lamp" and (made["s"], made["n"], made["k"]) == ("Harbour Patrol", 3, "Comic")
+              and made["a"] == "Ada Testwright" and made["f"] == "cbz" and made["c"] and made["p"] == 25,
+              "a comic is added with its ComicInfo details, cover and file, named by its series and issue (%s)" % json.dumps(made))
+        await pg.wait_for_function("location.hash==='#comics'", timeout=5000)
+        check(True, "adding a comic shows it in Comics")
+        await pg.evaluate("location.hash='#library';0")
+        await pg.wait_for_timeout(500)
 
         # ---------- reading time ----------
         sess_before = await pg.evaluate("(async()=>{const db=await claude.use('db');const d=await db.doc('books/demo-cotw').get();return (d.data().sessions||[]).length})()")
@@ -658,7 +663,8 @@ async def main(url, files):
         check(len(sess) > sess_before and last.get("r") == 1 and last.get("m", 0) >= 2, "time in the reader is logged as a reading session (%s)" % json.dumps(last))
 
         # Keep reading: the books last open in the reader, at the top of the All tab
-        await pg.evaluate("location.hash='#library';scrollTo(0,0);0")
+        # (of that place: the demo's open Oz is a comic, so it's in Comics)
+        await pg.evaluate("location.hash='#comics';scrollTo(0,0);0")
         await pg.wait_for_timeout(800)
         keep = await pg.evaluate("[...document.querySelectorAll('#keepCards .kcard b')].map(b=>b.textContent)")
         check(await pg.is_visible("#keepRow") and len(keep) >= 1, "Keep reading lists the books you last had open (%s)" % keep)
@@ -671,6 +677,8 @@ async def main(url, files):
         setpos = """p=>(async()=>{const db=await claude.use('db');const r=db.doc('books/demo-cotw');const d=(await r.get()).data();await r.set({...d,pos:p})})()"""
         getpos = """(async()=>{const db=await claude.use('db');return (await db.doc('books/demo-cotw').get()).data().pos})()"""
         await close()
+        await pg.evaluate("location.hash='#library';0")
+        await pg.clock.run_for(500)
         await pg.click('#bgrid .gc[data-id$="demo-cotw"]')
         await pg.click("#rdOpen")
         await pg.clock.run_for(2000)

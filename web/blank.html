@@ -644,7 +644,7 @@ button.danger{color:var(--acc)}
 .kidsbook:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
 /* a kids' profile: reading, not running the library */
 .kidmode #addBtn,.kidmode #moreMenu .mgrp:has(#scanBtn),.kidmode #moreMenu .mgrp:has(#dupBtn),.kidmode #moreMenu .mgrp:has(#bakBtn),.kidmode #renameBtn,
-.kidmode #updBtn,.kidmode #installMi,.kidmode .quick,.kidmode #navDisc,.kidmode #navNew,.kidmode #navRec{display:none!important}
+.kidmode #updBtn,.kidmode #cdbMenu,.kidmode #installMi,.kidmode .quick,.kidmode #navDisc,.kidmode #navNew,.kidmode #navRec{display:none!important}
 .kidmode #appName{pointer-events:none}
 @media (max-width:560px){.whoname{display:none}.whobtn{padding:4px}.pplgrid{grid-template-columns:1fr}}
 /* away from home */
@@ -656,6 +656,17 @@ button.danger{color:var(--acc)}
 .awaywait{font-weight:600}
 @media (max-width:560px){.awaygrid{grid-template-columns:1fr}}
 .awaywarn{color:var(--acc);font-weight:600}
+/* comic databases */
+.cdbrow{display:grid;gap:6px}.cdbrow .hint:empty{display:none}
+.cdblist{display:grid;gap:6px}
+.cdbpick{display:flex;gap:10px;align-items:center;text-align:left;padding:6px 8px;border-radius:10px}
+.cdbpick small{display:block;color:var(--mut);font-size:12px;font-weight:400}
+.cdbthumb{flex:none;width:40px;height:60px;border-radius:4px;overflow:hidden;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.cdbthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.cdbcard{max-width:560px;width:min(560px,94vw);display:grid;gap:10px}
+.cdbform{display:grid;gap:8px}.cdbform h3{margin:8px 0 0}.cdbform input{width:100%}.cdbform>button.sm{justify-self:start}
+.cdbgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:560px){.cdbgrid{grid-template-columns:1fr}}
 /* ===== readability pass: calmer spacing, clearer hierarchy ===== */
 .band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
 header.band{padding-bottom:8px}
@@ -1118,6 +1129,7 @@ body.listening .toast{z-index:70;bottom:20px}
        <button type="button" class="mi" id="importBtn" role="menuitem">Import a list<small>Goodreads, StoryGraph, Calibre, CSV</small></button>
        <label class="mi" id="ebHead" role="menuitem"><input type="file" id="ebMany" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,.txt,.cbz,.mp3,.m4b,.m4a,audio/mpeg,audio/mp4,application/epub+zip,application/pdf,application/x-mobipocket-ebook,text/plain" multiple hidden>Add ebook files<small>EPUB, PDF, Kindle</small></label>
        <button type="button" class="mi" id="opdsBtn" role="menuitem" hidden>Free ebook catalogs<small>Project Gutenberg and your own</small></button>
+       <button type="button" class="mi" id="cdbMenu" role="menuitem" hidden>Comic databases<small>Details and covers for comics</small></button>
        <button type="button" class="mi" id="absBtn" role="menuitem" hidden>Import from Audiobookshelf<small>Audiobooks and listening progress</small></button>
        <button type="button" class="mi" id="kinBtn" role="menuitem">Import highlights<small>From a Kindle or Kobo</small></button>
       </div>
@@ -1152,11 +1164,11 @@ body.listening .toast{z-index:70;bottom:20px}
     </div></details>
   </div>
  </div>
- <nav class="tabs" aria-label="Pages"><a href="#library" id="navLib">Library</a><a href="#calendar" id="navCal">Calendar</a><a href="#for-you" id="navRec">For you</a><a href="#discover" id="navDisc">Discover</a><a href="#new-releases" id="navNew">New releases</a><a href="#authors" id="navAuth">Authors</a><a href="#publishers" id="navPub">Publishers</a><a href="#years" id="navYears">Years</a><a href="#top-5" id="navTop">Top 5</a></nav>
+ <nav class="tabs" aria-label="Pages"><a href="#library" id="navLib">Library</a><a href="#comics" id="navComics" hidden>Comics</a><a href="#audiobooks" id="navAudio" hidden>Audiobooks</a><a href="#calendar" id="navCal">Calendar</a><a href="#for-you" id="navRec">For you</a><a href="#discover" id="navDisc">Discover</a><a href="#new-releases" id="navNew">New releases</a><a href="#authors" id="navAuth">Authors</a><a href="#publishers" id="navPub">Publishers</a><a href="#years" id="navYears">Years</a><a href="#top-5" id="navTop">Top 5</a></nav>
  <div class="stats lib" id="stats"></div>
 </div></header>
 
-<nav class="books subtabs" aria-label="Book lists"><div class="wrap"><div class="stab" id="stabs"></div><div class="ktab" id="ktabs" role="group" aria-label="Kind of book" hidden></div><div class="loanwarn" id="loanWarn" role="status" hidden></div></div></nav>
+<nav class="books subtabs" aria-label="Book lists"><div class="wrap"><div class="stab" id="stabs"></div><div class="loanwarn" id="loanWarn" role="status" hidden></div></div></nav>
 
 <section class="lib band rband" id="readingBand" hidden aria-labelledby="rTitle"><div class="wrap">
  <div class="rhead"><h2 id="rTitle">Currently reading</h2><span class="hint" id="rSum"></span></div>
@@ -1317,6 +1329,7 @@ body.listening .toast{z-index:70;bottom:20px}
   <div><div class="lblrow"><label for="author">Author</label><button type="button" class="lnk" data-entopen="authors">Author page</button></div><input id="author" autocomplete="off" list="authorList"><datalist id="authorList"></datalist></div>
   <div><div class="lblrow"><label for="isbn">ISBN</label><button type="button" class="lnk" id="isbnScan" title="Scan the barcode on the back of the book with your camera">📷 Scan barcode</button></div><input id="isbn" inputmode="numeric" autocomplete="off"></div>
   <div class="full fillrow" id="webRow"><span class="filllbl">Fill in details from</span><div class="acts"><button type="button" class="sm" id="netFill" hidden>The internet</button><button type="button" class="sm" id="webBtn">A web page</button><label class="btn filebtn sm"><input type="file" id="ebFile" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,.cbz,application/epub+zip,application/pdf,application/x-mobipocket-ebook" hidden>An ebook file</label><button type="button" class="sm" id="aiBtn" hidden>Claude</button></div>
+  <div class="full cdbrow" id="cdbRow" hidden><div class="acts"><button type="button" class="sm" id="cdbBtn">Look up comic details</button><button type="button" class="lnk" id="cdbSetup">Set up comic lookups</button></div><p class="hint" id="cdbMsg" aria-live="polite"></p><div class="cdblist" id="cdbList"></div></div>
    <p class="hint fillmsg"><span id="webMsg"></span><span id="aiMsg"></span></p></div>
   <div id="aiRow" hidden></div>
   <div><label for="genre">Genre</label><select id="genre"></select><datalist id="genres"></datalist></div>
@@ -1456,6 +1469,23 @@ body.listening .toast{z-index:70;bottom:20px}
   <dt><kbd>Esc</kbd></dt><dd>Close whatever is open</dd>
  </dl>
  <div class="row"><div class="acts" style="margin-left:auto"><button type="button" id="keysClose">Close</button></div></div>
+</div></div>
+
+<div class="modal" id="cdbDlg" role="dialog" aria-modal="true" aria-labelledby="cdbH"><div class="card cdbcard">
+ <h2 id="cdbH">Comic databases</h2>
+ <p class="hint">Storytime can look up a comic’s title, writers, publisher, summary and cover by its series and issue number. Both databases are free; each needs your own account. Storytime keeps the key and password on this computer only.</p>
+ <form id="cdbForm" class="cdbform">
+  <h3>Comic Vine</h3>
+  <p class="hint">The biggest comic database. Sign in, then copy your API key from the API page. <a href="https://comicvine.gamespot.com/api/" target="_blank" rel="noopener noreferrer">Get a Comic Vine API key</a></p>
+  <label for="cdbCv">API key</label><input id="cdbCv" type="password" autocomplete="off" spellcheck="false">
+  <button type="button" class="sm" id="cdbClearCv" hidden>Remove the key</button>
+  <h3>Metron</h3>
+  <p class="hint">A community comic database. Use the username and password of your Metron account. <a href="https://metron.cloud/accounts/signup/" target="_blank" rel="noopener noreferrer">Make a Metron account</a></p>
+  <div class="cdbgrid"><div><label for="cdbMu">Username</label><input id="cdbMu" autocomplete="off" spellcheck="false"></div><div><label for="cdbMp">Password</label><input id="cdbMp" type="password" autocomplete="off"></div></div>
+  <button type="button" class="sm" id="cdbClearM" hidden>Remove the account</button>
+  <p class="hint" id="cdbState"></p>
+  <div class="row"><span class="hint" id="cdbDlgMsg" aria-live="polite"></span><div class="acts" style="margin-left:auto"><button class="pri" id="cdbSave">Save</button><button type="button" id="cdbClose">Close</button></div></div>
+ </form>
 </div></div>
 
 <div class="modal" id="who" role="dialog" aria-modal="true" aria-labelledby="whoH"><div class="card whocard">
@@ -2446,7 +2476,55 @@ strings:{
 "Profiles: everyone in the house gets their own reading, places, ratings and goals in one shared library (More → People, desktop apps).":"Perfiles: cada persona de la casa tiene su propia lectura, por dónde va, valoraciones y metas en una biblioteca compartida (Más → Personas, apps de escritorio).",
 "Kids’ profiles see only the books you choose, and grown-up profiles can have a PIN.":"Los perfiles infantiles solo ven los libros que elijas, y los perfiles de adultos pueden tener un PIN.",
 "Use away from home: read and listen on your phone anywhere, through Tailscale or your own DuckDNS address with a free HTTPS certificate.":"Usar fuera de casa: lee y escucha en el móvil desde cualquier sitio, con Tailscale o con tu propia dirección de DuckDNS y un certificado HTTPS gratuito.",
-"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Mientras esté activado, las apps de escritorio siguen funcionando con la ventana cerrada y pueden abrirse al iniciar sesión."
+"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Mientras esté activado, las apps de escritorio siguen funcionando con la ventana cerrada y pueden abrirse al iniciar sesión.",
+// ── 2.2.0
+"Look up comic details":"Buscar datos del cómic",
+"Set up comic lookups":"Configurar búsquedas de cómics",
+"Comic databases":"Bases de datos de cómics",
+"Details and covers for comics":"Datos y portadas de cómics",
+"Storytime can look up a comic’s title, writers, publisher, summary and cover by its series and issue number. Both databases are free; each needs your own account. Storytime keeps the key and password on this computer only.":"Storytime puede buscar el título, los guionistas, la editorial, el resumen y la portada de un cómic por su serie y número. Las dos bases de datos son gratuitas; cada una necesita tu propia cuenta. Storytime guarda la clave y la contraseña solo en este ordenador.",
+"The biggest comic database. Sign in, then copy your API key from the API page.":"La mayor base de datos de cómics. Inicia sesión y copia tu clave de API desde la página de la API.",
+"Get a Comic Vine API key":"Conseguir una clave de API de Comic Vine",
+"Remove the key":"Quitar la clave",
+"A community comic database. Use the username and password of your Metron account.":"Una base de datos de cómics hecha por la comunidad. Usa el usuario y la contraseña de tu cuenta de Metron.",
+"Make a Metron account":"Crear una cuenta de Metron",
+"Username":"Usuario",
+"Password":"Contraseña",
+"Remove the account":"Quitar la cuenta",
+"Comic Vine didn’t accept the API key.":"Comic Vine no aceptó la clave de API.",
+"Metron didn’t accept the username or password.":"Metron no aceptó el usuario o la contraseña.",
+"Comic Vine says to slow down. Try again in a while.":"Comic Vine pide ir más despacio. Vuelve a intentarlo dentro de un rato.",
+"Metron says to slow down. Try again in a minute.":"Metron pide ir más despacio. Vuelve a intentarlo dentro de un minuto.",
+"The comic database didn’t answer.":"La base de datos de cómics no respondió.",
+"Fill in the series (and issue number) first.":"Primero rellena la serie (y el número).",
+"No match. Add the issue number and try again.":"Sin resultados. Añade el número y vuelve a intentarlo.",
+"No match in the comic databases. Check the series name and issue number.":"No hay resultados en las bases de datos de cómics. Revisa el nombre de la serie y el número.",
+"Is this the one?":"¿Es este?",
+"Which one is it?":"¿Cuál es?",
+"Getting the details…":"Obteniendo los datos…",
+"Details from Comic Vine":"Datos de Comic Vine",
+"Details from Metron":"Datos de Metron",
+"Comic Vine and Metron are set up.":"Comic Vine y Metron están configurados.",
+"Comic Vine is set up.":"Comic Vine está configurado.",
+"Metron is set up.":"Metron está configurado.",
+"Neither is set up yet.":"Ninguno está configurado todavía.",
+"Saved.":"Guardado.",
+"Add your Metron password too.":"Añade también tu contraseña de Metron.",
+"Nothing to save.":"No hay nada que guardar.",
+"Comic Vine works.":"Comic Vine funciona.",
+"Metron works.":"Metron funciona.",
+"Removed the Comic Vine key.":"Se quitó la clave de Comic Vine.",
+"Removed the Metron account.":"Se quitó la cuenta de Metron.",
+"That doesn't look like a Comic Vine API key. Copy it from comicvine.gamespot.com/api.":"Eso no parece una clave de API de Comic Vine. Cópiala de comicvine.gamespot.com/api.",
+// ── 2.2.0 news
+"Comics get their series, issue number and year from the file name (like “Saga 001 (2012).cbz”) or their folder when there’s no ComicInfo.xml.":"Los cómics toman la serie, el número y el año del nombre del archivo (como «Saga 001 (2012).cbz») o de su carpeta cuando no hay ComicInfo.xml.",
+"A comic’s cover is the page marked as the front cover, and small credits pages in front of it are skipped.":"La portada de un cómic es la página marcada como portada, y se saltan las páginas de créditos pequeñas que haya delante.",
+"Comic databases (More → Comic databases): with a free Comic Vine key or Metron account, new comics fill in their title, writers, publisher, summary and cover, and the book form can look them up.":"Bases de datos de cómics (Más → Bases de datos de cómics): con una clave gratuita de Comic Vine o una cuenta de Metron, los cómics nuevos completan su título, guionistas, editorial, resumen y portada, y el formulario del libro puede buscarlos.",
+// ── 2.2.0 places
+"comics":"cómics",
+"audiobooks":"audiolibros",
+// ── 2.2.0 places news
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Los cómics y los audiolibros tienen ahora su propio lugar: Libros, Cómics y Audiolibros están uno al lado del otro arriba, cada uno con sus listas de Leyendo, TBR y demás."
 },
 patterns:{
 "{n}nd read":"{}.ª lectura","{n}rd read":"{}.ª lectura","{n}th read":"{}.ª lectura","{n}st read":"{}.ª lectura","right on pace · {n} to go":"justo a tiempo · faltan {}","{n} short":"faltaron {}","Reading goal for {n}:":"Objetivo de lectura para {}:","Books to read in {n}":"Libros para leer en {}",
@@ -2561,7 +2639,15 @@ patterns:{
 "Port {n} is in use on this computer. Choose another.":"El puerto {} está ocupado en este ordenador. Elige otro.",
 "Couldn't reach Let's Encrypt: {}":"No se pudo conectar con Let’s Encrypt: {}",
 "Couldn't reach DuckDNS: {}":"No se pudo conectar con DuckDNS: {}",
-// ── 2.1.0 news
+// ── 2.1.0 news,
+// ── 2.2.0
+"Filled in details for “{}” from the comic database.":"Datos de «{}» completados desde la base de datos de cómics.",
+"Filled in details for {n} comics from the comic databases.":"Datos de {} cómics completados desde las bases de datos de cómics.",
+"Filled in {n} details. Check them, then save.":"{} datos completados. Revísalos y guarda.",
+"Filled in {n} detail. Check them, then save.":"{} dato completado. Revísalo y guarda.",
+// ── 2.2.0 news,
+// ── 2.2.0 places,
+// ── 2.2.0 places news
 
 }};
 // Russian. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
@@ -3106,7 +3192,55 @@ strings:{
 "Profiles: everyone in the house gets their own reading, places, ratings and goals in one shared library (More → People, desktop apps).":"Профили: у каждого в доме своё чтение, места, оценки и цели в общей библиотеке (Ещё → Люди, приложения для компьютера).",
 "Kids’ profiles see only the books you choose, and grown-up profiles can have a PIN.":"Детские профили видят только выбранные вами книги, а на профили взрослых можно поставить PIN.",
 "Use away from home: read and listen on your phone anywhere, through Tailscale or your own DuckDNS address with a free HTTPS certificate.":"Вне дома: читайте и слушайте на телефоне где угодно — через Tailscale или свой адрес DuckDNS с бесплатным сертификатом HTTPS.",
-"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Пока это включено, приложения для компьютера работают с закрытым окном и могут запускаться при входе в систему."
+"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Пока это включено, приложения для компьютера работают с закрытым окном и могут запускаться при входе в систему.",
+// ── 2.2.0
+"Look up comic details":"Найти данные комикса",
+"Set up comic lookups":"Настроить поиск комиксов",
+"Comic databases":"Базы данных комиксов",
+"Details and covers for comics":"Данные и обложки комиксов",
+"Storytime can look up a comic’s title, writers, publisher, summary and cover by its series and issue number. Both databases are free; each needs your own account. Storytime keeps the key and password on this computer only.":"Storytime может найти название, сценаристов, издателя, описание и обложку комикса по серии и номеру выпуска. Обе базы бесплатны; для каждой нужна своя учётная запись. Storytime хранит ключ и пароль только на этом компьютере.",
+"The biggest comic database. Sign in, then copy your API key from the API page.":"Самая большая база данных комиксов. Войдите и скопируйте свой ключ API со страницы API.",
+"Get a Comic Vine API key":"Получить ключ API Comic Vine",
+"Remove the key":"Удалить ключ",
+"A community comic database. Use the username and password of your Metron account.":"База данных комиксов, которую ведёт сообщество. Укажите имя пользователя и пароль своей учётной записи Metron.",
+"Make a Metron account":"Создать учётную запись Metron",
+"Username":"Имя пользователя",
+"Password":"Пароль",
+"Remove the account":"Удалить учётную запись",
+"Comic Vine didn’t accept the API key.":"Comic Vine не принял ключ API.",
+"Metron didn’t accept the username or password.":"Metron не принял имя пользователя или пароль.",
+"Comic Vine says to slow down. Try again in a while.":"Comic Vine просит не торопиться. Попробуйте позже.",
+"Metron says to slow down. Try again in a minute.":"Metron просит не торопиться. Попробуйте через минуту.",
+"The comic database didn’t answer.":"База данных комиксов не ответила.",
+"Fill in the series (and issue number) first.":"Сначала укажите серию (и номер выпуска).",
+"No match. Add the issue number and try again.":"Ничего не найдено. Добавьте номер выпуска и попробуйте снова.",
+"No match in the comic databases. Check the series name and issue number.":"В базах данных комиксов ничего не найдено. Проверьте название серии и номер выпуска.",
+"Is this the one?":"Это он?",
+"Which one is it?":"Какой именно?",
+"Getting the details…":"Получаем данные…",
+"Details from Comic Vine":"Данные из Comic Vine",
+"Details from Metron":"Данные из Metron",
+"Comic Vine and Metron are set up.":"Comic Vine и Metron настроены.",
+"Comic Vine is set up.":"Comic Vine настроен.",
+"Metron is set up.":"Metron настроен.",
+"Neither is set up yet.":"Пока ничего не настроено.",
+"Saved.":"Сохранено.",
+"Add your Metron password too.":"Укажите и пароль Metron.",
+"Nothing to save.":"Нечего сохранять.",
+"Comic Vine works.":"Comic Vine работает.",
+"Metron works.":"Metron работает.",
+"Removed the Comic Vine key.":"Ключ Comic Vine удалён.",
+"Removed the Metron account.":"Учётная запись Metron удалена.",
+"That doesn't look like a Comic Vine API key. Copy it from comicvine.gamespot.com/api.":"Это не похоже на ключ API Comic Vine. Скопируйте его на comicvine.gamespot.com/api.",
+// ── 2.2.0 news
+"Comics get their series, issue number and year from the file name (like “Saga 001 (2012).cbz”) or their folder when there’s no ComicInfo.xml.":"Комиксы берут серию, номер и год из имени файла (например, «Saga 001 (2012).cbz») или из папки, если нет ComicInfo.xml.",
+"A comic’s cover is the page marked as the front cover, and small credits pages in front of it are skipped.":"Обложка комикса — страница, отмеченная как обложка, а маленькие страницы с титрами перед ней пропускаются.",
+"Comic databases (More → Comic databases): with a free Comic Vine key or Metron account, new comics fill in their title, writers, publisher, summary and cover, and the book form can look them up.":"Базы данных комиксов (Ещё → Базы данных комиксов): с бесплатным ключом Comic Vine или учётной записью Metron новые комиксы дополняют название, сценаристов, издателя, описание и обложку, а в карточке книги их можно найти.",
+// ── 2.2.0 places
+"comics":"комиксы",
+"audiobooks":"аудиокниги",
+// ── 2.2.0 places news
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"У комиксов и аудиокниг теперь своё место: Книги, Комиксы и Аудиокниги стоят рядом наверху, и у каждого свои списки «Читаю», TBR и остальные."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
@@ -3221,7 +3355,15 @@ patterns:{
 "Port {n} is in use on this computer. Choose another.":"Порт {} на этом компьютере занят. Выберите другой.",
 "Couldn't reach Let's Encrypt: {}":"Не удалось связаться с Let’s Encrypt: {}",
 "Couldn't reach DuckDNS: {}":"Не удалось связаться с DuckDNS: {}",
-// ── 2.1.0 news
+// ── 2.1.0 news,
+// ── 2.2.0
+"Filled in details for “{}” from the comic database.":"Данные для «{}» дополнены из базы данных комиксов.",
+"Filled in details for {n} comics from the comic databases.":"Дополнены данные комиксов из баз данных комиксов: {}.",
+"Filled in {n} details. Check them, then save.":"Дополнено данных: {}. Проверьте их и сохраните.",
+"Filled in {n} detail. Check them, then save.":"Дополнено данных: {}. Проверьте их и сохраните.",
+// ── 2.2.0 news,
+// ── 2.2.0 places,
+// ── 2.2.0 places news
 
 }};
 // French. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
@@ -3770,7 +3912,55 @@ strings:{
 "Profiles: everyone in the house gets their own reading, places, ratings and goals in one shared library (More → People, desktop apps).":"Profils : chaque personne de la maison a sa propre lecture, où elle en est, ses notes et ses objectifs, dans une bibliothèque partagée (Plus → Personnes, applis de bureau).",
 "Kids’ profiles see only the books you choose, and grown-up profiles can have a PIN.":"Les profils enfants ne voient que les livres que vous choisissez, et les profils adultes peuvent avoir un code PIN.",
 "Use away from home: read and listen on your phone anywhere, through Tailscale or your own DuckDNS address with a free HTTPS certificate.":"Utiliser hors de chez soi : lisez et écoutez sur votre téléphone partout, via Tailscale ou votre propre adresse DuckDNS avec un certificat HTTPS gratuit.",
-"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Quand c’est activé, les applis de bureau continuent de tourner fenêtre fermée et peuvent démarrer à l’ouverture de session."
+"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Quand c’est activé, les applis de bureau continuent de tourner fenêtre fermée et peuvent démarrer à l’ouverture de session.",
+// ── 2.2.0
+"Look up comic details":"Rechercher les infos de la BD",
+"Set up comic lookups":"Configurer la recherche de BD",
+"Comic databases":"Bases de données de BD",
+"Details and covers for comics":"Infos et couvertures des BD",
+"Storytime can look up a comic’s title, writers, publisher, summary and cover by its series and issue number. Both databases are free; each needs your own account. Storytime keeps the key and password on this computer only.":"Storytime peut trouver le titre, les scénaristes, l’éditeur, le résumé et la couverture d’une BD à partir de sa série et de son numéro. Les deux bases sont gratuites ; chacune demande votre propre compte. Storytime garde la clé et le mot de passe sur cet ordinateur uniquement.",
+"The biggest comic database. Sign in, then copy your API key from the API page.":"La plus grande base de données de BD. Connectez-vous, puis copiez votre clé d’API depuis la page API.",
+"Get a Comic Vine API key":"Obtenir une clé d’API Comic Vine",
+"Remove the key":"Retirer la clé",
+"A community comic database. Use the username and password of your Metron account.":"Une base de données de BD tenue par la communauté. Utilisez l’identifiant et le mot de passe de votre compte Metron.",
+"Make a Metron account":"Créer un compte Metron",
+"Username":"Identifiant",
+"Password":"Mot de passe",
+"Remove the account":"Retirer le compte",
+"Comic Vine didn’t accept the API key.":"Comic Vine n’a pas accepté la clé d’API.",
+"Metron didn’t accept the username or password.":"Metron n’a pas accepté l’identifiant ou le mot de passe.",
+"Comic Vine says to slow down. Try again in a while.":"Comic Vine demande de ralentir. Réessayez un peu plus tard.",
+"Metron says to slow down. Try again in a minute.":"Metron demande de ralentir. Réessayez dans une minute.",
+"The comic database didn’t answer.":"La base de données de BD n’a pas répondu.",
+"Fill in the series (and issue number) first.":"Indiquez d’abord la série (et le numéro).",
+"No match. Add the issue number and try again.":"Aucun résultat. Ajoutez le numéro et réessayez.",
+"No match in the comic databases. Check the series name and issue number.":"Aucun résultat dans les bases de données de BD. Vérifiez le nom de la série et le numéro.",
+"Is this the one?":"Est-ce celle-ci ?",
+"Which one is it?":"Laquelle est-ce ?",
+"Getting the details…":"Récupération des infos…",
+"Details from Comic Vine":"Infos de Comic Vine",
+"Details from Metron":"Infos de Metron",
+"Comic Vine and Metron are set up.":"Comic Vine et Metron sont configurés.",
+"Comic Vine is set up.":"Comic Vine est configuré.",
+"Metron is set up.":"Metron est configuré.",
+"Neither is set up yet.":"Aucun n’est encore configuré.",
+"Saved.":"Enregistré.",
+"Add your Metron password too.":"Ajoutez aussi votre mot de passe Metron.",
+"Nothing to save.":"Rien à enregistrer.",
+"Comic Vine works.":"Comic Vine fonctionne.",
+"Metron works.":"Metron fonctionne.",
+"Removed the Comic Vine key.":"Clé Comic Vine retirée.",
+"Removed the Metron account.":"Compte Metron retiré.",
+"That doesn't look like a Comic Vine API key. Copy it from comicvine.gamespot.com/api.":"Ça ne ressemble pas à une clé d’API Comic Vine. Copiez-la depuis comicvine.gamespot.com/api.",
+// ── 2.2.0 news
+"Comics get their series, issue number and year from the file name (like “Saga 001 (2012).cbz”) or their folder when there’s no ComicInfo.xml.":"Les BD prennent leur série, leur numéro et leur année dans le nom du fichier (comme « Saga 001 (2012).cbz ») ou leur dossier quand il n’y a pas de ComicInfo.xml.",
+"A comic’s cover is the page marked as the front cover, and small credits pages in front of it are skipped.":"La couverture d’une BD est la page marquée comme couverture, et les petites pages de crédits placées avant sont ignorées.",
+"Comic databases (More → Comic databases): with a free Comic Vine key or Metron account, new comics fill in their title, writers, publisher, summary and cover, and the book form can look them up.":"Bases de données de BD (Plus → Bases de données de BD) : avec une clé Comic Vine ou un compte Metron gratuits, les nouvelles BD complètent leur titre, scénaristes, éditeur, résumé et couverture, et la fiche du livre peut les rechercher.",
+// ── 2.2.0 places
+"comics":"BD",
+"audiobooks":"livres audio",
+// ── 2.2.0 places news
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Les BD et les livres audio ont maintenant leur propre place : Livres, BD et Livres audio sont côte à côte en haut, chacun avec ses listes En cours, À lire et les autres."
 },
 patterns:{
 "{n}nd read":"{}e lecture","{n}rd read":"{}e lecture","{n}th read":"{}e lecture","{n}st read":"{}e lecture","right on pace · {n} to go":"pile dans les temps · encore {}","{n} short":"il en manquait {}","Reading goal for {n}:":"Objectif de lecture pour {} :","Books to read in {n}":"Livres à lire en {}",
@@ -3885,7 +4075,15 @@ patterns:{
 "Port {n} is in use on this computer. Choose another.":"Le port {} est déjà utilisé sur cet ordinateur. Choisissez-en un autre.",
 "Couldn't reach Let's Encrypt: {}":"Impossible de joindre Let’s Encrypt : {}",
 "Couldn't reach DuckDNS: {}":"Impossible de joindre DuckDNS : {}",
-// ── 2.1.0 news
+// ── 2.1.0 news,
+// ── 2.2.0
+"Filled in details for “{}” from the comic database.":"Infos de « {} » complétées depuis la base de données de BD.",
+"Filled in details for {n} comics from the comic databases.":"Infos de {} BD complétées depuis les bases de données de BD.",
+"Filled in {n} details. Check them, then save.":"{} infos complétées. Vérifiez-les, puis enregistrez.",
+"Filled in {n} detail. Check them, then save.":"{} info complétée. Vérifiez-la, puis enregistrez.",
+// ── 2.2.0 news,
+// ── 2.2.0 places,
+// ── 2.2.0 places news
 
 }};
 // German. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
@@ -4434,7 +4632,55 @@ strings:{
 "Profiles: everyone in the house gets their own reading, places, ratings and goals in one shared library (More → People, desktop apps).":"Profile: Alle im Haushalt haben ihr eigenes Lesen, ihre Stellen, Bewertungen und Ziele in einer gemeinsamen Bibliothek (Mehr → Personen, Desktop-Apps).",
 "Kids’ profiles see only the books you choose, and grown-up profiles can have a PIN.":"Kinderprofile sehen nur die Bücher, die du auswählst, und Profile von Erwachsenen können eine PIN haben.",
 "Use away from home: read and listen on your phone anywhere, through Tailscale or your own DuckDNS address with a free HTTPS certificate.":"Unterwegs nutzen: Lies und höre überall auf deinem Handy, über Tailscale oder deine eigene DuckDNS-Adresse mit kostenlosem HTTPS-Zertifikat.",
-"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Solange das eingeschaltet ist, laufen die Desktop-Apps bei geschlossenem Fenster weiter und können beim Anmelden starten."
+"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Solange das eingeschaltet ist, laufen die Desktop-Apps bei geschlossenem Fenster weiter und können beim Anmelden starten.",
+// ── 2.2.0
+"Look up comic details":"Comic-Details nachschlagen",
+"Set up comic lookups":"Comic-Suche einrichten",
+"Comic databases":"Comic-Datenbanken",
+"Details and covers for comics":"Details und Cover für Comics",
+"Storytime can look up a comic’s title, writers, publisher, summary and cover by its series and issue number. Both databases are free; each needs your own account. Storytime keeps the key and password on this computer only.":"Storytime kann Titel, Autoren, Verlag, Zusammenfassung und Cover eines Comics anhand von Serie und Heftnummer nachschlagen. Beide Datenbanken sind kostenlos; jede braucht dein eigenes Konto. Storytime speichert Schlüssel und Passwort nur auf diesem Computer.",
+"The biggest comic database. Sign in, then copy your API key from the API page.":"Die größte Comic-Datenbank. Melde dich an und kopiere dann deinen API-Schlüssel von der API-Seite.",
+"Get a Comic Vine API key":"Comic-Vine-API-Schlüssel holen",
+"Remove the key":"Schlüssel entfernen",
+"A community comic database. Use the username and password of your Metron account.":"Eine Comic-Datenbank der Community. Nimm Benutzername und Passwort deines Metron-Kontos.",
+"Make a Metron account":"Metron-Konto erstellen",
+"Username":"Benutzername",
+"Password":"Passwort",
+"Remove the account":"Konto entfernen",
+"Comic Vine didn’t accept the API key.":"Comic Vine hat den API-Schlüssel nicht angenommen.",
+"Metron didn’t accept the username or password.":"Metron hat Benutzername oder Passwort nicht angenommen.",
+"Comic Vine says to slow down. Try again in a while.":"Comic Vine bittet, langsamer zu machen. Versuche es später noch einmal.",
+"Metron says to slow down. Try again in a minute.":"Metron bittet, langsamer zu machen. Versuche es in einer Minute noch einmal.",
+"The comic database didn’t answer.":"Die Comic-Datenbank hat nicht geantwortet.",
+"Fill in the series (and issue number) first.":"Trage zuerst die Serie (und die Heftnummer) ein.",
+"No match. Add the issue number and try again.":"Kein Treffer. Füge die Heftnummer hinzu und versuche es noch einmal.",
+"No match in the comic databases. Check the series name and issue number.":"Kein Treffer in den Comic-Datenbanken. Prüfe Seriennamen und Heftnummer.",
+"Is this the one?":"Ist es dieses?",
+"Which one is it?":"Welches ist es?",
+"Getting the details…":"Details werden geholt …",
+"Details from Comic Vine":"Details von Comic Vine",
+"Details from Metron":"Details von Metron",
+"Comic Vine and Metron are set up.":"Comic Vine und Metron sind eingerichtet.",
+"Comic Vine is set up.":"Comic Vine ist eingerichtet.",
+"Metron is set up.":"Metron ist eingerichtet.",
+"Neither is set up yet.":"Noch keins ist eingerichtet.",
+"Saved.":"Gespeichert.",
+"Add your Metron password too.":"Füge auch dein Metron-Passwort hinzu.",
+"Nothing to save.":"Nichts zu speichern.",
+"Comic Vine works.":"Comic Vine funktioniert.",
+"Metron works.":"Metron funktioniert.",
+"Removed the Comic Vine key.":"Comic-Vine-Schlüssel entfernt.",
+"Removed the Metron account.":"Metron-Konto entfernt.",
+"That doesn't look like a Comic Vine API key. Copy it from comicvine.gamespot.com/api.":"Das sieht nicht nach einem Comic-Vine-API-Schlüssel aus. Kopiere ihn von comicvine.gamespot.com/api.",
+// ── 2.2.0 news
+"Comics get their series, issue number and year from the file name (like “Saga 001 (2012).cbz”) or their folder when there’s no ComicInfo.xml.":"Comics bekommen Serie, Heftnummer und Jahr aus dem Dateinamen (etwa „Saga 001 (2012).cbz“) oder ihrem Ordner, wenn es keine ComicInfo.xml gibt.",
+"A comic’s cover is the page marked as the front cover, and small credits pages in front of it are skipped.":"Das Cover eines Comics ist die als Cover markierte Seite, und kleine Credit-Seiten davor werden übersprungen.",
+"Comic databases (More → Comic databases): with a free Comic Vine key or Metron account, new comics fill in their title, writers, publisher, summary and cover, and the book form can look them up.":"Comic-Datenbanken (Mehr → Comic-Datenbanken): Mit einem kostenlosen Comic-Vine-Schlüssel oder Metron-Konto ergänzen neue Comics Titel, Autoren, Verlag, Zusammenfassung und Cover, und das Buchformular kann sie nachschlagen.",
+// ── 2.2.0 places
+"comics":"Comics",
+"audiobooks":"Hörbücher",
+// ── 2.2.0 places news
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Comics und Hörbücher haben jetzt ihren eigenen Platz: Bücher, Comics und Hörbücher stehen oben nebeneinander, jeweils mit eigenen Listen wie Lese ich, TBR und den anderen."
 },
 patterns:{
 "{n}nd read":"{}. Lektüre","{n}rd read":"{}. Lektüre","{n}th read":"{}. Lektüre","{n}st read":"{}. Lektüre","right on pace · {n} to go":"genau im Plan · noch {}","{n} short":"{} zu wenig","Reading goal for {n}:":"Leseziel für {}:","Books to read in {n}":"Bücher, die du {} lesen willst",
@@ -4549,7 +4795,15 @@ patterns:{
 "Port {n} is in use on this computer. Choose another.":"Port {} ist auf diesem Computer belegt. Wähle einen anderen.",
 "Couldn't reach Let's Encrypt: {}":"Let’s Encrypt nicht erreichbar: {}",
 "Couldn't reach DuckDNS: {}":"DuckDNS nicht erreichbar: {}",
-// ── 2.1.0 news
+// ── 2.1.0 news,
+// ── 2.2.0
+"Filled in details for “{}” from the comic database.":"Details für „{}“ aus der Comic-Datenbank ergänzt.",
+"Filled in details for {n} comics from the comic databases.":"Details für {} Comics aus den Comic-Datenbanken ergänzt.",
+"Filled in {n} details. Check them, then save.":"{} Details ergänzt. Prüfe sie und speichere dann.",
+"Filled in {n} detail. Check them, then save.":"{} Detail ergänzt. Prüfe es und speichere dann.",
+// ── 2.2.0 news,
+// ── 2.2.0 places,
+// ── 2.2.0 places news
 
 }};
 // Portuguese (Brazil). Machine-made with Claude and not yet checked by a native speaker: corrections are very
@@ -5098,7 +5352,55 @@ strings:{
 "Profiles: everyone in the house gets their own reading, places, ratings and goals in one shared library (More → People, desktop apps).":"Perfis: cada pessoa da casa tem a própria leitura, onde parou, notas e metas numa biblioteca compartilhada (Mais → Pessoas, apps de desktop).",
 "Kids’ profiles see only the books you choose, and grown-up profiles can have a PIN.":"Os perfis infantis veem só os livros que você escolher, e os perfis de adultos podem ter um PIN.",
 "Use away from home: read and listen on your phone anywhere, through Tailscale or your own DuckDNS address with a free HTTPS certificate.":"Usar fora de casa: leia e ouça no celular em qualquer lugar, pelo Tailscale ou pelo seu próprio endereço do DuckDNS com um certificado HTTPS gratuito.",
-"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Enquanto isso estiver ativado, os apps de desktop continuam rodando com a janela fechada e podem abrir quando você entrar no computador."
+"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Enquanto isso estiver ativado, os apps de desktop continuam rodando com a janela fechada e podem abrir quando você entrar no computador.",
+// ── 2.2.0
+"Look up comic details":"Buscar dados do quadrinho",
+"Set up comic lookups":"Configurar buscas de quadrinhos",
+"Comic databases":"Bancos de dados de quadrinhos",
+"Details and covers for comics":"Dados e capas de quadrinhos",
+"Storytime can look up a comic’s title, writers, publisher, summary and cover by its series and issue number. Both databases are free; each needs your own account. Storytime keeps the key and password on this computer only.":"O Storytime pode buscar o título, os roteiristas, a editora, o resumo e a capa de um quadrinho pela série e pelo número. Os dois bancos de dados são gratuitos; cada um precisa da sua própria conta. O Storytime guarda a chave e a senha só neste computador.",
+"The biggest comic database. Sign in, then copy your API key from the API page.":"O maior banco de dados de quadrinhos. Entre na conta e copie sua chave de API na página da API.",
+"Get a Comic Vine API key":"Obter uma chave de API do Comic Vine",
+"Remove the key":"Remover a chave",
+"A community comic database. Use the username and password of your Metron account.":"Um banco de dados de quadrinhos feito pela comunidade. Use o usuário e a senha da sua conta do Metron.",
+"Make a Metron account":"Criar uma conta no Metron",
+"Username":"Usuário",
+"Password":"Senha",
+"Remove the account":"Remover a conta",
+"Comic Vine didn’t accept the API key.":"O Comic Vine não aceitou a chave de API.",
+"Metron didn’t accept the username or password.":"O Metron não aceitou o usuário ou a senha.",
+"Comic Vine says to slow down. Try again in a while.":"O Comic Vine pediu para ir mais devagar. Tente de novo daqui a pouco.",
+"Metron says to slow down. Try again in a minute.":"O Metron pediu para ir mais devagar. Tente de novo em um minuto.",
+"The comic database didn’t answer.":"O banco de dados de quadrinhos não respondeu.",
+"Fill in the series (and issue number) first.":"Preencha primeiro a série (e o número).",
+"No match. Add the issue number and try again.":"Nenhum resultado. Adicione o número e tente de novo.",
+"No match in the comic databases. Check the series name and issue number.":"Nenhum resultado nos bancos de dados de quadrinhos. Confira o nome da série e o número.",
+"Is this the one?":"É este?",
+"Which one is it?":"Qual é?",
+"Getting the details…":"Obtendo os dados…",
+"Details from Comic Vine":"Dados do Comic Vine",
+"Details from Metron":"Dados do Metron",
+"Comic Vine and Metron are set up.":"Comic Vine e Metron estão configurados.",
+"Comic Vine is set up.":"O Comic Vine está configurado.",
+"Metron is set up.":"O Metron está configurado.",
+"Neither is set up yet.":"Nenhum está configurado ainda.",
+"Saved.":"Salvo.",
+"Add your Metron password too.":"Adicione também sua senha do Metron.",
+"Nothing to save.":"Nada para salvar.",
+"Comic Vine works.":"O Comic Vine funciona.",
+"Metron works.":"O Metron funciona.",
+"Removed the Comic Vine key.":"Chave do Comic Vine removida.",
+"Removed the Metron account.":"Conta do Metron removida.",
+"That doesn't look like a Comic Vine API key. Copy it from comicvine.gamespot.com/api.":"Isso não parece uma chave de API do Comic Vine. Copie de comicvine.gamespot.com/api.",
+// ── 2.2.0 news
+"Comics get their series, issue number and year from the file name (like “Saga 001 (2012).cbz”) or their folder when there’s no ComicInfo.xml.":"Os quadrinhos pegam a série, o número e o ano do nome do arquivo (como “Saga 001 (2012).cbz”) ou da pasta quando não há ComicInfo.xml.",
+"A comic’s cover is the page marked as the front cover, and small credits pages in front of it are skipped.":"A capa de um quadrinho é a página marcada como capa, e páginas pequenas de créditos antes dela são puladas.",
+"Comic databases (More → Comic databases): with a free Comic Vine key or Metron account, new comics fill in their title, writers, publisher, summary and cover, and the book form can look them up.":"Bancos de dados de quadrinhos (Mais → Bancos de dados de quadrinhos): com uma chave gratuita do Comic Vine ou conta do Metron, quadrinhos novos preenchem título, roteiristas, editora, resumo e capa, e o formulário do livro pode buscá-los.",
+// ── 2.2.0 places
+"comics":"quadrinhos",
+"audiobooks":"audiolivros",
+// ── 2.2.0 places news
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Quadrinhos e audiolivros agora têm o próprio lugar: Livros, Quadrinhos e Audiolivros ficam lado a lado no alto, cada um com suas listas de Lendo, TBR e as outras."
 },
 patterns:{
 "{n}nd read":"{}ª leitura","{n}rd read":"{}ª leitura","{n}th read":"{}ª leitura","{n}st read":"{}ª leitura","right on pace · {n} to go":"no ritmo certo · faltam {}","{n} short":"faltaram {}","Reading goal for {n}:":"Meta de leitura para {}:","Books to read in {n}":"Livros para ler em {}",
@@ -5213,7 +5515,15 @@ patterns:{
 "Port {n} is in use on this computer. Choose another.":"A porta {} está em uso neste computador. Escolha outra.",
 "Couldn't reach Let's Encrypt: {}":"Não foi possível acessar o Let’s Encrypt: {}",
 "Couldn't reach DuckDNS: {}":"Não foi possível acessar o DuckDNS: {}",
-// ── 2.1.0 news
+// ── 2.1.0 news,
+// ── 2.2.0
+"Filled in details for “{}” from the comic database.":"Dados de “{}” preenchidos pelo banco de dados de quadrinhos.",
+"Filled in details for {n} comics from the comic databases.":"Dados de {} quadrinhos preenchidos pelos bancos de dados de quadrinhos.",
+"Filled in {n} details. Check them, then save.":"{} dados preenchidos. Confira e salve.",
+"Filled in {n} detail. Check them, then save.":"{} dado preenchido. Confira e salve.",
+// ── 2.2.0 news,
+// ── 2.2.0 places,
+// ── 2.2.0 places news
 
 }};
 // Italian. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
@@ -5757,7 +6067,55 @@ strings:{
 "Profiles: everyone in the house gets their own reading, places, ratings and goals in one shared library (More → People, desktop apps).":"Profili: ognuno in casa ha le proprie letture, il proprio segno, voti e obiettivi in un’unica libreria condivisa (Altro → Persone, app desktop).",
 "Kids’ profiles see only the books you choose, and grown-up profiles can have a PIN.":"I profili bambino vedono solo i libri che scegli, e i profili degli adulti possono avere un PIN.",
 "Use away from home: read and listen on your phone anywhere, through Tailscale or your own DuckDNS address with a free HTTPS certificate.":"Usa fuori casa: leggi e ascolta sul telefono ovunque, tramite Tailscale o il tuo indirizzo DuckDNS con un certificato HTTPS gratuito.",
-"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Finché è attivo, le app desktop restano attive con la finestra chiusa e possono avviarsi all’accesso."
+"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Finché è attivo, le app desktop restano attive con la finestra chiusa e possono avviarsi all’accesso.",
+// ── 2.2.0
+"Look up comic details":"Cerca i dati del fumetto",
+"Set up comic lookups":"Configura la ricerca dei fumetti",
+"Comic databases":"Database di fumetti",
+"Details and covers for comics":"Dati e copertine dei fumetti",
+"Storytime can look up a comic’s title, writers, publisher, summary and cover by its series and issue number. Both databases are free; each needs your own account. Storytime keeps the key and password on this computer only.":"Storytime può cercare titolo, sceneggiatori, editore, trama e copertina di un fumetto in base a serie e numero. Entrambi i database sono gratuiti; ognuno richiede un tuo account. Storytime conserva chiave e password solo su questo computer.",
+"The biggest comic database. Sign in, then copy your API key from the API page.":"Il database di fumetti più grande. Accedi, poi copia la tua chiave API dalla pagina API.",
+"Get a Comic Vine API key":"Ottieni una chiave API di Comic Vine",
+"Remove the key":"Rimuovi la chiave",
+"A community comic database. Use the username and password of your Metron account.":"Un database di fumetti della comunità. Usa nome utente e password del tuo account Metron.",
+"Make a Metron account":"Crea un account Metron",
+"Username":"Nome utente",
+"Password":"Password",
+"Remove the account":"Rimuovi l’account",
+"Comic Vine didn’t accept the API key.":"Comic Vine non ha accettato la chiave API.",
+"Metron didn’t accept the username or password.":"Metron non ha accettato nome utente o password.",
+"Comic Vine says to slow down. Try again in a while.":"Comic Vine chiede di rallentare. Riprova tra un po’.",
+"Metron says to slow down. Try again in a minute.":"Metron chiede di rallentare. Riprova tra un minuto.",
+"The comic database didn’t answer.":"Il database di fumetti non ha risposto.",
+"Fill in the series (and issue number) first.":"Inserisci prima la serie (e il numero).",
+"No match. Add the issue number and try again.":"Nessun risultato. Aggiungi il numero e riprova.",
+"No match in the comic databases. Check the series name and issue number.":"Nessun risultato nei database di fumetti. Controlla il nome della serie e il numero.",
+"Is this the one?":"È questo?",
+"Which one is it?":"Quale è?",
+"Getting the details…":"Recupero dei dati…",
+"Details from Comic Vine":"Dati da Comic Vine",
+"Details from Metron":"Dati da Metron",
+"Comic Vine and Metron are set up.":"Comic Vine e Metron sono configurati.",
+"Comic Vine is set up.":"Comic Vine è configurato.",
+"Metron is set up.":"Metron è configurato.",
+"Neither is set up yet.":"Nessuno è ancora configurato.",
+"Saved.":"Salvato.",
+"Add your Metron password too.":"Aggiungi anche la password di Metron.",
+"Nothing to save.":"Niente da salvare.",
+"Comic Vine works.":"Comic Vine funziona.",
+"Metron works.":"Metron funziona.",
+"Removed the Comic Vine key.":"Chiave di Comic Vine rimossa.",
+"Removed the Metron account.":"Account Metron rimosso.",
+"That doesn't look like a Comic Vine API key. Copy it from comicvine.gamespot.com/api.":"Non sembra una chiave API di Comic Vine. Copiala da comicvine.gamespot.com/api.",
+// ── 2.2.0 news
+"Comics get their series, issue number and year from the file name (like “Saga 001 (2012).cbz”) or their folder when there’s no ComicInfo.xml.":"I fumetti prendono serie, numero e anno dal nome del file (come «Saga 001 (2012).cbz») o dalla cartella quando non c’è un ComicInfo.xml.",
+"A comic’s cover is the page marked as the front cover, and small credits pages in front of it are skipped.":"La copertina di un fumetto è la pagina segnata come copertina, e le piccole pagine di crediti prima vengono saltate.",
+"Comic databases (More → Comic databases): with a free Comic Vine key or Metron account, new comics fill in their title, writers, publisher, summary and cover, and the book form can look them up.":"Database di fumetti (Altro → Database di fumetti): con una chiave gratuita di Comic Vine o un account Metron, i nuovi fumetti completano titolo, sceneggiatori, editore, trama e copertina, e la scheda del libro può cercarli.",
+// ── 2.2.0 places
+"comics":"fumetti",
+"audiobooks":"audiolibri",
+// ── 2.2.0 places news
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Fumetti e audiolibri ora hanno il loro posto: Libri, Fumetti e Audiolibri stanno uno accanto all’altro in alto, ciascuno con le sue liste In lettura, TBR e le altre."
 },
 patterns:{
 "{n}nd read":"{}ª lettura","{n}rd read":"{}ª lettura","{n}th read":"{}ª lettura","{n}st read":"{}ª lettura","right on pace · {n} to go":"in pari col ritmo · ne mancano {}","{n} short":"ne mancano {}","Reading goal for {n}:":"Obiettivo di lettura per il {}:","Books to read in {n}":"Libri da leggere nel {}",
@@ -5872,7 +6230,15 @@ patterns:{
 "Port {n} is in use on this computer. Choose another.":"La porta {} è già in uso su questo computer. Scegline un’altra.",
 "Couldn't reach Let's Encrypt: {}":"Impossibile raggiungere Let’s Encrypt: {}",
 "Couldn't reach DuckDNS: {}":"Impossibile raggiungere DuckDNS: {}",
-// ── 2.1.0 news
+// ── 2.1.0 news,
+// ── 2.2.0
+"Filled in details for “{}” from the comic database.":"Dati di «{}» completati dal database di fumetti.",
+"Filled in details for {n} comics from the comic databases.":"Dati di {} fumetti completati dai database di fumetti.",
+"Filled in {n} details. Check them, then save.":"{} dati completati. Controllali, poi salva.",
+"Filled in {n} detail. Check them, then save.":"{} dato completato. Controllalo, poi salva.",
+// ── 2.2.0 news,
+// ── 2.2.0 places,
+// ── 2.2.0 places news
 
 }};
 // Japanese. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
@@ -6416,7 +6782,55 @@ strings:{
 "Profiles: everyone in the house gets their own reading, places, ratings and goals in one shared library (More → People, desktop apps).":"プロフィール：家族それぞれが、共有のライブラリで自分の読書・位置・評価・目標を持てます（その他 → メンバー、デスクトップアプリ）。",
 "Kids’ profiles see only the books you choose, and grown-up profiles can have a PIN.":"子ども用プロフィールには選んだ本だけが表示され、大人のプロフィールには PIN を設定できます。",
 "Use away from home: read and listen on your phone anywhere, through Tailscale or your own DuckDNS address with a free HTTPS certificate.":"外出先で使う：Tailscale か、無料の HTTPS 証明書付きの自分の DuckDNS アドレスで、どこでもスマホで読んだり聴いたりできます。",
-"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"これがオンの間、デスクトップアプリはウィンドウを閉じても動き続け、ログイン時に起動することもできます。"
+"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"これがオンの間、デスクトップアプリはウィンドウを閉じても動き続け、ログイン時に起動することもできます。",
+// ── 2.2.0
+"Look up comic details":"コミックの情報を調べる",
+"Set up comic lookups":"コミック検索を設定",
+"Comic databases":"コミックのデータベース",
+"Details and covers for comics":"コミックの情報と表紙",
+"Storytime can look up a comic’s title, writers, publisher, summary and cover by its series and issue number. Both databases are free; each needs your own account. Storytime keeps the key and password on this computer only.":"Storytime は、シリーズと号数からコミックのタイトル、ライター、出版社、あらすじ、表紙を調べられます。どちらのデータベースも無料で、それぞれ自分のアカウントが必要です。キーとパスワードはこのパソコンにだけ保存されます。",
+"The biggest comic database. Sign in, then copy your API key from the API page.":"最大のコミックデータベースです。ログインして、API ページから API キーをコピーしてください。",
+"Get a Comic Vine API key":"Comic Vine の API キーを取得",
+"Remove the key":"キーを削除",
+"A community comic database. Use the username and password of your Metron account.":"コミュニティが運営するコミックデータベースです。Metron アカウントのユーザー名とパスワードを使います。",
+"Make a Metron account":"Metron のアカウントを作成",
+"Username":"ユーザー名",
+"Password":"パスワード",
+"Remove the account":"アカウントを削除",
+"Comic Vine didn’t accept the API key.":"Comic Vine が API キーを受け付けませんでした。",
+"Metron didn’t accept the username or password.":"Metron がユーザー名かパスワードを受け付けませんでした。",
+"Comic Vine says to slow down. Try again in a while.":"Comic Vine からペースを落とすよう求められました。しばらくしてからもう一度お試しください。",
+"Metron says to slow down. Try again in a minute.":"Metron からペースを落とすよう求められました。1 分後にもう一度お試しください。",
+"The comic database didn’t answer.":"コミックデータベースから応答がありませんでした。",
+"Fill in the series (and issue number) first.":"先にシリーズ（と号数）を入力してください。",
+"No match. Add the issue number and try again.":"見つかりません。号数を加えてもう一度お試しください。",
+"No match in the comic databases. Check the series name and issue number.":"コミックデータベースで見つかりません。シリーズ名と号数を確認してください。",
+"Is this the one?":"これですか？",
+"Which one is it?":"どれですか？",
+"Getting the details…":"情報を取得しています…",
+"Details from Comic Vine":"Comic Vine の情報",
+"Details from Metron":"Metron の情報",
+"Comic Vine and Metron are set up.":"Comic Vine と Metron を設定済みです。",
+"Comic Vine is set up.":"Comic Vine を設定済みです。",
+"Metron is set up.":"Metron を設定済みです。",
+"Neither is set up yet.":"まだどちらも設定されていません。",
+"Saved.":"保存しました。",
+"Add your Metron password too.":"Metron のパスワードも入力してください。",
+"Nothing to save.":"保存するものはありません。",
+"Comic Vine works.":"Comic Vine は使えます。",
+"Metron works.":"Metron は使えます。",
+"Removed the Comic Vine key.":"Comic Vine のキーを削除しました。",
+"Removed the Metron account.":"Metron のアカウントを削除しました。",
+"That doesn't look like a Comic Vine API key. Copy it from comicvine.gamespot.com/api.":"Comic Vine の API キーではないようです。comicvine.gamespot.com/api からコピーしてください。",
+// ── 2.2.0 news
+"Comics get their series, issue number and year from the file name (like “Saga 001 (2012).cbz”) or their folder when there’s no ComicInfo.xml.":"ComicInfo.xml がないコミックも、ファイル名（「Saga 001 (2012).cbz」など）やフォルダからシリーズ・号数・年を読み取ります。",
+"A comic’s cover is the page marked as the front cover, and small credits pages in front of it are skipped.":"コミックの表紙には表紙として指定されたページを使い、その前にある小さなクレジットページは飛ばします。",
+"Comic databases (More → Comic databases): with a free Comic Vine key or Metron account, new comics fill in their title, writers, publisher, summary and cover, and the book form can look them up.":"コミックのデータベース（その他 → コミックのデータベース）：無料の Comic Vine キーか Metron アカウントがあれば、新しいコミックのタイトル・ライター・出版社・あらすじ・表紙を補い、本のフォームからも調べられます。",
+// ── 2.2.0 places
+"comics":"コミック",
+"audiobooks":"オーディオブック",
+// ── 2.2.0 places news
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"コミックとオーディオブックに専用の場所ができました。上部に本・コミック・オーディオブックが並び、それぞれに読書中・積読などのリストがあります。"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",
@@ -6531,7 +6945,15 @@ patterns:{
 "Port {n} is in use on this computer. Choose another.":"このパソコンではポート {} が使われています。別のポートを選んでください。",
 "Couldn't reach Let's Encrypt: {}":"Let’s Encrypt に接続できません：{}",
 "Couldn't reach DuckDNS: {}":"DuckDNS に接続できません：{}",
-// ── 2.1.0 news
+// ── 2.1.0 news,
+// ── 2.2.0
+"Filled in details for “{}” from the comic database.":"「{}」の情報をコミックデータベースから補いました。",
+"Filled in details for {n} comics from the comic databases.":"{} 冊のコミックの情報をコミックデータベースから補いました。",
+"Filled in {n} details. Check them, then save.":"{} 件の情報を入力しました。確認してから保存してください。",
+"Filled in {n} detail. Check them, then save.":"{} 件の情報を入力しました。確認してから保存してください。",
+// ── 2.2.0 news,
+// ── 2.2.0 places,
+// ── 2.2.0 places news
 
 }};
 // Chinese (Simplified). Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
@@ -7075,7 +7497,55 @@ strings:{
 "Profiles: everyone in the house gets their own reading, places, ratings and goals in one shared library (More → People, desktop apps).":"档案：家里每个人都能在共用的书库里拥有自己的阅读、位置、评分和目标（更多 → 成员，桌面应用）。",
 "Kids’ profiles see only the books you choose, and grown-up profiles can have a PIN.":"儿童档案只看得到你挑选的书，大人的档案可以设置 PIN。",
 "Use away from home: read and listen on your phone anywhere, through Tailscale or your own DuckDNS address with a free HTTPS certificate.":"在外使用：通过 Tailscale，或带免费 HTTPS 证书的你自己的 DuckDNS 地址，随时随地在手机上阅读和收听。",
-"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"开启期间，桌面应用关闭窗口后仍会运行，还可以在登录时启动。"
+"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"开启期间，桌面应用关闭窗口后仍会运行，还可以在登录时启动。",
+// ── 2.2.0
+"Look up comic details":"查找漫画信息",
+"Set up comic lookups":"设置漫画查找",
+"Comic databases":"漫画数据库",
+"Details and covers for comics":"漫画的信息和封面",
+"Storytime can look up a comic’s title, writers, publisher, summary and cover by its series and issue number. Both databases are free; each needs your own account. Storytime keeps the key and password on this computer only.":"Storytime 可以根据系列和期号查找漫画的标题、编剧、出版社、简介和封面。两个数据库都免费，各需要你自己的账号。密钥和密码只保存在这台电脑上。",
+"The biggest comic database. Sign in, then copy your API key from the API page.":"最大的漫画数据库。登录后，从 API 页面复制你的 API 密钥。",
+"Get a Comic Vine API key":"获取 Comic Vine API 密钥",
+"Remove the key":"移除密钥",
+"A community comic database. Use the username and password of your Metron account.":"社区维护的漫画数据库。使用你的 Metron 账号的用户名和密码。",
+"Make a Metron account":"注册 Metron 账号",
+"Username":"用户名",
+"Password":"密码",
+"Remove the account":"移除账号",
+"Comic Vine didn’t accept the API key.":"Comic Vine 不接受这个 API 密钥。",
+"Metron didn’t accept the username or password.":"Metron 不接受这个用户名或密码。",
+"Comic Vine says to slow down. Try again in a while.":"Comic Vine 要求放慢速度。请过一会儿再试。",
+"Metron says to slow down. Try again in a minute.":"Metron 要求放慢速度。请一分钟后再试。",
+"The comic database didn’t answer.":"漫画数据库没有响应。",
+"Fill in the series (and issue number) first.":"请先填写系列（和期号）。",
+"No match. Add the issue number and try again.":"没有找到。请加上期号再试。",
+"No match in the comic databases. Check the series name and issue number.":"漫画数据库里没有找到。请检查系列名称和期号。",
+"Is this the one?":"是这一本吗？",
+"Which one is it?":"是哪一本？",
+"Getting the details…":"正在获取信息…",
+"Details from Comic Vine":"信息来自 Comic Vine",
+"Details from Metron":"信息来自 Metron",
+"Comic Vine and Metron are set up.":"Comic Vine 和 Metron 都已设置。",
+"Comic Vine is set up.":"Comic Vine 已设置。",
+"Metron is set up.":"Metron 已设置。",
+"Neither is set up yet.":"还都没有设置。",
+"Saved.":"已保存。",
+"Add your Metron password too.":"也请填写 Metron 密码。",
+"Nothing to save.":"没有需要保存的内容。",
+"Comic Vine works.":"Comic Vine 可以使用。",
+"Metron works.":"Metron 可以使用。",
+"Removed the Comic Vine key.":"已移除 Comic Vine 密钥。",
+"Removed the Metron account.":"已移除 Metron 账号。",
+"That doesn't look like a Comic Vine API key. Copy it from comicvine.gamespot.com/api.":"这看起来不像 Comic Vine API 密钥。请从 comicvine.gamespot.com/api 复制。",
+// ── 2.2.0 news
+"Comics get their series, issue number and year from the file name (like “Saga 001 (2012).cbz”) or their folder when there’s no ComicInfo.xml.":"没有 ComicInfo.xml 时，漫画会从文件名（例如“Saga 001 (2012).cbz”）或所在文件夹获取系列、期号和年份。",
+"A comic’s cover is the page marked as the front cover, and small credits pages in front of it are skipped.":"漫画的封面是被标为封面的那一页，前面的小幅制作人员页会被跳过。",
+"Comic databases (More → Comic databases): with a free Comic Vine key or Metron account, new comics fill in their title, writers, publisher, summary and cover, and the book form can look them up.":"漫画数据库（更多 → 漫画数据库）：有了免费的 Comic Vine 密钥或 Metron 账号，新漫画会补全标题、编剧、出版社、简介和封面，书目表单里也能查找。",
+// ── 2.2.0 places
+"comics":"漫画",
+"audiobooks":"有声书",
+// ── 2.2.0 places news
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"漫画和有声书现在各有自己的位置：顶部并排显示书、漫画和有声书，各自有在读、待读等列表。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",
@@ -7190,7 +7660,15 @@ patterns:{
 "Port {n} is in use on this computer. Choose another.":"这台电脑上的端口 {} 已被占用。请换一个。",
 "Couldn't reach Let's Encrypt: {}":"无法连接 Let’s Encrypt：{}",
 "Couldn't reach DuckDNS: {}":"无法连接 DuckDNS：{}",
-// ── 2.1.0 news
+// ── 2.1.0 news,
+// ── 2.2.0
+"Filled in details for “{}” from the comic database.":"已从漫画数据库补全“{}”的信息。",
+"Filled in details for {n} comics from the comic databases.":"已从漫画数据库补全 {} 本漫画的信息。",
+"Filled in {n} details. Check them, then save.":"已填写 {} 项信息。请检查后保存。",
+"Filled in {n} detail. Check them, then save.":"已填写 {} 项信息。请检查后保存。",
+// ── 2.2.0 news,
+// ── 2.2.0 places,
+// ── 2.2.0 places news
 
 }};
 // Korean. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
@@ -7734,7 +8212,55 @@ strings:{
 "Profiles: everyone in the house gets their own reading, places, ratings and goals in one shared library (More → People, desktop apps).":"프로필: 집에 있는 모두가 함께 쓰는 서재에서 각자의 독서, 위치, 평점, 목표를 가져요(더 보기 → 사람, 데스크톱 앱).",
 "Kids’ profiles see only the books you choose, and grown-up profiles can have a PIN.":"아이 프로필에는 고른 책만 보이고, 어른 프로필에는 PIN을 걸 수 있어요.",
 "Use away from home: read and listen on your phone anywhere, through Tailscale or your own DuckDNS address with a free HTTPS certificate.":"집 밖에서 사용: Tailscale이나 무료 HTTPS 인증서가 있는 내 DuckDNS 주소로 어디서든 휴대폰으로 읽고 들어요.",
-"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"이 기능이 켜져 있는 동안 데스크톱 앱은 창을 닫아도 계속 실행되고, 로그인할 때 시작할 수도 있어요."
+"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"이 기능이 켜져 있는 동안 데스크톱 앱은 창을 닫아도 계속 실행되고, 로그인할 때 시작할 수도 있어요.",
+// ── 2.2.0
+"Look up comic details":"만화 정보 찾기",
+"Set up comic lookups":"만화 찾기 설정",
+"Comic databases":"만화 데이터베이스",
+"Details and covers for comics":"만화 정보와 표지",
+"Storytime can look up a comic’s title, writers, publisher, summary and cover by its series and issue number. Both databases are free; each needs your own account. Storytime keeps the key and password on this computer only.":"Storytime은 시리즈와 호수로 만화의 제목, 글 작가, 출판사, 줄거리, 표지를 찾을 수 있어요. 두 데이터베이스 모두 무료이고, 각각 본인 계정이 필요해요. 키와 비밀번호는 이 컴퓨터에만 저장돼요.",
+"The biggest comic database. Sign in, then copy your API key from the API page.":"가장 큰 만화 데이터베이스예요. 로그인한 다음 API 페이지에서 API 키를 복사하세요.",
+"Get a Comic Vine API key":"Comic Vine API 키 받기",
+"Remove the key":"키 제거",
+"A community comic database. Use the username and password of your Metron account.":"커뮤니티가 만드는 만화 데이터베이스예요. Metron 계정의 사용자 이름과 비밀번호를 쓰세요.",
+"Make a Metron account":"Metron 계정 만들기",
+"Username":"사용자 이름",
+"Password":"비밀번호",
+"Remove the account":"계정 제거",
+"Comic Vine didn’t accept the API key.":"Comic Vine이 API 키를 받아들이지 않았어요.",
+"Metron didn’t accept the username or password.":"Metron이 사용자 이름이나 비밀번호를 받아들이지 않았어요.",
+"Comic Vine says to slow down. Try again in a while.":"Comic Vine이 속도를 늦추라고 해요. 잠시 뒤에 다시 해 보세요.",
+"Metron says to slow down. Try again in a minute.":"Metron이 속도를 늦추라고 해요. 1분 뒤에 다시 해 보세요.",
+"The comic database didn’t answer.":"만화 데이터베이스가 응답하지 않았어요.",
+"Fill in the series (and issue number) first.":"먼저 시리즈(와 호수)를 입력하세요.",
+"No match. Add the issue number and try again.":"찾지 못했어요. 호수를 넣고 다시 해 보세요.",
+"No match in the comic databases. Check the series name and issue number.":"만화 데이터베이스에서 찾지 못했어요. 시리즈 이름과 호수를 확인하세요.",
+"Is this the one?":"이거예요?",
+"Which one is it?":"어느 거예요?",
+"Getting the details…":"정보를 가져오는 중…",
+"Details from Comic Vine":"Comic Vine의 정보",
+"Details from Metron":"Metron의 정보",
+"Comic Vine and Metron are set up.":"Comic Vine과 Metron이 설정돼 있어요.",
+"Comic Vine is set up.":"Comic Vine이 설정돼 있어요.",
+"Metron is set up.":"Metron이 설정돼 있어요.",
+"Neither is set up yet.":"아직 아무것도 설정되지 않았어요.",
+"Saved.":"저장했어요.",
+"Add your Metron password too.":"Metron 비밀번호도 입력하세요.",
+"Nothing to save.":"저장할 게 없어요.",
+"Comic Vine works.":"Comic Vine이 작동해요.",
+"Metron works.":"Metron이 작동해요.",
+"Removed the Comic Vine key.":"Comic Vine 키를 제거했어요.",
+"Removed the Metron account.":"Metron 계정을 제거했어요.",
+"That doesn't look like a Comic Vine API key. Copy it from comicvine.gamespot.com/api.":"Comic Vine API 키 같지 않아요. comicvine.gamespot.com/api에서 복사하세요.",
+// ── 2.2.0 news
+"Comics get their series, issue number and year from the file name (like “Saga 001 (2012).cbz”) or their folder when there’s no ComicInfo.xml.":"ComicInfo.xml이 없는 만화도 파일 이름(예: “Saga 001 (2012).cbz”)이나 폴더에서 시리즈, 호수, 연도를 가져와요.",
+"A comic’s cover is the page marked as the front cover, and small credits pages in front of it are skipped.":"만화의 표지는 표지로 지정된 페이지이고, 그 앞의 작은 크레디트 페이지는 건너뛰어요.",
+"Comic databases (More → Comic databases): with a free Comic Vine key or Metron account, new comics fill in their title, writers, publisher, summary and cover, and the book form can look them up.":"만화 데이터베이스(더 보기 → 만화 데이터베이스): 무료 Comic Vine 키나 Metron 계정이 있으면 새 만화의 제목, 글 작가, 출판사, 줄거리, 표지를 채우고, 책 양식에서도 찾을 수 있어요.",
+// ── 2.2.0 places
+"comics":"만화",
+"audiobooks":"오디오북",
+// ── 2.2.0 places news
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"만화와 오디오북에 이제 각자의 자리가 생겼어요. 위쪽에 책, 만화, 오디오북이 나란히 있고, 각각 읽는 중, 읽을 책 등 목록이 따로 있어요."
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",
@@ -7849,7 +8375,15 @@ patterns:{
 "Port {n} is in use on this computer. Choose another.":"이 컴퓨터에서 포트 {}을(를) 이미 쓰고 있어요. 다른 포트를 고르세요.",
 "Couldn't reach Let's Encrypt: {}":"Let’s Encrypt에 연결할 수 없어요: {}",
 "Couldn't reach DuckDNS: {}":"DuckDNS에 연결할 수 없어요: {}",
-// ── 2.1.0 news
+// ── 2.1.0 news,
+// ── 2.2.0
+"Filled in details for “{}” from the comic database.":"만화 데이터베이스에서 “{}”의 정보를 채웠어요.",
+"Filled in details for {n} comics from the comic databases.":"만화 데이터베이스에서 만화 {}권의 정보를 채웠어요.",
+"Filled in {n} details. Check them, then save.":"정보 {}개를 채웠어요. 확인한 다음 저장하세요.",
+"Filled in {n} detail. Check them, then save.":"정보 {}개를 채웠어요. 확인한 다음 저장하세요.",
+// ── 2.2.0 news,
+// ── 2.2.0 places,
+// ── 2.2.0 places news
 
 }};
 // Polish. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
@@ -8393,7 +8927,55 @@ strings:{
 "Profiles: everyone in the house gets their own reading, places, ratings and goals in one shared library (More → People, desktop apps).":"Profile: każdy domownik ma własne czytanie, miejsca, oceny i cele we wspólnej bibliotece (Więcej → Osoby, aplikacje na komputer).",
 "Kids’ profiles see only the books you choose, and grown-up profiles can have a PIN.":"Profile dzieci widzą tylko wybrane przez Ciebie książki, a profile dorosłych mogą mieć PIN.",
 "Use away from home: read and listen on your phone anywhere, through Tailscale or your own DuckDNS address with a free HTTPS certificate.":"Poza domem: czytaj i słuchaj na telefonie wszędzie, przez Tailscale albo własny adres DuckDNS z darmowym certyfikatem HTTPS.",
-"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Gdy to jest włączone, aplikacje na komputer działają przy zamkniętym oknie i mogą uruchamiać się po zalogowaniu."
+"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Gdy to jest włączone, aplikacje na komputer działają przy zamkniętym oknie i mogą uruchamiać się po zalogowaniu.",
+// ── 2.2.0
+"Look up comic details":"Wyszukaj dane komiksu",
+"Set up comic lookups":"Skonfiguruj wyszukiwanie komiksów",
+"Comic databases":"Bazy danych komiksów",
+"Details and covers for comics":"Dane i okładki komiksów",
+"Storytime can look up a comic’s title, writers, publisher, summary and cover by its series and issue number. Both databases are free; each needs your own account. Storytime keeps the key and password on this computer only.":"Storytime może wyszukać tytuł, scenarzystów, wydawcę, opis i okładkę komiksu na podstawie serii i numeru. Obie bazy są darmowe; każda wymaga Twojego własnego konta. Storytime przechowuje klucz i hasło tylko na tym komputerze.",
+"The biggest comic database. Sign in, then copy your API key from the API page.":"Największa baza danych komiksów. Zaloguj się, a potem skopiuj klucz API ze strony API.",
+"Get a Comic Vine API key":"Uzyskaj klucz API Comic Vine",
+"Remove the key":"Usuń klucz",
+"A community comic database. Use the username and password of your Metron account.":"Baza danych komiksów tworzona przez społeczność. Użyj nazwy użytkownika i hasła swojego konta Metron.",
+"Make a Metron account":"Załóż konto Metron",
+"Username":"Nazwa użytkownika",
+"Password":"Hasło",
+"Remove the account":"Usuń konto",
+"Comic Vine didn’t accept the API key.":"Comic Vine nie przyjął klucza API.",
+"Metron didn’t accept the username or password.":"Metron nie przyjął nazwy użytkownika lub hasła.",
+"Comic Vine says to slow down. Try again in a while.":"Comic Vine prosi o zwolnienie tempa. Spróbuj ponownie za jakiś czas.",
+"Metron says to slow down. Try again in a minute.":"Metron prosi o zwolnienie tempa. Spróbuj ponownie za minutę.",
+"The comic database didn’t answer.":"Baza danych komiksów nie odpowiedziała.",
+"Fill in the series (and issue number) first.":"Najpierw wpisz serię (i numer).",
+"No match. Add the issue number and try again.":"Brak wyników. Dodaj numer i spróbuj ponownie.",
+"No match in the comic databases. Check the series name and issue number.":"Brak wyników w bazach danych komiksów. Sprawdź nazwę serii i numer.",
+"Is this the one?":"Czy to ten?",
+"Which one is it?":"Który to?",
+"Getting the details…":"Pobieranie danych…",
+"Details from Comic Vine":"Dane z Comic Vine",
+"Details from Metron":"Dane z Metron",
+"Comic Vine and Metron are set up.":"Comic Vine i Metron są skonfigurowane.",
+"Comic Vine is set up.":"Comic Vine jest skonfigurowany.",
+"Metron is set up.":"Metron jest skonfigurowany.",
+"Neither is set up yet.":"Żadna baza nie jest jeszcze skonfigurowana.",
+"Saved.":"Zapisano.",
+"Add your Metron password too.":"Dodaj też hasło do Metron.",
+"Nothing to save.":"Nie ma nic do zapisania.",
+"Comic Vine works.":"Comic Vine działa.",
+"Metron works.":"Metron działa.",
+"Removed the Comic Vine key.":"Usunięto klucz Comic Vine.",
+"Removed the Metron account.":"Usunięto konto Metron.",
+"That doesn't look like a Comic Vine API key. Copy it from comicvine.gamespot.com/api.":"To nie wygląda na klucz API Comic Vine. Skopiuj go ze strony comicvine.gamespot.com/api.",
+// ── 2.2.0 news
+"Comics get their series, issue number and year from the file name (like “Saga 001 (2012).cbz”) or their folder when there’s no ComicInfo.xml.":"Komiksy biorą serię, numer i rok z nazwy pliku (np. „Saga 001 (2012).cbz”) albo z folderu, gdy nie ma ComicInfo.xml.",
+"A comic’s cover is the page marked as the front cover, and small credits pages in front of it are skipped.":"Okładką komiksu jest strona oznaczona jako okładka, a małe strony z podziękowaniami przed nią są pomijane.",
+"Comic databases (More → Comic databases): with a free Comic Vine key or Metron account, new comics fill in their title, writers, publisher, summary and cover, and the book form can look them up.":"Bazy danych komiksów (Więcej → Bazy danych komiksów): z darmowym kluczem Comic Vine lub kontem Metron nowe komiksy uzupełniają tytuł, scenarzystów, wydawcę, opis i okładkę, a formularz książki może je wyszukać.",
+// ── 2.2.0 places
+"comics":"komiksy",
+"audiobooks":"audiobooki",
+// ── 2.2.0 places news
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Komiksy i audiobooki mają teraz własne miejsce: Książki, Komiksy i Audiobooki są obok siebie na górze, każde z własnymi listami Czytam, TBR i pozostałymi."
 },
 patterns:{
 "{n}nd read":"{}. czytanie","{n}rd read":"{}. czytanie","{n}th read":"{}. czytanie","{n}st read":"{}. czytanie","right on pace · {n} to go":"zgodnie z tempem · zostało {}","{n} short":"brakuje {}","Reading goal for {n}:":"Cel czytelniczy na {}:","Books to read in {n}":"Książki do przeczytania w {}",
@@ -8508,7 +9090,15 @@ patterns:{
 "Port {n} is in use on this computer. Choose another.":"Port {} jest zajęty na tym komputerze. Wybierz inny.",
 "Couldn't reach Let's Encrypt: {}":"Nie można połączyć się z Let’s Encrypt: {}",
 "Couldn't reach DuckDNS: {}":"Nie można połączyć się z DuckDNS: {}",
-// ── 2.1.0 news
+// ── 2.1.0 news,
+// ── 2.2.0
+"Filled in details for “{}” from the comic database.":"Uzupełniono dane „{}” z bazy danych komiksów.",
+"Filled in details for {n} comics from the comic databases.":"Uzupełniono dane komiksów z baz danych komiksów: {}.",
+"Filled in {n} details. Check them, then save.":"Uzupełnione dane: {}. Sprawdź je, a potem zapisz.",
+"Filled in {n} detail. Check them, then save.":"Uzupełnione dane: {}. Sprawdź je, a potem zapisz.",
+// ── 2.2.0 news,
+// ── 2.2.0 places,
+// ── 2.2.0 places news
 
 }};
 // Dutch. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
@@ -9052,7 +9642,55 @@ strings:{
 "Profiles: everyone in the house gets their own reading, places, ratings and goals in one shared library (More → People, desktop apps).":"Profielen: iedereen in huis heeft een eigen leesgeschiedenis, plekken, beoordelingen en doelen in één gedeelde bibliotheek (Meer → Mensen, desktop-apps).",
 "Kids’ profiles see only the books you choose, and grown-up profiles can have a PIN.":"Kinderprofielen zien alleen de boeken die jij kiest, en profielen van volwassenen kunnen een pincode hebben.",
 "Use away from home: read and listen on your phone anywhere, through Tailscale or your own DuckDNS address with a free HTTPS certificate.":"Buiten de deur gebruiken: lees en luister overal op je telefoon, via Tailscale of je eigen DuckDNS-adres met een gratis HTTPS-certificaat.",
-"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Zolang dat aanstaat, blijven de desktop-apps draaien met het venster dicht en kunnen ze starten als je inlogt."
+"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Zolang dat aanstaat, blijven de desktop-apps draaien met het venster dicht en kunnen ze starten als je inlogt.",
+// ── 2.2.0
+"Look up comic details":"Stripgegevens opzoeken",
+"Set up comic lookups":"Strips opzoeken instellen",
+"Comic databases":"Stripdatabases",
+"Details and covers for comics":"Gegevens en covers voor strips",
+"Storytime can look up a comic’s title, writers, publisher, summary and cover by its series and issue number. Both databases are free; each needs your own account. Storytime keeps the key and password on this computer only.":"Storytime kan de titel, schrijvers, uitgever, samenvatting en cover van een strip opzoeken aan de hand van serie en nummer. Beide databases zijn gratis; voor elk heb je een eigen account nodig. Storytime bewaart de sleutel en het wachtwoord alleen op deze computer.",
+"The biggest comic database. Sign in, then copy your API key from the API page.":"De grootste stripdatabase. Log in en kopieer dan je API-sleutel van de API-pagina.",
+"Get a Comic Vine API key":"Comic Vine-API-sleutel ophalen",
+"Remove the key":"Sleutel verwijderen",
+"A community comic database. Use the username and password of your Metron account.":"Een stripdatabase van de community. Gebruik de gebruikersnaam en het wachtwoord van je Metron-account.",
+"Make a Metron account":"Metron-account maken",
+"Username":"Gebruikersnaam",
+"Password":"Wachtwoord",
+"Remove the account":"Account verwijderen",
+"Comic Vine didn’t accept the API key.":"Comic Vine accepteerde de API-sleutel niet.",
+"Metron didn’t accept the username or password.":"Metron accepteerde de gebruikersnaam of het wachtwoord niet.",
+"Comic Vine says to slow down. Try again in a while.":"Comic Vine vraagt om het rustiger aan te doen. Probeer het later opnieuw.",
+"Metron says to slow down. Try again in a minute.":"Metron vraagt om het rustiger aan te doen. Probeer het over een minuut opnieuw.",
+"The comic database didn’t answer.":"De stripdatabase gaf geen antwoord.",
+"Fill in the series (and issue number) first.":"Vul eerst de serie (en het nummer) in.",
+"No match. Add the issue number and try again.":"Niets gevonden. Voeg het nummer toe en probeer het opnieuw.",
+"No match in the comic databases. Check the series name and issue number.":"Niets gevonden in de stripdatabases. Controleer de seriesnaam en het nummer.",
+"Is this the one?":"Is het deze?",
+"Which one is it?":"Welke is het?",
+"Getting the details…":"Gegevens ophalen…",
+"Details from Comic Vine":"Gegevens van Comic Vine",
+"Details from Metron":"Gegevens van Metron",
+"Comic Vine and Metron are set up.":"Comic Vine en Metron zijn ingesteld.",
+"Comic Vine is set up.":"Comic Vine is ingesteld.",
+"Metron is set up.":"Metron is ingesteld.",
+"Neither is set up yet.":"Nog geen van beide ingesteld.",
+"Saved.":"Opgeslagen.",
+"Add your Metron password too.":"Voeg ook je Metron-wachtwoord toe.",
+"Nothing to save.":"Niets om op te slaan.",
+"Comic Vine works.":"Comic Vine werkt.",
+"Metron works.":"Metron werkt.",
+"Removed the Comic Vine key.":"Comic Vine-sleutel verwijderd.",
+"Removed the Metron account.":"Metron-account verwijderd.",
+"That doesn't look like a Comic Vine API key. Copy it from comicvine.gamespot.com/api.":"Dat lijkt geen Comic Vine-API-sleutel. Kopieer hem van comicvine.gamespot.com/api.",
+// ── 2.2.0 news
+"Comics get their series, issue number and year from the file name (like “Saga 001 (2012).cbz”) or their folder when there’s no ComicInfo.xml.":"Strips halen hun serie, nummer en jaar uit de bestandsnaam (zoals ‘Saga 001 (2012).cbz’) of hun map als er geen ComicInfo.xml is.",
+"A comic’s cover is the page marked as the front cover, and small credits pages in front of it are skipped.":"De cover van een strip is de pagina die als cover is gemarkeerd, en kleine aftitelingspagina’s ervoor worden overgeslagen.",
+"Comic databases (More → Comic databases): with a free Comic Vine key or Metron account, new comics fill in their title, writers, publisher, summary and cover, and the book form can look them up.":"Stripdatabases (Meer → Stripdatabases): met een gratis Comic Vine-sleutel of Metron-account vullen nieuwe strips hun titel, schrijvers, uitgever, samenvatting en cover aan, en het boekformulier kan ze opzoeken.",
+// ── 2.2.0 places
+"comics":"strips",
+"audiobooks":"luisterboeken",
+// ── 2.2.0 places news
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Strips en luisterboeken hebben nu hun eigen plek: Boeken, Strips en Luisterboeken staan bovenaan naast elkaar, elk met eigen lijsten zoals Aan het lezen, TBR en de rest."
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",
@@ -9167,7 +9805,15 @@ patterns:{
 "Port {n} is in use on this computer. Choose another.":"Poort {} is op deze computer in gebruik. Kies een andere.",
 "Couldn't reach Let's Encrypt: {}":"Kon Let’s Encrypt niet bereiken: {}",
 "Couldn't reach DuckDNS: {}":"Kon DuckDNS niet bereiken: {}",
-// ── 2.1.0 news
+// ── 2.1.0 news,
+// ── 2.2.0
+"Filled in details for “{}” from the comic database.":"Gegevens voor ‘{}’ aangevuld uit de stripdatabase.",
+"Filled in details for {n} comics from the comic databases.":"Gegevens voor {} strips aangevuld uit de stripdatabases.",
+"Filled in {n} details. Check them, then save.":"{} gegevens aangevuld. Controleer ze en sla dan op.",
+"Filled in {n} detail. Check them, then save.":"{} gegeven aangevuld. Controleer het en sla dan op.",
+// ── 2.2.0 news,
+// ── 2.2.0 places,
+// ── 2.2.0 places news
 
 }};
 {
@@ -9455,15 +10101,16 @@ function useLocal(msg){
 
 /* ---------- render ---------- */
 function stats(){
- const all=[...books.values()],own=all.filter(b=>b.status!=='wishlist'&&b.status!=='interested');
+ // the numbers are for the place you're in: Books, Comics or Audiobooks (the yearly goal stays for everything)
+ renderKinds();const every=[...books.values()],all=kindOn?every.filter(b=>bookKind(b)===libKind):every,own=all.filter(b=>b.status!=='wishlist'&&b.status!=='interested');
  const read=all.filter(b=>b.status==='read');
  const pages=read.reduce((s,b)=>s+(b.pages||0),0);
  const g={};own.forEach(b=>{if(b.genre)g[b.genre]=(g[b.genre]||0)+1});
  const top=Object.entries(g).sort((a,b)=>b[1]-a[1])[0];
  const rated=all.filter(b=>b.rating>0),avgR=rated.length?Math.round(rated.reduce((s,b)=>s+b.rating,0)/rated.length*100)/100:0;
- const yr=String(new Date().getFullYear()),thisYear=all.reduce((n,b)=>n+finishes(b).filter(r=>r.f.startsWith(yr)).length,0);
+ const yr=String(new Date().getFullYear()),thisYear=every.reduce((n,b)=>n+finishes(b).filter(r=>r.f.startsWith(yr)).length,0);
  const goal=+goals[yr]||0;
- const items=[[own.length,'books'],[thisYear,'read in '+yr,goal?goalRing(thisYear,goal,+yr):canEdit?'<button type="button" class="lnk sgoal" data-setgoal>Set a goal</button>':''],[all.filter(b=>b.status==='reading').length,'reading now'],[all.filter(b=>b.status==='tbr').length,'to be read'],[avgR?avgR.toFixed(2)+' ★':'—','average rating']];
+ const items=[[own.length,kindOn&&libKind==='comic'?'comics':kindOn&&libKind==='audio'?'audiobooks':'books'],[thisYear,'read in '+yr,goal?goalRing(thisYear,goal,+yr):canEdit?'<button type="button" class="lnk sgoal" data-setgoal>Set a goal</button>':''],[all.filter(b=>b.status==='reading').length,'reading now'],[all.filter(b=>b.status==='tbr').length,'to be read'],[avgR?avgR.toFixed(2)+' ★':'—','average rating']];
  $('stats').innerHTML=items.map(([v,l,x])=>x&&x.startsWith('<svg')?`<a class="stat sgoalc" href="#years" title="Your reading goal — open Years">${x}<span class="sgt"><b>${esc(v)}<small> of ${goal}</small></b><span>${esc(goalPace(thisYear,goal,+yr))}</span></span></a>`
   :`<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span>${x||''}</div>`).join('');
 }
@@ -9482,7 +10129,7 @@ function view(){
  if(ft)list=list.filter(b=>(b.tags||[]).some(t=>t.toLowerCase()===ft));
  if(q)list=list.filter(b=>[b.title,b.author,b.isbn,b.notes,b.publisher,b.location,b.genre,b.lentTo,b.series,...(b.tags||[]),...(b.moods||[]),b.pace?b.pace+' pace':''].join(' ').toLowerCase().includes(q));
  if(fs)list=list.filter(b=>b.status===fs);
- if(libKind){renderKinds();if(kindOn)list=list.filter(b=>bookKind(b)===libKind)}
+ renderKinds();if(kindOn)list=list.filter(b=>bookKind(b)===libKind);
  if(fg)list=list.filter(b=>b.genre===fg);
  const by={due:(a,b)=>(!a.lentDue)-(!b.lentDue)||String(a.lentDue).localeCompare(String(b.lentDue))||a.title.localeCompare(b.title),series:(a,b)=>(!a.series)-(!b.series)||serKey(a.series).localeCompare(serKey(b.series))||(a.seriesN??999)-(b.seriesN??999)||a.title.localeCompare(b.title),title:(a,b)=>a.title.localeCompare(b.title),author:(a,b)=>(a.author.split(' ').pop()||'').localeCompare(b.author.split(' ').pop()||'')||a.title.localeCompare(b.title),
   year:(a,b)=>(b.year||0)-(a.year||0),rating:(a,b)=>(b.rating||-1)-(a.rating||-1)||a.title.localeCompare(b.title),ratingAsc:(a,b)=>(a.rating||9)-(b.rating||9)||a.title.localeCompare(b.title),pages:(a,b)=>(b.pages||0)-(a.pages||0),finished:(a,b)=>String(b.finished||'').localeCompare(String(a.finished||''))||a.title.localeCompare(b.title),added:(a,b)=>String(b.added).localeCompare(String(a.added))};
@@ -9568,10 +10215,10 @@ function render(){
  $('shelf').innerHTML=list.length?list.slice(0,shelfN).map(shelfHTML).join('')+moreMark('shelf',list.length-shelfN)
   :Array.from({length:10},()=>`<div class="slot"><div class="ghost"></div></div>`).join('');
  requestAnimationFrame(clampShelf);
- $('shelfCount').textContent=books.size?`Showing ${list.length} of ${books.size} books`:'An empty shelf, ready for your first book';
+ $('shelfCount').textContent=books.size?`Showing ${list.length} of ${kindOn?[...books.values()].filter(b=>bookKind(b)===libKind).length:books.size} books`:'An empty shelf, ready for your first book';
  $('rows').innerHTML=list.slice(0,rowsN).map(rowHTML).join('')+moreMark('rows',list.length-rowsN);
  renderGrid(list);watchMore();drawBulk();
- {const q=id=>id&&document.querySelector(`${bview==='grid'?'#bgrid .gc':'#rows tr'}[data-id="${CSS.escape(id)}"]`);const k=q(kfId);if(k)k.classList.add('kfocus');const a=q(actId);if(a)a.focus({preventScroll:true})}$('vCount').textContent=books.size?`${list.length} of ${books.size} book${books.size===1?'':'s'}`:'';
+ {const q=id=>id&&document.querySelector(`${bview==='grid'?'#bgrid .gc':'#rows tr'}[data-id="${CSS.escape(id)}"]`);const k=q(kfId);if(k)k.classList.add('kfocus');const a=q(actId);if(a)a.focus({preventScroll:true})}$('vCount').textContent=books.size?(n=>`${list.length} of ${n} book${n===1?'':'s'}`)(kindOn?[...books.values()].filter(b=>bookKind(b)===libKind).length:books.size):'';
  const e=$('empty');
  e.hidden=list.length>0;
  renderTabs();
@@ -9952,7 +10599,7 @@ function openBook(id){
  $('mTitle').textContent=id?(canEdit?'Edit book':b.title):'Add a book';
  $('delBtn').hidden=!id||!canEdit;$('save').hidden=!canEdit;
  $('f').querySelectorAll('input,select,textarea').forEach(el=>el.disabled=!canEdit);
- whoEditor(b);
+ whoEditor(b);cdbFormShow(b);
  $('f').style.setProperty('--c',id?CLOTH[hash(b.title+b.author)%CLOTH.length]:'');
  drawCoverPrev();$('webRow').hidden=!canEdit;$('aiMsg').textContent='';$('webMsg').textContent='';
  $('aiMsg').textContent='';
@@ -10006,7 +10653,7 @@ $('rHist').addEventListener('click',async e=>{
 $('cancel').onclick=closeBook;
 $('m').addEventListener('click',e=>{if(e.target===$("m"))closeBook()});
 // Escape closes the window on top: checked in this order, with the book editor and import last
-const ESC_CLOSE=[['kidsDlg'],['who',()=>{if($('who').dataset.required!=='1')$('who').classList.remove('on')}],['people'],['away',()=>{clearTimeout(awayPoll);$('away').classList.remove('on')}],['phone'],['dup'],['prt'],['keys'],['@select'],['libf'],['bak'],['scan',()=>scanStop()],['share'],['kin'],['pick'],
+const ESC_CLOSE=[['cdbDlg'],['kidsDlg'],['who',()=>{if($('who').dataset.required!=='1')$('who').classList.remove('on')}],['people'],['away',()=>{clearTimeout(awayPoll);$('away').classList.remove('on')}],['phone'],['dup'],['prt'],['keys'],['@select'],['libf'],['bak'],['scan',()=>scanStop()],['share'],['kin'],['pick'],
  ['cvPick',()=>closeCvPick()],['clib'],['inst'],['dl'],['cov'],['srch',()=>closeSearch()],['ent',()=>closeEnt()],['web'],
  ['day',()=>{$('day').classList.remove('on');dayOpen=null}]];
 document.addEventListener('keydown',e=>{
@@ -11522,10 +12169,18 @@ async function readCbz(buf){
  const ciName=[...z.files.keys()].find(k=>/(^|\/)comicinfo\.xml$/i.test(k));
  if(ciName){try{const x=xmlOf(await z.read(ciName)),g=t=>((byLocal(x,t)[0]||{}).textContent||'').trim();
    const ser=g('Series'),no=g('Number');out.title=g('Title')||(ser?ser+(no?' #'+no:''):'');out.series=ser?ser+(no?' #'+no:''):'';
+   out.comic={series:ser,number:no?String(no).replace(/^0+(?=\d)/,''):null,volume:+g('Volume')||null,title:g('Title'),year:+g('Year')||null};
+   // the page the tagger marked as the front cover
+   const fc=byLocal(x,'Page').find(e=>/frontcover/i.test(e.getAttribute('Type')||''));if(fc&&pages[+fc.getAttribute('Image')])out.coverPage=pages[+fc.getAttribute('Image')];
    out.author=g('Writer');out.publisher=g('Publisher');out.year=g('Year');out.genre=g('Genre').split(',')[0].trim();out.notes=g('Summary').slice(0,2000);
    if(Number(g('PageCount'))>0)out.pages=Number(g('PageCount'))}catch(e){}}
- const first=await z.read(pages[0]).catch(()=>null);
- if(first){const ext=(pages[0].split('.').pop()||'').toLowerCase();out.cover=new Blob([first],{type:ext==='png'?'image/png':ext==='webp'?'image/webp':ext==='gif'?'image/gif':'image/jpeg'})}
+ // otherwise the first page, unless it's a small credits or scanner page in front of the real cover
+ let cp=out.coverPage;
+ if(!cp){cp=pages[0];const sz=pages.slice(0,12).map(k=>(z.files.get(k)||{}).usize||0),mid=[...sz].sort((a,b)=>a-b)[sz.length>>1];
+  for(let i=0;i<Math.min(3,pages.length-1);i++){if(sz[i]&&mid&&sz[i]<mid*0.35&&sz[i+1]>=mid*0.35){cp=pages[i+1];break}if(!(sz[i]&&mid&&sz[i]<mid*0.35))break}}
+ delete out.coverPage;
+ const first=await z.read(cp).catch(()=>null);
+ if(first){const ext=(cp.split('.').pop()||'').toLowerCase();out.cover=new Blob([first],{type:ext==='png'?'image/png':ext==='webp'?'image/webp':ext==='gif'?'image/gif':'image/jpeg'})}
  return out}
 async function readEpub(buf){
  const z=openZip(buf),out={kind:'EPUB'};
@@ -11616,6 +12271,13 @@ async function readEbook(file){
  else if(/\.txt$/i.test(file.name)||file.type==='text/plain'){const w=(new TextDecoder().decode(buf).match(/\S+/g)||[]).length;m={kind:'text',pages:w>2000?Math.round(w/275):null,pagesEstimated:true}}
  else throw new Error('Not an EPUB, PDF, Kindle, comic or text file.');
  }
+ // comics: series, issue and year from ComicInfo.xml, then the file and folder names
+ if(m.kind==='comic'){
+  const p=parseComicName(file.name,(file.webkitRelativePath||'').split('/').slice(0,-1).join('/')),ci=m.comic||{};
+  const c={...p};for(const k of ['series','number','volume','title','year'])if(ci[k]!=null&&ci[k]!=='')c[k]=ci[k];
+  if(c.series){m.title=comicTitle(c);m.series=c.series+(c.number!=null?' #'+c.number:c.volume?' #'+c.volume:'')}
+  if(!m.year&&c.year)m.year=c.year;delete m.comic;
+ }
  const fn=fromFilename(stripName(file.name.replace(/\.[a-z0-9]+$/i,''))+(file.name.match(/\.[a-z0-9]+$/i)||[''])[0]);
  for(const k of ['title','author','publisher','notes','series','description'])if(typeof m[k]==='string')m[k]=stripName(m[k]);
  if(!m.title){m.title=fn.title;m.titleFromName=true}if(!m.author&&fn.author&&m.titleFromName)m.author=fn.author;
@@ -11657,9 +12319,13 @@ async function addReadable(files){
   let file=null;try{file=await uploadBookFile(f)}catch(e){errs.push(`${f.name} (${e&&e.message||'couldn’t be kept'})`);why.push(`${fileDesc(f)}: keeping it: ${errText(e)}`);continue}
   if(hit){const [id,b]=hit;await put(id,clean({...b,file,pos:null,format:b.format||(au?'Audiobook':'E-book'),...(au&&m.mins&&!b.mins?{mode:'time',mins:m.mins}:{})}));done.push({id,title:b.title,attached:true,name:f.name,au});continue}
   let cover='';if(m.cover&&assets){try{cover=(await assets.upload(await toCoverBlob(m.cover),{type:'image/jpeg'})).id}catch(e){}}
-  const id=newId();await put(id,clean({...Object.fromEntries(EB_FIELDS.map(k=>[k,m[k]])),...(au?{format:'Audiobook',mode:'time',mins:m.mins||null}:{format:'E-book'}),status:'unread',cover,file}));done.push({id,title:m.title,added:true,name:f.name,au});
+  const id=newId();await put(id,clean({...Object.fromEntries(EB_FIELDS.map(k=>[k,m[k]])),...(au?{format:'Audiobook',mode:'time',mins:m.mins||null}:{format:m.kind==='comic'?'Comic':'E-book'}),status:'unread',cover,file}));done.push({id,title:m.title,added:true,name:f.name,au});
+  if(m.kind==='comic')cdbAuto(id);
   if(col)await new Promise(r=>setTimeout(r,150));
  }
+ // what was just added shows where it went: comics in Comics, audiobooks in Audiobooks
+ {const ks=[...new Set(done.filter(d=>d.added).map(d=>d.au?'audio':/\.(cbz|cbr|cb7)$/i.test(d.name)?'comic':'book'))];
+  if(ks.length===1&&ks[0]!==libKind&&curView==='books')setTimeout(()=>{renderKinds();if(kindOn)location.hash=KIND_HASH[ks[0]]},600)}
  if(unreachable)setTimeout(()=>toastErr(window.__STORYTIME_FLATPAK?`Storytime can’t open files dragged in from that folder. Use More → Add ebook files to pick them, or move them into Downloads first.`:`That file came through empty. Try More → Add ebook files to pick it instead.`,'Adding ebook files',why),done.length?10500:0);
  const bad=errs.length?` Couldn’t open ${errs.join(', ')}.`:'';
  if(done.length===1){const d=done[0];
@@ -11710,6 +12376,201 @@ addEventListener('drop',e=>{if(!hasFiles(e))return;dragDepth=0;$('dropzone').hid
  if(eb.length===1&&$('m').classList.contains('on'))ebookIntoForm(eb[0]);else addEbooks(eb);
 },true);
 
+/* ---------- comics: series, issue, year from the file name; details and covers from Comic Vine or Metron ---------- */
+// Most comic files are named the same way: "Saga 001 (2012) (Digital) (Scanner).cbz", "Batman v3 #50.cbz",
+// "Invincible Vol. 01.cbz", "Spider-Man 2099 012 - The Fall.cbz". The folder can name the series too.
+function parseComicName(name,folder){
+ let s=String(name||'').replace(/^.*[\\/]/,'').replace(/\.(cbz|cbr|cb7|cbt|pdf|zip|rar)$/i,'').replace(/_/g,' ').trim();
+ const out={};
+ const yrIn=s.match(/\((?:[^)]*?\b)?(19[3-9]\d|20[0-4]\d)\)/);if(yrIn)out.year=+yrIn[1];
+ s=s.replace(/\s*[\[({][^\])}]*[\])}]/g,' ').replace(/\s+/g,' ').trim();
+ // "Saga 001 - The Beginning": what comes after the issue is its title
+ const dash=s.match(/^(.*?\d)\s+[-–—]\s+(.+)$/);if(dash&&/[a-z]/i.test(dash[2])){out.title=dash[2].trim();s=dash[1].trim()}
+ s=s.replace(/\s*\(?\bof\s+\d+\)?$/i,'').trim();           // "4 of 6"
+ const vol=s.match(/\s+(?:v|vol\.?|volume|tpb|book)\s*0*(\d{1,4})\b/i);
+ if(vol){out.volume=+vol[1];s=(s.slice(0,vol.index)+' '+s.slice(vol.index+vol[0].length)).replace(/\s+/g,' ').trim()}
+ const iss=s.match(/^(.*?[a-z].*?)\s*(#\s*)?(-?\d{1,5}(?:\.\d{1,2})?|½)([a-z]?)\s*$/i);
+ if(iss&&(iss[2]||!(+iss[3]>=1930&&+iss[3]<=2049&&!/\d/.test(iss[1].slice(-2))&&iss[3].length===4))){
+  out.series=iss[1].replace(/[\s,:–—-]+$/,'').trim();out.number=iss[3]==='½'?'0.5':String(+iss[3]);if(iss[4])out.number+=iss[4].toUpperCase();
+ }else if(/[a-z]/i.test(s))out.series=s;
+ if(folder){const f=String(folder).split(/[\\/]/).filter(Boolean).pop()||'';
+  const fy=f.match(/\((19[3-9]\d|20[0-4]\d)\)/);const fn=f.replace(/\s*[\[(][^\])]*[\])]/g,'').replace(/_/g,' ').trim();
+  if(fn&&/[a-z]/i.test(fn)&&!/^(comics?|downloads?|books?|storytime|inbox|manga)$/i.test(fn)){
+   if(!out.series||(out.number==null&&!out.volume))out.series=fn;
+   if(!out.year&&fy)out.year=+fy[1]}}
+ if(out.volume&&out.number==null)out.collected=true;
+ return out}
+// the book fields for a comic: "Saga #1", in the series Saga at number 1
+function comicTitle(c){
+ if(!c.series)return c.title||'';
+ const n=c.number!=null?' #'+c.number:c.volume?', Vol. '+c.volume:'';
+ return c.series+n+(c.title&&normT(c.title)!==normT(c.series)?': '+c.title:'')}
+
+/* ---- the comic databases, through the desktop app (which keeps the key and password) ---- */
+let CDB=null; // {cv,metron} once asked
+const cdbOK=()=>!!(CDB&&(CDB.cv||CDB.metron));
+async function cdbInfo(){if(!window.__STORYTIME_STANDALONE)return null;try{const r=await fetch('/api/comicdb',{headers:{'X-Storytime':'1'}});if(r.ok)CDB=await r.json()}catch(e){}return CDB}
+async function cdbGet(src,path,q){
+ const u=new URLSearchParams({src,path,...q});
+ const r=await fetch('/api/comicdb/get?'+u,{headers:{'X-Storytime':'1'}});
+ if(r.status===401||r.status===403)throw Object.assign(new Error(src==='cv'?'Comic Vine didn’t accept the API key.':'Metron didn’t accept the username or password.'),{code:'auth'});
+ if(r.status===420||r.status===429)throw Object.assign(new Error(src==='cv'?'Comic Vine says to slow down. Try again in a while.':'Metron says to slow down. Try again in a minute.'),{code:'rate'});
+ if(!r.ok)throw new Error('The comic database didn’t answer.');
+ const j=await r.json();
+ if(src==='cv'&&j&&j.status_code!==1){if(j.status_code===100)throw Object.assign(new Error('Comic Vine didn’t accept the API key.'),{code:'auth'});if(j.status_code===107)throw Object.assign(new Error('Comic Vine says to slow down. Try again in a while.'),{code:'rate'})}
+ return j}
+const cdbYear=d=>{const m=String(d||'').match(/^(\d{4})/);return m?+m[1]:null};
+const cdbText=h=>strip(String(h||'').replace(/<\/(p|div|h\d|li)>/gi,'\n').replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;|&rsquo;/g,'’').replace(/&lt;/g,'<').replace(/&gt;/g,'>')).replace(/\n{3,}/g,'\n\n').trim();
+const cdbNum=n=>String(n??'').replace(/^0+(?=\d)/,'').toLowerCase();
+async function cdbSearchCV(c){
+ const vols=((await cdbGet('cv','search/',{query:c.series,resources:'volume',limit:'10',field_list:'id,name,start_year,publisher,count_of_issues'})).results||[])
+  .filter(v=>v&&v.id&&(normT(v.name)===normT(c.series)||normT(v.name).startsWith(normT(c.series))));
+ vols.sort((a,b)=>(normT(b.name)===normT(c.series))-(normT(a.name)===normT(c.series))||(c.year?Math.abs((+a.start_year||0)-c.year)-Math.abs((+b.start_year||0)-c.year):0));
+ const out=[];
+ for(const v of vols.slice(0,3)){
+  if(c.number==null)continue;
+  const r=await cdbGet('cv','issues/',{filter:`volume:${v.id},issue_number:${c.number}`,field_list:'id,name,issue_number,cover_date,store_date,image,volume,description,site_detail_url',limit:'5'});
+  for(const i of r.results||[])out.push({src:'cv',id:i.id,series:(i.volume&&i.volume.name)||v.name,number:cdbNum(i.issue_number),title:i.name||'',year:cdbYear(i.cover_date)||cdbYear(i.store_date),
+   seriesYear:+v.start_year||null,publisher:(v.publisher&&v.publisher.name)||'',summary:cdbText(i.description).slice(0,2000),image:i.image&&(i.image.super_url||i.image.medium_url||i.image.original_url)||'',thumb:i.image&&(i.image.thumb_url||i.image.small_url)||'',url:i.site_detail_url||''});
+ }
+ return out}
+async function cdbSearchMetron(c){
+ if(c.number==null)return [];
+ const q={series_name:c.series,number:c.number};
+ let r=await cdbGet('metron','issue/',c.year?{...q,cover_year:String(c.year)}:q);
+ if(!(r.results||[]).length&&c.year)r=await cdbGet('metron','issue/',q);
+ return (r.results||[]).slice(0,8).map(i=>({src:'metron',id:i.id,series:(i.series&&i.series.name)||c.series,number:cdbNum(i.number),title:'',year:cdbYear(i.cover_date)||cdbYear(i.store_date),
+  seriesYear:i.series&&+i.series.year_began||null,publisher:'',summary:'',image:i.image||'',thumb:i.image||'',url:'https://metron.cloud/issue/'+i.id+'/',label:i.issue||''}))}
+// both databases, best matches first
+async function cdbSearch(c){
+ if(!c||!c.series)return [];
+ if(!CDB)await cdbInfo();
+ const jobs=[];if(CDB&&CDB.metron)jobs.push(cdbSearchMetron(c));if(CDB&&CDB.cv)jobs.push(cdbSearchCV(c));
+ const got=await Promise.allSettled(jobs),all=[];let err=null;
+ for(const g of got){if(g.status==='fulfilled')all.push(...g.value);else err=err||g.reason}
+ if(!all.length&&err)throw err;
+ const score=x=>(normT(x.series)===normT(c.series)?4:0)+(c.number!=null&&x.number===cdbNum(c.number)?4:0)+(c.year&&x.year?Math.max(0,3-Math.abs(x.year-c.year)):0);
+ // the same issue from both databases is one match; the other one stands by in case the first won't answer
+ const seen=new Map();
+ return all.map(x=>({...x,score:score(x)})).sort((a,b)=>b.score-a.score).filter(x=>{const k=normT(x.series)+'|'+x.number+'|'+x.year,had=seen.get(k);if(had){if(!had.alt&&had.src!==x.src)had.alt=x;return false}seen.set(k,x);return true})}
+// the rest of one issue's details: writers, artists, summary, publisher (from the other database if the first won't say)
+async function cdbDetails(x){
+ try{return await cdbDetails1(x)}catch(e){if(x.alt&&!(e&&e.code==='rate'&&x.alt.src===x.src))return await cdbDetails1(x.alt);throw e}}
+async function cdbDetails1(x){
+ const out={...x,writers:[],artists:[]};
+ if(x.src==='cv'){
+  const r=(await cdbGet('cv','issue/4000-'+x.id+'/',{field_list:'person_credits,description,name,volume,cover_date,store_date,image'})).results||{};
+  for(const p of r.person_credits||[]){const role=String(p.role||'').toLowerCase();if(/writer|plotter|script/.test(role))out.writers.push(p.name);else if(/pencil|artist|inker/.test(role))out.artists.push(p.name)}
+  if(r.description)out.summary=cdbText(r.description).slice(0,2000);if(r.name)out.title=r.name;
+ }else{
+  const r=await cdbGet('metron','issue/'+x.id+'/',{});
+  out.publisher=(r.publisher&&r.publisher.name)||'';out.series=(r.series&&r.series.name)||out.series;
+  out.title=r.title||(Array.isArray(r.name)?r.name.filter(Boolean).join(' / '):'')||'';out.summary=cdbText(r.desc).slice(0,2000);out.pages=+(r.page_count||r.page)||null;
+  out.genre=r.series&&Array.isArray(r.series.genres)&&r.series.genres[0]&&r.series.genres[0].name||'';
+  for(const c of r.credits||[]){const roles=(c.role||[]).map(x=>String(x.name||'').toLowerCase()).join(',');if(/writer|script|plot|story/.test(roles))out.writers.push(c.creator);else if(/pencil|artist|inks?\b|inker/.test(roles))out.artists.push(c.creator)}
+  if(r.image)out.image=r.image;
+ }
+ out.writers=[...new Set(out.writers)].slice(0,4);out.artists=[...new Set(out.artists)].slice(0,4);
+ return out}
+async function cdbImage(url){
+ if(!/^https?:\/\//.test(url||''))return null;
+ const r=await fetch('/api/fetch?bin=1&url='+encodeURIComponent(url),{headers:{'X-Storytime':'1'}});
+ if(!r.ok)return null;const b=await r.blob();return /^image\//.test(b.type)||b.size>2000?b:null}
+const cdbSrcName=s=>s==='cv'?'Comic Vine':'Metron';
+// what the form gets from a match
+function cdbFields(d){
+ return {title:comicTitle({series:d.series,number:d.number,title:d.title}),series:d.series,seriesN:d.number!=null&&/^\d+(\.\d+)?$/.test(d.number)?+d.number:null,
+  author:d.writers.join(', '),publisher:d.publisher,year:d.year,pages:d.pages||null,notes:d.summary,genre:d.genre||''}}
+
+/* ---- new comics: filled in on their own when the match is clear ---- */
+const cdbQueue=[];let cdbRunning=false;
+function cdbAuto(id){if(!cdbOK())return;if(!cdbQueue.includes(id))cdbQueue.push(id);setTimeout(()=>{if(!cdbRunning)cdbRun()},1500)}
+async function cdbRun(){
+ if(cdbRunning||!cdbOK())return;cdbRunning=true;let n=0,t='';
+ try{while(cdbQueue.length){
+  const id=cdbQueue.shift(),b=books.get(id);if(!b||!b.series)continue;
+  let list;try{list=await cdbSearch({series:b.series,number:b.seriesN!=null?String(b.seriesN):null,year:b.year})}catch(e){if(e&&e.code)break;continue}
+  const top=list[0],next=list[1];
+  // only a clear match: the same series and issue, and no second one just as likely
+  if(!top||top.score<8||(next&&next.score>=top.score&&(next.year!==top.year)))continue;
+  let d;try{d=await cdbDetails(top)}catch(e){if(e&&e.code)break;continue}
+  const cur=books.get(id);if(!cur)continue;
+  const f=cdbFields(d),nb={...cur};
+  for(const k of ['author','publisher','year','pages','genre'])if(f[k]&&!nb[k])nb[k]=f[k];
+  if(f.notes&&!String(nb.notes||'').replace(SER_NOTE,'').trim())nb.notes=f.notes;
+  if(d.title&&normT(cur.title)===normT(comicTitle({series:cur.series,number:cur.seriesN!=null?String(cur.seriesN):null})))nb.title=f.title;
+  if(!nb.cover&&assets&&d.image){try{const bl=await cdbImage(d.image);if(bl){nb.cover=(await assets.upload(await toCoverBlob(bl),{type:'image/jpeg'})).id}}catch(e){}}
+  try{await put(id,clean(nb));n++;t=nb.title}catch(e){break}
+  await new Promise(r=>setTimeout(r,d.src==='cv'?1500:3200)); // both sites ask for an unhurried pace
+ }}finally{cdbRunning=false}
+ if(n)quietToast(n===1?`Filled in details for “${t}” from the comic database.`:`Filled in details for ${n} comics from the comic databases.`)}
+
+/* ---- the book form: Look up comic details ---- */
+let cdbPicks=[];
+function cdbFormComic(){return {series:$('series').value.trim(),number:$('seriesN').value.trim()||null,year:+$('year').value||null}}
+async function cdbLookForm(){
+ const c=cdbFormComic();
+ if(!c.series){const p=parseComicName($('title').value);Object.assign(c,{series:p.series||'',number:c.number||p.number||null,year:c.year||p.year||null})}
+ if(!c.series){$('cdbMsg').textContent='Fill in the series (and issue number) first.';$('series').focus();return}
+ $('cdbMsg').textContent='Looking it up…';$('cdbList').innerHTML='';$('cdbBtn').disabled=true;
+ try{cdbPicks=(await cdbSearch(c)).slice(0,6);
+  if(!cdbPicks.length){$('cdbMsg').textContent=c.number==null?'No match. Add the issue number and try again.':'No match in the comic databases. Check the series name and issue number.';return}
+  $('cdbMsg').textContent=cdbPicks.length===1?'Is this the one?':'Which one is it?';
+  $('cdbList').innerHTML=cdbPicks.map((x,i)=>`<button type="button" class="cdbpick" data-i="${i}"><span class="cdbthumb" data-src="${esc(x.thumb||'')}"></span><span><b>${esc(x.label||comicTitle({series:x.series,number:x.number,title:x.title}))}</b><small>${[x.year,x.publisher,cdbSrcName(x.src)].filter(Boolean).map(esc).join(' · ')}</small></span></button>`).join('');
+  for(const el of $('cdbList').querySelectorAll('.cdbthumb')){const u=el.dataset.src;if(u)cdbImage(u).then(b=>{if(b){const im=new Image();im.alt='';im.src=URL.createObjectURL(b);el.appendChild(im)}}).catch(()=>{})}
+ }catch(e){$('cdbMsg').textContent=e&&e.message||'The comic database didn’t answer.'}
+ finally{$('cdbBtn').disabled=false}}
+async function cdbUse(i){
+ const x=cdbPicks[i];if(!x)return;
+ $('cdbMsg').textContent='Getting the details…';
+ try{const d=await cdbDetails(x),f=cdbFields(d);let n=0;
+  for(const k of ['title','series','seriesN','author','publisher','year','pages','genre']){const v=f[k];if(v==null||v==='')continue;$(k).value=String(v);n++}
+  if(f.notes&&!$('notes').value.replace(SER_NOTE,'').trim()){$('notes').value=f.notes;n++}
+  if(!$('format').value||$('format').value==='E-book')$('format').value='Comic';
+  syncProg();
+  if(d.image){const b=await cdbImage(d.image).catch(()=>null);if(b){await uploadCover(b,$('cvMsg'));n++}}
+  $('cdbList').innerHTML='';
+  $('cdbMsg').innerHTML=`Filled in ${n} detail${n===1?'':'s'}. Check them, then save. <a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Details from ${cdbSrcName(x.src)}</a>`;
+ }catch(e){$('cdbMsg').textContent=e&&e.message||'The comic database didn’t answer.'}}
+$('cdbBtn').onclick=cdbLookForm;
+$('cdbList').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)cdbUse(+b.dataset.i)});
+function cdbFormShow(b){
+ const comic=$('format').value==='Comic'||(b&&(bookKind(b)==='comic'));
+ $('cdbRow').hidden=!(window.__STORYTIME_STANDALONE&&comic&&canEdit&&!whoKid());$('cdbMsg').textContent='';$('cdbList').innerHTML='';
+ $('cdbSetup').hidden=cdbOK();$('cdbBtn').hidden=!cdbOK()}
+$('format').addEventListener('change',()=>cdbFormShow(editing&&books.get(editing)));
+$('cdbSetup').onclick=()=>openCdb();
+
+/* ---- More → Comic databases: your Comic Vine key, your Metron account ---- */
+async function openCdb(){$('moreMenu').open=false;await cdbInfo();drawCdb();$('cdbDlg').classList.add('on');setTimeout(()=>$('cdbCv').focus(),30)}
+function drawCdb(){const c=CDB||{};$('cdbCv').value='';$('cdbCv').placeholder=c.cv?'Saved. Leave empty to keep it.':'';
+ $('cdbMu').value=c.metronUser||'';$('cdbMp').value='';$('cdbMp').placeholder=c.metron?'Saved. Leave empty to keep it.':'';
+ $('cdbState').textContent=c.cv&&c.metron?'Comic Vine and Metron are set up.':c.cv?'Comic Vine is set up.':c.metron?'Metron is set up.':'Neither is set up yet.';
+ $('cdbClearCv').hidden=!c.cv;$('cdbClearM').hidden=!c.metron;$('cdbDlgMsg').textContent=''}
+async function cdbSave(body,msg){$('cdbDlgMsg').textContent='Saving…';
+ try{const r=await fetch('/api/comicdb',{method:'POST',headers:{'X-Storytime':'1','Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));
+  if(!r.ok){$('cdbDlgMsg').textContent=j.error||'That didn’t work.';return false}
+  CDB=j;drawCdb();$('cdbDlgMsg').textContent=msg;cdbFormShow(editing&&books.get(editing));return true}
+ catch(e){$('cdbDlgMsg').textContent='Couldn’t reach the Storytime app.';return false}}
+$('cdbForm').addEventListener('submit',async e=>{e.preventDefault();const b={};
+ if($('cdbCv').value.trim())b.cv=$('cdbCv').value.trim();
+ if($('cdbMu').value.trim()!==(CDB&&CDB.metronUser||'')||$('cdbMp').value)b.metronUser=$('cdbMu').value.trim();
+ if($('cdbMp').value)b.metronPass=$('cdbMp').value;
+ if(b.metronUser&&!b.metronPass&&!(CDB&&CDB.metron)){$('cdbDlgMsg').textContent='Add your Metron password too.';$('cdbMp').focus();return}
+ if(!Object.keys(b).length){$('cdbDlgMsg').textContent='Nothing to save.';return}
+ if(await cdbSave(b,'Saved.'))cdbTest()});
+async function cdbTest(){
+ const c=CDB||{},res=[];
+ if(c.cv){try{await cdbGet('cv','search/',{query:'Saga',resources:'volume',limit:'1',field_list:'id'});res.push('Comic Vine works.')}catch(e){res.push(e.message)}}
+ if(c.metron){try{await cdbGet('metron','series/',{name:'Saga'});res.push('Metron works.')}catch(e){res.push(e.message)}}
+ if(res.length)$('cdbDlgMsg').innerHTML=res.map(r=>`<span>${esc(r)}</span>`).join(' ')}
+$('cdbClearCv').onclick=()=>cdbSave({cv:''},'Removed the Comic Vine key.');
+$('cdbClearM').onclick=()=>cdbSave({metronUser:''},'Removed the Metron account.');
+$('cdbClose').onclick=()=>$('cdbDlg').classList.remove('on');
+$('cdbDlg').addEventListener('click',e=>{if(e.target===$('cdbDlg'))$('cdbDlg').classList.remove('on')});
+$('cdbMenu').onclick=openCdb;
+if(window.__STORYTIME_STANDALONE&&!REMOTE)$('cdbMenu').hidden=false;
+if(window.__STORYTIME_STANDALONE)cdbInfo();
 /* ---------- authors + publishers database ---------- */
 // Records live in their own collections ("authors", "publishers"), keyed by a slug of the name.
 // Everyone named on a book appears automatically; a record adds what you know about them.
@@ -13009,19 +13870,22 @@ function libPanels(){
  document.querySelector('main.bookspg').classList.toggle('offpage',!on||t==='tbr'||t==='interested'||t==='series'||rd);
 }
 function route(){
- const h=location.hash,t=h.slice(1);
- const view=h==='#for-you'?'rec':h==='#discover'?'discover':h==='#new-releases'?'new':h==='#top-5'?'top':h==='#years'?'years':h==='#authors'?'authors':h==='#publishers'?'publishers':h==='#calendar'?'cal':'books';
+ const h=location.hash,t=h.slice(1),hk=HASH_KIND[t];
+ // Books, Comics and Audiobooks: the Library page for that kind
+ const kindMoved=hk?setKind(hk):t==='library'?setKind('book'):false;
+ const view=hk?'books':h==='#for-you'?'rec':h==='#discover'?'discover':h==='#new-releases'?'new':h==='#top-5'?'top':h==='#years'?'years':h==='#authors'?'authors':h==='#publishers'?'publishers':h==='#calendar'?'cal':'books';
  curView=view; // set first: the panels drawn below depend on which page is showing
  // the Library page is home; #reading, #tbr and the other tabs open it on that tab
- if(view==='books'){const nt=LTABS.some(x=>x[0]===t)?t:'library';if(nt!==libTab||!route.done){libTab=nt;route.done=true;applyLibTab()}}
+ if(view==='books'){const nt=LTABS.some(x=>x[0]===t)?t:'library';if(nt!==libTab||!route.done){libTab=nt;route.done=true;applyLibTab()}else if(kindMoved)render()}
  else if(!route.done){route.done=true;applyLibTab()}
  document.querySelectorAll('.books').forEach(el=>el.classList.toggle('offpage',view!=='books'));
  libPanels();
  document.querySelectorAll('.calpg').forEach(el=>el.classList.toggle('offpage',view!=='cal'));
  if(view==='cal')renderCal();
  $('topPage').hidden=view!=='top';$('discPage').hidden=view!=='discover';$('newPage').hidden=view!=='new';if(view==='new')renderNew();$('recPage').hidden=view!=='rec';if(view==='rec')renderRecs();if(view==='discover')renderDiscover();$('yrPage').hidden=view!=='years';if(view==='years')renderYears();$('entPage').hidden=view!=='authors'&&view!=='publishers';
- $('navLib').setAttribute('href',libTab&&libTab!=='library'?'#'+libTab:'#library');
- [['navLib','books'],['navCal','cal'],['navRec','rec'],['navDisc','discover'],['navNew','new'],['navAuth','authors'],['navPub','publishers'],['navYears','years'],['navTop','top']].forEach(([id,v])=>$(id).setAttribute('aria-current',v===view?'page':'false'));
+ $('navLib').setAttribute('href',!kindOn&&libTab&&libTab!=='library'?'#'+libTab:'#library');
+ renderKinds();
+ [['navCal','cal'],['navRec','rec'],['navDisc','discover'],['navNew','new'],['navAuth','authors'],['navPub','publishers'],['navYears','years'],['navTop','top']].forEach(([id,v])=>$(id).setAttribute('aria-current',v===view?'page':'false'));
  if(view==='top')renderTop();
  if(view==='authors'||view==='publishers'){if(entKind!==view){entKind=view;$('entQ').value='';$('entShow').value=''}renderEnt()}
 }
@@ -13038,21 +13902,24 @@ let libTab='library';
 const COMIC_RE=/\b(comics?|comic books?|graphic novels?|manga|manhwa|manhua|webtoons?|bandes? dessinées?)\b/i;
 function bookKind(b){if(b.format==='Audiobook'||(b.file&&b.file.type==='audio'))return 'audio';
  if(b.format==='Comic'||(b.file&&b.file.type==='cbz')||COMIC_RE.test(b.genre||'')||(b.tags||[]).some(t=>COMIC_RE.test(t)))return 'comic';return 'book'}
-const KINDS=[['','All'],['book','Books'],['comic','Comics'],['audio','Audiobooks']];
-// the choice is kept even while the library has one kind (it's loading, say); it only filters when the switch shows
-let libKind='',kindOn=false;try{libKind=localStorage.getItem(LS+'-kind')||''}catch(e){}if(!KINDS.some(k=>k[0]===libKind))libKind='';
-// the kinds of book in the library, beside the status tabs; shown once there's more than one kind
+// books, comics and audiobooks each have their own place: Books (the Library tab), Comics and Audiobooks in the
+// page tabs, once the library has more than one kind. Each has its own Reading, TBR and other lists.
+const KIND_HASH={book:'#library',comic:'#comics',audio:'#audiobooks'},HASH_KIND={comics:'comic',audiobooks:'audio'};
+let libKind='book',kindOn=false;try{libKind=localStorage.getItem(LS+'-kind')||'book'}catch(e){}if(!KIND_HASH[libKind])libKind='book';
+function setKind(k){if(k===libKind)return false;libKind=k;try{localStorage.setItem(LS+'-kind',k)}catch(e){}return true}
 function renderKinds(){const n={book:0,comic:0,audio:0};for(const b of books.values())n[bookKind(b)]++;
- const several=Object.values(n).filter(Boolean).length>1;$('ktabs').hidden=!several;
- kindOn=several;if(!several){$('ktabs').innerHTML='';return}
- $('ktabs').innerHTML=KINDS.filter(([k])=>!k||n[k]||k===libKind).map(([k,l])=>`<button type="button" data-kind="${k}" aria-pressed="${k===libKind}">${esc(l)}<span>${k?n[k]:books.size}</span></button>`).join('')}
-$('ktabs').addEventListener('click',e=>{const b=e.target.closest('[data-kind]');if(!b)return;libKind=b.dataset.kind;try{localStorage.setItem(LS+'-kind',libKind)}catch(err){}render()});
+ const several=Object.values(n).filter(Boolean).length>1;kindOn=several;
+ $('navComics').hidden=!several||!n.comic;$('navAudio').hidden=!several||!n.audio;$('navLib').textContent=several?'Books':'Library';
+ // the place you were in has nothing left (its last comic was deleted, say): back to the books
+ if(several&&!n[libKind]&&booted){setKind(n.book?'book':n.comic?'comic':'audio');if(curView==='books'&&location.hash!==KIND_HASH[libKind]&&(HASH_KIND[location.hash.slice(1)]||location.hash==='#library'))history.replaceState(null,'',KIND_HASH[libKind])}
+ const cur=curView==='books';$('navLib').setAttribute('aria-current',cur&&(!several||libKind==='book')?'page':'false');
+ $('navComics').setAttribute('aria-current',cur&&several&&libKind==='comic'?'page':'false');$('navAudio').setAttribute('aria-current',cur&&several&&libKind==='audio'?'page':'false')}
 function renderTabs(){
  renderKinds();
  const c={};for(const b of books.values())if(!kindOn||!libKind||bookKind(b)===libKind)c[b.status]=(c[b.status]||0)+1;
  c['#series']=seriesGroups().length;
  $('stabs').innerHTML=LTABS.filter(([k,,st])=>!st||c[st]||k===libTab||['reading','tbr','interested','read'].includes(k))
-  .map(([k,l,st])=>`<a href="#${k}"${k===libTab?' aria-current="page"':''}>${esc(l)}<span>${st?(c[st]||0):kindOn&&libKind?Object.values(c).reduce((a,x)=>a+x,0)-(c['#series']||0):books.size}</span></a>`).join('');
+  .map(([k,l,st])=>`<a href="${k==='library'&&kindOn?KIND_HASH[libKind]:'#'+k}"${k===libTab?' aria-current="page"':''}>${esc(l)}<span>${st?(c[st]||0):kindOn&&libKind?Object.values(c).reduce((a,x)=>a+x,0)-(c['#series']||0):books.size}</span></a>`).join('');
  const cur=$('stabs').querySelector('[aria-current]');if(cur){const r=$('stabs'),o=cur.offsetLeft-r.offsetLeft;if(o<r.scrollLeft||o+cur.offsetWidth>r.scrollLeft+r.clientWidth)r.scrollLeft=Math.max(0,o-16)}
 }
 function applyLibTab(){
@@ -15419,7 +16286,7 @@ async function restoreBackup(text){
 }
 
 /* ---------- version ---------- */
-const APP_VERSION='2.1.0';
+const APP_VERSION='2.2.0';
 $('appVer').textContent=APP_VERSION;
 const REPO='mechplaysgames/Storytime';
 const PLATFORM=(()=>{const u=navigator.userAgent;
@@ -15480,11 +16347,11 @@ if(window.__STORYTIME_STANDALONE&&!window.__STORYTIME_FLATPAK){
 
 // "What's new": shown once, the first time a newer version opens (not on a first install or in the demo),
 // and any time from More → What's new. Keep only the newest version's notes here; the CHANGELOG has the rest.
-const NEWS={v:'2.1.0',items:[
- 'Profiles: everyone in the house gets their own reading, places, ratings and goals in one shared library (More → People, desktop apps).',
- 'Kids’ profiles see only the books you choose, and grown-up profiles can have a PIN.',
- 'Use away from home: read and listen on your phone anywhere, through Tailscale or your own DuckDNS address with a free HTTPS certificate.',
- 'While that’s on, the desktop apps keep running with the window closed, and can start when you log in.',
+const NEWS={v:'2.2.0',items:[
+ 'Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.',
+ 'Comics get their series, issue number and year from the file name (like “Saga 001 (2012).cbz”) or their folder when there’s no ComicInfo.xml.',
+ 'A comic’s cover is the page marked as the front cover, and small credits pages in front of it are skipped.',
+ 'Comic databases (More → Comic databases): with a free Comic Vine key or Metron account, new comics fill in their title, writers, publisher, summary and cover, and the book form can look them up.',
 ]};
 function newsShow(){$('moreMenu').open=false;$('newsSubH').textContent='Storytime '+NEWS.v;
  $('newsList').innerHTML=NEWS.items.map(t=>`<li>${esc(t)}</li>`).join('');$('newsDlg').classList.add('on')}

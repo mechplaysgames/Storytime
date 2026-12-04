@@ -544,7 +544,55 @@ strings:{
 "Profiles: everyone in the house gets their own reading, places, ratings and goals in one shared library (More → People, desktop apps).":"Perfis: cada pessoa da casa tem a própria leitura, onde parou, notas e metas numa biblioteca compartilhada (Mais → Pessoas, apps de desktop).",
 "Kids’ profiles see only the books you choose, and grown-up profiles can have a PIN.":"Os perfis infantis veem só os livros que você escolher, e os perfis de adultos podem ter um PIN.",
 "Use away from home: read and listen on your phone anywhere, through Tailscale or your own DuckDNS address with a free HTTPS certificate.":"Usar fora de casa: leia e ouça no celular em qualquer lugar, pelo Tailscale ou pelo seu próprio endereço do DuckDNS com um certificado HTTPS gratuito.",
-"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Enquanto isso estiver ativado, os apps de desktop continuam rodando com a janela fechada e podem abrir quando você entrar no computador."
+"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Enquanto isso estiver ativado, os apps de desktop continuam rodando com a janela fechada e podem abrir quando você entrar no computador.",
+// ── 2.2.0
+"Look up comic details":"Buscar dados do quadrinho",
+"Set up comic lookups":"Configurar buscas de quadrinhos",
+"Comic databases":"Bancos de dados de quadrinhos",
+"Details and covers for comics":"Dados e capas de quadrinhos",
+"Storytime can look up a comic’s title, writers, publisher, summary and cover by its series and issue number. Both databases are free; each needs your own account. Storytime keeps the key and password on this computer only.":"O Storytime pode buscar o título, os roteiristas, a editora, o resumo e a capa de um quadrinho pela série e pelo número. Os dois bancos de dados são gratuitos; cada um precisa da sua própria conta. O Storytime guarda a chave e a senha só neste computador.",
+"The biggest comic database. Sign in, then copy your API key from the API page.":"O maior banco de dados de quadrinhos. Entre na conta e copie sua chave de API na página da API.",
+"Get a Comic Vine API key":"Obter uma chave de API do Comic Vine",
+"Remove the key":"Remover a chave",
+"A community comic database. Use the username and password of your Metron account.":"Um banco de dados de quadrinhos feito pela comunidade. Use o usuário e a senha da sua conta do Metron.",
+"Make a Metron account":"Criar uma conta no Metron",
+"Username":"Usuário",
+"Password":"Senha",
+"Remove the account":"Remover a conta",
+"Comic Vine didn’t accept the API key.":"O Comic Vine não aceitou a chave de API.",
+"Metron didn’t accept the username or password.":"O Metron não aceitou o usuário ou a senha.",
+"Comic Vine says to slow down. Try again in a while.":"O Comic Vine pediu para ir mais devagar. Tente de novo daqui a pouco.",
+"Metron says to slow down. Try again in a minute.":"O Metron pediu para ir mais devagar. Tente de novo em um minuto.",
+"The comic database didn’t answer.":"O banco de dados de quadrinhos não respondeu.",
+"Fill in the series (and issue number) first.":"Preencha primeiro a série (e o número).",
+"No match. Add the issue number and try again.":"Nenhum resultado. Adicione o número e tente de novo.",
+"No match in the comic databases. Check the series name and issue number.":"Nenhum resultado nos bancos de dados de quadrinhos. Confira o nome da série e o número.",
+"Is this the one?":"É este?",
+"Which one is it?":"Qual é?",
+"Getting the details…":"Obtendo os dados…",
+"Details from Comic Vine":"Dados do Comic Vine",
+"Details from Metron":"Dados do Metron",
+"Comic Vine and Metron are set up.":"Comic Vine e Metron estão configurados.",
+"Comic Vine is set up.":"O Comic Vine está configurado.",
+"Metron is set up.":"O Metron está configurado.",
+"Neither is set up yet.":"Nenhum está configurado ainda.",
+"Saved.":"Salvo.",
+"Add your Metron password too.":"Adicione também sua senha do Metron.",
+"Nothing to save.":"Nada para salvar.",
+"Comic Vine works.":"O Comic Vine funciona.",
+"Metron works.":"O Metron funciona.",
+"Removed the Comic Vine key.":"Chave do Comic Vine removida.",
+"Removed the Metron account.":"Conta do Metron removida.",
+"That doesn't look like a Comic Vine API key. Copy it from comicvine.gamespot.com/api.":"Isso não parece uma chave de API do Comic Vine. Copie de comicvine.gamespot.com/api.",
+// ── 2.2.0 news
+"Comics get their series, issue number and year from the file name (like “Saga 001 (2012).cbz”) or their folder when there’s no ComicInfo.xml.":"Os quadrinhos pegam a série, o número e o ano do nome do arquivo (como “Saga 001 (2012).cbz”) ou da pasta quando não há ComicInfo.xml.",
+"A comic’s cover is the page marked as the front cover, and small credits pages in front of it are skipped.":"A capa de um quadrinho é a página marcada como capa, e páginas pequenas de créditos antes dela são puladas.",
+"Comic databases (More → Comic databases): with a free Comic Vine key or Metron account, new comics fill in their title, writers, publisher, summary and cover, and the book form can look them up.":"Bancos de dados de quadrinhos (Mais → Bancos de dados de quadrinhos): com uma chave gratuita do Comic Vine ou conta do Metron, quadrinhos novos preenchem título, roteiristas, editora, resumo e capa, e o formulário do livro pode buscá-los.",
+// ── 2.2.0 places
+"comics":"quadrinhos",
+"audiobooks":"audiolivros",
+// ── 2.2.0 places news
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Quadrinhos e audiolivros agora têm o próprio lugar: Livros, Quadrinhos e Audiolivros ficam lado a lado no alto, cada um com suas listas de Lendo, TBR e as outras."
 },
 patterns:{
 "{n}nd read":"{}ª leitura","{n}rd read":"{}ª leitura","{n}th read":"{}ª leitura","{n}st read":"{}ª leitura","right on pace · {n} to go":"no ritmo certo · faltam {}","{n} short":"faltaram {}","Reading goal for {n}:":"Meta de leitura para {}:","Books to read in {n}":"Livros para ler em {}",
@@ -659,6 +707,14 @@ patterns:{
 "Port {n} is in use on this computer. Choose another.":"A porta {} está em uso neste computador. Escolha outra.",
 "Couldn't reach Let's Encrypt: {}":"Não foi possível acessar o Let’s Encrypt: {}",
 "Couldn't reach DuckDNS: {}":"Não foi possível acessar o DuckDNS: {}",
-// ── 2.1.0 news
+// ── 2.1.0 news,
+// ── 2.2.0
+"Filled in details for “{}” from the comic database.":"Dados de “{}” preenchidos pelo banco de dados de quadrinhos.",
+"Filled in details for {n} comics from the comic databases.":"Dados de {} quadrinhos preenchidos pelos bancos de dados de quadrinhos.",
+"Filled in {n} details. Check them, then save.":"{} dados preenchidos. Confira e salve.",
+"Filled in {n} detail. Check them, then save.":"{} dado preenchido. Confira e salve.",
+// ── 2.2.0 news,
+// ── 2.2.0 places,
+// ── 2.2.0 places news
 
 }};

@@ -28,6 +28,7 @@ js/06c-away.js
 js/07-scan-highlights.js
 js/08-queue-thoughts-calendar.js
 js/09-lookups-ebooks.js
+js/09b-comics-meta.js
 js/10-authors.js
 js/11-years-share.js
 js/12-discover-new-releases.js

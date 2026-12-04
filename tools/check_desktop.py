@@ -6,7 +6,7 @@ made-up home folder, and drives the desktop page in Chromium.
 usage: check_desktop.py [--go]   (needs playwright; run tools/fetch_fonts.py fonts first to include the dictionary)
   --go  use the Windows/Flatpak/Desktop server (windows/, built here with Go) instead of the Linux one
 """
-import asyncio, base64, http.server, json, os, shutil, socket, subprocess, sys, tempfile, threading, time
+import asyncio, base64, http.server, json, zipfile, os, shutil, socket, subprocess, sys, tempfile, threading, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -264,30 +264,37 @@ async def main(url, home):
         else:
             print("skip audiobooks (needs ffmpeg)")
 
-        # ---------- kinds of book: All, Books, Comics, Audiobooks ----------
+        # ---------- books, comics and audiobooks each have their own place ----------
         if aud:
             await pg.evaluate("location.hash='#library';0")
             await pg.wait_for_timeout(600)
-            await pg.wait_for_selector("#ktabs:not([hidden])", timeout=5000)
-            kinds = await pg.evaluate("[...document.querySelectorAll('#ktabs button')].map(b=>b.textContent)")
-            check("Audiobooks2" in kinds and any(k.startswith("Books") for k in kinds), "the library offers its kinds of book (%s)" % kinds)
-            await pg.click('#ktabs [data-kind="audio"]')
+            await pg.wait_for_selector("#navAudio:not([hidden])", timeout=5000)
+            check(await pg.text_content("#navLib") == "Books" and await pg.is_hidden("#navComics"),
+                  "with audiobooks in the library, Library becomes Books beside an Audiobooks tab (no Comics tab without comics)")
+            await pg.click("#navAudio")
             await pg.wait_for_timeout(400)
             shown = await pg.evaluate("[...document.querySelectorAll('#rows tr[data-id], #bgrid .gc')].length")
-            check(shown == 2, "Audiobooks shows only the audiobooks (%s)" % shown)
+            check(shown == 2 and await pg.get_attribute("#navAudio", "aria-current") == "page", "Audiobooks shows only the audiobooks (%s)" % shown)
+            # its own lists: Reading, TBR and the rest stay within the audiobooks
+            await pg.evaluate("location.hash='#read';0")
+            await pg.wait_for_timeout(400)
+            check(await pg.get_attribute("#navAudio", "aria-current") == "page", "the lists inside Audiobooks stay in Audiobooks")
+            all_href = await pg.evaluate("[...document.querySelectorAll('#stabs a')].find(a=>a.textContent.startsWith('All')).getAttribute('href')")
+            check(all_href == "#audiobooks", "…and its All list leads back to all the audiobooks (%s)" % all_href)
             if os.environ.get("SHOTS"):
                 await pg.screenshot(path=os.path.join(os.environ["SHOTS"], "kinds.png"))
-            await pg.click('#ktabs [data-kind="book"]')
+            await pg.click("#navLib")
             await pg.wait_for_timeout(400)
             shown = await pg.evaluate("[...document.querySelectorAll('#rows tr[data-id]')].map(r=>r.querySelector('.t').textContent)")
-            check(shown and not any("Harbour" in t or "Sea Voyage" in t for t in shown), "Books leaves the audiobooks out (%s)" % shown)
+            check(shown and not any("Harbour" in t or "Sea Voyage" in t for t in shown), "Books leaves the audiobooks out (%s)" % shown[:5])
+            await pg.click("#navAudio")
             await pg.reload()
-            await pg.wait_for_selector("#ktabs:not([hidden])", timeout=10000)
-            check(await pg.get_attribute('#ktabs [data-kind="book"]', "aria-pressed") == "true", "the choice is remembered")
-            await pg.click('#ktabs [data-kind=""]')
+            await pg.wait_for_selector("#navAudio[aria-current=page]", timeout=10000)
+            check(True, "the place you were in is kept")
             a = await pg.evaluate(AUDIT)
             a = {k: v for k, v in a.items() if v}
-            check(not a, "the kind switch passes the accessibility checks (%s)" % json.dumps(a)[:300])
+            check(not a, "the Books, Comics and Audiobooks tabs pass the accessibility checks (%s)" % json.dumps(a)[:300])
+            await pg.click("#navLib")
 
         # a file dropped from a folder the Flatpak can't open arrives empty: say so, with what works
         await pg.evaluate("""(()=>{window.__STORYTIME_FLATPAK=true;const dt=new DataTransfer();dt.items.add(new File([],'Crone.m4b',{type:'audio/x-m4b'}));
@@ -302,6 +309,61 @@ async def main(url, home):
             check(ok.startswith("lantern: "), "the bundled dictionary loads and finds words (%s)" % ok)
         else:
             print("skip the bundled dictionary (run tools/fetch_fonts.py fonts first)")
+        # ---------- comics: the file name, then Comic Vine and Metron ----------
+        await pg.evaluate("document.getElementById('moreMenu').open=true;0")
+        await pg.click("#cdbMenu")
+        await pg.wait_for_selector("#cdbDlg.on")
+        a = {k: v for k, v in (await pg.evaluate(AUDIT)).items() if v}
+        check(not a, "the comic databases window passes the accessibility checks (%s)" % json.dumps(a)[:300])
+        await pg.fill("#cdbCv", "0123456789abcdef0123456789abcdef01234567")
+        await pg.fill("#cdbMu", "reader")
+        await pg.fill("#cdbMp", "pa ss:word")
+        await pg.click("#cdbSave")
+        await pg.wait_for_function("/Comic Vine works/.test(document.getElementById('cdbDlgMsg').textContent)&&/Metron works/.test(document.getElementById('cdbDlgMsg').textContent)", timeout=10000)
+        check(True, "a Comic Vine key and a Metron account can be saved and tried")
+        await pg.click("#cdbClose")
+        from tests.test_comicdb import png
+        cdir = tempfile.mkdtemp()
+        cbz = os.path.join(cdir, "Saga 001 (2012) (Digital) (Scanner).cbz")
+        with zipfile.ZipFile(cbz, "w", zipfile.ZIP_STORED) as z:
+            z.writestr("000_scanner_tag.png", png(40, 20, 1))   # a credits page in front of the real cover
+            for i in range(1, 4):
+                z.writestr("%03d.png" % i, png(160, 240, i + 1))
+        await pg.set_input_files("#ebMany", [cbz])
+        q = """(async()=>{const db=await claude.use('db');const all=await db.collection('books').get();const b=all.docs.map(x=>({id:x.id,...x.data()})).find(b=>b.file&&b.file.type==='cbz'&&/^Saga/.test(b.title));return b?{id:b.id,t:b.title,s:b.series,n:b.seriesN,y:b.year,a:b.author,p:b.publisher,f:b.format,c:!!b.cover}:null})()"""
+        got = None
+        for _ in range(60):
+            got = await pg.evaluate(q)
+            if got and got["a"]:
+                break
+            await pg.wait_for_timeout(500)
+        check(got and (got["s"], got["n"], got["y"], got["f"], got["c"]) == ("Saga", 1, 2012, "Comic", True), "a comic with no ComicInfo.xml gets its series, issue and year from the file name (%s)" % got)
+        check(got and got["t"] == "Saga #1: Chapter One" and got["a"] == "Brian K. Vaughan" and got["p"] == "Image",
+              "…and its title, writer and publisher from the comic databases on its own (%s)" % got)
+        shape = await pg.evaluate("""(async()=>{const db=await claude.use('db');const b=(await db.doc('books/%s').get()).data();
+          const r=await fetch('/_blob/'+b.cover);const im=await createImageBitmap(await r.blob());return im.width<im.height?'tall':'wide'})()""" % (got["id"] if got else ""))
+        check(shape == "tall", "the cover is the comic's first real page, not the small credits page in front of it (%s)" % shape)
+        await pg.click("#navComics")
+        await pg.wait_for_timeout(500)
+        titles = await pg.evaluate("[...document.querySelectorAll('#rows tr[data-id] .t, #bgrid .gc .gt')].map(e=>e.textContent)")
+        check(titles and all(t.startswith("Saga") for t in titles), "Comics has its own place, with only the comics (%s)" % titles[:5])
+        await pg.click("#navLib")
+        await pg.wait_for_timeout(500)
+        titles = await pg.evaluate("[...document.querySelectorAll('#rows tr[data-id] .t')].map(e=>e.textContent)")
+        check(titles and not any(t.startswith("Saga") for t in titles), "…and Books leaves the comics out")
+        await pg.evaluate("openBook(%s)" % json.dumps(got["id"]) if got else "0")
+        await pg.wait_for_selector("#cdbRow:not([hidden]) #cdbBtn:not([hidden])", timeout=5000)
+        await pg.click("#cdbBtn")
+        await pg.wait_for_selector("#cdbList .cdbpick", timeout=10000)
+        a = {k: v for k, v in (await pg.evaluate(AUDIT)).items() if v}
+        check(not a, "the comic matches in the book form pass the accessibility checks (%s)" % json.dumps(a)[:300])
+        await pg.click("#cdbList .cdbpick")
+        await pg.wait_for_function("/Filled in/.test(document.getElementById('cdbMsg').textContent)", timeout=10000)
+        msg = await pg.text_content("#cdbMsg")
+        check(await pg.input_value("#author") == "Brian K. Vaughan" and ("Comic Vine" in msg or "Metron" in msg),
+              "Look up comic details fills in the form and says where the details came from")
+        await pg.keyboard.press("Escape")
+
         # ---------- people: a profile for each reader ----------
         await pg.evaluate("""(async()=>{const db=await claude.use('db');const c=db.collection('books');
           await c.doc('pp1').set({title:'Grown-up Novel',author:'A. Writer',status:'read',rating:4,format:'Paperback'});
@@ -417,7 +479,15 @@ if __name__ == "__main__":
     home = os.path.join(tmp, "home")
     os.makedirs(os.path.join(home, "Downloads"))
     port = free_port()
-    env = dict(os.environ, HOME=home, XDG_DATA_HOME=os.path.join(home, ".local", "share"), STORYTIME_PORT=str(port))
+    # Comic Vine and Metron, played by the stand-in from tests/test_comicdb.py
+    sys.path.insert(0, ROOT)
+    from tests.test_comicdb import Fake
+    global CDB_FAKE
+    CDB_FAKE = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Fake)
+    threading.Thread(target=CDB_FAKE.serve_forever, daemon=True).start()
+    fb = "http://127.0.0.1:%d" % CDB_FAKE.server_address[1]
+    env = dict(os.environ, HOME=home, XDG_DATA_HOME=os.path.join(home, ".local", "share"), STORYTIME_PORT=str(port),
+               STORYTIME_CV_BASE=fb + "/cv/", STORYTIME_METRON_BASE=fb + "/metron/")
     cmd = [sys.executable, os.path.join(app, "server.py"), "--no-window"]
     if "--go" in sys.argv:
         # the Go server embeds windows/web: fill it as build.sh does, then build it here

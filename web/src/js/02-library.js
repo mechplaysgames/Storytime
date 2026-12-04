@@ -32,15 +32,16 @@ function useLocal(msg){
 
 /* ---------- render ---------- */
 function stats(){
- const all=[...books.values()],own=all.filter(b=>b.status!=='wishlist'&&b.status!=='interested');
+ // the numbers are for the place you're in: Books, Comics or Audiobooks (the yearly goal stays for everything)
+ renderKinds();const every=[...books.values()],all=kindOn?every.filter(b=>bookKind(b)===libKind):every,own=all.filter(b=>b.status!=='wishlist'&&b.status!=='interested');
  const read=all.filter(b=>b.status==='read');
  const pages=read.reduce((s,b)=>s+(b.pages||0),0);
  const g={};own.forEach(b=>{if(b.genre)g[b.genre]=(g[b.genre]||0)+1});
  const top=Object.entries(g).sort((a,b)=>b[1]-a[1])[0];
  const rated=all.filter(b=>b.rating>0),avgR=rated.length?Math.round(rated.reduce((s,b)=>s+b.rating,0)/rated.length*100)/100:0;
- const yr=String(new Date().getFullYear()),thisYear=all.reduce((n,b)=>n+finishes(b).filter(r=>r.f.startsWith(yr)).length,0);
+ const yr=String(new Date().getFullYear()),thisYear=every.reduce((n,b)=>n+finishes(b).filter(r=>r.f.startsWith(yr)).length,0);
  const goal=+goals[yr]||0;
- const items=[[own.length,'books'],[thisYear,'read in '+yr,goal?goalRing(thisYear,goal,+yr):canEdit?'<button type="button" class="lnk sgoal" data-setgoal>Set a goal</button>':''],[all.filter(b=>b.status==='reading').length,'reading now'],[all.filter(b=>b.status==='tbr').length,'to be read'],[avgR?avgR.toFixed(2)+' ★':'—','average rating']];
+ const items=[[own.length,kindOn&&libKind==='comic'?'comics':kindOn&&libKind==='audio'?'audiobooks':'books'],[thisYear,'read in '+yr,goal?goalRing(thisYear,goal,+yr):canEdit?'<button type="button" class="lnk sgoal" data-setgoal>Set a goal</button>':''],[all.filter(b=>b.status==='reading').length,'reading now'],[all.filter(b=>b.status==='tbr').length,'to be read'],[avgR?avgR.toFixed(2)+' ★':'—','average rating']];
  $('stats').innerHTML=items.map(([v,l,x])=>x&&x.startsWith('<svg')?`<a class="stat sgoalc" href="#years" title="Your reading goal — open Years">${x}<span class="sgt"><b>${esc(v)}<small> of ${goal}</small></b><span>${esc(goalPace(thisYear,goal,+yr))}</span></span></a>`
   :`<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span>${x||''}</div>`).join('');
 }
@@ -59,7 +60,7 @@ function view(){
  if(ft)list=list.filter(b=>(b.tags||[]).some(t=>t.toLowerCase()===ft));
  if(q)list=list.filter(b=>[b.title,b.author,b.isbn,b.notes,b.publisher,b.location,b.genre,b.lentTo,b.series,...(b.tags||[]),...(b.moods||[]),b.pace?b.pace+' pace':''].join(' ').toLowerCase().includes(q));
  if(fs)list=list.filter(b=>b.status===fs);
- if(libKind){renderKinds();if(kindOn)list=list.filter(b=>bookKind(b)===libKind)}
+ renderKinds();if(kindOn)list=list.filter(b=>bookKind(b)===libKind);
  if(fg)list=list.filter(b=>b.genre===fg);
  const by={due:(a,b)=>(!a.lentDue)-(!b.lentDue)||String(a.lentDue).localeCompare(String(b.lentDue))||a.title.localeCompare(b.title),series:(a,b)=>(!a.series)-(!b.series)||serKey(a.series).localeCompare(serKey(b.series))||(a.seriesN??999)-(b.seriesN??999)||a.title.localeCompare(b.title),title:(a,b)=>a.title.localeCompare(b.title),author:(a,b)=>(a.author.split(' ').pop()||'').localeCompare(b.author.split(' ').pop()||'')||a.title.localeCompare(b.title),
   year:(a,b)=>(b.year||0)-(a.year||0),rating:(a,b)=>(b.rating||-1)-(a.rating||-1)||a.title.localeCompare(b.title),ratingAsc:(a,b)=>(a.rating||9)-(b.rating||9)||a.title.localeCompare(b.title),pages:(a,b)=>(b.pages||0)-(a.pages||0),finished:(a,b)=>String(b.finished||'').localeCompare(String(a.finished||''))||a.title.localeCompare(b.title),added:(a,b)=>String(b.added).localeCompare(String(a.added))};
@@ -145,10 +146,10 @@ function render(){
  $('shelf').innerHTML=list.length?list.slice(0,shelfN).map(shelfHTML).join('')+moreMark('shelf',list.length-shelfN)
   :Array.from({length:10},()=>`<div class="slot"><div class="ghost"></div></div>`).join('');
  requestAnimationFrame(clampShelf);
- $('shelfCount').textContent=books.size?`Showing ${list.length} of ${books.size} books`:'An empty shelf, ready for your first book';
+ $('shelfCount').textContent=books.size?`Showing ${list.length} of ${kindOn?[...books.values()].filter(b=>bookKind(b)===libKind).length:books.size} books`:'An empty shelf, ready for your first book';
  $('rows').innerHTML=list.slice(0,rowsN).map(rowHTML).join('')+moreMark('rows',list.length-rowsN);
  renderGrid(list);watchMore();drawBulk();
- {const q=id=>id&&document.querySelector(`${bview==='grid'?'#bgrid .gc':'#rows tr'}[data-id="${CSS.escape(id)}"]`);const k=q(kfId);if(k)k.classList.add('kfocus');const a=q(actId);if(a)a.focus({preventScroll:true})}$('vCount').textContent=books.size?`${list.length} of ${books.size} book${books.size===1?'':'s'}`:'';
+ {const q=id=>id&&document.querySelector(`${bview==='grid'?'#bgrid .gc':'#rows tr'}[data-id="${CSS.escape(id)}"]`);const k=q(kfId);if(k)k.classList.add('kfocus');const a=q(actId);if(a)a.focus({preventScroll:true})}$('vCount').textContent=books.size?(n=>`${list.length} of ${n} book${n===1?'':'s'}`)(kindOn?[...books.values()].filter(b=>bookKind(b)===libKind).length:books.size):'';
  const e=$('empty');
  e.hidden=list.length>0;
  renderTabs();

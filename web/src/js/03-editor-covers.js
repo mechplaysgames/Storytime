@@ -106,7 +106,7 @@ function openBook(id){
  $('mTitle').textContent=id?(canEdit?'Edit book':b.title):'Add a book';
  $('delBtn').hidden=!id||!canEdit;$('save').hidden=!canEdit;
  $('f').querySelectorAll('input,select,textarea').forEach(el=>el.disabled=!canEdit);
- whoEditor(b);
+ whoEditor(b);cdbFormShow(b);
  $('f').style.setProperty('--c',id?CLOTH[hash(b.title+b.author)%CLOTH.length]:'');
  drawCoverPrev();$('webRow').hidden=!canEdit;$('aiMsg').textContent='';$('webMsg').textContent='';
  $('aiMsg').textContent='';
@@ -160,7 +160,7 @@ $('rHist').addEventListener('click',async e=>{
 $('cancel').onclick=closeBook;
 $('m').addEventListener('click',e=>{if(e.target===$("m"))closeBook()});
 // Escape closes the window on top: checked in this order, with the book editor and import last
-const ESC_CLOSE=[['kidsDlg'],['who',()=>{if($('who').dataset.required!=='1')$('who').classList.remove('on')}],['people'],['away',()=>{clearTimeout(awayPoll);$('away').classList.remove('on')}],['phone'],['dup'],['prt'],['keys'],['@select'],['libf'],['bak'],['scan',()=>scanStop()],['share'],['kin'],['pick'],
+const ESC_CLOSE=[['cdbDlg'],['kidsDlg'],['who',()=>{if($('who').dataset.required!=='1')$('who').classList.remove('on')}],['people'],['away',()=>{clearTimeout(awayPoll);$('away').classList.remove('on')}],['phone'],['dup'],['prt'],['keys'],['@select'],['libf'],['bak'],['scan',()=>scanStop()],['share'],['kin'],['pick'],
  ['cvPick',()=>closeCvPick()],['clib'],['inst'],['dl'],['cov'],['srch',()=>closeSearch()],['ent',()=>closeEnt()],['web'],
  ['day',()=>{$('day').classList.remove('on');dayOpen=null}]];
 document.addEventListener('keydown',e=>{

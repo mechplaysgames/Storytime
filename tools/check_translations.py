@@ -23,7 +23,7 @@ SAME = {
     'Ctrl', 'Cmd', 'Shift', 'Enter', 'Esc', 'End', 'Aa', 'Storytime demo', 'Literata', 'Georgia', 'Palatino', 'Charter',
     'Merriweather', 'Atkinson Hyperlegible', 'Inter', 'Monospace', 'English', 'Español', 'Русский', 'Français',
     'Deutsch', 'Português', 'Italiano', '日本語', '简体中文', '한국어', 'Polski', 'Nederlands', 'Patio',
-    'Tailscale', 'duckdns.org', 'yourname.duckdns.org', 'DuckDNS',
+    'Tailscale', 'duckdns.org', 'yourname.duckdns.org', 'DuckDNS', 'Comic Vine', 'Metron',
 }
 
 COLLECT = r"""(()=>{window.__seen=window.__seen||new Set();const S=window.__seen;

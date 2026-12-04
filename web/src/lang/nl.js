@@ -539,7 +539,55 @@ strings:{
 "Profiles: everyone in the house gets their own reading, places, ratings and goals in one shared library (More → People, desktop apps).":"Profielen: iedereen in huis heeft een eigen leesgeschiedenis, plekken, beoordelingen en doelen in één gedeelde bibliotheek (Meer → Mensen, desktop-apps).",
 "Kids’ profiles see only the books you choose, and grown-up profiles can have a PIN.":"Kinderprofielen zien alleen de boeken die jij kiest, en profielen van volwassenen kunnen een pincode hebben.",
 "Use away from home: read and listen on your phone anywhere, through Tailscale or your own DuckDNS address with a free HTTPS certificate.":"Buiten de deur gebruiken: lees en luister overal op je telefoon, via Tailscale of je eigen DuckDNS-adres met een gratis HTTPS-certificaat.",
-"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Zolang dat aanstaat, blijven de desktop-apps draaien met het venster dicht en kunnen ze starten als je inlogt."
+"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Zolang dat aanstaat, blijven de desktop-apps draaien met het venster dicht en kunnen ze starten als je inlogt.",
+// ── 2.2.0
+"Look up comic details":"Stripgegevens opzoeken",
+"Set up comic lookups":"Strips opzoeken instellen",
+"Comic databases":"Stripdatabases",
+"Details and covers for comics":"Gegevens en covers voor strips",
+"Storytime can look up a comic’s title, writers, publisher, summary and cover by its series and issue number. Both databases are free; each needs your own account. Storytime keeps the key and password on this computer only.":"Storytime kan de titel, schrijvers, uitgever, samenvatting en cover van een strip opzoeken aan de hand van serie en nummer. Beide databases zijn gratis; voor elk heb je een eigen account nodig. Storytime bewaart de sleutel en het wachtwoord alleen op deze computer.",
+"The biggest comic database. Sign in, then copy your API key from the API page.":"De grootste stripdatabase. Log in en kopieer dan je API-sleutel van de API-pagina.",
+"Get a Comic Vine API key":"Comic Vine-API-sleutel ophalen",
+"Remove the key":"Sleutel verwijderen",
+"A community comic database. Use the username and password of your Metron account.":"Een stripdatabase van de community. Gebruik de gebruikersnaam en het wachtwoord van je Metron-account.",
+"Make a Metron account":"Metron-account maken",
+"Username":"Gebruikersnaam",
+"Password":"Wachtwoord",
+"Remove the account":"Account verwijderen",
+"Comic Vine didn’t accept the API key.":"Comic Vine accepteerde de API-sleutel niet.",
+"Metron didn’t accept the username or password.":"Metron accepteerde de gebruikersnaam of het wachtwoord niet.",
+"Comic Vine says to slow down. Try again in a while.":"Comic Vine vraagt om het rustiger aan te doen. Probeer het later opnieuw.",
+"Metron says to slow down. Try again in a minute.":"Metron vraagt om het rustiger aan te doen. Probeer het over een minuut opnieuw.",
+"The comic database didn’t answer.":"De stripdatabase gaf geen antwoord.",
+"Fill in the series (and issue number) first.":"Vul eerst de serie (en het nummer) in.",
+"No match. Add the issue number and try again.":"Niets gevonden. Voeg het nummer toe en probeer het opnieuw.",
+"No match in the comic databases. Check the series name and issue number.":"Niets gevonden in de stripdatabases. Controleer de seriesnaam en het nummer.",
+"Is this the one?":"Is het deze?",
+"Which one is it?":"Welke is het?",
+"Getting the details…":"Gegevens ophalen…",
+"Details from Comic Vine":"Gegevens van Comic Vine",
+"Details from Metron":"Gegevens van Metron",
+"Comic Vine and Metron are set up.":"Comic Vine en Metron zijn ingesteld.",
+"Comic Vine is set up.":"Comic Vine is ingesteld.",
+"Metron is set up.":"Metron is ingesteld.",
+"Neither is set up yet.":"Nog geen van beide ingesteld.",
+"Saved.":"Opgeslagen.",
+"Add your Metron password too.":"Voeg ook je Metron-wachtwoord toe.",
+"Nothing to save.":"Niets om op te slaan.",
+"Comic Vine works.":"Comic Vine werkt.",
+"Metron works.":"Metron werkt.",
+"Removed the Comic Vine key.":"Comic Vine-sleutel verwijderd.",
+"Removed the Metron account.":"Metron-account verwijderd.",
+"That doesn't look like a Comic Vine API key. Copy it from comicvine.gamespot.com/api.":"Dat lijkt geen Comic Vine-API-sleutel. Kopieer hem van comicvine.gamespot.com/api.",
+// ── 2.2.0 news
+"Comics get their series, issue number and year from the file name (like “Saga 001 (2012).cbz”) or their folder when there’s no ComicInfo.xml.":"Strips halen hun serie, nummer en jaar uit de bestandsnaam (zoals ‘Saga 001 (2012).cbz’) of hun map als er geen ComicInfo.xml is.",
+"A comic’s cover is the page marked as the front cover, and small credits pages in front of it are skipped.":"De cover van een strip is de pagina die als cover is gemarkeerd, en kleine aftitelingspagina’s ervoor worden overgeslagen.",
+"Comic databases (More → Comic databases): with a free Comic Vine key or Metron account, new comics fill in their title, writers, publisher, summary and cover, and the book form can look them up.":"Stripdatabases (Meer → Stripdatabases): met een gratis Comic Vine-sleutel of Metron-account vullen nieuwe strips hun titel, schrijvers, uitgever, samenvatting en cover aan, en het boekformulier kan ze opzoeken.",
+// ── 2.2.0 places
+"comics":"strips",
+"audiobooks":"luisterboeken",
+// ── 2.2.0 places news
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Strips en luisterboeken hebben nu hun eigen plek: Boeken, Strips en Luisterboeken staan bovenaan naast elkaar, elk met eigen lijsten zoals Aan het lezen, TBR en de rest."
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",
@@ -654,6 +702,14 @@ patterns:{
 "Port {n} is in use on this computer. Choose another.":"Poort {} is op deze computer in gebruik. Kies een andere.",
 "Couldn't reach Let's Encrypt: {}":"Kon Let’s Encrypt niet bereiken: {}",
 "Couldn't reach DuckDNS: {}":"Kon DuckDNS niet bereiken: {}",
-// ── 2.1.0 news
+// ── 2.1.0 news,
+// ── 2.2.0
+"Filled in details for “{}” from the comic database.":"Gegevens voor ‘{}’ aangevuld uit de stripdatabase.",
+"Filled in details for {n} comics from the comic databases.":"Gegevens voor {} strips aangevuld uit de stripdatabases.",
+"Filled in {n} details. Check them, then save.":"{} gegevens aangevuld. Controleer ze en sla dan op.",
+"Filled in {n} detail. Check them, then save.":"{} gegeven aangevuld. Controleer het en sla dan op.",
+// ── 2.2.0 news,
+// ── 2.2.0 places,
+// ── 2.2.0 places news
 
 }};

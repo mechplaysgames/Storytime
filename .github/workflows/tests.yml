@@ -75,13 +75,13 @@ jobs:
             cat "$RUNNER_TEMP/desk.log"; [ $s -eq 0 ] || exit $s
           done
 
-      - name: Profiles and away from home (a test Let's Encrypt) on both servers
+      - name: Profiles, away from home (a test Let's Encrypt) and comic databases on both servers
         run: |
           python3 tools/fetch_pebble.py "$RUNNER_TEMP/pebble"
           export PEBBLE="$RUNNER_TEMP/pebble/pebble" PEBBLE_CHALL="$RUNNER_TEMP/pebble/pebble-challtestsrv"
           python3 -m unittest -v tests.test_away
           (cd windows && CGO_ENABLED=0 go build -o "$RUNNER_TEMP/st-go" .)
-          STORYTIME_TEST_SERVER="$RUNNER_TEMP/st-go" python3 -m unittest -v tests.test_people tests.test_away
+          STORYTIME_TEST_SERVER="$RUNNER_TEMP/st-go" python3 -m unittest -v tests.test_people tests.test_away tests.test_comicdb
 
       - name: Build both apps (with the fonts bundled)
         run: ./build.sh

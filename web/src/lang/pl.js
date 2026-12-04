@@ -539,7 +539,55 @@ strings:{
 "Profiles: everyone in the house gets their own reading, places, ratings and goals in one shared library (More → People, desktop apps).":"Profile: każdy domownik ma własne czytanie, miejsca, oceny i cele we wspólnej bibliotece (Więcej → Osoby, aplikacje na komputer).",
 "Kids’ profiles see only the books you choose, and grown-up profiles can have a PIN.":"Profile dzieci widzą tylko wybrane przez Ciebie książki, a profile dorosłych mogą mieć PIN.",
 "Use away from home: read and listen on your phone anywhere, through Tailscale or your own DuckDNS address with a free HTTPS certificate.":"Poza domem: czytaj i słuchaj na telefonie wszędzie, przez Tailscale albo własny adres DuckDNS z darmowym certyfikatem HTTPS.",
-"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Gdy to jest włączone, aplikacje na komputer działają przy zamkniętym oknie i mogą uruchamiać się po zalogowaniu."
+"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"Gdy to jest włączone, aplikacje na komputer działają przy zamkniętym oknie i mogą uruchamiać się po zalogowaniu.",
+// ── 2.2.0
+"Look up comic details":"Wyszukaj dane komiksu",
+"Set up comic lookups":"Skonfiguruj wyszukiwanie komiksów",
+"Comic databases":"Bazy danych komiksów",
+"Details and covers for comics":"Dane i okładki komiksów",
+"Storytime can look up a comic’s title, writers, publisher, summary and cover by its series and issue number. Both databases are free; each needs your own account. Storytime keeps the key and password on this computer only.":"Storytime może wyszukać tytuł, scenarzystów, wydawcę, opis i okładkę komiksu na podstawie serii i numeru. Obie bazy są darmowe; każda wymaga Twojego własnego konta. Storytime przechowuje klucz i hasło tylko na tym komputerze.",
+"The biggest comic database. Sign in, then copy your API key from the API page.":"Największa baza danych komiksów. Zaloguj się, a potem skopiuj klucz API ze strony API.",
+"Get a Comic Vine API key":"Uzyskaj klucz API Comic Vine",
+"Remove the key":"Usuń klucz",
+"A community comic database. Use the username and password of your Metron account.":"Baza danych komiksów tworzona przez społeczność. Użyj nazwy użytkownika i hasła swojego konta Metron.",
+"Make a Metron account":"Załóż konto Metron",
+"Username":"Nazwa użytkownika",
+"Password":"Hasło",
+"Remove the account":"Usuń konto",
+"Comic Vine didn’t accept the API key.":"Comic Vine nie przyjął klucza API.",
+"Metron didn’t accept the username or password.":"Metron nie przyjął nazwy użytkownika lub hasła.",
+"Comic Vine says to slow down. Try again in a while.":"Comic Vine prosi o zwolnienie tempa. Spróbuj ponownie za jakiś czas.",
+"Metron says to slow down. Try again in a minute.":"Metron prosi o zwolnienie tempa. Spróbuj ponownie za minutę.",
+"The comic database didn’t answer.":"Baza danych komiksów nie odpowiedziała.",
+"Fill in the series (and issue number) first.":"Najpierw wpisz serię (i numer).",
+"No match. Add the issue number and try again.":"Brak wyników. Dodaj numer i spróbuj ponownie.",
+"No match in the comic databases. Check the series name and issue number.":"Brak wyników w bazach danych komiksów. Sprawdź nazwę serii i numer.",
+"Is this the one?":"Czy to ten?",
+"Which one is it?":"Który to?",
+"Getting the details…":"Pobieranie danych…",
+"Details from Comic Vine":"Dane z Comic Vine",
+"Details from Metron":"Dane z Metron",
+"Comic Vine and Metron are set up.":"Comic Vine i Metron są skonfigurowane.",
+"Comic Vine is set up.":"Comic Vine jest skonfigurowany.",
+"Metron is set up.":"Metron jest skonfigurowany.",
+"Neither is set up yet.":"Żadna baza nie jest jeszcze skonfigurowana.",
+"Saved.":"Zapisano.",
+"Add your Metron password too.":"Dodaj też hasło do Metron.",
+"Nothing to save.":"Nie ma nic do zapisania.",
+"Comic Vine works.":"Comic Vine działa.",
+"Metron works.":"Metron działa.",
+"Removed the Comic Vine key.":"Usunięto klucz Comic Vine.",
+"Removed the Metron account.":"Usunięto konto Metron.",
+"That doesn't look like a Comic Vine API key. Copy it from comicvine.gamespot.com/api.":"To nie wygląda na klucz API Comic Vine. Skopiuj go ze strony comicvine.gamespot.com/api.",
+// ── 2.2.0 news
+"Comics get their series, issue number and year from the file name (like “Saga 001 (2012).cbz”) or their folder when there’s no ComicInfo.xml.":"Komiksy biorą serię, numer i rok z nazwy pliku (np. „Saga 001 (2012).cbz”) albo z folderu, gdy nie ma ComicInfo.xml.",
+"A comic’s cover is the page marked as the front cover, and small credits pages in front of it are skipped.":"Okładką komiksu jest strona oznaczona jako okładka, a małe strony z podziękowaniami przed nią są pomijane.",
+"Comic databases (More → Comic databases): with a free Comic Vine key or Metron account, new comics fill in their title, writers, publisher, summary and cover, and the book form can look them up.":"Bazy danych komiksów (Więcej → Bazy danych komiksów): z darmowym kluczem Comic Vine lub kontem Metron nowe komiksy uzupełniają tytuł, scenarzystów, wydawcę, opis i okładkę, a formularz książki może je wyszukać.",
+// ── 2.2.0 places
+"comics":"komiksy",
+"audiobooks":"audiobooki",
+// ── 2.2.0 places news
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"Komiksy i audiobooki mają teraz własne miejsce: Książki, Komiksy i Audiobooki są obok siebie na górze, każde z własnymi listami Czytam, TBR i pozostałymi."
 },
 patterns:{
 "{n}nd read":"{}. czytanie","{n}rd read":"{}. czytanie","{n}th read":"{}. czytanie","{n}st read":"{}. czytanie","right on pace · {n} to go":"zgodnie z tempem · zostało {}","{n} short":"brakuje {}","Reading goal for {n}:":"Cel czytelniczy na {}:","Books to read in {n}":"Książki do przeczytania w {}",
@@ -654,6 +702,14 @@ patterns:{
 "Port {n} is in use on this computer. Choose another.":"Port {} jest zajęty na tym komputerze. Wybierz inny.",
 "Couldn't reach Let's Encrypt: {}":"Nie można połączyć się z Let’s Encrypt: {}",
 "Couldn't reach DuckDNS: {}":"Nie można połączyć się z DuckDNS: {}",
-// ── 2.1.0 news
+// ── 2.1.0 news,
+// ── 2.2.0
+"Filled in details for “{}” from the comic database.":"Uzupełniono dane „{}” z bazy danych komiksów.",
+"Filled in details for {n} comics from the comic databases.":"Uzupełniono dane komiksów z baz danych komiksów: {}.",
+"Filled in {n} details. Check them, then save.":"Uzupełnione dane: {}. Sprawdź je, a potem zapisz.",
+"Filled in {n} detail. Check them, then save.":"Uzupełnione dane: {}. Sprawdź je, a potem zapisz.",
+// ── 2.2.0 news,
+// ── 2.2.0 places,
+// ── 2.2.0 places news
 
 }};

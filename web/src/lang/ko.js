@@ -539,7 +539,55 @@ strings:{
 "Profiles: everyone in the house gets their own reading, places, ratings and goals in one shared library (More → People, desktop apps).":"프로필: 집에 있는 모두가 함께 쓰는 서재에서 각자의 독서, 위치, 평점, 목표를 가져요(더 보기 → 사람, 데스크톱 앱).",
 "Kids’ profiles see only the books you choose, and grown-up profiles can have a PIN.":"아이 프로필에는 고른 책만 보이고, 어른 프로필에는 PIN을 걸 수 있어요.",
 "Use away from home: read and listen on your phone anywhere, through Tailscale or your own DuckDNS address with a free HTTPS certificate.":"집 밖에서 사용: Tailscale이나 무료 HTTPS 인증서가 있는 내 DuckDNS 주소로 어디서든 휴대폰으로 읽고 들어요.",
-"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"이 기능이 켜져 있는 동안 데스크톱 앱은 창을 닫아도 계속 실행되고, 로그인할 때 시작할 수도 있어요."
+"While that’s on, the desktop apps keep running with the window closed, and can start when you log in.":"이 기능이 켜져 있는 동안 데스크톱 앱은 창을 닫아도 계속 실행되고, 로그인할 때 시작할 수도 있어요.",
+// ── 2.2.0
+"Look up comic details":"만화 정보 찾기",
+"Set up comic lookups":"만화 찾기 설정",
+"Comic databases":"만화 데이터베이스",
+"Details and covers for comics":"만화 정보와 표지",
+"Storytime can look up a comic’s title, writers, publisher, summary and cover by its series and issue number. Both databases are free; each needs your own account. Storytime keeps the key and password on this computer only.":"Storytime은 시리즈와 호수로 만화의 제목, 글 작가, 출판사, 줄거리, 표지를 찾을 수 있어요. 두 데이터베이스 모두 무료이고, 각각 본인 계정이 필요해요. 키와 비밀번호는 이 컴퓨터에만 저장돼요.",
+"The biggest comic database. Sign in, then copy your API key from the API page.":"가장 큰 만화 데이터베이스예요. 로그인한 다음 API 페이지에서 API 키를 복사하세요.",
+"Get a Comic Vine API key":"Comic Vine API 키 받기",
+"Remove the key":"키 제거",
+"A community comic database. Use the username and password of your Metron account.":"커뮤니티가 만드는 만화 데이터베이스예요. Metron 계정의 사용자 이름과 비밀번호를 쓰세요.",
+"Make a Metron account":"Metron 계정 만들기",
+"Username":"사용자 이름",
+"Password":"비밀번호",
+"Remove the account":"계정 제거",
+"Comic Vine didn’t accept the API key.":"Comic Vine이 API 키를 받아들이지 않았어요.",
+"Metron didn’t accept the username or password.":"Metron이 사용자 이름이나 비밀번호를 받아들이지 않았어요.",
+"Comic Vine says to slow down. Try again in a while.":"Comic Vine이 속도를 늦추라고 해요. 잠시 뒤에 다시 해 보세요.",
+"Metron says to slow down. Try again in a minute.":"Metron이 속도를 늦추라고 해요. 1분 뒤에 다시 해 보세요.",
+"The comic database didn’t answer.":"만화 데이터베이스가 응답하지 않았어요.",
+"Fill in the series (and issue number) first.":"먼저 시리즈(와 호수)를 입력하세요.",
+"No match. Add the issue number and try again.":"찾지 못했어요. 호수를 넣고 다시 해 보세요.",
+"No match in the comic databases. Check the series name and issue number.":"만화 데이터베이스에서 찾지 못했어요. 시리즈 이름과 호수를 확인하세요.",
+"Is this the one?":"이거예요?",
+"Which one is it?":"어느 거예요?",
+"Getting the details…":"정보를 가져오는 중…",
+"Details from Comic Vine":"Comic Vine의 정보",
+"Details from Metron":"Metron의 정보",
+"Comic Vine and Metron are set up.":"Comic Vine과 Metron이 설정돼 있어요.",
+"Comic Vine is set up.":"Comic Vine이 설정돼 있어요.",
+"Metron is set up.":"Metron이 설정돼 있어요.",
+"Neither is set up yet.":"아직 아무것도 설정되지 않았어요.",
+"Saved.":"저장했어요.",
+"Add your Metron password too.":"Metron 비밀번호도 입력하세요.",
+"Nothing to save.":"저장할 게 없어요.",
+"Comic Vine works.":"Comic Vine이 작동해요.",
+"Metron works.":"Metron이 작동해요.",
+"Removed the Comic Vine key.":"Comic Vine 키를 제거했어요.",
+"Removed the Metron account.":"Metron 계정을 제거했어요.",
+"That doesn't look like a Comic Vine API key. Copy it from comicvine.gamespot.com/api.":"Comic Vine API 키 같지 않아요. comicvine.gamespot.com/api에서 복사하세요.",
+// ── 2.2.0 news
+"Comics get their series, issue number and year from the file name (like “Saga 001 (2012).cbz”) or their folder when there’s no ComicInfo.xml.":"ComicInfo.xml이 없는 만화도 파일 이름(예: “Saga 001 (2012).cbz”)이나 폴더에서 시리즈, 호수, 연도를 가져와요.",
+"A comic’s cover is the page marked as the front cover, and small credits pages in front of it are skipped.":"만화의 표지는 표지로 지정된 페이지이고, 그 앞의 작은 크레디트 페이지는 건너뛰어요.",
+"Comic databases (More → Comic databases): with a free Comic Vine key or Metron account, new comics fill in their title, writers, publisher, summary and cover, and the book form can look them up.":"만화 데이터베이스(더 보기 → 만화 데이터베이스): 무료 Comic Vine 키나 Metron 계정이 있으면 새 만화의 제목, 글 작가, 출판사, 줄거리, 표지를 채우고, 책 양식에서도 찾을 수 있어요.",
+// ── 2.2.0 places
+"comics":"만화",
+"audiobooks":"오디오북",
+// ── 2.2.0 places news
+"Comics and audiobooks have their own places now: Books, Comics and Audiobooks sit beside each other at the top, each with its own Reading, TBR and other lists.":"만화와 오디오북에 이제 각자의 자리가 생겼어요. 위쪽에 책, 만화, 오디오북이 나란히 있고, 각각 읽는 중, 읽을 책 등 목록이 따로 있어요."
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",
@@ -654,6 +702,14 @@ patterns:{
 "Port {n} is in use on this computer. Choose another.":"이 컴퓨터에서 포트 {}을(를) 이미 쓰고 있어요. 다른 포트를 고르세요.",
 "Couldn't reach Let's Encrypt: {}":"Let’s Encrypt에 연결할 수 없어요: {}",
 "Couldn't reach DuckDNS: {}":"DuckDNS에 연결할 수 없어요: {}",
-// ── 2.1.0 news
+// ── 2.1.0 news,
+// ── 2.2.0
+"Filled in details for “{}” from the comic database.":"만화 데이터베이스에서 “{}”의 정보를 채웠어요.",
+"Filled in details for {n} comics from the comic databases.":"만화 데이터베이스에서 만화 {}권의 정보를 채웠어요.",
+"Filled in {n} details. Check them, then save.":"정보 {}개를 채웠어요. 확인한 다음 저장하세요.",
+"Filled in {n} detail. Check them, then save.":"정보 {}개를 채웠어요. 확인한 다음 저장하세요.",
+// ── 2.2.0 news,
+// ── 2.2.0 places,
+// ── 2.2.0 places news
 
 }};

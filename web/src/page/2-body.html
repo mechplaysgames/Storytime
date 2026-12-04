@@ -20,6 +20,7 @@
        <button type="button" class="mi" id="importBtn" role="menuitem">Import a list<small>Goodreads, StoryGraph, Calibre, CSV</small></button>
        <label class="mi" id="ebHead" role="menuitem"><input type="file" id="ebMany" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,.txt,.cbz,.mp3,.m4b,.m4a,audio/mpeg,audio/mp4,application/epub+zip,application/pdf,application/x-mobipocket-ebook,text/plain" multiple hidden>Add ebook files<small>EPUB, PDF, Kindle</small></label>
        <button type="button" class="mi" id="opdsBtn" role="menuitem" hidden>Free ebook catalogs<small>Project Gutenberg and your own</small></button>
+       <button type="button" class="mi" id="cdbMenu" role="menuitem" hidden>Comic databases<small>Details and covers for comics</small></button>
        <button type="button" class="mi" id="absBtn" role="menuitem" hidden>Import from Audiobookshelf<small>Audiobooks and listening progress</small></button>
        <button type="button" class="mi" id="kinBtn" role="menuitem">Import highlights<small>From a Kindle or Kobo</small></button>
       </div>
@@ -54,11 +55,11 @@
     </div></details>
   </div>
  </div>
- <nav class="tabs" aria-label="Pages"><a href="#library" id="navLib">Library</a><a href="#calendar" id="navCal">Calendar</a><a href="#for-you" id="navRec">For you</a><a href="#discover" id="navDisc">Discover</a><a href="#new-releases" id="navNew">New releases</a><a href="#authors" id="navAuth">Authors</a><a href="#publishers" id="navPub">Publishers</a><a href="#years" id="navYears">Years</a><a href="#top-5" id="navTop">Top 5</a></nav>
+ <nav class="tabs" aria-label="Pages"><a href="#library" id="navLib">Library</a><a href="#comics" id="navComics" hidden>Comics</a><a href="#audiobooks" id="navAudio" hidden>Audiobooks</a><a href="#calendar" id="navCal">Calendar</a><a href="#for-you" id="navRec">For you</a><a href="#discover" id="navDisc">Discover</a><a href="#new-releases" id="navNew">New releases</a><a href="#authors" id="navAuth">Authors</a><a href="#publishers" id="navPub">Publishers</a><a href="#years" id="navYears">Years</a><a href="#top-5" id="navTop">Top 5</a></nav>
  <div class="stats lib" id="stats"></div>
 </div></header>
 
-<nav class="books subtabs" aria-label="Book lists"><div class="wrap"><div class="stab" id="stabs"></div><div class="ktab" id="ktabs" role="group" aria-label="Kind of book" hidden></div><div class="loanwarn" id="loanWarn" role="status" hidden></div></div></nav>
+<nav class="books subtabs" aria-label="Book lists"><div class="wrap"><div class="stab" id="stabs"></div><div class="loanwarn" id="loanWarn" role="status" hidden></div></div></nav>
 
 <section class="lib band rband" id="readingBand" hidden aria-labelledby="rTitle"><div class="wrap">
  <div class="rhead"><h2 id="rTitle">Currently reading</h2><span class="hint" id="rSum"></span></div>
@@ -219,6 +220,7 @@
   <div><div class="lblrow"><label for="author">Author</label><button type="button" class="lnk" data-entopen="authors">Author page</button></div><input id="author" autocomplete="off" list="authorList"><datalist id="authorList"></datalist></div>
   <div><div class="lblrow"><label for="isbn">ISBN</label><button type="button" class="lnk" id="isbnScan" title="Scan the barcode on the back of the book with your camera">📷 Scan barcode</button></div><input id="isbn" inputmode="numeric" autocomplete="off"></div>
   <div class="full fillrow" id="webRow"><span class="filllbl">Fill in details from</span><div class="acts"><button type="button" class="sm" id="netFill" hidden>The internet</button><button type="button" class="sm" id="webBtn">A web page</button><label class="btn filebtn sm"><input type="file" id="ebFile" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,.cbz,application/epub+zip,application/pdf,application/x-mobipocket-ebook" hidden>An ebook file</label><button type="button" class="sm" id="aiBtn" hidden>Claude</button></div>
+  <div class="full cdbrow" id="cdbRow" hidden><div class="acts"><button type="button" class="sm" id="cdbBtn">Look up comic details</button><button type="button" class="lnk" id="cdbSetup">Set up comic lookups</button></div><p class="hint" id="cdbMsg" aria-live="polite"></p><div class="cdblist" id="cdbList"></div></div>
    <p class="hint fillmsg"><span id="webMsg"></span><span id="aiMsg"></span></p></div>
   <div id="aiRow" hidden></div>
   <div><label for="genre">Genre</label><select id="genre"></select><datalist id="genres"></datalist></div>
@@ -358,6 +360,23 @@
   <dt><kbd>Esc</kbd></dt><dd>Close whatever is open</dd>
  </dl>
  <div class="row"><div class="acts" style="margin-left:auto"><button type="button" id="keysClose">Close</button></div></div>
+</div></div>
+
+<div class="modal" id="cdbDlg" role="dialog" aria-modal="true" aria-labelledby="cdbH"><div class="card cdbcard">
+ <h2 id="cdbH">Comic databases</h2>
+ <p class="hint">Storytime can look up a comic’s title, writers, publisher, summary and cover by its series and issue number. Both databases are free; each needs your own account. Storytime keeps the key and password on this computer only.</p>
+ <form id="cdbForm" class="cdbform">
+  <h3>Comic Vine</h3>
+  <p class="hint">The biggest comic database. Sign in, then copy your API key from the API page. <a href="https://comicvine.gamespot.com/api/" target="_blank" rel="noopener noreferrer">Get a Comic Vine API key</a></p>
+  <label for="cdbCv">API key</label><input id="cdbCv" type="password" autocomplete="off" spellcheck="false">
+  <button type="button" class="sm" id="cdbClearCv" hidden>Remove the key</button>
+  <h3>Metron</h3>
+  <p class="hint">A community comic database. Use the username and password of your Metron account. <a href="https://metron.cloud/accounts/signup/" target="_blank" rel="noopener noreferrer">Make a Metron account</a></p>
+  <div class="cdbgrid"><div><label for="cdbMu">Username</label><input id="cdbMu" autocomplete="off" spellcheck="false"></div><div><label for="cdbMp">Password</label><input id="cdbMp" type="password" autocomplete="off"></div></div>
+  <button type="button" class="sm" id="cdbClearM" hidden>Remove the account</button>
+  <p class="hint" id="cdbState"></p>
+  <div class="row"><span class="hint" id="cdbDlgMsg" aria-live="polite"></span><div class="acts" style="margin-left:auto"><button class="pri" id="cdbSave">Save</button><button type="button" id="cdbClose">Close</button></div></div>
+ </form>
 </div></div>
 
 <div class="modal" id="who" role="dialog" aria-modal="true" aria-labelledby="whoH"><div class="card whocard">

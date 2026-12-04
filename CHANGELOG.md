@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.2.0 (December 4, 2026)
+
+Comics that know what they are.
+
+- **Their own places:** once your library has comics or audiobooks, **Books**, **Comics** and **Audiobooks** sit side by side in the tabs at the top (Library becomes Books). Each has its own Reading, TBR and other lists and its own numbers, and adding comics or audiobooks takes you to where they went. This replaces the small Books/Comics/Audiobooks switch from 2.0.1.
+- **From the file name:** a comic with no ComicInfo.xml gets its series, issue number and year from its file name, the way comic files are usually named: `Saga 001 (2012) (Digital).cbz`, `Batman v3 #50.cbz`, `Invincible Vol. 01.cbz`, `Saga 054 - The War for Phang.cbz`. A folder named after the series works too. It's shelved as "Saga #1", in the series Saga at number 1, with the format Comic.
+- **The right cover:** the page ComicInfo.xml marks as the front cover, and a small credits or scanner page at the start is skipped.
+- **Comic databases** (More → Comic databases, desktop apps): add a free [Comic Vine](https://comicvine.gamespot.com/api/) API key, a free [Metron](https://metron.cloud) account, or both. New comics then fill in their title, writers, publisher, summary, page count and cover by themselves when there's one clear match, and **Look up comic details** in the book form shows the matches, with covers, to pick from. If one database doesn't answer, the other is asked. The key and password stay on your computer; answers are remembered for an hour so the sites aren't asked twice.
+
 ## 2.1.0 (December 4, 2026)
 
 Profiles for everyone in the house, and your library away from home.

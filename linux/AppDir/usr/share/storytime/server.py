@@ -10,7 +10,7 @@ It stops on its own a minute after the last library window closes.
 import json, os, sys, threading, time, uuid, re, shutil, subprocess, socket, urllib.request, urllib.error, ssl, secrets, zlib
 from http.cookies import SimpleCookie
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
-from urllib.parse import urlparse, parse_qs
+from urllib.parse import urlparse, parse_qs, urlencode
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _BASE = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
@@ -615,6 +615,87 @@ def web_get(url, binary):
         return e.code, b"", "text/plain"
     except Exception as e:
         return 502, str(e).encode(), "text/plain"
+
+
+# ---- comic databases: Comic Vine and Metron, with your own free key or account ----
+# The key and password stay in this file on this computer; the page asks through here and never sees them.
+# Neither site lets a web page ask it directly (Comic Vine sends no CORS headers), so this is also the way through.
+COMICDB_FILE = os.path.join(DATA, "comicdb.json")
+COMICDB = {"cv": "", "mu": "", "mp": ""}
+CV_BASE = os.environ.get("STORYTIME_CV_BASE") or "https://comicvine.gamespot.com/api/"
+METRON_BASE = os.environ.get("STORYTIME_METRON_BASE") or "https://metron.cloud/api/"
+COMICDB_CACHE = {}   # url -> (time, status, body): the same question within an hour isn't asked again
+CV_PATH = re.compile(r"^(search|volumes|issues|issue/4000-\d+|volume/4050-\d+)/$")
+METRON_PATH = re.compile(r"^(issue|series)/(\d+/)?$")
+try:
+    with open(COMICDB_FILE, encoding="utf-8") as _f:
+        COMICDB.update({k: str(v) for k, v in json.load(_f).items() if k in COMICDB})
+except (OSError, ValueError):
+    pass
+
+
+def comicdb_info():
+    return {"cv": bool(COMICDB["cv"]), "metron": bool(COMICDB["mu"] and COMICDB["mp"]), "metronUser": COMICDB["mu"]}
+
+
+def comicdb_set(req):
+    if "cv" in req:
+        k = str(req.get("cv") or "").strip()
+        if k and not re.match(r"^[A-Za-z0-9]{20,64}$", k):
+            return 400, {"error": "That doesn't look like a Comic Vine API key. Copy it from comicvine.gamespot.com/api."}
+        COMICDB["cv"] = k
+    if "metronUser" in req:
+        COMICDB["mu"] = str(req.get("metronUser") or "").strip()[:150]
+        if not COMICDB["mu"]:
+            COMICDB["mp"] = ""
+    if req.get("metronPass"):
+        COMICDB["mp"] = str(req["metronPass"])[:200]
+    tmp = COMICDB_FILE + ".tmp"
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(COMICDB, f)
+    os.replace(tmp, COMICDB_FILE)
+    COMICDB_CACHE.clear()
+    return 200, comicdb_info()
+
+
+def comicdb_get(q):
+    """One question to Comic Vine or Metron, with the saved key or account added here."""
+    src, path = (q.get("src") or [""])[0], (q.get("path") or [""])[0]
+    rest = [(k, v[0]) for k, v in q.items() if k not in ("src", "path", "api_key", "format") and v]
+    headers = {"User-Agent": UA, "Accept": "application/json"}
+    if src == "cv":
+        if not COMICDB["cv"]:
+            return 409, b'{"error":"nokey"}'
+        if not CV_PATH.match(path):
+            return 400, b"{}"
+        url = CV_BASE + path + "?" + urlencode(rest + [("format", "json")])
+        full = url + "&api_key=" + COMICDB["cv"]
+    elif src == "metron":
+        if not (COMICDB["mu"] and COMICDB["mp"]):
+            return 409, b'{"error":"nokey"}'
+        if not METRON_PATH.match(path):
+            return 400, b"{}"
+        url = full = METRON_BASE + path + ("?" + urlencode(rest) if rest else "")
+        import base64
+        headers["Authorization"] = "Basic " + base64.b64encode(("%s:%s" % (COMICDB["mu"], COMICDB["mp"])).encode()).decode()
+    else:
+        return 400, b"{}"
+    hit = COMICDB_CACHE.get(url)
+    if hit and time.time() - hit[0] < 3600:
+        return hit[1], hit[2]
+    try:
+        with urllib.request.urlopen(urllib.request.Request(full, headers=headers), timeout=25, context=ssl.create_default_context()) as r:
+            code, body = r.status, r.read(4 * 1024 * 1024)
+    except urllib.error.HTTPError as e:
+        code, body = e.code, json.dumps({"error": "http", "status": e.code}).encode()
+    except Exception:
+        return 502, b'{"error":"unreachable"}'
+    if code == 200:
+        if len(COMICDB_CACHE) > 300:
+            COMICDB_CACHE.clear()
+        COMICDB_CACHE[url] = (time.time(), code, body)
+    return code, body
 
 
 # ---- people: one library, a profile for each person who reads from it ----
@@ -1275,6 +1356,11 @@ class H(BaseHTTPRequestHandler):
         if p == "/api/away" and not self.lan:
             with lock:
                 return self._send(200, json.dumps(away_info()))
+        if p == "/api/comicdb":
+            return self._send(200, json.dumps(comicdb_info()))
+        if p == "/api/comicdb/get":
+            code, body = comicdb_get(parse_qs(u.query))
+            return self._send(code, body)
         if p == "/api/fetch":
             q = parse_qs(u.query)
             url = (q.get("url") or [""])[0]
@@ -1306,6 +1392,15 @@ class H(BaseHTTPRequestHandler):
                 lan_stop()
             save_phone()
             return self._send(200, json.dumps(phone_info()))
+        if p == "/api/comicdb":
+            if self.lan or (people_on() and self._kid_now()):
+                return self._send(403, "{}")
+            try:
+                req = json.loads(self._body() or b"{}")
+            except Exception:
+                return self._send(400, "{}")
+            code, out = comicdb_set(req if isinstance(req, dict) else {})
+            return self._send(code, json.dumps(out))
         if p == "/api/away" and not self.lan:
             try:
                 req = json.loads(self._body() or b"{}")
