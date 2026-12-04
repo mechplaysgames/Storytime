@@ -81,7 +81,15 @@ class AwayTest(unittest.TestCase):
                    STORYTIME_ACME_DIR="https://127.0.0.1:%d/dir" % cls.acme, STORYTIME_ACME_CA=os.path.join(t, "pc.pem"),
                    STORYTIME_DUCKDNS_BASE="http://127.0.0.1:%d" % cls.duck.server_address[1], STORYTIME_DNS_WAIT="0")
         exe = os.environ.get("STORYTIME_TEST_SERVER")
-        cmd = [exe, "--no-window"] if exe else [sys.executable, SERVER, "--no-window"]
+        # the Linux server in a folder of its own, with a page to send (the real one is only built for releases)
+        app = os.path.join(t, "app")
+        os.makedirs(app)
+        src = os.path.dirname(SERVER)
+        for f in ("server.py", "shim.js", "icon.png"):
+            shutil.copy(os.path.join(src, f), app)
+        with open(os.path.join(app, "index.html"), "w") as f:
+            f.write('<!doctype html><title>Storytime</title><script src="/shim.js"></script>')
+        cmd = [exe, "--no-window"] if exe else [sys.executable, os.path.join(app, "server.py"), "--no-window"]
         cls.procs.append(subprocess.Popen(cmd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
         assert wait_port(cls.port)
         with open(os.path.join(cls.home, "storytime", "token")) as f:
