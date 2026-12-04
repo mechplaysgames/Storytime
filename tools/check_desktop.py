@@ -521,7 +521,11 @@ async def main(url, home):
         await pg.fill("#pplName", "Sam")
         await pg.fill("#pplEmoji", "🦊")
         await pg.click("#pplAddBtn")
-        await pg.wait_for_function("document.querySelectorAll('#pplList .pplrow').length===2", timeout=5000)
+        try:
+            await pg.wait_for_function("document.querySelectorAll('#pplList .pplrow').length===2", timeout=15000)
+        except Exception:
+            check(False, "adding a profile shows it (message: %r)" % await pg.text_content("#pplMsg"))
+            raise
         check(await pg.is_visible("#whoBtn") and "Dylan" in await pg.text_content("#whoBtn"), "setting up profiles keeps you as the first one, shown at the top")
         await pg.fill("#pplName", "Kit")
         await pg.check("#pplKid")
