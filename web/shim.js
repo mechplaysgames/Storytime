@@ -1,5 +1,5 @@
-/* Storytime for Linux: gives the page the same services it has inside Claude,
-   backed by the small local server (server.py): storage, images, web lookups, downloads. */
+/* Storytime's desktop apps: gives the page the same services it has inside Claude, backed by the small
+   local server (windows/, in Go): storage, images, web lookups, downloads, live changes between devices. */
 (() => {
   // each open page has its own name, so the server doesn't send a page back its own changes
   const PAGE = Math.random().toString(36).slice(2, 12);

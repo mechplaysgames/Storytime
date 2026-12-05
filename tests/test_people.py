@@ -1,9 +1,10 @@
 """Profiles on the library server: who sees and changes what.
-Run with: python3 -m unittest tests.test_people   (STORYTIME_TEST_SERVER=/path/to/go-binary to test the Go server)"""
+Run with: python3 -m unittest tests.test_people   (STORYTIME_TEST_SERVER=/path/to/a/built/server to skip building one)"""
 import http.client, json, os, shutil, socket, subprocess, sys, tempfile, time, unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SERVER = os.path.join(ROOT, "linux", "AppDir", "usr", "share", "storytime", "server.py")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from server_build import server  # noqa: E402  (the desktop server, in Go, built for these tests)
 
 
 def free_port():
@@ -27,8 +28,7 @@ class PeopleTest(unittest.TestCase):
             open(os.path.join(data, "blobs", b), "wb").write(b"img-" + b.encode())
         cls.port = free_port()
         env = dict(os.environ, XDG_DATA_HOME=cls.home, HOME=cls.home, STORYTIME_PORT=str(cls.port))
-        exe = os.environ.get("STORYTIME_TEST_SERVER")
-        cmd = [exe, "--no-window"] if exe else [sys.executable, SERVER, "--no-window"]
+        cmd = [server(), "--no-window"]
         cls.proc = subprocess.Popen(cmd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(80):
             try:

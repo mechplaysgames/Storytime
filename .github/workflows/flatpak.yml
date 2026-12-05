@@ -11,7 +11,6 @@ on:
       - "web/**"
       - "fonts/**"
       - "linux/desktop/**"
-      - "linux/AppDir/usr/share/storytime/shim.js"
       - "tools/join.py"
       - "tools/make_standalone.py"
       - ".github/workflows/flatpak.yml"

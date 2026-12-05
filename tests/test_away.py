@@ -1,11 +1,12 @@
 """Your library away from home: a real certificate from a test Let's Encrypt (Pebble), a stand-in for DuckDNS,
 then signing in over HTTPS. Needs Pebble: PEBBLE=/path/to/pebble PEBBLE_CHALL=/path/to/pebble-challtestsrv
-(tools/fetch_pebble.py downloads both). STORYTIME_TEST_SERVER=/path/to/go-binary tests the Go server.
+(tools/fetch_pebble.py downloads both). STORYTIME_TEST_SERVER=/path/to/a/built/server skips building one.
 Run with: python3 -m unittest tests.test_away"""
 import http.client, http.server, json, os, shutil, socket, ssl, subprocess, sys, tempfile, threading, time, unittest, urllib.parse, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SERVER = os.path.join(ROOT, "linux", "AppDir", "usr", "share", "storytime", "server.py")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from server_build import server  # noqa: E402  (the desktop server, in Go, built for these tests)
 PEBBLE, CHALL = os.environ.get("PEBBLE"), os.environ.get("PEBBLE_CHALL")
 DOMAIN = "myhome.duckdns.org"
 TOKEN = "a1b2c3d4-e5f6-a7b8-c9d0-e1f2a3b4c5d6"
@@ -80,16 +81,7 @@ class AwayTest(unittest.TestCase):
         env = dict(os.environ, XDG_DATA_HOME=cls.home, HOME=cls.home, STORYTIME_PORT=str(cls.port),
                    STORYTIME_ACME_DIR="https://127.0.0.1:%d/dir" % cls.acme, STORYTIME_ACME_CA=os.path.join(t, "pc.pem"),
                    STORYTIME_DUCKDNS_BASE="http://127.0.0.1:%d" % cls.duck.server_address[1], STORYTIME_DNS_WAIT="0")
-        exe = os.environ.get("STORYTIME_TEST_SERVER")
-        # the Linux server in a folder of its own, with a page to send (the real one is only built for releases)
-        app = os.path.join(t, "app")
-        os.makedirs(app)
-        src = os.path.dirname(SERVER)
-        for f in ("server.py", "shim.js", "icon.png"):
-            shutil.copy(os.path.join(src, f), app)
-        with open(os.path.join(app, "index.html"), "w") as f:
-            f.write('<!doctype html><title>Storytime</title><script src="/shim.js"></script>')
-        cmd = [exe, "--no-window"] if exe else [sys.executable, os.path.join(app, "server.py"), "--no-window"]
+        cmd = [server(), "--no-window"]
         cls.procs.append(subprocess.Popen(cmd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
         assert wait_port(cls.port)
         with open(os.path.join(cls.home, "storytime", "token")) as f:

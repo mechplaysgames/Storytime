@@ -23,8 +23,8 @@ func TestSelfUpdate(t *testing.T) {
 			if !good {
 				h = "0000000000000000000000000000000000000000000000000000000000000000"
 			}
-			fmt.Fprintf(w, "%s  Storytime-x86_64.AppImage\n%s  %s\n", "ab", h, updAsset)
-		case "/v1.7.0/" + updAsset:
+			fmt.Fprintf(w, "%s  Storytime-x86_64.AppImage\n%s  %s\n", "ab", h, updAssetName())
+		case "/v1.7.0/" + updAssetName():
 			w.Write(newBin)
 		default:
 			w.WriteHeader(404)

@@ -61,7 +61,7 @@ jobs:
       - name: Page logic (author names, ebook limits, version check)
         run: node --test tests/*.test.mjs
 
-      - name: Linux server
+      - name: The server (built from windows/ with the page inside it)
         run: python3 -m unittest discover -s tests -v
 
       - name: Font download works
@@ -72,19 +72,14 @@ jobs:
           echo "ffmpeg: $(command -v ffmpeg || echo installing)"
           command -v ffmpeg >/dev/null || timeout 300 bash -c 'sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg' || echo "no ffmpeg: the audiobook checks are skipped"
           # output to a file: a browser helper left running must not hold the step open
-          for server in "" --go; do
-            echo "== desktop check ${server:-python} $(date -u +%T)"
-            s=0; timeout -k 30 900 python3 tools/check_desktop.py $server > "$RUNNER_TEMP/desk.log" 2>&1 < /dev/null || s=$?
-            cat "$RUNNER_TEMP/desk.log"; [ $s -eq 0 ] || exit $s
-          done
+          s=0; timeout -k 30 900 python3 tools/check_desktop.py > "$RUNNER_TEMP/desk.log" 2>&1 < /dev/null || s=$?
+          cat "$RUNNER_TEMP/desk.log"; [ $s -eq 0 ] || exit $s
 
-      - name: Profiles, away from home (a test Let's Encrypt) and comic databases on both servers
+      - name: Away from home (with a test Let's Encrypt)
         run: |
           python3 tools/fetch_pebble.py "$RUNNER_TEMP/pebble"
           export PEBBLE="$RUNNER_TEMP/pebble/pebble" PEBBLE_CHALL="$RUNNER_TEMP/pebble/pebble-challtestsrv"
           python3 -m unittest -v tests.test_away
-          (cd windows && CGO_ENABLED=0 go build -o "$RUNNER_TEMP/st-go" .)
-          STORYTIME_TEST_SERVER="$RUNNER_TEMP/st-go" python3 -m unittest -v tests.test_people tests.test_away tests.test_comicdb
 
       - name: Build both apps (with the fonts bundled)
         run: ./build.sh
@@ -96,15 +91,21 @@ jobs:
         run: |
           cd "$RUNNER_TEMP"
           "$GITHUB_WORKSPACE/dist/Storytime-x86_64.AppImage" --appimage-extract >/dev/null
-          for f in AppRun storytime.desktop storytime.png usr/share/storytime/server.py usr/share/storytime/shim.js usr/share/storytime/index.html; do
+          for f in AppRun storytime.desktop storytime.png usr/bin/storytime-server; do
             test -e "squashfs-root/$f" || { echo "missing $f"; exit 1; }
           done
           "$GITHUB_WORKSPACE/dist/Storytime-x86_64.AppImage" --appimage-updateinformation | grep -q '^gh-releases-zsync|mechplaysgames|Storytime|latest|'
-          test -f squashfs-root/usr/share/storytime/fonts/ui.css
-          test -f squashfs-root/usr/share/storytime/fonts/od-400-normal.woff2
-          test -f squashfs-root/usr/share/storytime/fonts/pdf-min.mjs
-          test -f squashfs-root/usr/share/storytime/fonts/dict-en.gz
-          ! grep -q fonts.googleapis.com squashfs-root/usr/share/storytime/index.html
+          # the server carries the page and the fonts inside it: start it and ask for them
+          export HOME="$RUNNER_TEMP/apphome" STORYTIME_PORT=47999; mkdir -p "$HOME"
+          squashfs-root/AppRun --no-window & pid=$!
+          for i in $(seq 50); do [ -f "$HOME/.local/share/storytime/token" ] && break; sleep 0.2; done
+          t=$(cat "$HOME/.local/share/storytime/token"); c="st_47999=$t"
+          for f in ui.css od-400-normal.woff2 pdf-min.mjs dict-en.gz; do
+            curl -sf -o /dev/null -b "$c" "http://127.0.0.1:47999/fonts/$f" || { echo "missing font $f"; kill $pid; exit 1; }
+          done
+          curl -sf -b "$c" "http://127.0.0.1:47999/" > page.html
+          grep -q '<title>Storytime</title>' page.html && ! grep -q fonts.googleapis.com page.html
+          kill $pid
 
   desktop:
     # the Linux app with its own window: build it, then open it on a virtual screen and check the library loads

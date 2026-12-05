@@ -521,9 +521,23 @@ var upd struct {
 
 var tagRe = regexp.MustCompile(`^v\d{1,3}\.\d{1,3}\.\d{1,3}$`)
 
-const updAsset = "Storytime-Desktop-x86_64.AppImage"
+// the plain AppImage (this server and a browser window) sets STORYTIME_SHELL=browser in its AppRun;
+// the Desktop AppImage is Electron around this server
+func plainAppImage() bool { return os.Getenv("STORYTIME_SHELL") == "browser" }
 
-var updBase = "https://github.com/mechplaysgames/Storytime/releases/download/"
+func updAssetName() string {
+	if plainAppImage() {
+		return "Storytime-x86_64.AppImage"
+	}
+	return "Storytime-Desktop-x86_64.AppImage"
+}
+
+var updBase = func() string {
+	if b := os.Getenv("STORYTIME_UPDATE_BASE"); b != "" { // tests use a local copy
+		return b
+	}
+	return "https://github.com/mechplaysgames/Storytime/releases/download/"
+}()
 
 func updCan() bool {
 	p := os.Getenv("APPIMAGE")
@@ -562,7 +576,7 @@ func updRun(tag string) {
 		b, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<16))
 		resp.Body.Close()
 		for _, line := range strings.Split(string(b), "\n") {
-			if f := strings.Fields(line); len(f) == 2 && strings.TrimPrefix(f[1], "*") == updAsset && len(f[0]) == 64 {
+			if f := strings.Fields(line); len(f) == 2 && strings.TrimPrefix(f[1], "*") == updAssetName() && len(f[0]) == 64 {
 				want = strings.ToLower(f[0])
 			}
 		}
@@ -572,7 +586,7 @@ func updRun(tag string) {
 		return
 	}
 	dl := &http.Client{Timeout: 30 * time.Minute}
-	resp, err := dl.Get(base + updAsset)
+	resp, err := dl.Get(base + updAssetName())
 	if err != nil || resp.StatusCode != 200 {
 		updFail("Couldn’t download the update.")
 		return
@@ -1284,7 +1298,21 @@ func alreadyRunning() bool {
 }
 
 func main() {
-	noWindow := len(os.Args) > 1 && os.Args[1] == "--no-window"
+	noWindow := false
+	for i, a := range os.Args[1:] {
+		switch a {
+		case "--no-window", "--background":
+			noWindow = true
+		case "--install", "--uninstall":
+			icon, _ := web.ReadFile("web/icon.png")
+			installMenu(a == "--uninstall", icon)
+			return
+		case "--browser":
+			if i+2 < len(os.Args) {
+				saveBrowser(os.Args[i+2])
+			}
+		}
+	}
 	dataDir = userDataDir()
 	// the app's original name: carry an existing library over once
 	if old := legacyDataDir(); old != "" {

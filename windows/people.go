@@ -1,7 +1,6 @@
 package main
 
-// People: one library, a profile for each person who reads from it. The same rules as the Linux
-// app's server.py (see the comments there): the catalog is shared; what someone does with a book
+// People: one library, a profile for each person who reads from it. The catalog is shared; what someone does with a book
 // is theirs, kept at pf/<person>/... for everyone but the first person ("main"), whose reading stays
 // in the book entries as it always was. A kids' profile sees only the books marked for kids.
 

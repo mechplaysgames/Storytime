@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.2 (not released yet)
+
+- **One server for every desktop app:** the small Linux AppImage now runs the same built-in server as the Desktop app, the Flatpak, Windows and the Mac, instead of a separate one written in Python. It no longer needs Python on your computer, and every feature (profiles, away from home, live changes, comic lookups) now works exactly the same in every app. It's a little bigger (about 10 MB instead of 3), because the page and fonts are inside it. Your library, settings, `--browser` choice, `--install` and start at login carry on as before.
+
 ## 2.4.1 (December 5, 2026)
 
 - **Live between devices:** what you change on one device shows on the others that have Storytime open within a few seconds — a book added on the computer appears on your phone's shelf, and a rating or bookmark made on the phone shows on the computer, without reloading. Each person's profile gets just their own view of the change. Anything a device hasn't sent yet (on a phone that's lost the Wi-Fi) stays as it is until it has.

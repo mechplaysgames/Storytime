@@ -1,7 +1,7 @@
 package main
 
 // Live changes: every open page (a phone, another window) asks every few seconds what changed since it last
-// looked, and gets just those entries, as its profile sees them. (The same as server.py.)
+// looked, and gets just those entries, as its profile sees them.
 
 import (
 	"encoding/json"

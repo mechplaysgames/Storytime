@@ -1,6 +1,6 @@
 package main
 
-// Away from home: your library from anywhere. The same as the Linux app's server.py (see its comments):
+// Away from home: your library from anywhere:
 // Tailscale through the phone listener, or your own DuckDNS address over HTTPS, with a certificate from
 // Let's Encrypt that Storytime gets and renews itself with a DNS check through DuckDNS.
 
@@ -707,6 +707,9 @@ func autostart(on bool) {
 		exec = "flatpak run " + id + " --background"
 	} else if a := os.Getenv("APPIMAGE"); a != "" {
 		exec = `"` + a + `" --background`
+		if plainAppImage() { // no window of its own to hide: the server alone
+			exec = `"` + a + `" --no-window`
+		}
 	}
 	if !on || exec == "" {
 		os.Remove(fp)

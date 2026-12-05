@@ -1,9 +1,6 @@
 #!/bin/sh
-# Storytime for Linux — starts the small local server and opens the library window.
+# Storytime for Linux — starts the small local server (in Go, the same one inside every desktop app) and
+# opens the library in a window of its own in your browser.
 HERE="$(dirname "$(readlink -f "$0")")"
-if ! command -v python3 >/dev/null 2>&1; then
-  msg="Storytime needs Python 3, which wasn't found on this computer."
-  command -v notify-send >/dev/null 2>&1 && notify-send "Storytime" "$msg"
-  echo "$msg" >&2; exit 1
-fi
-exec python3 "$HERE/usr/share/storytime/server.py" "$@"
+export STORYTIME_SHELL=browser
+exec "$HERE/usr/bin/storytime-server" "$@"

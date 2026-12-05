@@ -16,7 +16,7 @@ Get the latest version from **[Releases](https://github.com/mechplaysgames/Story
 
 | | Download | Needs |
 |---|---|---|
-| **Linux** (opens in your browser, ~3 MB) | `Storytime-x86_64.AppImage` | Python 3 and FUSE. Both are standard on most desktops, including Ubuntu, Fedora, Bazzite and SteamOS desktop mode. |
+| **Linux** (opens in your browser, ~10 MB) | `Storytime-x86_64.AppImage` | FUSE, which is standard on most desktops, including Ubuntu, Fedora, Bazzite and SteamOS desktop mode. |
 | **Linux** (its own window, ~100 MB) | `Storytime-Desktop-x86_64.AppImage` | FUSE. Everything else is built in. |
 | **Linux** (Flatpak) | `Storytime-x86_64.flatpak` | Flatpak, with Flathub added (it fetches the shared runtime the first time). Bazzite and SteamOS have both already. |
 | **Windows 10/11** | `Storytime.exe` | Nothing. It opens in Microsoft Edge, which comes with Windows. |
@@ -147,7 +147,7 @@ Storytime started as an app inside [Claude](https://claude.ai), and `web/index.h
 
 ## Building from source
 
-Requires **Python 3** and **Go 1.22+**. No internet connection is needed.
+Requires **Python 3** (for the build tools) and **Go 1.22+**. No internet connection is needed.
 
 ```sh
 python3 tools/fetch_fonts.py fonts   # optional, needs internet: bundle the fonts
@@ -155,7 +155,7 @@ python3 tools/join.py                # web/src → web/index.html (build.sh does
 ./build.sh                           # writes dist/Storytime-x86_64.AppImage and dist/Storytime.exe
 ./build.sh mac                       # on a Mac: writes dist/Storytime-macOS.dmg (needs Pillow)
 node --test tests/*.test.mjs         # tests for the page's logic
-python3 -m unittest discover -s tests   # tests for the Linux server
+python3 -m unittest discover -s tests   # tests for the server (builds it with Go first)
 ```
 
 Without the `fonts` folder the apps still build, and load their fonts from Google Fonts instead. If `zsyncmake` is installed, the build also writes the `.zsync` file used for AppImage updates.
@@ -169,9 +169,12 @@ web/index.html               the app as one page, built from web/src by tools/jo
                                (committed, so it runs in Claude straight from the repository)
 web/blank.html               a shareable Claude copy where each person gets a private library
 web/curated.json             the built-in Discover lists
-linux/AppDir/                AppImage contents: launcher, desktop entry, icon,
-  usr/share/storytime/         server.py (local server) and shim.js (the page's bridge to it)
-windows/                     the same local server in Go, with the page built in (Windows and Mac)
+web/shim.js                  the page's bridge to the local server, in every desktop app
+windows/                     the local server, in Go, with the page built in: every desktop app
+                               (Linux, Windows, Mac, the Flatpak and the Desktop AppImage) runs it
+linux/AppDir/                the AppImage's launcher, desktop entry and icon (build.sh adds the server)
+linux/desktop/               the Desktop app's window (Electron) around the same server
+tools/server_build.py        builds the server for the tests
 tools/make_macapp.py         builds Storytime.app around the Mac server
 tools/join.py                web/src → web/index.html (--check: is it up to date?)
 tools/make_site.py           site/ + the app → the website and live demo (GitHub Pages)

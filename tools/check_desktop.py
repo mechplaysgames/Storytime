@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Exercise the desktop app's own features with the Linux app's real server: the inbox folder
-and the bundled dictionary. Starts linux/AppDir/usr/share/storytime/server.py from a copy, with a
-made-up home folder, and drives the desktop page in Chromium.
+"""Exercise the desktop app's own features with its real server: the inbox folder, catalogs, comics,
+folders, profiles, live changes between devices and the bundled dictionary. Builds the server (windows/,
+in Go, with tools/server_build.py), starts it with a made-up home folder, and drives the page in Chromium.
 
-usage: check_desktop.py [--go]   (needs playwright; run tools/fetch_fonts.py fonts first to include the dictionary)
-  --go  use the Windows/Flatpak/Desktop server (windows/, built here with Go) instead of the Linux one
+usage: check_desktop.py   (needs playwright and go; run tools/fetch_fonts.py fonts first to include the dictionary)
 """
 import asyncio, base64, http.server, json, zipfile, os, shutil, socket, subprocess, sys, tempfile, threading, time
 if any(a in ('-h', '--help') for a in sys.argv[1:]):   # (a path that starts with - is never a folder to write to)
@@ -679,15 +678,6 @@ async def main(url, home):
 
 if __name__ == "__main__":
     tmp = tempfile.mkdtemp()
-    app = os.path.join(tmp, "app")
-    shutil.copytree(os.path.join(ROOT, "linux", "AppDir", "usr", "share", "storytime"), app,
-                    ignore=shutil.ignore_patterns("fonts", "index.html", "__pycache__"))
-    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "join.py")], check=True, stdout=subprocess.DEVNULL)
-    fonts = os.path.join(ROOT, "fonts")
-    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "make_standalone.py"), os.path.join(ROOT, "web", "index.html"),
-                    os.path.join(app, "index.html"), fonts], check=True, stdout=subprocess.DEVNULL)
-    if os.path.isdir(fonts):
-        shutil.copytree(fonts, os.path.join(app, "fonts"))
     home = os.path.join(tmp, "home")
     os.makedirs(os.path.join(home, "Downloads"))
     port = free_port()
@@ -700,24 +690,8 @@ if __name__ == "__main__":
     fb = "http://127.0.0.1:%d" % CDB_FAKE.server_address[1]
     env = dict(os.environ, HOME=home, XDG_DATA_HOME=os.path.join(home, ".local", "share"), STORYTIME_PORT=str(port),
                STORYTIME_CV_BASE=fb + "/cv/", STORYTIME_METRON_BASE=fb + "/metron/")
-    cmd = [sys.executable, os.path.join(app, "server.py"), "--no-window"]
-    if "--go" in sys.argv:
-        # the Go server embeds windows/web: fill it as build.sh does, then build it here
-        web = os.path.join(ROOT, "windows", "web")
-        shutil.rmtree(web, ignore_errors=True)
-        os.makedirs(os.path.join(web, "fonts"))
-        shutil.copy(os.path.join(app, "index.html"), web)
-        for f in ("shim.js", "icon.png"):
-            shutil.copy(os.path.join(app, f), web)
-        if os.path.isdir(fonts):
-            for f in os.listdir(fonts):
-                shutil.copy(os.path.join(fonts, f), os.path.join(web, "fonts"))
-        else:
-            open(os.path.join(web, "fonts", "none.txt"), "w").write("none")
-        exe = os.path.join(tmp, "storytime-server")
-        subprocess.run(["go", "build", "-o", exe, "."], cwd=os.path.join(ROOT, "windows"), check=True, env=dict(os.environ, CGO_ENABLED="0"))
-        cmd = [exe, "--no-window"]
-        print("using the Go server")
+    from server_build import build
+    cmd = [build(os.path.join(tmp, "storytime-server")), "--no-window"]
     proc = subprocess.Popen(cmd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         tok = os.path.join(home, ".local", "share", "storytime", "token")

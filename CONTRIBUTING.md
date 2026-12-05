@@ -18,9 +18,10 @@ For a question, an idea you want to talk through first, or to show how you use S
 web/src/            the app, by feature: page/ (HTML), css/, js/, joined in the order in web/src/order.txt
 tools/join.py       web/src → web/index.html
 tools/ship.sh       join, test, commit, push and build in one go
-linux/              the Linux AppImage: a small Python server and the page's bridge to it (shim.js)
-windows/            the same server in Go, used by the Windows, Mac and Linux Desktop apps
-tests/              tests for the page's logic and the servers
+web/shim.js         the page's bridge to the local server
+windows/            the local server, in Go, that every desktop app runs (Linux, Windows, Mac, the Flatpak)
+linux/              the AppImage's launcher (linux/AppDir) and the Desktop app's window (linux/desktop)
+tests/              tests for the page's logic and the server
 ```
 
 1. **Edit the files in `web/src`,** not `web/index.html`. Then run `python3 tools/join.py` to rebuild `web/index.html`, and commit both. GitHub checks that they match.

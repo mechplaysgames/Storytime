@@ -17,18 +17,18 @@ mkdir -p dist
 # the page is edited as pieces in web/src; join them into web/index.html first
 python3 tools/join.py
 
-# the desktop page, with the fonts if they were fetched
-python3 tools/make_standalone.py web/index.html linux/AppDir/usr/share/storytime/index.html fonts
-rm -rf linux/AppDir/usr/share/storytime/fonts windows/web/fonts
+# the desktop page, with the fonts if they were fetched, goes into the server (windows/, in Go: the same
+# server runs every desktop app, and carries the page, its bridge web/shim.js and the fonts inside it)
+mkdir -p windows/web
+python3 tools/make_standalone.py web/index.html windows/web/index.html fonts
+rm -rf windows/web/fonts
 mkdir -p windows/web/fonts
 if [ -f fonts/ui.css ]; then
-  cp -r fonts linux/AppDir/usr/share/storytime/fonts
   cp fonts/* windows/web/fonts/
 else
   echo "no bundled fonts" > windows/web/fonts/none.txt   # go:embed needs at least one file
 fi
-cp linux/AppDir/usr/share/storytime/index.html windows/web/index.html
-cp linux/AppDir/usr/share/storytime/shim.js linux/AppDir/usr/share/storytime/icon.png windows/web/
+cp web/shim.js web/icon.png windows/web/
 
 if [ "$target" = "desktop-update" ]; then
   # Put the newest Storytime into an existing Desktop AppImage without rebuilding Electron
@@ -93,7 +93,7 @@ if [ "$target" = "mac" ]; then
   (cd windows && GOOS=darwin GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o "$tmp/st-amd64" .)
   lipo -create -output "$tmp/Storytime" "$tmp/st-arm64" "$tmp/st-amd64"
   mkdir -p "$tmp/dmg"
-  python3 tools/make_macapp.py "$tmp/Storytime" linux/AppDir/usr/share/storytime/icon.png "$version" "$tmp/dmg"
+  python3 tools/make_macapp.py "$tmp/Storytime" web/icon.png "$version" "$tmp/dmg"
   # an ad-hoc signature: free, and enough for Apple Silicon Macs to run it
   codesign --force --deep --sign - "$tmp/dmg/Storytime.app"
   codesign --verify --deep --strict "$tmp/dmg/Storytime.app"
@@ -105,13 +105,18 @@ if [ "$target" = "mac" ]; then
   exit 0
 fi
 
-# Linux AppImage
-python3 tools/mksqfs.py linux/AppDir tools/appimage-runtime-x86_64 dist/Storytime-x86_64.AppImage \
+# Linux AppImage: the server and the browser you have (linux/AppDir/AppRun opens a window of its own in it)
+tmp=$(mktemp -d)
+cp -a linux/AppDir "$tmp/AppDir"
+mkdir -p "$tmp/AppDir/usr/bin"
+(cd windows && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o "$tmp/AppDir/usr/bin/storytime-server" .)
+python3 tools/mksqfs.py "$tmp/AppDir" tools/appimage-runtime-x86_64 dist/Storytime-x86_64.AppImage \
   "gh-releases-zsync|mechplaysgames|Storytime|latest|Storytime-x86_64.AppImage.zsync"
 # .zsync file for delta updates (Gear Lever, AppImageUpdate), when zsyncmake is installed
 if command -v zsyncmake >/dev/null 2>&1; then
   (cd dist && zsyncmake -u Storytime-x86_64.AppImage -o Storytime-x86_64.AppImage.zsync Storytime-x86_64.AppImage)
 fi
+rm -rf "$tmp"
 # Windows exe (cross-compiled)
 (cd windows && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-H=windowsgui -s -w" -o ../dist/Storytime.exe .)
 echo "Built dist/Storytime-x86_64.AppImage and dist/Storytime.exe"

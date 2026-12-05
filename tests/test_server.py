@@ -2,7 +2,8 @@
 import http.client, json, os, shutil, socket, subprocess, sys, tempfile, time, unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SERVER = os.path.join(ROOT, "linux", "AppDir", "usr", "share", "storytime", "server.py")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from server_build import server  # noqa: E402  (the desktop server, in Go, built for these tests)
 
 
 def free_port():
@@ -22,7 +23,7 @@ class ServerTest(unittest.TestCase):
             json.dump({"books/x": {"title": "Kept"}}, f)
         cls.port = free_port()
         env = dict(os.environ, XDG_DATA_HOME=cls.home, STORYTIME_PORT=str(cls.port))
-        cls.proc = subprocess.Popen([sys.executable, SERVER, "--no-window"], env=env,
+        cls.proc = subprocess.Popen([server(stand_ins=True), "--no-window"], env=env,
                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(50):
             try:
@@ -186,41 +187,20 @@ class ServerTest(unittest.TestCase):
             shutil.rmtree(box, ignore_errors=True)
 
     def test_pdf_viewer_files_are_javascript(self):
-        fonts = os.path.join(os.path.dirname(SERVER), "fonts")
-        made = not os.path.isdir(fonts)
-        os.makedirs(fonts, exist_ok=True)
-        with open(os.path.join(fonts, "pdf-min.mjs"), "w") as f:
-            f.write("export const x=1;")
-        try:
-            r, body = self.get("/fonts/pdf-min.mjs")
-            self.assertEqual(r.status, 200)
-            self.assertTrue(r.getheader("Content-Type").startswith("text/javascript"))
-        finally:
-            os.remove(os.path.join(fonts, "pdf-min.mjs"))
-            if made:
-                os.rmdir(fonts)
+        r, body = self.get("/fonts/pdf-min.mjs")
+        self.assertEqual(r.status, 200)
+        self.assertTrue(r.getheader("Content-Type").startswith("text/javascript"))
 
     def test_dictionary_is_served_as_is(self):
         import gzip
-        fonts = os.path.join(os.path.dirname(SERVER), "fonts")
-        made = not os.path.isdir(fonts)
-        os.makedirs(fonts, exist_ok=True)
-        data = gzip.compress(b'{"w":{}}')
-        with open(os.path.join(fonts, "dict-en.gz"), "wb") as f:
-            f.write(data)
-        try:
-            r, body = self.get("/fonts/dict-en.gz")
-            self.assertEqual(r.status, 200)
-            self.assertEqual(r.getheader("Content-Type"), "application/gzip")
-            self.assertIsNone(r.getheader("Content-Encoding"))  # the page unzips it itself
-            self.assertEqual(body, data)
-        finally:
-            os.remove(os.path.join(fonts, "dict-en.gz"))
-            if made:
-                os.rmdir(fonts)
+        r, body = self.get("/fonts/dict-en.gz")
+        self.assertEqual(r.status, 200)
+        self.assertEqual(r.getheader("Content-Type"), "application/gzip")
+        self.assertIsNone(r.getheader("Content-Encoding"))  # the page unzips it itself
+        self.assertIn(b'"w"', gzip.decompress(body))
 
     def test_font_paths_stay_in_the_fonts_folder(self):
-        for p in ("/fonts/../server.py", "/fonts/server.py", "/fonts/%2e%2e/server.py", "/fonts/missing.woff2"):
+        for p in ("/fonts/../index.html", "/fonts/index.html", "/fonts/%2e%2e/shim.js", "/fonts/missing.woff2", "/fonts/../../main.go"):
             self.assertIn(self.get(p)[0].status, (403, 404), p)
 
 
@@ -236,7 +216,7 @@ class LibraryFolderTest(unittest.TestCase):
         cls.sync = tempfile.mkdtemp()
         cls.port = free_port()
         env = dict(os.environ, XDG_DATA_HOME=cls.home, STORYTIME_PORT=str(cls.port), **getattr(cls, "ENV", {}))
-        cls.proc = subprocess.Popen([sys.executable, SERVER, "--no-window"], env=env,
+        cls.proc = subprocess.Popen([server(stand_ins=True), "--no-window"], env=env,
                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(50):
             try:
@@ -416,7 +396,8 @@ class SelfUpdateTest(LibraryFolderTest):
         cls.app = os.path.join(cls.appdir, "Storytime-x86_64.AppImage")
         with open(cls.app, "w") as f:
             f.write("old")
-        cls.ENV = {"APPIMAGE": cls.app, "STORYTIME_UPDATE_BASE": "http://127.0.0.1:%d/" % cls.gh.server_address[1]}
+        cls.ENV = {"APPIMAGE": cls.app, "STORYTIME_SHELL": "browser",   # the plain AppImage (the Desktop one is tested in windows/)
+                   "STORYTIME_UPDATE_BASE": "http://127.0.0.1:%d/" % cls.gh.server_address[1]}
         super().setUpClass()
 
     @classmethod
@@ -480,8 +461,7 @@ class PhoneTest(LibraryFolderTest):
         r = self.lan(port, "/pair/" + secret)
         self.assertEqual(r.status, 302)
         cookie = r.getheader("Set-Cookie").split(";")[0]
-        page_built = os.path.isfile(os.path.join(os.path.dirname(SERVER), "index.html"))
-        self.assertEqual(self.lan(port, "/", cookie).status, 200 if page_built else 500)  # tests can run before the page is built
+        self.assertEqual(self.lan(port, "/", cookie).status, 200)
         self.assertEqual(self.lan(port, "/api/db", cookie).status, 200)
         self.assertEqual(self.lan(port, "/api/library", cookie).status, 403)   # computer-only
         self.assertEqual(self.lan(port, "/api/phone", cookie, "POST", body=b'{"on":false}').status, 403)

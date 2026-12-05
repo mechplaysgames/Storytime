@@ -45,7 +45,7 @@ modules:
       - mkdir -p windows/web/fonts
       - python3 tools/make_standalone.py web/index.html windows/web/index.html fonts
       - cp fonts/* windows/web/fonts/
-      - cp linux/AppDir/usr/share/storytime/shim.js linux/AppDir/usr/share/storytime/icon.png windows/web/
+      - cp web/shim.js web/icon.png windows/web/
       # the local server, with the page built in (standard library only, so no downloads)
       - cd windows && GOCACHE="$PWD/.gocache" GOPATH="$PWD/.gopath" go build -trimpath -ldflags "-s -w" -o ../storytime-server .
       # Electron, with Storytime's window code as its app

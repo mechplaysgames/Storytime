@@ -497,7 +497,7 @@ test('translations: Italian plurals and Japanese word order', () => {
 
 // the phone keeps working when the Wi-Fi drops: changes wait on the phone and go to the computer later
 test('phone: changes made without Wi-Fi are kept and sent later, with their time', async () => {
-  const shim = readFileSync(new URL('../linux/AppDir/usr/share/storytime/shim.js', import.meta.url), 'utf8');
+  const shim = readFileSync(new URL('../web/shim.js', import.meta.url), 'utf8');
   // a tiny IndexedDB that keeps things in memory, shared between "page loads"
   const kv = new Map();
   const indexedDB = { open() { const r = {}; setTimeout(() => { r.result = { createObjectStore() { }, transaction() {

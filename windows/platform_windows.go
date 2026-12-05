@@ -62,3 +62,7 @@ func showError(msg string) {
 
 // only the Linux AppImages update themselves
 func relaunchLater(path string) error { return errors.New("not an AppImage") }
+
+// --browser and --install are for the Linux AppImage
+func saveBrowser(string)       {}
+func installMenu(bool, []byte) {}

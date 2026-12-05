@@ -1,7 +1,7 @@
 package main
 
-// Comic databases: Comic Vine and Metron, with the person's own free key or account. The same as the
-// Linux app's server.py: the key and password stay in comicdb.json on this computer, and the page asks
+// Comic databases: Comic Vine and Metron, with the person's own free key or account. The key and
+// password stay in comicdb.json on this computer, and the page asks
 // through here (neither site lets a web page ask it directly).
 
 import (
