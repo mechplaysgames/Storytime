@@ -16,3 +16,6 @@ linux/desktop/icon.icns
 # made by tools/fetch_fonts.py at build time
 fonts/dict-en.gz
 fonts/pdf-*.mjs
+# a server built with "go build" in windows/
+windows/storytime
+windows/storytime.exe
