@@ -447,9 +447,33 @@ async def main(url, files):
         await pg.mouse.move(box["x"] + box["width"] / 2 + 60, box["y"] + box["height"] / 2 + 20, steps=4)
         await pg.mouse.up()
         check(await cvjs("return /translate\\((?!0px, 0px)/.test(el.querySelector('.cvp').style.transform)") and "21" in await info(), "dragging moves around a zoomed page without turning it")
+        # zoomed in, → looks along the page first, then turns it, staying zoomed in at the next page's first corner
+        at = await info()
+        await pg.keyboard.press("ArrowRight")
+        await pg.wait_for_timeout(350)
+        check(await info() == at and await cvjs("return el.classList.contains('zoomed')"), "zoomed in, → moves along the page instead of turning it (%s)" % await info())
+        for _ in range(10):
+            if await info() != at:
+                break
+            await pg.keyboard.press("ArrowRight")
+            await pg.wait_for_timeout(400)
+        t = await cvjs("return el.querySelector('.cvp').style.transform")
+        check(await info() != at and "scale(1.25)" in t and await cvjs("return el.querySelectorAll('.cvp').length") == 1,
+              "…then, at the end of the page, turns it and stays zoomed in (%s → %s, %s)" % (at, await info(), t))
+        await pg.keyboard.press("ArrowLeft")
+        await pg.wait_for_timeout(500)
+        check(await info() == at, "← goes back to the page before, zoomed in at its end (%s)" % await info())
         await pg.keyboard.press("0")
         await pg.wait_for_timeout(300)
         check(await cvjs("return !el.classList.contains('zoomed')"), "0 goes back to the whole page")
+        # quick turns: the last one wins, with one page on the screen
+        await pg.evaluate("cvGo(16);0")
+        await pg.wait_for_timeout(600)
+        for _ in range(3):
+            await pg.keyboard.press("ArrowRight")
+        await pg.wait_for_timeout(900)
+        check(await info() == "Pages 23–24 of 25" and await cvjs("return el.querySelectorAll('.cvp').length") == 1,
+              "three quick turns land three spreads on, with one page showing (%s)" % await info())
         # right to left
         await pg.click("#rdAa")
         await pg.click('[data-rtl="1"]')

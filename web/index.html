@@ -16916,27 +16916,55 @@ function cvBuild(keep){const cv=RD.cv;if(!cv)return;
  if(cv.mode==='strip')cvStrip();else cvDraw(0);
 }
 function cvSetPos(i){const s=Math.floor(i/PIC_GROUP);RD.s=s;RD.pages=RD.doc.sizes[s];RD.page=i-s*PIC_GROUP;RD.f=RD.pages>1?RD.page/RD.pages:0}
-async function cvDraw(dir){
- const cv=RD.cv;if(!cv)return;const view=cv.views[cv.v]||[0];cv.i=view[0];cvSetPos(cv.i);
- cvResetZoom(true);cv.pi=null;cv.el.classList.remove('panelled');{const m=cv.el.querySelector('.cvmask');if(m)m.hidden=true}if(!cv.panels)cv.panels=new Map();
+// keep: {z, at:'start'|'end'} to stay zoomed in on the new page, at its first (or, going back, its last) corner
+async function cvDraw(dir,keep){
+ const cv=RD.cv;if(!cv)return;const seq=cv.seq=(cv.seq||0)+1;
+ const view=cv.views[cv.v]||[0];cv.i=view[0];cvSetPos(cv.i);if(!cv.panels)cv.panels=new Map();
  const box=document.createElement('div');box.className='cvp';box.style.setProperty('--n',view.length);
  const order=cvRTL()?[...view].reverse():view;
  for(const i of order){const im=document.createElement('img');im.alt=`Page ${i+1}`;im.draggable=false;im.dataset.i=i;
   const s=cv.sizes.get(i);if(s)im.style.aspectRatio=`${s.w} / ${s.h}`;
   if(RD.doc.fmt==='pdf'&&cvFit()==='actual'&&RD.doc.size)RD.doc.size(i).then(z=>{im.style.width=z.w+'px'}).catch(()=>{});
-  im.onload=()=>{cvLearn(i,im.naturalWidth,im.naturalHeight);im.style.aspectRatio='';cvAddLayer(im);cvPlaceAll()};box.append(im)}
- // slide in from the side it came from (no movement when you'd rather not have it)
- const old=cv.el.querySelector('.cvp');
- if(old&&dir&&!cvPanelOn()&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const W=cv.el.clientWidth;const sgn=dir*(cvRTL()?-1:1);
-  box.style.transform=`translateX(${sgn*W}px)`;cv.el.append(box);requestAnimationFrame(()=>{box.style.transition='transform .22s ease';old.style.transition='transform .22s ease';box.style.transform='';old.style.transform=`translateX(${-sgn*W}px)`;setTimeout(()=>old.remove(),240)})}
- else{cv.el.innerHTML='';cv.el.append(box)}
+  im.onload=()=>{cvLearn(i,im.naturalWidth,im.naturalHeight);im.style.aspectRatio='';if(im.isConnected){cvAddLayer(im);cvPlaceAll()}};box.append(im)}
+ // the pictures are made ready before the turn, so the new page slides in whole rather than blank (a slow
+ // page still turns after a moment, and fills in when it's ready)
+ const ims=[...box.querySelectorAll('img')];
+ const ready=Promise.all(ims.map(async im=>{try{im.src=await cvURL(+im.dataset.i);if(im.decode)await im.decode()}catch(e){if(!im.getAttribute('src'))im.alt='This page couldn’t be shown.'}}));
+ await Promise.race([ready,new Promise(res=>setTimeout(res,350))]);
+ // a quicker turn came after this one: that one shows
+ if(seq!==cv.seq||RD.cv!==cv)return;
+ // (zoom is let go without touching the old page, which may still be where a swipe left it)
+ cv.z=1;cv.tx=cv.ty=0;cv.el.classList.remove('zoomed');cv.pi=null;cv.el.classList.remove('panelled');{const m=cv.el.querySelector('.cvmask');if(m)m.hidden=true}
+ // slide in from the side it came from (no movement when you'd rather not have it, or when staying zoomed in)
+ const olds=[...cv.el.querySelectorAll('.cvp')],old=olds.pop();olds.forEach(o=>o.remove());
+ if(old&&dir&&!keep&&!cvPanelOn()&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const W=cv.el.clientWidth;const sgn=dir*(cvRTL()?-1:1);
+  // from wherever a swipe left it, so the turn carries on from your finger
+  const m=/translateX\((-?[\d.]+)px\)/.exec(old.style.transform||''),from=m?+m[1]:0;
+  box.style.transform=`translateX(${sgn*W+from}px)`;cv.el.append(box);
+  const ms=Math.round(140+100*Math.min(1,Math.abs(sgn*W+from)/W));
+  requestAnimationFrame(()=>{box.style.transition=old.style.transition=`transform ${ms}ms cubic-bezier(.2,.7,.3,1)`;box.style.transform='';old.style.transform=`translateX(${-sgn*W}px)`;setTimeout(()=>old.remove(),ms+30)})}
+ else{cv.el.querySelectorAll('.cvp').forEach(o=>o.remove());cv.el.append(box)}
  cv.box=box;cv.el.scrollTop=0;cv.el.scrollLeft=0;
- await Promise.all([...box.querySelectorAll('img')].map(async im=>{try{im.src=await cvURL(+im.dataset.i)}catch(e){im.alt='This page couldn’t be shown.'}}));
+ for(const im of ims)if(im.complete&&im.naturalWidth){cvAddLayer(im)}cvPlaceAll();
+ if(keep&&keep.z>1){cv.z=keep.z;const W=cv.el.clientWidth,H=cv.el.clientHeight,mx=(cv.z-1)*W/2,my=(cv.z-1)*H/2,first=(keep.at!=='end')!==cvRTL();
+  cv.tx=first?mx:-mx;cv.ty=keep.at!=='end'?my:-my;cv.zAnim=false;cvApply()}
+ await ready;if(seq!==cv.seq)return;
  // the next spreads (and the one before) get ready while you read
- for(const k of [cv.v+1,cv.v+2,cv.v-1])for(const i of (cv.views[k]||[]))cvPreload(i);
+ for(const k of [cv.v+1,cv.v+2,cv.v+3,cv.v-1])for(const i of (cv.views[k]||[]))cvPreload(i);
  rdAfterMove(true);
  if(cvPanelOn())cvPanelsReady(dir);
 }
+// zoomed in: Next looks along the page in reading order (across, then down), and only then turns it,
+// staying zoomed in on the next page's first corner. Prev goes back the same way.
+function cvZoomStep(d){const cv=RD.cv;if(!cv||cv.z<=1||cv.pi!=null||cv.mode==='strip')return false;
+ const W=cv.el.clientWidth,H=cv.el.clientHeight,mx=(cv.z-1)*W/2,my=(cv.z-1)*H/2,sx=W*.9,sy=H*.9,e=1;
+ // in reading order, "along" is towards the left edge for manga
+ const dirX=cvRTL()?1:-1,startX=-dirX*mx,endX=dirX*mx;
+ const atXEnd=d>0?Math.abs(cv.tx-endX)<=e:Math.abs(cv.tx-startX)<=e,atYEnd=d>0?cv.ty<=-my+e:cv.ty>=my-e;
+ if(!atXEnd){cv.tx=d>0?(dirX<0?Math.max(endX,cv.tx-sx):Math.min(endX,cv.tx+sx)):(dirX<0?Math.min(startX,cv.tx+sx):Math.max(startX,cv.tx-sx))}
+ else if(!atYEnd){cv.tx=d>0?startX:endX;cv.ty=d>0?Math.max(-my,cv.ty-sy):Math.min(my,cv.ty+sy)}
+ else return false;
+ cv.zAnim=!matchMedia('(prefers-reduced-motion: reduce)').matches;cvApply();return true}
 function cvGo(i,dir=0){const cv=RD.cv;if(!cv)return;i=Math.max(0,Math.min(RD.doc.pageCount-1,i));
  if(cv.mode==='strip'){const p=cv.el.querySelector(`[data-i="${i}"]`);if(p){cv.el.scrollTop=p.offsetTop;cv.i=i;cvSetPos(i);rdAfterMove(false)}return}
  cv.i=i;cv.v=cvViewOf(i);cvDraw(dir)}
@@ -16944,12 +16972,16 @@ const cvAtEnd=()=>{const cv=RD.cv;if(!cv)return false;if(cv.mode==='strip'){cons
  return cv.v>=cv.views.length-1&&!(cvPanelOn()&&(cv.pi==null||cv.pi<(cv.pn||1)-1))};
 function cvNext(){const cv=RD.cv;if(!cv)return;
  if(cvPanelStep(1))return;
+ if(cvZoomStep(1))return;
+ if(cv.z>1&&cv.pi==null&&cv.mode!=='strip'){if(cv.v>=cv.views.length-1){rdEndReached();return}cv.v++;cvDraw(1,{z:cv.z,at:'start'});return}
  if(cv.mode==='strip'){const e=cv.el;if(cvAtEnd()){rdEndReached();return}e.scrollBy({top:e.clientHeight*.9,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
  // fit width: read down the page first
  if(cvFit()!=='page'&&cv.z===1){const e=cv.el;if(e.scrollTop+e.clientHeight<e.scrollHeight-4){e.scrollBy({top:e.clientHeight*.85,behavior:'smooth'});return}}
  if(cv.v>=cv.views.length-1){rdEndReached();return}cv.v++;cvDraw(1)}
 function cvPrev(){const cv=RD.cv;if(!cv)return;
  if(cvPanelStep(-1))return;
+ if(cvZoomStep(-1))return;
+ if(cv.z>1&&cv.pi==null&&cv.mode!=='strip'){if(cv.v<=0)return;cv.v--;cvDraw(-1,{z:cv.z,at:'end'});return}
  if(cv.mode==='strip'){cv.el.scrollBy({top:-cv.el.clientHeight*.9,behavior:'smooth'});return}
  if(cvFit()!=='page'&&cv.z===1&&cv.el.scrollTop>4){cv.el.scrollBy({top:-cv.el.clientHeight*.85,behavior:'smooth'});return}
  if(cv.v<=0)return;cv.v--;cvDraw(-1)}
@@ -17019,7 +17051,7 @@ function cvWire(el){
   if(dbl&&onText)return;
   if(dbl&&cv.mode!=='strip'&&cv.pi==null){clearTimeout(tapT);cv.z>1?cvResetZoom():cvZoomAt(2.5,e.clientX,e.clientY,true);return}
   const side=x<.28?-1:x>.72?1:0;
-  if(side&&(cv.z===1||cv.pi!=null)&&RS.tap!=='off'){let fwd=RS.tap==='forward'?true:RS.tap==='reverse'?side<0:side>0;if(cvRTL()&&RS.tap!=='forward')fwd=!fwd;fwd?rdNext():rdPrev();return}
+  if(side&&RS.tap!=='off'){let fwd=RS.tap==='forward'?true:RS.tap==='reverse'?side<0:side>0;if(cvRTL()&&RS.tap!=='forward')fwd=!fwd;fwd?rdNext():rdPrev();return}
   clearTimeout(tapT);tapT=setTimeout(()=>rdShowChrome(!RD.chrome),cv.mode==='strip'?0:260)};
  el.addEventListener('wheel',e=>{const cv=RD.cv;if(!cv)return;
   if(e.ctrlKey||e.metaKey){e.preventDefault();cvZoomAt(cv.z*Math.exp(-e.deltaY*.0025),e.clientX,e.clientY);return}
