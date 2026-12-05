@@ -19,13 +19,13 @@ render();route();
  recsRef=db.doc('meta/recs');recsRef.onSnapshot(d=>{if(d.exists)recs={items:[],dismissed:[],...d.data()};renderRecs()},()=>{});
  for(const k of Object.keys(ENT))db.collection(k).onSnapshot(snap=>{ENT[k].map=new Map(snap.docs.map(x=>[x.id,x.data()]));renderEntAll()},()=>{});
  topRef.onSnapshot(doc=>{setTop(doc.exists?doc.data():{});if(!$('topPage').hidden)renderTop()},()=>{});
- const timer=setTimeout(()=>{$('notice').textContent=books.size?'Showing your saved copy; it may be out of date.':'Your library can’t be reached yet — still trying.'},10000);
+ const timer=setTimeout(()=>{setNotice(books.size?'Showing your saved copy; it may be out of date.':'Your library can’t be reached yet — still trying.')},10000);
  col.onSnapshot(snap=>{
   books=new Map(snap.docs.map(x=>[x.id,x.data()]));
   if(RD.open)setTimeout(rdRemotePos,0);if(AU.open)setTimeout(audRemote,0);
-  if(!snap.metadata.fromCache){clearTimeout(timer);$('notice').textContent=canEdit?'Saved automatically and kept in sync across your devices.':''}
+  if(!snap.metadata.fromCache){clearTimeout(timer);setNotice(canEdit?'Saved automatically and kept in sync across your devices.':'')}
   if(booted)renderSoon();else render();if(!snap.metadata.fromCache&&!booted){booted=true;autoAuthors();autoMeta();setTimeout(fillGenres,2500);setTimeout(tidyExistingAuthors,1200);setTimeout(tidyGenres,1800);setTimeout(tidySeries,2200)}
- },err=>{clearTimeout(timer);$('notice').textContent=err&&err.code==='revoked'?'':'Your library could not be loaded right now.'});
+ },err=>{clearTimeout(timer);setNotice(err&&err.code==='revoked'?'':'Your library could not be loaded right now.')});
 })();
 // a language whose letters the heading font lacks loads Literata as well (after translations start)
 queueMicrotask(()=>{if(I18N.needsFonts)rdLoadFonts()});

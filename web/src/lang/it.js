@@ -613,7 +613,18 @@ strings:{
 "That folder couldn’t be read. Try More → Add a folder to pick it instead.":"Impossibile leggere quella cartella. Prova Altro → Aggiungi una cartella per sceglierla.",
 // ── 2.3.1
 "Adding a big folder of comics is much faster, and adding the same folder again only brings in what’s new.":"Aggiungere una grande cartella di fumetti è molto più veloce, e aggiungere di nuovo la stessa cartella porta solo le novità.",
-"Everything in that folder is already in your library.":"Tutto ciò che è in quella cartella è già nella tua libreria."
+"Everything in that folder is already in your library.":"Tutto ciò che è in quella cartella è già nella tua libreria.",
+// ── 2.4.0
+"Stats":"Statistiche",
+"Popular":"Popolari",
+"Filters":"Filtri",
+"Filters · 1":"Filtri · 1",
+"Clear filters":"Togli i filtri",
+"Details":"Dettagli",
+"Notes & tags":"Note ed etichette",
+"Go to a part of this form":"Vai a una parte di questo modulo",
+"Shelves":"Scaffali",
+"Stand the covers on wooden shelves":"Metti le copertine su scaffali di legno"
 },
 patterns:{
 "{n}nd read":"{}ª lettura","{n}rd read":"{}ª lettura","{n}th read":"{}ª lettura","{n}st read":"{}ª lettura","right on pace · {n} to go":"in pari col ritmo · ne mancano {}","{n} short":"ne mancano {}","Reading goal for {n}:":"Obiettivo di lettura per il {}:","Books to read in {n}":"Libri da leggere nel {}",
@@ -759,5 +770,7 @@ patterns:{
 // ── 2.3.1
 "Everything in “{}” is already in your library.":"Tutto ciò che è in «{}» è già nella tua libreria.",
 "Adding {n} new from “{}” ({n} already in your library)…":"Aggiunta di {} nuovi da «{}» ({} già nella tua libreria)…",
-"Adding {n} new from the folder ({n} already in your library)…":"Aggiunta di {} nuovi dalla cartella ({} già nella tua libreria)…"
+"Adding {n} new from the folder ({n} already in your library)…":"Aggiunta di {} nuovi dalla cartella ({} già nella tua libreria)…",
+// ── 2.4.0
+"Filters · {n}":"Filtri · {}"
 }};

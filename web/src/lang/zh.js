@@ -613,7 +613,18 @@ strings:{
 "That folder couldn’t be read. Try More → Add a folder to pick it instead.":"无法读取该文件夹。请改用 更多 → 添加文件夹 来选择它。",
 // ── 2.3.1
 "Adding a big folder of comics is much faster, and adding the same folder again only brings in what’s new.":"添加大量漫画的文件夹快多了,再次添加同一个文件夹只会带入新内容。",
-"Everything in that folder is already in your library.":"该文件夹中的所有内容都已在你的书库中。"
+"Everything in that folder is already in your library.":"该文件夹中的所有内容都已在你的书库中。",
+// ── 2.4.0
+"Stats":"统计",
+"Popular":"热门",
+"Filters":"筛选",
+"Filters · 1":"筛选 · 1",
+"Clear filters":"清除筛选",
+"Details":"详情",
+"Notes & tags":"笔记和标签",
+"Go to a part of this form":"跳到此表单的某一部分",
+"Shelves":"书架",
+"Stand the covers on wooden shelves":"把封面摆到木书架上"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",
@@ -759,5 +770,7 @@ patterns:{
 // ── 2.3.1
 "Everything in “{}” is already in your library.":"“{}”中的所有内容都已在你的书库中。",
 "Adding {n} new from “{}” ({n} already in your library)…":"正在从“{2}”添加 {1} 个新项目(已有 {3} 个在书库中)…",
-"Adding {n} new from the folder ({n} already in your library)…":"正在从文件夹添加 {1} 个新项目(已有 {2} 个在书库中)…"
+"Adding {n} new from the folder ({n} already in your library)…":"正在从文件夹添加 {1} 个新项目(已有 {2} 个在书库中)…",
+// ── 2.4.0
+"Filters · {n}":"筛选 · {}"
 }};

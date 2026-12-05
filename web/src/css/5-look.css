@@ -1,0 +1,140 @@
+/* ===== the look (2.4.0): the books first, fewer and calmer controls, crimson kept for actions ===== */
+:root{--gold:light-dark(#82560c,#e6b866);--amber:light-dark(#8a5300,#f0b45c)}
+
+/* ---- the top of the page: slimmer, so the books start sooner ---- */
+header.band{padding-bottom:6px}
+.stats{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:0;margin-top:14px;align-items:center}
+.stats::-webkit-scrollbar{display:none}
+.stat{display:flex;align-items:baseline;gap:6px;padding:2px 16px;border-left:1px solid var(--line);white-space:nowrap;flex:none}
+.stat:first-child{padding-left:0;border-left:0}
+.stat b{display:inline;font:20px/1.2 "Young Serif","Literata",serif}.stat span{color:var(--mut);font-size:13px}
+.sgoalc{align-items:center;gap:8px;border-radius:8px}
+.sgoalc .gring{width:30px;height:30px}.sgoalc .gring text{font-size:0}
+.sgt{display:flex;align-items:baseline;gap:6px}.sgt b small{font-size:12.5px}
+.subtabs{margin:4px 0 0}
+main.bookspg{padding-top:4px}
+.srchico{display:none}
+@media(max-width:760px){
+ .sub{display:none}.top h1{font-size:30px}
+ /* on a phone: search, Add and More share one row (the list has its own search box too) */
+ #editActs{flex-wrap:nowrap}
+ .srchbtn{order:0!important;flex:none!important;width:46px;padding:0!important;justify-content:center}
+ .srchbtn span,.srchbtn kbd{display:none}.srchico{display:block}
+ /* (and the list's toolbar scrolls away with the page: on a small screen it would cover too much) */
+ .bookspg .tools{position:static;box-shadow:none}
+ .bookspg .tools .vcount{display:none}
+ .bookspg .tools .vbar{gap:6px}
+ .bookspg .tools .vbar button{padding:7px 10px;white-space:nowrap}
+}
+
+/* ---- the books' toolbar: one row, kept in reach while you scroll ---- */
+.bookspg .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:0;z-index:10;background:var(--bg);
+ margin:0 0 12px;padding:10px 0;box-shadow:0 1px 0 var(--line)}
+.bookspg .tools .q{flex:1 1 240px;min-width:0;width:auto}
+.bookspg .tools #sort{flex:0 1 200px;width:auto;min-width:0}
+.filtbtn{display:inline-flex;align-items:center;gap:6px;flex:none;margin:0}
+.filtbtn.on{border-color:var(--acc);color:var(--acc)}
+.fpanel{order:9;flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fpanel[hidden]{display:none}
+.fpanel select{flex:0 1 230px;width:auto;min-width:0}
+.bookspg .tools .vbar{flex:1 1 auto;justify-content:flex-end}
+.bookspg .tools .vcount{margin-left:8px!important}
+.notice.ok{margin:18px 0 0;font-size:12.5px}
+
+@media(max-width:760px){.bookspg .tools #sort{flex:1 1 150px}.bookspg .tools .vbar{justify-content:flex-start}}
+
+/* ---- the page tabs: five, with a second row for Discover and Stats ---- */
+.ni{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pagenav .ni{display:none}
+.gsub{margin-top:10px;border-bottom:0;gap:6px}
+.gsub a{min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:99px;margin:0;font-size:14.5px}
+.gsub a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.gsub[hidden]{display:none}
+@media(max-width:700px){
+ /* on a phone the tabs are a bar along the bottom, in reach of a thumb */
+ .pagenav{position:fixed;left:0;right:0;bottom:0;z-index:15;margin:0;gap:0;justify-content:space-around;overflow:visible;
+  background:var(--bg);border-top:1px solid var(--line);border-bottom:0;padding:2px 2px calc(2px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px -12px rgba(0,0,0,.35)}
+ .pagenav a{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:2px;min-height:54px;padding:4px 2px!important;font-size:11.5px!important;
+  border-bottom:0;border-top:3px solid transparent;margin:0}
+ .pagenav a .nl{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+ .pagenav a[aria-current=page]{border-top-color:var(--acc);color:var(--ink)}
+ .pagenav .ni{display:block}
+ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+ body.reading .pagenav,body.listening .pagenav{display:none}
+ .toast{bottom:calc(74px + env(safe-area-inset-bottom))}
+ .gsub{margin-top:12px;overflow-x:auto}
+}
+
+/* ---- the cover grid: books, not badges ---- */
+.gcv{border-radius:3px 7px 7px 3px;box-shadow:inset 4px 0 0 rgba(0,0,0,.14),0 1px 2px rgba(0,0,0,.12),0 12px 22px -14px rgba(0,0,0,.55)}
+.gcw{transition:transform .2s ease,filter .2s ease}
+.gc:hover .gcw,.gc:focus-visible .gcw{transform:translateY(-4px)}
+.gc:hover .gcv,.gc:focus-visible .gcv{box-shadow:inset 4px 0 0 rgba(0,0,0,.14),0 2px 4px rgba(0,0,0,.14),0 20px 28px -14px rgba(0,0,0,.6)}
+.gt{font:15px/1.22 "Young Serif","Literata",serif}
+.bgrid[data-gs=s] .gt{font-size:13px}
+.gpct{top:auto;bottom:10px;right:8px;background:rgba(20,16,12,.8);color:#fff;font-size:11px}
+.gbar{height:5px;background:rgba(0,0,0,.3);border-radius:0 0 7px 3px;overflow:hidden}
+.gdone{width:24px;height:24px;top:7px;right:7px;background:var(--bg);color:var(--ink);border:1.5px solid color-mix(in srgb,var(--ink) 30%,transparent);font-weight:700}
+.gc:hover .gpct,.gc:focus-within .gpct{opacity:0}
+@media(prefers-reduced-motion:reduce){.gcw{transition:none}.gc:hover .gcw,.gc:focus-visible .gcw{transform:none}}
+
+/* ---- crimson is for doing things; ratings and series are gold ---- */
+.stars{color:var(--gold)}
+.srow .sb,.srow .sf{background:var(--gold)}
+.gser,.tser{color:var(--gold)}
+.loanwarn{border-color:color-mix(in srgb,var(--amber) 45%,var(--line));background:color-mix(in srgb,var(--amber) 5%,transparent)}
+.loanwarn b{color:var(--amber)}
+.loanwarn.late{border-color:color-mix(in srgb,#b3261e 45%,var(--line));background:color-mix(in srgb,#b3261e 8%,transparent)}
+.loanwarn.late b{color:light-dark(#b3261e,#ff8a80)}
+
+/* ---- drawn covers for books without a picture: cloth, a frame, the title set in type ---- */
+.cv{
+ background:radial-gradient(120% 90% at 30% 20%,rgba(255,255,255,.14),transparent 60%),
+  repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 2px,transparent 2px 4px),
+  repeating-linear-gradient(-45deg,rgba(0,0,0,.05) 0 2px,transparent 2px 4px),var(--c,#4a3122)}
+.cv .ct{letter-spacing:.01em;text-shadow:0 1px 0 rgba(0,0,0,.25);inset:16% 12% auto 16%;-webkit-line-clamp:6}
+.cv .ca{letter-spacing:.08em;text-transform:uppercase;bottom:9%;left:16%;right:12%;opacity:.85}
+/* the type sized for each cover size (fixed sizes: sizing it to the cover itself slowed big libraries down) */
+.bgrid .gcv .ct{font-size:17px}.bgrid .gcv .ca{font-size:9.5px}
+.bgrid[data-gs=s] .gcv .ct{font-size:12.5px}.bgrid[data-gs=s] .gcv .ca{font-size:7.5px}
+.bgrid[data-gs=l] .gcv .ct{font-size:22px}.bgrid[data-gs=l] .gcv .ca{font-size:11.5px}
+/* three ways of setting the title, picked by the book so it always looks the same */
+.cv.cs0::after{top:7%;bottom:7%;left:11%;right:6%;height:auto;background:none;border:1px solid rgba(255,255,255,.38);border-radius:2px}
+.cv.cs1::after{top:auto;bottom:24%;left:16%;right:12%;height:2px;background:rgba(255,236,190,.55)}
+.cv.cs1 .ct{inset:auto 12% 30% 16%;-webkit-line-clamp:5}
+.cv.cs2::after{top:0;bottom:0;left:0;right:auto;width:13%;height:auto;background:rgba(0,0,0,.2);box-shadow:1px 0 0 rgba(255,255,255,.15)}
+.cv.cs2 .ct{text-align:center;inset:30% 10% auto 19%}
+.cv.cs2 .ca{text-align:center;left:19%;right:10%}
+.cv.cs2::before{content:"";position:absolute;left:45.5%;width:18%;top:20%;height:1px;background:rgba(255,236,190,.6)}
+.tpct.done{background:var(--bg);color:var(--ink);border:1.5px solid color-mix(in srgb,var(--ink) 30%,transparent)}
+.cv .ct{overflow-wrap:normal;hyphens:manual}
+.bgrid .gcv.tlong .ct{font-size:14px}.bgrid[data-gs=s] .gcv.tlong .ct{font-size:10.5px}.bgrid[data-gs=l] .gcv.tlong .ct{font-size:18px}.cv.tlong .ct{letter-spacing:0}
+
+/* ---- the book form: three labelled parts, the buttons always in reach ----
+   (the window's own padding is 4vh, so these stick that far past it, to the very edge) */
+.desk-mac #m{--mpt:max(4vh,46px)}
+.card{border-top:0}
+.fsecnav{position:sticky;top:calc(-1 * var(--mpt,4vh));z-index:4;display:flex;gap:6px;flex-wrap:wrap;margin:-6px -24px 6px;padding:10px 24px;background:var(--bg);border-bottom:1px solid var(--line)}
+.fsecnav button{margin:0;min-height:34px;padding:0 14px;border-radius:99px;font-size:14px}
+.fsec{margin:14px 0 -4px;font:20px/1.2 "Young Serif","Literata",serif;padding-top:10px;border-top:1px solid var(--line);scroll-margin-top:70px}
+.fsec:first-child{border-top:0;padding-top:0;margin-top:4px}
+#f>.row{position:sticky;bottom:-4vh;z-index:4;background:var(--bg);margin:18px -24px -24px;padding:14px 24px;border-top:1px solid var(--line);border-radius:0 0 16px 16px}
+
+/* ---- Shelves (in Covers view): the covers stand on wooden shelves, row by row ---- */
+.shelftog[aria-pressed=true]{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.bgrid.shelves{row-gap:44px}
+.bgrid.shelves .gcw::after{content:"";position:absolute;z-index:0;left:-11px;right:-11px;bottom:-15px;height:15px;pointer-events:none;
+ background:linear-gradient(to bottom,rgba(255,255,255,.18) 0 2px,transparent 2px),repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 3px,transparent 3px 11px),
+  linear-gradient(to bottom,var(--wood2,#a87444),var(--wood,#6e4b2a));box-shadow:0 8px 12px -6px rgba(0,0,0,.45)}
+.bgrid.shelves .gcv{position:relative;z-index:1}
+.bgrid.shelves .gc:hover .gcw,.bgrid.shelves .gc:focus-visible .gcw{transform:none}
+.bgrid.shelves .gc:hover .gcv,.bgrid.shelves .gc:focus-visible .gcv{transform:translateY(-6px);transition:transform .2s ease}
+.bgrid.shelves .gt{margin-top:12px}
+
+/* ---- the other pages fade in rather than snapping ---- */
+/* (not the header or the books, which can be thousands long, and nothing kept once it's done: a kept animation
+   would trap the More menu under the list's toolbar) */
+@media(prefers-reduced-motion:no-preference){
+ .recpage:not([hidden]),.discpage:not([hidden]),#yrPage:not([hidden]),#topPage:not([hidden]),#entPage:not([hidden]){animation:stFade .2s ease backwards}
+ @keyframes stFade{from{opacity:0}to{opacity:1}}
+}

@@ -614,7 +614,18 @@ strings:{
 "That folder couldn’t be read. Try More → Add a folder to pick it instead.":"Не удалось прочитать эту папку. Попробуйте выбрать её через Ещё → Добавить папку.",
 // ── 2.3.1
 "Adding a big folder of comics is much faster, and adding the same folder again only brings in what’s new.":"Большая папка комиксов добавляется гораздо быстрее, а повторное добавление той же папки приносит только новое.",
-"Everything in that folder is already in your library.":"Всё из этой папки уже есть в вашей библиотеке."
+"Everything in that folder is already in your library.":"Всё из этой папки уже есть в вашей библиотеке.",
+// ── 2.4.0
+"Stats":"Статистика",
+"Popular":"Популярное",
+"Filters":"Фильтры",
+"Filters · 1":"Фильтры · 1",
+"Clear filters":"Сбросить фильтры",
+"Details":"Подробности",
+"Notes & tags":"Заметки и метки",
+"Go to a part of this form":"Перейти к части этой формы",
+"Shelves":"Полки",
+"Stand the covers on wooden shelves":"Поставить обложки на деревянные полки"
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
@@ -760,5 +771,7 @@ patterns:{
 // ── 2.3.1
 "Everything in “{}” is already in your library.":"Всё из «{}» уже есть в вашей библиотеке.",
 "Adding {n} new from “{}” ({n} already in your library)…":"Добавляю новые из «{2}»: {1} (уже в библиотеке: {3})…",
-"Adding {n} new from the folder ({n} already in your library)…":"Добавляю новые из папки: {1} (уже в библиотеке: {2})…"
+"Adding {n} new from the folder ({n} already in your library)…":"Добавляю новые из папки: {1} (уже в библиотеке: {2})…",
+// ── 2.4.0
+"Filters · {n}":"Фильтры · {}"
 }};

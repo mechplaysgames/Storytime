@@ -613,7 +613,18 @@ strings:{
 "That folder couldn’t be read. Try More → Add a folder to pick it instead.":"그 폴더를 읽을 수 없습니다. 대신 더 보기 → 폴더 추가로 골라 보세요.",
 // ── 2.3.1
 "Adding a big folder of comics is much faster, and adding the same folder again only brings in what’s new.":"큰 만화 폴더를 훨씬 빠르게 추가하고, 같은 폴더를 다시 추가하면 새것만 가져옵니다.",
-"Everything in that folder is already in your library.":"그 폴더의 모든 항목이 이미 서재에 있습니다."
+"Everything in that folder is already in your library.":"그 폴더의 모든 항목이 이미 서재에 있습니다.",
+// ── 2.4.0
+"Stats":"통계",
+"Popular":"인기",
+"Filters":"필터",
+"Filters · 1":"필터 · 1",
+"Clear filters":"필터 지우기",
+"Details":"세부 정보",
+"Notes & tags":"메모와 태그",
+"Go to a part of this form":"이 양식의 다른 부분으로 이동",
+"Shelves":"책장",
+"Stand the covers on wooden shelves":"표지를 나무 책장에 세우기"
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",
@@ -759,5 +770,7 @@ patterns:{
 // ── 2.3.1
 "Everything in “{}” is already in your library.":"“{}”의 모든 항목이 이미 서재에 있습니다.",
 "Adding {n} new from “{}” ({n} already in your library)…":"“{2}”에서 새 항목 {1}개 추가하는 중(이미 서재에 {3}개)…",
-"Adding {n} new from the folder ({n} already in your library)…":"폴더에서 새 항목 {1}개 추가하는 중(이미 서재에 {2}개)…"
+"Adding {n} new from the folder ({n} already in your library)…":"폴더에서 새 항목 {1}개 추가하는 중(이미 서재에 {2}개)…",
+// ── 2.4.0
+"Filters · {n}":"필터 · {}"
 }};

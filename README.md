@@ -48,10 +48,10 @@ Each download's SHA-256 checksum is in `SHA256SUMS.txt` on the release page.
 
 ### Catalog and reading tracker
 - **Statuses:** reading, to be read, interested, read, on the shelf, wishlist, lent out and didn't finish.
-- **Progress** by pages or percentage, shown on every cover in the All tab, with a **reading calendar** that shows the covers you read each day and how far into each book you'd got.
+- **Progress** by pages or percentage, shown on every book you've started in the All tab (and a tick on the ones you've finished), with a **reading calendar** that shows the covers you read each day and how far into each book you'd got.
 - **Quarter-star ratings**, and **thoughts** that remember how far into the book you were.
 - **Top 5 lists**, all-time and per year, and **yearly stats** for books and pages read.
-- **A list or a grid of covers**, with search, genre filter and sort.
+- **A list or a grid of covers**, with search, filters and sort. In Covers view, **Shelves** stands them on wooden shelves, and a book without a picture gets a cloth cover with its title set in type.
 - **Books, Comics and Audiobooks:** switch between the kinds of book in your library, or see them all together.
 - **Authors and publishers.** Author pages show bibliographies and details filled in automatically. Search for any author, even one you don't own yet, to see what they've written. "King, Stephen" and "Stephen King" are understood as the same author.
 - **Adding books:** type them in, drop in ebook files, paste a list, or search online. Details, genres and covers are filled in for you, and **Find covers** lets you pick from several cover options.
@@ -76,7 +76,7 @@ Each download's SHA-256 checksum is in `SHA256SUMS.txt` on the release page.
 - **Series:** see each series in order, what to read next and which books you're missing, and find the rest of a series online.
 - **New releases:** the newest books in every genre, out now or coming soon, live from Google Books and Open Library. Follow your favourite authors to see their new and announced books in one place.
 
-![The New releases tab, with books sorted into genres](docs/new-releases.png)
+![New releases (under Discover), with books sorted into genres](docs/new-releases.png)
 
 ![The Authors page in the Galaxy theme](docs/authors.png)
 

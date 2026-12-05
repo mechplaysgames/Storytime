@@ -218,8 +218,17 @@ $('rows').addEventListener('keydown',e=>{if(e.key==='Enter'&&!selMode){const r=e
 $('addBtn').onclick=()=>openBook();
 let qT=0;$('q').addEventListener('input',()=>{clearTimeout(qT);if(books.size>1500)qT=setTimeout(render,180);else render()});
 ['fStatus','fGenre','fTag','sort'].forEach(id=>$(id).addEventListener('input',render));
+// genre and tag sit behind a Filters button, which says how many are on (and opens when one is turned on elsewhere,
+// such as by clicking a tag, so you can see why the list is shorter; it stays shut if you close it)
+let filtN=0;
+function filtSync(){const n=[$('fGenre').value,$('fTag').value].filter(Boolean).length;
+ $('filtLbl').textContent=n?(n===1?'Filters · 1':`Filters · ${n}`):'Filters';$('filtBtn').classList.toggle('on',!!n);$('filtClear').hidden=!n;
+ if(n>filtN&&$('fPanel').hidden)filtOpen(true);filtN=n}
+function filtOpen(on){$('fPanel').hidden=!on;$('filtBtn').setAttribute('aria-expanded',String(on))}
+$('filtBtn').addEventListener('click',()=>{filtOpen($('fPanel').hidden);if(!$('fPanel').hidden)$('fGenre').focus()});
+$('filtClear').addEventListener('click',()=>{$('fGenre').value='';$('fTag').value='';render();$('filtBtn').focus();filtOpen(false)});
 // clicking a tag on a book shows every book with that tag
-$('rows').addEventListener('click',e=>{const t=e.target.closest('[data-tag]');if(!t)return;e.stopPropagation();$('fTag').value=t.dataset.tag;if($('fTag').value!==t.dataset.tag){$('fTag').insertAdjacentHTML('beforeend',`<option>${esc(t.dataset.tag)}</option>`);$('fTag').value=t.dataset.tag}render();$('fTag').scrollIntoView({block:'nearest'})},true);
+$('rows').addEventListener('click',e=>{const t=e.target.closest('[data-tag]');if(!t)return;e.stopPropagation();$('fTag').value=t.dataset.tag;filtOpen(true);if($('fTag').value!==t.dataset.tag){$('fTag').insertAdjacentHTML('beforeend',`<option>${esc(t.dataset.tag)}</option>`);$('fTag').value=t.dataset.tag}render();$('fTag').scrollIntoView({block:'nearest'})},true);
 try{const s=localStorage.getItem(LS+'-sort');if(s)$('sort').value=s}catch(e){}
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(render,150)});
 
@@ -248,3 +257,8 @@ function toastErr(msg,what,items){const rep=errReport(what,items);console.warn(r
 $('toastBtn').onclick=async()=>{if(actFn){const f=actFn;actFn=null;$('toast').classList.remove('on');f();return}
  const f=undoFn;undoFn=null;$('toast').classList.remove('on');if(f){try{await f();toast('Restored.')}catch(e){toast('Could not undo.')}}};
 
+
+// the book form's parts: buttons at the top jump to Details, Reading or Notes & tags (without touching the page's address)
+$('f').querySelector('.fsecnav').addEventListener('click',e=>{const b=e.target.closest('[data-fsec]');if(!b)return;
+ const h=$(b.dataset.fsec);h.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+ const f=h.nextElementSibling&&h.nextElementSibling.querySelector('input,select,textarea,[tabindex="0"]');if(f)setTimeout(()=>f.focus({preventScroll:true}),350)});

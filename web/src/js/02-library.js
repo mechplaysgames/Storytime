@@ -25,9 +25,12 @@ async function registerCover(b,src){
 async function drop(id){
  if(col){await col.doc(id).delete()} else {books.delete(id);local.save();render()}
 }
+// the line about saving: problems at the top of the books; the routine "saved" note quietly under them
+function setNotice(t){const n=$('notice'),ok=/^(Saved|Demo:)/.test(t||'');n.textContent=t;n.classList.toggle('ok',ok);
+ const w=n.parentNode;if(ok)w.appendChild(n);else if(w.firstElementChild!==n)w.prepend(n)}
 function useLocal(msg){
  col=null;booted=true;const saved=local.load();books=new Map(Object.entries(saved));setTimeout(autoMeta,1500);setTimeout(fillGenres,2500);setTimeout(tidyExistingAuthors,1200);setTimeout(tidyGenres,1800);setTimeout(tidySeries,2200);
- $('notice').textContent=msg;render();
+ setNotice(msg);render();
 }
 
 /* ---------- render ---------- */
@@ -67,10 +70,12 @@ function view(){
   year:(a,b)=>(b.year||0)-(a.year||0),rating:(a,b)=>(b.rating||-1)-(a.rating||-1)||a.title.localeCompare(b.title),ratingAsc:(a,b)=>(a.rating||9)-(b.rating||9)||a.title.localeCompare(b.title),pages:(a,b)=>(b.pages||0)-(a.pages||0),finished:(a,b)=>String(b.finished||'').localeCompare(String(a.finished||''))||a.title.localeCompare(b.title),added:(a,b)=>String(b.added).localeCompare(String(a.added))};
  return list.sort(by[s]||by.added);
 }
-let bview='list',gsize='m';try{bview=localStorage.getItem(LS+'-bview')||'list';gsize=localStorage.getItem(LS+'-gsize')||'m'}catch(e){}
+let bview='list',gsize='m',shelves=false;try{bview=localStorage.getItem(LS+'-bview')||'list';gsize=localStorage.getItem(LS+'-gsize')||'m';shelves=localStorage.getItem(LS+'-shelves')==='1'}catch(e){}
 function renderGrid(list){
  const g=$('bgrid'),grid=bview==='grid';
  g.hidden=!grid;$('rows').closest('table').hidden=grid;$('gSize').hidden=!grid;g.dataset.gs=gsize;
+ // Shelves: the covers stand on wooden shelves, a row at a time
+ $('shelfTog').hidden=!grid;$('shelfTog').setAttribute('aria-pressed',String(shelves));g.classList.toggle('shelves',shelves);
  document.querySelectorAll('[data-bv]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bv===bview)));
  document.querySelectorAll('[data-gs]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gs===gsize)));
  if(!grid){g.innerHTML='';drawSerBar();return}
@@ -79,7 +84,8 @@ function renderGrid(list){
 }
 document.querySelector('.bookspg .tools').addEventListener('click',e=>{
  const v=e.target.closest('[data-bv]');if(v){bview=v.dataset.bv;try{localStorage.setItem(comicPlace()?LS+'-bview-comic':LS+'-bview',bview)}catch(err){}render();return}
- const z=e.target.closest('[data-gs]');if(z){gsize=z.dataset.gs;try{localStorage.setItem(LS+'-gsize',gsize)}catch(err){}renderGrid(view())}});
+ const z=e.target.closest('[data-gs]');if(z){gsize=z.dataset.gs;try{localStorage.setItem(LS+'-gsize',gsize)}catch(err){}renderGrid(view())}
+ if(e.target.closest('#shelfTog')){shelves=!shelves;try{localStorage.setItem(LS+'-shelves',shelves?'1':'0')}catch(err){}renderGrid(view())}});
 $('bgrid').addEventListener('click',e=>{const st=e.target.closest('[data-stack]');if(st){openComicSeries(st.dataset.stack);return}const c=e.target.closest('.gc');if(!c)return;if(selMode){e.preventDefault();toggleSel(c.dataset.id);return}if(e.target.closest('[data-read]')){e.stopPropagation();openReader(c.dataset.id);return}openBook(c.dataset.id)});
 $('bgrid').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('gc')){e.preventDefault();if(e.target.dataset.stack)openComicSeries(e.target.dataset.stack);else openBook(e.target.dataset.id)}});
 /* big libraries: the list, the grid and the shelf are drawn in chunks; more appear as you scroll to the end */
@@ -117,7 +123,10 @@ const rowHTML=b=>`<tr data-id="${esc(b.id)}" tabindex="0"${selMode&&selIds.has(b
   <td class="n">${esc(b.year??'')}</td><td class="n">${b.pages?esc(b.pages.toLocaleString()):b.mins?esc(hm(b.mins)):''}</td><td>${esc(b.location)}</td></tr>`;
 // on the All tab every cover shows how far through it you are: 0% not started, 100% finished
 const pctBadge=(b,cls)=>{if(libTab!=='library')return '';const p=pct(b);
- const k=b.status==='read'?'done':b.status==='dnf'?'stop':p>0?'':'zero';return `<span class="${cls}${k?' '+k:''}">${Math.round(p)}%</span>`};
+ // only what tells you something: a tick when it's finished, how far along when it's started; nothing on the rest
+ if(b.status==='read')return cls==='gpct'?'<span class="gdone" title="Finished" aria-hidden="true">✓</span>':`<span class="${cls} done" title="Finished">✓</span>`;
+ if(b.status==='dnf'||!(p>0)||p>=100)return '';
+ return `<span class="${cls}">${Math.round(p)}%</span>`+(cls==='gpct'?`<span class="gbar"><i style="width:${p.toFixed(1)}%"></i></span>`:'')};
 // Keep reading: the books you last had open in the reader, one tap from where you stopped (All tab only)
 function renderKeep(){const row=$('keepRow');if(!row)return;
  const on=libTab==='library'&&!$('q').value&&!$('fGenre').value&&!$('fTag').value;
@@ -131,7 +140,7 @@ const gridHTML=b=>{const p=pct(b),inProg=b.status==='reading'||(p>0&&p<100&&b.st
    <div class="gcw">${selMode?`<input type="checkbox" class="selbox" data-sel tabindex="-1" aria-label="Select ${esc(b.title)}"${selIds.has(b.id)?' checked':''}>`:''}${coverHTML(b,'gcv')}${inProg?`<span class="gpct">${Math.round(p)}%</span><span class="gbar"><i style="width:${p.toFixed(1)}%"></i></span>`:libTab==='library'?pctBadge(b,'gpct'):b.status==='read'?'<span class="gdone" title="Finished" aria-hidden="true">✓</span>':''}${b.file?`<button type="button" class="gread" data-read tabindex="0">${b.file.type==='audio'?'🎧 Listen':'📖 Read'}</button>`:''}</div>
    <div class="gt">${esc(b.title)}</div>${b.series?`<div class="gser" title="${esc(serLabel(b))}">${esc(serLabel(b))}</div>`:''}${b.author?`<div class="ga">${esc(b.author)}</div>`:''}${b.rating?`<span class="stars" role="img" aria-label="${fmtR(b.rating)} out of 5 stars"><span class="srow" style="--s:13px">${starRow(b.rating)}</span></span>`:''}</div>`};
 function render(){
- booksVer++;
+ booksVer++;filtSync();
  // keep the keyboard highlight and focus on the same book through a redraw
  const kfId=document.querySelector('#rows tr.kfocus,#bgrid .gc.kfocus')?.dataset.id,ae=document.activeElement,actId=ae&&ae.closest&&ae.closest('#rows tr[data-id],#bgrid .gc')?.dataset.id;
  if(renderQ){cancelAnimationFrame(renderQ);renderQ=0}
@@ -228,7 +237,9 @@ $('pickStart').onclick=()=>{const id=pickCur,b=id&&books.get(id);if(!b)return;$(
 /* ---------- loans that are overdue, or due in the next few days ---------- */
 function renderLoans(){
  const late=[...books.entries()].map(([id,b])=>({id,...b})).filter(b=>b.status==='lent'&&b.lentDue&&loanLate(b)>=-2).sort((a,b)=>a.lentDue.localeCompare(b.lentDue));
- const el=$('loanWarn');el.hidden=!late.length;if(!late.length){el.innerHTML='';return}
+ // on the All tab only, and in red only when a book is more than two weeks late
+ const el=$('loanWarn');el.hidden=!late.length||libTab!=='library';if(el.hidden){el.innerHTML='';return}
+ el.classList.toggle('late',late.some(b=>loanLate(b)>14));
  const over=late.filter(b=>loanLate(b)>0).length;
  el.innerHTML=`<span>${over?`<b>${over} loan${over>1?'s are':' is'} overdue.</b>`:'<b>Due back soon:</b>'}</span>`+late.slice(0,4).map(b=>`<button type="button" class="lnk" data-loan="${esc(b.id)}">${esc(b.title)}</button><span class="hint" style="margin:0">${esc((b.lentTo?b.lentTo+' · ':'')+loanTxt(b).replace(/^Overdue by/,'overdue by').replace(/^Due back/,'due'))}</span>`).join(' ')+(late.length>4?`<a class="lnk" href="#lent">and ${late.length-4} more</a>`:'');
 }

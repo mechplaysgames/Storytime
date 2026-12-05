@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.4.0 (not released yet)
+
+A calmer, roomier look, with your books first.
+
+- **The books start sooner:** the numbers at the top are one slim line, genre and tag are behind a **Filters** button, and the list's search, filters and sort stay at the top of the window as you scroll. On a phone, your books now start on the first screen.
+- **Five tabs:** Library (or Books), Comics, Audiobooks, **Discover** (For you, Popular, New releases) and **Stats** (Calendar, Years, Top 5, Authors, Publishers), each with its own row of pages. On a phone they're a bar along the bottom, in reach of your thumb.
+- **Calmer covers:** no badge on books you haven't started, a progress line along the bottom of the ones you're reading, and a small tick on the ones you've finished. Covers have rounded corners, a soft shadow and a little lift when you point at them, and titles are set in the heading font.
+- **Crimson is for doing things:** star ratings and series names are gold, and the overdue-loan notice is amber, turning red only when a book is more than two weeks late. It shows on the All tab only.
+- **Drawn covers:** a book without a picture gets a cloth cover with its title and author set in type, in one of three styles, the same each time.
+- **Shelves:** in Covers view, the **Shelves** button stands your covers on wooden shelves, a row at a time.
+- **The book form** has Details, Reading and Notes & tags buttons at the top that jump to each part, and its Save button is always in view.
+- Status tabs with nothing in them are hidden (Reading and TBR always show), and pages fade in gently (not if your computer is set to reduce motion).
+
 ## 2.3.1 (December 4, 2026)
 
 Big folders, quickly.

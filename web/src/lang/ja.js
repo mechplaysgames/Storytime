@@ -613,7 +613,18 @@ strings:{
 "That folder couldn’t be read. Try More → Add a folder to pick it instead.":"そのフォルダを読み込めませんでした。代わりに その他 → フォルダを追加 で選んでください。",
 // ── 2.3.1
 "Adding a big folder of comics is much faster, and adding the same folder again only brings in what’s new.":"コミックの大きなフォルダの追加がずっと速くなり、同じフォルダをもう一度追加すると新しいものだけが入ります。",
-"Everything in that folder is already in your library.":"そのフォルダの中身はすべてライブラリにあります。"
+"Everything in that folder is already in your library.":"そのフォルダの中身はすべてライブラリにあります。",
+// ── 2.4.0
+"Stats":"統計",
+"Popular":"人気",
+"Filters":"絞り込み",
+"Filters · 1":"絞り込み · 1",
+"Clear filters":"絞り込みを解除",
+"Details":"詳細",
+"Notes & tags":"メモとタグ",
+"Go to a part of this form":"このフォームの各部分へ移動",
+"Shelves":"本棚",
+"Stand the covers on wooden shelves":"表紙を木の本棚に並べる"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",
@@ -759,5 +770,7 @@ patterns:{
 // ── 2.3.1
 "Everything in “{}” is already in your library.":"「{}」の中身はすべてライブラリにあります。",
 "Adding {n} new from “{}” ({n} already in your library)…":"「{2}」から新しい{1}件を追加しています(ライブラリにあるもの{3}件)…",
-"Adding {n} new from the folder ({n} already in your library)…":"フォルダから新しい{1}件を追加しています(ライブラリにあるもの{2}件)…"
+"Adding {n} new from the folder ({n} already in your library)…":"フォルダから新しい{1}件を追加しています(ライブラリにあるもの{2}件)…",
+// ── 2.4.0
+"Filters · {n}":"絞り込み · {}"
 }};

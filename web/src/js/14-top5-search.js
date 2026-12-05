@@ -91,6 +91,7 @@ function libPanels(){
  $('serBand').classList.toggle('offpage',!(on&&t==='series'));
  document.querySelector('main.bookspg').classList.toggle('offpage',!on||t==='tbr'||t==='interested'||t==='series'||rd);
 }
+const NAV_GROUPS=[['navDiscG','gsubDisc',['rec','discover','new']],['navStatsG','gsubStats',['cal','years','top','authors','publishers']]],navLast={};
 function route(){
  const h=location.hash,t=h.slice(1),hk=HASH_KIND[t];
  // Books, Comics and Audiobooks: the Library page for that kind
@@ -108,6 +109,10 @@ function route(){
  $('navLib').setAttribute('href',!kindOn&&libTab&&libTab!=='library'?'#'+libTab:'#library');
  renderKinds();
  [['navCal','cal'],['navRec','rec'],['navDisc','discover'],['navNew','new'],['navAuth','authors'],['navPub','publishers'],['navYears','years'],['navTop','top']].forEach(([id,v])=>$(id).setAttribute('aria-current',v===view?'page':'false'));
+ // the pages are in groups: Discover (For you, Popular, New releases) and Stats (Calendar, Years, Top 5, Authors,
+ // Publishers); a group's tab opens the page last seen in it, and its pages show as a second row of tabs
+ for(const [g,sub,views] of NAV_GROUPS){const on=views.includes(view);$(sub).hidden=!on;$(g).setAttribute('aria-current',on?'page':'false');
+  if(on){navLast[g]=h;$(g).setAttribute('href',h)}}
  if(view==='top')renderTop();
  if(view==='authors'||view==='publishers'){if(entKind!==view){entKind=view;$('entQ').value='';$('entShow').value=''}renderEnt()}
 }
@@ -131,7 +136,7 @@ let libKind='book',kindOn=false;try{libKind=localStorage.getItem(LS+'-kind')||'b
 function setKind(k){if(k===libKind)return false;libKind=k;try{localStorage.setItem(LS+'-kind',k)}catch(e){}return true}
 function renderKinds(){const n={book:0,comic:0,audio:0};for(const b of books.values())n[bookKind(b)]++;
  const several=Object.values(n).filter(Boolean).length>1;kindOn=several;
- $('navComics').hidden=!several||!n.comic;$('navAudio').hidden=!several||!n.audio;$('navLib').textContent=several?'Books':'Library';
+ $('navComics').hidden=!several||!n.comic;$('navAudio').hidden=!several||!n.audio;$('navLib').querySelector('.nl').textContent=several?'Books':'Library';
  // the place you were in has nothing left (its last comic was deleted, say): back to the books
  if(several&&!n[libKind]&&booted){setKind(n.book?'book':n.comic?'comic':'audio');if(curView==='books'&&location.hash!==KIND_HASH[libKind]&&(HASH_KIND[location.hash.slice(1)]||location.hash==='#library'))history.replaceState(null,'',KIND_HASH[libKind])}
  const cur=curView==='books';$('navLib').setAttribute('aria-current',cur&&(!several||libKind==='book')?'page':'false');
@@ -140,7 +145,7 @@ function renderTabs(){
  renderKinds();
  const c={};for(const b of books.values())if(!kindOn||!libKind||bookKind(b)===libKind)c[b.status]=(c[b.status]||0)+1;
  c['#series']=seriesGroups().length;
- $('stabs').innerHTML=LTABS.filter(([k,,st])=>!st||c[st]||k===libTab||['reading','tbr','interested','read'].includes(k))
+ $('stabs').innerHTML=LTABS.filter(([k,,st])=>!st||c[st]||k===libTab||['reading','tbr'].includes(k))
   .map(([k,l,st])=>`<a href="${k==='library'&&kindOn?KIND_HASH[libKind]:'#'+k}"${k===libTab?' aria-current="page"':''}>${esc(l)}<span>${st?(c[st]||0):kindOn&&libKind?Object.values(c).reduce((a,x)=>a+x,0)-(c['#series']||0):books.size}</span></a>`).join('');
  const cur=$('stabs').querySelector('[aria-current]');if(cur){const r=$('stabs'),o=cur.offsetLeft-r.offsetLeft;if(o<r.scrollLeft||o+cur.offsetWidth>r.scrollLeft+r.clientWidth)r.scrollLeft=Math.max(0,o-16)}
 }

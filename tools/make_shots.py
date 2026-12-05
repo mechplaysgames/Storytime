@@ -90,7 +90,7 @@ async def shoot_site(url, out):
         await pg.keyboard.press('Escape')
         await pg.wait_for_timeout(500)
         # the year in books
-        await pg.click('#navYears')
+        await pg.evaluate("location.hash='#years'")
         await pg.wait_for_timeout(1200)
         await pg.screenshot(path=os.path.join(out, 'years.png'))
         await br.close()

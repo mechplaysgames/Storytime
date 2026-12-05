@@ -613,7 +613,18 @@ strings:{
 "That folder couldn’t be read. Try More → Add a folder to pick it instead.":"Die map kon niet worden gelezen. Probeer Meer → Map toevoegen om hem te kiezen.",
 // ── 2.3.1
 "Adding a big folder of comics is much faster, and adding the same folder again only brings in what’s new.":"Een grote map met strips toevoegen gaat veel sneller, en dezelfde map opnieuw toevoegen brengt alleen wat nieuw is.",
-"Everything in that folder is already in your library.":"Alles in die map staat al in je bibliotheek."
+"Everything in that folder is already in your library.":"Alles in die map staat al in je bibliotheek.",
+// ── 2.4.0
+"Stats":"Statistieken",
+"Popular":"Populair",
+"Filters":"Filters",
+"Filters · 1":"Filters · 1",
+"Clear filters":"Filters wissen",
+"Details":"Details",
+"Notes & tags":"Notities en labels",
+"Go to a part of this form":"Naar een deel van dit formulier",
+"Shelves":"Planken",
+"Stand the covers on wooden shelves":"Zet de omslagen op houten planken"
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",
@@ -759,5 +770,7 @@ patterns:{
 // ── 2.3.1
 "Everything in “{}” is already in your library.":"Alles in ‘{}’ staat al in je bibliotheek.",
 "Adding {n} new from “{}” ({n} already in your library)…":"{} nieuwe toevoegen uit ‘{}’ ({} al in je bibliotheek)…",
-"Adding {n} new from the folder ({n} already in your library)…":"{} nieuwe toevoegen uit de map ({} al in je bibliotheek)…"
+"Adding {n} new from the folder ({n} already in your library)…":"{} nieuwe toevoegen uit de map ({} al in je bibliotheek)…",
+// ── 2.4.0
+"Filters · {n}":"Filters · {}"
 }};

@@ -10,7 +10,7 @@
   <div class="acts" id="editActs">
    <button type="button" class="whobtn" id="whoBtn" hidden aria-haspopup="dialog"></button>
    <button type="button" id="installBtn" class="pri" hidden title="Install Storytime as its own app on this computer">Install as app</button>
-   <button type="button" class="srchbtn" id="srchBtn" aria-keyshortcuts="/ Control+K Meta+K"><span>Search books and authors…</span><kbd>/</kbd></button>
+   <button type="button" class="srchbtn" id="srchBtn" aria-keyshortcuts="/ Control+K Meta+K" aria-label="Search books and authors"><svg class="ni srchico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5 20 20"/></svg><span>Search books and authors…</span><kbd>/</kbd></button>
    <button class="pri" id="addBtn">Add a book</button>
    <details class="more" id="moreMenu"><summary class="btn">More<span aria-hidden="true">▾</span></summary>
     <div class="menu" role="menu">
@@ -56,7 +56,9 @@
     </div></details>
   </div>
  </div>
- <nav class="tabs" aria-label="Pages"><a href="#library" id="navLib">Library</a><a href="#comics" id="navComics" hidden>Comics</a><a href="#audiobooks" id="navAudio" hidden>Audiobooks</a><a href="#calendar" id="navCal">Calendar</a><a href="#for-you" id="navRec">For you</a><a href="#discover" id="navDisc">Discover</a><a href="#new-releases" id="navNew">New releases</a><a href="#authors" id="navAuth">Authors</a><a href="#publishers" id="navPub">Publishers</a><a href="#years" id="navYears">Years</a><a href="#top-5" id="navTop">Top 5</a></nav>
+ <nav class="tabs pagenav" id="pageNav" aria-label="Pages"><a href="#library" id="navLib"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 19V5M8 19V5M12 19l3-14 4 1-3 14"/></svg><span class="nl">Library</span></a><a href="#comics" id="navComics" hidden><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v10H10l-4 4v-4H4z"/></svg><span class="nl">Comics</span></a><a href="#audiobooks" id="navAudio" hidden><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 15v-3a8 8 0 0 1 16 0v3M4 15h3v5H4zM17 15h3v5h-3z"/></svg><span class="nl">Audiobooks</span></a><a href="#for-you" id="navDiscG"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z"/></svg><span class="nl">Discover</span></a><a href="#calendar" id="navStatsG"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 20V11M12 20V5M19 20v-6M3 20h18"/></svg><span class="nl">Stats</span></a></nav>
+ <nav class="tabs gsub" id="gsubDisc" aria-label="Discover" hidden><a href="#for-you" id="navRec">For you</a><a href="#discover" id="navDisc">Popular</a><a href="#new-releases" id="navNew">New releases</a></nav>
+ <nav class="tabs gsub" id="gsubStats" aria-label="Stats" hidden><a href="#calendar" id="navCal">Calendar</a><a href="#years" id="navYears">Years</a><a href="#top-5" id="navTop">Top 5</a><a href="#authors" id="navAuth">Authors</a><a href="#publishers" id="navPub">Publishers</a></nav>
  <div class="stats lib" id="stats"></div>
 </div></header>
 
@@ -181,19 +183,23 @@
 </div></section>
 
 <main class="books band bookspg"><div class="wrap">
- <p class="notice" id="notice">Opening your library…</p>
+ <p class="notice" id="notice" role="status">Opening your library…</p>
  <section class="keep" id="keepRow" hidden aria-labelledby="keepT"><h2 id="keepT">Keep reading</h2><div class="kcards" id="keepCards"></div></section>
  <div class="tools">
   <input class="q" id="q" type="search" placeholder="Search title, author, ISBN, notes…" aria-label="Search">
+  <button type="button" class="filtbtn" id="filtBtn" aria-expanded="false" aria-controls="fPanel"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span id="filtLbl">Filters</span></button>
+  <div class="fpanel" id="fPanel" hidden>
   <select id="fStatus" aria-label="Filter by status" hidden><option value="">All statuses</option></select>
   <select id="fGenre" aria-label="Filter by genre"><option value="">All genres</option></select>
   <select id="fTag" aria-label="Filter by tag" hidden><option value="">All tags</option></select>
+  <button type="button" class="lnk" id="filtClear" hidden>Clear filters</button>
+  </div>
   <select id="sort" aria-label="Sort">
    <option value="added">Recently added</option><option value="title">Title A–Z</option><option value="author">Author A–Z</option>
    <option value="year">Year published</option><option value="rating">Rating: highest first</option><option value="ratingAsc">Rating: lowest first</option><option value="pages">Pages</option><option value="finished">Date finished</option><option value="series">Series</option><option value="due">Due back</option>
   </select>
   <div class="vbar"><button type="button" class="sm" id="selTog" aria-pressed="false" title="Select books to change many at once">☑ Select</button><div class="vtog" role="group" aria-label="Show books as"><button type="button" data-bv="list" aria-pressed="true">☰ List</button><button type="button" data-bv="grid" aria-pressed="false">▦ Covers</button></div>
-  <div class="vtog gsz" role="group" aria-label="Cover size" id="gSize" hidden><button type="button" data-gs="s" aria-label="Small covers" title="Small covers">S</button><button type="button" data-gs="m" aria-label="Medium covers" title="Medium covers">M</button><button type="button" data-gs="l" aria-label="Large covers" title="Large covers">L</button></div><span class="hint vcount" id="vCount"></span></div>
+  <div class="vtog gsz" role="group" aria-label="Cover size" id="gSize" hidden><button type="button" data-gs="s" aria-label="Small covers" title="Small covers">S</button><button type="button" data-gs="m" aria-label="Medium covers" title="Medium covers">M</button><button type="button" data-gs="l" aria-label="Large covers" title="Large covers">L</button></div><button type="button" class="sm shelftog" id="shelfTog" aria-pressed="false" hidden title="Stand the covers on wooden shelves">Shelves</button><span class="hint vcount" id="vCount"></span></div>
  </div>
  <div class="cserbar" id="cserBar" hidden><button type="button" class="sm" id="cserBack">‹ All comics</button><div class="cserh"><h2 id="cserName"></h2><span class="hint" id="cserInfo"></span></div><button type="button" class="pri sm" id="cserNext" hidden></button></div>
 <div class="bgrid" id="bgrid" hidden></div>
@@ -212,7 +218,9 @@
 
 <div class="modal" id="m" role="dialog" aria-modal="true" aria-labelledby="mTitle"><form class="card" id="f">
  <h2 id="mTitle">Add a book</h2>
+ <div class="fsecnav" role="group" aria-label="Go to a part of this form"><button type="button" data-fsec="fsDet">Details</button><button type="button" data-fsec="fsRead">Reading</button><button type="button" data-fsec="fsNotes">Notes &amp; tags</button></div>
  <div class="grid">
+  <h3 class="fsec full" id="fsDet">Details</h3>
   <div class="full coverrow">
    <div class="cvbox" id="cvPrev"></div>
    <div class="cvside"><label for="title">Title</label><input id="title" required autocomplete="off">
@@ -235,6 +243,7 @@
   <div><label for="location">Shelf / location</label><input id="location" placeholder="e.g. Living room, top shelf" autocomplete="off"></div>
   <div><label for="format">Format</label><select id="format"><option>Hardcover</option><option>Paperback</option><option>E-book</option><option>Audiobook</option><option>Comic</option></select></div>
   <div id="lentWrap" class="lentrow"><div><label for="lentTo">Lent to</label><input id="lentTo" autocomplete="off"></div><div><label for="lentDue">Due back</label><input id="lentDue" type="date"></div></div>
+  <h3 class="fsec full" id="fsRead">Reading</h3>
   <div class="full prog">
    <div class="phead"><label for="progress">Progress</label>
     <div class="seg" role="group" aria-label="Track by"><button type="button" data-mode="pages" aria-pressed="true">Pages</button><button type="button" data-mode="percent" aria-pressed="false">Percent</button><button type="button" data-mode="time" aria-pressed="false" title="For audiobooks: hours and minutes listened">Time</button></div></div>
@@ -254,6 +263,7 @@
    <div class="rstar srow" style="--s:40px" id="rate" role="slider" tabindex="0" aria-labelledby="rateLbl" aria-valuemin="0" aria-valuemax="5"></div>
    <span class="rval" id="rateVal"></span><button type="button" id="rateClear">Clear</button>
    <span class="hint" id="rateHint">Click or drag across the stars — each star splits into quarters. Arrow keys work too.</span></div></div>
+  <h3 class="fsec full" id="fsNotes">Notes &amp; tags</h3>
   <div class="full moodrow"><div class="lblrow"><label>Mood <span class="hint">· up to 5</span></label><div class="seg pace" role="group" aria-label="Pace" id="paceSeg"><span class="hint">Pace</span><button type="button" data-pace="slow">Slow</button><button type="button" data-pace="medium">Medium</button><button type="button" data-pace="fast">Fast</button></div></div><div class="moods" id="moodChips" role="group" aria-label="Mood"></div></div>
   <div class="full" id="kidsRow" hidden><label class="tog"><input type="checkbox" id="kidsChk"> Show in kids’ profiles</label></div>
   <div class="full"><label for="tags">Tags <span class="hint">· your own labels, separated by commas</span></label><input id="tags" autocomplete="off" placeholder="e.g. book club, signed copy, summer 2026"><div class="tagsug" id="tagSug"></div></div>

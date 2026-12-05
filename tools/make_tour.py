@@ -75,6 +75,8 @@ async def shoot(url, out):
         await pg.fill('#q', '')
         await pg.wait_for_timeout(300)
         # the year in books, and the calendar
+        await pg.click('#navStatsG')   # the Stats tab, then two of its pages
+        await pg.wait_for_timeout(300)
         for sel, secs in [('#navYears', 2.6), ('#navCal', 2.2)]:
             await pg.click(sel)
             await pg.wait_for_timeout(900)

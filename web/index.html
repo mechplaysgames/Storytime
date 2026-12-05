@@ -97,8 +97,7 @@ h2{font-size:24px;margin:0 0 12px}
 header.band{padding-bottom:20px}
 .top{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end;justify-content:space-between}
 .sub{color:var(--mut);margin:6px 0 0}
-.stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:20px}
-.stat b{display:block;font:24px/1.1 "Young Serif","Literata",serif}.stat span{color:var(--mut);font-size:14px}
+/* the headline numbers: see 5-look.css */
 button,.btn{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 button.pri{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.spine:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -758,8 +757,6 @@ tr.kfocus,.gc.kfocus{outline:2px solid var(--acc);outline-offset:-2px}
 .mver{padding:10px 12px 4px;margin-top:4px;border-top:1px solid var(--line);font-size:12px;color:var(--mut)}.mver a{color:inherit}
 .mi:hover,.mi:focus-visible{background:var(--card)}
 /* five headline numbers */
-.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:18px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.stat{padding:12px 16px;border-left:1px solid var(--line)}.stat:first-child{border-left:0}
 .sgoalc{display:flex!important;gap:10px;align-items:center;color:inherit;text-decoration:none}.sgoalc:hover{background:color-mix(in srgb,var(--acc) 6%,transparent)}
 .sgt{display:grid;min-width:0}.sgt b small{font:500 13px "Inter Tight",sans-serif;color:var(--mut)}.sgt span{font-size:12.5px;line-height:1.3}
 .gring{width:46px;height:46px;flex:none}.gring .gr0{fill:none;stroke:var(--line);stroke-width:5}.gring .gr1{fill:none;stroke:var(--acc);stroke-width:5;stroke-linecap:round}.gring .gr1.won{stroke:#2f7d4f}
@@ -770,7 +767,6 @@ tr.kfocus,.gc.kfocus{outline:2px solid var(--acc);outline-offset:-2px}
 .rhadd{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.rhadd label{font-size:12.5px}.rhadd input{width:auto}
 .dnfrow{grid-column:1/-1}
 .rrtag{font-size:11.5px;font-weight:600;color:var(--acc);margin-left:6px}
-.stat b{font-size:24px}.stat span{font-size:13px}
 .tabs{margin-top:16px}
 .subtabs{margin:2px 0 0}
 .notice{font-size:13px}
@@ -820,12 +816,6 @@ th{font-size:12.5px;text-transform:none}
  #editActs{flex-wrap:wrap}
  .srchbtn{flex:1 1 100%;min-width:0;order:-1}
  #addBtn{flex:1}
- .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
- .stat{border-top:1px solid var(--line)}.stat:nth-child(-n+3){border-top:0}.stat:nth-child(4){border-left:0}
- /* the reading-goal tile (2nd) gets two columns, so its words don't wrap into a narrow strip in longer languages */
- .stats:has(>.sgoalc:nth-child(2)) .sgoalc{grid-column:span 2}
- .stats:has(>.sgoalc:nth-child(2)) .stat:nth-child(3){border-top:1px solid var(--line);border-left:0}
- .stats:has(>.sgoalc:nth-child(2)) .stat:nth-child(4){border-left:1px solid var(--line)}
 }
 @media(max-width:600px){
  .shelf{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;max-height:none;padding-bottom:0}
@@ -1127,6 +1117,146 @@ body.listening .toast{z-index:70;bottom:20px}
 #rdPanels[hidden]{display:none}#rdPanels[aria-pressed=true]{color:var(--rd-acc,var(--acc))}
 .cvmask{position:absolute;z-index:2;pointer-events:none;border-radius:2px;box-shadow:0 0 0 200vmax rgba(0,0,0,.94)}
 .cvmask[hidden]{display:none}
+/* ===== the look (2.4.0): the books first, fewer and calmer controls, crimson kept for actions ===== */
+:root{--gold:light-dark(#82560c,#e6b866);--amber:light-dark(#8a5300,#f0b45c)}
+
+/* ---- the top of the page: slimmer, so the books start sooner ---- */
+header.band{padding-bottom:6px}
+.stats{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:0;margin-top:14px;align-items:center}
+.stats::-webkit-scrollbar{display:none}
+.stat{display:flex;align-items:baseline;gap:6px;padding:2px 16px;border-left:1px solid var(--line);white-space:nowrap;flex:none}
+.stat:first-child{padding-left:0;border-left:0}
+.stat b{display:inline;font:20px/1.2 "Young Serif","Literata",serif}.stat span{color:var(--mut);font-size:13px}
+.sgoalc{align-items:center;gap:8px;border-radius:8px}
+.sgoalc .gring{width:30px;height:30px}.sgoalc .gring text{font-size:0}
+.sgt{display:flex;align-items:baseline;gap:6px}.sgt b small{font-size:12.5px}
+.subtabs{margin:4px 0 0}
+main.bookspg{padding-top:4px}
+.srchico{display:none}
+@media(max-width:760px){
+ .sub{display:none}.top h1{font-size:30px}
+ /* on a phone: search, Add and More share one row (the list has its own search box too) */
+ #editActs{flex-wrap:nowrap}
+ .srchbtn{order:0!important;flex:none!important;width:46px;padding:0!important;justify-content:center}
+ .srchbtn span,.srchbtn kbd{display:none}.srchico{display:block}
+ /* (and the list's toolbar scrolls away with the page: on a small screen it would cover too much) */
+ .bookspg .tools{position:static;box-shadow:none}
+ .bookspg .tools .vcount{display:none}
+ .bookspg .tools .vbar{gap:6px}
+ .bookspg .tools .vbar button{padding:7px 10px;white-space:nowrap}
+}
+
+/* ---- the books' toolbar: one row, kept in reach while you scroll ---- */
+.bookspg .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:0;z-index:10;background:var(--bg);
+ margin:0 0 12px;padding:10px 0;box-shadow:0 1px 0 var(--line)}
+.bookspg .tools .q{flex:1 1 240px;min-width:0;width:auto}
+.bookspg .tools #sort{flex:0 1 200px;width:auto;min-width:0}
+.filtbtn{display:inline-flex;align-items:center;gap:6px;flex:none;margin:0}
+.filtbtn.on{border-color:var(--acc);color:var(--acc)}
+.fpanel{order:9;flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fpanel[hidden]{display:none}
+.fpanel select{flex:0 1 230px;width:auto;min-width:0}
+.bookspg .tools .vbar{flex:1 1 auto;justify-content:flex-end}
+.bookspg .tools .vcount{margin-left:8px!important}
+.notice.ok{margin:18px 0 0;font-size:12.5px}
+
+@media(max-width:760px){.bookspg .tools #sort{flex:1 1 150px}.bookspg .tools .vbar{justify-content:flex-start}}
+
+/* ---- the page tabs: five, with a second row for Discover and Stats ---- */
+.ni{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pagenav .ni{display:none}
+.gsub{margin-top:10px;border-bottom:0;gap:6px}
+.gsub a{min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:99px;margin:0;font-size:14.5px}
+.gsub a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.gsub[hidden]{display:none}
+@media(max-width:700px){
+ /* on a phone the tabs are a bar along the bottom, in reach of a thumb */
+ .pagenav{position:fixed;left:0;right:0;bottom:0;z-index:15;margin:0;gap:0;justify-content:space-around;overflow:visible;
+  background:var(--bg);border-top:1px solid var(--line);border-bottom:0;padding:2px 2px calc(2px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px -12px rgba(0,0,0,.35)}
+ .pagenav a{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:2px;min-height:54px;padding:4px 2px!important;font-size:11.5px!important;
+  border-bottom:0;border-top:3px solid transparent;margin:0}
+ .pagenav a .nl{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+ .pagenav a[aria-current=page]{border-top-color:var(--acc);color:var(--ink)}
+ .pagenav .ni{display:block}
+ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+ body.reading .pagenav,body.listening .pagenav{display:none}
+ .toast{bottom:calc(74px + env(safe-area-inset-bottom))}
+ .gsub{margin-top:12px;overflow-x:auto}
+}
+
+/* ---- the cover grid: books, not badges ---- */
+.gcv{border-radius:3px 7px 7px 3px;box-shadow:inset 4px 0 0 rgba(0,0,0,.14),0 1px 2px rgba(0,0,0,.12),0 12px 22px -14px rgba(0,0,0,.55)}
+.gcw{transition:transform .2s ease,filter .2s ease}
+.gc:hover .gcw,.gc:focus-visible .gcw{transform:translateY(-4px)}
+.gc:hover .gcv,.gc:focus-visible .gcv{box-shadow:inset 4px 0 0 rgba(0,0,0,.14),0 2px 4px rgba(0,0,0,.14),0 20px 28px -14px rgba(0,0,0,.6)}
+.gt{font:15px/1.22 "Young Serif","Literata",serif}
+.bgrid[data-gs=s] .gt{font-size:13px}
+.gpct{top:auto;bottom:10px;right:8px;background:rgba(20,16,12,.8);color:#fff;font-size:11px}
+.gbar{height:5px;background:rgba(0,0,0,.3);border-radius:0 0 7px 3px;overflow:hidden}
+.gdone{width:24px;height:24px;top:7px;right:7px;background:var(--bg);color:var(--ink);border:1.5px solid color-mix(in srgb,var(--ink) 30%,transparent);font-weight:700}
+.gc:hover .gpct,.gc:focus-within .gpct{opacity:0}
+@media(prefers-reduced-motion:reduce){.gcw{transition:none}.gc:hover .gcw,.gc:focus-visible .gcw{transform:none}}
+
+/* ---- crimson is for doing things; ratings and series are gold ---- */
+.stars{color:var(--gold)}
+.srow .sb,.srow .sf{background:var(--gold)}
+.gser,.tser{color:var(--gold)}
+.loanwarn{border-color:color-mix(in srgb,var(--amber) 45%,var(--line));background:color-mix(in srgb,var(--amber) 5%,transparent)}
+.loanwarn b{color:var(--amber)}
+.loanwarn.late{border-color:color-mix(in srgb,#b3261e 45%,var(--line));background:color-mix(in srgb,#b3261e 8%,transparent)}
+.loanwarn.late b{color:light-dark(#b3261e,#ff8a80)}
+
+/* ---- drawn covers for books without a picture: cloth, a frame, the title set in type ---- */
+.cv{
+ background:radial-gradient(120% 90% at 30% 20%,rgba(255,255,255,.14),transparent 60%),
+  repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 2px,transparent 2px 4px),
+  repeating-linear-gradient(-45deg,rgba(0,0,0,.05) 0 2px,transparent 2px 4px),var(--c,#4a3122)}
+.cv .ct{letter-spacing:.01em;text-shadow:0 1px 0 rgba(0,0,0,.25);inset:16% 12% auto 16%;-webkit-line-clamp:6}
+.cv .ca{letter-spacing:.08em;text-transform:uppercase;bottom:9%;left:16%;right:12%;opacity:.85}
+/* the type sized for each cover size (fixed sizes: sizing it to the cover itself slowed big libraries down) */
+.bgrid .gcv .ct{font-size:17px}.bgrid .gcv .ca{font-size:9.5px}
+.bgrid[data-gs=s] .gcv .ct{font-size:12.5px}.bgrid[data-gs=s] .gcv .ca{font-size:7.5px}
+.bgrid[data-gs=l] .gcv .ct{font-size:22px}.bgrid[data-gs=l] .gcv .ca{font-size:11.5px}
+/* three ways of setting the title, picked by the book so it always looks the same */
+.cv.cs0::after{top:7%;bottom:7%;left:11%;right:6%;height:auto;background:none;border:1px solid rgba(255,255,255,.38);border-radius:2px}
+.cv.cs1::after{top:auto;bottom:24%;left:16%;right:12%;height:2px;background:rgba(255,236,190,.55)}
+.cv.cs1 .ct{inset:auto 12% 30% 16%;-webkit-line-clamp:5}
+.cv.cs2::after{top:0;bottom:0;left:0;right:auto;width:13%;height:auto;background:rgba(0,0,0,.2);box-shadow:1px 0 0 rgba(255,255,255,.15)}
+.cv.cs2 .ct{text-align:center;inset:30% 10% auto 19%}
+.cv.cs2 .ca{text-align:center;left:19%;right:10%}
+.cv.cs2::before{content:"";position:absolute;left:45.5%;width:18%;top:20%;height:1px;background:rgba(255,236,190,.6)}
+.tpct.done{background:var(--bg);color:var(--ink);border:1.5px solid color-mix(in srgb,var(--ink) 30%,transparent)}
+.cv .ct{overflow-wrap:normal;hyphens:manual}
+.bgrid .gcv.tlong .ct{font-size:14px}.bgrid[data-gs=s] .gcv.tlong .ct{font-size:10.5px}.bgrid[data-gs=l] .gcv.tlong .ct{font-size:18px}.cv.tlong .ct{letter-spacing:0}
+
+/* ---- the book form: three labelled parts, the buttons always in reach ----
+   (the window's own padding is 4vh, so these stick that far past it, to the very edge) */
+.desk-mac #m{--mpt:max(4vh,46px)}
+.card{border-top:0}
+.fsecnav{position:sticky;top:calc(-1 * var(--mpt,4vh));z-index:4;display:flex;gap:6px;flex-wrap:wrap;margin:-6px -24px 6px;padding:10px 24px;background:var(--bg);border-bottom:1px solid var(--line)}
+.fsecnav button{margin:0;min-height:34px;padding:0 14px;border-radius:99px;font-size:14px}
+.fsec{margin:14px 0 -4px;font:20px/1.2 "Young Serif","Literata",serif;padding-top:10px;border-top:1px solid var(--line);scroll-margin-top:70px}
+.fsec:first-child{border-top:0;padding-top:0;margin-top:4px}
+#f>.row{position:sticky;bottom:-4vh;z-index:4;background:var(--bg);margin:18px -24px -24px;padding:14px 24px;border-top:1px solid var(--line);border-radius:0 0 16px 16px}
+
+/* ---- Shelves (in Covers view): the covers stand on wooden shelves, row by row ---- */
+.shelftog[aria-pressed=true]{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.bgrid.shelves{row-gap:44px}
+.bgrid.shelves .gcw::after{content:"";position:absolute;z-index:0;left:-11px;right:-11px;bottom:-15px;height:15px;pointer-events:none;
+ background:linear-gradient(to bottom,rgba(255,255,255,.18) 0 2px,transparent 2px),repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 3px,transparent 3px 11px),
+  linear-gradient(to bottom,var(--wood2,#a87444),var(--wood,#6e4b2a));box-shadow:0 8px 12px -6px rgba(0,0,0,.45)}
+.bgrid.shelves .gcv{position:relative;z-index:1}
+.bgrid.shelves .gc:hover .gcw,.bgrid.shelves .gc:focus-visible .gcw{transform:none}
+.bgrid.shelves .gc:hover .gcv,.bgrid.shelves .gc:focus-visible .gcv{transform:translateY(-6px);transition:transform .2s ease}
+.bgrid.shelves .gt{margin-top:12px}
+
+/* ---- the other pages fade in rather than snapping ---- */
+/* (not the header or the books, which can be thousands long, and nothing kept once it's done: a kept animation
+   would trap the More menu under the list's toolbar) */
+@media(prefers-reduced-motion:no-preference){
+ .recpage:not([hidden]),.discpage:not([hidden]),#yrPage:not([hidden]),#topPage:not([hidden]),#entPage:not([hidden]){animation:stFade .2s ease backwards}
+ @keyframes stFade{from{opacity:0}to{opacity:1}}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1139,7 +1269,7 @@ body.listening .toast{z-index:70;bottom:20px}
   <div class="acts" id="editActs">
    <button type="button" class="whobtn" id="whoBtn" hidden aria-haspopup="dialog"></button>
    <button type="button" id="installBtn" class="pri" hidden title="Install Storytime as its own app on this computer">Install as app</button>
-   <button type="button" class="srchbtn" id="srchBtn" aria-keyshortcuts="/ Control+K Meta+K"><span>Search books and authors…</span><kbd>/</kbd></button>
+   <button type="button" class="srchbtn" id="srchBtn" aria-keyshortcuts="/ Control+K Meta+K" aria-label="Search books and authors"><svg class="ni srchico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5 20 20"/></svg><span>Search books and authors…</span><kbd>/</kbd></button>
    <button class="pri" id="addBtn">Add a book</button>
    <details class="more" id="moreMenu"><summary class="btn">More<span aria-hidden="true">▾</span></summary>
     <div class="menu" role="menu">
@@ -1185,7 +1315,9 @@ body.listening .toast{z-index:70;bottom:20px}
     </div></details>
   </div>
  </div>
- <nav class="tabs" aria-label="Pages"><a href="#library" id="navLib">Library</a><a href="#comics" id="navComics" hidden>Comics</a><a href="#audiobooks" id="navAudio" hidden>Audiobooks</a><a href="#calendar" id="navCal">Calendar</a><a href="#for-you" id="navRec">For you</a><a href="#discover" id="navDisc">Discover</a><a href="#new-releases" id="navNew">New releases</a><a href="#authors" id="navAuth">Authors</a><a href="#publishers" id="navPub">Publishers</a><a href="#years" id="navYears">Years</a><a href="#top-5" id="navTop">Top 5</a></nav>
+ <nav class="tabs pagenav" id="pageNav" aria-label="Pages"><a href="#library" id="navLib"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 19V5M8 19V5M12 19l3-14 4 1-3 14"/></svg><span class="nl">Library</span></a><a href="#comics" id="navComics" hidden><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v10H10l-4 4v-4H4z"/></svg><span class="nl">Comics</span></a><a href="#audiobooks" id="navAudio" hidden><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 15v-3a8 8 0 0 1 16 0v3M4 15h3v5H4zM17 15h3v5h-3z"/></svg><span class="nl">Audiobooks</span></a><a href="#for-you" id="navDiscG"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z"/></svg><span class="nl">Discover</span></a><a href="#calendar" id="navStatsG"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 20V11M12 20V5M19 20v-6M3 20h18"/></svg><span class="nl">Stats</span></a></nav>
+ <nav class="tabs gsub" id="gsubDisc" aria-label="Discover" hidden><a href="#for-you" id="navRec">For you</a><a href="#discover" id="navDisc">Popular</a><a href="#new-releases" id="navNew">New releases</a></nav>
+ <nav class="tabs gsub" id="gsubStats" aria-label="Stats" hidden><a href="#calendar" id="navCal">Calendar</a><a href="#years" id="navYears">Years</a><a href="#top-5" id="navTop">Top 5</a><a href="#authors" id="navAuth">Authors</a><a href="#publishers" id="navPub">Publishers</a></nav>
  <div class="stats lib" id="stats"></div>
 </div></header>
 
@@ -1310,19 +1442,23 @@ body.listening .toast{z-index:70;bottom:20px}
 </div></section>
 
 <main class="books band bookspg"><div class="wrap">
- <p class="notice" id="notice">Opening your library…</p>
+ <p class="notice" id="notice" role="status">Opening your library…</p>
  <section class="keep" id="keepRow" hidden aria-labelledby="keepT"><h2 id="keepT">Keep reading</h2><div class="kcards" id="keepCards"></div></section>
  <div class="tools">
   <input class="q" id="q" type="search" placeholder="Search title, author, ISBN, notes…" aria-label="Search">
+  <button type="button" class="filtbtn" id="filtBtn" aria-expanded="false" aria-controls="fPanel"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span id="filtLbl">Filters</span></button>
+  <div class="fpanel" id="fPanel" hidden>
   <select id="fStatus" aria-label="Filter by status" hidden><option value="">All statuses</option></select>
   <select id="fGenre" aria-label="Filter by genre"><option value="">All genres</option></select>
   <select id="fTag" aria-label="Filter by tag" hidden><option value="">All tags</option></select>
+  <button type="button" class="lnk" id="filtClear" hidden>Clear filters</button>
+  </div>
   <select id="sort" aria-label="Sort">
    <option value="added">Recently added</option><option value="title">Title A–Z</option><option value="author">Author A–Z</option>
    <option value="year">Year published</option><option value="rating">Rating: highest first</option><option value="ratingAsc">Rating: lowest first</option><option value="pages">Pages</option><option value="finished">Date finished</option><option value="series">Series</option><option value="due">Due back</option>
   </select>
   <div class="vbar"><button type="button" class="sm" id="selTog" aria-pressed="false" title="Select books to change many at once">☑ Select</button><div class="vtog" role="group" aria-label="Show books as"><button type="button" data-bv="list" aria-pressed="true">☰ List</button><button type="button" data-bv="grid" aria-pressed="false">▦ Covers</button></div>
-  <div class="vtog gsz" role="group" aria-label="Cover size" id="gSize" hidden><button type="button" data-gs="s" aria-label="Small covers" title="Small covers">S</button><button type="button" data-gs="m" aria-label="Medium covers" title="Medium covers">M</button><button type="button" data-gs="l" aria-label="Large covers" title="Large covers">L</button></div><span class="hint vcount" id="vCount"></span></div>
+  <div class="vtog gsz" role="group" aria-label="Cover size" id="gSize" hidden><button type="button" data-gs="s" aria-label="Small covers" title="Small covers">S</button><button type="button" data-gs="m" aria-label="Medium covers" title="Medium covers">M</button><button type="button" data-gs="l" aria-label="Large covers" title="Large covers">L</button></div><button type="button" class="sm shelftog" id="shelfTog" aria-pressed="false" hidden title="Stand the covers on wooden shelves">Shelves</button><span class="hint vcount" id="vCount"></span></div>
  </div>
  <div class="cserbar" id="cserBar" hidden><button type="button" class="sm" id="cserBack">‹ All comics</button><div class="cserh"><h2 id="cserName"></h2><span class="hint" id="cserInfo"></span></div><button type="button" class="pri sm" id="cserNext" hidden></button></div>
 <div class="bgrid" id="bgrid" hidden></div>
@@ -1341,7 +1477,9 @@ body.listening .toast{z-index:70;bottom:20px}
 
 <div class="modal" id="m" role="dialog" aria-modal="true" aria-labelledby="mTitle"><form class="card" id="f">
  <h2 id="mTitle">Add a book</h2>
+ <div class="fsecnav" role="group" aria-label="Go to a part of this form"><button type="button" data-fsec="fsDet">Details</button><button type="button" data-fsec="fsRead">Reading</button><button type="button" data-fsec="fsNotes">Notes &amp; tags</button></div>
  <div class="grid">
+  <h3 class="fsec full" id="fsDet">Details</h3>
   <div class="full coverrow">
    <div class="cvbox" id="cvPrev"></div>
    <div class="cvside"><label for="title">Title</label><input id="title" required autocomplete="off">
@@ -1364,6 +1502,7 @@ body.listening .toast{z-index:70;bottom:20px}
   <div><label for="location">Shelf / location</label><input id="location" placeholder="e.g. Living room, top shelf" autocomplete="off"></div>
   <div><label for="format">Format</label><select id="format"><option>Hardcover</option><option>Paperback</option><option>E-book</option><option>Audiobook</option><option>Comic</option></select></div>
   <div id="lentWrap" class="lentrow"><div><label for="lentTo">Lent to</label><input id="lentTo" autocomplete="off"></div><div><label for="lentDue">Due back</label><input id="lentDue" type="date"></div></div>
+  <h3 class="fsec full" id="fsRead">Reading</h3>
   <div class="full prog">
    <div class="phead"><label for="progress">Progress</label>
     <div class="seg" role="group" aria-label="Track by"><button type="button" data-mode="pages" aria-pressed="true">Pages</button><button type="button" data-mode="percent" aria-pressed="false">Percent</button><button type="button" data-mode="time" aria-pressed="false" title="For audiobooks: hours and minutes listened">Time</button></div></div>
@@ -1383,6 +1522,7 @@ body.listening .toast{z-index:70;bottom:20px}
    <div class="rstar srow" style="--s:40px" id="rate" role="slider" tabindex="0" aria-labelledby="rateLbl" aria-valuemin="0" aria-valuemax="5"></div>
    <span class="rval" id="rateVal"></span><button type="button" id="rateClear">Clear</button>
    <span class="hint" id="rateHint">Click or drag across the stars — each star splits into quarters. Arrow keys work too.</span></div></div>
+  <h3 class="fsec full" id="fsNotes">Notes &amp; tags</h3>
   <div class="full moodrow"><div class="lblrow"><label>Mood <span class="hint">· up to 5</span></label><div class="seg pace" role="group" aria-label="Pace" id="paceSeg"><span class="hint">Pace</span><button type="button" data-pace="slow">Slow</button><button type="button" data-pace="medium">Medium</button><button type="button" data-pace="fast">Fast</button></div></div><div class="moods" id="moodChips" role="group" aria-label="Mood"></div></div>
   <div class="full" id="kidsRow" hidden><label class="tog"><input type="checkbox" id="kidsChk"> Show in kids’ profiles</label></div>
   <div class="full"><label for="tags">Tags <span class="hint">· your own labels, separated by commas</span></label><input id="tags" autocomplete="off" placeholder="e.g. book club, signed copy, summer 2026"><div class="tagsug" id="tagSug"></div></div>
@@ -2574,7 +2714,18 @@ strings:{
 "That folder couldn’t be read. Try More → Add a folder to pick it instead.":"No se pudo leer esa carpeta. Prueba Más → Añadir una carpeta para elegirla.",
 // ── 2.3.1
 "Adding a big folder of comics is much faster, and adding the same folder again only brings in what’s new.":"Añadir una carpeta grande de cómics es mucho más rápido, y añadir la misma carpeta otra vez solo trae lo nuevo.",
-"Everything in that folder is already in your library.":"Todo lo de esa carpeta ya está en tu biblioteca."
+"Everything in that folder is already in your library.":"Todo lo de esa carpeta ya está en tu biblioteca.",
+// ── 2.4.0
+"Stats":"Estadísticas",
+"Popular":"Populares",
+"Filters":"Filtros",
+"Filters · 1":"Filtros · 1",
+"Clear filters":"Quitar filtros",
+"Details":"Detalles",
+"Notes & tags":"Notas y etiquetas",
+"Go to a part of this form":"Ir a una parte de este formulario",
+"Shelves":"Estanterías",
+"Stand the covers on wooden shelves":"Poner las portadas en estanterías de madera"
 },
 patterns:{
 "{n}nd read":"{}.ª lectura","{n}rd read":"{}.ª lectura","{n}th read":"{}.ª lectura","{n}st read":"{}.ª lectura","right on pace · {n} to go":"justo a tiempo · faltan {}","{n} short":"faltaron {}","Reading goal for {n}:":"Objetivo de lectura para {}:","Books to read in {n}":"Libros para leer en {}",
@@ -2720,7 +2871,9 @@ patterns:{
 // ── 2.3.1
 "Everything in “{}” is already in your library.":"Todo lo de «{}» ya está en tu biblioteca.",
 "Adding {n} new from “{}” ({n} already in your library)…":"Añadiendo {} nuevos de «{}» ({} ya en tu biblioteca)…",
-"Adding {n} new from the folder ({n} already in your library)…":"Añadiendo {} nuevos de la carpeta ({} ya en tu biblioteca)…"
+"Adding {n} new from the folder ({n} already in your library)…":"Añadiendo {} nuevos de la carpeta ({} ya en tu biblioteca)…",
+// ── 2.4.0
+"Filters · {n}":"Filtros · {}"
 }};
 // Russian. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -3338,7 +3491,18 @@ strings:{
 "That folder couldn’t be read. Try More → Add a folder to pick it instead.":"Не удалось прочитать эту папку. Попробуйте выбрать её через Ещё → Добавить папку.",
 // ── 2.3.1
 "Adding a big folder of comics is much faster, and adding the same folder again only brings in what’s new.":"Большая папка комиксов добавляется гораздо быстрее, а повторное добавление той же папки приносит только новое.",
-"Everything in that folder is already in your library.":"Всё из этой папки уже есть в вашей библиотеке."
+"Everything in that folder is already in your library.":"Всё из этой папки уже есть в вашей библиотеке.",
+// ── 2.4.0
+"Stats":"Статистика",
+"Popular":"Популярное",
+"Filters":"Фильтры",
+"Filters · 1":"Фильтры · 1",
+"Clear filters":"Сбросить фильтры",
+"Details":"Подробности",
+"Notes & tags":"Заметки и метки",
+"Go to a part of this form":"Перейти к части этой формы",
+"Shelves":"Полки",
+"Stand the covers on wooden shelves":"Поставить обложки на деревянные полки"
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
@@ -3484,7 +3648,9 @@ patterns:{
 // ── 2.3.1
 "Everything in “{}” is already in your library.":"Всё из «{}» уже есть в вашей библиотеке.",
 "Adding {n} new from “{}” ({n} already in your library)…":"Добавляю новые из «{2}»: {1} (уже в библиотеке: {3})…",
-"Adding {n} new from the folder ({n} already in your library)…":"Добавляю новые из папки: {1} (уже в библиотеке: {2})…"
+"Adding {n} new from the folder ({n} already in your library)…":"Добавляю новые из папки: {1} (уже в библиотеке: {2})…",
+// ── 2.4.0
+"Filters · {n}":"Фильтры · {}"
 }};
 // French. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -4106,7 +4272,18 @@ strings:{
 "That folder couldn’t be read. Try More → Add a folder to pick it instead.":"Ce dossier n’a pas pu être lu. Essayez plutôt Plus → Ajouter un dossier pour le choisir.",
 // ── 2.3.1
 "Adding a big folder of comics is much faster, and adding the same folder again only brings in what’s new.":"Ajouter un grand dossier de BD est bien plus rapide, et ajouter à nouveau le même dossier n’apporte que les nouveautés.",
-"Everything in that folder is already in your library.":"Tout ce dossier est déjà dans votre bibliothèque."
+"Everything in that folder is already in your library.":"Tout ce dossier est déjà dans votre bibliothèque.",
+// ── 2.4.0
+"Stats":"Statistiques",
+"Popular":"Populaires",
+"Filters":"Filtres",
+"Filters · 1":"Filtres · 1",
+"Clear filters":"Effacer les filtres",
+"Details":"Détails",
+"Notes & tags":"Notes et étiquettes",
+"Go to a part of this form":"Aller à une partie de ce formulaire",
+"Shelves":"Étagères",
+"Stand the covers on wooden shelves":"Poser les couvertures sur des étagères en bois"
 },
 patterns:{
 "{n}nd read":"{}e lecture","{n}rd read":"{}e lecture","{n}th read":"{}e lecture","{n}st read":"{}e lecture","right on pace · {n} to go":"pile dans les temps · encore {}","{n} short":"il en manquait {}","Reading goal for {n}:":"Objectif de lecture pour {} :","Books to read in {n}":"Livres à lire en {}",
@@ -4252,7 +4429,9 @@ patterns:{
 // ── 2.3.1
 "Everything in “{}” is already in your library.":"Tout « {} » est déjà dans votre bibliothèque.",
 "Adding {n} new from “{}” ({n} already in your library)…":"Ajout de {} nouveaux depuis « {} » ({} déjà dans votre bibliothèque)…",
-"Adding {n} new from the folder ({n} already in your library)…":"Ajout de {} nouveaux depuis le dossier ({} déjà dans votre bibliothèque)…"
+"Adding {n} new from the folder ({n} already in your library)…":"Ajout de {} nouveaux depuis le dossier ({} déjà dans votre bibliothèque)…",
+// ── 2.4.0
+"Filters · {n}":"Filtres · {}"
 }};
 // German. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -4874,7 +5053,18 @@ strings:{
 "That folder couldn’t be read. Try More → Add a folder to pick it instead.":"Dieser Ordner konnte nicht gelesen werden. Wähle ihn stattdessen über Mehr → Ordner hinzufügen aus.",
 // ── 2.3.1
 "Adding a big folder of comics is much faster, and adding the same folder again only brings in what’s new.":"Einen großen Ordner mit Comics hinzuzufügen geht viel schneller, und derselbe Ordner noch einmal bringt nur das Neue.",
-"Everything in that folder is already in your library.":"Alles in diesem Ordner ist schon in deiner Bibliothek."
+"Everything in that folder is already in your library.":"Alles in diesem Ordner ist schon in deiner Bibliothek.",
+// ── 2.4.0
+"Stats":"Statistik",
+"Popular":"Beliebt",
+"Filters":"Filter",
+"Filters · 1":"Filter · 1",
+"Clear filters":"Filter zurücksetzen",
+"Details":"Details",
+"Notes & tags":"Notizen & Schlagwörter",
+"Go to a part of this form":"Zu einem Teil dieses Formulars springen",
+"Shelves":"Regale",
+"Stand the covers on wooden shelves":"Die Cover auf Holzregale stellen"
 },
 patterns:{
 "{n}nd read":"{}. Lektüre","{n}rd read":"{}. Lektüre","{n}th read":"{}. Lektüre","{n}st read":"{}. Lektüre","right on pace · {n} to go":"genau im Plan · noch {}","{n} short":"{} zu wenig","Reading goal for {n}:":"Leseziel für {}:","Books to read in {n}":"Bücher, die du {} lesen willst",
@@ -5020,7 +5210,9 @@ patterns:{
 // ── 2.3.1
 "Everything in “{}” is already in your library.":"Alles in „{}“ ist schon in deiner Bibliothek.",
 "Adding {n} new from “{}” ({n} already in your library)…":"{} neue werden aus „{}“ hinzugefügt ({} schon in deiner Bibliothek) …",
-"Adding {n} new from the folder ({n} already in your library)…":"{} neue werden aus dem Ordner hinzugefügt ({} schon in deiner Bibliothek) …"
+"Adding {n} new from the folder ({n} already in your library)…":"{} neue werden aus dem Ordner hinzugefügt ({} schon in deiner Bibliothek) …",
+// ── 2.4.0
+"Filters · {n}":"Filter · {}"
 }};
 // Portuguese (Brazil). Machine-made with Claude and not yet checked by a native speaker: corrections are very
 // welcome (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -5642,7 +5834,18 @@ strings:{
 "That folder couldn’t be read. Try More → Add a folder to pick it instead.":"Não foi possível ler essa pasta. Tente Mais → Adicionar uma pasta para escolhê-la.",
 // ── 2.3.1
 "Adding a big folder of comics is much faster, and adding the same folder again only brings in what’s new.":"Adicionar uma pasta grande de quadrinhos ficou muito mais rápido, e adicionar a mesma pasta de novo só traz o que é novo.",
-"Everything in that folder is already in your library.":"Tudo nessa pasta já está na sua biblioteca."
+"Everything in that folder is already in your library.":"Tudo nessa pasta já está na sua biblioteca.",
+// ── 2.4.0
+"Stats":"Estatísticas",
+"Popular":"Populares",
+"Filters":"Filtros",
+"Filters · 1":"Filtros · 1",
+"Clear filters":"Limpar filtros",
+"Details":"Detalhes",
+"Notes & tags":"Notas e etiquetas",
+"Go to a part of this form":"Ir para uma parte deste formulário",
+"Shelves":"Estantes",
+"Stand the covers on wooden shelves":"Pôr as capas em estantes de madeira"
 },
 patterns:{
 "{n}nd read":"{}ª leitura","{n}rd read":"{}ª leitura","{n}th read":"{}ª leitura","{n}st read":"{}ª leitura","right on pace · {n} to go":"no ritmo certo · faltam {}","{n} short":"faltaram {}","Reading goal for {n}:":"Meta de leitura para {}:","Books to read in {n}":"Livros para ler em {}",
@@ -5788,7 +5991,9 @@ patterns:{
 // ── 2.3.1
 "Everything in “{}” is already in your library.":"Tudo em “{}” já está na sua biblioteca.",
 "Adding {n} new from “{}” ({n} already in your library)…":"Adicionando {} novos de “{}” ({} já na sua biblioteca)…",
-"Adding {n} new from the folder ({n} already in your library)…":"Adicionando {} novos da pasta ({} já na sua biblioteca)…"
+"Adding {n} new from the folder ({n} already in your library)…":"Adicionando {} novos da pasta ({} já na sua biblioteca)…",
+// ── 2.4.0
+"Filters · {n}":"Filtros · {}"
 }};
 // Italian. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -6405,7 +6610,18 @@ strings:{
 "That folder couldn’t be read. Try More → Add a folder to pick it instead.":"Impossibile leggere quella cartella. Prova Altro → Aggiungi una cartella per sceglierla.",
 // ── 2.3.1
 "Adding a big folder of comics is much faster, and adding the same folder again only brings in what’s new.":"Aggiungere una grande cartella di fumetti è molto più veloce, e aggiungere di nuovo la stessa cartella porta solo le novità.",
-"Everything in that folder is already in your library.":"Tutto ciò che è in quella cartella è già nella tua libreria."
+"Everything in that folder is already in your library.":"Tutto ciò che è in quella cartella è già nella tua libreria.",
+// ── 2.4.0
+"Stats":"Statistiche",
+"Popular":"Popolari",
+"Filters":"Filtri",
+"Filters · 1":"Filtri · 1",
+"Clear filters":"Togli i filtri",
+"Details":"Dettagli",
+"Notes & tags":"Note ed etichette",
+"Go to a part of this form":"Vai a una parte di questo modulo",
+"Shelves":"Scaffali",
+"Stand the covers on wooden shelves":"Metti le copertine su scaffali di legno"
 },
 patterns:{
 "{n}nd read":"{}ª lettura","{n}rd read":"{}ª lettura","{n}th read":"{}ª lettura","{n}st read":"{}ª lettura","right on pace · {n} to go":"in pari col ritmo · ne mancano {}","{n} short":"ne mancano {}","Reading goal for {n}:":"Obiettivo di lettura per il {}:","Books to read in {n}":"Libri da leggere nel {}",
@@ -6551,7 +6767,9 @@ patterns:{
 // ── 2.3.1
 "Everything in “{}” is already in your library.":"Tutto ciò che è in «{}» è già nella tua libreria.",
 "Adding {n} new from “{}” ({n} already in your library)…":"Aggiunta di {} nuovi da «{}» ({} già nella tua libreria)…",
-"Adding {n} new from the folder ({n} already in your library)…":"Aggiunta di {} nuovi dalla cartella ({} già nella tua libreria)…"
+"Adding {n} new from the folder ({n} already in your library)…":"Aggiunta di {} nuovi dalla cartella ({} già nella tua libreria)…",
+// ── 2.4.0
+"Filters · {n}":"Filtri · {}"
 }};
 // Japanese. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -7168,7 +7386,18 @@ strings:{
 "That folder couldn’t be read. Try More → Add a folder to pick it instead.":"そのフォルダを読み込めませんでした。代わりに その他 → フォルダを追加 で選んでください。",
 // ── 2.3.1
 "Adding a big folder of comics is much faster, and adding the same folder again only brings in what’s new.":"コミックの大きなフォルダの追加がずっと速くなり、同じフォルダをもう一度追加すると新しいものだけが入ります。",
-"Everything in that folder is already in your library.":"そのフォルダの中身はすべてライブラリにあります。"
+"Everything in that folder is already in your library.":"そのフォルダの中身はすべてライブラリにあります。",
+// ── 2.4.0
+"Stats":"統計",
+"Popular":"人気",
+"Filters":"絞り込み",
+"Filters · 1":"絞り込み · 1",
+"Clear filters":"絞り込みを解除",
+"Details":"詳細",
+"Notes & tags":"メモとタグ",
+"Go to a part of this form":"このフォームの各部分へ移動",
+"Shelves":"本棚",
+"Stand the covers on wooden shelves":"表紙を木の本棚に並べる"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",
@@ -7314,7 +7543,9 @@ patterns:{
 // ── 2.3.1
 "Everything in “{}” is already in your library.":"「{}」の中身はすべてライブラリにあります。",
 "Adding {n} new from “{}” ({n} already in your library)…":"「{2}」から新しい{1}件を追加しています(ライブラリにあるもの{3}件)…",
-"Adding {n} new from the folder ({n} already in your library)…":"フォルダから新しい{1}件を追加しています(ライブラリにあるもの{2}件)…"
+"Adding {n} new from the folder ({n} already in your library)…":"フォルダから新しい{1}件を追加しています(ライブラリにあるもの{2}件)…",
+// ── 2.4.0
+"Filters · {n}":"絞り込み · {}"
 }};
 // Chinese (Simplified). Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -7931,7 +8162,18 @@ strings:{
 "That folder couldn’t be read. Try More → Add a folder to pick it instead.":"无法读取该文件夹。请改用 更多 → 添加文件夹 来选择它。",
 // ── 2.3.1
 "Adding a big folder of comics is much faster, and adding the same folder again only brings in what’s new.":"添加大量漫画的文件夹快多了,再次添加同一个文件夹只会带入新内容。",
-"Everything in that folder is already in your library.":"该文件夹中的所有内容都已在你的书库中。"
+"Everything in that folder is already in your library.":"该文件夹中的所有内容都已在你的书库中。",
+// ── 2.4.0
+"Stats":"统计",
+"Popular":"热门",
+"Filters":"筛选",
+"Filters · 1":"筛选 · 1",
+"Clear filters":"清除筛选",
+"Details":"详情",
+"Notes & tags":"笔记和标签",
+"Go to a part of this form":"跳到此表单的某一部分",
+"Shelves":"书架",
+"Stand the covers on wooden shelves":"把封面摆到木书架上"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",
@@ -8077,7 +8319,9 @@ patterns:{
 // ── 2.3.1
 "Everything in “{}” is already in your library.":"“{}”中的所有内容都已在你的书库中。",
 "Adding {n} new from “{}” ({n} already in your library)…":"正在从“{2}”添加 {1} 个新项目(已有 {3} 个在书库中)…",
-"Adding {n} new from the folder ({n} already in your library)…":"正在从文件夹添加 {1} 个新项目(已有 {2} 个在书库中)…"
+"Adding {n} new from the folder ({n} already in your library)…":"正在从文件夹添加 {1} 个新项目(已有 {2} 个在书库中)…",
+// ── 2.4.0
+"Filters · {n}":"筛选 · {}"
 }};
 // Korean. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -8694,7 +8938,18 @@ strings:{
 "That folder couldn’t be read. Try More → Add a folder to pick it instead.":"그 폴더를 읽을 수 없습니다. 대신 더 보기 → 폴더 추가로 골라 보세요.",
 // ── 2.3.1
 "Adding a big folder of comics is much faster, and adding the same folder again only brings in what’s new.":"큰 만화 폴더를 훨씬 빠르게 추가하고, 같은 폴더를 다시 추가하면 새것만 가져옵니다.",
-"Everything in that folder is already in your library.":"그 폴더의 모든 항목이 이미 서재에 있습니다."
+"Everything in that folder is already in your library.":"그 폴더의 모든 항목이 이미 서재에 있습니다.",
+// ── 2.4.0
+"Stats":"통계",
+"Popular":"인기",
+"Filters":"필터",
+"Filters · 1":"필터 · 1",
+"Clear filters":"필터 지우기",
+"Details":"세부 정보",
+"Notes & tags":"메모와 태그",
+"Go to a part of this form":"이 양식의 다른 부분으로 이동",
+"Shelves":"책장",
+"Stand the covers on wooden shelves":"표지를 나무 책장에 세우기"
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",
@@ -8840,7 +9095,9 @@ patterns:{
 // ── 2.3.1
 "Everything in “{}” is already in your library.":"“{}”의 모든 항목이 이미 서재에 있습니다.",
 "Adding {n} new from “{}” ({n} already in your library)…":"“{2}”에서 새 항목 {1}개 추가하는 중(이미 서재에 {3}개)…",
-"Adding {n} new from the folder ({n} already in your library)…":"폴더에서 새 항목 {1}개 추가하는 중(이미 서재에 {2}개)…"
+"Adding {n} new from the folder ({n} already in your library)…":"폴더에서 새 항목 {1}개 추가하는 중(이미 서재에 {2}개)…",
+// ── 2.4.0
+"Filters · {n}":"필터 · {}"
 }};
 // Polish. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -9457,7 +9714,18 @@ strings:{
 "That folder couldn’t be read. Try More → Add a folder to pick it instead.":"Nie udało się odczytać tego folderu. Spróbuj wybrać go przez Więcej → Dodaj folder.",
 // ── 2.3.1
 "Adding a big folder of comics is much faster, and adding the same folder again only brings in what’s new.":"Dodawanie dużego folderu komiksów jest dużo szybsze, a ponowne dodanie tego samego folderu dodaje tylko nowe pliki.",
-"Everything in that folder is already in your library.":"Wszystko z tego folderu jest już w twojej bibliotece."
+"Everything in that folder is already in your library.":"Wszystko z tego folderu jest już w twojej bibliotece.",
+// ── 2.4.0
+"Stats":"Statystyki",
+"Popular":"Popularne",
+"Filters":"Filtry",
+"Filters · 1":"Filtry · 1",
+"Clear filters":"Wyczyść filtry",
+"Details":"Szczegóły",
+"Notes & tags":"Notatki i tagi",
+"Go to a part of this form":"Przejdź do części tego formularza",
+"Shelves":"Półki",
+"Stand the covers on wooden shelves":"Postaw okładki na drewnianych półkach"
 },
 patterns:{
 "{n}nd read":"{}. czytanie","{n}rd read":"{}. czytanie","{n}th read":"{}. czytanie","{n}st read":"{}. czytanie","right on pace · {n} to go":"zgodnie z tempem · zostało {}","{n} short":"brakuje {}","Reading goal for {n}:":"Cel czytelniczy na {}:","Books to read in {n}":"Książki do przeczytania w {}",
@@ -9603,7 +9871,9 @@ patterns:{
 // ── 2.3.1
 "Everything in “{}” is already in your library.":"Wszystko z „{}” jest już w twojej bibliotece.",
 "Adding {n} new from “{}” ({n} already in your library)…":"Dodawanie nowych z „{2}”: {1} (już w bibliotece: {3})…",
-"Adding {n} new from the folder ({n} already in your library)…":"Dodawanie nowych z folderu: {1} (już w bibliotece: {2})…"
+"Adding {n} new from the folder ({n} already in your library)…":"Dodawanie nowych z folderu: {1} (już w bibliotece: {2})…",
+// ── 2.4.0
+"Filters · {n}":"Filtry · {}"
 }};
 // Dutch. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -10220,7 +10490,18 @@ strings:{
 "That folder couldn’t be read. Try More → Add a folder to pick it instead.":"Die map kon niet worden gelezen. Probeer Meer → Map toevoegen om hem te kiezen.",
 // ── 2.3.1
 "Adding a big folder of comics is much faster, and adding the same folder again only brings in what’s new.":"Een grote map met strips toevoegen gaat veel sneller, en dezelfde map opnieuw toevoegen brengt alleen wat nieuw is.",
-"Everything in that folder is already in your library.":"Alles in die map staat al in je bibliotheek."
+"Everything in that folder is already in your library.":"Alles in die map staat al in je bibliotheek.",
+// ── 2.4.0
+"Stats":"Statistieken",
+"Popular":"Populair",
+"Filters":"Filters",
+"Filters · 1":"Filters · 1",
+"Clear filters":"Filters wissen",
+"Details":"Details",
+"Notes & tags":"Notities en labels",
+"Go to a part of this form":"Naar een deel van dit formulier",
+"Shelves":"Planken",
+"Stand the covers on wooden shelves":"Zet de omslagen op houten planken"
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",
@@ -10366,7 +10647,9 @@ patterns:{
 // ── 2.3.1
 "Everything in “{}” is already in your library.":"Alles in ‘{}’ staat al in je bibliotheek.",
 "Adding {n} new from “{}” ({n} already in your library)…":"{} nieuwe toevoegen uit ‘{}’ ({} al in je bibliotheek)…",
-"Adding {n} new from the folder ({n} already in your library)…":"{} nieuwe toevoegen uit de map ({} al in je bibliotheek)…"
+"Adding {n} new from the folder ({n} already in your library)…":"{} nieuwe toevoegen uit de map ({} al in je bibliotheek)…",
+// ── 2.4.0
+"Filters · {n}":"Filters · {}"
 }};
 {
 const $=id=>document.getElementById(id);
@@ -10593,7 +10876,8 @@ const colorOf=b=>CLOTH[hash((b.title||'')+(b.author||''))%CLOTH.length];
 const COVERS=new Map();
 const coverKey=(t,a)=>(entKey(normT(t||''))+'--'+entKey(splitAuthors(a||'')[0]||'')).slice(0,180);
 const coverOf=b=>b.cover||(COVERS.get(coverKey(b.title,b.author))||{}).asset||'';
-const coverHTML=(b,cls='',lookup=true)=>{const cid=lookup?coverOf(b):b.cover;return `<div class="cv ${cls}" style="--c:${colorOf(b)}">${cid&&/^[\w-]{8,64}$/.test(cid)?`<img src="/_blob/${esc(cid)}" alt="" loading="lazy" data-fb>`:''}<span class="ct">${esc(b.title)}</span><span class="ca">${esc(b.author)}</span></div>`};
+const coverHTML=(b,cls='',lookup=true)=>{const cid=lookup?coverOf(b):b.cover;const t=String(b.title||''),lw=Math.max(0,...t.split(/\s+/).map(w=>w.length)),fit=lw>=10||t.length>42?' tlong':'';
+ return `<div class="cv ${cls} cs${hash(t+'|')%3}${fit}" style="--c:${colorOf(b)}">${cid&&/^[\w-]{8,64}$/.test(cid)?`<img src="/_blob/${esc(cid)}" alt="" loading="lazy" data-fb>`:''}<span class="ct">${esc(b.title)}</span><span class="ca">${esc(b.author)}</span></div>`};
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.hasAttribute('data-fb'))t.remove()},true);
 const FMT_D=new Intl.DateTimeFormat(I18N.locale,{month:'short',day:'numeric',year:'numeric'}),fmtDC=new Map();
 const fmtD=d=>{if(!d)return '';let r=fmtDC.get(d);if(r!==undefined)return r;const x=new Date(d+(d.length===10?'T12:00':''));r=isNaN(x)?'':FMT_D.format(x);if(fmtDC.size>20000)fmtDC.clear();fmtDC.set(d,r);return r};
@@ -10646,9 +10930,12 @@ async function registerCover(b,src){
 async function drop(id){
  if(col){await col.doc(id).delete()} else {books.delete(id);local.save();render()}
 }
+// the line about saving: problems at the top of the books; the routine "saved" note quietly under them
+function setNotice(t){const n=$('notice'),ok=/^(Saved|Demo:)/.test(t||'');n.textContent=t;n.classList.toggle('ok',ok);
+ const w=n.parentNode;if(ok)w.appendChild(n);else if(w.firstElementChild!==n)w.prepend(n)}
 function useLocal(msg){
  col=null;booted=true;const saved=local.load();books=new Map(Object.entries(saved));setTimeout(autoMeta,1500);setTimeout(fillGenres,2500);setTimeout(tidyExistingAuthors,1200);setTimeout(tidyGenres,1800);setTimeout(tidySeries,2200);
- $('notice').textContent=msg;render();
+ setNotice(msg);render();
 }
 
 /* ---------- render ---------- */
@@ -10688,10 +10975,12 @@ function view(){
   year:(a,b)=>(b.year||0)-(a.year||0),rating:(a,b)=>(b.rating||-1)-(a.rating||-1)||a.title.localeCompare(b.title),ratingAsc:(a,b)=>(a.rating||9)-(b.rating||9)||a.title.localeCompare(b.title),pages:(a,b)=>(b.pages||0)-(a.pages||0),finished:(a,b)=>String(b.finished||'').localeCompare(String(a.finished||''))||a.title.localeCompare(b.title),added:(a,b)=>String(b.added).localeCompare(String(a.added))};
  return list.sort(by[s]||by.added);
 }
-let bview='list',gsize='m';try{bview=localStorage.getItem(LS+'-bview')||'list';gsize=localStorage.getItem(LS+'-gsize')||'m'}catch(e){}
+let bview='list',gsize='m',shelves=false;try{bview=localStorage.getItem(LS+'-bview')||'list';gsize=localStorage.getItem(LS+'-gsize')||'m';shelves=localStorage.getItem(LS+'-shelves')==='1'}catch(e){}
 function renderGrid(list){
  const g=$('bgrid'),grid=bview==='grid';
  g.hidden=!grid;$('rows').closest('table').hidden=grid;$('gSize').hidden=!grid;g.dataset.gs=gsize;
+ // Shelves: the covers stand on wooden shelves, a row at a time
+ $('shelfTog').hidden=!grid;$('shelfTog').setAttribute('aria-pressed',String(shelves));g.classList.toggle('shelves',shelves);
  document.querySelectorAll('[data-bv]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bv===bview)));
  document.querySelectorAll('[data-gs]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gs===gsize)));
  if(!grid){g.innerHTML='';drawSerBar();return}
@@ -10700,7 +10989,8 @@ function renderGrid(list){
 }
 document.querySelector('.bookspg .tools').addEventListener('click',e=>{
  const v=e.target.closest('[data-bv]');if(v){bview=v.dataset.bv;try{localStorage.setItem(comicPlace()?LS+'-bview-comic':LS+'-bview',bview)}catch(err){}render();return}
- const z=e.target.closest('[data-gs]');if(z){gsize=z.dataset.gs;try{localStorage.setItem(LS+'-gsize',gsize)}catch(err){}renderGrid(view())}});
+ const z=e.target.closest('[data-gs]');if(z){gsize=z.dataset.gs;try{localStorage.setItem(LS+'-gsize',gsize)}catch(err){}renderGrid(view())}
+ if(e.target.closest('#shelfTog')){shelves=!shelves;try{localStorage.setItem(LS+'-shelves',shelves?'1':'0')}catch(err){}renderGrid(view())}});
 $('bgrid').addEventListener('click',e=>{const st=e.target.closest('[data-stack]');if(st){openComicSeries(st.dataset.stack);return}const c=e.target.closest('.gc');if(!c)return;if(selMode){e.preventDefault();toggleSel(c.dataset.id);return}if(e.target.closest('[data-read]')){e.stopPropagation();openReader(c.dataset.id);return}openBook(c.dataset.id)});
 $('bgrid').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('gc')){e.preventDefault();if(e.target.dataset.stack)openComicSeries(e.target.dataset.stack);else openBook(e.target.dataset.id)}});
 /* big libraries: the list, the grid and the shelf are drawn in chunks; more appear as you scroll to the end */
@@ -10738,7 +11028,10 @@ const rowHTML=b=>`<tr data-id="${esc(b.id)}" tabindex="0"${selMode&&selIds.has(b
   <td class="n">${esc(b.year??'')}</td><td class="n">${b.pages?esc(b.pages.toLocaleString()):b.mins?esc(hm(b.mins)):''}</td><td>${esc(b.location)}</td></tr>`;
 // on the All tab every cover shows how far through it you are: 0% not started, 100% finished
 const pctBadge=(b,cls)=>{if(libTab!=='library')return '';const p=pct(b);
- const k=b.status==='read'?'done':b.status==='dnf'?'stop':p>0?'':'zero';return `<span class="${cls}${k?' '+k:''}">${Math.round(p)}%</span>`};
+ // only what tells you something: a tick when it's finished, how far along when it's started; nothing on the rest
+ if(b.status==='read')return cls==='gpct'?'<span class="gdone" title="Finished" aria-hidden="true">✓</span>':`<span class="${cls} done" title="Finished">✓</span>`;
+ if(b.status==='dnf'||!(p>0)||p>=100)return '';
+ return `<span class="${cls}">${Math.round(p)}%</span>`+(cls==='gpct'?`<span class="gbar"><i style="width:${p.toFixed(1)}%"></i></span>`:'')};
 // Keep reading: the books you last had open in the reader, one tap from where you stopped (All tab only)
 function renderKeep(){const row=$('keepRow');if(!row)return;
  const on=libTab==='library'&&!$('q').value&&!$('fGenre').value&&!$('fTag').value;
@@ -10752,7 +11045,7 @@ const gridHTML=b=>{const p=pct(b),inProg=b.status==='reading'||(p>0&&p<100&&b.st
    <div class="gcw">${selMode?`<input type="checkbox" class="selbox" data-sel tabindex="-1" aria-label="Select ${esc(b.title)}"${selIds.has(b.id)?' checked':''}>`:''}${coverHTML(b,'gcv')}${inProg?`<span class="gpct">${Math.round(p)}%</span><span class="gbar"><i style="width:${p.toFixed(1)}%"></i></span>`:libTab==='library'?pctBadge(b,'gpct'):b.status==='read'?'<span class="gdone" title="Finished" aria-hidden="true">✓</span>':''}${b.file?`<button type="button" class="gread" data-read tabindex="0">${b.file.type==='audio'?'🎧 Listen':'📖 Read'}</button>`:''}</div>
    <div class="gt">${esc(b.title)}</div>${b.series?`<div class="gser" title="${esc(serLabel(b))}">${esc(serLabel(b))}</div>`:''}${b.author?`<div class="ga">${esc(b.author)}</div>`:''}${b.rating?`<span class="stars" role="img" aria-label="${fmtR(b.rating)} out of 5 stars"><span class="srow" style="--s:13px">${starRow(b.rating)}</span></span>`:''}</div>`};
 function render(){
- booksVer++;
+ booksVer++;filtSync();
  // keep the keyboard highlight and focus on the same book through a redraw
  const kfId=document.querySelector('#rows tr.kfocus,#bgrid .gc.kfocus')?.dataset.id,ae=document.activeElement,actId=ae&&ae.closest&&ae.closest('#rows tr[data-id],#bgrid .gc')?.dataset.id;
  if(renderQ){cancelAnimationFrame(renderQ);renderQ=0}
@@ -10849,7 +11142,9 @@ $('pickStart').onclick=()=>{const id=pickCur,b=id&&books.get(id);if(!b)return;$(
 /* ---------- loans that are overdue, or due in the next few days ---------- */
 function renderLoans(){
  const late=[...books.entries()].map(([id,b])=>({id,...b})).filter(b=>b.status==='lent'&&b.lentDue&&loanLate(b)>=-2).sort((a,b)=>a.lentDue.localeCompare(b.lentDue));
- const el=$('loanWarn');el.hidden=!late.length;if(!late.length){el.innerHTML='';return}
+ // on the All tab only, and in red only when a book is more than two weeks late
+ const el=$('loanWarn');el.hidden=!late.length||libTab!=='library';if(el.hidden){el.innerHTML='';return}
+ el.classList.toggle('late',late.some(b=>loanLate(b)>14));
  const over=late.filter(b=>loanLate(b)>0).length;
  el.innerHTML=`<span>${over?`<b>${over} loan${over>1?'s are':' is'} overdue.</b>`:'<b>Due back soon:</b>'}</span>`+late.slice(0,4).map(b=>`<button type="button" class="lnk" data-loan="${esc(b.id)}">${esc(b.title)}</button><span class="hint" style="margin:0">${esc((b.lentTo?b.lentTo+' · ':'')+loanTxt(b).replace(/^Overdue by/,'overdue by').replace(/^Due back/,'due'))}</span>`).join(' ')+(late.length>4?`<a class="lnk" href="#lent">and ${late.length-4} more</a>`:'');
 }
@@ -11269,8 +11564,17 @@ $('rows').addEventListener('keydown',e=>{if(e.key==='Enter'&&!selMode){const r=e
 $('addBtn').onclick=()=>openBook();
 let qT=0;$('q').addEventListener('input',()=>{clearTimeout(qT);if(books.size>1500)qT=setTimeout(render,180);else render()});
 ['fStatus','fGenre','fTag','sort'].forEach(id=>$(id).addEventListener('input',render));
+// genre and tag sit behind a Filters button, which says how many are on (and opens when one is turned on elsewhere,
+// such as by clicking a tag, so you can see why the list is shorter; it stays shut if you close it)
+let filtN=0;
+function filtSync(){const n=[$('fGenre').value,$('fTag').value].filter(Boolean).length;
+ $('filtLbl').textContent=n?(n===1?'Filters · 1':`Filters · ${n}`):'Filters';$('filtBtn').classList.toggle('on',!!n);$('filtClear').hidden=!n;
+ if(n>filtN&&$('fPanel').hidden)filtOpen(true);filtN=n}
+function filtOpen(on){$('fPanel').hidden=!on;$('filtBtn').setAttribute('aria-expanded',String(on))}
+$('filtBtn').addEventListener('click',()=>{filtOpen($('fPanel').hidden);if(!$('fPanel').hidden)$('fGenre').focus()});
+$('filtClear').addEventListener('click',()=>{$('fGenre').value='';$('fTag').value='';render();$('filtBtn').focus();filtOpen(false)});
 // clicking a tag on a book shows every book with that tag
-$('rows').addEventListener('click',e=>{const t=e.target.closest('[data-tag]');if(!t)return;e.stopPropagation();$('fTag').value=t.dataset.tag;if($('fTag').value!==t.dataset.tag){$('fTag').insertAdjacentHTML('beforeend',`<option>${esc(t.dataset.tag)}</option>`);$('fTag').value=t.dataset.tag}render();$('fTag').scrollIntoView({block:'nearest'})},true);
+$('rows').addEventListener('click',e=>{const t=e.target.closest('[data-tag]');if(!t)return;e.stopPropagation();$('fTag').value=t.dataset.tag;filtOpen(true);if($('fTag').value!==t.dataset.tag){$('fTag').insertAdjacentHTML('beforeend',`<option>${esc(t.dataset.tag)}</option>`);$('fTag').value=t.dataset.tag}render();$('fTag').scrollIntoView({block:'nearest'})},true);
 try{const s=localStorage.getItem(LS+'-sort');if(s)$('sort').value=s}catch(e){}
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(render,150)});
 
@@ -11299,6 +11603,11 @@ function toastErr(msg,what,items){const rep=errReport(what,items);console.warn(r
 $('toastBtn').onclick=async()=>{if(actFn){const f=actFn;actFn=null;$('toast').classList.remove('on');f();return}
  const f=undoFn;undoFn=null;$('toast').classList.remove('on');if(f){try{await f();toast('Restored.')}catch(e){toast('Could not undo.')}}};
 
+
+// the book form's parts: buttons at the top jump to Details, Reading or Notes & tags (without touching the page's address)
+$('f').querySelector('.fsecnav').addEventListener('click',e=>{const b=e.target.closest('[data-fsec]');if(!b)return;
+ const h=$(b.dataset.fsec);h.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+ const f=h.nextElementSibling&&h.nextElementSibling.querySelector('input,select,textarea,[tabindex="0"]');if(f)setTimeout(()=>f.focus({preventScroll:true}),350)});
 /* ---------- import / export ---------- */
 function parseCSV(t){
  const rows=[];let row=[],cell='',q=false;
@@ -14538,6 +14847,7 @@ function libPanels(){
  $('serBand').classList.toggle('offpage',!(on&&t==='series'));
  document.querySelector('main.bookspg').classList.toggle('offpage',!on||t==='tbr'||t==='interested'||t==='series'||rd);
 }
+const NAV_GROUPS=[['navDiscG','gsubDisc',['rec','discover','new']],['navStatsG','gsubStats',['cal','years','top','authors','publishers']]],navLast={};
 function route(){
  const h=location.hash,t=h.slice(1),hk=HASH_KIND[t];
  // Books, Comics and Audiobooks: the Library page for that kind
@@ -14555,6 +14865,10 @@ function route(){
  $('navLib').setAttribute('href',!kindOn&&libTab&&libTab!=='library'?'#'+libTab:'#library');
  renderKinds();
  [['navCal','cal'],['navRec','rec'],['navDisc','discover'],['navNew','new'],['navAuth','authors'],['navPub','publishers'],['navYears','years'],['navTop','top']].forEach(([id,v])=>$(id).setAttribute('aria-current',v===view?'page':'false'));
+ // the pages are in groups: Discover (For you, Popular, New releases) and Stats (Calendar, Years, Top 5, Authors,
+ // Publishers); a group's tab opens the page last seen in it, and its pages show as a second row of tabs
+ for(const [g,sub,views] of NAV_GROUPS){const on=views.includes(view);$(sub).hidden=!on;$(g).setAttribute('aria-current',on?'page':'false');
+  if(on){navLast[g]=h;$(g).setAttribute('href',h)}}
  if(view==='top')renderTop();
  if(view==='authors'||view==='publishers'){if(entKind!==view){entKind=view;$('entQ').value='';$('entShow').value=''}renderEnt()}
 }
@@ -14578,7 +14892,7 @@ let libKind='book',kindOn=false;try{libKind=localStorage.getItem(LS+'-kind')||'b
 function setKind(k){if(k===libKind)return false;libKind=k;try{localStorage.setItem(LS+'-kind',k)}catch(e){}return true}
 function renderKinds(){const n={book:0,comic:0,audio:0};for(const b of books.values())n[bookKind(b)]++;
  const several=Object.values(n).filter(Boolean).length>1;kindOn=several;
- $('navComics').hidden=!several||!n.comic;$('navAudio').hidden=!several||!n.audio;$('navLib').textContent=several?'Books':'Library';
+ $('navComics').hidden=!several||!n.comic;$('navAudio').hidden=!several||!n.audio;$('navLib').querySelector('.nl').textContent=several?'Books':'Library';
  // the place you were in has nothing left (its last comic was deleted, say): back to the books
  if(several&&!n[libKind]&&booted){setKind(n.book?'book':n.comic?'comic':'audio');if(curView==='books'&&location.hash!==KIND_HASH[libKind]&&(HASH_KIND[location.hash.slice(1)]||location.hash==='#library'))history.replaceState(null,'',KIND_HASH[libKind])}
  const cur=curView==='books';$('navLib').setAttribute('aria-current',cur&&(!several||libKind==='book')?'page':'false');
@@ -14587,7 +14901,7 @@ function renderTabs(){
  renderKinds();
  const c={};for(const b of books.values())if(!kindOn||!libKind||bookKind(b)===libKind)c[b.status]=(c[b.status]||0)+1;
  c['#series']=seriesGroups().length;
- $('stabs').innerHTML=LTABS.filter(([k,,st])=>!st||c[st]||k===libTab||['reading','tbr','interested','read'].includes(k))
+ $('stabs').innerHTML=LTABS.filter(([k,,st])=>!st||c[st]||k===libTab||['reading','tbr'].includes(k))
   .map(([k,l,st])=>`<a href="${k==='library'&&kindOn?KIND_HASH[libKind]:'#'+k}"${k===libTab?' aria-current="page"':''}>${esc(l)}<span>${st?(c[st]||0):kindOn&&libKind?Object.values(c).reduce((a,x)=>a+x,0)-(c['#series']||0):books.size}</span></a>`).join('');
  const cur=$('stabs').querySelector('[aria-current]');if(cur){const r=$('stabs'),o=cur.offsetLeft-r.offsetLeft;if(o<r.scrollLeft||o+cur.offsetWidth>r.scrollLeft+r.clientWidth)r.scrollLeft=Math.max(0,o-16)}
 }
@@ -17455,13 +17769,13 @@ render();route();
  recsRef=db.doc('meta/recs');recsRef.onSnapshot(d=>{if(d.exists)recs={items:[],dismissed:[],...d.data()};renderRecs()},()=>{});
  for(const k of Object.keys(ENT))db.collection(k).onSnapshot(snap=>{ENT[k].map=new Map(snap.docs.map(x=>[x.id,x.data()]));renderEntAll()},()=>{});
  topRef.onSnapshot(doc=>{setTop(doc.exists?doc.data():{});if(!$('topPage').hidden)renderTop()},()=>{});
- const timer=setTimeout(()=>{$('notice').textContent=books.size?'Showing your saved copy; it may be out of date.':'Your library can’t be reached yet — still trying.'},10000);
+ const timer=setTimeout(()=>{setNotice(books.size?'Showing your saved copy; it may be out of date.':'Your library can’t be reached yet — still trying.')},10000);
  col.onSnapshot(snap=>{
   books=new Map(snap.docs.map(x=>[x.id,x.data()]));
   if(RD.open)setTimeout(rdRemotePos,0);if(AU.open)setTimeout(audRemote,0);
-  if(!snap.metadata.fromCache){clearTimeout(timer);$('notice').textContent=canEdit?'Saved automatically and kept in sync across your devices.':''}
+  if(!snap.metadata.fromCache){clearTimeout(timer);setNotice(canEdit?'Saved automatically and kept in sync across your devices.':'')}
   if(booted)renderSoon();else render();if(!snap.metadata.fromCache&&!booted){booted=true;autoAuthors();autoMeta();setTimeout(fillGenres,2500);setTimeout(tidyExistingAuthors,1200);setTimeout(tidyGenres,1800);setTimeout(tidySeries,2200)}
- },err=>{clearTimeout(timer);$('notice').textContent=err&&err.code==='revoked'?'':'Your library could not be loaded right now.'});
+ },err=>{clearTimeout(timer);setNotice(err&&err.code==='revoked'?'':'Your library could not be loaded right now.')});
 })();
 // a language whose letters the heading font lacks loads Literata as well (after translations start)
 queueMicrotask(()=>{if(I18N.needsFonts)rdLoadFonts()});

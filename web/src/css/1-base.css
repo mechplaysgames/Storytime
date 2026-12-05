@@ -87,8 +87,7 @@ h2{font-size:24px;margin:0 0 12px}
 header.band{padding-bottom:20px}
 .top{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end;justify-content:space-between}
 .sub{color:var(--mut);margin:6px 0 0}
-.stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:20px}
-.stat b{display:block;font:24px/1.1 "Young Serif","Literata",serif}.stat span{color:var(--mut);font-size:14px}
+/* the headline numbers: see 5-look.css */
 button,.btn{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 button.pri{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.spine:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
