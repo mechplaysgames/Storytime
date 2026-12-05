@@ -541,10 +541,17 @@ async def main(url, home):
         await pg.wait_for_selector("#people.on")
         a = {k: v for k, v in (await pg.evaluate(AUDIT)).items() if v}
         check(not a, "the People window passes the accessibility checks (%s)" % json.dumps(a)[:300])
+        # (if the name box is ever emptied behind the test's back, this says by what)
+        await pg.evaluate("""(()=>{const el=document.getElementById('pplName'),d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');window.__pv=[];window.__pl=performance.timeOrigin;
+          Object.defineProperty(el,'value',{get(){return d.get.call(this)},set(v){window.__pv.push([v,new Error().stack.split('\\n').slice(1,5).join(' | ')]);d.set.call(this,v)},configurable:true});
+          el.form.addEventListener('reset',()=>window.__pv.push(['(form reset)','']));el.form.addEventListener('submit',()=>window.__pv.push(['(submit)',d.get.call(el)]))})()""")
         await pg.fill("#pplMe", "Dylan")
         await pg.fill("#pplName", "Sam")
         await pg.fill("#pplEmoji", "🦊")
-        check(await pg.input_value("#pplName") == "Sam", "the new profile's name is in its box before adding it")
+        nv = await pg.input_value("#pplName")
+        check(nv == "Sam", "the new profile's name is in its box before adding it (%r; %s; same page: %s; open: %s; errors: %s)" % (nv,
+              await pg.evaluate("JSON.stringify(window.__pv)"), await pg.evaluate("window.__pl===performance.timeOrigin"),
+              await pg.evaluate("document.getElementById('people').className"), errs[-3:]))
         await pg.click("#pplAddBtn")
         try:
             await pg.wait_for_function("document.querySelectorAll('#pplList .pplrow').length===2", timeout=15000)
