@@ -572,7 +572,13 @@ async def main(url, home):
           Object.defineProperty(el,'value',{get(){return d.get.call(this)},set(v){window.__pv.push([v,new Error().stack.split('\\n').slice(1,5).join(' | ')]);d.set.call(this,v)},configurable:true});
           el.form.addEventListener('reset',()=>window.__pv.push(['(form reset)','']));el.form.addEventListener('submit',()=>window.__pv.push(['(submit)',d.get.call(el)]))})()""")
         await pg.fill("#pplMe", "Dylan")
-        await pg.fill("#pplName", "Sam")
+        # (on a busy test machine the first fill has been seen not to land, with nothing in the page touching the box:
+        # the trace above stays empty; so it's tried again, and the check below still says if it never does)
+        for _ in range(3):
+            await pg.fill("#pplName", "Sam")
+            if await pg.input_value("#pplName") == "Sam":
+                break
+            await pg.wait_for_timeout(500)
         await pg.fill("#pplEmoji", "🦊")
         nv = await pg.input_value("#pplName")
         check(nv == "Sam", "the new profile's name is in its box before adding it (%r; %s; same page: %s; open: %s; errors: %s)" % (nv,
