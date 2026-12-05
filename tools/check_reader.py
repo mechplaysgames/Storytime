@@ -76,6 +76,38 @@ def make_cbz(path, n=25):
                    '<Title>The Night Lamp</Title><Writer>Ada Testwright</Writer><Year>2024</Year><PageCount>%d</PageCount></ComicInfo>' % n)
 
 
+def make_spreads_cbz(path):
+    """12 full-bleed pages: page 3 and 4 are two halves of one picture, page 8 is one wide picture, and the
+    comic's ComicInfo.xml calls page 11 a double page."""
+    from PIL import Image, ImageDraw
+    import random
+
+    def art(w, h, seed):
+        r = random.Random(seed)
+        im = Image.new("RGB", (w, h), (r.randrange(60, 200), r.randrange(60, 200), r.randrange(60, 200)))
+        d = ImageDraw.Draw(im)
+        for _ in range(140):
+            x, y, sz = r.randrange(-50, w), r.randrange(-50, h), r.randrange(20, 160)
+            d.ellipse([x, y, x + sz, y + sz * r.uniform(.5, 2)], fill=(r.randrange(256), r.randrange(256), r.randrange(256)))
+        return im
+    pages = []
+    for i in range(12):
+        if i == 2:
+            whole = art(1200, 900, 99)
+            pages += [whole.crop((0, 0, 600, 900)), whole.crop((600, 0, 1200, 900))]
+        elif i == 3:
+            continue
+        else:
+            pages.append(art(1200 if i == 7 else 600, 900, i))
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_STORED) as z:
+        for i, im in enumerate(pages):
+            b = io.BytesIO()
+            im.save(b, "JPEG", quality=90)
+            z.writestr("%02d.jpg" % i, b.getvalue())
+        z.writestr("ComicInfo.xml", '<?xml version="1.0"?><ComicInfo><Series>Spread Test</Series><Number>1</Number>'
+                   '<Pages><Page Image="0" Type="FrontCover"/><Page Image="10" DoublePage="True"/></Pages></ComicInfo>')
+
+
 def make_pdf(path, n=12):
     from reportlab.lib.pagesizes import A5
     from reportlab.pdfgen import canvas
@@ -556,6 +588,33 @@ async def main(url, files):
             await pg.screenshot(path=os.path.join(SHOTS, "comic.png"))
         await close()
 
+        # ---------- spreads: a picture in two halves stays together, wide pages are known from the start ----------
+        # (the demo's Oz is a comic now, so it's opened from its record rather than from the shelf)
+        await pg.evaluate("""(async()=>{const db=await claude.use('db');const d=(await db.collection('books').get()).docs.find(x=>x.id.endsWith('demo-oz'));openBook(d.id)})()""")
+        await pg.wait_for_selector("#rdAttach", state="attached")
+        await pg.set_input_files("#rdAttach", files["spreads"])
+        await pg.wait_for_function("/Spread Test/.test(document.getElementById('rdFileTxt').textContent)", timeout=20000)
+        await pg.click("#rdOpen")
+        await pg.wait_for_function("/of 12/.test(document.getElementById('rdPageInfo').textContent)", timeout=30000)
+        await pg.evaluate("cvGo(0);0")
+        await pg.wait_for_timeout(1500)
+        seen = []
+        for _ in range(12):
+            seen.append((await info()).replace(" of 12", ""))
+            if seen[-1] == "Page 12":
+                break
+            await pg.keyboard.press("ArrowRight")
+            await pg.wait_for_timeout(450)
+        check(seen == ["Page 1", "Page 2", "Pages 3–4", "Pages 5–6", "Page 7", "Page 8", "Pages 9–10", "Page 11", "Page 12"],
+              "spreads: the two halves of a picture are shown together, a wide page and a page ComicInfo.xml calls a double page get the screen to themselves (%s)" % seen)
+        seam = await pg.evaluate("""(async()=>{const ims=[...document.querySelectorAll('#rdStage .cvp img')];if(!ims.length)return null;
+          const mk=async(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));const im=new Image();im.src=c.toDataURL();await im.decode();return im};
+          const margin=await mk(300,450,x=>{x.fillStyle='#fff';x.fillRect(0,0,300,450);x.fillStyle='#246';x.fillRect(30,30,240,390)});
+          const plain=await mk(300,450,x=>{x.fillStyle='#888';x.fillRect(0,0,300,450)});
+          return [cvSeamOf(margin,margin),cvSeamOf(plain,plain)]})()""")
+        check(seam == [False, False], "pages with margins, or plain edges, are never taken for halves of one picture (%s)" % seam)
+        await close()
+
         # comics in another language: the new settings are translated
         # ---------- PDF ----------
         await attach("demo-ti", files["pdf"])
@@ -769,6 +828,8 @@ if __name__ == "__main__":
     files = {"epub": os.path.join(tmp, "The Lamp.epub"), "cbz": os.path.join(tmp, "Test Comic.cbz"), "pdf": os.path.join(tmp, "Test.pdf")}
     make_epub(files["epub"])
     make_cbz(files["cbz"])
+    files["spreads"] = os.path.join(tmp, "Spread Test.cbz")
+    make_spreads_cbz(files["spreads"])
     make_pdf(files["pdf"])
     if SHOTS:
         os.makedirs(SHOTS, exist_ok=True)

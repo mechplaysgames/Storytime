@@ -19,8 +19,47 @@ const cvFit=()=>['page','width','actual'].includes(RS.cfit)?RS.cfit:'page';
 const cvTrimCache=picCache(48);
 function cvLearn(i,w,h){const cv=RD.cv;if(!cv||!w||!h)return;const was=cv.sizes.get(i);cv.sizes.set(i,{w,h});
  // a wide page found after the spreads were laid out: lay them out again, staying on the same page
- if(cv.mode==='double'&&(!was||(was.w>was.h*1.05)!==(w>h*1.05))&&cvWide(i)){clearTimeout(cv.reflowT);cv.reflowT=setTimeout(()=>cvBuild(true),60)}}
-const cvWide=i=>{const s=RD.cv&&RD.cv.sizes.get(i);return !!s&&s.w>s.h*1.05};
+ if(cv.mode==='double'&&(!was||(was.w>was.h*1.05)!==(w>h*1.05))&&cvWide(i))cvRelayoutSoon()}
+// a double-page spread: a wide picture, or a page the comic's ComicInfo.xml calls one
+const cvWide=i=>{if(RD.doc&&RD.doc.wideHint&&RD.doc.wideHint.has(i))return true;const s=RD.cv&&RD.cv.sizes.get(i);return !!s&&s.w>s.h*1.05};
+// the spreads worked out again (a page turned out wide, or two pages turned out to be one picture), redrawing
+// only if what's on the screen changes
+function cvRelayoutSoon(){const cv=RD.cv;if(!cv)return;clearTimeout(cv.reflowT);cv.reflowT=setTimeout(()=>{if(RD.cv!==cv||cv.mode!=='double')return;
+ const cur=(cv.views[cv.v]||[]).join();cv.views=cvViews();cv.v=cvViewOf(cv.i);if((cv.views[cv.v]||[]).join()!==cur)cvDraw(0)},60)}
+// every page's shape, read from the start of its picture in the background, so spreads are right from the start
+async function cvSurvey(cv){const doc=RD.doc,get=doc.dims?i=>doc.dims(i):doc.size?i=>doc.size(i):null;if(!get)return;
+ const n=Math.min(doc.pageCount,doc.dims?2000:300);let wide=false;
+ for(let i=0;i<n;i++){if(RD.cv!==cv)return;if(cv.sizes.has(i))continue;
+  let d=null;try{d=await get(i)}catch(e){}if(RD.cv!==cv)return;
+  if(d&&d.w&&d.h&&!cv.sizes.has(i)){cv.sizes.set(i,{w:d.w,h:d.h});if(d.w>d.h*1.05)wide=true}
+  if(i%50===49)await new Promise(res=>setTimeout(res,0))}
+ if(wide)cvRelayoutSoon()}
+
+// ---- two halves of one picture: a double-page spread scanned as two pages ----
+// Where one page's edge carries straight on into the next page's edge (the same shapes and colours, row
+// by row), they're kept together as a spread, even when the pairing would otherwise split them.
+const cvLoaded=new Map(); // page → its loaded picture, for the few pages around where you are
+function cvSeamOf(a,b){ // does a's right edge meet b's left edge?
+ if(!a||!b||!a.naturalWidth||!b.naturalWidth)return false;
+ // the same shape (halves of one picture are)
+ if(Math.abs(a.naturalHeight/a.naturalWidth-b.naturalHeight/b.naturalWidth)>.06)return false;
+ const H=180,c=document.createElement('canvas');c.width=8;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});
+ const sa=Math.max(1,a.naturalWidth*.006),sb=Math.max(1,b.naturalWidth*.006);
+ try{x.drawImage(a,a.naturalWidth-sa*4,0,sa*4,a.naturalHeight,0,0,4,H);x.drawImage(b,0,0,sb*4,b.naturalHeight,4,0,4,H)}catch(e){return false}
+ let d;try{d=x.getImageData(0,0,8,H).data}catch(e){return false}
+ const L=(col,y)=>{const p=(y*8+col)*4;return (d[p]*3+d[p+1]*6+d[p+2])/10};
+ let cross=0,inner=0,ma=0,mb=0;const A=[],B=[];
+ for(let y=0;y<H;y++){const ea=L(3,y),eb=L(4,y);A.push(ea);B.push(eb);ma+=ea;mb+=eb;cross+=Math.abs(ea-eb);inner+=(Math.abs(L(2,y)-ea)+Math.abs(eb-L(5,y)))/2}
+ ma/=H;mb/=H;cross/=H;inner/=H;let va=0,vb=0,cov=0;for(let y=0;y<H;y++){va+=(A[y]-ma)**2;vb+=(B[y]-mb)**2;cov+=(A[y]-ma)*(B[y]-mb)}
+ const sdA=Math.sqrt(va/H),sdB=Math.sqrt(vb/H);
+ // a plain edge (a margin) is the edge of a page, not the middle of a picture
+ if(sdA<14||sdB<14)return false;
+ const corr=cov/Math.sqrt(va*vb);
+ return corr>.88&&cross<Math.max(12,inner*2)}
+function cvCheckSeams(i){const cv=RD.cv;if(!cv||cv.mode!=='double')return;if(!cv.seams)cv.seams=new Map();
+ for(const k of [i-1,i]){if(k<0||cv.seams.has(k))continue;const a=cvLoaded.get(RD.id+':'+k),b=cvLoaded.get(RD.id+':'+(k+1));if(!a||!b)continue;
+  // manga: the later page is drawn on the left
+  const yes=cvRTL()?cvSeamOf(b,a):cvSeamOf(a,b);cv.seams.set(k,yes);if(yes)cvRelayoutSoon()}}
 async function cvURL(i){const doc=RD.doc;let u=await doc.url(i);
  if(RS.ctrim&&!doc.textOK){const c=cvTrimCache.get(RD.id+':'+i);if(c)return c.url;try{const t=await cvTrimmed(u);if(t){cvTrimCache.set(RD.id+':'+i,{url:t});u=t}}catch(e){}}
  return u}
@@ -43,26 +82,31 @@ async function cvTrimmed(src){
 // load a page in the background: the picture is ready and its size known before you get there
 const cvWarm=new Set();
 function cvPreload(i){const cv=RD.cv;if(!cv||i<0||i>=RD.doc.pageCount||cvWarm.has(RD.id+':'+i))return;cvWarm.add(RD.id+':'+i);
- cvURL(i).then(u=>{const im=new Image();im.src=u;return im.decode().then(()=>cvLearn(i,im.naturalWidth,im.naturalHeight))}).catch(()=>{}).finally(()=>setTimeout(()=>cvWarm.delete(RD.id+':'+i),30000))}
+ cvURL(i).then(u=>{const im=new Image();im.src=u;return im.decode().then(()=>{cvLearn(i,im.naturalWidth,im.naturalHeight);
+   const key=RD.id+':'+i;cvLoaded.delete(key);cvLoaded.set(key,im);while(cvLoaded.size>16)cvLoaded.delete(cvLoaded.keys().next().value);cvCheckSeams(i)})}).catch(()=>{}).finally(()=>setTimeout(()=>cvWarm.delete(RD.id+':'+i),30000))}
 
 // ---- spreads ----
 function cvViews(){const n=RD.doc.pageCount,V=[];
  if(RD.cv.mode!=='double'){for(let i=0;i<n;i++)V.push([i]);return V}
  let i=0;if(cvCoverAlone()&&n>1){V.push([0]);i=1}
- while(i<n){if(cvWide(i)||i===n-1||cvWide(i+1)){V.push([i]);i++}else{V.push([i,i+1]);i+=2}}
+ const seam=k=>!!(RD.cv.seams&&RD.cv.seams.get(k));
+ // a page whose next one is the other half of its picture is left on its own when pairing it would split them
+ while(i<n){if(cvWide(i)||i===n-1||cvWide(i+1)||(seam(i+1)&&!seam(i))){V.push([i]);i++}else{V.push([i,i+1]);i+=2}}
  return V}
 const cvViewOf=i=>{const V=RD.cv.views;for(let k=0;k<V.length;k++)if(V[k].includes(i))return k;return 0};
 
 // ---- opening, drawing, moving ----
 function cvOpen(i){
  const stage=$('rdStage');stage.innerHTML='';$('rdSpine').hidden=true;
+ // another file (or another book): nothing kept from the last one's pages, which share their numbers
+ if(cvOpen.doc!==RD.doc){cvOpen.doc=RD.doc;cvWarm.clear();cvLoaded.clear();cvTrimCache.clear()}
  const el=document.createElement('div');el.className='cvw';el.tabIndex=-1;stage.append(el);
  RD.cv={el,i:Math.max(0,Math.min(RD.doc.pageCount-1,i)),sizes:new Map(),z:1,tx:0,ty:0,views:[],v:0,mode:'',ptrs:new Map()};
  if(RD.doc.fmt==='pdf'&&window.ResizeObserver){RD.cv.ro=new ResizeObserver(()=>cvPlaceAll());RD.cv.ro.observe(el)}
  RD.flow=null;RD.root=null;RD.chText='';RD.chLen=0;RD.busy=false;
  cvWire(el);cvBuild(false);
- // the first pages' sizes, so the first spread is right
- for(let k=0;k<6;k++)cvPreload(RD.cv.i+k);
+ // the first pages' sizes, so the first spread is right, then every page's
+ for(let k=-1;k<6;k++)cvPreload(RD.cv.i+k);cvSurvey(RD.cv);
 }
 function cvClose(){if(RD.cv&&RD.cv.io)RD.cv.io.disconnect();if(RD.cv&&RD.cv.ro)RD.cv.ro.disconnect();RD.cv=null}
 function cvBuild(keep){const cv=RD.cv;if(!cv)return;

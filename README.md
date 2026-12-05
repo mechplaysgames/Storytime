@@ -92,7 +92,7 @@ Attach an EPUB, PDF, comic (CBZ, CBR or CB7) or text file to any book, or just d
 - **Highlights** in four colours, with notes, and an export of them all as Markdown or text.
 - **Look up a word** by selecting it: offline in the desktop apps (an English dictionary of 126,000 words from Open English WordNet), and on Wiktionary for other languages.
 - **Read aloud**, using your computer's voices, with each word highlighted as it's spoken and a sleep timer.
-- **Comics and PDFs** in their own viewer: zoom and pan (zoomed in, the arrow keys and side taps look along the page in reading order, then turn it and stay zoomed in), right-to-left manga, two-page spreads with the cover on its own, a webtoon strip, fit page or width, trimmed scan borders and a grid of page pictures. A PDF's own outline becomes its contents, and PDFs with text can be searched, highlighted and read aloud.
+- **Comics and PDFs** in their own viewer: zoom and pan (zoomed in, the arrow keys and side taps look along the page in reading order, then turn it and stay zoomed in), right-to-left manga, two-page spreads with the cover on its own (wide pages, pages a comic's ComicInfo.xml calls double pages, and pictures scanned in two halves each get the spread to themselves), a webtoon strip, fit page or width, trimmed scan borders and a grid of page pictures. A PDF's own outline becomes its contents, and PDFs with text can be searched, highlighted and read aloud.
 - **Next in the series** is offered at the end of a book.
 - **Auto-scroll**, a choice of which side of the page turns forward, and keyboard shortcuts for everything (press ?).
 - **Time left** in the chapter and the book, based on how fast you read.

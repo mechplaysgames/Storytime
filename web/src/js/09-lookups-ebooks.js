@@ -176,8 +176,33 @@ function openZip(buf,maxTotal=ZIP_MAX_TOTAL){
    if(got>ZIP_MAX_FILE||used>maxTotal){rd.cancel().catch(()=>{});throw new Error(got>ZIP_MAX_FILE?'a file in this ebook is too big':'this ebook unpacks too big')}
    parts.push(value)}
   const out=new Uint8Array(got);let o=0;for(const x of parts){out.set(x,o);o+=x.length}return out;
- }};
+ },
+ // the first bytes of a file (a picture's size is near its start), without unpacking all of it
+ async head(name,max=65536){
+  const k=find(name);if(!k)return null;const f=files.get(k),lo=f.off;if(lo+30>u.length)return null;
+  const start=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),raw=u.subarray(start,start+f.csize);
+  if(f.method===0)return raw.subarray(0,max);
+  if(f.method!==8||typeof DecompressionStream==='undefined')return null;
+  const rd=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),parts=[];let got=0;
+  try{while(got<max){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length}}finally{rd.cancel().catch(()=>{})}
+  const out=new Uint8Array(got);let o=0;for(const x of parts){out.set(x,o);o+=x.length}return out}};
 }
+// a picture's width and height from its first bytes (PNG, JPEG, GIF, WebP, BMP), or null
+function picDims(b){if(!b||b.length<26)return null;const dv=new DataView(b.buffer,b.byteOffset,b.byteLength);
+ if(b[0]===0x89&&b[1]===0x50)return {w:dv.getUint32(16),h:dv.getUint32(20)};
+ if(b[0]===0x47&&b[1]===0x49&&b[2]===0x46)return {w:dv.getUint16(6,true),h:dv.getUint16(8,true)};
+ if(b[0]===0x42&&b[1]===0x4D)return {w:Math.abs(dv.getInt32(18,true)),h:Math.abs(dv.getInt32(22,true))};
+ if(b[0]===0x52&&b[1]===0x49&&b[8]===0x57&&b[9]===0x45&&b.length>=30){const t=String.fromCharCode(b[12],b[13],b[14],b[15]);
+  if(t==='VP8 ')return {w:dv.getUint16(26,true)&0x3fff,h:dv.getUint16(28,true)&0x3fff};
+  if(t==='VP8L'){const v=dv.getUint32(21,true);return {w:(v&0x3fff)+1,h:((v>>14)&0x3fff)+1}}
+  if(t==='VP8X')return {w:1+(b[24]|b[25]<<8|b[26]<<16),h:1+(b[27]|b[28]<<8|b[29]<<16)};return null}
+ if(b[0]===0xFF&&b[1]===0xD8){let p=2;
+  while(p+9<b.length){if(b[p]!==0xFF){p++;continue}const m=b[p+1];if(m===0xFF){p++;continue}
+   if(m===0xD8||m===0x01||(m>=0xD0&&m<=0xD7)){p+=2;continue}
+   const len=dv.getUint16(p+2);
+   if(m>=0xC0&&m<=0xCF&&m!==0xC4&&m!==0xC8&&m!==0xCC)return {h:dv.getUint16(p+5),w:dv.getUint16(p+7)};
+   p+=2+len}}
+ return null}
 // a comic straight from the file on disk: only its table of contents and the pages asked for are read,
 // not the whole file (a folder of big comics would otherwise go through memory twice each)
 async function openZipFile(file){
