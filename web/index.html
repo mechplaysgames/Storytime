@@ -1288,7 +1288,7 @@ a,button,summary,label,.gc,[role=button],[data-id]{-webkit-tap-highlight-color:t
       <div class="mgrp" role="group" aria-labelledby="mg0"><div class="mgh" id="mg0">Add books</div>
        <button type="button" class="mi" id="scanBtn" role="menuitem">Scan barcodes<small>Hold books up to your camera</small></button>
        <button type="button" class="mi" id="importBtn" role="menuitem">Import a list<small>Goodreads, StoryGraph, Calibre, CSV</small></button>
-       <label class="mi" id="ebHead" role="menuitem"><input type="file" id="ebMany" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,.txt,.cbz,.mp3,.m4b,.m4a,audio/mpeg,audio/mp4,application/epub+zip,application/pdf,application/x-mobipocket-ebook,text/plain" multiple hidden>Add ebook files<small>EPUB, PDF, Kindle</small></label>
+       <label class="mi" id="ebHead" role="menuitem"><input type="file" id="ebMany" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,.txt,.cbz,.cbr,.cb7,.mp3,.m4b,.m4a,audio/mpeg,audio/mp4,application/epub+zip,application/pdf,application/x-mobipocket-ebook,text/plain" multiple hidden>Add ebook files<small>EPUB, PDF, Kindle</small></label>
        <label class="mi" id="ebDirMi" role="menuitem"><input type="file" id="ebDir" webkitdirectory multiple hidden>Add a folder<small>Every book, comic and audiobook in it</small></label>
        <button type="button" class="mi" id="opdsBtn" role="menuitem" hidden>Free ebook catalogs<small>Project Gutenberg and your own</small></button>
        <button type="button" class="mi" id="cdbMenu" role="menuitem" hidden>Comic databases<small>Details and covers for comics</small></button>
@@ -1553,7 +1553,7 @@ a,button,summary,label,.gc,[role=button],[data-id]{-webkit-tap-highlight-color:t
  </div>
  <div class="rdrow" id="rdRow" hidden><div><b id="rdRowH">Read in Storytime</b><p class="hint" id="rdFileTxt"></p></div>
   <button type="button" class="pri" id="rdOpen">📖 Read</button>
-  <label class="lnk" id="rdAttachL" style="cursor:pointer">Attach file<input type="file" id="rdAttach" accept=".epub,.txt,.cbz,.pdf,.mp3,.m4b,.m4a,application/epub+zip,text/plain,application/pdf,application/vnd.comicbook+zip,audio/mpeg,audio/mp4" hidden></label>
+  <label class="lnk" id="rdAttachL" style="cursor:pointer">Attach file<input type="file" id="rdAttach" accept=".epub,.txt,.cbz,.cbr,.cb7,.pdf,.mp3,.m4b,.m4a,application/epub+zip,text/plain,application/pdf,application/vnd.comicbook+zip,audio/mpeg,audio/mp4" hidden></label>
   <button type="button" class="lnk" id="rdRemove">Remove file</button></div>
  <div class="row">
   <button type="button" id="delBtn" hidden>Remove from library</button>
@@ -1957,7 +1957,7 @@ a,button,summary,label,.gc,[role=button],[data-id]{-webkit-tap-highlight-color:t
  <div class="row"><span class="hint" id="dayMsg"></span><button type="button" id="dayClose" style="margin-left:auto">Close</button></div>
 </div></div>
 
-<div class="dropzone" id="dropzone" hidden><div>Drop ebooks, comics, audiobooks or a whole folder to add them<br><span>EPUB · TXT · PDF · CBZ · Kindle · MP3 · M4B · or cover images: JPG · PNG</span></div></div>
+<div class="dropzone" id="dropzone" hidden><div>Drop ebooks, comics, audiobooks or a whole folder to add them<br><span>EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · or cover images: JPG · PNG</span></div></div>
 
 <div class="dragbar" aria-hidden="true"></div>
 <div class="aud" id="aud" hidden role="dialog" aria-modal="true" aria-labelledby="audTitle">
@@ -13099,7 +13099,21 @@ $('webUse').onclick=()=>{
 };
 
 /* ---------- ebook files: read the metadata inside EPUB, PDF and Kindle files ---------- */
-const EB_RE=/\.(epub|pdf|mobi|azw3?|prc|txt|cbz|mp3|m4b|m4a)$/i;
+const EB_RE=/\.(epub|pdf|mobi|azw3?|prc|txt|cbz|cbr|cb7|mp3|m4b|m4a)$/i;
+// CBR (RAR) and CB7 (7-Zip) comics: the desktop app turns them into CBZ as they're added (pictures copied as
+// they are), so everything after this only knows CBZ. A "CBR" that's really a ZIP just gets the right name.
+async function asCbz(f){
+ if(!/\.(cbr|cb7)$/i.test(f.name))return f;
+ const head=new Uint8Array(await f.slice(0,4).arrayBuffer());
+ const keep=blob=>{const n=new File([blob],f.name.replace(/\.(cbr|cb7)$/i,'.cbz'),{type:'application/vnd.comicbook+zip',lastModified:f.lastModified});
+  n.stPath=relPath(f).replace(/\.(cbr|cb7)$/i,'.cbz');n.origName=f.name;n.origSize=f.size;return n};
+ if(head[0]===0x50&&head[1]===0x4B)return keep(f);
+ if(!window.__STORYTIME_STANDALONE)throw new Error('CBR and CB7 comics can be added in the Storytime app on your computer.');
+ toast(`Unpacking ${f.name}…`);
+ let r;try{r=await fetch('/api/tocbz',{method:'POST',headers:{'X-Storytime':'1'},body:f})}catch(e){throw new Error('Couldn’t reach Storytime on your computer to unpack it.')}
+ if(!r.ok){let m='';try{m=(await r.json()).error}catch(e){}throw new Error(m||'Couldn’t open this comic.')}
+ return keep(await r.blob());
+}
 // minimal zip reader (EPUBs are zips); inflates with the browser's own DecompressionStream
 // limits for ebook files, which are zip archives: real books stay far below these
 const ZIP_MAX_ENTRIES=20000,ZIP_MAX_FILE=64*1024*1024,ZIP_MAX_TOTAL=512*1024*1024;
@@ -13323,20 +13337,21 @@ async function addReadable(files){
  const done=[],errs=[],why=[];let unreachable=0;
  const bulk=files.length>3;if(bulk)BULK++;
  try{
- for(const [i,f] of files.entries()){
+ for(let [i,f] of files.entries()){
   // a file dragged in from a folder the Flatpak may not open arrives empty
   if(!f.size){unreachable++;why.push(`${fileDesc(f)}: arrived empty (a folder the app can't open?)`);continue}
   toast(files.length>1?`Reading ${i+1} of ${files.length}: ${f.name}`:`Opening ${f.name}…`);
+  try{f=await asCbz(f)}catch(e){errs.push(f.name);why.push(`${fileDesc(f)}: unpacking it: ${errText(e)}`);continue}
   let m;try{m=await readEbook(f)}catch(e){errs.push(f.name);why.push(`${fileDesc(f)}: reading it: ${errText(e)}`);continue}
   const sameAuthor=b=>!m.author||!b.author||splitAuthors(b.author).some(a=>splitAuthors(m.author).some(x=>entKey(x)===entKey(a)));
   // an audiobook is its own book on the shelf, next to the ebook or paper copy
   const au=m.kind==='audio',fmtOK=b=>au?b.format==='Audiobook'||(b.file&&b.file.type==='audio'):!(b.file&&b.file.type==='audio')&&b.format!=='Audiobook';
   const hit=[...books.entries()].find(([,b])=>normT(b.title)===normT(m.title)&&sameAuthor(b)&&fmtOK(b));
-  if(hit&&hit[1].file){done.push({id:hit[0],title:hit[1].title,had:true,name:f.name,au});continue}
+  if(hit&&hit[1].file){done.push({id:hit[0],title:hit[1].title,had:true,name:f.origName||f.name,au});continue}
   let file=null;try{file=await uploadBookFile(f)}catch(e){errs.push(`${f.name} (${e&&e.message||'couldn’t be kept'})`);why.push(`${fileDesc(f)}: keeping it: ${errText(e)}`);continue}
-  if(hit){const [id,b]=hit;await put(id,clean({...b,file,pos:null,format:b.format||(au?'Audiobook':'E-book'),...(au&&m.mins&&!b.mins?{mode:'time',mins:m.mins}:{})}));done.push({id,title:b.title,attached:true,name:f.name,au});continue}
+  if(hit){const [id,b]=hit;await put(id,clean({...b,file,pos:null,format:b.format||(au?'Audiobook':'E-book'),...(au&&m.mins&&!b.mins?{mode:'time',mins:m.mins}:{})}));done.push({id,title:b.title,attached:true,name:f.origName||f.name,au});continue}
   let cover='';if(m.cover&&assets){try{cover=(await assets.upload(await toCoverBlob(m.cover),{type:'image/jpeg'})).id}catch(e){}}
-  const id=newId();await put(id,clean({...Object.fromEntries(EB_FIELDS.map(k=>[k,m[k]])),...(au?{format:'Audiobook',mode:'time',mins:m.mins||null}:{format:m.kind==='comic'?'Comic':'E-book'}),status:'unread',cover,file}));done.push({id,title:m.title,added:true,name:f.name,au});
+  const id=newId();await put(id,clean({...Object.fromEntries(EB_FIELDS.map(k=>[k,m[k]])),...(au?{format:'Audiobook',mode:'time',mins:m.mins||null}:{format:m.kind==='comic'?'Comic':'E-book'}),status:'unread',cover,file}));done.push({id,title:m.title,added:true,name:f.origName||f.name,au});
   if(m.kind==='comic')cdbAuto(id);
   if(col&&!bulk)await new Promise(r=>setTimeout(r,150));
  }
@@ -15834,7 +15849,7 @@ function rdSaveSettings(){try{localStorage.setItem(LS+'-reader',JSON.stringify(R
 let rdRef=null;
 
 // files: EPUB or plain text, kept with the book
-const fileKind=(f)=>/\.(mp3|m4b|m4a)$/i.test(f.name)||/^audio\/(mpeg|mp3|mp4|x-m4a|x-m4b|aac)/.test(f.type)?'audio':/\.epub$/i.test(f.name)||f.type==='application/epub+zip'?'epub':/\.cbz$/i.test(f.name)||/comicbook\+zip|x-cbz/.test(f.type)?'cbz':
+const fileKind=(f)=>/\.(mp3|m4b|m4a)$/i.test(f.name)||/^audio\/(mpeg|mp3|mp4|x-m4a|x-m4b|aac)/.test(f.type)?'audio':/\.epub$/i.test(f.name)||f.type==='application/epub+zip'?'epub':/\.(cbz|cbr|cb7)$/i.test(f.name)||/comicbook\+zip|x-cbz/.test(f.type)?'cbz':
  /\.pdf$/i.test(f.name)||f.type==='application/pdf'?'pdf':(/\.txt$/i.test(f.name)||f.type==='text/plain'?'txt':null);
 const FILE_KIND_NAME={epub:'EPUB',txt:'Text',cbz:'Comic',pdf:'PDF',audio:'Audiobook'};
 // Claude's file storage takes text but not EPUB, so an EPUB is stored as base64 text
@@ -15863,7 +15878,8 @@ async function uploadBookFile(f){
   blob=new Blob([txt],{type:'text/plain'})}
  let up;try{try{up=await assets.upload(blob,{type})}catch(e){if(!retry)throw e;up=await assets.upload(await retry(),{type})}}
  catch(e){const err=new Error(e&&e.code==='too_large'?'That file is too big to keep here.':e&&e.code==='quota_or_state'?'Storage for this library is full.':'Couldn’t keep that file here'+(e&&e.code?` (${e.code})`:'')+'.');err.cause=e;throw err}
- return {id:up.id,type:t,name:keptName(f.name),size:f.size};
+ // a CBR or CB7 made into a CBZ is remembered by its own name and size, so adding it again finds it
+ return {id:up.id,type:t,name:keptName(f.origName||f.name),size:f.origSize||f.size};
 }
 // the stored bytes, unpacked if they were stored as base64 text
 async function bookFileBytes(file){
@@ -16808,16 +16824,16 @@ let pendingFile=null;
 function rdDrawRow(){
  const b=editing&&books.get(editing),f=(b&&b.file)||pendingFile;
  $('rdRow').hidden=!canEdit&&!f;
- $('rdFileTxt').textContent=f?`${stripName(f.name||'')||'Book file'} · ${FILE_KIND_NAME[f.type]||'Text'} · ${(f.size/1048576).toFixed(1)} MB`:'Attach an EPUB, PDF, comic (CBZ) or text file to read this book here, or an audiobook (MP3, M4B) to listen.';
+ $('rdFileTxt').textContent=f?`${stripName(f.name||'')||'Book file'} · ${FILE_KIND_NAME[f.type]||'Text'} · ${(f.size/1048576).toFixed(1)} MB`:'Attach an EPUB, PDF, comic (CBZ, CBR, CB7) or text file to read this book here, or an audiobook (MP3, M4B) to listen.';
  const au=!!f&&f.type==='audio';$('rdOpen').textContent=au?'🎧 Listen':'📖 Read';$('rdRowH').textContent=au?'Listen in Storytime':'Read in Storytime';
  $('rdOpen').hidden=!(b&&b.file);$('rdRemove').hidden=!f||!canEdit;$('rdAttachL').hidden=!canEdit;
  $('rdAttachL').firstChild.textContent=f?'Replace file':'Attach file';
 }
 $('rdOpen').onclick=()=>{const id=editing;closeBook();openReader(id)};
-$('rdAttach').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
- if(!fileKind(f)){toast('Storytime can read EPUB, PDF, comic (CBZ) and text (.txt) files, and play MP3 and M4B audiobooks.');return}
+$('rdAttach').addEventListener('change',async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;
+ if(!fileKind(f)){toast('Storytime can read EPUB, PDF, comic (CBZ, CBR, CB7) and text (.txt) files, and play MP3 and M4B audiobooks.');return}
  $('rdFileTxt').textContent='Uploading '+f.name+'…';
- try{const rec=await uploadBookFile(f);if(!rec)throw new Error('Couldn’t keep that file here.');
+ try{f=await asCbz(f);const rec=await uploadBookFile(f);if(!rec)throw new Error('Couldn’t keep that file here.');
   if(editing&&books.get(editing)){const b=books.get(editing),au=rec.type==='audio';
    // an audiobook file makes the book an audiobook, its progress counted in time (its length is learned when it first plays)
    await put(editing,clean({...b,file:rec,pos:null,apos:0,...(au?{format:'Audiobook',mode:'time'}:{})}));toast(au?'File attached — you can listen to it now.':'File attached — you can read it now.')}else{pendingFile=rec;if(rec.type==='audio'){$('format').value='Audiobook'}}

@@ -84,7 +84,7 @@ Each download's SHA-256 checksum is in `SHA256SUMS.txt` on the release page.
 ![The Authors page, under Stats, in the Forest theme](docs/authors.png)
 
 ### Built-in e-reader
-Attach an EPUB, PDF, comic (CBZ) or text file to any book, or just drop the file onto the app, and read it right there. Drop a whole folder (or use More → **Add a folder**) to add everything in it at once; comics in a series folder like `Saga (2012)/` take their series from it.
+Attach an EPUB, PDF, comic (CBZ, CBR or CB7) or text file to any book, or just drop the file onto the app, and read it right there. Drop a whole folder (or use More → **Add a folder**) to add everything in it at once; comics in a series folder like `Saga (2012)/` take their series from it.
 
 - **Text:** ten fonts, including OpenDyslexic, plus size, line spacing, margins, justification, hyphenation and paragraph style.
 - **Layout:** one page, two pages side by side, or continuous scroll, with paper, sepia, gray or night page colours and a brightness control.
@@ -99,7 +99,7 @@ Attach an EPUB, PDF, comic (CBZ) or text file to any book, or just drop the file
 - **Your place is saved** and updates your progress, and time in the reader counts toward your reading calendar and yearly stats. The screen stays on while you read. Read further on another device and the book offers to jump there.
 - **Keep reading:** the books you last had open, at the top of the All tab.
 
-Kindle files can be added to the catalog but not read in the app, and CBR comics aren't supported (CBZ is). DRM-protected books can't be opened. The desktop apps keep book files up to 400 MB (audiobooks up to 2 GB); the web version up to 14 MB.
+Kindle files can be added to the catalog but not read in the app. CBR (RAR) and CB7 (7-Zip) comics are turned into CBZ as they're added, in the desktop apps (the pictures are copied as they are, nothing is lost); password-protected or split archives can't be opened, and the web version takes CBZ only. DRM-protected books can't be opened. The desktop apps keep book files up to 400 MB (audiobooks up to 2 GB); the web version up to 14 MB.
 
 ### Audiobooks (desktop apps)
 Add MP3, M4B or M4A files like ebooks and press **Listen**. The player reads the file's chapters, jumps back 15 seconds or forward 30, plays at 0.75× to 3×, has a sleep timer that can stop at the end of a chapter, and works with headphone and lock-screen buttons. Your place is kept to the second, and the book's progress follows it in time.

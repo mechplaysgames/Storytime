@@ -1014,6 +1014,15 @@ func handler(w http.ResponseWriter, r *http.Request) {
 	if strings.HasPrefix(p, "/api/inbox") && !isLAN(r) && inboxRoute(w, r, p) {
 		return
 	}
+	// a CBR or CB7 comic being added: handed back as a CBZ
+	if p == "/api/tocbz" && r.Method == "POST" {
+		if kidNow(r) {
+			send(w, 403, "application/json", []byte("{}"))
+			return
+		}
+		tocbzRoute(w, r)
+		return
+	}
 	switch {
 	case p == "/api/ping":
 		pingMu.Lock()

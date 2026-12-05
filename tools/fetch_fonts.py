@@ -149,6 +149,14 @@ def main():
     except Exception:  # noqa: BLE001
         od = "OpenDyslexic by Abbie Gonzalez, licensed under the SIL Open Font License 1.1 (https://openfontlicense.org)."
     extra.insert(0, "=" * 72 + "\nOpenDyslexic\n" + "=" * 72 + "\n\n" + od + "\n")
+    # the server's own building blocks (for CBR and CB7 comics), so their licences ship with the apps too
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for name, lic in (("rardecode (RAR comics)", "nwaples/rardecode/v2"), ("xz (7-Zip comics)", "ulikunitz/xz")):
+        try:
+            with open(os.path.join(root, "windows", "vendor", "github.com", lic, "LICENSE"), encoding="utf-8") as f:
+                extra.append("=" * 72 + "\n" + name + "\n" + "=" * 72 + "\n\n" + f.read().strip() + "\n")
+        except OSError:
+            pass
     parts = []
     for fam, folder in LICENSES.items():
         txt = get("https://raw.githubusercontent.com/google/fonts/main/ofl/%s/OFL.txt" % folder).decode("utf-8")

@@ -135,7 +135,21 @@ $('webUse').onclick=()=>{
 };
 
 /* ---------- ebook files: read the metadata inside EPUB, PDF and Kindle files ---------- */
-const EB_RE=/\.(epub|pdf|mobi|azw3?|prc|txt|cbz|mp3|m4b|m4a)$/i;
+const EB_RE=/\.(epub|pdf|mobi|azw3?|prc|txt|cbz|cbr|cb7|mp3|m4b|m4a)$/i;
+// CBR (RAR) and CB7 (7-Zip) comics: the desktop app turns them into CBZ as they're added (pictures copied as
+// they are), so everything after this only knows CBZ. A "CBR" that's really a ZIP just gets the right name.
+async function asCbz(f){
+ if(!/\.(cbr|cb7)$/i.test(f.name))return f;
+ const head=new Uint8Array(await f.slice(0,4).arrayBuffer());
+ const keep=blob=>{const n=new File([blob],f.name.replace(/\.(cbr|cb7)$/i,'.cbz'),{type:'application/vnd.comicbook+zip',lastModified:f.lastModified});
+  n.stPath=relPath(f).replace(/\.(cbr|cb7)$/i,'.cbz');n.origName=f.name;n.origSize=f.size;return n};
+ if(head[0]===0x50&&head[1]===0x4B)return keep(f);
+ if(!window.__STORYTIME_STANDALONE)throw new Error('CBR and CB7 comics can be added in the Storytime app on your computer.');
+ toast(`Unpacking ${f.name}…`);
+ let r;try{r=await fetch('/api/tocbz',{method:'POST',headers:{'X-Storytime':'1'},body:f})}catch(e){throw new Error('Couldn’t reach Storytime on your computer to unpack it.')}
+ if(!r.ok){let m='';try{m=(await r.json()).error}catch(e){}throw new Error(m||'Couldn’t open this comic.')}
+ return keep(await r.blob());
+}
 // minimal zip reader (EPUBs are zips); inflates with the browser's own DecompressionStream
 // limits for ebook files, which are zip archives: real books stay far below these
 const ZIP_MAX_ENTRIES=20000,ZIP_MAX_FILE=64*1024*1024,ZIP_MAX_TOTAL=512*1024*1024;
@@ -359,20 +373,21 @@ async function addReadable(files){
  const done=[],errs=[],why=[];let unreachable=0;
  const bulk=files.length>3;if(bulk)BULK++;
  try{
- for(const [i,f] of files.entries()){
+ for(let [i,f] of files.entries()){
   // a file dragged in from a folder the Flatpak may not open arrives empty
   if(!f.size){unreachable++;why.push(`${fileDesc(f)}: arrived empty (a folder the app can't open?)`);continue}
   toast(files.length>1?`Reading ${i+1} of ${files.length}: ${f.name}`:`Opening ${f.name}…`);
+  try{f=await asCbz(f)}catch(e){errs.push(f.name);why.push(`${fileDesc(f)}: unpacking it: ${errText(e)}`);continue}
   let m;try{m=await readEbook(f)}catch(e){errs.push(f.name);why.push(`${fileDesc(f)}: reading it: ${errText(e)}`);continue}
   const sameAuthor=b=>!m.author||!b.author||splitAuthors(b.author).some(a=>splitAuthors(m.author).some(x=>entKey(x)===entKey(a)));
   // an audiobook is its own book on the shelf, next to the ebook or paper copy
   const au=m.kind==='audio',fmtOK=b=>au?b.format==='Audiobook'||(b.file&&b.file.type==='audio'):!(b.file&&b.file.type==='audio')&&b.format!=='Audiobook';
   const hit=[...books.entries()].find(([,b])=>normT(b.title)===normT(m.title)&&sameAuthor(b)&&fmtOK(b));
-  if(hit&&hit[1].file){done.push({id:hit[0],title:hit[1].title,had:true,name:f.name,au});continue}
+  if(hit&&hit[1].file){done.push({id:hit[0],title:hit[1].title,had:true,name:f.origName||f.name,au});continue}
   let file=null;try{file=await uploadBookFile(f)}catch(e){errs.push(`${f.name} (${e&&e.message||'couldn’t be kept'})`);why.push(`${fileDesc(f)}: keeping it: ${errText(e)}`);continue}
-  if(hit){const [id,b]=hit;await put(id,clean({...b,file,pos:null,format:b.format||(au?'Audiobook':'E-book'),...(au&&m.mins&&!b.mins?{mode:'time',mins:m.mins}:{})}));done.push({id,title:b.title,attached:true,name:f.name,au});continue}
+  if(hit){const [id,b]=hit;await put(id,clean({...b,file,pos:null,format:b.format||(au?'Audiobook':'E-book'),...(au&&m.mins&&!b.mins?{mode:'time',mins:m.mins}:{})}));done.push({id,title:b.title,attached:true,name:f.origName||f.name,au});continue}
   let cover='';if(m.cover&&assets){try{cover=(await assets.upload(await toCoverBlob(m.cover),{type:'image/jpeg'})).id}catch(e){}}
-  const id=newId();await put(id,clean({...Object.fromEntries(EB_FIELDS.map(k=>[k,m[k]])),...(au?{format:'Audiobook',mode:'time',mins:m.mins||null}:{format:m.kind==='comic'?'Comic':'E-book'}),status:'unread',cover,file}));done.push({id,title:m.title,added:true,name:f.name,au});
+  const id=newId();await put(id,clean({...Object.fromEntries(EB_FIELDS.map(k=>[k,m[k]])),...(au?{format:'Audiobook',mode:'time',mins:m.mins||null}:{format:m.kind==='comic'?'Comic':'E-book'}),status:'unread',cover,file}));done.push({id,title:m.title,added:true,name:f.origName||f.name,au});
   if(m.kind==='comic')cdbAuto(id);
   if(col&&!bulk)await new Promise(r=>setTimeout(r,150));
  }

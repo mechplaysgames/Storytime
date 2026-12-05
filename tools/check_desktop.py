@@ -382,12 +382,13 @@ async def main(url, home):
             b = _io.BytesIO()
             im.save(b, "PNG")
             return b.getvalue()
+        # issue 2 is a CBR (RAR) and issue 3 a CB7 (7-Zip): the app turns them into CBZ as they're added
+        from tests.archives import rar4, seven
         made = []
-        for n in (2, 3):
-            fp = os.path.join(cdir, "Saga %03d (2012).cbz" % n)
-            with zipfile.ZipFile(fp, "w", zipfile.ZIP_STORED) as z:
-                for i in range(2):
-                    z.writestr("%02d.png" % i, panel_page(n * 10 + i))
+        for n, ext, make in ((2, "cbr", rar4), (3, "cb7", seven)):
+            fp = os.path.join(cdir, "Saga %03d (2012).%s" % (n, ext))
+            with open(fp, "wb") as f:
+                f.write(make([("%02d.png" % i, panel_page(n * 10 + i)) for i in range(2)]))
             made.append(fp)
         await pg.set_input_files("#ebMany", made)
         await pg.wait_for_function("location.hash==='#comics'", timeout=20000)
@@ -490,7 +491,10 @@ async def main(url, home):
         top = os.path.join(fdir, "My comics")
         os.makedirs(os.path.join(top, "Invincible (2003)"))
         os.makedirs(os.path.join(top, ".hidden"))
-        for n in (1, 2, 10):   # 10 after 2, not after 1
+        # issue 2 is a CBR: kept as a CBZ, and still known as already added when the folder is picked again
+        with open(os.path.join(top, "Invincible (2003)", "2.cbr"), "wb") as f:
+            f.write(rar4([("%02d.png" % i, png(160, 240, 6 + i)) for i in range(2)]))
+        for n in (1, 10):   # 10 after 2, not after 1
             with zipfile.ZipFile(os.path.join(top, "Invincible (2003)", "%d.cbz" % n), "w", zipfile.ZIP_STORED) as z:
                 for i in range(2):
                     z.writestr("%02d.png" % i, png(160, 240, n * 3 + i))

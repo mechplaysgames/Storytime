@@ -74,6 +74,10 @@ def main(server, arch, version, dest):
         icon = f.read()
     with open(os.path.join(ROOT, "LICENSE"), "rb") as f:
         lic = f.read()
+    # the libraries built into the server, with their licences
+    for name, path in (("rardecode", "nwaples/rardecode/v2"), ("xz", "ulikunitz/xz")):
+        with open(os.path.join(ROOT, "windows", "vendor", "github.com", path, "LICENSE"), "rb") as f:
+            lic += b"\n\n" + name.encode() + b" (built into storytime-server):\n\n" + f.read()
     folders = ["", "usr", "usr/bin", "usr/lib", "usr/lib/storytime", "usr/share", "usr/share/applications",
                "usr/share/icons", "usr/share/icons/hicolor", "usr/share/icons/hicolor/256x256",
                "usr/share/icons/hicolor/256x256/apps", "usr/share/doc", "usr/share/doc/storytime"]

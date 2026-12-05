@@ -29,7 +29,7 @@ function rdSaveSettings(){try{localStorage.setItem(LS+'-reader',JSON.stringify(R
 let rdRef=null;
 
 // files: EPUB or plain text, kept with the book
-const fileKind=(f)=>/\.(mp3|m4b|m4a)$/i.test(f.name)||/^audio\/(mpeg|mp3|mp4|x-m4a|x-m4b|aac)/.test(f.type)?'audio':/\.epub$/i.test(f.name)||f.type==='application/epub+zip'?'epub':/\.cbz$/i.test(f.name)||/comicbook\+zip|x-cbz/.test(f.type)?'cbz':
+const fileKind=(f)=>/\.(mp3|m4b|m4a)$/i.test(f.name)||/^audio\/(mpeg|mp3|mp4|x-m4a|x-m4b|aac)/.test(f.type)?'audio':/\.epub$/i.test(f.name)||f.type==='application/epub+zip'?'epub':/\.(cbz|cbr|cb7)$/i.test(f.name)||/comicbook\+zip|x-cbz/.test(f.type)?'cbz':
  /\.pdf$/i.test(f.name)||f.type==='application/pdf'?'pdf':(/\.txt$/i.test(f.name)||f.type==='text/plain'?'txt':null);
 const FILE_KIND_NAME={epub:'EPUB',txt:'Text',cbz:'Comic',pdf:'PDF',audio:'Audiobook'};
 // Claude's file storage takes text but not EPUB, so an EPUB is stored as base64 text
@@ -58,7 +58,8 @@ async function uploadBookFile(f){
   blob=new Blob([txt],{type:'text/plain'})}
  let up;try{try{up=await assets.upload(blob,{type})}catch(e){if(!retry)throw e;up=await assets.upload(await retry(),{type})}}
  catch(e){const err=new Error(e&&e.code==='too_large'?'That file is too big to keep here.':e&&e.code==='quota_or_state'?'Storage for this library is full.':'Couldn’t keep that file here'+(e&&e.code?` (${e.code})`:'')+'.');err.cause=e;throw err}
- return {id:up.id,type:t,name:keptName(f.name),size:f.size};
+ // a CBR or CB7 made into a CBZ is remembered by its own name and size, so adding it again finds it
+ return {id:up.id,type:t,name:keptName(f.origName||f.name),size:f.origSize||f.size};
 }
 // the stored bytes, unpacked if they were stored as base64 text
 async function bookFileBytes(file){
@@ -1003,16 +1004,16 @@ let pendingFile=null;
 function rdDrawRow(){
  const b=editing&&books.get(editing),f=(b&&b.file)||pendingFile;
  $('rdRow').hidden=!canEdit&&!f;
- $('rdFileTxt').textContent=f?`${stripName(f.name||'')||'Book file'} · ${FILE_KIND_NAME[f.type]||'Text'} · ${(f.size/1048576).toFixed(1)} MB`:'Attach an EPUB, PDF, comic (CBZ) or text file to read this book here, or an audiobook (MP3, M4B) to listen.';
+ $('rdFileTxt').textContent=f?`${stripName(f.name||'')||'Book file'} · ${FILE_KIND_NAME[f.type]||'Text'} · ${(f.size/1048576).toFixed(1)} MB`:'Attach an EPUB, PDF, comic (CBZ, CBR, CB7) or text file to read this book here, or an audiobook (MP3, M4B) to listen.';
  const au=!!f&&f.type==='audio';$('rdOpen').textContent=au?'🎧 Listen':'📖 Read';$('rdRowH').textContent=au?'Listen in Storytime':'Read in Storytime';
  $('rdOpen').hidden=!(b&&b.file);$('rdRemove').hidden=!f||!canEdit;$('rdAttachL').hidden=!canEdit;
  $('rdAttachL').firstChild.textContent=f?'Replace file':'Attach file';
 }
 $('rdOpen').onclick=()=>{const id=editing;closeBook();openReader(id)};
-$('rdAttach').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
- if(!fileKind(f)){toast('Storytime can read EPUB, PDF, comic (CBZ) and text (.txt) files, and play MP3 and M4B audiobooks.');return}
+$('rdAttach').addEventListener('change',async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;
+ if(!fileKind(f)){toast('Storytime can read EPUB, PDF, comic (CBZ, CBR, CB7) and text (.txt) files, and play MP3 and M4B audiobooks.');return}
  $('rdFileTxt').textContent='Uploading '+f.name+'…';
- try{const rec=await uploadBookFile(f);if(!rec)throw new Error('Couldn’t keep that file here.');
+ try{f=await asCbz(f);const rec=await uploadBookFile(f);if(!rec)throw new Error('Couldn’t keep that file here.');
   if(editing&&books.get(editing)){const b=books.get(editing),au=rec.type==='audio';
    // an audiobook file makes the book an audiobook, its progress counted in time (its length is learned when it first plays)
    await put(editing,clean({...b,file:rec,pos:null,apos:0,...(au?{format:'Audiobook',mode:'time'}:{})}));toast(au?'File attached — you can listen to it now.':'File attached — you can read it now.')}else{pendingFile=rec;if(rec.type==='audio'){$('format').value='Audiobook'}}

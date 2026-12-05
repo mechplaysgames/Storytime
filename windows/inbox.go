@@ -27,7 +27,7 @@ const inboxDone = "Added to Storytime"
 
 var inboxMu sync.Mutex
 
-var inboxExt = map[string]bool{".epub": true, ".txt": true, ".cbz": true, ".pdf": true, ".mp3": true, ".m4b": true, ".m4a": true}
+var inboxExt = map[string]bool{".epub": true, ".txt": true, ".cbz": true, ".cbr": true, ".cb7": true, ".pdf": true, ".mp3": true, ".m4b": true, ".m4a": true}
 
 func inboxPtr() string { return filepath.Join(dataDir, "inbox-folder") }
 
