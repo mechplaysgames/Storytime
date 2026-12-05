@@ -26,6 +26,12 @@ finish-args:
   - --filesystem=xdg-data/storytime:create
   # backups, exports and Share my year are saved to Downloads
   - --filesystem=xdg-download
+  # books, comics and folders dragged in from anywhere in your home folder or on an external drive can be
+  # read (only read: Storytime keeps its own copy in its library)
+  - --filesystem=home:ro
+  - --filesystem=/run/media:ro
+  - --filesystem=/media:ro
+  - --filesystem=/mnt:ro
   # More → Use away from home → Start Storytime when I log in
   - --filesystem=xdg-config/autostart:create
   # its icon in the tray while it keeps your library reachable with the window closed

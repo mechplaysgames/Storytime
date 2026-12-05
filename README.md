@@ -19,6 +19,7 @@ Get the latest version from **[Releases](https://github.com/mechplaysgames/Story
 | **Linux** (opens in your browser, ~10 MB) | `Storytime-x86_64.AppImage` | FUSE, which is standard on most desktops, including Ubuntu, Fedora, Bazzite and SteamOS desktop mode. |
 | **Linux** (its own window, ~100 MB) | `Storytime-Desktop-x86_64.AppImage` | FUSE. Everything else is built in. |
 | **Linux** (Flatpak) | `Storytime-x86_64.flatpak` | Flatpak, with Flathub added (it fetches the shared runtime the first time). Bazzite and SteamOS have both already. |
+| **Debian, Ubuntu, Chromebook** (opens in your browser, ~9 MB) | `Storytime-amd64.deb` (Intel/AMD) or `Storytime-arm64.deb` (ARM Chromebooks) | Nothing. On a Chromebook, turn on Linux first (Settings → About ChromeOS → Developers). |
 | **Windows 10/11** | `Storytime.exe` | Nothing. It opens in Microsoft Edge, which comes with Windows. |
 | **macOS 11 or later** (its own window, ~200 MB) | `Storytime-Desktop-macOS.dmg` | Nothing. Runs on Apple Silicon and Intel Macs, with its own window and Dock icon. |
 | **macOS 11 or later** (small, ~10 MB) | `Storytime-macOS.dmg` | Nothing. It opens in its own window with Chrome, Edge or Brave, or in Safari. |
@@ -32,7 +33,9 @@ flatpak remote-add --user --no-gpg-verify --if-not-exists storytime https://mech
 flatpak install --user storytime io.github.mechplaysgames.Storytime
 ```
 
-Opening the downloaded `Storytime-x86_64.flatpak` sets up the same updates. The Flatpak uses the same library as the AppImages (`~/.local/share/storytime`). All three Linux versions share one library, so you can switch between them. The small one opens in a browser; the Desktop one is a normal program with its own window and taskbar icon.
+Opening the downloaded `Storytime-x86_64.flatpak` sets up the same updates. The Flatpak uses the same library as the AppImages (`~/.local/share/storytime`). You can drag books, comics and whole folders into it from anywhere in your home folder or on a USB drive; it can only read them there, and keeps its own copy in your library. All the Linux versions share one library, so you can switch between them. The small one opens in a browser; the Desktop one is a normal program with its own window and taskbar icon.
+
+**Debian, Ubuntu and Chromebooks:** double-click the `.deb` (on a Chromebook, it's in the Files app; choose **Install with Linux**), or run `sudo apt install ./Storytime-amd64.deb`. Storytime then appears in your app list and opens in your browser. To update it, install the newer `.deb` the same way; Storytime tells you when there is one.
 
 To add the small one to your app menu, run it once with `--install` (`--uninstall` takes it out again), or use [Gear Lever](https://flathub.org/apps/it.mijorus.gearlever) or AppImageLauncher. Gear Lever can also update Storytime for you, because the AppImage carries its update information.
 
@@ -152,7 +155,7 @@ Requires **Python 3** (for the build tools) and **Go 1.22+**. No internet connec
 ```sh
 python3 tools/fetch_fonts.py fonts   # optional, needs internet: bundle the fonts
 python3 tools/join.py                # web/src → web/index.html (build.sh does this too)
-./build.sh                           # writes dist/Storytime-x86_64.AppImage and dist/Storytime.exe
+./build.sh                           # writes dist/Storytime-x86_64.AppImage, the .debs and dist/Storytime.exe
 ./build.sh mac                       # on a Mac: writes dist/Storytime-macOS.dmg (needs Pillow)
 node --test tests/*.test.mjs         # tests for the page's logic
 python3 -m unittest discover -s tests   # tests for the server (builds it with Go first)
@@ -181,6 +184,7 @@ tools/make_site.py           site/ + the app → the website and live demo (GitH
 tools/make_standalone.py     web/index.html → the desktop page
 tools/make_blank.py          web/index.html → web/blank.html
 tools/mksqfs.py              a small SquashFS writer and AppImage assembler
+tools/make_deb.py            the server → the .deb packages (Debian, Ubuntu, Chromebooks)
 tools/fetch_fonts.py         downloads the fonts and their licences for bundling
 tests/                       automated tests, run on every push
 tools/appimage-runtime-x86_64   the AppImage type 2 runtime

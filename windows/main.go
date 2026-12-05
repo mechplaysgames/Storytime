@@ -525,6 +525,9 @@ var tagRe = regexp.MustCompile(`^v\d{1,3}\.\d{1,3}\.\d{1,3}$`)
 // the Desktop AppImage is Electron around this server
 func plainAppImage() bool { return os.Getenv("STORYTIME_SHELL") == "browser" }
 
+// the .deb (Debian, Ubuntu, Chromebooks): /usr/bin/storytime sets this; apt or a new .deb updates it, not the app
+func debPackage() bool { return os.Getenv("STORYTIME_PACKAGE") == "deb" }
+
 func updAssetName() string {
 	if plainAppImage() {
 		return "Storytime-x86_64.AppImage"

@@ -182,7 +182,7 @@ jobs:
           path: dist/
 
       - name: Checksums
-        run: cd dist && sha256sum $(ls Storytime-x86_64.AppImage Storytime-Desktop-x86_64.AppImage Storytime.exe Storytime-macOS.dmg Storytime-Desktop-macOS.dmg Storytime-x86_64.flatpak 2>/dev/null) > SHA256SUMS.txt
+        run: cd dist && sha256sum $(ls Storytime-x86_64.AppImage Storytime-Desktop-x86_64.AppImage Storytime-amd64.deb Storytime-arm64.deb Storytime.exe Storytime-macOS.dmg Storytime-Desktop-macOS.dmg Storytime-x86_64.flatpak 2>/dev/null) > SHA256SUMS.txt
 
       - name: Attach to the release
         if: github.event_name == 'release' || inputs.tag != ''
@@ -190,7 +190,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
-          files="dist/Storytime-x86_64.AppImage dist/Storytime-x86_64.AppImage.zsync dist/Storytime-Desktop-x86_64.AppImage dist/Storytime.exe dist/SHA256SUMS.txt"
+          files="dist/Storytime-x86_64.AppImage dist/Storytime-x86_64.AppImage.zsync dist/Storytime-Desktop-x86_64.AppImage dist/Storytime-amd64.deb dist/Storytime-arm64.deb dist/Storytime.exe dist/SHA256SUMS.txt"
           if [ -f dist/Storytime-x86_64.flatpak ]; then files="$files dist/Storytime-x86_64.flatpak"; else echo "::warning::No Flatpak this time. Re-run the failed Flatpak job to add it."; fi
           if [ -f dist/Storytime-macOS.dmg ]; then files="$files dist/Storytime-macOS.dmg"; else echo "::warning::No Mac app yet (no Mac machine was free); a second try follows."; fi
           if [ -f dist/Storytime-Desktop-macOS.dmg ]; then files="$files dist/Storytime-Desktop-macOS.dmg"; else echo "::warning::No Mac desktop app yet; a second try follows."; fi

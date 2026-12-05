@@ -539,7 +539,7 @@ func tsIPs() []string {
 }
 
 func canBoot() bool {
-	return runtime.GOOS == "linux" && (os.Getenv("FLATPAK_ID") != "" || os.Getenv("APPIMAGE") != "")
+	return runtime.GOOS == "linux" && (os.Getenv("FLATPAK_ID") != "" || os.Getenv("APPIMAGE") != "" || debPackage())
 }
 
 func awayInfo() map[string]any { // call with awayMu held
@@ -710,6 +710,8 @@ func autostart(on bool) {
 		if plainAppImage() { // no window of its own to hide: the server alone
 			exec = `"` + a + `" --no-window`
 		}
+	} else if debPackage() {
+		exec = "storytime --no-window"
 	}
 	if !on || exec == "" {
 		os.Remove(fp)

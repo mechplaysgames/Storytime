@@ -106,6 +106,19 @@ jobs:
           curl -sf -b "$c" "http://127.0.0.1:47999/" > page.html
           grep -q '<title>Storytime</title>' page.html && ! grep -q fonts.googleapis.com page.html
           kill $pid
+      - name: The .deb installs, starts and serves the library (Debian, Ubuntu, Chromebooks)
+        run: |
+          dpkg-deb -I dist/Storytime-arm64.deb | grep -q 'Architecture: arm64'
+          sudo dpkg -i dist/Storytime-amd64.deb
+          test -f /usr/share/applications/storytime.desktop && test -f /usr/share/icons/hicolor/256x256/apps/storytime.png
+          export HOME="$RUNNER_TEMP/debhome" STORYTIME_PORT=47998; mkdir -p "$HOME"
+          storytime --no-window & pid=$!
+          for i in $(seq 50); do [ -f "$HOME/.local/share/storytime/token" ] && break; sleep 0.2; done
+          c="st_47998=$(cat "$HOME/.local/share/storytime/token")"
+          curl -sf -o /dev/null -b "$c" "http://127.0.0.1:47998/fonts/ui.css"
+          curl -sf -b "$c" "http://127.0.0.1:47998/" | grep -q '<title>Storytime</title>'
+          curl -sf -b "$c" -H 'X-Storytime: 1' "http://127.0.0.1:47998/api/away" | grep -q '"canBoot":true'
+          kill $pid; sudo dpkg -r storytime
 
   desktop:
     # the Linux app with its own window: build it, then open it on a virtual screen and check the library loads

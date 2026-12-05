@@ -117,6 +117,14 @@ if command -v zsyncmake >/dev/null 2>&1; then
   (cd dist && zsyncmake -u Storytime-x86_64.AppImage -o Storytime-x86_64.AppImage.zsync Storytime-x86_64.AppImage)
 fi
 rm -rf "$tmp"
+# .deb packages for Debian, Ubuntu and Chromebooks (Intel and ARM)
+version=$(grep -o "APP_VERSION='[0-9.]*'" web/src/js/18-settings.js | grep -o "[0-9][0-9.]*")
+tmp=$(mktemp -d)
+for arch in amd64 arm64; do
+  (cd windows && GOOS=linux GOARCH=$arch CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o "$tmp/storytime-server-$arch" .)
+  python3 tools/make_deb.py "$tmp/storytime-server-$arch" $arch "$version" dist/Storytime-$arch.deb
+done
+rm -rf "$tmp"
 # Windows exe (cross-compiled)
 (cd windows && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-H=windowsgui -s -w" -o ../dist/Storytime.exe .)
-echo "Built dist/Storytime-x86_64.AppImage and dist/Storytime.exe"
+echo "Built dist/Storytime-x86_64.AppImage, dist/Storytime-amd64.deb, dist/Storytime-arm64.deb and dist/Storytime.exe"
