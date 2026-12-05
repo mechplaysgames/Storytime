@@ -460,6 +460,32 @@ async def main(url, home):
         await pg.click("#cserBack")
         await pg.wait_for_selector("#cserBar[hidden]", state="attached")
 
+        # ---------- live: what one device changes shows on another that's open, within a few seconds ----------
+        pg2 = await br.new_page(viewport={"width": 390, "height": 844}, locale="en-US")
+        await pg2.route("https://**", lambda r: r.abort())
+        await pg2.add_init_script("localStorage.setItem('storytime-lang','en')")
+        await pg2.goto(url)
+        await pg2.wait_for_timeout(2500)
+        doc = "(async()=>{const d=await (await claude.use('db')).doc('books/livebook').get();return d.exists?d.data():null})()"
+        async def until(page, js, want, secs=15):
+            got = None
+            for _ in range(secs * 2):
+                got = await page.evaluate(js)
+                if want(got):
+                    return got
+                await page.wait_for_timeout(500)
+            return got
+        await pg.evaluate("(async()=>{await (await claude.use('db')).doc('books/livebook').set({title:'Seen Elsewhere',author:'A. Live',status:'unread'});await window.__storytimeFlush()})()")
+        got = await until(pg2, doc, lambda g: g is not None)
+        check(got and got.get("title") == "Seen Elsewhere", "a book added on the computer shows on a phone that's open (%s)" % got)
+        check(await until(pg2, "document.body.innerText.includes('Seen Elsewhere')", bool), "…on its shelf, without reloading")
+        await pg2.evaluate("(async()=>{await (await claude.use('db')).doc('books/livebook').update({rating:4});await window.__storytimeFlush()})()")
+        got = await until(pg, doc, lambda g: g and g.get("rating") == 4)
+        check(got and got.get("rating") == 4, "a rating given on the phone shows on the computer (%s)" % got)
+        await pg.evaluate("(async()=>{await (await claude.use('db')).doc('books/livebook').delete();await window.__storytimeFlush()})()")
+        check(await until(pg2, doc, lambda g: g is None) is None, "and a book taken off on the computer goes from the phone")
+        await pg2.close()
+
         # ---------- a whole folder at once ----------
         fdir = tempfile.mkdtemp()
         top = os.path.join(fdir, "My comics")

@@ -62,7 +62,7 @@ Each download's SHA-256 checksum is in `SHA256SUMS.txt` on the release page.
 - **Keyboard shortcuts** for everything common (press ?).
 - **Scan barcodes** with your webcam to add books, one or a whole shelf at a time.
 - **Share my year:** a picture of your year in books, ready to post.
-- **Use it on your phone:** open your library on a phone or tablet on the same Wi-Fi by scanning a QR code (desktop apps).
+- **Use it on your phone:** open your library on a phone or tablet on the same Wi-Fi by scanning a QR code (desktop apps). What you change on one device shows on the others that are open within a few seconds.
 - **Profiles:** a profile for each person in the house, with their own reading, places, ratings and goals over one shared library. Kids' profiles see only the books you choose, and grown-up profiles can have a PIN (desktop apps).
 - **Comics:** their own place, sorted by series and issue, with each series stacked into one cover (and the next issue to read on top), and a **panel view** in the reader that goes one panel at a time. Series, issue and year come from ComicInfo.xml, the file name or the folder it's in, along with the real front cover, and (with a free Comic Vine key or Metron account) the title, writers, publisher, summary and cover looked up for you (desktop apps).
 - **Use away from home:** read and listen on your phone anywhere, through [Tailscale](https://tailscale.com) or your own [DuckDNS](https://www.duckdns.org) address. Storytime gets and renews a free HTTPS certificate from Let's Encrypt itself (desktop apps).

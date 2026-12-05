@@ -507,14 +507,14 @@ test('phone: changes made without Wi-Fi are kept and sent later, with their time
   const posts = [];
   const fetch = async (p, o = {}) => {
     if (!online) throw new TypeError('offline');
-    if (p === '/api/db' && (o.method || 'GET') === 'GET') return { ok: true, json: async () => structuredClone(server) };
+    if (p === '/api/db' && (o.method || 'GET') === 'GET') return { ok: true, headers: { get: () => '0' }, json: async () => structuredClone(server) };
     if (p === '/api/db') { const ops = JSON.parse(o.body); posts.push(...ops); ops.forEach(op => op.op === 'set' ? server[op.path] = op.data : delete server[op.path]); return { ok: true, json: async () => ({}) }; }
     return { ok: true, json: async () => ({}) };
   };
   const boot = () => {
     const events = [], win = { addEventListener() { }, dispatchEvent: e => events.push(e.type) };
     new Function('window', 'location', 'fetch', 'indexedDB', 'addEventListener', 'setInterval', 'document', 'Event', shim)(
-      win, { hostname: '192.168.1.5' }, fetch, indexedDB, () => { }, () => 0, {}, class { constructor(t) { this.type = t; } });
+      win, { hostname: '192.168.1.5' }, fetch, indexedDB, () => { }, () => 0, { hidden: false, addEventListener() { } }, class { constructor(t) { this.type = t; } });
     return { db: win.claude.use('db'), events };
   };
   const sleep = ms => new Promise(r => setTimeout(r, ms));

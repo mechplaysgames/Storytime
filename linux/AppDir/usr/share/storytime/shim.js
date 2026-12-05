@@ -1,12 +1,14 @@
 /* Storytime for Linux: gives the page the same services it has inside Claude,
    backed by the small local server (server.py): storage, images, web lookups, downloads. */
 (() => {
-  const H = { 'X-Storytime': '1' };
+  // each open page has its own name, so the server doesn't send a page back its own changes
+  const PAGE = Math.random().toString(36).slice(2, 12);
+  const H = { 'X-Storytime': '1', 'X-Storytime-Page': PAGE };
   const api = (p, o = {}) => fetch(p, { ...o, headers: { ...H, ...(o.headers || {}) } });
   window.__STORYTIME_STANDALONE = true;
 
   // ---- storage: every document lives at a path; the server writes them to db.json ----
-  let store = null, ready = null, pending = [], flushT = 0;
+  let store = null, ready = null, pending = [], flushT = 0, rev = -1;
   const listeners = new Set();
   // On a phone (opened over the Wi-Fi), the library and any unsent changes are also kept on the phone,
   // so it keeps working when the Wi-Fi drops while Storytime is open: changes wait there and go to the
@@ -29,7 +31,7 @@
   const load = () => ready || (ready = (async () => {
     let j = null;
     let who = false;
-    try { const r = await api('/api/db'); if (r.status === 409) who = true; if (!r.ok) throw 0; j = await r.json(); } catch (e) { j = null; }
+    try { const r = await api('/api/db'); if (r.status === 409) who = true; if (!r.ok) throw 0; j = await r.json(); rev = +(r.headers.get('X-Storytime-Rev') ?? -1); } catch (e) { j = null; }
     if (who) { store = new Map(); pick(); return; }   // this device has to choose who's reading again
     const waiting = PHONE ? (await idb.get('queue' + WHO)) || [] : [];
     if (j) store = new Map(Object.entries(j || {}));
@@ -137,6 +139,42 @@
   };
 
   const user = { id: async () => 'local', canEdit: async () => true, name: async () => '' };
+  // ---- live: what other devices and windows change shows up here within a few seconds ----
+  // Every 4 seconds, while this page is on screen, ask the server what changed since we last looked; it sends
+  // just those entries, as this profile sees them. An entry this page has changed but not sent yet stays as it is
+  // (it goes to the server next, and the newer change wins there). After something bigger than an edit (another
+  // computer's copy arriving through a sync folder, a restored backup, profiles changing) the whole library comes.
+  const take = (docs) => {
+    const mine = new Set(pending.map(o => o.path)); let any = false;
+    for (const [k, v] of Object.entries(docs)) {
+      if (mine.has(k)) continue;
+      const cur = store.has(k) ? JSON.stringify(store.get(k)) : 'null', nv = v == null ? 'null' : JSON.stringify(v);
+      if (cur === nv) continue;
+      if (v == null) store.delete(k); else store.set(k, v);
+      bump(k); any = true;
+    }
+    if (any) { saveSnap(); notify(); }
+  };
+  let liveBusy = false;
+  const live = async () => {
+    if (liveBusy || !store || offline || document.hidden) return;   // (rev -1: opened without the server, so all of it)
+    liveBusy = true;
+    try {
+      const r = await api('/api/changes?since=' + rev + '&page=' + PAGE);
+      if (!r.ok) return;
+      const j = await r.json();
+      if (j.reset) {
+        const r2 = await api('/api/db'); if (!r2.ok) return;
+        const all = await r2.json(), docs = { ...all };
+        for (const k of store.keys()) if (!(k in all)) docs[k] = null;
+        take(docs); rev = +(r2.headers.get('X-Storytime-Rev') ?? j.rev);
+      } else { if (j.docs) take(j.docs); rev = j.rev; }
+    } catch (e) { } finally { liveBusy = false; }
+  };
+  setInterval(live, 4000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) live(); });
+  window.__storytimeLive = live;
+
   const NS = { db, assets, mcp, desktop, user };
   window.claude = { use: async (n) => { if (n === 'db') await load(); return NS[n] || null; } };
 

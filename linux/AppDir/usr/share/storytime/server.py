@@ -404,7 +404,48 @@ def inbox_mark_done(name):
     return 200, {}
 
 
+# ---- live changes: every open page (a phone, another window) asks every few seconds what changed since it
+# last looked, and gets just those entries, as its profile sees them ----
+REV = 0          # goes up with every saved change
+RESET_REV = 0    # the last change that wasn't a plain edit (another computer's copy, a restore, profiles…): pages reload it all
+CHANGES = []     # (rev, entry, page) for the latest edits, oldest first
+CHANGES_MAX = 3000
+_EDITS = None    # while an edit from a page is being saved: [(entry, page)]
+
+
+def view_key(path):
+    # a profile's own copy of an entry (pf/<who>/books/x) is the same entry (books/x) to that person's pages
+    if path.startswith("pf/"):
+        parts = path.split("/", 2)
+        return parts[2] if len(parts) == 3 else path
+    return path
+
+
+def changed(reset=False):
+    """Note a saved change for the pages that are open. Call with the lock held."""
+    global REV, RESET_REV
+    REV += 1
+    if reset or _EDITS is None:
+        RESET_REV = REV
+    else:
+        CHANGES.extend((REV, k, c) for k, c in _EDITS)
+        del CHANGES[:-CHANGES_MAX]
+
+
+def changes_since(since, page, who):
+    """What a page that last saw `since` needs now. Call with the lock held."""
+    if since >= REV:
+        return {"rev": REV}
+    oldest = CHANGES[0][0] if CHANGES else REV + 1
+    if since < RESET_REV or since < oldest - 1:
+        return {"rev": REV, "reset": True}
+    keys = sorted({k for r, k, c in CHANGES if r > since and c != page})
+    v = view(who) if keys else {}
+    return {"rev": REV, "docs": {k: v.get(k) for k in keys}}
+
+
 def save_db():
+    changed()
     tmp = DBFILE + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(DB, f, ensure_ascii=False)
@@ -510,6 +551,7 @@ def fresh():
     if s is not None and s != DB_SIG:
         DB = load_db()
         EXT += 1
+        changed(reset=True)
     merge_conflicts()
 
 
@@ -536,6 +578,7 @@ def switch_library(path):
     LIB_MISSING = ""
     DB = load_db()
     EXT += 1
+    changed(reset=True)
 
 
 def set_library(req):
@@ -1337,7 +1380,19 @@ class H(BaseHTTPRequestHandler):
                 me = self._who()
                 if me is None:
                     return self._send(409, json.dumps({"pick": True}))
-                return self._send(200, json.dumps(view(me), ensure_ascii=False))
+                return self._send(200, json.dumps(view(me), ensure_ascii=False), "application/json", {"X-Storytime-Rev": str(REV)})
+        if p == "/api/changes":
+            q = parse_qs(urlparse(self.path).query)
+            try:
+                since = int((q.get("since") or ["-1"])[0])
+            except ValueError:
+                since = -1
+            with lock:
+                fresh()
+                me = self._who()
+                if me is None:
+                    return self._send(409, json.dumps({"pick": True}))
+                return self._send(200, json.dumps(changes_since(since, (q.get("page") or [""])[0][:40], me), ensure_ascii=False))
         if p == "/api/library":
             with lock:
                 return self._send(200, json.dumps(lib_info()))
@@ -1422,11 +1477,14 @@ class H(BaseHTTPRequestHandler):
                 ops = json.loads(self._body() or b"[]")
             except Exception:
                 return self._send(400, "{}")
+            page = (self.headers.get("X-Storytime-Page") or "")[:40]
+            global _EDITS
             with lock:
                 fresh()  # changes synced in from another computer come first; ours go on top
                 me = self._who()
                 if me is None:
                     return self._send(409, json.dumps({"pick": True}))
+                _EDITS = []
                 for op in ops if isinstance(ops, list) else [ops]:
                     if not isinstance(op, dict):
                         continue
@@ -1442,7 +1500,14 @@ class H(BaseHTTPRequestHandler):
                         elif kind == "set":
                             DB[path] = data
                             stamp(path, False, t)
-                save_db()
+                        else:
+                            continue
+                        _EDITS.append((view_key(path), page))
+                try:
+                    if _EDITS:
+                        save_db()
+                finally:
+                    _EDITS = None
             return self._send(200, "{}")
         if p.startswith("/api/people"):
             try:

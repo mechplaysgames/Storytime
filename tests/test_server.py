@@ -129,6 +129,37 @@ class ServerTest(unittest.TestCase):
         c.close()
         return r.status, out
 
+    def test_live_changes(self):
+        """An open page asks what changed since it last looked, and gets just those entries, not its own."""
+        def post(page, ops):
+            c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+            c.request("POST", "/api/db", body=json.dumps(ops), headers={"Cookie": self.cookie, "X-Storytime": "1",
+                      "Content-Type": "application/json", "X-Storytime-Page": page})
+            r = c.getresponse(); r.read(); c.close()
+            self.assertEqual(r.status, 200)
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        c.request("GET", "/api/db", headers={"Cookie": self.cookie, "X-Storytime": "1"})
+        r = c.getresponse(); r.read(); c.close()
+        start = int(r.getheader("X-Storytime-Rev"))
+        post("phone", [{"op": "set", "path": "books/live1", "data": {"title": "Live one"}}])
+        post("laptop", [{"op": "set", "path": "books/live2", "data": {"title": "Live two"}},
+                        {"op": "delete", "path": "books/live-gone"}])
+        code, out = self.api("GET", "/api/changes?since=%d&page=phone" % start)
+        j = json.loads(out)
+        self.assertEqual(code, 200)
+        self.assertEqual(j["rev"], start + 2)
+        self.assertEqual(j["docs"], {"books/live2": {"title": "Live two"}, "books/live-gone": None})   # not the phone's own
+        j = json.loads(self.api("GET", "/api/changes?since=%d&page=laptop" % start)[1])
+        self.assertEqual(j["docs"], {"books/live1": {"title": "Live one"}})
+        j = json.loads(self.api("GET", "/api/changes?since=%d&page=phone" % (start + 2))[1])
+        self.assertEqual(j, {"rev": start + 2})                       # nothing new
+        self.assertTrue(json.loads(self.api("GET", "/api/changes?since=-1&page=x")[1]).get("reset"))   # too far back: all of it
+        # something bigger than an edit (here, a restored backup or another computer's copy): all of it
+        code, _ = self.api("POST", "/api/backups", {"keep": 7})
+        j = json.loads(self.api("GET", "/api/changes?since=%d&page=phone" % (start + 2))[1])
+        if j["rev"] > start + 2:
+            self.assertTrue(j.get("reset"))
+
     def test_inbox_folder(self):
         box = tempfile.mkdtemp()
         try:

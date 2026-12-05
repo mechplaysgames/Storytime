@@ -91,6 +91,7 @@ func fresh() {
 		db = map[string]json.RawMessage{}
 		loadDB()
 		ext++
+		noteChange(true)
 	}
 	mergeConflicts(false)
 }
@@ -233,6 +234,7 @@ func switchLibrary(path string) {
 	db = map[string]json.RawMessage{}
 	loadDB()
 	ext++
+	noteChange(true)
 }
 
 func copyFile(src, dst string) error {
@@ -726,6 +728,12 @@ func dbPost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	marks, now := syncMarks(db), time.Now().UnixMilli() // when each entry changed here, for merging conflict copies
+	page := r.Header.Get("X-Storytime-Page")
+	if len(page) > 40 {
+		page = page[:40]
+	}
+	edits, editing = nil, true
+	defer func() { edits, editing = nil, false }()
 	for _, op := range ops {
 		ts := now
 		if op.T > 0 && op.T < now {
@@ -742,16 +750,22 @@ func dbPost(w http.ResponseWriter, r *http.Request) {
 			} else if x.Op == "set" {
 				db[x.Path] = x.Data
 				marks[x.Path] = syncMark{ts, 0}
+			} else {
+				continue
 			}
+			edits = append(edits, changeNote{0, viewKey(x.Path), page})
 		}
 	}
-	db[syncKey], _ = json.Marshal(marks)
-	saveDB()
+	if len(edits) > 0 {
+		db[syncKey], _ = json.Marshal(marks)
+		saveDB()
+	}
 	mu.Unlock()
 	send(w, 200, "application/json", []byte("{}"))
 }
 
 func saveDB() {
+	noteChange(false)
 	b, _ := json.Marshal(db)
 	tmp := dbFile + ".tmp"
 	if os.WriteFile(tmp, b, 0o600) == nil {
@@ -1107,8 +1121,11 @@ func handler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		b, _ := json.Marshal(viewFor(me))
+		w.Header().Set("X-Storytime-Rev", strconv.Itoa(rev))
 		mu.Unlock()
 		send(w, 200, "application/json", b)
+	case p == "/api/changes" && r.Method == "GET":
+		changesGet(w, r)
 	case p == "/api/quit" && r.Method == "POST":
 		// a newer copy is taking over; every change is already saved
 		send(w, 200, "application/json", []byte("{}"))
