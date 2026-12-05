@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.1 (not released yet)
+
+- Fixed: on a phone, covers could flicker while you scrolled, as your finger set off the little lift meant for a mouse pointer. The lift is now only for a mouse, and tapping no longer flashes grey over what you tap.
+
 ## 2.4.0 (December 5, 2026)
 
 A calmer, roomier look, with your books first.

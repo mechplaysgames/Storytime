@@ -67,15 +67,21 @@ main.bookspg{padding-top:4px}
 
 /* ---- the cover grid: books, not badges ---- */
 .gcv{border-radius:3px 7px 7px 3px;box-shadow:inset 4px 0 0 rgba(0,0,0,.14),0 1px 2px rgba(0,0,0,.12),0 12px 22px -14px rgba(0,0,0,.55)}
-.gcw{transition:transform .2s ease,filter .2s ease}
-.gc:hover .gcw,.gc:focus-visible .gcw{transform:translateY(-4px)}
-.gc:hover .gcv,.gc:focus-visible .gcv{box-shadow:inset 4px 0 0 rgba(0,0,0,.14),0 2px 4px rgba(0,0,0,.14),0 20px 28px -14px rgba(0,0,0,.6)}
+/* the lift is for a mouse: on a touchscreen a finger sliding over the covers while scrolling would set it off and
+   on again and again, which flickers */
+.gcw{transition:none}
+.gc:focus-visible .gcw{transform:translateY(-4px)}
+@media(hover:hover) and (pointer:fine){
+ .gcw{transition:transform .2s ease}
+ .gc:hover .gcw{transform:translateY(-4px)}
+ .gc:hover .gcv,.gc:focus-visible .gcv{box-shadow:inset 4px 0 0 rgba(0,0,0,.14),0 2px 4px rgba(0,0,0,.14),0 20px 28px -14px rgba(0,0,0,.6)}
+ .gc:hover .gpct{opacity:0}
+}
 .gt{font:15px/1.22 "Young Serif","Literata",serif}
 .bgrid[data-gs=s] .gt{font-size:13px}
 .gpct{top:auto;bottom:10px;right:8px;background:rgba(20,16,12,.8);color:#fff;font-size:11px}
 .gbar{height:5px;background:rgba(0,0,0,.3);border-radius:0 0 7px 3px;overflow:hidden}
 .gdone{width:24px;height:24px;top:7px;right:7px;background:var(--bg);color:var(--ink);border:1.5px solid color-mix(in srgb,var(--ink) 30%,transparent);font-weight:700}
-.gc:hover .gpct,.gc:focus-within .gpct{opacity:0}
 @media(prefers-reduced-motion:reduce){.gcw{transition:none}.gc:hover .gcw,.gc:focus-visible .gcw{transform:none}}
 
 /* ---- crimson is for doing things; ratings and series are gold ---- */
@@ -128,7 +134,8 @@ main.bookspg{padding-top:4px}
   linear-gradient(to bottom,var(--wood2,#a87444),var(--wood,#6e4b2a));box-shadow:0 8px 12px -6px rgba(0,0,0,.45)}
 .bgrid.shelves .gcv{position:relative;z-index:1}
 .bgrid.shelves .gc:hover .gcw,.bgrid.shelves .gc:focus-visible .gcw{transform:none}
-.bgrid.shelves .gc:hover .gcv,.bgrid.shelves .gc:focus-visible .gcv{transform:translateY(-6px);transition:transform .2s ease}
+.bgrid.shelves .gc:focus-visible .gcv{transform:translateY(-6px)}
+@media(hover:hover) and (pointer:fine){.bgrid.shelves .gc:hover .gcv{transform:translateY(-6px);transition:transform .2s ease}}
 .bgrid.shelves .gt{margin-top:12px}
 
 /* ---- the other pages fade in rather than snapping ---- */
@@ -138,3 +145,7 @@ main.bookspg{padding-top:4px}
  .recpage:not([hidden]),.discpage:not([hidden]),#yrPage:not([hidden]),#topPage:not([hidden]),#entPage:not([hidden]){animation:stFade .2s ease backwards}
  @keyframes stFade{from{opacity:0}to{opacity:1}}
 }
+
+/* ---- on a touchscreen: no grey flash over everything that's tapped (a gentle press instead) ---- */
+a,button,summary,label,.gc,[role=button],[data-id]{-webkit-tap-highlight-color:transparent}
+@media(hover:none){.gc:active .gcv{filter:brightness(.92)}.stab a:active,.pagenav a:active,button:active{opacity:.8}}

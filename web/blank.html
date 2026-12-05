@@ -29,7 +29,7 @@
 .bgrid[data-gs=s]{--gw:108px}.bgrid[data-gs=m]{--gw:150px}.bgrid[data-gs=l]{--gw:205px}
 .gc{all:unset;display:grid;gap:7px;align-content:start;cursor:pointer;border-radius:8px;min-width:0}
 .gc:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
-.gcw{position:relative;transition:transform .18s ease}.gc:hover .gcw{transform:translateY(-3px)}
+.gcw{position:relative}
 .gcv{width:100%;box-shadow:inset 4px 0 0 rgba(0,0,0,.16),0 10px 18px -10px rgba(0,0,0,.45),0 2px 4px rgba(0,0,0,.12)}
 .gc.wish .gcv{opacity:.6;filter:saturate(.7)}.gc.dnf .gcv{filter:grayscale(.7)}
 .gpct{position:absolute;top:6px;right:6px;padding:1px 7px;border-radius:99px;background:var(--acc);color:var(--accInk);font:600 11.5px/1.6 "Inter Tight",sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.3)}
@@ -1186,15 +1186,21 @@ main.bookspg{padding-top:4px}
 
 /* ---- the cover grid: books, not badges ---- */
 .gcv{border-radius:3px 7px 7px 3px;box-shadow:inset 4px 0 0 rgba(0,0,0,.14),0 1px 2px rgba(0,0,0,.12),0 12px 22px -14px rgba(0,0,0,.55)}
-.gcw{transition:transform .2s ease,filter .2s ease}
-.gc:hover .gcw,.gc:focus-visible .gcw{transform:translateY(-4px)}
-.gc:hover .gcv,.gc:focus-visible .gcv{box-shadow:inset 4px 0 0 rgba(0,0,0,.14),0 2px 4px rgba(0,0,0,.14),0 20px 28px -14px rgba(0,0,0,.6)}
+/* the lift is for a mouse: on a touchscreen a finger sliding over the covers while scrolling would set it off and
+   on again and again, which flickers */
+.gcw{transition:none}
+.gc:focus-visible .gcw{transform:translateY(-4px)}
+@media(hover:hover) and (pointer:fine){
+ .gcw{transition:transform .2s ease}
+ .gc:hover .gcw{transform:translateY(-4px)}
+ .gc:hover .gcv,.gc:focus-visible .gcv{box-shadow:inset 4px 0 0 rgba(0,0,0,.14),0 2px 4px rgba(0,0,0,.14),0 20px 28px -14px rgba(0,0,0,.6)}
+ .gc:hover .gpct{opacity:0}
+}
 .gt{font:15px/1.22 "Young Serif","Literata",serif}
 .bgrid[data-gs=s] .gt{font-size:13px}
 .gpct{top:auto;bottom:10px;right:8px;background:rgba(20,16,12,.8);color:#fff;font-size:11px}
 .gbar{height:5px;background:rgba(0,0,0,.3);border-radius:0 0 7px 3px;overflow:hidden}
 .gdone{width:24px;height:24px;top:7px;right:7px;background:var(--bg);color:var(--ink);border:1.5px solid color-mix(in srgb,var(--ink) 30%,transparent);font-weight:700}
-.gc:hover .gpct,.gc:focus-within .gpct{opacity:0}
 @media(prefers-reduced-motion:reduce){.gcw{transition:none}.gc:hover .gcw,.gc:focus-visible .gcw{transform:none}}
 
 /* ---- crimson is for doing things; ratings and series are gold ---- */
@@ -1247,7 +1253,8 @@ main.bookspg{padding-top:4px}
   linear-gradient(to bottom,var(--wood2,#a87444),var(--wood,#6e4b2a));box-shadow:0 8px 12px -6px rgba(0,0,0,.45)}
 .bgrid.shelves .gcv{position:relative;z-index:1}
 .bgrid.shelves .gc:hover .gcw,.bgrid.shelves .gc:focus-visible .gcw{transform:none}
-.bgrid.shelves .gc:hover .gcv,.bgrid.shelves .gc:focus-visible .gcv{transform:translateY(-6px);transition:transform .2s ease}
+.bgrid.shelves .gc:focus-visible .gcv{transform:translateY(-6px)}
+@media(hover:hover) and (pointer:fine){.bgrid.shelves .gc:hover .gcv{transform:translateY(-6px);transition:transform .2s ease}}
 .bgrid.shelves .gt{margin-top:12px}
 
 /* ---- the other pages fade in rather than snapping ---- */
@@ -1257,6 +1264,10 @@ main.bookspg{padding-top:4px}
  .recpage:not([hidden]),.discpage:not([hidden]),#yrPage:not([hidden]),#topPage:not([hidden]),#entPage:not([hidden]){animation:stFade .2s ease backwards}
  @keyframes stFade{from{opacity:0}to{opacity:1}}
 }
+
+/* ---- on a touchscreen: no grey flash over everything that's tapped (a gentle press instead) ---- */
+a,button,summary,label,.gc,[role=button],[data-id]{-webkit-tap-highlight-color:transparent}
+@media(hover:none){.gc:active .gcv{filter:brightness(.92)}.stab a:active,.pagenav a:active,button:active{opacity:.8}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
