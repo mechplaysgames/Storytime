@@ -624,7 +624,13 @@ strings:{
 "Notes & tags":"Notities en labels",
 "Go to a part of this form":"Naar een deel van dit formulier",
 "Shelves":"Planken",
-"Stand the covers on wooden shelves":"Zet de omslagen op houten planken"
+"Stand the covers on wooden shelves":"Zet de omslagen op houten planken",
+// ── 2.4.0 news
+"A calmer look with your books first: the numbers at the top are one line, and genre and tag are behind a Filters button that stays in reach as you scroll.":"Een rustiger uiterlijk met je boeken voorop: de cijfers bovenaan staan op één regel, en genre en label zitten achter een knop Filters die binnen bereik blijft als je scrolt.",
+"Five tabs: Library, Comics, Audiobooks, Discover and Stats. On a phone they’re along the bottom.":"Vijf tabbladen: Bibliotheek, Strips, Luisterboeken, Ontdekken en Statistieken. Op een telefoon staan ze onderaan.",
+"Covers show a progress line only on books you’re reading and a tick on finished ones, and books without a picture get a drawn cloth cover.":"Omslagen tonen alleen bij boeken die je leest een voortgangslijn en bij uitgelezen boeken een vinkje, en boeken zonder afbeelding krijgen een getekend linnen omslag.",
+"New: Shelves, in Covers view, stands your books on wooden shelves.":"Nieuw: Planken, in de omslagweergave, zet je boeken op houten planken.",
+"The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"Het boekformulier heeft bovenaan knoppen Details, Lezen en Notities en labels, en Opslaan is altijd in beeld."
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",

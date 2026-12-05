@@ -629,7 +629,13 @@ strings:{
 "Notes & tags":"Notas e etiquetas",
 "Go to a part of this form":"Ir para uma parte deste formulário",
 "Shelves":"Estantes",
-"Stand the covers on wooden shelves":"Pôr as capas em estantes de madeira"
+"Stand the covers on wooden shelves":"Pôr as capas em estantes de madeira",
+// ── 2.4.0 news
+"A calmer look with your books first: the numbers at the top are one line, and genre and tag are behind a Filters button that stays in reach as you scroll.":"Um visual mais calmo, com seus livros em primeiro lugar: os números do topo ficam numa linha, e gênero e etiqueta ficam atrás de um botão Filtros que continua à mão enquanto você rola.",
+"Five tabs: Library, Comics, Audiobooks, Discover and Stats. On a phone they’re along the bottom.":"Cinco abas: Biblioteca, Quadrinhos, Audiolivros, Descobrir e Estatísticas. No celular, ficam embaixo.",
+"Covers show a progress line only on books you’re reading and a tick on finished ones, and books without a picture get a drawn cloth cover.":"As capas mostram uma linha de progresso só nos livros que você está lendo e um visto nos terminados, e livros sem imagem ganham uma capa de tecido desenhada.",
+"New: Shelves, in Covers view, stands your books on wooden shelves.":"Novo: Estantes, na visualização de capas, põe seus livros em estantes de madeira.",
+"The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"O formulário do livro tem no topo os botões Detalhes, Leitura e Notas e etiquetas, e Salvar está sempre à vista."
 },
 patterns:{
 "{n}nd read":"{}ª leitura","{n}rd read":"{}ª leitura","{n}th read":"{}ª leitura","{n}st read":"{}ª leitura","right on pace · {n} to go":"no ritmo certo · faltam {}","{n} short":"faltaram {}","Reading goal for {n}:":"Meta de leitura para {}:","Books to read in {n}":"Livros para ler em {}",

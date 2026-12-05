@@ -624,7 +624,13 @@ strings:{
 "Notes & tags":"Note ed etichette",
 "Go to a part of this form":"Vai a una parte di questo modulo",
 "Shelves":"Scaffali",
-"Stand the covers on wooden shelves":"Metti le copertine su scaffali di legno"
+"Stand the covers on wooden shelves":"Metti le copertine su scaffali di legno",
+// ── 2.4.0 news
+"A calmer look with your books first: the numbers at the top are one line, and genre and tag are behind a Filters button that stays in reach as you scroll.":"Un aspetto più calmo con i tuoi libri in primo piano: i numeri in alto stanno su una riga, e genere ed etichetta sono dietro un pulsante Filtri che resta a portata mentre scorri.",
+"Five tabs: Library, Comics, Audiobooks, Discover and Stats. On a phone they’re along the bottom.":"Cinque schede: Libreria, Fumetti, Audiolibri, Scopri e Statistiche. Sul telefono sono in basso.",
+"Covers show a progress line only on books you’re reading and a tick on finished ones, and books without a picture get a drawn cloth cover.":"Le copertine mostrano una linea di avanzamento solo sui libri che stai leggendo e un segno di spunta su quelli finiti, e i libri senza immagine ricevono una copertina in tela disegnata.",
+"New: Shelves, in Covers view, stands your books on wooden shelves.":"Novità: Scaffali, nella vista Copertine, mette i tuoi libri su scaffali di legno.",
+"The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"La scheda del libro ha in alto i pulsanti Dettagli, Lettura e Note ed etichette, e Salva è sempre visibile."
 },
 patterns:{
 "{n}nd read":"{}ª lettura","{n}rd read":"{}ª lettura","{n}th read":"{}ª lettura","{n}st read":"{}ª lettura","right on pace · {n} to go":"in pari col ritmo · ne mancano {}","{n} short":"ne mancano {}","Reading goal for {n}:":"Obiettivo di lettura per il {}:","Books to read in {n}":"Libri da leggere nel {}",

@@ -105,6 +105,17 @@
   </keywords>
 
   <releases>
+    <release version="2.4.0" date="2026-12-05">
+      <description>
+        <p>A calmer, roomier look, with your books first.</p>
+        <ul>
+          <li>A slimmer top of the page, and genre and tag behind a Filters button</li>
+          <li>Five tabs: Library, Comics, Audiobooks, Discover and Stats, along the bottom on a phone</li>
+          <li>Progress only where it matters on covers, and drawn covers for books without a picture</li>
+          <li>Shelves: stand your covers on wooden shelves</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.3.1" date="2026-12-04">
       <description>
         <p>Big folders, quickly.</p>

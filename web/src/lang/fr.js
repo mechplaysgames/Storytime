@@ -629,7 +629,13 @@ strings:{
 "Notes & tags":"Notes et étiquettes",
 "Go to a part of this form":"Aller à une partie de ce formulaire",
 "Shelves":"Étagères",
-"Stand the covers on wooden shelves":"Poser les couvertures sur des étagères en bois"
+"Stand the covers on wooden shelves":"Poser les couvertures sur des étagères en bois",
+// ── 2.4.0 news
+"A calmer look with your books first: the numbers at the top are one line, and genre and tag are behind a Filters button that stays in reach as you scroll.":"Un style plus calme qui met vos livres en premier : les chiffres du haut tiennent sur une ligne, et le genre et l’étiquette sont derrière un bouton Filtres qui reste à portée quand vous faites défiler.",
+"Five tabs: Library, Comics, Audiobooks, Discover and Stats. On a phone they’re along the bottom.":"Cinq onglets : Bibliothèque, BD, Livres audio, Découvrir et Statistiques. Sur un téléphone, ils sont en bas.",
+"Covers show a progress line only on books you’re reading and a tick on finished ones, and books without a picture get a drawn cloth cover.":"Les couvertures n’affichent une ligne de progression que sur les livres en cours et une coche sur les livres finis, et les livres sans image ont une couverture en toile dessinée.",
+"New: Shelves, in Covers view, stands your books on wooden shelves.":"Nouveau : Étagères, en vue Couvertures, pose vos livres sur des étagères en bois.",
+"The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"La fiche d’un livre a des boutons Détails, Lecture et Notes et étiquettes en haut, et Enregistrer est toujours visible."
 },
 patterns:{
 "{n}nd read":"{}e lecture","{n}rd read":"{}e lecture","{n}th read":"{}e lecture","{n}st read":"{}e lecture","right on pace · {n} to go":"pile dans les temps · encore {}","{n} short":"il en manquait {}","Reading goal for {n}:":"Objectif de lecture pour {} :","Books to read in {n}":"Livres à lire en {}",

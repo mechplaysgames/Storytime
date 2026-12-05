@@ -59,7 +59,7 @@ async function restoreBackup(text){
 }
 
 /* ---------- version ---------- */
-const APP_VERSION='2.3.1';
+const APP_VERSION='2.4.0';
 $('appVer').textContent=APP_VERSION;
 const REPO='mechplaysgames/Storytime';
 const PLATFORM=(()=>{const u=navigator.userAgent;
@@ -120,12 +120,12 @@ if(window.__STORYTIME_STANDALONE&&!window.__STORYTIME_FLATPAK){
 
 // "What's new": shown once, the first time a newer version opens (not on a first install or in the demo),
 // and any time from More → What's new. Keep only the newest version's notes here; the CHANGELOG has the rest.
-const NEWS={v:'2.3.1',items:[
- 'Adding a big folder of comics is much faster, and adding the same folder again only brings in what’s new.',
- 'Comics sort by series and issue number on their own, and each series is one stack in Covers view: open it to see its issues in order, with the next one to read.',
- 'Panel view for comics (▦ in the reader, or V): one panel at a time, zoomed to fill the screen, found in the page by its gutters.',
- 'Dragging the page slider in a comic shows the page you’d land on.',
- 'Add a whole folder at once: drag it onto Storytime, or use More → Add a folder. Comics in a series folder get their series from the folder’s name.',
+const NEWS={v:'2.4.0',items:[
+ 'A calmer look with your books first: the numbers at the top are one line, and genre and tag are behind a Filters button that stays in reach as you scroll.',
+ 'Five tabs: Library, Comics, Audiobooks, Discover and Stats. On a phone they’re along the bottom.',
+ 'Covers show a progress line only on books you’re reading and a tick on finished ones, and books without a picture get a drawn cloth cover.',
+ 'New: Shelves, in Covers view, stands your books on wooden shelves.',
+ 'The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.'
 ]};
 function newsShow(){$('moreMenu').open=false;$('newsSubH').textContent='Storytime '+NEWS.v;
  $('newsList').innerHTML=NEWS.items.map(t=>`<li>${esc(t)}</li>`).join('');$('newsDlg').classList.add('on')}

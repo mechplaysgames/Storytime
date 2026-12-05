@@ -8,7 +8,7 @@ Storytime keeps your whole reading life in one place, on your own computer. Cata
 
 ![A short tour of Storytime: the library, searching, a book's details, the year in books, the calendar, what's new, the library in five languages and the Galaxy theme at night](docs/tour.webp)
 
-![Storytime's Library page as a grid of covers, in the Galaxy theme](docs/library-1.1.png)
+![Storytime's Library page as a grid of covers: the stats on one line, the status tabs, the search and Filters bar, and the covers with ticks on finished books](docs/library.png)
 
 ## Download
 
@@ -64,7 +64,7 @@ Each download's SHA-256 checksum is in `SHA256SUMS.txt` on the release page.
 - **Share my year:** a picture of your year in books, ready to post.
 - **Use it on your phone:** open your library on a phone or tablet on the same Wi-Fi by scanning a QR code (desktop apps).
 - **Profiles:** a profile for each person in the house, with their own reading, places, ratings and goals over one shared library. Kids' profiles see only the books you choose, and grown-up profiles can have a PIN (desktop apps).
-- **Comics:** series, issue and year from ComicInfo.xml or the file name, the real front cover, and (with a free Comic Vine key or Metron account) the title, writers, publisher, summary and cover looked up for you (desktop apps).
+- **Comics:** their own place, sorted by series and issue, with each series stacked into one cover (and the next issue to read on top), and a **panel view** in the reader that goes one panel at a time. Series, issue and year come from ComicInfo.xml, the file name or the folder it's in, along with the real front cover, and (with a free Comic Vine key or Metron account) the title, writers, publisher, summary and cover looked up for you (desktop apps).
 - **Use away from home:** read and listen on your phone anywhere, through [Tailscale](https://tailscale.com) or your own [DuckDNS](https://www.duckdns.org) address. Storytime gets and renews a free HTTPS certificate from Let's Encrypt itself (desktop apps).
 - **One library on two computers:** keep it in a Syncthing, Dropbox, Nextcloud or OneDrive folder (desktop apps). If both computers save at once, Storytime merges the sync app's conflict copy back in, keeping the later change to each book (Syncthing, Dropbox and Nextcloud).
 - **Tags:** your own labels on books, to filter and search by.
@@ -76,9 +76,9 @@ Each download's SHA-256 checksum is in `SHA256SUMS.txt` on the release page.
 - **Series:** see each series in order, what to read next and which books you're missing, and find the rest of a series online.
 - **New releases:** the newest books in every genre, out now or coming soon, live from Google Books and Open Library. Follow your favourite authors to see their new and announced books in one place.
 
-![New releases (under Discover), with books sorted into genres](docs/new-releases.png)
+![Storytime on a phone: the library as covers, and the year in books, with the Library, Discover and Stats tabs along the bottom](docs/phone.png)
 
-![The Authors page in the Galaxy theme](docs/authors.png)
+![The Authors page, under Stats, in the Forest theme](docs/authors.png)
 
 ### Built-in e-reader
 Attach an EPUB, PDF, comic (CBZ) or text file to any book, or just drop the file onto the app, and read it right there. Drop a whole folder (or use More → **Add a folder**) to add everything in it at once; comics in a series folder like `Saga (2012)/` take their series from it.
@@ -110,10 +110,11 @@ Add MP3, M4B or M4A files like ebooks and press **Listen**. The player reads the
 ### Make it yours
 - **Rename** your library to anything you like.
 - **Seven animated themes:** Beach, Forest, Mountains, Volcano, Patio, Campfire and Galaxy, each with day and night scenes. Or keep the plain Classic look.
-- **In English, Spanish, Russian, French, German or Portuguese:** chosen automatically from your computer's language, or under More → Language. More languages are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md#translations).
+- **Shelves:** in Covers view, stand your books on wooden shelves.
+- **In twelve languages:** chosen automatically from your computer's language, or under More → Language. More languages are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md#translations).
 - **Back up or restore** everything in one file.
 
-![The Galaxy theme on the For you page, with the library renamed](docs/theme-galaxy-1.1.png)
+![Covers on Shelves in the Galaxy theme at night](docs/shelves.png)
 
 ### In your language
 

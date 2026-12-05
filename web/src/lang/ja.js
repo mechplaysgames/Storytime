@@ -624,7 +624,13 @@ strings:{
 "Notes & tags":"メモとタグ",
 "Go to a part of this form":"このフォームの各部分へ移動",
 "Shelves":"本棚",
-"Stand the covers on wooden shelves":"表紙を木の本棚に並べる"
+"Stand the covers on wooden shelves":"表紙を木の本棚に並べる",
+// ── 2.4.0 news
+"A calmer look with your books first: the numbers at the top are one line, and genre and tag are behind a Filters button that stays in reach as you scroll.":"本が主役の落ち着いた見た目に:上部の数字は1行にまとまり、ジャンルとタグはスクロールしても手の届く「絞り込み」ボタンの中に。",
+"Five tabs: Library, Comics, Audiobooks, Discover and Stats. On a phone they’re along the bottom.":"タブは5つ:ライブラリ、コミック、オーディオブック、発見、統計。スマホでは画面下に並びます。",
+"Covers show a progress line only on books you’re reading and a tick on finished ones, and books without a picture get a drawn cloth cover.":"表紙には、読んでいる本だけに進み具合の線、読み終えた本にはチェックが付き、画像のない本には布張り風の表紙が描かれます。",
+"New: Shelves, in Covers view, stands your books on wooden shelves.":"新機能:表紙表示の「本棚」で、本を木の本棚に並べられます。",
+"The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"本の入力画面の上に「詳細」「読書」「メモとタグ」のボタンが付き、「保存」はいつも見えます。"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",

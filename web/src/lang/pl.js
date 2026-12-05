@@ -624,7 +624,13 @@ strings:{
 "Notes & tags":"Notatki i tagi",
 "Go to a part of this form":"Przejdź do części tego formularza",
 "Shelves":"Półki",
-"Stand the covers on wooden shelves":"Postaw okładki na drewnianych półkach"
+"Stand the covers on wooden shelves":"Postaw okładki na drewnianych półkach",
+// ── 2.4.0 news
+"A calmer look with your books first: the numbers at the top are one line, and genre and tag are behind a Filters button that stays in reach as you scroll.":"Spokojniejszy wygląd z książkami na pierwszym planie: liczby u góry mieszczą się w jednym wierszu, a gatunek i tag są pod przyciskiem Filtry, który zostaje pod ręką podczas przewijania.",
+"Five tabs: Library, Comics, Audiobooks, Discover and Stats. On a phone they’re along the bottom.":"Pięć kart: Biblioteka, Komiksy, Audiobooki, Odkrywaj i Statystyki. Na telefonie są na dole.",
+"Covers show a progress line only on books you’re reading and a tick on finished ones, and books without a picture get a drawn cloth cover.":"Okładki pokazują pasek postępu tylko przy czytanych książkach i znaczek przy przeczytanych, a książki bez obrazka dostają rysowaną płócienną okładkę.",
+"New: Shelves, in Covers view, stands your books on wooden shelves.":"Nowość: Półki w widoku okładek stawiają twoje książki na drewnianych półkach.",
+"The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"Formularz książki ma u góry przyciski Szczegóły, Czytanie oraz Notatki i tagi, a Zapisz jest zawsze widoczne."
 },
 patterns:{
 "{n}nd read":"{}. czytanie","{n}rd read":"{}. czytanie","{n}th read":"{}. czytanie","{n}st read":"{}. czytanie","right on pace · {n} to go":"zgodnie z tempem · zostało {}","{n} short":"brakuje {}","Reading goal for {n}:":"Cel czytelniczy na {}:","Books to read in {n}":"Książki do przeczytania w {}",

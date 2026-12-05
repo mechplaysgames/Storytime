@@ -629,7 +629,13 @@ strings:{
 "Notes & tags":"Notizen & Schlagwörter",
 "Go to a part of this form":"Zu einem Teil dieses Formulars springen",
 "Shelves":"Regale",
-"Stand the covers on wooden shelves":"Die Cover auf Holzregale stellen"
+"Stand the covers on wooden shelves":"Die Cover auf Holzregale stellen",
+// ── 2.4.0 news
+"A calmer look with your books first: the numbers at the top are one line, and genre and tag are behind a Filters button that stays in reach as you scroll.":"Ein ruhigeres Aussehen mit deinen Büchern zuerst: Die Zahlen oben stehen in einer Zeile, und Genre und Schlagwort sind hinter einem Filter-Knopf, der beim Scrollen erreichbar bleibt.",
+"Five tabs: Library, Comics, Audiobooks, Discover and Stats. On a phone they’re along the bottom.":"Fünf Reiter: Bibliothek, Comics, Hörbücher, Entdecken und Statistik. Auf dem Handy sind sie unten.",
+"Covers show a progress line only on books you’re reading and a tick on finished ones, and books without a picture get a drawn cloth cover.":"Cover zeigen eine Fortschrittslinie nur bei Büchern, die du gerade liest, und ein Häkchen bei beendeten, und Bücher ohne Bild bekommen ein gezeichnetes Leinen-Cover.",
+"New: Shelves, in Covers view, stands your books on wooden shelves.":"Neu: Regale stellt deine Bücher in der Cover-Ansicht auf Holzregale.",
+"The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"Das Buchformular hat oben die Knöpfe Details, Lesen und Notizen & Schlagwörter, und Speichern ist immer zu sehen."
 },
 patterns:{
 "{n}nd read":"{}. Lektüre","{n}rd read":"{}. Lektüre","{n}th read":"{}. Lektüre","{n}st read":"{}. Lektüre","right on pace · {n} to go":"genau im Plan · noch {}","{n} short":"{} zu wenig","Reading goal for {n}:":"Leseziel für {}:","Books to read in {n}":"Bücher, die du {} lesen willst",

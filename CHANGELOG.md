@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.4.0 (not released yet)
+## 2.4.0 (December 5, 2026)
 
 A calmer, roomier look, with your books first.
 

@@ -625,7 +625,13 @@ strings:{
 "Notes & tags":"Заметки и метки",
 "Go to a part of this form":"Перейти к части этой формы",
 "Shelves":"Полки",
-"Stand the covers on wooden shelves":"Поставить обложки на деревянные полки"
+"Stand the covers on wooden shelves":"Поставить обложки на деревянные полки",
+// ── 2.4.0 news
+"A calmer look with your books first: the numbers at the top are one line, and genre and tag are behind a Filters button that stays in reach as you scroll.":"Более спокойный вид, где главное — книги: цифры наверху уместились в одну строку, а жанр и метка спрятаны за кнопкой «Фильтры», которая остаётся под рукой при прокрутке.",
+"Five tabs: Library, Comics, Audiobooks, Discover and Stats. On a phone they’re along the bottom.":"Пять вкладок: Библиотека, Комиксы, Аудиокниги, Обзор и Статистика. На телефоне они внизу.",
+"Covers show a progress line only on books you’re reading and a tick on finished ones, and books without a picture get a drawn cloth cover.":"На обложках полоска прогресса видна только у книг, которые вы читаете, а у прочитанных — галочка; у книг без картинки — нарисованная тканевая обложка.",
+"New: Shelves, in Covers view, stands your books on wooden shelves.":"Новое: «Полки» в режиме обложек ставят ваши книги на деревянные полки.",
+"The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"В карточке книги наверху появились кнопки «Подробности», «Чтение» и «Заметки и метки», а «Сохранить» всегда на виду."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
