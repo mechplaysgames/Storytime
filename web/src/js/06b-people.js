@@ -81,7 +81,9 @@ function drawPeople(){
   </div></div>`).join('');
  $('pplAddBtn').textContent=WHO.on?'Add':'Set up profiles';
 }
-async function pplDo(body){
+// a change made in the window counts for more than a look-up that set off before it (and came back after)
+let pplSeq=0;
+async function pplDo(body){pplSeq++;
  $('pplMsg').textContent='Working…';
  try{const {ok,j}=await peopleApi('POST','',body);
   if(!ok){$('pplMsg').textContent=j.error==='pinlen'?'A PIN needs at least 4 numbers or letters.':j.error==='name'?'Give them a name.':(j.error||'That didn’t work.');return null}
@@ -91,7 +93,7 @@ async function pplDo(body){
  catch(e){$('pplMsg').textContent='Couldn’t reach the Storytime app.';return null}
 }
 function openPeople(){$('moreMenu').open=false;drawPeople();$('pplMsg').textContent='';$('people').classList.add('on');
- peopleApi('GET').then(({j})=>{if(j&&j.people){WHO={...WHO,...j};drawPeople()}}).catch(()=>{});
+ const seq=pplSeq;peopleApi('GET').then(({j})=>{if(j&&j.people&&seq===pplSeq){WHO={...WHO,...j};drawPeople()}}).catch(()=>{});
  setTimeout(()=>(WHO.on?$('pplName'):$('pplMe')).focus(),30)}
 $('peopleBtn').onclick=openPeople;
 $('pplAdd').addEventListener('submit',async e=>{e.preventDefault();

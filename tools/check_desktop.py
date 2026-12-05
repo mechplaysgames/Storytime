@@ -544,11 +544,13 @@ async def main(url, home):
         await pg.fill("#pplMe", "Dylan")
         await pg.fill("#pplName", "Sam")
         await pg.fill("#pplEmoji", "🦊")
+        check(await pg.input_value("#pplName") == "Sam", "the new profile's name is in its box before adding it")
         await pg.click("#pplAddBtn")
         try:
             await pg.wait_for_function("document.querySelectorAll('#pplList .pplrow').length===2", timeout=15000)
         except Exception:
-            check(False, "adding a profile shows it (message: %r)" % await pg.text_content("#pplMsg"))
+            check(False, "adding a profile shows it (message: %r; button %r; name box %r; rows %d)" % (await pg.text_content("#pplMsg"),
+                  await pg.text_content("#pplAddBtn"), await pg.input_value("#pplName"), await pg.locator("#pplList .pplrow").count()))
             raise
         check(await pg.is_visible("#whoBtn") and "Dylan" in await pg.text_content("#whoBtn"), "setting up profiles keeps you as the first one, shown at the top")
         await pg.fill("#pplName", "Kit")
