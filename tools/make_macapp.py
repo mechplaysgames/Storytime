@@ -9,6 +9,8 @@ Signing and packaging (codesign, hdiutil) happen afterwards on a Mac; see
 """
 import io, os, plistlib, shutil, struct, sys
 from PIL import Image
+if any(a in ('-h', '--help') for a in sys.argv[1:]):   # (a path that starts with - is never a folder to write to)
+    sys.exit(print(__doc__))
 
 # icns entries that hold PNG data: (type, pixel size)
 ICNS_TYPES = [(b"icp4", 16), (b"icp5", 32), (b"ic11", 32), (b"icp6", 64), (b"ic12", 64),

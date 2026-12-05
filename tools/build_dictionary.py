@@ -16,6 +16,8 @@ Only the standard library is used, so it runs on every build machine.
 """
 import gzip, json, sys
 import xml.etree.ElementTree as ET
+if any(a in ('-h', '--help') for a in sys.argv[1:]):   # (a path that starts with - is never a folder to write to)
+    sys.exit(print(__doc__))
 
 MAX_SENSES = 4      # meanings kept per word and part of speech
 MAX_WORDS = 3       # longest phrase kept, in words

@@ -10,6 +10,8 @@ usage:
   python3 tools/join.py --check    fail if web/index.html doesn't match the pieces (used by CI)
 """
 import os, sys
+if any(a in ('-h', '--help') for a in sys.argv[1:]):   # (a path that starts with - is never a folder to write to)
+    sys.exit(print(__doc__))
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'web', 'src')

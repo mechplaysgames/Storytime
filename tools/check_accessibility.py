@@ -12,6 +12,8 @@ needs: pip install playwright, and Chrome or `python -m playwright install chrom
 """
 import asyncio, subprocess, sys, os, shutil, json, tempfile
 from playwright.async_api import async_playwright
+if any(a in ('-h', '--help') for a in sys.argv[1:]):   # (a path that starts with - is never a folder to write to)
+    sys.exit(print(__doc__))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check_translations import serve, ROOT
 

@@ -10,6 +10,8 @@ if anything is off. PDF.js comes from a local pdfjs-dist when one is installed
 (PDFJS_DIR, default /opt/npm-tools/node_modules/pdfjs-dist), else from the web.
 """
 import asyncio, io, json, os, re, subprocess, sys, tempfile, zipfile
+if any(a in ('-h', '--help') for a in sys.argv[1:]):   # (a path that starts with - is never a folder to write to)
+    sys.exit(print(__doc__))
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))

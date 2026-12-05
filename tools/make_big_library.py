@@ -5,6 +5,8 @@ Writes a list of storage operations; POST the file to a running app's /api/db to
 The books are random words by invented authors, with series, tags, moods, ratings and reading history.
 """
 import json, random, sys
+if any(a in ('-h', '--help') for a in sys.argv[1:]):   # (a path that starts with - is never a folder to write to)
+    sys.exit(print(__doc__))
 random.seed(7)
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 5000
 FIRST = "Ada Ben Cara Dan Eva Finn Gail Hugo Iris Jon Kate Leo Mia Ned Ora Paul Quinn Rosa Sam Tess Uma Vic Wren Xan Yara Zoe".split()

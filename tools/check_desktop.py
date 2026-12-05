@@ -7,6 +7,8 @@ usage: check_desktop.py [--go]   (needs playwright; run tools/fetch_fonts.py fon
   --go  use the Windows/Flatpak/Desktop server (windows/, built here with Go) instead of the Linux one
 """
 import asyncio, base64, http.server, json, zipfile, os, shutil, socket, subprocess, sys, tempfile, threading, time
+if any(a in ('-h', '--help') for a in sys.argv[1:]):   # (a path that starts with - is never a folder to write to)
+    sys.exit(print(__doc__))
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))

@@ -5,6 +5,8 @@ which is the app itself (web/index.html) running in the browser with a sample li
 usage: python3 tools/make_site.py [out_dir]      (default _site)
 """
 import os, re, shutil, subprocess, sys, tempfile
+if any(a in ('-h', '--help') for a in sys.argv[1:]):   # (a path that starts with - is never a folder to write to)
+    sys.exit(print(__doc__))
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, '_site'))

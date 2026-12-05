@@ -4,6 +4,8 @@ and drop the Claude-only manifest. With a fonts folder (from fetch_fonts.py) the
 uses the bundled fonts instead of Google Fonts.
 usage: make_standalone.py web/index.html out.html [fonts_dir]"""
 import os, re, sys
+if any(a in ('-h', '--help') for a in sys.argv[1:]):   # (a path that starts with - is never a folder to write to)
+    sys.exit(print(__doc__))
 src, out = sys.argv[1:3]
 fonts = sys.argv[3] if len(sys.argv) > 3 else ''
 s = open(src, encoding='utf-8').read()

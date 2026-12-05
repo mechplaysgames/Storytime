@@ -12,6 +12,8 @@ Needs network access; build.sh carries on without it and the apps then load
 the fonts from Google as before.
 """
 import hashlib, os, re, sys, urllib.request
+if any(a in ('-h', '--help') for a in sys.argv[1:]):   # (a path that starts with - is never a folder to write to)
+    sys.exit(print(__doc__))
 
 UI = "https://fonts.googleapis.com/css2?family=Young+Serif&family=Inter+Tight:wght@400;500;600;700&display=swap"
 READER = ("https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400"

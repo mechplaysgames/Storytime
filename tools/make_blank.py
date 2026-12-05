@@ -3,6 +3,8 @@
 private library of their own, and the Discover lists ship inside the page.
 usage: make_blank.py web/index.html web/curated.json out.html"""
 import json, sys
+if any(a in ('-h', '--help') for a in sys.argv[1:]):   # (a path that starts with - is never a folder to write to)
+    sys.exit(print(__doc__))
 src, cur, out = sys.argv[1:4]
 s = open(src, encoding='utf-8').read()
 def rep(a, b):

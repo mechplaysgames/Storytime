@@ -5,6 +5,8 @@ Each name is a top-level file in the archive (main.js, package.json); path is th
 Used by ./build.sh desktop-update so a Desktop AppImage can be refreshed offline.
 """
 import hashlib, json, struct, sys
+if any(a in ('-h', '--help') for a in sys.argv[1:]):   # (a path that starts with - is never a folder to write to)
+    sys.exit(print(__doc__))
 
 BLOCK = 4 * 1024 * 1024
 

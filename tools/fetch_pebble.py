@@ -5,6 +5,8 @@ usage: python3 tools/fetch_pebble.py DIR      then: PEBBLE=DIR/pebble PEBBLE_CHA
 Linux x86-64 only (what the tests run on). Each download is checked against its known SHA-256.
 """
 import hashlib, io, os, sys, tarfile, urllib.request
+if any(a in ('-h', '--help') for a in sys.argv[1:]):   # (a path that starts with - is never a folder to write to)
+    sys.exit(print(__doc__))
 
 VERSION = "v2.6.0"
 FILES = {

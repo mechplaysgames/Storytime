@@ -13,6 +13,8 @@ usage:
 needs: pip install playwright, and Chrome or `python -m playwright install chromium`
 """
 import asyncio, json, os, re, shutil, subprocess, sys, tempfile, threading, functools, http.server
+if any(a in ('-h', '--help') for a in sys.argv[1:]):   # (a path that starts with - is never a folder to write to)
+    sys.exit(print(__doc__))
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 

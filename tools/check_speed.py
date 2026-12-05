@@ -9,6 +9,8 @@ usage:  python3 tools/check_speed.py [BOOKS] [LANG]      (defaults: 10000 ja)
 needs:  go, playwright (pip install playwright) and Chrome or `python -m playwright install chromium`
 """
 import asyncio, json, os, shutil, socket, subprocess, sys, tempfile, time, urllib.request
+if any(a in ('-h', '--help') for a in sys.argv[1:]):   # (a path that starts with - is never a folder to write to)
+    sys.exit(print(__doc__))
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 10000

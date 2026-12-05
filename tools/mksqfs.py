@@ -5,6 +5,8 @@ usage: mksqfs.py <AppDir> <runtime-elf> <out.AppImage> [update-information]
 The optional update information (for example gh-releases-zsync|owner|repo|latest|App-x86_64.AppImage.zsync)
 is written into the runtime's .upd_info section, where AppImageUpdate and Gear Lever look for it."""
 import os, sys, stat, struct, zlib, time
+if any(a in ('-h', '--help') for a in sys.argv[1:]):   # (a path that starts with - is never a folder to write to)
+    sys.exit(print(__doc__))
 
 BLOCK = 131072
 META = 8192

@@ -17,6 +17,7 @@ For a question, an idea you want to talk through first, or to show how you use S
 ```
 web/src/            the app, by feature: page/ (HTML), css/, js/, joined in the order in web/src/order.txt
 tools/join.py       web/src → web/index.html
+tools/ship.sh       join, test, commit, push and build in one go
 linux/              the Linux AppImage: a small Python server and the page's bridge to it (shim.js)
 windows/            the same server in Go, used by the Windows, Mac and Linux Desktop apps
 tests/              tests for the page's logic and the servers
@@ -26,12 +27,12 @@ tests/              tests for the page's logic and the servers
 2. **Keep the page self-contained.** It runs as one file with no build tools, frameworks or downloads, so it works offline and inside Claude. Plain JavaScript and CSS only.
 3. **Run the tests:**
    ```
-   node --test tests/*.test.mjs
-   python3 -m unittest discover -s tests
-   ./build.sh            # builds the Linux AppImage and Windows app
+   tools/ship.sh --check        # joins the page and runs the page, server and Go tests
+   ./build.sh                   # builds the Linux AppImage and Windows app
    ```
+   `tools/ship.sh "What changed"` does the same, then commits, pushes and builds `dist/`. The browser checks below (accessibility, the reader, translations, the desktop features) take longer and run on GitHub with every push; run the ones for the part you changed.
 4. **Try it by hand:** run `dist/Storytime-x86_64.AppImage`, or open `web/index.html` through the app, and check the thing you changed at a phone size as well as on a desktop.
-5. **Add a line to `CHANGELOG.md`** under "Unreleased", written for the people who use the app.
+5. **Add a line to `CHANGELOG.md`** under the next version's heading at the top (start one if there isn't one yet), written for the people who use the app.
 
 ### Style
 
@@ -67,7 +68,20 @@ The file has two parts:
 - `strings` are whole pieces of text: `"Add a book":"Añadir un libro"`.
 - `patterns` are text with something filled in. In the English, `{n}` stands for a number, `{d}` for a date and `{}` for anything else: `"Show {n} more":"Mostrar {} más"`. In your translation, `{}` puts the pieces back in the same order; use `{1}`, `{2}` and so on to put them in a different order. Where a word changes with the number, list its forms after the piece's number, in the order one, few, many: `"{n} books":"{} {1|книга|книги|книг}"` gives 1 книга, 3 книги, 5 книг (see `ru.js`). Prefer `{n}` and `{d}` over `{}`, so a book title can't be mistaken for one of these.
 
+**When a change adds text,** list each new piece in a file, one per line, starting with `S|` for whole pieces of text or `P|` for patterns, exactly as it appears in the code. `python3 tools/add_translations.py todo new.txt` drops any a language already has. Put the translations in a folder with one file per language (`de.txt`, `ja.txt` …), in the same order, one per line, then `python3 tools/add_translations.py add new.txt folder/ 2.4.0` checks every line (the counts, and that each pattern keeps its pieces) and adds them all, under a heading for the version.
+
 To see what still shows in English, run `python3 tools/check_translations.py`: it opens the demo, goes through every page and dialog, and lists any text a language has no entry for (it runs on every push too). Then `node --test tests/` checks the files themselves, and `python3 tools/make_shots.py` retakes the website's screenshot in every language. Dates and month names follow the chosen language by themselves. If the language's letters aren't in the heading font (Young Serif has no Cyrillic, for example), add `fonts:true` after its `name`, as `ru.js` does, so headings use Literata instead. The Desktop app's menu and the few pages the server shows by itself have their own short lists of text, in `linux/desktop/main.js`, `windows/main.go` and `linux/AppDir/usr/share/storytime/server.py`.
+
+## Making a release
+
+Releases are made by the project's owner. The steps, each time:
+
+1. **Get it ready:** bump `APP_VERSION` and `NEWS` in `web/src/js/18-settings.js`, the version in `linux/desktop/package.json`, the heading in `CHANGELOG.md` and a `<release>` in `flatpak/*.metainfo.xml`; translate the new `NEWS` lines; ship it with `tools/ship.sh` and wait for every check on GitHub to pass.
+2. **Publish it on GitHub:** Releases → Draft a new release, tag `vX.Y.Z` on `main`, title `Storytime X.Y.Z`, the `CHANGELOG.md` section as the notes, then **Publish release**.
+3. **Wait for "Build and release":** it builds the AppImages, the Windows app, both Mac apps and the Flatpak bundle and attaches them, with `SHA256SUMS.txt`.
+4. **Wait for "Website":** it rebuilds the site and the Flatpak repository, which is when installed Flatpaks see the update.
+5. **Check the files:** download them and run `sha256sum -c SHA256SUMS.txt`; the AppImage's page should show the new version.
+6. **Hand them out:** put the AppImages where they're used, and refresh anything else that carries the page (such as the copies on Claude, made from `web/index.html` and `web/blank.html`).
 
 ## Privacy
 
