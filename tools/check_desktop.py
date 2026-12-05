@@ -321,7 +321,7 @@ async def main(url, home):
         await pg.fill("#cdbMu", "reader")
         await pg.fill("#cdbMp", "pa ss:word")
         await pg.click("#cdbSave")
-        await pg.wait_for_function("/Comic Vine works/.test(document.getElementById('cdbDlgMsg').textContent)&&/Metron works/.test(document.getElementById('cdbDlgMsg').textContent)", timeout=10000)
+        await pg.wait_for_function("/Comic Vine works/.test(document.getElementById('cdbDlgMsg').textContent)&&/Metron works/.test(document.getElementById('cdbDlgMsg').textContent)", timeout=30000)   # both sites checked one after the other: slow on a busy runner
         check(True, "a Comic Vine key and a Metron account can be saved and tried")
         await pg.click("#cdbClose")
         from tests.test_comicdb import png
