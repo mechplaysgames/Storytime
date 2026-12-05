@@ -2,6 +2,7 @@
 
 ## 2.4.2 (not released yet)
 
+- Fixed: opening a book could sometimes start at the beginning of the chapter instead of your place in it, when the book opened before its pages could be counted, and that wrong place could then be saved over the place another device had reached. The place is now kept until the pages are ready, and nothing is saved before you've moved.
 - **One server for every desktop app:** the small Linux AppImage now runs the same built-in server as the Desktop app, the Flatpak, Windows and the Mac, instead of a separate one written in Python. It no longer needs Python on your computer, and every feature (profiles, away from home, live changes, comic lookups) now works exactly the same in every app. It's a little bigger (about 10 MB instead of 3), because the page and fonts are inside it. Your library, settings, `--browser` choice, `--install` and start at login carry on as before.
 
 ## 2.4.1 (December 5, 2026)

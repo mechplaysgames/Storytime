@@ -395,6 +395,11 @@ async function rdLayout(){
 function rdGo(page,instant,f){
  if(RD.cv){cvGo(RD.s*PIC_GROUP+(f!=null?Math.min(RD.pages-1,Math.round(f*RD.pages)):Math.max(0,Math.min(RD.pages-1,page))));return}
  if(RD.scroll){const v=RD.view;v.style.scrollBehavior=instant?'auto':'';const ff=f!=null?f:(page/(RD.pages||1));v.scrollTop=ff*(v.scrollHeight-v.clientHeight);RD.f=ff;v.style.scrollBehavior='';rdAfterMove(true);return}
+ // a place to go back to (f) while the pages can't be counted yet (the window still opening, or hidden):
+ // it's kept as it is, and gone to once they can be, rather than rounded down to the chapter's start
+ // (which was then saved over a place another device had reached)
+ if(f!=null&&f>0&&RD.pages<=1){RD.pendF=f;RD.page=0;RD.f=f;rdAfterMove(false);return}
+ RD.pendF=null;
  RD.page=Math.max(0,Math.min(RD.pages-1,page));
  RD.flow.style.transition=instant?'none':'';RD.flow.style.transform=`translateX(${-RD.page*RD.step}px)`;
  if(instant)requestAnimationFrame(()=>{if(RD.flow)RD.flow.style.transition=''});
@@ -476,6 +481,7 @@ function rdMarkHere(){const b=rdBook();if(!b)return null;const per=RD.scroll?.08
 // ---- saving your place (and your progress in the catalog) ----
 async function rdSavePos(final){
  clearTimeout(RD.saveT);const b=rdBook();if(!b||!RD.doc||!canEdit)return;
+ if(RD.pendF!=null)return; // still waiting to go to the saved place: nothing has moved
  const pos={s:RD.s,f:Math.round(RD.f*1e4)/1e4,p:Math.round(rdOverall()*1000)/10};const key=JSON.stringify({s:pos.s,f:pos.f});
  // the place is only written when you've moved: another device may have read further meanwhile
  const moved=key!==RD.lastSaved;if(!moved&&!final)return;RD.lastSaved=key;
@@ -881,10 +887,10 @@ function rdRenderSettings(){
 let rdRelayT=0,rdStripT=0;
 async function rdRelayout(keep=true){
  if(RD.cv){cvBuild(true);rdUpdateChrome();return}
- if(!RD.flow)return;const off=keep?rdPageStartOffset():0;
+ if(!RD.flow)return;const pend=RD.pendF,off=keep&&pend==null?rdPageStartOffset():0;
  RD.root.querySelector('style').textContent=rdCSS();await rdLayout();
  if(!RD.open||!RD.doc)return; // closed while laying out
- if(keep)rdGoOffset(off);rdUpdateChrome()}
+ if(pend!=null)rdGo(Math.round(pend*RD.pages),true,pend);else if(keep)rdGoOffset(off);rdUpdateChrome()}
 function rdSet(k,v,instant){RS[k]=v;rdSaveSettings();
  if(k==='theme'||k==='bright'){rdApplyTheme();if(k==='theme')rdRenderSettings();return}
  if(['rate','voice','words','sleep','wake','log','tap','auto'].includes(k)){if(k==='wake'){v?rdWake():rdWakeOff()}

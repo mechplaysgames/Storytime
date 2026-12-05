@@ -722,7 +722,7 @@ async def main(url, files):
             pct_txt = await pg.text_content("#rdPct")
             if pct_txt.strip() in ("76%", "77%", "78%"):
                 break
-        check(pct_txt.strip() in ("76%", "77%", "78%"), "it opens at the other device's place (%s)" % pct_txt)
+        check(pct_txt.strip() in ("76%", "77%", "78%"), "it opens at the other device's place (%s; saved place now %s)" % (pct_txt, json.dumps(await pg.evaluate(getpos))))
         await pg.keyboard.press("Home")
         await pg.clock.run_for(15000)
         await pg.evaluate(setpos, {"s": 2, "f": 0.9, "p": 95.4, "dev": "phone1"})
