@@ -24,6 +24,7 @@
        <button type="button" class="mi" id="cdbMenu" role="menuitem" hidden>Comic databases<small>Details and covers for comics</small></button>
        <button type="button" class="mi" id="absBtn" role="menuitem" hidden>Import from Audiobookshelf<small>Audiobooks and listening progress</small></button>
        <button type="button" class="mi" id="kinBtn" role="menuitem">Import highlights<small>From a Kindle or Kobo</small></button>
+       <button type="button" class="mi" id="koboBtn" role="menuitem" hidden>Kobo<small>Send books to it, bring your reading back</small></button>
       </div>
       <div class="mgrp" role="group" aria-labelledby="mg1"><div class="mgh" id="mg1">Tidy up</div>
        <button type="button" class="mi" id="dupBtn" role="menuitem">Find duplicates<small>Merge books entered twice</small></button>
@@ -529,6 +530,25 @@
  <div id="kinSum" class="kinsum" aria-live="polite"></div>
  <label class="tog" id="kinAddL" hidden><input type="checkbox" id="kinAdd" checked> <span id="kinAddT"></span></label>
  <div class="row"><span class="hint" id="kinMsg"></span><div class="acts" style="margin-left:auto"><button type="button" id="kinClose">Close</button><button class="pri" type="button" id="kinGo" disabled>Import highlights</button></div></div>
+</div></div>
+
+<div class="modal" id="koboDlg" role="dialog" aria-modal="true" aria-labelledby="koboH"><div class="card kobocard">
+ <h2 id="koboH">Kobo</h2>
+ <p class="kobostate" id="koboState" aria-live="polite">Looking for your Kobo…</p>
+ <div id="koboBody" hidden>
+  <section aria-labelledby="koboSendH"><h3 id="koboSendH">Send books</h3>
+   <p class="hint">EPUB, PDF, text and comic (CBZ) files go to a Storytime folder on your Kobo.</p>
+   <div class="koborow"><input type="search" id="koboQ" placeholder="Find a book" aria-label="Find a book to send"><button type="button" class="sm" id="koboReading">What I’m reading</button><button type="button" class="sm" id="koboNone">Clear</button></div>
+   <div class="kobolist" id="koboList" role="group" aria-label="Books to send"></div>
+   <div class="row"><span class="hint" id="koboSendMsg" aria-live="polite"></span><button type="button" class="pri" id="koboSend" style="margin-left:auto" disabled>Send to Kobo</button></div>
+  </section>
+  <section aria-labelledby="koboBackH"><h3 id="koboBackH">Bring your reading back</h3>
+   <p class="hint">Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here.</p>
+   <div id="koboPlan" class="kobolist" hidden></div>
+   <div class="row"><span class="hint" id="koboBackMsg" aria-live="polite"></span><div class="acts" style="margin-left:auto"><button type="button" id="koboCheck">See what’s new</button><button type="button" class="pri" id="koboBring" hidden>Bring it in</button></div></div>
+  </section>
+ </div>
+ <div class="row"><span class="hint" id="koboEject">When you’re done, eject the Kobo from your computer before unplugging it, so it finds the new books.</span><button type="button" id="koboClose" style="margin-left:auto">Close</button></div>
 </div></div>
 
 <div class="modal" id="bak" role="dialog" aria-modal="true" aria-labelledby="bakTitle" style="z-index:26"><div class="card">

@@ -478,6 +478,41 @@ async def main(url, home):
         a = {k: v for k, v in (await pg.evaluate(AUDIT)).items() if v}
         check(not a, "Up next passes the accessibility checks (%s)" % json.dumps(a)[:300])
 
+        # ---------- a Kobo plugged in by USB: books sent to it, reading brought back ----------
+        await pg.evaluate("""(async()=>{const db=await claude.use('db');await db.doc('books/mobykobo').set({title:'Moby-Dick; or, The Whale',author:'Herman Melville',status:'unread',format:'E-book',added:'2026-12-01'})})()""")
+        await pg.evaluate("document.getElementById('moreMenu').open=true;0")
+        check(await pg.is_visible("#koboBtn"), "More has Kobo, on the computer")
+        await pg.click("#koboBtn")
+        await pg.wait_for_function("/Plug your Kobo/.test(document.getElementById('koboState').textContent)", timeout=8000)
+        check(await pg.is_hidden("#koboBody"), "with no Kobo plugged in, it says how to connect one")
+        os.makedirs(os.path.join(home, "media"), exist_ok=True)
+        shutil.copytree(os.path.join(ROOT, "windows", "testdata", "kobo"), os.path.join(home, "media", "KOBOeReader"))
+        await pg.wait_for_function("/Your Kobo is connected/.test(document.getElementById('koboState').textContent)", timeout=8000)
+        check("GB free" in await pg.text_content("#koboState"), "plugging one in is noticed, with its free space (%s)" % await pg.text_content("#koboState"))
+        a = {k: v for k, v in (await pg.evaluate(AUDIT)).items() if v}
+        check(not a, "the Kobo window passes the accessibility checks (%s)" % json.dumps(a)[:300])
+        await pg.fill("#koboQ", "Saga #1")
+        await pg.wait_for_timeout(200)
+        await pg.check("#koboList [data-kb]")
+        check((await pg.text_content("#koboSend")) == "Send 1 to Kobo", "ticking a book offers to send it")
+        await pg.click("#koboSend")
+        await pg.wait_for_function("/Sent 1 to your Kobo/.test(document.getElementById('koboSendMsg').textContent)", timeout=10000)
+        on = sorted(os.listdir(os.path.join(home, "media", "KOBOeReader", "Storytime")))
+        check(any(n.startswith("Brian K. Vaughan - Saga #1") and n.endswith(".cbz") for n in on), "the comic is copied to a Storytime folder on the Kobo (%s)" % on)
+        check("On your Kobo" in await pg.text_content("#koboList"), "…and shown as on your Kobo")
+        await pg.click("#koboCheck")
+        await pg.wait_for_selector("#koboPlan:not([hidden])", timeout=10000)
+        plan = await pg.text_content("#koboPlan")
+        check("Moby-Dick; or, The Whale: 37% read" in plan and "1 highlight or note" in plan, "See what's new lists how far a book is on the Kobo, and its highlight (%r)" % plan)
+        await pg.click("#koboBring")
+        await pg.wait_for_function("/Brought in/.test(document.getElementById('koboBackMsg').textContent)", timeout=10000)
+        mb = await pg.evaluate("""(async()=>{const d=(await (await claude.use('db')).doc('books/mobykobo').get()).data();return {s:d.status,m:d.mode,p:d.progress,t:(d.thoughts||[]).map(t=>t.text)}})()""")
+        check(mb["s"] == "reading" and mb["m"] == "percent" and mb["p"] == 37 and mb["t"] == ["“Call me Ishmael.”"], "bringing it in sets the place and adds the highlight as a thought (%s)" % mb)
+        await pg.click("#koboCheck")
+        await pg.wait_for_function("/already here/.test(document.getElementById('koboBackMsg').textContent)", timeout=10000)
+        check(True, "checking again finds nothing new")
+        await pg.click("#koboClose")
+
         # ---------- live: what one device changes shows on another that's open, within a few seconds ----------
         pg2 = await br.new_page(viewport={"width": 390, "height": 844}, locale="en-US")
         await pg2.route("https://**", lambda r: r.abort())
@@ -719,7 +754,8 @@ if __name__ == "__main__":
     threading.Thread(target=CDB_FAKE.serve_forever, daemon=True).start()
     fb = "http://127.0.0.1:%d" % CDB_FAKE.server_address[1]
     env = dict(os.environ, HOME=home, XDG_DATA_HOME=os.path.join(home, ".local", "share"), STORYTIME_PORT=str(port),
-               STORYTIME_CV_BASE=fb + "/cv/", STORYTIME_METRON_BASE=fb + "/metron/")
+               STORYTIME_CV_BASE=fb + "/cv/", STORYTIME_METRON_BASE=fb + "/metron/",
+               STORYTIME_KOBO_ROOTS=os.path.join(home, "media"))   # where a pretend Kobo gets "plugged in"
     from server_build import build
     cmd = [build(os.path.join(tmp, "storytime-server")), "--no-window"]
     proc = subprocess.Popen(cmd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

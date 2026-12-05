@@ -2,6 +2,7 @@
 
 ## 2.4.2 (not released yet)
 
+- **Kobo:** plug a Kobo into the computer and use More → Kobo to send it books and comics (EPUB, PDF, text and CBZ go into a Storytime folder on it), and to bring your reading back: what you finished or started on the Kobo, how far you are, and your highlights and notes, shown first so you pick what to keep. Changes the Kobo hadn't finished saving are read too. (The Flatpak can now write to USB drives for this.)
 - **CBR and CB7 comics:** comics packed with RAR or 7-Zip can now be added like CBZ ones: drop them in, add a folder of them, pick them, or put them in the inbox folder. The app turns them into CBZ as they're added, copying the pictures as they are, and picking the same folder again still knows they're there. (In the desktop apps; password-protected and split archives say so.)
 - **Smoother page turns in comics:** the next page is ready before it slides in, so it never arrives blank; a swipe carries on from where your finger let go; quick turns in a row land where you meant without pages piling up; and three spreads ahead are made ready instead of two.
 - **Reading zoomed in:** with a comic page zoomed in, → (or a tap on the side) now looks along the page in reading order (across, then down; right to left for manga) and turns the page only at its end, staying zoomed in at the next page's first corner. ← goes back the same way.
@@ -12,7 +13,7 @@
 - Fixed: opening a book could sometimes start at the beginning of the chapter instead of your place in it, when the book opened before its pages could be counted, and that wrong place could then be saved over the place another device had reached. The place is now kept until the pages are ready, and nothing is saved before you've moved.
 - **One server for every desktop app:** the small Linux AppImage now runs the same built-in server as the Desktop app, the Flatpak, Windows and the Mac, instead of a separate one written in Python. It no longer needs Python on your computer, and every feature (profiles, away from home, live changes, comic lookups) now works exactly the same in every app. It's a little bigger (about 10 MB instead of 3), because the page and fonts are inside it. Your library, settings, `--browser` choice, `--install` and start at login carry on as before.
 - **New: a .deb for Debian, Ubuntu and Chromebooks** (`Storytime-amd64.deb`, and `Storytime-arm64.deb` for ARM Chromebooks). Install it like any other app; it appears in your app list and opens in your browser. On a Chromebook, turn on Linux first, then open the file and choose Install with Linux.
-- **The Flatpak takes books from anywhere:** drag books, comics or a whole folder into it from anywhere in your home folder or from a USB drive or second disk, not only from Downloads. It can only read them there; Storytime keeps its own copy in your library.
+- **The Flatpak takes books from anywhere:** drag books, comics or a whole folder into it from anywhere in your home folder or from a USB drive or second disk, not only from Downloads. It only reads them there; Storytime keeps its own copy in your library.
 
 ## 2.4.1 (December 5, 2026)
 

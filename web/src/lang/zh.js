@@ -652,7 +652,33 @@ strings:{
 "This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"这本 7-Zip 漫画使用了 Storytime 无法打开的压缩方式，请重新打包为 CBZ（或使用 LZMA2 的 CB7）。",
 "That comic is over 2 GB — too big to add.":"这本漫画超过 2 GB，太大，无法添加。",
 "The comic didn’t arrive whole. Try again.":"漫画没有完整传过来，请重试。",
-"Couldn’t make room to unpack the comic.":"没有足够的空间来解压漫画。"
+"Couldn’t make room to unpack the comic.":"没有足够的空间来解压漫画。",
+// ── Kobo
+"Kobo":"Kobo",
+"Send books to it, bring your reading back":"发送书籍，取回阅读记录",
+"Looking for your Kobo…":"正在查找你的 Kobo…",
+"Send books":"发送书籍",
+"EPUB, PDF, text and comic (CBZ) files go to a Storytime folder on your Kobo.":"EPUB、PDF、文本和漫画 (CBZ) 文件会放进 Kobo 上的 Storytime 文件夹。",
+"Find a book to send":"查找要发送的书",
+"What I’m reading":"正在读的书",
+"Books to send":"要发送的书",
+"Send to Kobo":"发送到 Kobo",
+"Bring your reading back":"取回阅读记录",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here.":"你在 Kobo 上读完或开始读的书，以及划线和笔记，都会回到这里对应的书上。",
+"See what’s new":"查看新内容",
+"Bring it in":"导入",
+"When you’re done, eject the Kobo from your computer before unplugging it, so it finds the new books.":"完成后，请先在电脑上弹出 Kobo 再拔线，这样它才能找到新书。",
+"Plug your Kobo into this computer with its USB cable, and tap Connect on the Kobo.":"用 USB 线把 Kobo 连到这台电脑，然后在 Kobo 上点“连接”。",
+"On your Kobo":"已在 Kobo 上",
+"None of your books have an EPUB, PDF, text or comic file yet.":"你的书里还没有 EPUB、PDF、文本或漫画文件。",
+"Nothing to send.":"没有要发送的内容。",
+"Reading your Kobo…":"正在读取你的 Kobo…",
+"Everything on your Kobo is already here.":"Kobo 上的内容都已在这里。",
+"1 book read on the Kobo isn’t in your library.":"有 1 本在 Kobo 上读的书不在你的书库里。",
+"Brought in 1 change from your Kobo.":"已从 Kobo 导入 1 项更改。",
+"The Kobo isn’t plugged in any more.":"Kobo 已经断开连接。",
+"Couldn’t write to the Kobo. Is it still plugged in?":"无法写入 Kobo。它还连着吗？",
+"Couldn’t read the Kobo’s list of books.":"无法读取 Kobo 的书单。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",
@@ -804,5 +830,19 @@ patterns:{
 // ── Comics: CBR and CB7, reading on
 "Turn the page again to go on to {}.":"再翻一页即可接着读{}。",
 "On to {}":"接着读{}",
-"Unpacking {}…":"正在解压{}…"
+"Unpacking {}…":"正在解压{}…",
+// ── Kobo
+"Your Kobo is connected ({}) · {} GB free":"你的 Kobo 已连接（{}）· 剩余 {} GB",
+"{n} more: type to find them":"还有 {} 本：输入以查找",
+"Send {n} to Kobo":"发送 {} 本到 Kobo",
+"Sending {n}…":"正在发送 {} 本…",
+"Sent {n} to your Kobo.":"已发送 {} 本到你的 Kobo。",
+"{n} already there.":"{} 本已在上面。",
+"Couldn’t send {}.":"无法发送{}。",
+"{}: finished":"{}：已读完",
+"{}: {n}% read":"{}：已读 {}%",
+"{}: 1 highlight or note":"{}：1 条划线或笔记",
+"{}: {n} highlights and notes":"{}：{} 条划线和笔记",
+"{n} books read on the Kobo aren’t in your library.":"有 {} 本在 Kobo 上读的书不在你的书库里。",
+"Brought in {n} changes from your Kobo.":"已从 Kobo 导入 {} 项更改。"
 }};

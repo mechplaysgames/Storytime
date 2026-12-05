@@ -652,7 +652,33 @@ strings:{
 "This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"Deze 7-Zip-strip is ingepakt op een manier die Storytime niet kan openen; pak hem opnieuw in als CBZ (of CB7 met LZMA2).",
 "That comic is over 2 GB — too big to add.":"Die strip is groter dan 2 GB — te groot om toe te voegen.",
 "The comic didn’t arrive whole. Try again.":"De strip is niet helemaal aangekomen. Probeer het opnieuw.",
-"Couldn’t make room to unpack the comic.":"Er was geen ruimte om de strip uit te pakken."
+"Couldn’t make room to unpack the comic.":"Er was geen ruimte om de strip uit te pakken.",
+// ── Kobo
+"Kobo":"Kobo",
+"Send books to it, bring your reading back":"Boeken erheen sturen, je lezen terughalen",
+"Looking for your Kobo…":"Je Kobo zoeken…",
+"Send books":"Boeken sturen",
+"EPUB, PDF, text and comic (CBZ) files go to a Storytime folder on your Kobo.":"EPUB-, PDF-, tekst- en stripbestanden (CBZ) gaan naar een Storytime-map op je Kobo.",
+"Find a book to send":"Een boek zoeken om te sturen",
+"What I’m reading":"Wat ik nu lees",
+"Books to send":"Te sturen boeken",
+"Send to Kobo":"Naar Kobo sturen",
+"Bring your reading back":"Je lezen terughalen",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here.":"Boeken die je op de Kobo hebt uitgelezen of begonnen, en je markeringen en notities, komen hier terug bij dezelfde boeken.",
+"See what’s new":"Bekijk wat er nieuw is",
+"Bring it in":"Overnemen",
+"When you’re done, eject the Kobo from your computer before unplugging it, so it finds the new books.":"Als je klaar bent, werp je de Kobo uit op je computer voordat je hem loskoppelt, zodat hij de nieuwe boeken vindt.",
+"Plug your Kobo into this computer with its USB cable, and tap Connect on the Kobo.":"Sluit je Kobo met de USB-kabel aan op deze computer en tik op de Kobo op Verbinden.",
+"On your Kobo":"Op je Kobo",
+"None of your books have an EPUB, PDF, text or comic file yet.":"Nog geen van je boeken heeft een EPUB-, PDF-, tekst- of stripbestand.",
+"Nothing to send.":"Niets te sturen.",
+"Reading your Kobo…":"Je Kobo lezen…",
+"Everything on your Kobo is already here.":"Alles van je Kobo staat hier al.",
+"1 book read on the Kobo isn’t in your library.":"1 boek dat op de Kobo is gelezen, staat niet in je bibliotheek.",
+"Brought in 1 change from your Kobo.":"1 wijziging van je Kobo overgenomen.",
+"The Kobo isn’t plugged in any more.":"De Kobo is niet meer aangesloten.",
+"Couldn’t write to the Kobo. Is it still plugged in?":"Kon niet naar de Kobo schrijven. Is hij nog aangesloten?",
+"Couldn’t read the Kobo’s list of books.":"De boekenlijst van de Kobo kon niet worden gelezen."
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",
@@ -804,5 +830,19 @@ patterns:{
 // ── Comics: CBR and CB7, reading on
 "Turn the page again to go on to {}.":"Sla nog een keer om om verder te gaan met {}.",
 "On to {}":"Verder met {}",
-"Unpacking {}…":"{} uitpakken…"
+"Unpacking {}…":"{} uitpakken…",
+// ── Kobo
+"Your Kobo is connected ({}) · {} GB free":"Je Kobo is verbonden ({}) · {} GB vrij",
+"{n} more: type to find them":"Nog {}: typ om ze te vinden",
+"Send {n} to Kobo":"{} naar Kobo sturen",
+"Sending {n}…":"{} versturen…",
+"Sent {n} to your Kobo.":"{} naar je Kobo gestuurd.",
+"{n} already there.":"{} stonden er al.",
+"Couldn’t send {}.":"{} kon niet worden verstuurd.",
+"{}: finished":"{}: uitgelezen",
+"{}: {n}% read":"{}: {}% gelezen",
+"{}: 1 highlight or note":"{}: 1 markering of notitie",
+"{}: {n} highlights and notes":"{}: {} markeringen en notities",
+"{n} books read on the Kobo aren’t in your library.":"{} boeken die op de Kobo zijn gelezen, staan niet in je bibliotheek.",
+"Brought in {n} changes from your Kobo.":"{} wijzigingen van je Kobo overgenomen."
 }};

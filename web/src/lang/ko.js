@@ -652,7 +652,33 @@ strings:{
 "This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"이 7-Zip 만화는 Storytime이 열 수 없는 압축 방식을 사용합니다. CBZ(또는 LZMA2를 쓴 CB7)로 다시 압축해 주세요.",
 "That comic is over 2 GB — too big to add.":"이 만화는 2GB를 넘어 추가하기에 너무 큽니다.",
 "The comic didn’t arrive whole. Try again.":"만화가 온전히 전송되지 않았습니다. 다시 시도해 주세요.",
-"Couldn’t make room to unpack the comic.":"만화의 압축을 풀 공간을 확보하지 못했습니다."
+"Couldn’t make room to unpack the comic.":"만화의 압축을 풀 공간을 확보하지 못했습니다.",
+// ── Kobo
+"Kobo":"Kobo",
+"Send books to it, bring your reading back":"책 보내기, 독서 기록 가져오기",
+"Looking for your Kobo…":"Kobo를 찾는 중…",
+"Send books":"책 보내기",
+"EPUB, PDF, text and comic (CBZ) files go to a Storytime folder on your Kobo.":"EPUB, PDF, 텍스트, 만화(CBZ) 파일은 Kobo의 Storytime 폴더로 보내집니다.",
+"Find a book to send":"보낼 책 찾기",
+"What I’m reading":"읽고 있는 책",
+"Books to send":"보낼 책",
+"Send to Kobo":"Kobo로 보내기",
+"Bring your reading back":"독서 기록 가져오기",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here.":"Kobo에서 다 읽었거나 읽기 시작한 책, 그리고 하이라이트와 메모가 여기 같은 책으로 돌아옵니다.",
+"See what’s new":"새 기록 보기",
+"Bring it in":"가져오기",
+"When you’re done, eject the Kobo from your computer before unplugging it, so it finds the new books.":"끝나면 케이블을 뽑기 전에 컴퓨터에서 Kobo를 꺼내세요. 그래야 새 책을 찾습니다.",
+"Plug your Kobo into this computer with its USB cable, and tap Connect on the Kobo.":"USB 케이블로 Kobo를 이 컴퓨터에 연결하고 Kobo에서 연결을 누르세요.",
+"On your Kobo":"Kobo에 있음",
+"None of your books have an EPUB, PDF, text or comic file yet.":"아직 EPUB, PDF, 텍스트 또는 만화 파일이 있는 책이 없습니다.",
+"Nothing to send.":"보낼 것이 없습니다.",
+"Reading your Kobo…":"Kobo를 읽는 중…",
+"Everything on your Kobo is already here.":"Kobo의 기록은 모두 이미 여기 있습니다.",
+"1 book read on the Kobo isn’t in your library.":"Kobo에서 읽은 책 1권이 서재에 없습니다.",
+"Brought in 1 change from your Kobo.":"Kobo에서 변경 사항 1개를 가져왔습니다.",
+"The Kobo isn’t plugged in any more.":"Kobo가 더 이상 연결되어 있지 않습니다.",
+"Couldn’t write to the Kobo. Is it still plugged in?":"Kobo에 쓸 수 없습니다. 아직 연결되어 있나요?",
+"Couldn’t read the Kobo’s list of books.":"Kobo의 책 목록을 읽을 수 없습니다."
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",
@@ -804,5 +830,19 @@ patterns:{
 // ── Comics: CBR and CB7, reading on
 "Turn the page again to go on to {}.":"페이지를 한 번 더 넘기면 {}(으)로 넘어갑니다.",
 "On to {}":"{}(으)로",
-"Unpacking {}…":"{} 압축을 푸는 중…"
+"Unpacking {}…":"{} 압축을 푸는 중…",
+// ── Kobo
+"Your Kobo is connected ({}) · {} GB free":"Kobo가 연결되었습니다({}) · {}GB 남음",
+"{n} more: type to find them":"{}권 더 있음: 입력해서 찾으세요",
+"Send {n} to Kobo":"{}권을 Kobo로 보내기",
+"Sending {n}…":"{}권 보내는 중…",
+"Sent {n} to your Kobo.":"{}권을 Kobo로 보냈습니다.",
+"{n} already there.":"{}권은 이미 있습니다.",
+"Couldn’t send {}.":"{}을(를) 보내지 못했습니다.",
+"{}: finished":"{}: 다 읽음",
+"{}: {n}% read":"{}: {}% 읽음",
+"{}: 1 highlight or note":"{}: 하이라이트 또는 메모 1개",
+"{}: {n} highlights and notes":"{}: 하이라이트와 메모 {}개",
+"{n} books read on the Kobo aren’t in your library.":"Kobo에서 읽은 책 {}권이 서재에 없습니다.",
+"Brought in {n} changes from your Kobo.":"Kobo에서 변경 사항 {}개를 가져왔습니다."
 }};

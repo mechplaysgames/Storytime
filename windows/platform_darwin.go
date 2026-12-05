@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"syscall"
 )
 
 func userDataDir() string {
@@ -54,3 +55,22 @@ func relaunchLater(path string) error { return errors.New("not an AppImage") }
 // --browser and --install are for the Linux AppImage
 func saveBrowser(string)       {}
 func installMenu(bool, []byte) {}
+
+// drives: /Volumes/<name>
+func koboRoots() []string {
+	var out []string
+	if ents, err := os.ReadDir("/Volumes"); err == nil {
+		for _, e := range ents {
+			out = append(out, filepath.Join("/Volumes", e.Name()))
+		}
+	}
+	return out
+}
+
+func diskFree(p string) (free, total int64) {
+	var s syscall.Statfs_t
+	if syscall.Statfs(p, &s) != nil {
+		return 0, 0
+	}
+	return int64(s.Bavail) * int64(s.Bsize), int64(s.Blocks) * int64(s.Bsize)
+}

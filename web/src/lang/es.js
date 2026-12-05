@@ -650,7 +650,33 @@ strings:{
 "This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"Este cómic 7-Zip usa un tipo de compresión que Storytime no puede abrir; vuelve a empaquetarlo como CBZ (o CB7 con LZMA2).",
 "That comic is over 2 GB — too big to add.":"Ese cómic ocupa más de 2 GB: demasiado grande para añadirlo.",
 "The comic didn’t arrive whole. Try again.":"El cómic no llegó completo. Inténtalo de nuevo.",
-"Couldn’t make room to unpack the comic.":"No hubo espacio para descomprimir el cómic."
+"Couldn’t make room to unpack the comic.":"No hubo espacio para descomprimir el cómic.",
+// ── Kobo
+"Kobo":"Kobo",
+"Send books to it, bring your reading back":"Envíale libros y recupera tu lectura",
+"Looking for your Kobo…":"Buscando tu Kobo…",
+"Send books":"Enviar libros",
+"EPUB, PDF, text and comic (CBZ) files go to a Storytime folder on your Kobo.":"Los archivos EPUB, PDF, de texto y de cómic (CBZ) van a una carpeta Storytime en tu Kobo.",
+"Find a book to send":"Busca un libro para enviar",
+"What I’m reading":"Lo que estoy leyendo",
+"Books to send":"Libros para enviar",
+"Send to Kobo":"Enviar al Kobo",
+"Bring your reading back":"Recupera tu lectura",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here.":"Los libros que has terminado o empezado en el Kobo, y tus subrayados y notas, vuelven a los mismos libros aquí.",
+"See what’s new":"Ver lo nuevo",
+"Bring it in":"Traerlo",
+"When you’re done, eject the Kobo from your computer before unplugging it, so it finds the new books.":"Cuando termines, expulsa el Kobo del ordenador antes de desconectarlo, para que encuentre los libros nuevos.",
+"Plug your Kobo into this computer with its USB cable, and tap Connect on the Kobo.":"Conecta tu Kobo a este ordenador con su cable USB y toca Conectar en el Kobo.",
+"On your Kobo":"En tu Kobo",
+"None of your books have an EPUB, PDF, text or comic file yet.":"Ninguno de tus libros tiene todavía un archivo EPUB, PDF, de texto o de cómic.",
+"Nothing to send.":"Nada que enviar.",
+"Reading your Kobo…":"Leyendo tu Kobo…",
+"Everything on your Kobo is already here.":"Todo lo de tu Kobo ya está aquí.",
+"1 book read on the Kobo isn’t in your library.":"1 libro leído en el Kobo no está en tu biblioteca.",
+"Brought in 1 change from your Kobo.":"Se trajo 1 cambio de tu Kobo.",
+"The Kobo isn’t plugged in any more.":"El Kobo ya no está conectado.",
+"Couldn’t write to the Kobo. Is it still plugged in?":"No se pudo escribir en el Kobo. ¿Sigue conectado?",
+"Couldn’t read the Kobo’s list of books.":"No se pudo leer la lista de libros del Kobo."
 },
 patterns:{
 "{n}nd read":"{}.ª lectura","{n}rd read":"{}.ª lectura","{n}th read":"{}.ª lectura","{n}st read":"{}.ª lectura","right on pace · {n} to go":"justo a tiempo · faltan {}","{n} short":"faltaron {}","Reading goal for {n}:":"Objetivo de lectura para {}:","Books to read in {n}":"Libros para leer en {}",
@@ -802,5 +828,19 @@ patterns:{
 // ── Comics: CBR and CB7, reading on
 "Turn the page again to go on to {}.":"Pasa la página otra vez para seguir con {}.",
 "On to {}":"Seguimos con {}",
-"Unpacking {}…":"Descomprimiendo {}…"
+"Unpacking {}…":"Descomprimiendo {}…",
+// ── Kobo
+"Your Kobo is connected ({}) · {} GB free":"Tu Kobo está conectado ({}) · {} GB libres",
+"{n} more: type to find them":"{} más: escribe para encontrarlos",
+"Send {n} to Kobo":"Enviar {} al Kobo",
+"Sending {n}…":"Enviando {}…",
+"Sent {n} to your Kobo.":"Enviados {} a tu Kobo.",
+"{n} already there.":"{} ya estaban.",
+"Couldn’t send {}.":"No se pudo enviar {}.",
+"{}: finished":"{}: terminado",
+"{}: {n}% read":"{}: {} % leído",
+"{}: 1 highlight or note":"{}: 1 subrayado o nota",
+"{}: {n} highlights and notes":"{}: {} subrayados y notas",
+"{n} books read on the Kobo aren’t in your library.":"{} libros leídos en el Kobo no están en tu biblioteca.",
+"Brought in {n} changes from your Kobo.":"Se trajeron {} cambios de tu Kobo."
 }};

@@ -149,3 +149,18 @@ main.bookspg{padding-top:4px}
 /* ---- on a touchscreen: no grey flash over everything that's tapped (a gentle press instead) ---- */
 a,button,summary,label,.gc,[role=button],[data-id]{-webkit-tap-highlight-color:transparent}
 @media(hover:none){.gc:active .gcv{filter:brightness(.92)}.stab a:active,.pagenav a:active,button:active{opacity:.8}}
+
+/* Kobo */
+.kobocard{max-width:640px}
+.kobocard section{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.kobocard h3{margin:0 0 4px}
+.kobostate{font-weight:600;margin:4px 0 0}
+.koborow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.koborow input[type=search]{flex:1;min-width:160px}
+.kobolist{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px 0;margin:6px 0}
+.kobolist label{display:flex;gap:10px;align-items:baseline;padding:6px 12px;cursor:pointer}
+.kobolist label:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.kobolist .kbt{flex:1;min-width:0}
+.kobolist .kbt small{display:block;color:var(--mut)}
+.kobolist .kon{font-size:12px;color:var(--mut);white-space:nowrap}
+.kobolist .kmore{padding:6px 12px;color:var(--mut);font-size:13px}

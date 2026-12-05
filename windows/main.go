@@ -1014,6 +1014,15 @@ func handler(w http.ResponseWriter, r *http.Request) {
 	if strings.HasPrefix(p, "/api/inbox") && !isLAN(r) && inboxRoute(w, r, p) {
 		return
 	}
+	// a Kobo plugged into this computer (not a phone's business, nor a kids' profile's)
+	if strings.HasPrefix(p, "/api/kobo") {
+		if isLAN(r) || isAway(r) || kidNow(r) {
+			send(w, 403, "application/json", []byte("{}"))
+			return
+		}
+		koboRoute(w, r, p)
+		return
+	}
 	// a CBR or CB7 comic being added: handed back as a CBZ
 	if p == "/api/tocbz" && r.Method == "POST" {
 		if kidNow(r) {
@@ -1186,7 +1195,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 	case p == "/api/comicdb" && r.Method == "GET":
 		comicDBGet(w, r)
 	case p == "/api/comicdb" && r.Method == "POST":
-		if isLAN(r) || kidNow(r) {
+		if isLAN(r) || isAway(r) || kidNow(r) {
 			send(w, 403, "application/json", []byte("{}"))
 			return
 		}

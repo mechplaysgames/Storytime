@@ -657,7 +657,33 @@ strings:{
 "This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"Dieser 7-Zip-Comic ist auf eine Art gepackt, die Storytime nicht öffnen kann; packe ihn als CBZ neu (oder als CB7 mit LZMA2).",
 "That comic is over 2 GB — too big to add.":"Dieser Comic ist größer als 2 GB – zu groß zum Hinzufügen.",
 "The comic didn’t arrive whole. Try again.":"Der Comic ist nicht vollständig angekommen. Versuche es noch einmal.",
-"Couldn’t make room to unpack the comic.":"Es war kein Platz zum Entpacken des Comics."
+"Couldn’t make room to unpack the comic.":"Es war kein Platz zum Entpacken des Comics.",
+// ── Kobo
+"Kobo":"Kobo",
+"Send books to it, bring your reading back":"Bücher daraufschicken, dein Lesen zurückholen",
+"Looking for your Kobo…":"Suche nach deinem Kobo…",
+"Send books":"Bücher schicken",
+"EPUB, PDF, text and comic (CBZ) files go to a Storytime folder on your Kobo.":"EPUB-, PDF-, Text- und Comic-Dateien (CBZ) landen in einem Storytime-Ordner auf deinem Kobo.",
+"Find a book to send":"Ein Buch zum Schicken finden",
+"What I’m reading":"Was ich gerade lese",
+"Books to send":"Zu schickende Bücher",
+"Send to Kobo":"An den Kobo schicken",
+"Bring your reading back":"Dein Lesen zurückholen",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here.":"Bücher, die du auf dem Kobo beendet oder angefangen hast, und deine Markierungen und Notizen kommen hier zu denselben Büchern zurück.",
+"See what’s new":"Neues ansehen",
+"Bring it in":"Übernehmen",
+"When you’re done, eject the Kobo from your computer before unplugging it, so it finds the new books.":"Wenn du fertig bist, wirf den Kobo am Computer aus, bevor du ihn absteckst, damit er die neuen Bücher findet.",
+"Plug your Kobo into this computer with its USB cable, and tap Connect on the Kobo.":"Schließe deinen Kobo mit dem USB-Kabel an diesen Computer an und tippe auf dem Kobo auf Verbinden.",
+"On your Kobo":"Auf deinem Kobo",
+"None of your books have an EPUB, PDF, text or comic file yet.":"Noch keines deiner Bücher hat eine EPUB-, PDF-, Text- oder Comic-Datei.",
+"Nothing to send.":"Nichts zu schicken.",
+"Reading your Kobo…":"Dein Kobo wird gelesen…",
+"Everything on your Kobo is already here.":"Alles von deinem Kobo ist schon hier.",
+"1 book read on the Kobo isn’t in your library.":"1 auf dem Kobo gelesenes Buch ist nicht in deiner Bibliothek.",
+"Brought in 1 change from your Kobo.":"1 Änderung von deinem Kobo übernommen.",
+"The Kobo isn’t plugged in any more.":"Der Kobo ist nicht mehr angeschlossen.",
+"Couldn’t write to the Kobo. Is it still plugged in?":"Konnte nicht auf den Kobo schreiben. Ist er noch angeschlossen?",
+"Couldn’t read the Kobo’s list of books.":"Die Bücherliste des Kobo konnte nicht gelesen werden."
 },
 patterns:{
 "{n}nd read":"{}. Lektüre","{n}rd read":"{}. Lektüre","{n}th read":"{}. Lektüre","{n}st read":"{}. Lektüre","right on pace · {n} to go":"genau im Plan · noch {}","{n} short":"{} zu wenig","Reading goal for {n}:":"Leseziel für {}:","Books to read in {n}":"Bücher, die du {} lesen willst",
@@ -809,5 +835,19 @@ patterns:{
 // ── Comics: CBR and CB7, reading on
 "Turn the page again to go on to {}.":"Blättere noch einmal um, um mit {} weiterzumachen.",
 "On to {}":"Weiter mit {}",
-"Unpacking {}…":"{} wird entpackt…"
+"Unpacking {}…":"{} wird entpackt…",
+// ── Kobo
+"Your Kobo is connected ({}) · {} GB free":"Dein Kobo ist verbunden ({}) · {} GB frei",
+"{n} more: type to find them":"{} weitere: tippe, um sie zu finden",
+"Send {n} to Kobo":"{} an den Kobo schicken",
+"Sending {n}…":"{} werden geschickt…",
+"Sent {n} to your Kobo.":"{} an deinen Kobo geschickt.",
+"{n} already there.":"{} schon dort.",
+"Couldn’t send {}.":"{} konnte nicht geschickt werden.",
+"{}: finished":"{}: beendet",
+"{}: {n}% read":"{}: {} % gelesen",
+"{}: 1 highlight or note":"{}: 1 Markierung oder Notiz",
+"{}: {n} highlights and notes":"{}: {} Markierungen und Notizen",
+"{n} books read on the Kobo aren’t in your library.":"{} auf dem Kobo gelesene Bücher sind nicht in deiner Bibliothek.",
+"Brought in {n} changes from your Kobo.":"{} Änderungen von deinem Kobo übernommen."
 }};

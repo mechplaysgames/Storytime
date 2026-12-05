@@ -1268,6 +1268,21 @@ main.bookspg{padding-top:4px}
 /* ---- on a touchscreen: no grey flash over everything that's tapped (a gentle press instead) ---- */
 a,button,summary,label,.gc,[role=button],[data-id]{-webkit-tap-highlight-color:transparent}
 @media(hover:none){.gc:active .gcv{filter:brightness(.92)}.stab a:active,.pagenav a:active,button:active{opacity:.8}}
+
+/* Kobo */
+.kobocard{max-width:640px}
+.kobocard section{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.kobocard h3{margin:0 0 4px}
+.kobostate{font-weight:600;margin:4px 0 0}
+.koborow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.koborow input[type=search]{flex:1;min-width:160px}
+.kobolist{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px 0;margin:6px 0}
+.kobolist label{display:flex;gap:10px;align-items:baseline;padding:6px 12px;cursor:pointer}
+.kobolist label:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.kobolist .kbt{flex:1;min-width:0}
+.kobolist .kbt small{display:block;color:var(--mut)}
+.kobolist .kon{font-size:12px;color:var(--mut);white-space:nowrap}
+.kobolist .kmore{padding:6px 12px;color:var(--mut);font-size:13px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1294,6 +1309,7 @@ a,button,summary,label,.gc,[role=button],[data-id]{-webkit-tap-highlight-color:t
        <button type="button" class="mi" id="cdbMenu" role="menuitem" hidden>Comic databases<small>Details and covers for comics</small></button>
        <button type="button" class="mi" id="absBtn" role="menuitem" hidden>Import from Audiobookshelf<small>Audiobooks and listening progress</small></button>
        <button type="button" class="mi" id="kinBtn" role="menuitem">Import highlights<small>From a Kindle or Kobo</small></button>
+       <button type="button" class="mi" id="koboBtn" role="menuitem" hidden>Kobo<small>Send books to it, bring your reading back</small></button>
       </div>
       <div class="mgrp" role="group" aria-labelledby="mg1"><div class="mgh" id="mg1">Tidy up</div>
        <button type="button" class="mi" id="dupBtn" role="menuitem">Find duplicates<small>Merge books entered twice</small></button>
@@ -1799,6 +1815,25 @@ a,button,summary,label,.gc,[role=button],[data-id]{-webkit-tap-highlight-color:t
  <div id="kinSum" class="kinsum" aria-live="polite"></div>
  <label class="tog" id="kinAddL" hidden><input type="checkbox" id="kinAdd" checked> <span id="kinAddT"></span></label>
  <div class="row"><span class="hint" id="kinMsg"></span><div class="acts" style="margin-left:auto"><button type="button" id="kinClose">Close</button><button class="pri" type="button" id="kinGo" disabled>Import highlights</button></div></div>
+</div></div>
+
+<div class="modal" id="koboDlg" role="dialog" aria-modal="true" aria-labelledby="koboH"><div class="card kobocard">
+ <h2 id="koboH">Kobo</h2>
+ <p class="kobostate" id="koboState" aria-live="polite">Looking for your Kobo…</p>
+ <div id="koboBody" hidden>
+  <section aria-labelledby="koboSendH"><h3 id="koboSendH">Send books</h3>
+   <p class="hint">EPUB, PDF, text and comic (CBZ) files go to a Storytime folder on your Kobo.</p>
+   <div class="koborow"><input type="search" id="koboQ" placeholder="Find a book" aria-label="Find a book to send"><button type="button" class="sm" id="koboReading">What I’m reading</button><button type="button" class="sm" id="koboNone">Clear</button></div>
+   <div class="kobolist" id="koboList" role="group" aria-label="Books to send"></div>
+   <div class="row"><span class="hint" id="koboSendMsg" aria-live="polite"></span><button type="button" class="pri" id="koboSend" style="margin-left:auto" disabled>Send to Kobo</button></div>
+  </section>
+  <section aria-labelledby="koboBackH"><h3 id="koboBackH">Bring your reading back</h3>
+   <p class="hint">Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here.</p>
+   <div id="koboPlan" class="kobolist" hidden></div>
+   <div class="row"><span class="hint" id="koboBackMsg" aria-live="polite"></span><div class="acts" style="margin-left:auto"><button type="button" id="koboCheck">See what’s new</button><button type="button" class="pri" id="koboBring" hidden>Bring it in</button></div></div>
+  </section>
+ </div>
+ <div class="row"><span class="hint" id="koboEject">When you’re done, eject the Kobo from your computer before unplugging it, so it finds the new books.</span><button type="button" id="koboClose" style="margin-left:auto">Close</button></div>
 </div></div>
 
 <div class="modal" id="bak" role="dialog" aria-modal="true" aria-labelledby="bakTitle" style="z-index:26"><div class="card">
@@ -2764,7 +2799,33 @@ strings:{
 "This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"Este cómic 7-Zip usa un tipo de compresión que Storytime no puede abrir; vuelve a empaquetarlo como CBZ (o CB7 con LZMA2).",
 "That comic is over 2 GB — too big to add.":"Ese cómic ocupa más de 2 GB: demasiado grande para añadirlo.",
 "The comic didn’t arrive whole. Try again.":"El cómic no llegó completo. Inténtalo de nuevo.",
-"Couldn’t make room to unpack the comic.":"No hubo espacio para descomprimir el cómic."
+"Couldn’t make room to unpack the comic.":"No hubo espacio para descomprimir el cómic.",
+// ── Kobo
+"Kobo":"Kobo",
+"Send books to it, bring your reading back":"Envíale libros y recupera tu lectura",
+"Looking for your Kobo…":"Buscando tu Kobo…",
+"Send books":"Enviar libros",
+"EPUB, PDF, text and comic (CBZ) files go to a Storytime folder on your Kobo.":"Los archivos EPUB, PDF, de texto y de cómic (CBZ) van a una carpeta Storytime en tu Kobo.",
+"Find a book to send":"Busca un libro para enviar",
+"What I’m reading":"Lo que estoy leyendo",
+"Books to send":"Libros para enviar",
+"Send to Kobo":"Enviar al Kobo",
+"Bring your reading back":"Recupera tu lectura",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here.":"Los libros que has terminado o empezado en el Kobo, y tus subrayados y notas, vuelven a los mismos libros aquí.",
+"See what’s new":"Ver lo nuevo",
+"Bring it in":"Traerlo",
+"When you’re done, eject the Kobo from your computer before unplugging it, so it finds the new books.":"Cuando termines, expulsa el Kobo del ordenador antes de desconectarlo, para que encuentre los libros nuevos.",
+"Plug your Kobo into this computer with its USB cable, and tap Connect on the Kobo.":"Conecta tu Kobo a este ordenador con su cable USB y toca Conectar en el Kobo.",
+"On your Kobo":"En tu Kobo",
+"None of your books have an EPUB, PDF, text or comic file yet.":"Ninguno de tus libros tiene todavía un archivo EPUB, PDF, de texto o de cómic.",
+"Nothing to send.":"Nada que enviar.",
+"Reading your Kobo…":"Leyendo tu Kobo…",
+"Everything on your Kobo is already here.":"Todo lo de tu Kobo ya está aquí.",
+"1 book read on the Kobo isn’t in your library.":"1 libro leído en el Kobo no está en tu biblioteca.",
+"Brought in 1 change from your Kobo.":"Se trajo 1 cambio de tu Kobo.",
+"The Kobo isn’t plugged in any more.":"El Kobo ya no está conectado.",
+"Couldn’t write to the Kobo. Is it still plugged in?":"No se pudo escribir en el Kobo. ¿Sigue conectado?",
+"Couldn’t read the Kobo’s list of books.":"No se pudo leer la lista de libros del Kobo."
 },
 patterns:{
 "{n}nd read":"{}.ª lectura","{n}rd read":"{}.ª lectura","{n}th read":"{}.ª lectura","{n}st read":"{}.ª lectura","right on pace · {n} to go":"justo a tiempo · faltan {}","{n} short":"faltaron {}","Reading goal for {n}:":"Objetivo de lectura para {}:","Books to read in {n}":"Libros para leer en {}",
@@ -2916,7 +2977,21 @@ patterns:{
 // ── Comics: CBR and CB7, reading on
 "Turn the page again to go on to {}.":"Pasa la página otra vez para seguir con {}.",
 "On to {}":"Seguimos con {}",
-"Unpacking {}…":"Descomprimiendo {}…"
+"Unpacking {}…":"Descomprimiendo {}…",
+// ── Kobo
+"Your Kobo is connected ({}) · {} GB free":"Tu Kobo está conectado ({}) · {} GB libres",
+"{n} more: type to find them":"{} más: escribe para encontrarlos",
+"Send {n} to Kobo":"Enviar {} al Kobo",
+"Sending {n}…":"Enviando {}…",
+"Sent {n} to your Kobo.":"Enviados {} a tu Kobo.",
+"{n} already there.":"{} ya estaban.",
+"Couldn’t send {}.":"No se pudo enviar {}.",
+"{}: finished":"{}: terminado",
+"{}: {n}% read":"{}: {} % leído",
+"{}: 1 highlight or note":"{}: 1 subrayado o nota",
+"{}: {n} highlights and notes":"{}: {} subrayados y notas",
+"{n} books read on the Kobo aren’t in your library.":"{} libros leídos en el Kobo no están en tu biblioteca.",
+"Brought in {n} changes from your Kobo.":"Se trajeron {} cambios de tu Kobo."
 }};
 // Russian. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -3573,7 +3648,33 @@ strings:{
 "This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"Этот комикс 7-Zip упакован способом, который Storytime не открывает; перепакуйте его в CBZ (или CB7 с LZMA2).",
 "That comic is over 2 GB — too big to add.":"Этот комикс больше 2 ГБ — слишком велик, чтобы добавить его.",
 "The comic didn’t arrive whole. Try again.":"Комикс пришёл не полностью. Попробуйте ещё раз.",
-"Couldn’t make room to unpack the comic.":"Не хватило места, чтобы распаковать комикс."
+"Couldn’t make room to unpack the comic.":"Не хватило места, чтобы распаковать комикс.",
+// ── Kobo
+"Kobo":"Kobo",
+"Send books to it, bring your reading back":"Отправлять книги, забирать прочитанное",
+"Looking for your Kobo…":"Ищем ваш Kobo…",
+"Send books":"Отправить книги",
+"EPUB, PDF, text and comic (CBZ) files go to a Storytime folder on your Kobo.":"Файлы EPUB, PDF, текстовые и комиксы (CBZ) попадают в папку Storytime на вашем Kobo.",
+"Find a book to send":"Найти книгу для отправки",
+"What I’m reading":"Что я читаю",
+"Books to send":"Книги для отправки",
+"Send to Kobo":"Отправить на Kobo",
+"Bring your reading back":"Забрать прочитанное",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here.":"Книги, которые вы дочитали или начали на Kobo, а также выделения и заметки возвращаются к тем же книгам здесь.",
+"See what’s new":"Посмотреть новое",
+"Bring it in":"Перенести",
+"When you’re done, eject the Kobo from your computer before unplugging it, so it finds the new books.":"Закончив, извлеките Kobo в компьютере, прежде чем отключать его, чтобы он нашёл новые книги.",
+"Plug your Kobo into this computer with its USB cable, and tap Connect on the Kobo.":"Подключите Kobo к этому компьютеру USB-кабелем и нажмите «Подключить» на Kobo.",
+"On your Kobo":"На вашем Kobo",
+"None of your books have an EPUB, PDF, text or comic file yet.":"Ни у одной вашей книги пока нет файла EPUB, PDF, текста или комикса.",
+"Nothing to send.":"Нечего отправлять.",
+"Reading your Kobo…":"Читаем ваш Kobo…",
+"Everything on your Kobo is already here.":"Всё с вашего Kobo уже здесь.",
+"1 book read on the Kobo isn’t in your library.":"1 книги, прочитанной на Kobo, нет в вашей библиотеке.",
+"Brought in 1 change from your Kobo.":"Перенесено 1 изменение с Kobo.",
+"The Kobo isn’t plugged in any more.":"Kobo больше не подключён.",
+"Couldn’t write to the Kobo. Is it still plugged in?":"Не удалось записать на Kobo. Он всё ещё подключён?",
+"Couldn’t read the Kobo’s list of books.":"Не удалось прочитать список книг Kobo."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
@@ -3725,7 +3826,21 @@ patterns:{
 // ── Comics: CBR and CB7, reading on
 "Turn the page again to go on to {}.":"Переверните страницу ещё раз, чтобы перейти к {}.",
 "On to {}":"Дальше: {}",
-"Unpacking {}…":"Распаковка {}…"
+"Unpacking {}…":"Распаковка {}…",
+// ── Kobo
+"Your Kobo is connected ({}) · {} GB free":"Kobo подключён ({}) · свободно {} ГБ",
+"{n} more: type to find them":"Ещё {}: введите, чтобы найти",
+"Send {n} to Kobo":"Отправить {} на Kobo",
+"Sending {n}…":"Отправка {}…",
+"Sent {n} to your Kobo.":"Отправлено на Kobo: {}.",
+"{n} already there.":"Уже там: {}.",
+"Couldn’t send {}.":"Не удалось отправить: {}.",
+"{}: finished":"{}: прочитана",
+"{}: {n}% read":"{}: прочитано {}%",
+"{}: 1 highlight or note":"{}: 1 выделение или заметка",
+"{}: {n} highlights and notes":"{}: выделений и заметок: {}",
+"{n} books read on the Kobo aren’t in your library.":"Книг, прочитанных на Kobo, которых нет в библиотеке: {}.",
+"Brought in {n} changes from your Kobo.":"Перенесено изменений с Kobo: {}."
 }};
 // French. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -4386,7 +4501,33 @@ strings:{
 "This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"Cette bande dessinée 7-Zip utilise une compression que Storytime ne peut pas ouvrir ; recompressez-la en CBZ (ou en CB7 avec LZMA2).",
 "That comic is over 2 GB — too big to add.":"Cette bande dessinée dépasse 2 Go — trop volumineuse pour être ajoutée.",
 "The comic didn’t arrive whole. Try again.":"La bande dessinée n’est pas arrivée en entier. Réessayez.",
-"Couldn’t make room to unpack the comic.":"Pas assez de place pour décompresser la bande dessinée."
+"Couldn’t make room to unpack the comic.":"Pas assez de place pour décompresser la bande dessinée.",
+// ── Kobo
+"Kobo":"Kobo",
+"Send books to it, bring your reading back":"Envoyez-y des livres, récupérez votre lecture",
+"Looking for your Kobo…":"Recherche de votre Kobo…",
+"Send books":"Envoyer des livres",
+"EPUB, PDF, text and comic (CBZ) files go to a Storytime folder on your Kobo.":"Les fichiers EPUB, PDF, texte et bande dessinée (CBZ) vont dans un dossier Storytime sur votre Kobo.",
+"Find a book to send":"Trouver un livre à envoyer",
+"What I’m reading":"Ce que je lis",
+"Books to send":"Livres à envoyer",
+"Send to Kobo":"Envoyer au Kobo",
+"Bring your reading back":"Récupérer votre lecture",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here.":"Les livres terminés ou commencés sur le Kobo, ainsi que vos surlignages et notes, reviennent sur les mêmes livres ici.",
+"See what’s new":"Voir les nouveautés",
+"Bring it in":"Récupérer",
+"When you’re done, eject the Kobo from your computer before unplugging it, so it finds the new books.":"Quand vous avez fini, éjectez le Kobo de l’ordinateur avant de le débrancher, pour qu’il trouve les nouveaux livres.",
+"Plug your Kobo into this computer with its USB cable, and tap Connect on the Kobo.":"Branchez votre Kobo à cet ordinateur avec son câble USB, puis touchez Connecter sur le Kobo.",
+"On your Kobo":"Sur votre Kobo",
+"None of your books have an EPUB, PDF, text or comic file yet.":"Aucun de vos livres n’a encore de fichier EPUB, PDF, texte ou bande dessinée.",
+"Nothing to send.":"Rien à envoyer.",
+"Reading your Kobo…":"Lecture de votre Kobo…",
+"Everything on your Kobo is already here.":"Tout ce qui est sur votre Kobo est déjà ici.",
+"1 book read on the Kobo isn’t in your library.":"1 livre lu sur le Kobo n’est pas dans votre bibliothèque.",
+"Brought in 1 change from your Kobo.":"1 modification récupérée de votre Kobo.",
+"The Kobo isn’t plugged in any more.":"Le Kobo n’est plus branché.",
+"Couldn’t write to the Kobo. Is it still plugged in?":"Impossible d’écrire sur le Kobo. Est-il toujours branché ?",
+"Couldn’t read the Kobo’s list of books.":"Impossible de lire la liste des livres du Kobo."
 },
 patterns:{
 "{n}nd read":"{}e lecture","{n}rd read":"{}e lecture","{n}th read":"{}e lecture","{n}st read":"{}e lecture","right on pace · {n} to go":"pile dans les temps · encore {}","{n} short":"il en manquait {}","Reading goal for {n}:":"Objectif de lecture pour {} :","Books to read in {n}":"Livres à lire en {}",
@@ -4538,7 +4679,21 @@ patterns:{
 // ── Comics: CBR and CB7, reading on
 "Turn the page again to go on to {}.":"Tournez encore la page pour passer à {}.",
 "On to {}":"Place à {}",
-"Unpacking {}…":"Décompression de {}…"
+"Unpacking {}…":"Décompression de {}…",
+// ── Kobo
+"Your Kobo is connected ({}) · {} GB free":"Votre Kobo est connecté ({}) · {} Go libres",
+"{n} more: type to find them":"{} de plus : tapez pour les trouver",
+"Send {n} to Kobo":"Envoyer {} au Kobo",
+"Sending {n}…":"Envoi de {}…",
+"Sent {n} to your Kobo.":"{} envoyé(s) à votre Kobo.",
+"{n} already there.":"{} déjà présent(s).",
+"Couldn’t send {}.":"Impossible d’envoyer {}.",
+"{}: finished":"{} : terminé",
+"{}: {n}% read":"{} : {} % lu",
+"{}: 1 highlight or note":"{} : 1 surlignage ou note",
+"{}: {n} highlights and notes":"{} : {} surlignages et notes",
+"{n} books read on the Kobo aren’t in your library.":"{} livres lus sur le Kobo ne sont pas dans votre bibliothèque.",
+"Brought in {n} changes from your Kobo.":"{} modifications récupérées de votre Kobo."
 }};
 // German. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -5199,7 +5354,33 @@ strings:{
 "This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"Dieser 7-Zip-Comic ist auf eine Art gepackt, die Storytime nicht öffnen kann; packe ihn als CBZ neu (oder als CB7 mit LZMA2).",
 "That comic is over 2 GB — too big to add.":"Dieser Comic ist größer als 2 GB – zu groß zum Hinzufügen.",
 "The comic didn’t arrive whole. Try again.":"Der Comic ist nicht vollständig angekommen. Versuche es noch einmal.",
-"Couldn’t make room to unpack the comic.":"Es war kein Platz zum Entpacken des Comics."
+"Couldn’t make room to unpack the comic.":"Es war kein Platz zum Entpacken des Comics.",
+// ── Kobo
+"Kobo":"Kobo",
+"Send books to it, bring your reading back":"Bücher daraufschicken, dein Lesen zurückholen",
+"Looking for your Kobo…":"Suche nach deinem Kobo…",
+"Send books":"Bücher schicken",
+"EPUB, PDF, text and comic (CBZ) files go to a Storytime folder on your Kobo.":"EPUB-, PDF-, Text- und Comic-Dateien (CBZ) landen in einem Storytime-Ordner auf deinem Kobo.",
+"Find a book to send":"Ein Buch zum Schicken finden",
+"What I’m reading":"Was ich gerade lese",
+"Books to send":"Zu schickende Bücher",
+"Send to Kobo":"An den Kobo schicken",
+"Bring your reading back":"Dein Lesen zurückholen",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here.":"Bücher, die du auf dem Kobo beendet oder angefangen hast, und deine Markierungen und Notizen kommen hier zu denselben Büchern zurück.",
+"See what’s new":"Neues ansehen",
+"Bring it in":"Übernehmen",
+"When you’re done, eject the Kobo from your computer before unplugging it, so it finds the new books.":"Wenn du fertig bist, wirf den Kobo am Computer aus, bevor du ihn absteckst, damit er die neuen Bücher findet.",
+"Plug your Kobo into this computer with its USB cable, and tap Connect on the Kobo.":"Schließe deinen Kobo mit dem USB-Kabel an diesen Computer an und tippe auf dem Kobo auf Verbinden.",
+"On your Kobo":"Auf deinem Kobo",
+"None of your books have an EPUB, PDF, text or comic file yet.":"Noch keines deiner Bücher hat eine EPUB-, PDF-, Text- oder Comic-Datei.",
+"Nothing to send.":"Nichts zu schicken.",
+"Reading your Kobo…":"Dein Kobo wird gelesen…",
+"Everything on your Kobo is already here.":"Alles von deinem Kobo ist schon hier.",
+"1 book read on the Kobo isn’t in your library.":"1 auf dem Kobo gelesenes Buch ist nicht in deiner Bibliothek.",
+"Brought in 1 change from your Kobo.":"1 Änderung von deinem Kobo übernommen.",
+"The Kobo isn’t plugged in any more.":"Der Kobo ist nicht mehr angeschlossen.",
+"Couldn’t write to the Kobo. Is it still plugged in?":"Konnte nicht auf den Kobo schreiben. Ist er noch angeschlossen?",
+"Couldn’t read the Kobo’s list of books.":"Die Bücherliste des Kobo konnte nicht gelesen werden."
 },
 patterns:{
 "{n}nd read":"{}. Lektüre","{n}rd read":"{}. Lektüre","{n}th read":"{}. Lektüre","{n}st read":"{}. Lektüre","right on pace · {n} to go":"genau im Plan · noch {}","{n} short":"{} zu wenig","Reading goal for {n}:":"Leseziel für {}:","Books to read in {n}":"Bücher, die du {} lesen willst",
@@ -5351,7 +5532,21 @@ patterns:{
 // ── Comics: CBR and CB7, reading on
 "Turn the page again to go on to {}.":"Blättere noch einmal um, um mit {} weiterzumachen.",
 "On to {}":"Weiter mit {}",
-"Unpacking {}…":"{} wird entpackt…"
+"Unpacking {}…":"{} wird entpackt…",
+// ── Kobo
+"Your Kobo is connected ({}) · {} GB free":"Dein Kobo ist verbunden ({}) · {} GB frei",
+"{n} more: type to find them":"{} weitere: tippe, um sie zu finden",
+"Send {n} to Kobo":"{} an den Kobo schicken",
+"Sending {n}…":"{} werden geschickt…",
+"Sent {n} to your Kobo.":"{} an deinen Kobo geschickt.",
+"{n} already there.":"{} schon dort.",
+"Couldn’t send {}.":"{} konnte nicht geschickt werden.",
+"{}: finished":"{}: beendet",
+"{}: {n}% read":"{}: {} % gelesen",
+"{}: 1 highlight or note":"{}: 1 Markierung oder Notiz",
+"{}: {n} highlights and notes":"{}: {} Markierungen und Notizen",
+"{n} books read on the Kobo aren’t in your library.":"{} auf dem Kobo gelesene Bücher sind nicht in deiner Bibliothek.",
+"Brought in {n} changes from your Kobo.":"{} Änderungen von deinem Kobo übernommen."
 }};
 // Portuguese (Brazil). Machine-made with Claude and not yet checked by a native speaker: corrections are very
 // welcome (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -6012,7 +6207,33 @@ strings:{
 "This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"Este quadrinho 7-Zip usa um tipo de compactação que o Storytime não consegue abrir; recompacte-o como CBZ (ou CB7 com LZMA2).",
 "That comic is over 2 GB — too big to add.":"Esse quadrinho tem mais de 2 GB — grande demais para adicionar.",
 "The comic didn’t arrive whole. Try again.":"O quadrinho não chegou inteiro. Tente de novo.",
-"Couldn’t make room to unpack the comic.":"Não houve espaço para descompactar o quadrinho."
+"Couldn’t make room to unpack the comic.":"Não houve espaço para descompactar o quadrinho.",
+// ── Kobo
+"Kobo":"Kobo",
+"Send books to it, bring your reading back":"Envie livros e traga sua leitura de volta",
+"Looking for your Kobo…":"Procurando seu Kobo…",
+"Send books":"Enviar livros",
+"EPUB, PDF, text and comic (CBZ) files go to a Storytime folder on your Kobo.":"Arquivos EPUB, PDF, de texto e de quadrinhos (CBZ) vão para uma pasta Storytime no seu Kobo.",
+"Find a book to send":"Encontre um livro para enviar",
+"What I’m reading":"O que estou lendo",
+"Books to send":"Livros para enviar",
+"Send to Kobo":"Enviar para o Kobo",
+"Bring your reading back":"Traga sua leitura de volta",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here.":"Livros que você terminou ou começou no Kobo, e seus destaques e notas, voltam para os mesmos livros aqui.",
+"See what’s new":"Ver o que há de novo",
+"Bring it in":"Trazer",
+"When you’re done, eject the Kobo from your computer before unplugging it, so it finds the new books.":"Quando terminar, ejete o Kobo do computador antes de desconectá-lo, para que ele encontre os livros novos.",
+"Plug your Kobo into this computer with its USB cable, and tap Connect on the Kobo.":"Conecte o Kobo a este computador com o cabo USB e toque em Conectar no Kobo.",
+"On your Kobo":"No seu Kobo",
+"None of your books have an EPUB, PDF, text or comic file yet.":"Nenhum dos seus livros tem ainda um arquivo EPUB, PDF, de texto ou de quadrinho.",
+"Nothing to send.":"Nada para enviar.",
+"Reading your Kobo…":"Lendo seu Kobo…",
+"Everything on your Kobo is already here.":"Tudo do seu Kobo já está aqui.",
+"1 book read on the Kobo isn’t in your library.":"1 livro lido no Kobo não está na sua biblioteca.",
+"Brought in 1 change from your Kobo.":"1 alteração trazida do seu Kobo.",
+"The Kobo isn’t plugged in any more.":"O Kobo não está mais conectado.",
+"Couldn’t write to the Kobo. Is it still plugged in?":"Não foi possível gravar no Kobo. Ele ainda está conectado?",
+"Couldn’t read the Kobo’s list of books.":"Não foi possível ler a lista de livros do Kobo."
 },
 patterns:{
 "{n}nd read":"{}ª leitura","{n}rd read":"{}ª leitura","{n}th read":"{}ª leitura","{n}st read":"{}ª leitura","right on pace · {n} to go":"no ritmo certo · faltam {}","{n} short":"faltaram {}","Reading goal for {n}:":"Meta de leitura para {}:","Books to read in {n}":"Livros para ler em {}",
@@ -6164,7 +6385,21 @@ patterns:{
 // ── Comics: CBR and CB7, reading on
 "Turn the page again to go on to {}.":"Vire a página outra vez para seguir para {}.",
 "On to {}":"Seguindo para {}",
-"Unpacking {}…":"Descompactando {}…"
+"Unpacking {}…":"Descompactando {}…",
+// ── Kobo
+"Your Kobo is connected ({}) · {} GB free":"Seu Kobo está conectado ({}) · {} GB livres",
+"{n} more: type to find them":"Mais {}: digite para encontrá-los",
+"Send {n} to Kobo":"Enviar {} para o Kobo",
+"Sending {n}…":"Enviando {}…",
+"Sent {n} to your Kobo.":"{} enviado(s) para o seu Kobo.",
+"{n} already there.":"{} já estavam lá.",
+"Couldn’t send {}.":"Não foi possível enviar {}.",
+"{}: finished":"{}: terminado",
+"{}: {n}% read":"{}: {}% lido",
+"{}: 1 highlight or note":"{}: 1 destaque ou nota",
+"{}: {n} highlights and notes":"{}: {} destaques e notas",
+"{n} books read on the Kobo aren’t in your library.":"{} livros lidos no Kobo não estão na sua biblioteca.",
+"Brought in {n} changes from your Kobo.":"{} alterações trazidas do seu Kobo."
 }};
 // Italian. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -6820,7 +7055,33 @@ strings:{
 "This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"Questo fumetto 7-Zip usa un tipo di compressione che Storytime non può aprire; ricomprimilo come CBZ (o CB7 con LZMA2).",
 "That comic is over 2 GB — too big to add.":"Quel fumetto supera i 2 GB: troppo grande per aggiungerlo.",
 "The comic didn’t arrive whole. Try again.":"Il fumetto non è arrivato completo. Riprova.",
-"Couldn’t make room to unpack the comic.":"Non c’è spazio per estrarre il fumetto."
+"Couldn’t make room to unpack the comic.":"Non c’è spazio per estrarre il fumetto.",
+// ── Kobo
+"Kobo":"Kobo",
+"Send books to it, bring your reading back":"Invia libri, recupera le tue letture",
+"Looking for your Kobo…":"Ricerca del tuo Kobo…",
+"Send books":"Invia libri",
+"EPUB, PDF, text and comic (CBZ) files go to a Storytime folder on your Kobo.":"I file EPUB, PDF, di testo e fumetti (CBZ) vanno in una cartella Storytime sul tuo Kobo.",
+"Find a book to send":"Trova un libro da inviare",
+"What I’m reading":"Quello che sto leggendo",
+"Books to send":"Libri da inviare",
+"Send to Kobo":"Invia al Kobo",
+"Bring your reading back":"Recupera le tue letture",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here.":"I libri finiti o iniziati sul Kobo, con le tue evidenziazioni e note, tornano negli stessi libri qui.",
+"See what’s new":"Vedi le novità",
+"Bring it in":"Importa",
+"When you’re done, eject the Kobo from your computer before unplugging it, so it finds the new books.":"Quando hai finito, espelli il Kobo dal computer prima di scollegarlo, così troverà i nuovi libri.",
+"Plug your Kobo into this computer with its USB cable, and tap Connect on the Kobo.":"Collega il Kobo a questo computer con il cavo USB e tocca Connetti sul Kobo.",
+"On your Kobo":"Sul tuo Kobo",
+"None of your books have an EPUB, PDF, text or comic file yet.":"Nessuno dei tuoi libri ha ancora un file EPUB, PDF, di testo o fumetto.",
+"Nothing to send.":"Niente da inviare.",
+"Reading your Kobo…":"Lettura del tuo Kobo…",
+"Everything on your Kobo is already here.":"Tutto ciò che è sul tuo Kobo è già qui.",
+"1 book read on the Kobo isn’t in your library.":"1 libro letto sul Kobo non è nella tua biblioteca.",
+"Brought in 1 change from your Kobo.":"Importata 1 modifica dal tuo Kobo.",
+"The Kobo isn’t plugged in any more.":"Il Kobo non è più collegato.",
+"Couldn’t write to the Kobo. Is it still plugged in?":"Impossibile scrivere sul Kobo. È ancora collegato?",
+"Couldn’t read the Kobo’s list of books.":"Impossibile leggere l’elenco dei libri del Kobo."
 },
 patterns:{
 "{n}nd read":"{}ª lettura","{n}rd read":"{}ª lettura","{n}th read":"{}ª lettura","{n}st read":"{}ª lettura","right on pace · {n} to go":"in pari col ritmo · ne mancano {}","{n} short":"ne mancano {}","Reading goal for {n}:":"Obiettivo di lettura per il {}:","Books to read in {n}":"Libri da leggere nel {}",
@@ -6972,7 +7233,21 @@ patterns:{
 // ── Comics: CBR and CB7, reading on
 "Turn the page again to go on to {}.":"Gira di nuovo pagina per passare a {}.",
 "On to {}":"Si passa a {}",
-"Unpacking {}…":"Estrazione di {}…"
+"Unpacking {}…":"Estrazione di {}…",
+// ── Kobo
+"Your Kobo is connected ({}) · {} GB free":"Il tuo Kobo è collegato ({}) · {} GB liberi",
+"{n} more: type to find them":"Altri {}: digita per trovarli",
+"Send {n} to Kobo":"Invia {} al Kobo",
+"Sending {n}…":"Invio di {}…",
+"Sent {n} to your Kobo.":"{} inviati al tuo Kobo.",
+"{n} already there.":"{} già presenti.",
+"Couldn’t send {}.":"Impossibile inviare {}.",
+"{}: finished":"{}: finito",
+"{}: {n}% read":"{}: {}% letto",
+"{}: 1 highlight or note":"{}: 1 evidenziazione o nota",
+"{}: {n} highlights and notes":"{}: {} evidenziazioni e note",
+"{n} books read on the Kobo aren’t in your library.":"{} libri letti sul Kobo non sono nella tua biblioteca.",
+"Brought in {n} changes from your Kobo.":"Importate {} modifiche dal tuo Kobo."
 }};
 // Japanese. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -7628,7 +7903,33 @@ strings:{
 "This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"この7-ZipコミックはStorytimeが開けない圧縮方式です。CBZ（またはLZMA2のCB7）で作り直してください。",
 "That comic is over 2 GB — too big to add.":"そのコミックは2 GBを超えているため追加できません。",
 "The comic didn’t arrive whole. Try again.":"コミックが完全に届きませんでした。もう一度お試しください。",
-"Couldn’t make room to unpack the comic.":"コミックを展開する空き容量を確保できませんでした。"
+"Couldn’t make room to unpack the comic.":"コミックを展開する空き容量を確保できませんでした。",
+// ── Kobo
+"Kobo":"Kobo",
+"Send books to it, bring your reading back":"本を送る・読書記録を取り込む",
+"Looking for your Kobo…":"Koboを探しています…",
+"Send books":"本を送る",
+"EPUB, PDF, text and comic (CBZ) files go to a Storytime folder on your Kobo.":"EPUB・PDF・テキスト・コミック(CBZ)のファイルは、Kobo内のStorytimeフォルダに送られます。",
+"Find a book to send":"送る本を探す",
+"What I’m reading":"読んでいる本",
+"Books to send":"送る本",
+"Send to Kobo":"Koboに送る",
+"Bring your reading back":"読書記録を取り込む",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here.":"Koboで読み終えた本や読みかけの本、ハイライトやメモが、ここの同じ本に戻ってきます。",
+"See what’s new":"新しい記録を見る",
+"Bring it in":"取り込む",
+"When you’re done, eject the Kobo from your computer before unplugging it, so it finds the new books.":"終わったら、ケーブルを抜く前にパソコンからKoboを取り出してください。新しい本が見つかるようになります。",
+"Plug your Kobo into this computer with its USB cable, and tap Connect on the Kobo.":"USBケーブルでKoboをこのパソコンにつなぎ、Koboで「接続」をタップしてください。",
+"On your Kobo":"Koboにあり",
+"None of your books have an EPUB, PDF, text or comic file yet.":"EPUB・PDF・テキスト・コミックのファイルがある本はまだありません。",
+"Nothing to send.":"送るものはありません。",
+"Reading your Kobo…":"Koboを読み込んでいます…",
+"Everything on your Kobo is already here.":"Koboの記録はすべて取り込み済みです。",
+"1 book read on the Kobo isn’t in your library.":"Koboで読んだ本のうち1冊がライブラリにありません。",
+"Brought in 1 change from your Kobo.":"Koboから1件の変更を取り込みました。",
+"The Kobo isn’t plugged in any more.":"Koboが接続されていません。",
+"Couldn’t write to the Kobo. Is it still plugged in?":"Koboに書き込めませんでした。まだ接続されていますか？",
+"Couldn’t read the Kobo’s list of books.":"Koboの本の一覧を読めませんでした。"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",
@@ -7780,7 +8081,21 @@ patterns:{
 // ── Comics: CBR and CB7, reading on
 "Turn the page again to go on to {}.":"もう一度ページをめくると{}に進みます。",
 "On to {}":"{}へ",
-"Unpacking {}…":"{}を展開しています…"
+"Unpacking {}…":"{}を展開しています…",
+// ── Kobo
+"Your Kobo is connected ({}) · {} GB free":"Koboが接続されています（{}）・空き {} GB",
+"{n} more: type to find them":"他に{}冊：入力して探せます",
+"Send {n} to Kobo":"{}冊をKoboに送る",
+"Sending {n}…":"{}冊を送っています…",
+"Sent {n} to your Kobo.":"{}冊をKoboに送りました。",
+"{n} already there.":"{}冊はすでにあります。",
+"Couldn’t send {}.":"{}を送れませんでした。",
+"{}: finished":"{}：読了",
+"{}: {n}% read":"{}：{}%読了",
+"{}: 1 highlight or note":"{}：ハイライトまたはメモ 1件",
+"{}: {n} highlights and notes":"{}：ハイライトとメモ {}件",
+"{n} books read on the Kobo aren’t in your library.":"Koboで読んだ本のうち{}冊がライブラリにありません。",
+"Brought in {n} changes from your Kobo.":"Koboから{}件の変更を取り込みました。"
 }};
 // Chinese (Simplified). Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -8436,7 +8751,33 @@ strings:{
 "This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"这本 7-Zip 漫画使用了 Storytime 无法打开的压缩方式，请重新打包为 CBZ（或使用 LZMA2 的 CB7）。",
 "That comic is over 2 GB — too big to add.":"这本漫画超过 2 GB，太大，无法添加。",
 "The comic didn’t arrive whole. Try again.":"漫画没有完整传过来，请重试。",
-"Couldn’t make room to unpack the comic.":"没有足够的空间来解压漫画。"
+"Couldn’t make room to unpack the comic.":"没有足够的空间来解压漫画。",
+// ── Kobo
+"Kobo":"Kobo",
+"Send books to it, bring your reading back":"发送书籍，取回阅读记录",
+"Looking for your Kobo…":"正在查找你的 Kobo…",
+"Send books":"发送书籍",
+"EPUB, PDF, text and comic (CBZ) files go to a Storytime folder on your Kobo.":"EPUB、PDF、文本和漫画 (CBZ) 文件会放进 Kobo 上的 Storytime 文件夹。",
+"Find a book to send":"查找要发送的书",
+"What I’m reading":"正在读的书",
+"Books to send":"要发送的书",
+"Send to Kobo":"发送到 Kobo",
+"Bring your reading back":"取回阅读记录",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here.":"你在 Kobo 上读完或开始读的书，以及划线和笔记，都会回到这里对应的书上。",
+"See what’s new":"查看新内容",
+"Bring it in":"导入",
+"When you’re done, eject the Kobo from your computer before unplugging it, so it finds the new books.":"完成后，请先在电脑上弹出 Kobo 再拔线，这样它才能找到新书。",
+"Plug your Kobo into this computer with its USB cable, and tap Connect on the Kobo.":"用 USB 线把 Kobo 连到这台电脑，然后在 Kobo 上点“连接”。",
+"On your Kobo":"已在 Kobo 上",
+"None of your books have an EPUB, PDF, text or comic file yet.":"你的书里还没有 EPUB、PDF、文本或漫画文件。",
+"Nothing to send.":"没有要发送的内容。",
+"Reading your Kobo…":"正在读取你的 Kobo…",
+"Everything on your Kobo is already here.":"Kobo 上的内容都已在这里。",
+"1 book read on the Kobo isn’t in your library.":"有 1 本在 Kobo 上读的书不在你的书库里。",
+"Brought in 1 change from your Kobo.":"已从 Kobo 导入 1 项更改。",
+"The Kobo isn’t plugged in any more.":"Kobo 已经断开连接。",
+"Couldn’t write to the Kobo. Is it still plugged in?":"无法写入 Kobo。它还连着吗？",
+"Couldn’t read the Kobo’s list of books.":"无法读取 Kobo 的书单。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",
@@ -8588,7 +8929,21 @@ patterns:{
 // ── Comics: CBR and CB7, reading on
 "Turn the page again to go on to {}.":"再翻一页即可接着读{}。",
 "On to {}":"接着读{}",
-"Unpacking {}…":"正在解压{}…"
+"Unpacking {}…":"正在解压{}…",
+// ── Kobo
+"Your Kobo is connected ({}) · {} GB free":"你的 Kobo 已连接（{}）· 剩余 {} GB",
+"{n} more: type to find them":"还有 {} 本：输入以查找",
+"Send {n} to Kobo":"发送 {} 本到 Kobo",
+"Sending {n}…":"正在发送 {} 本…",
+"Sent {n} to your Kobo.":"已发送 {} 本到你的 Kobo。",
+"{n} already there.":"{} 本已在上面。",
+"Couldn’t send {}.":"无法发送{}。",
+"{}: finished":"{}：已读完",
+"{}: {n}% read":"{}：已读 {}%",
+"{}: 1 highlight or note":"{}：1 条划线或笔记",
+"{}: {n} highlights and notes":"{}：{} 条划线和笔记",
+"{n} books read on the Kobo aren’t in your library.":"有 {} 本在 Kobo 上读的书不在你的书库里。",
+"Brought in {n} changes from your Kobo.":"已从 Kobo 导入 {} 项更改。"
 }};
 // Korean. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -9244,7 +9599,33 @@ strings:{
 "This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"이 7-Zip 만화는 Storytime이 열 수 없는 압축 방식을 사용합니다. CBZ(또는 LZMA2를 쓴 CB7)로 다시 압축해 주세요.",
 "That comic is over 2 GB — too big to add.":"이 만화는 2GB를 넘어 추가하기에 너무 큽니다.",
 "The comic didn’t arrive whole. Try again.":"만화가 온전히 전송되지 않았습니다. 다시 시도해 주세요.",
-"Couldn’t make room to unpack the comic.":"만화의 압축을 풀 공간을 확보하지 못했습니다."
+"Couldn’t make room to unpack the comic.":"만화의 압축을 풀 공간을 확보하지 못했습니다.",
+// ── Kobo
+"Kobo":"Kobo",
+"Send books to it, bring your reading back":"책 보내기, 독서 기록 가져오기",
+"Looking for your Kobo…":"Kobo를 찾는 중…",
+"Send books":"책 보내기",
+"EPUB, PDF, text and comic (CBZ) files go to a Storytime folder on your Kobo.":"EPUB, PDF, 텍스트, 만화(CBZ) 파일은 Kobo의 Storytime 폴더로 보내집니다.",
+"Find a book to send":"보낼 책 찾기",
+"What I’m reading":"읽고 있는 책",
+"Books to send":"보낼 책",
+"Send to Kobo":"Kobo로 보내기",
+"Bring your reading back":"독서 기록 가져오기",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here.":"Kobo에서 다 읽었거나 읽기 시작한 책, 그리고 하이라이트와 메모가 여기 같은 책으로 돌아옵니다.",
+"See what’s new":"새 기록 보기",
+"Bring it in":"가져오기",
+"When you’re done, eject the Kobo from your computer before unplugging it, so it finds the new books.":"끝나면 케이블을 뽑기 전에 컴퓨터에서 Kobo를 꺼내세요. 그래야 새 책을 찾습니다.",
+"Plug your Kobo into this computer with its USB cable, and tap Connect on the Kobo.":"USB 케이블로 Kobo를 이 컴퓨터에 연결하고 Kobo에서 연결을 누르세요.",
+"On your Kobo":"Kobo에 있음",
+"None of your books have an EPUB, PDF, text or comic file yet.":"아직 EPUB, PDF, 텍스트 또는 만화 파일이 있는 책이 없습니다.",
+"Nothing to send.":"보낼 것이 없습니다.",
+"Reading your Kobo…":"Kobo를 읽는 중…",
+"Everything on your Kobo is already here.":"Kobo의 기록은 모두 이미 여기 있습니다.",
+"1 book read on the Kobo isn’t in your library.":"Kobo에서 읽은 책 1권이 서재에 없습니다.",
+"Brought in 1 change from your Kobo.":"Kobo에서 변경 사항 1개를 가져왔습니다.",
+"The Kobo isn’t plugged in any more.":"Kobo가 더 이상 연결되어 있지 않습니다.",
+"Couldn’t write to the Kobo. Is it still plugged in?":"Kobo에 쓸 수 없습니다. 아직 연결되어 있나요?",
+"Couldn’t read the Kobo’s list of books.":"Kobo의 책 목록을 읽을 수 없습니다."
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",
@@ -9396,7 +9777,21 @@ patterns:{
 // ── Comics: CBR and CB7, reading on
 "Turn the page again to go on to {}.":"페이지를 한 번 더 넘기면 {}(으)로 넘어갑니다.",
 "On to {}":"{}(으)로",
-"Unpacking {}…":"{} 압축을 푸는 중…"
+"Unpacking {}…":"{} 압축을 푸는 중…",
+// ── Kobo
+"Your Kobo is connected ({}) · {} GB free":"Kobo가 연결되었습니다({}) · {}GB 남음",
+"{n} more: type to find them":"{}권 더 있음: 입력해서 찾으세요",
+"Send {n} to Kobo":"{}권을 Kobo로 보내기",
+"Sending {n}…":"{}권 보내는 중…",
+"Sent {n} to your Kobo.":"{}권을 Kobo로 보냈습니다.",
+"{n} already there.":"{}권은 이미 있습니다.",
+"Couldn’t send {}.":"{}을(를) 보내지 못했습니다.",
+"{}: finished":"{}: 다 읽음",
+"{}: {n}% read":"{}: {}% 읽음",
+"{}: 1 highlight or note":"{}: 하이라이트 또는 메모 1개",
+"{}: {n} highlights and notes":"{}: 하이라이트와 메모 {}개",
+"{n} books read on the Kobo aren’t in your library.":"Kobo에서 읽은 책 {}권이 서재에 없습니다.",
+"Brought in {n} changes from your Kobo.":"Kobo에서 변경 사항 {}개를 가져왔습니다."
 }};
 // Polish. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -10052,7 +10447,33 @@ strings:{
 "This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"Ten komiks 7-Zip jest spakowany w sposób, którego Storytime nie potrafi otworzyć; spakuj go ponownie jako CBZ (lub CB7 z LZMA2).",
 "That comic is over 2 GB — too big to add.":"Ten komiks ma ponad 2 GB — jest za duży, by go dodać.",
 "The comic didn’t arrive whole. Try again.":"Komiks nie dotarł w całości. Spróbuj ponownie.",
-"Couldn’t make room to unpack the comic.":"Brak miejsca na rozpakowanie komiksu."
+"Couldn’t make room to unpack the comic.":"Brak miejsca na rozpakowanie komiksu.",
+// ── Kobo
+"Kobo":"Kobo",
+"Send books to it, bring your reading back":"Wysyłaj książki, odbieraj swoje czytanie",
+"Looking for your Kobo…":"Szukam twojego Kobo…",
+"Send books":"Wyślij książki",
+"EPUB, PDF, text and comic (CBZ) files go to a Storytime folder on your Kobo.":"Pliki EPUB, PDF, tekstowe i komiksy (CBZ) trafiają do folderu Storytime na twoim Kobo.",
+"Find a book to send":"Znajdź książkę do wysłania",
+"What I’m reading":"To, co czytam",
+"Books to send":"Książki do wysłania",
+"Send to Kobo":"Wyślij na Kobo",
+"Bring your reading back":"Odbierz swoje czytanie",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here.":"Książki skończone lub zaczęte na Kobo oraz twoje zakreślenia i notatki wracają tu do tych samych książek.",
+"See what’s new":"Zobacz, co nowego",
+"Bring it in":"Przenieś",
+"When you’re done, eject the Kobo from your computer before unplugging it, so it finds the new books.":"Gdy skończysz, wysuń Kobo w komputerze przed odłączeniem, aby znalazł nowe książki.",
+"Plug your Kobo into this computer with its USB cable, and tap Connect on the Kobo.":"Podłącz Kobo do tego komputera kablem USB i stuknij Połącz na Kobo.",
+"On your Kobo":"Na twoim Kobo",
+"None of your books have an EPUB, PDF, text or comic file yet.":"Żadna z twoich książek nie ma jeszcze pliku EPUB, PDF, tekstowego ani komiksu.",
+"Nothing to send.":"Nie ma czego wysłać.",
+"Reading your Kobo…":"Odczytywanie Kobo…",
+"Everything on your Kobo is already here.":"Wszystko z twojego Kobo już tu jest.",
+"1 book read on the Kobo isn’t in your library.":"1 książki czytanej na Kobo nie ma w twojej bibliotece.",
+"Brought in 1 change from your Kobo.":"Przeniesiono 1 zmianę z Kobo.",
+"The Kobo isn’t plugged in any more.":"Kobo nie jest już podłączony.",
+"Couldn’t write to the Kobo. Is it still plugged in?":"Nie udało się zapisać na Kobo. Czy nadal jest podłączony?",
+"Couldn’t read the Kobo’s list of books.":"Nie udało się odczytać listy książek z Kobo."
 },
 patterns:{
 "{n}nd read":"{}. czytanie","{n}rd read":"{}. czytanie","{n}th read":"{}. czytanie","{n}st read":"{}. czytanie","right on pace · {n} to go":"zgodnie z tempem · zostało {}","{n} short":"brakuje {}","Reading goal for {n}:":"Cel czytelniczy na {}:","Books to read in {n}":"Książki do przeczytania w {}",
@@ -10204,7 +10625,21 @@ patterns:{
 // ── Comics: CBR and CB7, reading on
 "Turn the page again to go on to {}.":"Przewróć stronę jeszcze raz, aby przejść do {}.",
 "On to {}":"Dalej: {}",
-"Unpacking {}…":"Rozpakowywanie {}…"
+"Unpacking {}…":"Rozpakowywanie {}…",
+// ── Kobo
+"Your Kobo is connected ({}) · {} GB free":"Kobo jest podłączony ({}) · {} GB wolne",
+"{n} more: type to find them":"Jeszcze {}: wpisz, aby je znaleźć",
+"Send {n} to Kobo":"Wyślij {} na Kobo",
+"Sending {n}…":"Wysyłanie {}…",
+"Sent {n} to your Kobo.":"Wysłano {} na twoje Kobo.",
+"{n} already there.":"{} już tam było.",
+"Couldn’t send {}.":"Nie udało się wysłać: {}.",
+"{}: finished":"{}: przeczytana",
+"{}: {n}% read":"{}: przeczytano {}%",
+"{}: 1 highlight or note":"{}: 1 zakreślenie lub notatka",
+"{}: {n} highlights and notes":"{}: zakreślenia i notatki: {}",
+"{n} books read on the Kobo aren’t in your library.":"Książek czytanych na Kobo, których nie ma w bibliotece: {}.",
+"Brought in {n} changes from your Kobo.":"Przeniesiono zmiany z Kobo: {}."
 }};
 // Dutch. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -10860,7 +11295,33 @@ strings:{
 "This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"Deze 7-Zip-strip is ingepakt op een manier die Storytime niet kan openen; pak hem opnieuw in als CBZ (of CB7 met LZMA2).",
 "That comic is over 2 GB — too big to add.":"Die strip is groter dan 2 GB — te groot om toe te voegen.",
 "The comic didn’t arrive whole. Try again.":"De strip is niet helemaal aangekomen. Probeer het opnieuw.",
-"Couldn’t make room to unpack the comic.":"Er was geen ruimte om de strip uit te pakken."
+"Couldn’t make room to unpack the comic.":"Er was geen ruimte om de strip uit te pakken.",
+// ── Kobo
+"Kobo":"Kobo",
+"Send books to it, bring your reading back":"Boeken erheen sturen, je lezen terughalen",
+"Looking for your Kobo…":"Je Kobo zoeken…",
+"Send books":"Boeken sturen",
+"EPUB, PDF, text and comic (CBZ) files go to a Storytime folder on your Kobo.":"EPUB-, PDF-, tekst- en stripbestanden (CBZ) gaan naar een Storytime-map op je Kobo.",
+"Find a book to send":"Een boek zoeken om te sturen",
+"What I’m reading":"Wat ik nu lees",
+"Books to send":"Te sturen boeken",
+"Send to Kobo":"Naar Kobo sturen",
+"Bring your reading back":"Je lezen terughalen",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here.":"Boeken die je op de Kobo hebt uitgelezen of begonnen, en je markeringen en notities, komen hier terug bij dezelfde boeken.",
+"See what’s new":"Bekijk wat er nieuw is",
+"Bring it in":"Overnemen",
+"When you’re done, eject the Kobo from your computer before unplugging it, so it finds the new books.":"Als je klaar bent, werp je de Kobo uit op je computer voordat je hem loskoppelt, zodat hij de nieuwe boeken vindt.",
+"Plug your Kobo into this computer with its USB cable, and tap Connect on the Kobo.":"Sluit je Kobo met de USB-kabel aan op deze computer en tik op de Kobo op Verbinden.",
+"On your Kobo":"Op je Kobo",
+"None of your books have an EPUB, PDF, text or comic file yet.":"Nog geen van je boeken heeft een EPUB-, PDF-, tekst- of stripbestand.",
+"Nothing to send.":"Niets te sturen.",
+"Reading your Kobo…":"Je Kobo lezen…",
+"Everything on your Kobo is already here.":"Alles van je Kobo staat hier al.",
+"1 book read on the Kobo isn’t in your library.":"1 boek dat op de Kobo is gelezen, staat niet in je bibliotheek.",
+"Brought in 1 change from your Kobo.":"1 wijziging van je Kobo overgenomen.",
+"The Kobo isn’t plugged in any more.":"De Kobo is niet meer aangesloten.",
+"Couldn’t write to the Kobo. Is it still plugged in?":"Kon niet naar de Kobo schrijven. Is hij nog aangesloten?",
+"Couldn’t read the Kobo’s list of books.":"De boekenlijst van de Kobo kon niet worden gelezen."
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",
@@ -11012,7 +11473,21 @@ patterns:{
 // ── Comics: CBR and CB7, reading on
 "Turn the page again to go on to {}.":"Sla nog een keer om om verder te gaan met {}.",
 "On to {}":"Verder met {}",
-"Unpacking {}…":"{} uitpakken…"
+"Unpacking {}…":"{} uitpakken…",
+// ── Kobo
+"Your Kobo is connected ({}) · {} GB free":"Je Kobo is verbonden ({}) · {} GB vrij",
+"{n} more: type to find them":"Nog {}: typ om ze te vinden",
+"Send {n} to Kobo":"{} naar Kobo sturen",
+"Sending {n}…":"{} versturen…",
+"Sent {n} to your Kobo.":"{} naar je Kobo gestuurd.",
+"{n} already there.":"{} stonden er al.",
+"Couldn’t send {}.":"{} kon niet worden verstuurd.",
+"{}: finished":"{}: uitgelezen",
+"{}: {n}% read":"{}: {}% gelezen",
+"{}: 1 highlight or note":"{}: 1 markering of notitie",
+"{}: {n} highlights and notes":"{}: {} markeringen en notities",
+"{n} books read on the Kobo aren’t in your library.":"{} boeken die op de Kobo zijn gelezen, staan niet in je bibliotheek.",
+"Brought in {n} changes from your Kobo.":"{} wijzigingen van je Kobo overgenomen."
 }};
 {
 const $=id=>document.getElementById(id);
@@ -11890,7 +12365,7 @@ $('rHist').addEventListener('click',async e=>{
 $('cancel').onclick=closeBook;
 $('m').addEventListener('click',e=>{if(e.target===$("m"))closeBook()});
 // Escape closes the window on top: checked in this order, with the book editor and import last
-const ESC_CLOSE=[['cdbDlg'],['kidsDlg'],['who',()=>{if($('who').dataset.required!=='1')$('who').classList.remove('on')}],['people'],['away',()=>{clearTimeout(awayPoll);$('away').classList.remove('on')}],['phone'],['dup'],['prt'],['keys'],['@select'],['libf'],['bak'],['scan',()=>scanStop()],['share'],['kin'],['pick'],
+const ESC_CLOSE=[['cdbDlg'],['koboDlg',()=>closeKobo()],['kidsDlg'],['who',()=>{if($('who').dataset.required!=='1')$('who').classList.remove('on')}],['people'],['away',()=>{clearTimeout(awayPoll);$('away').classList.remove('on')}],['phone'],['dup'],['prt'],['keys'],['@select'],['libf'],['bak'],['scan',()=>scanStop()],['share'],['kin'],['pick'],
  ['cvPick',()=>closeCvPick()],['clib'],['inst'],['dl'],['cov'],['srch',()=>closeSearch()],['ent',()=>closeEnt()],['web'],
  ['day',()=>{$('day').classList.remove('on');dayOpen=null}]];
 document.addEventListener('keydown',e=>{
@@ -17863,6 +18338,109 @@ function audSleepCheck(){if(!AU.open)return;const el=audEl();if(el.paused)return
  addEventListener('pagehide',()=>{if(AU.open)audSave(true)});
  document.addEventListener('visibilitychange',()=>{if(AU.open&&document.hidden)audSave(true)});
 })();
+/* ---------- Kobo: send books to one plugged in by USB, and bring back what's been read on it ----------
+   The desktop app's server finds the Kobo (a drive with a .kobo folder), copies book files into a
+   Storytime folder on it, and reads its own database for what's been finished, how far each book is, and
+   the highlights and notes. Only on the computer the Kobo is plugged into. */
+let KOBO=null,koboPoll=0,koboSeen='',koboOn=new Set(),koboPlan=null;
+const koboSel=new Set();
+const KOBO_KINDS=['epub','cbz','pdf','txt'];
+const koboHere=()=>!!(window.__STORYTIME_STANDALONE&&/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname));
+async function koboApi(path,body){
+ let r;try{r=await fetch(path,{method:body?'POST':'GET',headers:{'X-Storytime':'1','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined})}
+ catch(e){throw new Error('Couldn’t reach the Storytime app.')}
+ let j={};try{j=await r.json()}catch(e){}
+ if(!r.ok)throw new Error(j.error||'Couldn’t reach the Storytime app.');return j}
+const koboGB=n=>(n/1e9).toLocaleString(I18N.locale,{maximumFractionDigits:n>=1e10?0:1});
+
+function openKobo(){$('moreMenu').open=false;koboPlan=null;koboSeen='';$('koboPlan').hidden=true;$('koboBring').hidden=true;
+ $('koboSendMsg').textContent='';$('koboBackMsg').textContent='';$('koboQ').value='';
+ $('koboDlg').classList.add('on');koboLook();clearInterval(koboPoll);koboPoll=setInterval(koboLook,3000)}
+function closeKobo(){clearInterval(koboPoll);koboPoll=0;$('koboDlg').classList.remove('on')}
+
+// is a Kobo plugged in? (checked every few seconds while the window is open)
+async function koboLook(){
+ let devs=[];try{devs=(await koboApi('/api/kobo')).devices||[]}catch(e){$('koboState').textContent=e.message;$('koboBody').hidden=true;return}
+ KOBO=devs[0]||null;
+ if(!KOBO){koboSeen='';$('koboBody').hidden=true;$('koboEject').hidden=true;
+  $('koboState').textContent='Plug your Kobo into this computer with its USB cable, and tap Connect on the Kobo.';return}
+ $('koboState').textContent=`Your Kobo is connected (${KOBO.name}) · ${koboGB(KOBO.free)} GB free`;
+ $('koboBody').hidden=false;$('koboEject').hidden=false;
+ // a Kobo just plugged in: which of your books are on it already
+ if(koboSeen!==KOBO.path){koboSeen=KOBO.path;koboOn=new Set();koboDraw();
+  try{const j=await koboApi('/api/kobo/reading?path='+encodeURIComponent(KOBO.path));for(const k of j.books||[]){const id=koboMatch(k);if(id)koboOn.add(id)}}catch(e){}
+  koboDraw()}}
+
+// the book here that a book on the Kobo is: the one Storytime sent, or the same ISBN, or title and author
+function koboMatch(k){if(k.bookId&&books.has(k.bookId))return k.bookId;
+ const m=matchBook({isbn:isbnOK(k.isbn||''),title:k.title,author:tidyAuthors(String(k.author||'').replace(/\s*;\s*/g,', '))});return m?m.id:null}
+
+// ---- sending ----
+const koboCan=b=>b.file&&KOBO_KINDS.includes(b.file.type);
+function koboDraw(){const q=normT($('koboQ').value||'');
+ const all=[...books.entries()].map(([id,b])=>({...b,id})).filter(koboCan);
+ const list=all.filter(b=>!q||normT(b.title+' '+(b.author||'')+' '+(b.series||'')).includes(q))
+  .sort((a,b)=>(koboSel.has(b.id)-koboSel.has(a.id))||((b.status==='reading')-(a.status==='reading'))||a.title.localeCompare(b.title));
+ const shown=list.slice(0,200);
+ $('koboList').innerHTML=all.length?shown.map(b=>`<label><input type="checkbox" data-kb="${esc(b.id)}"${koboSel.has(b.id)?' checked':''}><span class="kbt">${esc(b.title)}<small>${esc([b.author,FILE_KIND_NAME[b.file.type]].filter(Boolean).join(' · '))}</small></span>${koboOn.has(b.id)?'<span class="kon">On your Kobo</span>':''}</label>`).join('')+(list.length>shown.length?`<div class="kmore">${list.length-shown.length} more: type to find them</div>`:'')
+  :'<div class="kmore">None of your books have an EPUB, PDF, text or comic file yet.</div>';
+ koboCount()}
+function koboCount(){const n=koboSel.size;$('koboSend').disabled=!n||!KOBO;$('koboSend').textContent=n?`Send ${n} to Kobo`:'Send to Kobo'}
+$('koboList').addEventListener('change',e=>{const c=e.target.closest('[data-kb]');if(!c)return;c.checked?koboSel.add(c.dataset.kb):koboSel.delete(c.dataset.kb);koboCount()});
+$('koboQ').addEventListener('input',koboDraw);
+$('koboReading').onclick=()=>{for(const [id,b] of books)if(koboCan(b)&&b.status==='reading')koboSel.add(id);koboDraw()};
+$('koboNone').onclick=()=>{koboSel.clear();koboDraw()};
+$('koboSend').onclick=async()=>{if(!KOBO||!koboSel.size)return;
+ const items=[...koboSel].map(id=>[id,books.get(id)]).filter(([,b])=>b&&koboCan(b))
+  .map(([id,b])=>({id,blob:b.file.id,kind:b.file.type,name:(splitAuthors(b.author||'')[0]?splitAuthors(b.author)[0]+' - ':'')+b.title}));
+ $('koboSend').disabled=true;$('koboSendMsg').textContent=`Sending ${items.length}…`;
+ try{const j=await koboApi('/api/kobo/send',{path:KOBO.path,items});
+  for(const it of items)if(!(j.failed||[]).includes(it.name))koboOn.add(it.id);
+  const parts=[];if(j.sent)parts.push(`Sent ${j.sent} to your Kobo.`);if(j.already)parts.push(`${j.already} already there.`);
+  if((j.failed||[]).length)parts.push(`Couldn’t send ${j.failed.join(', ')}.`);
+  $('koboSendMsg').textContent=parts.join(' ')||'Nothing to send.';koboSel.clear();
+  if(typeof j.free==='number')KOBO.free=j.free;koboDraw()}
+ catch(e){$('koboSendMsg').textContent=e.message;koboCount()}};
+
+// ---- bringing your reading back ----
+const koboDay=s=>{const d=new Date(s||'');return isNaN(d)?null:ymd(d)};
+$('koboCheck').onclick=async()=>{if(!KOBO)return;$('koboCheck').disabled=true;$('koboBackMsg').textContent='Reading your Kobo…';
+ try{const j=await koboApi('/api/kobo/reading?path='+encodeURIComponent(KOBO.path));koboPlan=koboChanges(j.books||[]);koboShowPlan()}
+ catch(e){$('koboBackMsg').textContent=e.message}
+ finally{$('koboCheck').disabled=false}};
+// what would change: finished, further along, new highlights and notes (nothing goes backwards)
+function koboChanges(list){const plan=[];let missing=0;
+ for(const k of list){const id=koboMatch(k),b=id&&books.get(id);
+  if(!b){if(k.status>0||(k.marks||[]).length)missing++;continue}
+  if(k.status===2&&b.status!=='read')plan.push({id,kind:'fin',day:koboDay(k.lastRead),label:`${b.title}: finished`});
+  else if(k.status===1&&b.status!=='read'&&b.mode!=='time'&&k.percent>pct(b)+1)plan.push({id,kind:'pct',p:Math.min(99,k.percent),label:`${b.title}: ${Math.round(k.percent)}% read`});
+  if((k.marks||[]).length){const hk=t=>t.text.slice(0,3900).replace(/\n\nMy note:[\s\S]*$/,'');const seen=new Set((b.thoughts||[]).map(hk));
+   const items=k.marks.map(m=>{const d=new Date(m.at||'');return {kind:m.text?'highlight':'note',text:m.text||'',note:m.note||'',at:isNaN(d)?new Date().toISOString():d.toISOString(),page:null,loc:null}});
+   const fresh=clippingThoughts(items,b).filter(t=>!seen.has(hk(t)));
+   if(fresh.length)plan.push({id,kind:'th',th:fresh,label:fresh.length===1?`${b.title}: 1 highlight or note`:`${b.title}: ${fresh.length} highlights and notes`})}}
+ return {plan,missing}}
+function koboShowPlan(){const {plan,missing}=koboPlan;
+ $('koboPlan').hidden=!plan.length;$('koboBring').hidden=!plan.length||!canEdit;
+ $('koboPlan').innerHTML=plan.map((c,i)=>`<label><input type="checkbox" data-kp="${i}" checked><span class="kbt">${esc(c.label)}</span></label>`).join('');
+ $('koboBackMsg').textContent=[plan.length?'':'Everything on your Kobo is already here.',missing===1?'1 book read on the Kobo isn’t in your library.':missing?`${missing} books read on the Kobo aren’t in your library.`:''].filter(Boolean).join(' ')}
+$('koboBring').onclick=async()=>{if(!koboPlan||!canEdit)return;
+ const pick=[...$('koboPlan').querySelectorAll('[data-kp]')].filter(c=>c.checked).map(c=>koboPlan.plan[+c.dataset.kp]);if(!pick.length)return;
+ $('koboBring').disabled=true;let n=0;
+ try{const byBook=new Map();for(const c of pick)(byBook.get(c.id)||byBook.set(c.id,[]).get(c.id)).push(c);
+  for(const [id,cs] of byBook){const old=books.get(id);if(!old)continue;let b={...old};
+   for(const c of cs){
+    if(c.kind==='fin'){b=withProgress(clean({...b,status:'read',finished:b.finished||c.day||null}),fullOf(b),b);n++}
+    else if(c.kind==='pct'){const usePages=b.mode!=='percent'&&b.pages;b=withProgress(clean({...b,mode:usePages?b.mode:'percent'}),usePages?Math.round(c.p/100*b.pages):Math.round(c.p),b);n++}
+    else if(c.kind==='th'){b={...b,thoughts:[...(b.thoughts||[]),...c.th]};n+=c.th.length}}
+   await put(id,clean(b));if(col)await new Promise(r=>setTimeout(r,80))}
+  $('koboBackMsg').textContent=`Brought in ${n===1?'1 change':n+' changes'} from your Kobo.`;$('koboPlan').hidden=true;$('koboBring').hidden=true;koboPlan=null}
+ catch(e){$('koboBackMsg').textContent='Stopped: '+(e&&e.code==='quota_exceeded'?'the library is full.':'please try again.')}
+ finally{$('koboBring').disabled=false}};
+
+$('koboBtn').onclick=openKobo;
+$('koboClose').onclick=closeKobo;
+$('koboDlg').addEventListener('click',e=>{if(e.target===$('koboDlg'))closeKobo()});
+$('koboBtn').hidden=!koboHere();
 /* ---------- back up / restore ---------- */
 const BLOB_RE=/^[\w-]{8,64}$/;
 async function makeBackup(withImg){

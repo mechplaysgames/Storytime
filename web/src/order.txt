@@ -42,6 +42,7 @@ js/17-reader.js
 js/17b-comics.js
 js/17c-opds.js
 js/17d-audio.js
+js/17e-kobo.js
 js/18-settings.js
 js/19-start.js
 page/3-end.html

@@ -225,3 +225,14 @@ func relaunchLater(path string) error {
 	c.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 	return c.Start()
 }
+
+// drives: /run/media/<you>/<name> (most desktops), /media/<you>/<name> or /media/<name>, and /mnt/<name>
+func koboRoots() []string { return mountsUnder("/run/media", "/media", "/mnt") }
+
+func diskFree(p string) (free, total int64) {
+	var s syscall.Statfs_t
+	if syscall.Statfs(p, &s) != nil {
+		return 0, 0
+	}
+	return int64(s.Bavail) * int64(s.Bsize), int64(s.Blocks) * int64(s.Bsize)
+}

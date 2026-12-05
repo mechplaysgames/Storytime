@@ -66,3 +66,28 @@ func relaunchLater(path string) error { return errors.New("not an AppImage") }
 // --browser and --install are for the Linux AppImage
 func saveBrowser(string)       {}
 func installMenu(bool, []byte) {}
+
+// drives: D:\ to Z:\ (A, B and C are never a Kobo)
+func koboRoots() []string {
+	var out []string
+	for c := 'D'; c <= 'Z'; c++ {
+		p := string(c) + `:\`
+		if _, err := os.Stat(p); err == nil {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+func diskFree(p string) (free, total int64) {
+	ptr, err := syscall.UTF16PtrFromString(p)
+	if err != nil {
+		return 0, 0
+	}
+	var avail, tot, all uint64
+	r, _, _ := syscall.NewLazyDLL("kernel32.dll").NewProc("GetDiskFreeSpaceExW").Call(uintptr(unsafe.Pointer(ptr)), uintptr(unsafe.Pointer(&avail)), uintptr(unsafe.Pointer(&tot)), uintptr(unsafe.Pointer(&all)))
+	if r == 0 {
+		return 0, 0
+	}
+	return int64(avail), int64(tot)
+}
