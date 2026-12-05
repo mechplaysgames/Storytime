@@ -130,10 +130,31 @@ const pctBadge=(b,cls)=>{if(libTab!=='library')return '';const p=pct(b);
 // Keep reading: the books you last had open in the reader, one tap from where you stopped (All tab only)
 function renderKeep(){const row=$('keepRow');if(!row)return;
  const on=libTab==='library'&&!$('q').value&&!$('fGenre').value&&!$('fTag').value;
+ if(on&&comicPlace()&&!comicSer)return renderUpNext(row);
+ $('keepT').textContent='Keep reading';
  const list=on?[...books.entries()].filter(([,b])=>(!kindOn||!libKind||bookKind(b)===libKind)&&b.file&&b.pos&&b.status!=='read'&&b.status!=='dnf'&&pct(b)<100).sort((x,y)=>String(y[1].updated||'').localeCompare(String(x[1].updated||''))).slice(0,3):[];
  row.hidden=!list.length;if(!list.length){$('keepCards').innerHTML='';return}
  $('keepCards').innerHTML=list.map(([id,b])=>{const p=Math.round(pct(b));return `<div class="kcard">${coverHTML(b,'kcv')}<div class="kbody"><b>${esc(b.title)}</b>${b.author?`<span>${esc(b.author)}</span>`:''}
   <span class="kbar" role="img" aria-label="${p}% read"><i style="width:${p}%"></i></span><span class="kp">${p}%</span></div><button type="button" class="pri sm" data-keep="${esc(id)}">${b.file.type==='audio'?'🎧':'📖'} Continue</button></div>`}).join('')}
+// in Comics: each series you've started, with the issue to read next (the one you're in, or the first unread
+// one after what you've read), most recently read first; and a comic outside any series that you're partway through
+function renderUpNext(row){
+ const groups=new Map(),solo=[];
+ for(const [id,b] of books){if(bookKind(b)!=='comic')continue;const x={...b,id};
+  if(b.series){const k=serKey(b.series);(groups.get(k)||groups.set(k,[]).get(k)).push(x)}
+  else if(b.file&&b.pos&&b.status!=='read'&&b.status!=='dnf'&&pct(b)<100)solo.push({next:x,at:String(b.updated||''),its:[x]})}
+ const cards=[];
+ for(const its of groups.values()){its.sort((a,b)=>(a.seriesN??999)-(b.seriesN??999)||a.title.localeCompare(b.title));
+  if(!its.some(b=>b.status==='read'||b.pos))continue;
+  const next=its.find(b=>b.status!=='read'&&b.status!=='dnf');if(!next||!next.file)continue;
+  cards.push({next,its,at:its.reduce((m,b)=>(b.status==='read'||b.pos)&&String(b.updated||'')>m?String(b.updated||''):m,'')})}
+ const list=cards.concat(solo).sort((a,b)=>b.at.localeCompare(a.at)).slice(0,4);
+ $('keepT').textContent='Up next in your series';
+ row.hidden=!list.length;if(!list.length){$('keepCards').innerHTML='';return}
+ $('keepCards').innerHTML=list.map(({next:b,its})=>{const rd=its.filter(x=>x.status==='read').length,p=Math.round(pct(b)),n=its.length;
+  const line=b.series?(rd?`${esc(b.series)} · ${rd} of ${n} read`:esc(b.series)):(b.author?esc(b.author):'');
+  return `<div class="kcard">${coverHTML(b,'kcv')}<div class="kbody"><b>${esc(serLabel(b)||b.title)}</b>${line?`<span>${line}</span>`:''}
+  ${p>0?`<span class="kbar" role="img" aria-label="${p}% read"><i style="width:${p}%"></i></span><span class="kp">${p}%</span>`:''}</div><button type="button" class="pri sm" data-keep="${esc(b.id)}">📖 ${p>0?'Continue':'Read'}</button></div>`}).join('')}
 const gridHTML=b=>{const p=pct(b),inProg=b.status==='reading'||(p>0&&p<100&&b.status!=='read'&&b.status!=='dnf');
   const cls=[b.status==='wishlist'||b.status==='interested'?'wish':'',b.status==='dnf'?'dnf':''].filter(Boolean).join(' ');
   return `<div class="gc ${cls}${selMode&&selIds.has(b.id)?' sel':''}" role="button" tabindex="0" data-id="${esc(b.id)}" aria-label="${esc(b.title+(b.author?' by '+b.author:'')+', '+STATUS[b.status]+(inProg||libTab==='library'?`, ${Math.round(p)}% read`:''))}">

@@ -171,14 +171,24 @@ function cvGo(i,dir=0){const cv=RD.cv;if(!cv)return;i=Math.max(0,Math.min(RD.doc
  cv.i=i;cv.v=cvViewOf(i);cvDraw(dir)}
 const cvAtEnd=()=>{const cv=RD.cv;if(!cv)return false;if(cv.mode==='strip'){const e=cv.el;return e.scrollTop+e.clientHeight>=e.scrollHeight-4}
  return cv.v>=cv.views.length-1&&!(cvPanelOn()&&(cv.pi==null||cv.pi<(cv.pn||1)-1))};
+// reading a series straight through: past the last page of an issue, the next one opens at its first page,
+// and the one just read is marked finished (on unless turned off in the comic settings)
+let cvOnwardBusy=false;
+async function cvOnward(){if(cvOnwardBusy||RS.cnext===false||!RD.doc||RD.doc.fmt!=='cbz')return false;
+ const nx=nextInSeries(RD.id);if(!nx||!nx[1].file||nx[1].file.type!=='cbz')return false;
+ cvOnwardBusy=true;const from=RD.id;
+ try{const b=books.get(from);if(canEdit&&b&&b.status!=='read'&&b.status!=='dnf')await markDone(from);
+  closeReader();await openReader(nx[0]);toast(`On to ${serLabel(nx[1])||nx[1].title}`)}finally{cvOnwardBusy=false}
+ return true}
+const cvEndTurn=()=>{if(!$('rdEnd').hidden)cvOnward().then(ok=>{if(!ok)rdEndReached()});else rdEndReached()};
 function cvNext(){const cv=RD.cv;if(!cv)return;
  if(cvPanelStep(1))return;
  if(cvZoomStep(1))return;
- if(cv.z>1&&cv.pi==null&&cv.mode!=='strip'){if(cv.v>=cv.views.length-1){rdEndReached();return}cv.v++;cvDraw(1,{z:cv.z,at:'start'});return}
- if(cv.mode==='strip'){const e=cv.el;if(cvAtEnd()){rdEndReached();return}e.scrollBy({top:e.clientHeight*.9,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
+ if(cv.z>1&&cv.pi==null&&cv.mode!=='strip'){if(cv.v>=cv.views.length-1){cvEndTurn();return}cv.v++;cvDraw(1,{z:cv.z,at:'start'});return}
+ if(cv.mode==='strip'){const e=cv.el;if(cvAtEnd()){cvEndTurn();return}e.scrollBy({top:e.clientHeight*.9,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
  // fit width: read down the page first
  if(cvFit()!=='page'&&cv.z===1){const e=cv.el;if(e.scrollTop+e.clientHeight<e.scrollHeight-4){e.scrollBy({top:e.clientHeight*.85,behavior:'smooth'});return}}
- if(cv.v>=cv.views.length-1){rdEndReached();return}cv.v++;cvDraw(1)}
+ if(cv.v>=cv.views.length-1){cvEndTurn();return}cv.v++;cvDraw(1)}
 function cvPrev(){const cv=RD.cv;if(!cv)return;
  if(cvPanelStep(-1))return;
  if(cvZoomStep(-1))return;

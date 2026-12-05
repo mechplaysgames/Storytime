@@ -631,7 +631,26 @@ strings:{
 "The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"El formulario del libro tiene arriba los botones Detalles, Lectura y Notas y etiquetas, y Guardar siempre está a la vista.",
 // ── 2.4.1 news
 "What you change on one device now shows on the others that have Storytime open within a few seconds, without reloading.":"Lo que cambias en un dispositivo ahora aparece en los demás que tienen Storytime abierto en pocos segundos, sin recargar.",
-"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"En el móvil, las portadas ya no parpadean al desplazarte, y al tocar ya no aparece un destello gris."
+"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"En el móvil, las portadas ya no parpadean al desplazarte, y al tocar ya no aparece un destello gris.",
+// ── Comics: CBR and CB7, reading on
+"Attach an EPUB, PDF, comic (CBZ, CBR, CB7) or text file to read this book here, or an audiobook (MP3, M4B) to listen.":"Adjunta un archivo EPUB, PDF, cómic (CBZ, CBR, CB7) o de texto para leer este libro aquí, o un audiolibro (MP3, M4B) para escucharlo.",
+"Storytime can read EPUB, PDF, comic (CBZ, CBR, CB7) and text (.txt) files, and play MP3 and M4B audiobooks.":"Storytime puede leer archivos EPUB, PDF, cómics (CBZ, CBR, CB7) y de texto (.txt), y reproducir audiolibros MP3 y M4B.",
+"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · or cover images: JPG · PNG":"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · o imágenes de portada: JPG · PNG",
+"Go on to the next issue at the end of one":"Pasar al siguiente número al terminar uno",
+"Up next in your series":"Lo siguiente en tus series",
+"CBR and CB7 comics can be added in the Storytime app on your computer.":"Los cómics CBR y CB7 se pueden añadir en la aplicación Storytime de tu ordenador.",
+"Couldn’t reach Storytime on your computer to unpack it.":"No se pudo contactar con Storytime en tu ordenador para descomprimirlo.",
+"Couldn’t open this comic.":"No se pudo abrir este cómic.",
+"This comic is password-protected.":"Este cómic está protegido con contraseña.",
+"This isn't a RAR, 7-Zip or ZIP comic.":"Esto no es un cómic RAR, 7-Zip ni ZIP.",
+"This comic has no pages in it.":"Este cómic no tiene páginas.",
+"This comic is split into several parts; put them back together into one file first.":"Este cómic está dividido en varias partes; únelas primero en un solo archivo.",
+"This comic file is incomplete (cut off before the end).":"Este archivo de cómic está incompleto (cortado antes del final).",
+"This 7-Zip comic is damaged or not complete.":"Este cómic 7-Zip está dañado o incompleto.",
+"This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"Este cómic 7-Zip usa un tipo de compresión que Storytime no puede abrir; vuelve a empaquetarlo como CBZ (o CB7 con LZMA2).",
+"That comic is over 2 GB — too big to add.":"Ese cómic ocupa más de 2 GB: demasiado grande para añadirlo.",
+"The comic didn’t arrive whole. Try again.":"El cómic no llegó completo. Inténtalo de nuevo.",
+"Couldn’t make room to unpack the comic.":"No hubo espacio para descomprimir el cómic."
 },
 patterns:{
 "{n}nd read":"{}.ª lectura","{n}rd read":"{}.ª lectura","{n}th read":"{}.ª lectura","{n}st read":"{}.ª lectura","right on pace · {n} to go":"justo a tiempo · faltan {}","{n} short":"faltaron {}","Reading goal for {n}:":"Objetivo de lectura para {}:","Books to read in {n}":"Libros para leer en {}",
@@ -779,5 +798,9 @@ patterns:{
 "Adding {n} new from “{}” ({n} already in your library)…":"Añadiendo {} nuevos de «{}» ({} ya en tu biblioteca)…",
 "Adding {n} new from the folder ({n} already in your library)…":"Añadiendo {} nuevos de la carpeta ({} ya en tu biblioteca)…",
 // ── 2.4.0
-"Filters · {n}":"Filtros · {}"
+"Filters · {n}":"Filtros · {}",
+// ── Comics: CBR and CB7, reading on
+"Turn the page again to go on to {}.":"Pasa la página otra vez para seguir con {}.",
+"On to {}":"Seguimos con {}",
+"Unpacking {}…":"Descomprimiendo {}…"
 }};

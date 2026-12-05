@@ -633,7 +633,26 @@ strings:{
 "The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"La scheda del libro ha in alto i pulsanti Dettagli, Lettura e Note ed etichette, e Salva è sempre visibile.",
 // ── 2.4.1 news
 "What you change on one device now shows on the others that have Storytime open within a few seconds, without reloading.":"Quello che cambi su un dispositivo ora compare in pochi secondi sugli altri che hanno Storytime aperto, senza ricaricare.",
-"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"Sul telefono le copertine non sfarfallano più mentre scorri, e toccare non fa più un lampo grigio."
+"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"Sul telefono le copertine non sfarfallano più mentre scorri, e toccare non fa più un lampo grigio.",
+// ── Comics: CBR and CB7, reading on
+"Attach an EPUB, PDF, comic (CBZ, CBR, CB7) or text file to read this book here, or an audiobook (MP3, M4B) to listen.":"Allega un file EPUB, PDF, fumetto (CBZ, CBR, CB7) o di testo per leggere qui questo libro, o un audiolibro (MP3, M4B) per ascoltarlo.",
+"Storytime can read EPUB, PDF, comic (CBZ, CBR, CB7) and text (.txt) files, and play MP3 and M4B audiobooks.":"Storytime legge file EPUB, PDF, fumetti (CBZ, CBR, CB7) e di testo (.txt), e riproduce audiolibri MP3 e M4B.",
+"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · or cover images: JPG · PNG":"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · o immagini di copertina: JPG · PNG",
+"Go on to the next issue at the end of one":"Passare al numero successivo alla fine di uno",
+"Up next in your series":"Il prossimo nelle tue serie",
+"CBR and CB7 comics can be added in the Storytime app on your computer.":"I fumetti CBR e CB7 si possono aggiungere nell’app Storytime sul tuo computer.",
+"Couldn’t reach Storytime on your computer to unpack it.":"Impossibile raggiungere Storytime sul tuo computer per estrarlo.",
+"Couldn’t open this comic.":"Impossibile aprire questo fumetto.",
+"This comic is password-protected.":"Questo fumetto è protetto da password.",
+"This isn't a RAR, 7-Zip or ZIP comic.":"Questo non è un fumetto RAR, 7-Zip o ZIP.",
+"This comic has no pages in it.":"Questo fumetto non contiene pagine.",
+"This comic is split into several parts; put them back together into one file first.":"Questo fumetto è diviso in più parti; riuniscile prima in un unico file.",
+"This comic file is incomplete (cut off before the end).":"Questo file di fumetto è incompleto (troncato prima della fine).",
+"This 7-Zip comic is damaged or not complete.":"Questo fumetto 7-Zip è danneggiato o incompleto.",
+"This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"Questo fumetto 7-Zip usa un tipo di compressione che Storytime non può aprire; ricomprimilo come CBZ (o CB7 con LZMA2).",
+"That comic is over 2 GB — too big to add.":"Quel fumetto supera i 2 GB: troppo grande per aggiungerlo.",
+"The comic didn’t arrive whole. Try again.":"Il fumetto non è arrivato completo. Riprova.",
+"Couldn’t make room to unpack the comic.":"Non c’è spazio per estrarre il fumetto."
 },
 patterns:{
 "{n}nd read":"{}ª lettura","{n}rd read":"{}ª lettura","{n}th read":"{}ª lettura","{n}st read":"{}ª lettura","right on pace · {n} to go":"in pari col ritmo · ne mancano {}","{n} short":"ne mancano {}","Reading goal for {n}:":"Obiettivo di lettura per il {}:","Books to read in {n}":"Libri da leggere nel {}",
@@ -781,5 +800,9 @@ patterns:{
 "Adding {n} new from “{}” ({n} already in your library)…":"Aggiunta di {} nuovi da «{}» ({} già nella tua libreria)…",
 "Adding {n} new from the folder ({n} already in your library)…":"Aggiunta di {} nuovi dalla cartella ({} già nella tua libreria)…",
 // ── 2.4.0
-"Filters · {n}":"Filtri · {}"
+"Filters · {n}":"Filtri · {}",
+// ── Comics: CBR and CB7, reading on
+"Turn the page again to go on to {}.":"Gira di nuovo pagina per passare a {}.",
+"On to {}":"Si passa a {}",
+"Unpacking {}…":"Estrazione di {}…"
 }};

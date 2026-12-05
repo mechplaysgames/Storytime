@@ -430,7 +430,9 @@ async function rdPrev(){if(RD.cv){cvPrev();return}if(RD.busy||!RD.doc)return;
 function rdEndReached(){const b=rdBook();$('rdEnd').hidden=false;$('rdEndDone').hidden=!canEdit||!b||b.status==='read';
  // the next book in the series, ready to open when you have its file
  const nx=nextInSeries(RD.id),nb=$('rdEndNext');nb.hidden=!nx;
- if(nx){nb.dataset.id=nx[0];nb.textContent=nx[1].file?`Next: ${nx[1].title}`:`Next in the series: ${nx[1].title}`}}
+ if(nx){nb.dataset.id=nx[0];nb.textContent=nx[1].file?`Next: ${nx[1].title}`:`Next in the series: ${nx[1].title}`}
+ const on=!!(RD.cv&&RD.doc.fmt==='cbz'&&RS.cnext!==false&&nx&&nx[1].file&&nx[1].file.type==='cbz');$('rdEndOn').hidden=!on;
+ if(on)$('rdEndOn').textContent=`Turn the page again to go on to ${serLabel(nx[1])||nx[1].title}.`}
 // comics without their own contents list open on the page pictures
 const rdTocTab=()=>RD.doc&&RD.doc.kind==='pics'&&RD.doc.fmt==='cbz'?'pages':'toc';
 // where the place in the chapter is, as a character offset (for search, highlights, read aloud)
@@ -875,6 +877,7 @@ function rdRenderSettings(){
   <div class="seg2" role="group" aria-label="Two-page spreads"><button type="button" data-pair="0" aria-pressed="${cvCoverAloneNow()}">Cover on its own</button><button type="button" data-pair="1" aria-pressed="${!cvCoverAloneNow()}">Pair from page 1</button></div>
   <div class="seg2" role="group" aria-label="Around the page">${[['page','Page colour'],['gray','Gray'],['black','Black']].map(([k,n])=>`<button type="button" data-cbg="${k}" aria-pressed="${(RS.cbg||'page')===k}">${n}</button>`).join('')}</div>
   <label class="tog"><input type="checkbox" data-ctrim ${RS.ctrim?'checked':''}> Trim white borders from scanned pages</label>
+  <label class="tog"><input type="checkbox" data-cnext ${RS.cnext!==false?'checked':''}> Go on to the next issue at the end of one</label>
   <span class="hint" style="margin:0;font-size:12.5px">Zoom with Ctrl and the wheel, a pinch, + and −, or a double tap. Direction and spreads are kept for each book.</span></div>
  <div class="rdsetg"><span class="lab">Page</span><div class="pagec">${Object.entries(RD_THEMES).map(([k,[n,bg,ink]])=>`<button type="button" data-pt="${k}" aria-pressed="${RS.theme===k}" style="${k==='match'?'background:var(--bg);color:var(--ink)':`background:${bg};color:${ink}`}"><span>Aa</span>${esc(n)}</button>`).join('')}</div>
   <div class="rng"><span aria-hidden="true">☼</span><input type="range" min="35" max="100" step="1" value="${RS.bright}" data-r="bright" aria-label="Brightness"><output>${RS.bright}%</output></div></div>
@@ -928,6 +931,7 @@ $('rdSet').addEventListener('input',e=>{const r=e.target.closest('[data-r]');
  if(e.target.matches('[data-words]')){rdSet('words',e.target.checked);if(!e.target.checked)rdWordClear()}
  if(e.target.matches('[data-wake]'))rdSet('wake',e.target.checked);
  if(e.target.matches('[data-ctrim]')){RS.ctrim=e.target.checked;rdSaveSettings();if(RD.cv)cvBuild(true)}
+ if(e.target.matches('[data-cnext]')){RS.cnext=e.target.checked;rdSaveSettings();if(RD.cv&&!$('rdEnd').hidden)rdEndReached()}
  if(e.target.matches('[data-log]'))rdSet('log',e.target.checked);
  if(e.target.matches('[data-strip]')){RS.strip=e.target.value.slice(0,2000);rdSaveSettings();clearTimeout(rdStripT);rdStripT=setTimeout(()=>{if(RD.open&&RD.flow){const f=RD.f;rdLoadChapter(RD.s,{f})}},700)}
  if(e.target.matches('[data-voice]'))rdSet('voice',e.target.value)});

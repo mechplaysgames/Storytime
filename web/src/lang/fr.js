@@ -638,7 +638,26 @@ strings:{
 "The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"La fiche d’un livre a des boutons Détails, Lecture et Notes et étiquettes en haut, et Enregistrer est toujours visible.",
 // ── 2.4.1 news
 "What you change on one device now shows on the others that have Storytime open within a few seconds, without reloading.":"Ce que vous modifiez sur un appareil apparaît désormais en quelques secondes sur les autres où Storytime est ouvert, sans recharger.",
-"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"Sur un téléphone, les couvertures ne clignotent plus pendant le défilement, et toucher ne fait plus de flash gris."
+"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"Sur un téléphone, les couvertures ne clignotent plus pendant le défilement, et toucher ne fait plus de flash gris.",
+// ── Comics: CBR and CB7, reading on
+"Attach an EPUB, PDF, comic (CBZ, CBR, CB7) or text file to read this book here, or an audiobook (MP3, M4B) to listen.":"Joignez un fichier EPUB, PDF, BD (CBZ, CBR, CB7) ou texte pour lire ce livre ici, ou un livre audio (MP3, M4B) pour l’écouter.",
+"Storytime can read EPUB, PDF, comic (CBZ, CBR, CB7) and text (.txt) files, and play MP3 and M4B audiobooks.":"Storytime lit les fichiers EPUB, PDF, BD (CBZ, CBR, CB7) et texte (.txt), et joue les livres audio MP3 et M4B.",
+"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · or cover images: JPG · PNG":"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · ou images de couverture : JPG · PNG",
+"Go on to the next issue at the end of one":"Passer au numéro suivant à la fin d’un numéro",
+"Up next in your series":"À suivre dans vos séries",
+"CBR and CB7 comics can be added in the Storytime app on your computer.":"Les bandes dessinées CBR et CB7 peuvent être ajoutées dans l’application Storytime de votre ordinateur.",
+"Couldn’t reach Storytime on your computer to unpack it.":"Impossible de joindre Storytime sur votre ordinateur pour le décompresser.",
+"Couldn’t open this comic.":"Impossible d’ouvrir cette bande dessinée.",
+"This comic is password-protected.":"Cette bande dessinée est protégée par un mot de passe.",
+"This isn't a RAR, 7-Zip or ZIP comic.":"Ce n’est pas une bande dessinée RAR, 7-Zip ou ZIP.",
+"This comic has no pages in it.":"Cette bande dessinée ne contient aucune page.",
+"This comic is split into several parts; put them back together into one file first.":"Cette bande dessinée est découpée en plusieurs parties ; rassemblez-les d’abord en un seul fichier.",
+"This comic file is incomplete (cut off before the end).":"Ce fichier de bande dessinée est incomplet (coupé avant la fin).",
+"This 7-Zip comic is damaged or not complete.":"Cette bande dessinée 7-Zip est endommagée ou incomplète.",
+"This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"Cette bande dessinée 7-Zip utilise une compression que Storytime ne peut pas ouvrir ; recompressez-la en CBZ (ou en CB7 avec LZMA2).",
+"That comic is over 2 GB — too big to add.":"Cette bande dessinée dépasse 2 Go — trop volumineuse pour être ajoutée.",
+"The comic didn’t arrive whole. Try again.":"La bande dessinée n’est pas arrivée en entier. Réessayez.",
+"Couldn’t make room to unpack the comic.":"Pas assez de place pour décompresser la bande dessinée."
 },
 patterns:{
 "{n}nd read":"{}e lecture","{n}rd read":"{}e lecture","{n}th read":"{}e lecture","{n}st read":"{}e lecture","right on pace · {n} to go":"pile dans les temps · encore {}","{n} short":"il en manquait {}","Reading goal for {n}:":"Objectif de lecture pour {} :","Books to read in {n}":"Livres à lire en {}",
@@ -786,5 +805,9 @@ patterns:{
 "Adding {n} new from “{}” ({n} already in your library)…":"Ajout de {} nouveaux depuis « {} » ({} déjà dans votre bibliothèque)…",
 "Adding {n} new from the folder ({n} already in your library)…":"Ajout de {} nouveaux depuis le dossier ({} déjà dans votre bibliothèque)…",
 // ── 2.4.0
-"Filters · {n}":"Filtres · {}"
+"Filters · {n}":"Filtres · {}",
+// ── Comics: CBR and CB7, reading on
+"Turn the page again to go on to {}.":"Tournez encore la page pour passer à {}.",
+"On to {}":"Place à {}",
+"Unpacking {}…":"Décompression de {}…"
 }};

@@ -634,7 +634,26 @@ strings:{
 "The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"В карточке книги наверху появились кнопки «Подробности», «Чтение» и «Заметки и метки», а «Сохранить» всегда на виду.",
 // ── 2.4.1 news
 "What you change on one device now shows on the others that have Storytime open within a few seconds, without reloading.":"Изменения на одном устройстве теперь за несколько секунд появляются на других, где открыт Storytime, без перезагрузки.",
-"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"На телефоне обложки больше не мерцают при прокрутке, а касание больше не даёт серой вспышки."
+"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"На телефоне обложки больше не мерцают при прокрутке, а касание больше не даёт серой вспышки.",
+// ── Comics: CBR and CB7, reading on
+"Attach an EPUB, PDF, comic (CBZ, CBR, CB7) or text file to read this book here, or an audiobook (MP3, M4B) to listen.":"Прикрепите файл EPUB, PDF, комикс (CBZ, CBR, CB7) или текстовый файл, чтобы читать эту книгу здесь, или аудиокнигу (MP3, M4B), чтобы слушать.",
+"Storytime can read EPUB, PDF, comic (CBZ, CBR, CB7) and text (.txt) files, and play MP3 and M4B audiobooks.":"Storytime читает файлы EPUB, PDF, комиксы (CBZ, CBR, CB7) и текстовые файлы (.txt) и воспроизводит аудиокниги MP3 и M4B.",
+"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · or cover images: JPG · PNG":"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · или обложки: JPG · PNG",
+"Go on to the next issue at the end of one":"В конце выпуска переходить к следующему",
+"Up next in your series":"Дальше в ваших сериях",
+"CBR and CB7 comics can be added in the Storytime app on your computer.":"Комиксы CBR и CB7 можно добавить в приложении Storytime на компьютере.",
+"Couldn’t reach Storytime on your computer to unpack it.":"Не удалось связаться со Storytime на компьютере, чтобы распаковать файл.",
+"Couldn’t open this comic.":"Не удалось открыть этот комикс.",
+"This comic is password-protected.":"Этот комикс защищён паролем.",
+"This isn't a RAR, 7-Zip or ZIP comic.":"Это не комикс в формате RAR, 7-Zip или ZIP.",
+"This comic has no pages in it.":"В этом комиксе нет страниц.",
+"This comic is split into several parts; put them back together into one file first.":"Этот комикс разбит на несколько частей; сначала соберите их в один файл.",
+"This comic file is incomplete (cut off before the end).":"Файл комикса неполный (обрывается до конца).",
+"This 7-Zip comic is damaged or not complete.":"Этот комикс 7-Zip повреждён или неполон.",
+"This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"Этот комикс 7-Zip упакован способом, который Storytime не открывает; перепакуйте его в CBZ (или CB7 с LZMA2).",
+"That comic is over 2 GB — too big to add.":"Этот комикс больше 2 ГБ — слишком велик, чтобы добавить его.",
+"The comic didn’t arrive whole. Try again.":"Комикс пришёл не полностью. Попробуйте ещё раз.",
+"Couldn’t make room to unpack the comic.":"Не хватило места, чтобы распаковать комикс."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
@@ -782,5 +801,9 @@ patterns:{
 "Adding {n} new from “{}” ({n} already in your library)…":"Добавляю новые из «{2}»: {1} (уже в библиотеке: {3})…",
 "Adding {n} new from the folder ({n} already in your library)…":"Добавляю новые из папки: {1} (уже в библиотеке: {2})…",
 // ── 2.4.0
-"Filters · {n}":"Фильтры · {}"
+"Filters · {n}":"Фильтры · {}",
+// ── Comics: CBR and CB7, reading on
+"Turn the page again to go on to {}.":"Переверните страницу ещё раз, чтобы перейти к {}.",
+"On to {}":"Дальше: {}",
+"Unpacking {}…":"Распаковка {}…"
 }};

@@ -1893,7 +1893,7 @@ a,button,summary,label,.gc,[role=button],[data-id]{-webkit-tap-highlight-color:t
  <div class="rdpop" id="rdPop" hidden></div>
  <div class="rdauto" id="rdAuto" hidden role="group" aria-label="Auto-scroll"><span>Auto-scroll</span><button type="button" id="rdAutoSlow" aria-label="Slower" title="Slower">−</button><b id="rdAutoSpd" aria-live="polite">4</b><button type="button" id="rdAutoFast" aria-label="Faster" title="Faster">+</button><button type="button" id="rdAutoPause" aria-label="Pause" title="Pause">❚❚</button><button type="button" id="rdAutoStop" aria-label="Stop auto-scroll" title="Stop (A)">✕</button></div>
   <div class="rdkeys" id="rdKeys" hidden role="dialog" aria-modal="true" aria-labelledby="rdKeysT"><div class="card"><h2 id="rdKeysT">Keyboard shortcuts</h2><table><tbody></tbody></table><div class="row"><button type="button" id="rdKeysClose" style="margin-left:auto">Close</button></div></div></div>
-  <div class="rdend" id="rdEnd" hidden><b>You’ve reached the end.</b><span>How was it?</span><div class="row"><button type="button" class="pri" id="rdEndDone">Mark as finished</button><button type="button" id="rdEndNext" hidden></button><button type="button" id="rdEndClose">Close the book</button></div></div>
+  <div class="rdend" id="rdEnd" hidden><b>You’ve reached the end.</b><span>How was it?</span><span class="hint" id="rdEndOn" hidden></span><div class="row"><button type="button" class="pri" id="rdEndDone">Mark as finished</button><button type="button" id="rdEndNext" hidden></button><button type="button" id="rdEndClose">Close the book</button></div></div>
 </div>
 <div class="modal" id="themeDlg" role="dialog" aria-modal="true" aria-labelledby="thTitle" style="z-index:26"><div class="card">
  <h2 id="thTitle">Theme</h2>
@@ -2745,7 +2745,26 @@ strings:{
 "The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"El formulario del libro tiene arriba los botones Detalles, Lectura y Notas y etiquetas, y Guardar siempre está a la vista.",
 // ── 2.4.1 news
 "What you change on one device now shows on the others that have Storytime open within a few seconds, without reloading.":"Lo que cambias en un dispositivo ahora aparece en los demás que tienen Storytime abierto en pocos segundos, sin recargar.",
-"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"En el móvil, las portadas ya no parpadean al desplazarte, y al tocar ya no aparece un destello gris."
+"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"En el móvil, las portadas ya no parpadean al desplazarte, y al tocar ya no aparece un destello gris.",
+// ── Comics: CBR and CB7, reading on
+"Attach an EPUB, PDF, comic (CBZ, CBR, CB7) or text file to read this book here, or an audiobook (MP3, M4B) to listen.":"Adjunta un archivo EPUB, PDF, cómic (CBZ, CBR, CB7) o de texto para leer este libro aquí, o un audiolibro (MP3, M4B) para escucharlo.",
+"Storytime can read EPUB, PDF, comic (CBZ, CBR, CB7) and text (.txt) files, and play MP3 and M4B audiobooks.":"Storytime puede leer archivos EPUB, PDF, cómics (CBZ, CBR, CB7) y de texto (.txt), y reproducir audiolibros MP3 y M4B.",
+"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · or cover images: JPG · PNG":"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · o imágenes de portada: JPG · PNG",
+"Go on to the next issue at the end of one":"Pasar al siguiente número al terminar uno",
+"Up next in your series":"Lo siguiente en tus series",
+"CBR and CB7 comics can be added in the Storytime app on your computer.":"Los cómics CBR y CB7 se pueden añadir en la aplicación Storytime de tu ordenador.",
+"Couldn’t reach Storytime on your computer to unpack it.":"No se pudo contactar con Storytime en tu ordenador para descomprimirlo.",
+"Couldn’t open this comic.":"No se pudo abrir este cómic.",
+"This comic is password-protected.":"Este cómic está protegido con contraseña.",
+"This isn't a RAR, 7-Zip or ZIP comic.":"Esto no es un cómic RAR, 7-Zip ni ZIP.",
+"This comic has no pages in it.":"Este cómic no tiene páginas.",
+"This comic is split into several parts; put them back together into one file first.":"Este cómic está dividido en varias partes; únelas primero en un solo archivo.",
+"This comic file is incomplete (cut off before the end).":"Este archivo de cómic está incompleto (cortado antes del final).",
+"This 7-Zip comic is damaged or not complete.":"Este cómic 7-Zip está dañado o incompleto.",
+"This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"Este cómic 7-Zip usa un tipo de compresión que Storytime no puede abrir; vuelve a empaquetarlo como CBZ (o CB7 con LZMA2).",
+"That comic is over 2 GB — too big to add.":"Ese cómic ocupa más de 2 GB: demasiado grande para añadirlo.",
+"The comic didn’t arrive whole. Try again.":"El cómic no llegó completo. Inténtalo de nuevo.",
+"Couldn’t make room to unpack the comic.":"No hubo espacio para descomprimir el cómic."
 },
 patterns:{
 "{n}nd read":"{}.ª lectura","{n}rd read":"{}.ª lectura","{n}th read":"{}.ª lectura","{n}st read":"{}.ª lectura","right on pace · {n} to go":"justo a tiempo · faltan {}","{n} short":"faltaron {}","Reading goal for {n}:":"Objetivo de lectura para {}:","Books to read in {n}":"Libros para leer en {}",
@@ -2893,7 +2912,11 @@ patterns:{
 "Adding {n} new from “{}” ({n} already in your library)…":"Añadiendo {} nuevos de «{}» ({} ya en tu biblioteca)…",
 "Adding {n} new from the folder ({n} already in your library)…":"Añadiendo {} nuevos de la carpeta ({} ya en tu biblioteca)…",
 // ── 2.4.0
-"Filters · {n}":"Filtros · {}"
+"Filters · {n}":"Filtros · {}",
+// ── Comics: CBR and CB7, reading on
+"Turn the page again to go on to {}.":"Pasa la página otra vez para seguir con {}.",
+"On to {}":"Seguimos con {}",
+"Unpacking {}…":"Descomprimiendo {}…"
 }};
 // Russian. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -3531,7 +3554,26 @@ strings:{
 "The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"В карточке книги наверху появились кнопки «Подробности», «Чтение» и «Заметки и метки», а «Сохранить» всегда на виду.",
 // ── 2.4.1 news
 "What you change on one device now shows on the others that have Storytime open within a few seconds, without reloading.":"Изменения на одном устройстве теперь за несколько секунд появляются на других, где открыт Storytime, без перезагрузки.",
-"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"На телефоне обложки больше не мерцают при прокрутке, а касание больше не даёт серой вспышки."
+"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"На телефоне обложки больше не мерцают при прокрутке, а касание больше не даёт серой вспышки.",
+// ── Comics: CBR and CB7, reading on
+"Attach an EPUB, PDF, comic (CBZ, CBR, CB7) or text file to read this book here, or an audiobook (MP3, M4B) to listen.":"Прикрепите файл EPUB, PDF, комикс (CBZ, CBR, CB7) или текстовый файл, чтобы читать эту книгу здесь, или аудиокнигу (MP3, M4B), чтобы слушать.",
+"Storytime can read EPUB, PDF, comic (CBZ, CBR, CB7) and text (.txt) files, and play MP3 and M4B audiobooks.":"Storytime читает файлы EPUB, PDF, комиксы (CBZ, CBR, CB7) и текстовые файлы (.txt) и воспроизводит аудиокниги MP3 и M4B.",
+"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · or cover images: JPG · PNG":"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · или обложки: JPG · PNG",
+"Go on to the next issue at the end of one":"В конце выпуска переходить к следующему",
+"Up next in your series":"Дальше в ваших сериях",
+"CBR and CB7 comics can be added in the Storytime app on your computer.":"Комиксы CBR и CB7 можно добавить в приложении Storytime на компьютере.",
+"Couldn’t reach Storytime on your computer to unpack it.":"Не удалось связаться со Storytime на компьютере, чтобы распаковать файл.",
+"Couldn’t open this comic.":"Не удалось открыть этот комикс.",
+"This comic is password-protected.":"Этот комикс защищён паролем.",
+"This isn't a RAR, 7-Zip or ZIP comic.":"Это не комикс в формате RAR, 7-Zip или ZIP.",
+"This comic has no pages in it.":"В этом комиксе нет страниц.",
+"This comic is split into several parts; put them back together into one file first.":"Этот комикс разбит на несколько частей; сначала соберите их в один файл.",
+"This comic file is incomplete (cut off before the end).":"Файл комикса неполный (обрывается до конца).",
+"This 7-Zip comic is damaged or not complete.":"Этот комикс 7-Zip повреждён или неполон.",
+"This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"Этот комикс 7-Zip упакован способом, который Storytime не открывает; перепакуйте его в CBZ (или CB7 с LZMA2).",
+"That comic is over 2 GB — too big to add.":"Этот комикс больше 2 ГБ — слишком велик, чтобы добавить его.",
+"The comic didn’t arrive whole. Try again.":"Комикс пришёл не полностью. Попробуйте ещё раз.",
+"Couldn’t make room to unpack the comic.":"Не хватило места, чтобы распаковать комикс."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
@@ -3679,7 +3721,11 @@ patterns:{
 "Adding {n} new from “{}” ({n} already in your library)…":"Добавляю новые из «{2}»: {1} (уже в библиотеке: {3})…",
 "Adding {n} new from the folder ({n} already in your library)…":"Добавляю новые из папки: {1} (уже в библиотеке: {2})…",
 // ── 2.4.0
-"Filters · {n}":"Фильтры · {}"
+"Filters · {n}":"Фильтры · {}",
+// ── Comics: CBR and CB7, reading on
+"Turn the page again to go on to {}.":"Переверните страницу ещё раз, чтобы перейти к {}.",
+"On to {}":"Дальше: {}",
+"Unpacking {}…":"Распаковка {}…"
 }};
 // French. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -4321,7 +4367,26 @@ strings:{
 "The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"La fiche d’un livre a des boutons Détails, Lecture et Notes et étiquettes en haut, et Enregistrer est toujours visible.",
 // ── 2.4.1 news
 "What you change on one device now shows on the others that have Storytime open within a few seconds, without reloading.":"Ce que vous modifiez sur un appareil apparaît désormais en quelques secondes sur les autres où Storytime est ouvert, sans recharger.",
-"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"Sur un téléphone, les couvertures ne clignotent plus pendant le défilement, et toucher ne fait plus de flash gris."
+"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"Sur un téléphone, les couvertures ne clignotent plus pendant le défilement, et toucher ne fait plus de flash gris.",
+// ── Comics: CBR and CB7, reading on
+"Attach an EPUB, PDF, comic (CBZ, CBR, CB7) or text file to read this book here, or an audiobook (MP3, M4B) to listen.":"Joignez un fichier EPUB, PDF, BD (CBZ, CBR, CB7) ou texte pour lire ce livre ici, ou un livre audio (MP3, M4B) pour l’écouter.",
+"Storytime can read EPUB, PDF, comic (CBZ, CBR, CB7) and text (.txt) files, and play MP3 and M4B audiobooks.":"Storytime lit les fichiers EPUB, PDF, BD (CBZ, CBR, CB7) et texte (.txt), et joue les livres audio MP3 et M4B.",
+"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · or cover images: JPG · PNG":"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · ou images de couverture : JPG · PNG",
+"Go on to the next issue at the end of one":"Passer au numéro suivant à la fin d’un numéro",
+"Up next in your series":"À suivre dans vos séries",
+"CBR and CB7 comics can be added in the Storytime app on your computer.":"Les bandes dessinées CBR et CB7 peuvent être ajoutées dans l’application Storytime de votre ordinateur.",
+"Couldn’t reach Storytime on your computer to unpack it.":"Impossible de joindre Storytime sur votre ordinateur pour le décompresser.",
+"Couldn’t open this comic.":"Impossible d’ouvrir cette bande dessinée.",
+"This comic is password-protected.":"Cette bande dessinée est protégée par un mot de passe.",
+"This isn't a RAR, 7-Zip or ZIP comic.":"Ce n’est pas une bande dessinée RAR, 7-Zip ou ZIP.",
+"This comic has no pages in it.":"Cette bande dessinée ne contient aucune page.",
+"This comic is split into several parts; put them back together into one file first.":"Cette bande dessinée est découpée en plusieurs parties ; rassemblez-les d’abord en un seul fichier.",
+"This comic file is incomplete (cut off before the end).":"Ce fichier de bande dessinée est incomplet (coupé avant la fin).",
+"This 7-Zip comic is damaged or not complete.":"Cette bande dessinée 7-Zip est endommagée ou incomplète.",
+"This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"Cette bande dessinée 7-Zip utilise une compression que Storytime ne peut pas ouvrir ; recompressez-la en CBZ (ou en CB7 avec LZMA2).",
+"That comic is over 2 GB — too big to add.":"Cette bande dessinée dépasse 2 Go — trop volumineuse pour être ajoutée.",
+"The comic didn’t arrive whole. Try again.":"La bande dessinée n’est pas arrivée en entier. Réessayez.",
+"Couldn’t make room to unpack the comic.":"Pas assez de place pour décompresser la bande dessinée."
 },
 patterns:{
 "{n}nd read":"{}e lecture","{n}rd read":"{}e lecture","{n}th read":"{}e lecture","{n}st read":"{}e lecture","right on pace · {n} to go":"pile dans les temps · encore {}","{n} short":"il en manquait {}","Reading goal for {n}:":"Objectif de lecture pour {} :","Books to read in {n}":"Livres à lire en {}",
@@ -4469,7 +4534,11 @@ patterns:{
 "Adding {n} new from “{}” ({n} already in your library)…":"Ajout de {} nouveaux depuis « {} » ({} déjà dans votre bibliothèque)…",
 "Adding {n} new from the folder ({n} already in your library)…":"Ajout de {} nouveaux depuis le dossier ({} déjà dans votre bibliothèque)…",
 // ── 2.4.0
-"Filters · {n}":"Filtres · {}"
+"Filters · {n}":"Filtres · {}",
+// ── Comics: CBR and CB7, reading on
+"Turn the page again to go on to {}.":"Tournez encore la page pour passer à {}.",
+"On to {}":"Place à {}",
+"Unpacking {}…":"Décompression de {}…"
 }};
 // German. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -5111,7 +5180,26 @@ strings:{
 "The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"Das Buchformular hat oben die Knöpfe Details, Lesen und Notizen & Schlagwörter, und Speichern ist immer zu sehen.",
 // ── 2.4.1 news
 "What you change on one device now shows on the others that have Storytime open within a few seconds, without reloading.":"Was du auf einem Gerät änderst, erscheint jetzt innerhalb weniger Sekunden auf den anderen, auf denen Storytime offen ist, ohne neu zu laden.",
-"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"Auf dem Handy flackern die Cover beim Scrollen nicht mehr, und Tippen blitzt nicht mehr grau auf."
+"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"Auf dem Handy flackern die Cover beim Scrollen nicht mehr, und Tippen blitzt nicht mehr grau auf.",
+// ── Comics: CBR and CB7, reading on
+"Attach an EPUB, PDF, comic (CBZ, CBR, CB7) or text file to read this book here, or an audiobook (MP3, M4B) to listen.":"Hänge eine EPUB-, PDF-, Comic- (CBZ, CBR, CB7) oder Textdatei an, um dieses Buch hier zu lesen, oder ein Hörbuch (MP3, M4B), um es anzuhören.",
+"Storytime can read EPUB, PDF, comic (CBZ, CBR, CB7) and text (.txt) files, and play MP3 and M4B audiobooks.":"Storytime kann EPUB-, PDF-, Comic- (CBZ, CBR, CB7) und Textdateien (.txt) lesen und MP3- und M4B-Hörbücher abspielen.",
+"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · or cover images: JPG · PNG":"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · oder Coverbilder: JPG · PNG",
+"Go on to the next issue at the end of one":"Am Ende eines Hefts zum nächsten weitergehen",
+"Up next in your series":"Als Nächstes in deinen Reihen",
+"CBR and CB7 comics can be added in the Storytime app on your computer.":"CBR- und CB7-Comics kannst du in der Storytime-App auf deinem Computer hinzufügen.",
+"Couldn’t reach Storytime on your computer to unpack it.":"Storytime auf deinem Computer war zum Entpacken nicht erreichbar.",
+"Couldn’t open this comic.":"Dieser Comic konnte nicht geöffnet werden.",
+"This comic is password-protected.":"Dieser Comic ist mit einem Passwort geschützt.",
+"This isn't a RAR, 7-Zip or ZIP comic.":"Das ist kein RAR-, 7-Zip- oder ZIP-Comic.",
+"This comic has no pages in it.":"Dieser Comic enthält keine Seiten.",
+"This comic is split into several parts; put them back together into one file first.":"Dieser Comic ist in mehrere Teile aufgeteilt; füge sie zuerst wieder zu einer Datei zusammen.",
+"This comic file is incomplete (cut off before the end).":"Diese Comic-Datei ist unvollständig (vor dem Ende abgeschnitten).",
+"This 7-Zip comic is damaged or not complete.":"Dieser 7-Zip-Comic ist beschädigt oder unvollständig.",
+"This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"Dieser 7-Zip-Comic ist auf eine Art gepackt, die Storytime nicht öffnen kann; packe ihn als CBZ neu (oder als CB7 mit LZMA2).",
+"That comic is over 2 GB — too big to add.":"Dieser Comic ist größer als 2 GB – zu groß zum Hinzufügen.",
+"The comic didn’t arrive whole. Try again.":"Der Comic ist nicht vollständig angekommen. Versuche es noch einmal.",
+"Couldn’t make room to unpack the comic.":"Es war kein Platz zum Entpacken des Comics."
 },
 patterns:{
 "{n}nd read":"{}. Lektüre","{n}rd read":"{}. Lektüre","{n}th read":"{}. Lektüre","{n}st read":"{}. Lektüre","right on pace · {n} to go":"genau im Plan · noch {}","{n} short":"{} zu wenig","Reading goal for {n}:":"Leseziel für {}:","Books to read in {n}":"Bücher, die du {} lesen willst",
@@ -5259,7 +5347,11 @@ patterns:{
 "Adding {n} new from “{}” ({n} already in your library)…":"{} neue werden aus „{}“ hinzugefügt ({} schon in deiner Bibliothek) …",
 "Adding {n} new from the folder ({n} already in your library)…":"{} neue werden aus dem Ordner hinzugefügt ({} schon in deiner Bibliothek) …",
 // ── 2.4.0
-"Filters · {n}":"Filter · {}"
+"Filters · {n}":"Filter · {}",
+// ── Comics: CBR and CB7, reading on
+"Turn the page again to go on to {}.":"Blättere noch einmal um, um mit {} weiterzumachen.",
+"On to {}":"Weiter mit {}",
+"Unpacking {}…":"{} wird entpackt…"
 }};
 // Portuguese (Brazil). Machine-made with Claude and not yet checked by a native speaker: corrections are very
 // welcome (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -5901,7 +5993,26 @@ strings:{
 "The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"O formulário do livro tem no topo os botões Detalhes, Leitura e Notas e etiquetas, e Salvar está sempre à vista.",
 // ── 2.4.1 news
 "What you change on one device now shows on the others that have Storytime open within a few seconds, without reloading.":"O que você muda em um aparelho agora aparece em poucos segundos nos outros que estão com o Storytime aberto, sem recarregar.",
-"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"No celular, as capas não piscam mais ao rolar, e tocar não dá mais um clarão cinza."
+"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"No celular, as capas não piscam mais ao rolar, e tocar não dá mais um clarão cinza.",
+// ── Comics: CBR and CB7, reading on
+"Attach an EPUB, PDF, comic (CBZ, CBR, CB7) or text file to read this book here, or an audiobook (MP3, M4B) to listen.":"Anexe um arquivo EPUB, PDF, quadrinho (CBZ, CBR, CB7) ou de texto para ler este livro aqui, ou um audiolivro (MP3, M4B) para ouvir.",
+"Storytime can read EPUB, PDF, comic (CBZ, CBR, CB7) and text (.txt) files, and play MP3 and M4B audiobooks.":"O Storytime lê arquivos EPUB, PDF, quadrinhos (CBZ, CBR, CB7) e texto (.txt), e toca audiolivros MP3 e M4B.",
+"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · or cover images: JPG · PNG":"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · ou imagens de capa: JPG · PNG",
+"Go on to the next issue at the end of one":"Passar para a edição seguinte ao terminar uma",
+"Up next in your series":"A seguir nas suas séries",
+"CBR and CB7 comics can be added in the Storytime app on your computer.":"Os quadrinhos CBR e CB7 podem ser adicionados no app Storytime do seu computador.",
+"Couldn’t reach Storytime on your computer to unpack it.":"Não foi possível acessar o Storytime no seu computador para descompactar.",
+"Couldn’t open this comic.":"Não foi possível abrir este quadrinho.",
+"This comic is password-protected.":"Este quadrinho é protegido por senha.",
+"This isn't a RAR, 7-Zip or ZIP comic.":"Este não é um quadrinho RAR, 7-Zip ou ZIP.",
+"This comic has no pages in it.":"Este quadrinho não tem páginas.",
+"This comic is split into several parts; put them back together into one file first.":"Este quadrinho está dividido em várias partes; junte-as primeiro num único arquivo.",
+"This comic file is incomplete (cut off before the end).":"Este arquivo de quadrinho está incompleto (cortado antes do fim).",
+"This 7-Zip comic is damaged or not complete.":"Este quadrinho 7-Zip está danificado ou incompleto.",
+"This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"Este quadrinho 7-Zip usa um tipo de compactação que o Storytime não consegue abrir; recompacte-o como CBZ (ou CB7 com LZMA2).",
+"That comic is over 2 GB — too big to add.":"Esse quadrinho tem mais de 2 GB — grande demais para adicionar.",
+"The comic didn’t arrive whole. Try again.":"O quadrinho não chegou inteiro. Tente de novo.",
+"Couldn’t make room to unpack the comic.":"Não houve espaço para descompactar o quadrinho."
 },
 patterns:{
 "{n}nd read":"{}ª leitura","{n}rd read":"{}ª leitura","{n}th read":"{}ª leitura","{n}st read":"{}ª leitura","right on pace · {n} to go":"no ritmo certo · faltam {}","{n} short":"faltaram {}","Reading goal for {n}:":"Meta de leitura para {}:","Books to read in {n}":"Livros para ler em {}",
@@ -6049,7 +6160,11 @@ patterns:{
 "Adding {n} new from “{}” ({n} already in your library)…":"Adicionando {} novos de “{}” ({} já na sua biblioteca)…",
 "Adding {n} new from the folder ({n} already in your library)…":"Adicionando {} novos da pasta ({} já na sua biblioteca)…",
 // ── 2.4.0
-"Filters · {n}":"Filtros · {}"
+"Filters · {n}":"Filtros · {}",
+// ── Comics: CBR and CB7, reading on
+"Turn the page again to go on to {}.":"Vire a página outra vez para seguir para {}.",
+"On to {}":"Seguindo para {}",
+"Unpacking {}…":"Descompactando {}…"
 }};
 // Italian. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -6686,7 +6801,26 @@ strings:{
 "The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"La scheda del libro ha in alto i pulsanti Dettagli, Lettura e Note ed etichette, e Salva è sempre visibile.",
 // ── 2.4.1 news
 "What you change on one device now shows on the others that have Storytime open within a few seconds, without reloading.":"Quello che cambi su un dispositivo ora compare in pochi secondi sugli altri che hanno Storytime aperto, senza ricaricare.",
-"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"Sul telefono le copertine non sfarfallano più mentre scorri, e toccare non fa più un lampo grigio."
+"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"Sul telefono le copertine non sfarfallano più mentre scorri, e toccare non fa più un lampo grigio.",
+// ── Comics: CBR and CB7, reading on
+"Attach an EPUB, PDF, comic (CBZ, CBR, CB7) or text file to read this book here, or an audiobook (MP3, M4B) to listen.":"Allega un file EPUB, PDF, fumetto (CBZ, CBR, CB7) o di testo per leggere qui questo libro, o un audiolibro (MP3, M4B) per ascoltarlo.",
+"Storytime can read EPUB, PDF, comic (CBZ, CBR, CB7) and text (.txt) files, and play MP3 and M4B audiobooks.":"Storytime legge file EPUB, PDF, fumetti (CBZ, CBR, CB7) e di testo (.txt), e riproduce audiolibri MP3 e M4B.",
+"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · or cover images: JPG · PNG":"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · o immagini di copertina: JPG · PNG",
+"Go on to the next issue at the end of one":"Passare al numero successivo alla fine di uno",
+"Up next in your series":"Il prossimo nelle tue serie",
+"CBR and CB7 comics can be added in the Storytime app on your computer.":"I fumetti CBR e CB7 si possono aggiungere nell’app Storytime sul tuo computer.",
+"Couldn’t reach Storytime on your computer to unpack it.":"Impossibile raggiungere Storytime sul tuo computer per estrarlo.",
+"Couldn’t open this comic.":"Impossibile aprire questo fumetto.",
+"This comic is password-protected.":"Questo fumetto è protetto da password.",
+"This isn't a RAR, 7-Zip or ZIP comic.":"Questo non è un fumetto RAR, 7-Zip o ZIP.",
+"This comic has no pages in it.":"Questo fumetto non contiene pagine.",
+"This comic is split into several parts; put them back together into one file first.":"Questo fumetto è diviso in più parti; riuniscile prima in un unico file.",
+"This comic file is incomplete (cut off before the end).":"Questo file di fumetto è incompleto (troncato prima della fine).",
+"This 7-Zip comic is damaged or not complete.":"Questo fumetto 7-Zip è danneggiato o incompleto.",
+"This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"Questo fumetto 7-Zip usa un tipo di compressione che Storytime non può aprire; ricomprimilo come CBZ (o CB7 con LZMA2).",
+"That comic is over 2 GB — too big to add.":"Quel fumetto supera i 2 GB: troppo grande per aggiungerlo.",
+"The comic didn’t arrive whole. Try again.":"Il fumetto non è arrivato completo. Riprova.",
+"Couldn’t make room to unpack the comic.":"Non c’è spazio per estrarre il fumetto."
 },
 patterns:{
 "{n}nd read":"{}ª lettura","{n}rd read":"{}ª lettura","{n}th read":"{}ª lettura","{n}st read":"{}ª lettura","right on pace · {n} to go":"in pari col ritmo · ne mancano {}","{n} short":"ne mancano {}","Reading goal for {n}:":"Obiettivo di lettura per il {}:","Books to read in {n}":"Libri da leggere nel {}",
@@ -6834,7 +6968,11 @@ patterns:{
 "Adding {n} new from “{}” ({n} already in your library)…":"Aggiunta di {} nuovi da «{}» ({} già nella tua libreria)…",
 "Adding {n} new from the folder ({n} already in your library)…":"Aggiunta di {} nuovi dalla cartella ({} già nella tua libreria)…",
 // ── 2.4.0
-"Filters · {n}":"Filtri · {}"
+"Filters · {n}":"Filtri · {}",
+// ── Comics: CBR and CB7, reading on
+"Turn the page again to go on to {}.":"Gira di nuovo pagina per passare a {}.",
+"On to {}":"Si passa a {}",
+"Unpacking {}…":"Estrazione di {}…"
 }};
 // Japanese. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -7471,7 +7609,26 @@ strings:{
 "The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"本の入力画面の上に「詳細」「読書」「メモとタグ」のボタンが付き、「保存」はいつも見えます。",
 // ── 2.4.1 news
 "What you change on one device now shows on the others that have Storytime open within a few seconds, without reloading.":"ある端末での変更が、Storytimeを開いているほかの端末にも数秒で反映されるようになりました。再読み込みは不要です。",
-"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"スマホでスクロールしても表紙がちらつかず、タップしても灰色に光らなくなりました。"
+"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"スマホでスクロールしても表紙がちらつかず、タップしても灰色に光らなくなりました。",
+// ── Comics: CBR and CB7, reading on
+"Attach an EPUB, PDF, comic (CBZ, CBR, CB7) or text file to read this book here, or an audiobook (MP3, M4B) to listen.":"EPUB、PDF、コミック(CBZ, CBR, CB7)、テキストのファイルを添付するとここで読めます。オーディオブック(MP3、M4B)なら聴けます。",
+"Storytime can read EPUB, PDF, comic (CBZ, CBR, CB7) and text (.txt) files, and play MP3 and M4B audiobooks.":"Storytime は EPUB、PDF、コミック(CBZ, CBR, CB7)、テキスト(.txt)のファイルを読み、MP3 と M4B のオーディオブックを再生できます。",
+"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · or cover images: JPG · PNG":"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · または表紙画像: JPG · PNG",
+"Go on to the next issue at the end of one":"号を読み終えたら次の号へ進む",
+"Up next in your series":"シリーズの次の号",
+"CBR and CB7 comics can be added in the Storytime app on your computer.":"CBR・CB7のコミックは、パソコンのStorytimeアプリで追加できます。",
+"Couldn’t reach Storytime on your computer to unpack it.":"展開するためにパソコンのStorytimeに接続できませんでした。",
+"Couldn’t open this comic.":"このコミックを開けませんでした。",
+"This comic is password-protected.":"このコミックはパスワードで保護されています。",
+"This isn't a RAR, 7-Zip or ZIP comic.":"RAR・7-Zip・ZIP形式のコミックではありません。",
+"This comic has no pages in it.":"このコミックにはページがありません。",
+"This comic is split into several parts; put them back together into one file first.":"このコミックは複数のパーツに分割されています。先に1つのファイルにまとめてください。",
+"This comic file is incomplete (cut off before the end).":"このコミックファイルは不完全です（途中で切れています）。",
+"This 7-Zip comic is damaged or not complete.":"この7-Zipコミックは壊れているか不完全です。",
+"This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"この7-ZipコミックはStorytimeが開けない圧縮方式です。CBZ（またはLZMA2のCB7）で作り直してください。",
+"That comic is over 2 GB — too big to add.":"そのコミックは2 GBを超えているため追加できません。",
+"The comic didn’t arrive whole. Try again.":"コミックが完全に届きませんでした。もう一度お試しください。",
+"Couldn’t make room to unpack the comic.":"コミックを展開する空き容量を確保できませんでした。"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",
@@ -7619,7 +7776,11 @@ patterns:{
 "Adding {n} new from “{}” ({n} already in your library)…":"「{2}」から新しい{1}件を追加しています(ライブラリにあるもの{3}件)…",
 "Adding {n} new from the folder ({n} already in your library)…":"フォルダから新しい{1}件を追加しています(ライブラリにあるもの{2}件)…",
 // ── 2.4.0
-"Filters · {n}":"絞り込み · {}"
+"Filters · {n}":"絞り込み · {}",
+// ── Comics: CBR and CB7, reading on
+"Turn the page again to go on to {}.":"もう一度ページをめくると{}に進みます。",
+"On to {}":"{}へ",
+"Unpacking {}…":"{}を展開しています…"
 }};
 // Chinese (Simplified). Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -8256,7 +8417,26 @@ strings:{
 "The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"书籍表单顶部有“详情”“阅读”“笔记和标签”按钮,“保存”始终可见。",
 // ── 2.4.1 news
 "What you change on one device now shows on the others that have Storytime open within a few seconds, without reloading.":"在一台设备上的更改,现在几秒内就会出现在其他打开了 Storytime 的设备上,无需刷新。",
-"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"在手机上滚动时封面不再闪烁,点按也不再闪出灰色。"
+"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"在手机上滚动时封面不再闪烁,点按也不再闪出灰色。",
+// ── Comics: CBR and CB7, reading on
+"Attach an EPUB, PDF, comic (CBZ, CBR, CB7) or text file to read this book here, or an audiobook (MP3, M4B) to listen.":"附加 EPUB、PDF、漫画(CBZ, CBR, CB7)或文本文件即可在这里阅读这本书,附加有声书(MP3、M4B)即可收听。",
+"Storytime can read EPUB, PDF, comic (CBZ, CBR, CB7) and text (.txt) files, and play MP3 and M4B audiobooks.":"Storytime 可以阅读 EPUB、PDF、漫画(CBZ, CBR, CB7)和文本(.txt)文件,并播放 MP3 和 M4B 有声书。",
+"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · or cover images: JPG · PNG":"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · 或封面图片:JPG · PNG",
+"Go on to the next issue at the end of one":"读完一期后接着读下一期",
+"Up next in your series":"你的系列接下来读",
+"CBR and CB7 comics can be added in the Storytime app on your computer.":"CBR 和 CB7 漫画可以在电脑上的 Storytime 应用中添加。",
+"Couldn’t reach Storytime on your computer to unpack it.":"无法连接电脑上的 Storytime 来解压。",
+"Couldn’t open this comic.":"无法打开这本漫画。",
+"This comic is password-protected.":"这本漫画受密码保护。",
+"This isn't a RAR, 7-Zip or ZIP comic.":"这不是 RAR、7-Zip 或 ZIP 格式的漫画。",
+"This comic has no pages in it.":"这本漫画没有页面。",
+"This comic is split into several parts; put them back together into one file first.":"这本漫画被分成了几个部分，请先把它们合并成一个文件。",
+"This comic file is incomplete (cut off before the end).":"这个漫画文件不完整（在结尾前被截断）。",
+"This 7-Zip comic is damaged or not complete.":"这本 7-Zip 漫画已损坏或不完整。",
+"This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"这本 7-Zip 漫画使用了 Storytime 无法打开的压缩方式，请重新打包为 CBZ（或使用 LZMA2 的 CB7）。",
+"That comic is over 2 GB — too big to add.":"这本漫画超过 2 GB，太大，无法添加。",
+"The comic didn’t arrive whole. Try again.":"漫画没有完整传过来，请重试。",
+"Couldn’t make room to unpack the comic.":"没有足够的空间来解压漫画。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",
@@ -8404,7 +8584,11 @@ patterns:{
 "Adding {n} new from “{}” ({n} already in your library)…":"正在从“{2}”添加 {1} 个新项目(已有 {3} 个在书库中)…",
 "Adding {n} new from the folder ({n} already in your library)…":"正在从文件夹添加 {1} 个新项目(已有 {2} 个在书库中)…",
 // ── 2.4.0
-"Filters · {n}":"筛选 · {}"
+"Filters · {n}":"筛选 · {}",
+// ── Comics: CBR and CB7, reading on
+"Turn the page again to go on to {}.":"再翻一页即可接着读{}。",
+"On to {}":"接着读{}",
+"Unpacking {}…":"正在解压{}…"
 }};
 // Korean. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -9041,7 +9225,26 @@ strings:{
 "The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"책 양식 위쪽에 세부 정보, 읽기, 메모와 태그 버튼이 생겼고 저장 버튼은 항상 보입니다.",
 // ── 2.4.1 news
 "What you change on one device now shows on the others that have Storytime open within a few seconds, without reloading.":"한 기기에서 바꾼 내용이 이제 Storytime이 열려 있는 다른 기기에도 몇 초 안에 나타납니다. 새로고침할 필요가 없습니다.",
-"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"휴대폰에서 스크롤할 때 표지가 깜박이지 않고, 탭해도 회색으로 번쩍이지 않습니다."
+"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"휴대폰에서 스크롤할 때 표지가 깜박이지 않고, 탭해도 회색으로 번쩍이지 않습니다.",
+// ── Comics: CBR and CB7, reading on
+"Attach an EPUB, PDF, comic (CBZ, CBR, CB7) or text file to read this book here, or an audiobook (MP3, M4B) to listen.":"EPUB, PDF, 만화(CBZ, CBR, CB7), 텍스트 파일을 첨부하면 여기서 이 책을 읽을 수 있고, 오디오북(MP3, M4B)을 첨부하면 들을 수 있습니다.",
+"Storytime can read EPUB, PDF, comic (CBZ, CBR, CB7) and text (.txt) files, and play MP3 and M4B audiobooks.":"Storytime은 EPUB, PDF, 만화(CBZ, CBR, CB7), 텍스트(.txt) 파일을 읽고 MP3와 M4B 오디오북을 재생할 수 있습니다.",
+"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · or cover images: JPG · PNG":"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · 또는 표지 이미지: JPG · PNG",
+"Go on to the next issue at the end of one":"한 호를 다 읽으면 다음 호로 넘어가기",
+"Up next in your series":"시리즈에서 다음 차례",
+"CBR and CB7 comics can be added in the Storytime app on your computer.":"CBR 및 CB7 만화는 컴퓨터의 Storytime 앱에서 추가할 수 있습니다.",
+"Couldn’t reach Storytime on your computer to unpack it.":"압축을 풀기 위해 컴퓨터의 Storytime에 연결할 수 없었습니다.",
+"Couldn’t open this comic.":"이 만화를 열 수 없습니다.",
+"This comic is password-protected.":"이 만화는 암호로 보호되어 있습니다.",
+"This isn't a RAR, 7-Zip or ZIP comic.":"RAR, 7-Zip 또는 ZIP 만화가 아닙니다.",
+"This comic has no pages in it.":"이 만화에는 페이지가 없습니다.",
+"This comic is split into several parts; put them back together into one file first.":"이 만화는 여러 부분으로 나뉘어 있습니다. 먼저 하나의 파일로 합쳐 주세요.",
+"This comic file is incomplete (cut off before the end).":"이 만화 파일은 불완전합니다(끝나기 전에 잘렸습니다).",
+"This 7-Zip comic is damaged or not complete.":"이 7-Zip 만화는 손상되었거나 불완전합니다.",
+"This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"이 7-Zip 만화는 Storytime이 열 수 없는 압축 방식을 사용합니다. CBZ(또는 LZMA2를 쓴 CB7)로 다시 압축해 주세요.",
+"That comic is over 2 GB — too big to add.":"이 만화는 2GB를 넘어 추가하기에 너무 큽니다.",
+"The comic didn’t arrive whole. Try again.":"만화가 온전히 전송되지 않았습니다. 다시 시도해 주세요.",
+"Couldn’t make room to unpack the comic.":"만화의 압축을 풀 공간을 확보하지 못했습니다."
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",
@@ -9189,7 +9392,11 @@ patterns:{
 "Adding {n} new from “{}” ({n} already in your library)…":"“{2}”에서 새 항목 {1}개 추가하는 중(이미 서재에 {3}개)…",
 "Adding {n} new from the folder ({n} already in your library)…":"폴더에서 새 항목 {1}개 추가하는 중(이미 서재에 {2}개)…",
 // ── 2.4.0
-"Filters · {n}":"필터 · {}"
+"Filters · {n}":"필터 · {}",
+// ── Comics: CBR and CB7, reading on
+"Turn the page again to go on to {}.":"페이지를 한 번 더 넘기면 {}(으)로 넘어갑니다.",
+"On to {}":"{}(으)로",
+"Unpacking {}…":"{} 압축을 푸는 중…"
 }};
 // Polish. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -9826,7 +10033,26 @@ strings:{
 "The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"Formularz książki ma u góry przyciski Szczegóły, Czytanie oraz Notatki i tagi, a Zapisz jest zawsze widoczne.",
 // ── 2.4.1 news
 "What you change on one device now shows on the others that have Storytime open within a few seconds, without reloading.":"Zmiany wprowadzone na jednym urządzeniu pojawiają się teraz w ciągu kilku sekund na innych, na których Storytime jest otwarty, bez odświeżania.",
-"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"Na telefonie okładki nie migają już podczas przewijania, a dotknięcie nie daje szarego błysku."
+"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"Na telefonie okładki nie migają już podczas przewijania, a dotknięcie nie daje szarego błysku.",
+// ── Comics: CBR and CB7, reading on
+"Attach an EPUB, PDF, comic (CBZ, CBR, CB7) or text file to read this book here, or an audiobook (MP3, M4B) to listen.":"Dołącz plik EPUB, PDF, komiks (CBZ, CBR, CB7) lub plik tekstowy, aby czytać tę książkę tutaj, albo audiobook (MP3, M4B), aby go słuchać.",
+"Storytime can read EPUB, PDF, comic (CBZ, CBR, CB7) and text (.txt) files, and play MP3 and M4B audiobooks.":"Storytime czyta pliki EPUB, PDF, komiksy (CBZ, CBR, CB7) i pliki tekstowe (.txt) oraz odtwarza audiobooki MP3 i M4B.",
+"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · or cover images: JPG · PNG":"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · lub okładki: JPG · PNG",
+"Go on to the next issue at the end of one":"Po skończeniu zeszytu przechodź do następnego",
+"Up next in your series":"Następne w twoich seriach",
+"CBR and CB7 comics can be added in the Storytime app on your computer.":"Komiksy CBR i CB7 można dodać w aplikacji Storytime na komputerze.",
+"Couldn’t reach Storytime on your computer to unpack it.":"Nie udało się połączyć ze Storytime na komputerze, aby to rozpakować.",
+"Couldn’t open this comic.":"Nie udało się otworzyć tego komiksu.",
+"This comic is password-protected.":"Ten komiks jest chroniony hasłem.",
+"This isn't a RAR, 7-Zip or ZIP comic.":"To nie jest komiks RAR, 7-Zip ani ZIP.",
+"This comic has no pages in it.":"Ten komiks nie ma żadnych stron.",
+"This comic is split into several parts; put them back together into one file first.":"Ten komiks jest podzielony na kilka części; najpierw połącz je w jeden plik.",
+"This comic file is incomplete (cut off before the end).":"Ten plik komiksu jest niekompletny (urwany przed końcem).",
+"This 7-Zip comic is damaged or not complete.":"Ten komiks 7-Zip jest uszkodzony lub niekompletny.",
+"This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"Ten komiks 7-Zip jest spakowany w sposób, którego Storytime nie potrafi otworzyć; spakuj go ponownie jako CBZ (lub CB7 z LZMA2).",
+"That comic is over 2 GB — too big to add.":"Ten komiks ma ponad 2 GB — jest za duży, by go dodać.",
+"The comic didn’t arrive whole. Try again.":"Komiks nie dotarł w całości. Spróbuj ponownie.",
+"Couldn’t make room to unpack the comic.":"Brak miejsca na rozpakowanie komiksu."
 },
 patterns:{
 "{n}nd read":"{}. czytanie","{n}rd read":"{}. czytanie","{n}th read":"{}. czytanie","{n}st read":"{}. czytanie","right on pace · {n} to go":"zgodnie z tempem · zostało {}","{n} short":"brakuje {}","Reading goal for {n}:":"Cel czytelniczy na {}:","Books to read in {n}":"Książki do przeczytania w {}",
@@ -9974,7 +10200,11 @@ patterns:{
 "Adding {n} new from “{}” ({n} already in your library)…":"Dodawanie nowych z „{2}”: {1} (już w bibliotece: {3})…",
 "Adding {n} new from the folder ({n} already in your library)…":"Dodawanie nowych z folderu: {1} (już w bibliotece: {2})…",
 // ── 2.4.0
-"Filters · {n}":"Filtry · {}"
+"Filters · {n}":"Filtry · {}",
+// ── Comics: CBR and CB7, reading on
+"Turn the page again to go on to {}.":"Przewróć stronę jeszcze raz, aby przejść do {}.",
+"On to {}":"Dalej: {}",
+"Unpacking {}…":"Rozpakowywanie {}…"
 }};
 // Dutch. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -10611,7 +10841,26 @@ strings:{
 "The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"Het boekformulier heeft bovenaan knoppen Details, Lezen en Notities en labels, en Opslaan is altijd in beeld.",
 // ── 2.4.1 news
 "What you change on one device now shows on the others that have Storytime open within a few seconds, without reloading.":"Wat je op het ene apparaat verandert, verschijnt nu binnen een paar seconden op de andere waar Storytime open staat, zonder opnieuw te laden.",
-"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"Op een telefoon flikkeren omslagen niet meer tijdens het scrollen, en tikken geeft geen grijze flits meer."
+"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"Op een telefoon flikkeren omslagen niet meer tijdens het scrollen, en tikken geeft geen grijze flits meer.",
+// ── Comics: CBR and CB7, reading on
+"Attach an EPUB, PDF, comic (CBZ, CBR, CB7) or text file to read this book here, or an audiobook (MP3, M4B) to listen.":"Voeg een EPUB-, PDF-, strip- (CBZ, CBR, CB7) of tekstbestand toe om dit boek hier te lezen, of een luisterboek (MP3, M4B) om te luisteren.",
+"Storytime can read EPUB, PDF, comic (CBZ, CBR, CB7) and text (.txt) files, and play MP3 and M4B audiobooks.":"Storytime kan EPUB-, PDF-, strip- (CBZ, CBR, CB7) en tekstbestanden (.txt) lezen, en MP3- en M4B-luisterboeken afspelen.",
+"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · or cover images: JPG · PNG":"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · of omslagafbeeldingen: JPG · PNG",
+"Go on to the next issue at the end of one":"Aan het eind van een nummer doorgaan met het volgende",
+"Up next in your series":"Volgende in je reeksen",
+"CBR and CB7 comics can be added in the Storytime app on your computer.":"CBR- en CB7-strips kun je toevoegen in de Storytime-app op je computer.",
+"Couldn’t reach Storytime on your computer to unpack it.":"Kon Storytime op je computer niet bereiken om het uit te pakken.",
+"Couldn’t open this comic.":"Deze strip kon niet worden geopend.",
+"This comic is password-protected.":"Deze strip is beveiligd met een wachtwoord.",
+"This isn't a RAR, 7-Zip or ZIP comic.":"Dit is geen RAR-, 7-Zip- of ZIP-strip.",
+"This comic has no pages in it.":"Deze strip bevat geen pagina’s.",
+"This comic is split into several parts; put them back together into one file first.":"Deze strip is in meerdere delen gesplitst; voeg ze eerst weer samen tot één bestand.",
+"This comic file is incomplete (cut off before the end).":"Dit stripbestand is onvolledig (afgebroken voor het einde).",
+"This 7-Zip comic is damaged or not complete.":"Deze 7-Zip-strip is beschadigd of onvolledig.",
+"This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"Deze 7-Zip-strip is ingepakt op een manier die Storytime niet kan openen; pak hem opnieuw in als CBZ (of CB7 met LZMA2).",
+"That comic is over 2 GB — too big to add.":"Die strip is groter dan 2 GB — te groot om toe te voegen.",
+"The comic didn’t arrive whole. Try again.":"De strip is niet helemaal aangekomen. Probeer het opnieuw.",
+"Couldn’t make room to unpack the comic.":"Er was geen ruimte om de strip uit te pakken."
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",
@@ -10759,7 +11008,11 @@ patterns:{
 "Adding {n} new from “{}” ({n} already in your library)…":"{} nieuwe toevoegen uit ‘{}’ ({} al in je bibliotheek)…",
 "Adding {n} new from the folder ({n} already in your library)…":"{} nieuwe toevoegen uit de map ({} al in je bibliotheek)…",
 // ── 2.4.0
-"Filters · {n}":"Filters · {}"
+"Filters · {n}":"Filters · {}",
+// ── Comics: CBR and CB7, reading on
+"Turn the page again to go on to {}.":"Sla nog een keer om om verder te gaan met {}.",
+"On to {}":"Verder met {}",
+"Unpacking {}…":"{} uitpakken…"
 }};
 {
 const $=id=>document.getElementById(id);
@@ -11145,10 +11398,31 @@ const pctBadge=(b,cls)=>{if(libTab!=='library')return '';const p=pct(b);
 // Keep reading: the books you last had open in the reader, one tap from where you stopped (All tab only)
 function renderKeep(){const row=$('keepRow');if(!row)return;
  const on=libTab==='library'&&!$('q').value&&!$('fGenre').value&&!$('fTag').value;
+ if(on&&comicPlace()&&!comicSer)return renderUpNext(row);
+ $('keepT').textContent='Keep reading';
  const list=on?[...books.entries()].filter(([,b])=>(!kindOn||!libKind||bookKind(b)===libKind)&&b.file&&b.pos&&b.status!=='read'&&b.status!=='dnf'&&pct(b)<100).sort((x,y)=>String(y[1].updated||'').localeCompare(String(x[1].updated||''))).slice(0,3):[];
  row.hidden=!list.length;if(!list.length){$('keepCards').innerHTML='';return}
  $('keepCards').innerHTML=list.map(([id,b])=>{const p=Math.round(pct(b));return `<div class="kcard">${coverHTML(b,'kcv')}<div class="kbody"><b>${esc(b.title)}</b>${b.author?`<span>${esc(b.author)}</span>`:''}
   <span class="kbar" role="img" aria-label="${p}% read"><i style="width:${p}%"></i></span><span class="kp">${p}%</span></div><button type="button" class="pri sm" data-keep="${esc(id)}">${b.file.type==='audio'?'🎧':'📖'} Continue</button></div>`}).join('')}
+// in Comics: each series you've started, with the issue to read next (the one you're in, or the first unread
+// one after what you've read), most recently read first; and a comic outside any series that you're partway through
+function renderUpNext(row){
+ const groups=new Map(),solo=[];
+ for(const [id,b] of books){if(bookKind(b)!=='comic')continue;const x={...b,id};
+  if(b.series){const k=serKey(b.series);(groups.get(k)||groups.set(k,[]).get(k)).push(x)}
+  else if(b.file&&b.pos&&b.status!=='read'&&b.status!=='dnf'&&pct(b)<100)solo.push({next:x,at:String(b.updated||''),its:[x]})}
+ const cards=[];
+ for(const its of groups.values()){its.sort((a,b)=>(a.seriesN??999)-(b.seriesN??999)||a.title.localeCompare(b.title));
+  if(!its.some(b=>b.status==='read'||b.pos))continue;
+  const next=its.find(b=>b.status!=='read'&&b.status!=='dnf');if(!next||!next.file)continue;
+  cards.push({next,its,at:its.reduce((m,b)=>(b.status==='read'||b.pos)&&String(b.updated||'')>m?String(b.updated||''):m,'')})}
+ const list=cards.concat(solo).sort((a,b)=>b.at.localeCompare(a.at)).slice(0,4);
+ $('keepT').textContent='Up next in your series';
+ row.hidden=!list.length;if(!list.length){$('keepCards').innerHTML='';return}
+ $('keepCards').innerHTML=list.map(({next:b,its})=>{const rd=its.filter(x=>x.status==='read').length,p=Math.round(pct(b)),n=its.length;
+  const line=b.series?(rd?`${esc(b.series)} · ${rd} of ${n} read`:esc(b.series)):(b.author?esc(b.author):'');
+  return `<div class="kcard">${coverHTML(b,'kcv')}<div class="kbody"><b>${esc(serLabel(b)||b.title)}</b>${line?`<span>${line}</span>`:''}
+  ${p>0?`<span class="kbar" role="img" aria-label="${p}% read"><i style="width:${p}%"></i></span><span class="kp">${p}%</span>`:''}</div><button type="button" class="pri sm" data-keep="${esc(b.id)}">📖 ${p>0?'Continue':'Read'}</button></div>`}).join('')}
 const gridHTML=b=>{const p=pct(b),inProg=b.status==='reading'||(p>0&&p<100&&b.status!=='read'&&b.status!=='dnf');
   const cls=[b.status==='wishlist'||b.status==='interested'?'wish':'',b.status==='dnf'?'dnf':''].filter(Boolean).join(' ');
   return `<div class="gc ${cls}${selMode&&selIds.has(b.id)?' sel':''}" role="button" tabindex="0" data-id="${esc(b.id)}" aria-label="${esc(b.title+(b.author?' by '+b.author:'')+', '+STATUS[b.status]+(inProg||libTab==='library'?`, ${Math.round(p)}% read`:''))}">
@@ -16275,7 +16549,9 @@ async function rdPrev(){if(RD.cv){cvPrev();return}if(RD.busy||!RD.doc)return;
 function rdEndReached(){const b=rdBook();$('rdEnd').hidden=false;$('rdEndDone').hidden=!canEdit||!b||b.status==='read';
  // the next book in the series, ready to open when you have its file
  const nx=nextInSeries(RD.id),nb=$('rdEndNext');nb.hidden=!nx;
- if(nx){nb.dataset.id=nx[0];nb.textContent=nx[1].file?`Next: ${nx[1].title}`:`Next in the series: ${nx[1].title}`}}
+ if(nx){nb.dataset.id=nx[0];nb.textContent=nx[1].file?`Next: ${nx[1].title}`:`Next in the series: ${nx[1].title}`}
+ const on=!!(RD.cv&&RD.doc.fmt==='cbz'&&RS.cnext!==false&&nx&&nx[1].file&&nx[1].file.type==='cbz');$('rdEndOn').hidden=!on;
+ if(on)$('rdEndOn').textContent=`Turn the page again to go on to ${serLabel(nx[1])||nx[1].title}.`}
 // comics without their own contents list open on the page pictures
 const rdTocTab=()=>RD.doc&&RD.doc.kind==='pics'&&RD.doc.fmt==='cbz'?'pages':'toc';
 // where the place in the chapter is, as a character offset (for search, highlights, read aloud)
@@ -16720,6 +16996,7 @@ function rdRenderSettings(){
   <div class="seg2" role="group" aria-label="Two-page spreads"><button type="button" data-pair="0" aria-pressed="${cvCoverAloneNow()}">Cover on its own</button><button type="button" data-pair="1" aria-pressed="${!cvCoverAloneNow()}">Pair from page 1</button></div>
   <div class="seg2" role="group" aria-label="Around the page">${[['page','Page colour'],['gray','Gray'],['black','Black']].map(([k,n])=>`<button type="button" data-cbg="${k}" aria-pressed="${(RS.cbg||'page')===k}">${n}</button>`).join('')}</div>
   <label class="tog"><input type="checkbox" data-ctrim ${RS.ctrim?'checked':''}> Trim white borders from scanned pages</label>
+  <label class="tog"><input type="checkbox" data-cnext ${RS.cnext!==false?'checked':''}> Go on to the next issue at the end of one</label>
   <span class="hint" style="margin:0;font-size:12.5px">Zoom with Ctrl and the wheel, a pinch, + and −, or a double tap. Direction and spreads are kept for each book.</span></div>
  <div class="rdsetg"><span class="lab">Page</span><div class="pagec">${Object.entries(RD_THEMES).map(([k,[n,bg,ink]])=>`<button type="button" data-pt="${k}" aria-pressed="${RS.theme===k}" style="${k==='match'?'background:var(--bg);color:var(--ink)':`background:${bg};color:${ink}`}"><span>Aa</span>${esc(n)}</button>`).join('')}</div>
   <div class="rng"><span aria-hidden="true">☼</span><input type="range" min="35" max="100" step="1" value="${RS.bright}" data-r="bright" aria-label="Brightness"><output>${RS.bright}%</output></div></div>
@@ -16773,6 +17050,7 @@ $('rdSet').addEventListener('input',e=>{const r=e.target.closest('[data-r]');
  if(e.target.matches('[data-words]')){rdSet('words',e.target.checked);if(!e.target.checked)rdWordClear()}
  if(e.target.matches('[data-wake]'))rdSet('wake',e.target.checked);
  if(e.target.matches('[data-ctrim]')){RS.ctrim=e.target.checked;rdSaveSettings();if(RD.cv)cvBuild(true)}
+ if(e.target.matches('[data-cnext]')){RS.cnext=e.target.checked;rdSaveSettings();if(RD.cv&&!$('rdEnd').hidden)rdEndReached()}
  if(e.target.matches('[data-log]'))rdSet('log',e.target.checked);
  if(e.target.matches('[data-strip]')){RS.strip=e.target.value.slice(0,2000);rdSaveSettings();clearTimeout(rdStripT);rdStripT=setTimeout(()=>{if(RD.open&&RD.flow){const f=RD.f;rdLoadChapter(RD.s,{f})}},700)}
  if(e.target.matches('[data-voice]'))rdSet('voice',e.target.value)});
@@ -17045,14 +17323,24 @@ function cvGo(i,dir=0){const cv=RD.cv;if(!cv)return;i=Math.max(0,Math.min(RD.doc
  cv.i=i;cv.v=cvViewOf(i);cvDraw(dir)}
 const cvAtEnd=()=>{const cv=RD.cv;if(!cv)return false;if(cv.mode==='strip'){const e=cv.el;return e.scrollTop+e.clientHeight>=e.scrollHeight-4}
  return cv.v>=cv.views.length-1&&!(cvPanelOn()&&(cv.pi==null||cv.pi<(cv.pn||1)-1))};
+// reading a series straight through: past the last page of an issue, the next one opens at its first page,
+// and the one just read is marked finished (on unless turned off in the comic settings)
+let cvOnwardBusy=false;
+async function cvOnward(){if(cvOnwardBusy||RS.cnext===false||!RD.doc||RD.doc.fmt!=='cbz')return false;
+ const nx=nextInSeries(RD.id);if(!nx||!nx[1].file||nx[1].file.type!=='cbz')return false;
+ cvOnwardBusy=true;const from=RD.id;
+ try{const b=books.get(from);if(canEdit&&b&&b.status!=='read'&&b.status!=='dnf')await markDone(from);
+  closeReader();await openReader(nx[0]);toast(`On to ${serLabel(nx[1])||nx[1].title}`)}finally{cvOnwardBusy=false}
+ return true}
+const cvEndTurn=()=>{if(!$('rdEnd').hidden)cvOnward().then(ok=>{if(!ok)rdEndReached()});else rdEndReached()};
 function cvNext(){const cv=RD.cv;if(!cv)return;
  if(cvPanelStep(1))return;
  if(cvZoomStep(1))return;
- if(cv.z>1&&cv.pi==null&&cv.mode!=='strip'){if(cv.v>=cv.views.length-1){rdEndReached();return}cv.v++;cvDraw(1,{z:cv.z,at:'start'});return}
- if(cv.mode==='strip'){const e=cv.el;if(cvAtEnd()){rdEndReached();return}e.scrollBy({top:e.clientHeight*.9,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
+ if(cv.z>1&&cv.pi==null&&cv.mode!=='strip'){if(cv.v>=cv.views.length-1){cvEndTurn();return}cv.v++;cvDraw(1,{z:cv.z,at:'start'});return}
+ if(cv.mode==='strip'){const e=cv.el;if(cvAtEnd()){cvEndTurn();return}e.scrollBy({top:e.clientHeight*.9,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
  // fit width: read down the page first
  if(cvFit()!=='page'&&cv.z===1){const e=cv.el;if(e.scrollTop+e.clientHeight<e.scrollHeight-4){e.scrollBy({top:e.clientHeight*.85,behavior:'smooth'});return}}
- if(cv.v>=cv.views.length-1){rdEndReached();return}cv.v++;cvDraw(1)}
+ if(cv.v>=cv.views.length-1){cvEndTurn();return}cv.v++;cvDraw(1)}
 function cvPrev(){const cv=RD.cv;if(!cv)return;
  if(cvPanelStep(-1))return;
  if(cvZoomStep(-1))return;

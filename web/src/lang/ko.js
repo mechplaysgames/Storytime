@@ -633,7 +633,26 @@ strings:{
 "The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"책 양식 위쪽에 세부 정보, 읽기, 메모와 태그 버튼이 생겼고 저장 버튼은 항상 보입니다.",
 // ── 2.4.1 news
 "What you change on one device now shows on the others that have Storytime open within a few seconds, without reloading.":"한 기기에서 바꾼 내용이 이제 Storytime이 열려 있는 다른 기기에도 몇 초 안에 나타납니다. 새로고침할 필요가 없습니다.",
-"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"휴대폰에서 스크롤할 때 표지가 깜박이지 않고, 탭해도 회색으로 번쩍이지 않습니다."
+"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"휴대폰에서 스크롤할 때 표지가 깜박이지 않고, 탭해도 회색으로 번쩍이지 않습니다.",
+// ── Comics: CBR and CB7, reading on
+"Attach an EPUB, PDF, comic (CBZ, CBR, CB7) or text file to read this book here, or an audiobook (MP3, M4B) to listen.":"EPUB, PDF, 만화(CBZ, CBR, CB7), 텍스트 파일을 첨부하면 여기서 이 책을 읽을 수 있고, 오디오북(MP3, M4B)을 첨부하면 들을 수 있습니다.",
+"Storytime can read EPUB, PDF, comic (CBZ, CBR, CB7) and text (.txt) files, and play MP3 and M4B audiobooks.":"Storytime은 EPUB, PDF, 만화(CBZ, CBR, CB7), 텍스트(.txt) 파일을 읽고 MP3와 M4B 오디오북을 재생할 수 있습니다.",
+"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · or cover images: JPG · PNG":"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · 또는 표지 이미지: JPG · PNG",
+"Go on to the next issue at the end of one":"한 호를 다 읽으면 다음 호로 넘어가기",
+"Up next in your series":"시리즈에서 다음 차례",
+"CBR and CB7 comics can be added in the Storytime app on your computer.":"CBR 및 CB7 만화는 컴퓨터의 Storytime 앱에서 추가할 수 있습니다.",
+"Couldn’t reach Storytime on your computer to unpack it.":"압축을 풀기 위해 컴퓨터의 Storytime에 연결할 수 없었습니다.",
+"Couldn’t open this comic.":"이 만화를 열 수 없습니다.",
+"This comic is password-protected.":"이 만화는 암호로 보호되어 있습니다.",
+"This isn't a RAR, 7-Zip or ZIP comic.":"RAR, 7-Zip 또는 ZIP 만화가 아닙니다.",
+"This comic has no pages in it.":"이 만화에는 페이지가 없습니다.",
+"This comic is split into several parts; put them back together into one file first.":"이 만화는 여러 부분으로 나뉘어 있습니다. 먼저 하나의 파일로 합쳐 주세요.",
+"This comic file is incomplete (cut off before the end).":"이 만화 파일은 불완전합니다(끝나기 전에 잘렸습니다).",
+"This 7-Zip comic is damaged or not complete.":"이 7-Zip 만화는 손상되었거나 불완전합니다.",
+"This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"이 7-Zip 만화는 Storytime이 열 수 없는 압축 방식을 사용합니다. CBZ(또는 LZMA2를 쓴 CB7)로 다시 압축해 주세요.",
+"That comic is over 2 GB — too big to add.":"이 만화는 2GB를 넘어 추가하기에 너무 큽니다.",
+"The comic didn’t arrive whole. Try again.":"만화가 온전히 전송되지 않았습니다. 다시 시도해 주세요.",
+"Couldn’t make room to unpack the comic.":"만화의 압축을 풀 공간을 확보하지 못했습니다."
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",
@@ -781,5 +800,9 @@ patterns:{
 "Adding {n} new from “{}” ({n} already in your library)…":"“{2}”에서 새 항목 {1}개 추가하는 중(이미 서재에 {3}개)…",
 "Adding {n} new from the folder ({n} already in your library)…":"폴더에서 새 항목 {1}개 추가하는 중(이미 서재에 {2}개)…",
 // ── 2.4.0
-"Filters · {n}":"필터 · {}"
+"Filters · {n}":"필터 · {}",
+// ── Comics: CBR and CB7, reading on
+"Turn the page again to go on to {}.":"페이지를 한 번 더 넘기면 {}(으)로 넘어갑니다.",
+"On to {}":"{}(으)로",
+"Unpacking {}…":"{} 압축을 푸는 중…"
 }};

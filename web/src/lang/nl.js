@@ -633,7 +633,26 @@ strings:{
 "The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"Het boekformulier heeft bovenaan knoppen Details, Lezen en Notities en labels, en Opslaan is altijd in beeld.",
 // ── 2.4.1 news
 "What you change on one device now shows on the others that have Storytime open within a few seconds, without reloading.":"Wat je op het ene apparaat verandert, verschijnt nu binnen een paar seconden op de andere waar Storytime open staat, zonder opnieuw te laden.",
-"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"Op een telefoon flikkeren omslagen niet meer tijdens het scrollen, en tikken geeft geen grijze flits meer."
+"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"Op een telefoon flikkeren omslagen niet meer tijdens het scrollen, en tikken geeft geen grijze flits meer.",
+// ── Comics: CBR and CB7, reading on
+"Attach an EPUB, PDF, comic (CBZ, CBR, CB7) or text file to read this book here, or an audiobook (MP3, M4B) to listen.":"Voeg een EPUB-, PDF-, strip- (CBZ, CBR, CB7) of tekstbestand toe om dit boek hier te lezen, of een luisterboek (MP3, M4B) om te luisteren.",
+"Storytime can read EPUB, PDF, comic (CBZ, CBR, CB7) and text (.txt) files, and play MP3 and M4B audiobooks.":"Storytime kan EPUB-, PDF-, strip- (CBZ, CBR, CB7) en tekstbestanden (.txt) lezen, en MP3- en M4B-luisterboeken afspelen.",
+"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · or cover images: JPG · PNG":"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · of omslagafbeeldingen: JPG · PNG",
+"Go on to the next issue at the end of one":"Aan het eind van een nummer doorgaan met het volgende",
+"Up next in your series":"Volgende in je reeksen",
+"CBR and CB7 comics can be added in the Storytime app on your computer.":"CBR- en CB7-strips kun je toevoegen in de Storytime-app op je computer.",
+"Couldn’t reach Storytime on your computer to unpack it.":"Kon Storytime op je computer niet bereiken om het uit te pakken.",
+"Couldn’t open this comic.":"Deze strip kon niet worden geopend.",
+"This comic is password-protected.":"Deze strip is beveiligd met een wachtwoord.",
+"This isn't a RAR, 7-Zip or ZIP comic.":"Dit is geen RAR-, 7-Zip- of ZIP-strip.",
+"This comic has no pages in it.":"Deze strip bevat geen pagina’s.",
+"This comic is split into several parts; put them back together into one file first.":"Deze strip is in meerdere delen gesplitst; voeg ze eerst weer samen tot één bestand.",
+"This comic file is incomplete (cut off before the end).":"Dit stripbestand is onvolledig (afgebroken voor het einde).",
+"This 7-Zip comic is damaged or not complete.":"Deze 7-Zip-strip is beschadigd of onvolledig.",
+"This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"Deze 7-Zip-strip is ingepakt op een manier die Storytime niet kan openen; pak hem opnieuw in als CBZ (of CB7 met LZMA2).",
+"That comic is over 2 GB — too big to add.":"Die strip is groter dan 2 GB — te groot om toe te voegen.",
+"The comic didn’t arrive whole. Try again.":"De strip is niet helemaal aangekomen. Probeer het opnieuw.",
+"Couldn’t make room to unpack the comic.":"Er was geen ruimte om de strip uit te pakken."
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",
@@ -781,5 +800,9 @@ patterns:{
 "Adding {n} new from “{}” ({n} already in your library)…":"{} nieuwe toevoegen uit ‘{}’ ({} al in je bibliotheek)…",
 "Adding {n} new from the folder ({n} already in your library)…":"{} nieuwe toevoegen uit de map ({} al in je bibliotheek)…",
 // ── 2.4.0
-"Filters · {n}":"Filters · {}"
+"Filters · {n}":"Filters · {}",
+// ── Comics: CBR and CB7, reading on
+"Turn the page again to go on to {}.":"Sla nog een keer om om verder te gaan met {}.",
+"On to {}":"Verder met {}",
+"Unpacking {}…":"{} uitpakken…"
 }};

@@ -638,7 +638,26 @@ strings:{
 "The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"O formulário do livro tem no topo os botões Detalhes, Leitura e Notas e etiquetas, e Salvar está sempre à vista.",
 // ── 2.4.1 news
 "What you change on one device now shows on the others that have Storytime open within a few seconds, without reloading.":"O que você muda em um aparelho agora aparece em poucos segundos nos outros que estão com o Storytime aberto, sem recarregar.",
-"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"No celular, as capas não piscam mais ao rolar, e tocar não dá mais um clarão cinza."
+"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"No celular, as capas não piscam mais ao rolar, e tocar não dá mais um clarão cinza.",
+// ── Comics: CBR and CB7, reading on
+"Attach an EPUB, PDF, comic (CBZ, CBR, CB7) or text file to read this book here, or an audiobook (MP3, M4B) to listen.":"Anexe um arquivo EPUB, PDF, quadrinho (CBZ, CBR, CB7) ou de texto para ler este livro aqui, ou um audiolivro (MP3, M4B) para ouvir.",
+"Storytime can read EPUB, PDF, comic (CBZ, CBR, CB7) and text (.txt) files, and play MP3 and M4B audiobooks.":"O Storytime lê arquivos EPUB, PDF, quadrinhos (CBZ, CBR, CB7) e texto (.txt), e toca audiolivros MP3 e M4B.",
+"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · or cover images: JPG · PNG":"EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · ou imagens de capa: JPG · PNG",
+"Go on to the next issue at the end of one":"Passar para a edição seguinte ao terminar uma",
+"Up next in your series":"A seguir nas suas séries",
+"CBR and CB7 comics can be added in the Storytime app on your computer.":"Os quadrinhos CBR e CB7 podem ser adicionados no app Storytime do seu computador.",
+"Couldn’t reach Storytime on your computer to unpack it.":"Não foi possível acessar o Storytime no seu computador para descompactar.",
+"Couldn’t open this comic.":"Não foi possível abrir este quadrinho.",
+"This comic is password-protected.":"Este quadrinho é protegido por senha.",
+"This isn't a RAR, 7-Zip or ZIP comic.":"Este não é um quadrinho RAR, 7-Zip ou ZIP.",
+"This comic has no pages in it.":"Este quadrinho não tem páginas.",
+"This comic is split into several parts; put them back together into one file first.":"Este quadrinho está dividido em várias partes; junte-as primeiro num único arquivo.",
+"This comic file is incomplete (cut off before the end).":"Este arquivo de quadrinho está incompleto (cortado antes do fim).",
+"This 7-Zip comic is damaged or not complete.":"Este quadrinho 7-Zip está danificado ou incompleto.",
+"This 7-Zip comic uses a kind of packing Storytime can't open; repack it as a CBZ (or CB7 with LZMA2).":"Este quadrinho 7-Zip usa um tipo de compactação que o Storytime não consegue abrir; recompacte-o como CBZ (ou CB7 com LZMA2).",
+"That comic is over 2 GB — too big to add.":"Esse quadrinho tem mais de 2 GB — grande demais para adicionar.",
+"The comic didn’t arrive whole. Try again.":"O quadrinho não chegou inteiro. Tente de novo.",
+"Couldn’t make room to unpack the comic.":"Não houve espaço para descompactar o quadrinho."
 },
 patterns:{
 "{n}nd read":"{}ª leitura","{n}rd read":"{}ª leitura","{n}th read":"{}ª leitura","{n}st read":"{}ª leitura","right on pace · {n} to go":"no ritmo certo · faltam {}","{n} short":"faltaram {}","Reading goal for {n}:":"Meta de leitura para {}:","Books to read in {n}":"Livros para ler em {}",
@@ -786,5 +805,9 @@ patterns:{
 "Adding {n} new from “{}” ({n} already in your library)…":"Adicionando {} novos de “{}” ({} já na sua biblioteca)…",
 "Adding {n} new from the folder ({n} already in your library)…":"Adicionando {} novos da pasta ({} já na sua biblioteca)…",
 // ── 2.4.0
-"Filters · {n}":"Filtros · {}"
+"Filters · {n}":"Filtros · {}",
+// ── Comics: CBR and CB7, reading on
+"Turn the page again to go on to {}.":"Vire a página outra vez para seguir para {}.",
+"On to {}":"Seguindo para {}",
+"Unpacking {}…":"Descompactando {}…"
 }};

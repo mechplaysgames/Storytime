@@ -455,10 +455,28 @@ async def main(url, home):
         await pg.wait_for_timeout(400)
         check(await pg.is_hidden("#rdPanelInfo") and await pg.evaluate("document.getElementById('rdPanels').getAttribute('aria-pressed')") == "false",
               "and Fit width turns panel view off")
+        await pg.click("#rdAa")
+        await pg.click("[data-cfit=page]")
+        await pg.click("#rdAa")
+        # reading a series straight through: past the last page of #2, #3 opens, and #2 is marked finished
+        await pg.evaluate("cvGo(1);0")
+        await pg.wait_for_selector("#rdEnd:not([hidden])", timeout=5000)
+        check("go on to Saga #3" in await pg.text_content("#rdEndOn"), "the end of an issue says turning the page again goes on to the next (%r)" % await pg.text_content("#rdEndOn"))
+        await pg.keyboard.press("ArrowRight")
+        await pg.wait_for_function("/Saga #3/.test(document.getElementById('toastMsg').textContent)&&/Page 1 of 2/.test(document.getElementById('rdPageInfo').textContent)", timeout=10000)
+        st = await pg.evaluate("""(async()=>{const db=await claude.use('db');return (await db.collection('books').get()).docs.map(d=>d.data()).filter(b=>b.series==='Saga').map(b=>[b.seriesN,b.status]).sort((a,b)=>a[0]-b[0])})()""")
+        check([x for x in st if x[0] == 2][0][1] == "read", "…opening Saga #3 at its first page, with Saga #2 marked finished (%s)" % st)
         await pg.keyboard.press("Escape")
         await pg.wait_for_timeout(400)
         await pg.click("#cserBack")
         await pg.wait_for_selector("#cserBar[hidden]", state="attached")
+        await pg.wait_for_timeout(400)
+        # Comics: the next issue of each series you've started
+        check(await pg.is_visible("#keepRow") and await pg.text_content("#keepT") == "Up next in your series"
+              and "Saga #1" in await pg.text_content("#keepCards"),
+              "Comics shows Up next in your series, with the first issue not yet read (%r)" % (await pg.text_content("#keepCards")).strip()[:120])
+        a = {k: v for k, v in (await pg.evaluate(AUDIT)).items() if v}
+        check(not a, "Up next passes the accessibility checks (%s)" % json.dumps(a)[:300])
 
         # ---------- live: what one device changes shows on another that's open, within a few seconds ----------
         pg2 = await br.new_page(viewport={"width": 390, "height": 844}, locale="en-US")
