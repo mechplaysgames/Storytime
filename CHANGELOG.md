@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.4.1 (not released yet)
+## 2.4.1 (December 5, 2026)
 
 - **Live between devices:** what you change on one device shows on the others that have Storytime open within a few seconds — a book added on the computer appears on your phone's shelf, and a rating or bookmark made on the phone shows on the computer, without reloading. Each person's profile gets just their own view of the change. Anything a device hasn't sent yet (on a phone that's lost the Wi-Fi) stays as it is until it has.
 - Fixed: on a phone, covers could flicker while you scrolled, as your finger set off the little lift meant for a mouse pointer. The lift is now only for a mouse, and tapping no longer flashes grey over what you tap.

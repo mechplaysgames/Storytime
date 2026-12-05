@@ -630,7 +630,10 @@ strings:{
 "Five tabs: Library, Comics, Audiobooks, Discover and Stats. On a phone they’re along the bottom.":"五个标签页:书库、漫画、有声书、发现和统计。在手机上位于底部。",
 "Covers show a progress line only on books you’re reading and a tick on finished ones, and books without a picture get a drawn cloth cover.":"封面只在正在读的书上显示进度线,读完的书显示勾号,没有图片的书会有一张绘制的布面封面。",
 "New: Shelves, in Covers view, stands your books on wooden shelves.":"新功能:封面视图中的“书架”会把书摆到木书架上。",
-"The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"书籍表单顶部有“详情”“阅读”“笔记和标签”按钮,“保存”始终可见。"
+"The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"书籍表单顶部有“详情”“阅读”“笔记和标签”按钮,“保存”始终可见。",
+// ── 2.4.1 news
+"What you change on one device now shows on the others that have Storytime open within a few seconds, without reloading.":"在一台设备上的更改,现在几秒内就会出现在其他打开了 Storytime 的设备上,无需刷新。",
+"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"在手机上滚动时封面不再闪烁,点按也不再闪出灰色。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",

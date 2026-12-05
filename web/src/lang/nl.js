@@ -630,7 +630,10 @@ strings:{
 "Five tabs: Library, Comics, Audiobooks, Discover and Stats. On a phone they’re along the bottom.":"Vijf tabbladen: Bibliotheek, Strips, Luisterboeken, Ontdekken en Statistieken. Op een telefoon staan ze onderaan.",
 "Covers show a progress line only on books you’re reading and a tick on finished ones, and books without a picture get a drawn cloth cover.":"Omslagen tonen alleen bij boeken die je leest een voortgangslijn en bij uitgelezen boeken een vinkje, en boeken zonder afbeelding krijgen een getekend linnen omslag.",
 "New: Shelves, in Covers view, stands your books on wooden shelves.":"Nieuw: Planken, in de omslagweergave, zet je boeken op houten planken.",
-"The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"Het boekformulier heeft bovenaan knoppen Details, Lezen en Notities en labels, en Opslaan is altijd in beeld."
+"The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"Het boekformulier heeft bovenaan knoppen Details, Lezen en Notities en labels, en Opslaan is altijd in beeld.",
+// ── 2.4.1 news
+"What you change on one device now shows on the others that have Storytime open within a few seconds, without reloading.":"Wat je op het ene apparaat verandert, verschijnt nu binnen een paar seconden op de andere waar Storytime open staat, zonder opnieuw te laden.",
+"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"Op een telefoon flikkeren omslagen niet meer tijdens het scrollen, en tikken geeft geen grijze flits meer."
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",

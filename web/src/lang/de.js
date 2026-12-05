@@ -635,7 +635,10 @@ strings:{
 "Five tabs: Library, Comics, Audiobooks, Discover and Stats. On a phone they’re along the bottom.":"Fünf Reiter: Bibliothek, Comics, Hörbücher, Entdecken und Statistik. Auf dem Handy sind sie unten.",
 "Covers show a progress line only on books you’re reading and a tick on finished ones, and books without a picture get a drawn cloth cover.":"Cover zeigen eine Fortschrittslinie nur bei Büchern, die du gerade liest, und ein Häkchen bei beendeten, und Bücher ohne Bild bekommen ein gezeichnetes Leinen-Cover.",
 "New: Shelves, in Covers view, stands your books on wooden shelves.":"Neu: Regale stellt deine Bücher in der Cover-Ansicht auf Holzregale.",
-"The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"Das Buchformular hat oben die Knöpfe Details, Lesen und Notizen & Schlagwörter, und Speichern ist immer zu sehen."
+"The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"Das Buchformular hat oben die Knöpfe Details, Lesen und Notizen & Schlagwörter, und Speichern ist immer zu sehen.",
+// ── 2.4.1 news
+"What you change on one device now shows on the others that have Storytime open within a few seconds, without reloading.":"Was du auf einem Gerät änderst, erscheint jetzt innerhalb weniger Sekunden auf den anderen, auf denen Storytime offen ist, ohne neu zu laden.",
+"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"Auf dem Handy flackern die Cover beim Scrollen nicht mehr, und Tippen blitzt nicht mehr grau auf."
 },
 patterns:{
 "{n}nd read":"{}. Lektüre","{n}rd read":"{}. Lektüre","{n}th read":"{}. Lektüre","{n}st read":"{}. Lektüre","right on pace · {n} to go":"genau im Plan · noch {}","{n} short":"{} zu wenig","Reading goal for {n}:":"Leseziel für {}:","Books to read in {n}":"Bücher, die du {} lesen willst",

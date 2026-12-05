@@ -105,6 +105,15 @@
   </keywords>
 
   <releases>
+    <release version="2.4.1" date="2026-12-05">
+      <description>
+        <p>Live between devices.</p>
+        <ul>
+          <li>Changes on one device show on the others that are open within a few seconds</li>
+          <li>No cover flicker or grey tap flash on phones</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.4.0" date="2026-12-05">
       <description>
         <p>A calmer, roomier look, with your books first.</p>

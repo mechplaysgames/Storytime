@@ -635,7 +635,10 @@ strings:{
 "Five tabs: Library, Comics, Audiobooks, Discover and Stats. On a phone they’re along the bottom.":"Cinq onglets : Bibliothèque, BD, Livres audio, Découvrir et Statistiques. Sur un téléphone, ils sont en bas.",
 "Covers show a progress line only on books you’re reading and a tick on finished ones, and books without a picture get a drawn cloth cover.":"Les couvertures n’affichent une ligne de progression que sur les livres en cours et une coche sur les livres finis, et les livres sans image ont une couverture en toile dessinée.",
 "New: Shelves, in Covers view, stands your books on wooden shelves.":"Nouveau : Étagères, en vue Couvertures, pose vos livres sur des étagères en bois.",
-"The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"La fiche d’un livre a des boutons Détails, Lecture et Notes et étiquettes en haut, et Enregistrer est toujours visible."
+"The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"La fiche d’un livre a des boutons Détails, Lecture et Notes et étiquettes en haut, et Enregistrer est toujours visible.",
+// ── 2.4.1 news
+"What you change on one device now shows on the others that have Storytime open within a few seconds, without reloading.":"Ce que vous modifiez sur un appareil apparaît désormais en quelques secondes sur les autres où Storytime est ouvert, sans recharger.",
+"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"Sur un téléphone, les couvertures ne clignotent plus pendant le défilement, et toucher ne fait plus de flash gris."
 },
 patterns:{
 "{n}nd read":"{}e lecture","{n}rd read":"{}e lecture","{n}th read":"{}e lecture","{n}st read":"{}e lecture","right on pace · {n} to go":"pile dans les temps · encore {}","{n} short":"il en manquait {}","Reading goal for {n}:":"Objectif de lecture pour {} :","Books to read in {n}":"Livres à lire en {}",

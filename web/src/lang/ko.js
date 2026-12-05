@@ -630,7 +630,10 @@ strings:{
 "Five tabs: Library, Comics, Audiobooks, Discover and Stats. On a phone they’re along the bottom.":"탭 다섯 개: 서재, 만화, 오디오북, 둘러보기, 통계. 휴대폰에서는 아래쪽에 있습니다.",
 "Covers show a progress line only on books you’re reading and a tick on finished ones, and books without a picture get a drawn cloth cover.":"표지에는 읽고 있는 책에만 진행 선이, 다 읽은 책에는 체크 표시가 나오고, 그림이 없는 책에는 천 표지가 그려집니다.",
 "New: Shelves, in Covers view, stands your books on wooden shelves.":"새 기능: 표지 보기의 책장으로 책을 나무 책장에 세울 수 있습니다.",
-"The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"책 양식 위쪽에 세부 정보, 읽기, 메모와 태그 버튼이 생겼고 저장 버튼은 항상 보입니다."
+"The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"책 양식 위쪽에 세부 정보, 읽기, 메모와 태그 버튼이 생겼고 저장 버튼은 항상 보입니다.",
+// ── 2.4.1 news
+"What you change on one device now shows on the others that have Storytime open within a few seconds, without reloading.":"한 기기에서 바꾼 내용이 이제 Storytime이 열려 있는 다른 기기에도 몇 초 안에 나타납니다. 새로고침할 필요가 없습니다.",
+"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"휴대폰에서 스크롤할 때 표지가 깜박이지 않고, 탭해도 회색으로 번쩍이지 않습니다."
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",

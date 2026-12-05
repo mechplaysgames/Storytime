@@ -630,7 +630,10 @@ strings:{
 "Five tabs: Library, Comics, Audiobooks, Discover and Stats. On a phone they’re along the bottom.":"タブは5つ:ライブラリ、コミック、オーディオブック、発見、統計。スマホでは画面下に並びます。",
 "Covers show a progress line only on books you’re reading and a tick on finished ones, and books without a picture get a drawn cloth cover.":"表紙には、読んでいる本だけに進み具合の線、読み終えた本にはチェックが付き、画像のない本には布張り風の表紙が描かれます。",
 "New: Shelves, in Covers view, stands your books on wooden shelves.":"新機能:表紙表示の「本棚」で、本を木の本棚に並べられます。",
-"The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"本の入力画面の上に「詳細」「読書」「メモとタグ」のボタンが付き、「保存」はいつも見えます。"
+"The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"本の入力画面の上に「詳細」「読書」「メモとタグ」のボタンが付き、「保存」はいつも見えます。",
+// ── 2.4.1 news
+"What you change on one device now shows on the others that have Storytime open within a few seconds, without reloading.":"ある端末での変更が、Storytimeを開いているほかの端末にも数秒で反映されるようになりました。再読み込みは不要です。",
+"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"スマホでスクロールしても表紙がちらつかず、タップしても灰色に光らなくなりました。"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",

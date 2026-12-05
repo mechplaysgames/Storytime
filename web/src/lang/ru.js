@@ -631,7 +631,10 @@ strings:{
 "Five tabs: Library, Comics, Audiobooks, Discover and Stats. On a phone they’re along the bottom.":"Пять вкладок: Библиотека, Комиксы, Аудиокниги, Обзор и Статистика. На телефоне они внизу.",
 "Covers show a progress line only on books you’re reading and a tick on finished ones, and books without a picture get a drawn cloth cover.":"На обложках полоска прогресса видна только у книг, которые вы читаете, а у прочитанных — галочка; у книг без картинки — нарисованная тканевая обложка.",
 "New: Shelves, in Covers view, stands your books on wooden shelves.":"Новое: «Полки» в режиме обложек ставят ваши книги на деревянные полки.",
-"The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"В карточке книги наверху появились кнопки «Подробности», «Чтение» и «Заметки и метки», а «Сохранить» всегда на виду."
+"The book form has Details, Reading and Notes & tags buttons at the top, and Save is always in view.":"В карточке книги наверху появились кнопки «Подробности», «Чтение» и «Заметки и метки», а «Сохранить» всегда на виду.",
+// ── 2.4.1 news
+"What you change on one device now shows on the others that have Storytime open within a few seconds, without reloading.":"Изменения на одном устройстве теперь за несколько секунд появляются на других, где открыт Storytime, без перезагрузки.",
+"On a phone, covers no longer flicker as you scroll, and tapping no longer flashes grey.":"На телефоне обложки больше не мерцают при прокрутке, а касание больше не даёт серой вспышки."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
