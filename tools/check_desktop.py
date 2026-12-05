@@ -601,6 +601,14 @@ async def main(url, home):
         check(not a, "the kids’ books window passes the accessibility checks (%s)" % json.dumps(a)[:300])
         await pg.click("#kidsSave")
         await pg.wait_for_function("!document.getElementById('kidsDlg').classList.contains('on')")
+        try:
+            await pg.wait_for_selector('#pplList .pplrow:has(input[value="Dylan"]) [data-do="pin"]', state="visible", timeout=15000)
+        except Exception:  # say what the window showed instead, so a failure here can be told apart from a slow machine
+            check(False, "after choosing the kids' books, the profiles window still lists you (%s)" % json.dumps(await pg.evaluate("""() => ({
+                rows: [...document.querySelectorAll('#pplList .pplrow')].map(r => [r.dataset.pid, r.querySelector('[data-f=name]').getAttribute('value'),
+                       [...r.querySelectorAll('[data-do]')].map(b => b.dataset.do + (b.offsetParent ? '' : '(hidden)'))]),
+                open: [...document.querySelectorAll('.modal.on,[id].on')].map(e => e.id), whoBtn: (document.getElementById('whoBtn')||{}).textContent})""")))
+            raise
         await pg.click('#pplList .pplrow:has(input[value="Dylan"]) [data-do="pin"]')
         await pg.fill('#pplList .pplrow:has(input[value="Dylan"]) .pplpin input', "2468")
         await pg.click('#pplList .pplrow:has(input[value="Dylan"]) .pplpin button')
