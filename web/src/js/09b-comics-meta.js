@@ -129,6 +129,7 @@ async function cdbRun(){
  const wait=src=>new Promise(r=>setTimeout(r,src==='metron'?3200:1500)); // both sites ask for an unhurried pace
  const stop=(id,e)=>{if(e.code==='rate'){cdbQueue.unshift(id);cdbPause=Date.now()+15*60000;cdbLater(0)}else cdbQueue.length=0}; // a wrong key: nothing more to try
  try{while(cdbQueue.length){
+  await notWhileReading();
   const id=cdbQueue.shift(),b=books.get(id);if(!b||!b.series)continue;
   let list;try{list=await cdbSearch({series:b.series,number:b.seriesN!=null?String(b.seriesN):null,year:b.year})}catch(e){if(e&&e.code){stop(id,e);break}await wait();continue}
   const top=list[0],next=list[1];

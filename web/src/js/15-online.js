@@ -48,6 +48,8 @@ async function webGet(url,objective){
    Open Library + Google Books (directly in the desktop app, else through Parallel), else Claude's knowledge.
    Only blank fields are filled; in the desktop app a cover is downloaded too. */
 const metaTried=new Set();let metaRun=false,metaTimer=0,metaLog=[];
+// background lookups wait while a book or comic is open: reading comes first
+const notWhileReading=async()=>{while(typeof RD!=='undefined'&&RD.open)await new Promise(r=>setTimeout(r,3000))};
 function autoMeta(){clearTimeout(metaTimer);metaTimer=setTimeout(runMeta,700)}
 async function lookupMeta(b){
  const isbn=isbnOK(b.isbn||''),a=splitAuthors(b.author)[0]||'';
@@ -68,6 +70,7 @@ async function runMeta(){
  if(!(desk||mcpNS||sampleOK)){return}
  metaRun=true;
  try{for(let i=0;i<200;i++){
+  await notWhileReading();
   const next=[...books.entries()].find(([id,b])=>b.meta==='pending'&&!metaTried.has(id));if(!next)break;
   const [id]=next;metaTried.add(id);
   let f=null;
@@ -100,7 +103,7 @@ async function fillGenres(manual){
  genreRun=true;$('genreBtn').disabled=true;let n=0,done=0,stop='';
  const known=[...new Set([...books.values()].map(b=>String(b.genre||'').trim()).filter(Boolean))].sort();
  if(manual||todo.length>2)(manual?toast:quietToast)(`Looking up genres for ${todo.length} book${todo.length>1?'s':''}…`);
- try{for(let i=0;i<todo.length;i+=40){
+ try{for(let i=0;i<todo.length;i+=40){await notWhileReading();
   const chunk=todo.slice(i,i+40),got=new Map();
   if(s){
    const p=`Give the main genre of each book below. Pick exactly one from this list: ${GENRES.join(', ')}. Use "" for a book you don't recognise and can't place from its title and author.

@@ -11850,7 +11850,11 @@ document.addEventListener('click',e=>{const m=e.target.closest('[data-more-btn]'
 // while a big batch of files is being added, the shelf is redrawn every couple of seconds rather than after
 // every single book (redrawing a big library a thousand times over is what made large imports crawl)
 let renderQ=0,renderT=0,BULK=0;
-function renderSoon(){if(BULK){if(!renderT)renderT=setTimeout(()=>{renderT=0;render()},2500);return}
+// while a book or comic is open, the library behind it isn't redrawn for every change (background lookups
+// change one book a second); it's drawn once when the reader closes
+let renderHeld=false;
+function renderSoon(){if(typeof RD!=='undefined'&&RD.open){renderHeld=true;return}
+ if(BULK){if(!renderT)renderT=setTimeout(()=>{renderT=0;render()},2500);return}
  if(!renderQ)renderQ=requestAnimationFrame(()=>{renderQ=0;render()})}
 const shelfHTML=b=>{
   const p=pct(b),showP=b.status==='reading'||((b.status==='lent'||b.status==='unread'||b.status==='tbr')&&p>0&&p<100);
@@ -14368,6 +14372,7 @@ async function cdbRun(){
  const wait=src=>new Promise(r=>setTimeout(r,src==='metron'?3200:1500)); // both sites ask for an unhurried pace
  const stop=(id,e)=>{if(e.code==='rate'){cdbQueue.unshift(id);cdbPause=Date.now()+15*60000;cdbLater(0)}else cdbQueue.length=0}; // a wrong key: nothing more to try
  try{while(cdbQueue.length){
+  await notWhileReading();
   const id=cdbQueue.shift(),b=books.get(id);if(!b||!b.series)continue;
   let list;try{list=await cdbSearch({series:b.series,number:b.seriesN!=null?String(b.seriesN):null,year:b.year})}catch(e){if(e&&e.code){stop(id,e);break}await wait();continue}
   const top=list[0],next=list[1];
@@ -16087,6 +16092,8 @@ async function webGet(url,objective){
    Open Library + Google Books (directly in the desktop app, else through Parallel), else Claude's knowledge.
    Only blank fields are filled; in the desktop app a cover is downloaded too. */
 const metaTried=new Set();let metaRun=false,metaTimer=0,metaLog=[];
+// background lookups wait while a book or comic is open: reading comes first
+const notWhileReading=async()=>{while(typeof RD!=='undefined'&&RD.open)await new Promise(r=>setTimeout(r,3000))};
 function autoMeta(){clearTimeout(metaTimer);metaTimer=setTimeout(runMeta,700)}
 async function lookupMeta(b){
  const isbn=isbnOK(b.isbn||''),a=splitAuthors(b.author)[0]||'';
@@ -16107,6 +16114,7 @@ async function runMeta(){
  if(!(desk||mcpNS||sampleOK)){return}
  metaRun=true;
  try{for(let i=0;i<200;i++){
+  await notWhileReading();
   const next=[...books.entries()].find(([id,b])=>b.meta==='pending'&&!metaTried.has(id));if(!next)break;
   const [id]=next;metaTried.add(id);
   let f=null;
@@ -16139,7 +16147,7 @@ async function fillGenres(manual){
  genreRun=true;$('genreBtn').disabled=true;let n=0,done=0,stop='';
  const known=[...new Set([...books.values()].map(b=>String(b.genre||'').trim()).filter(Boolean))].sort();
  if(manual||todo.length>2)(manual?toast:quietToast)(`Looking up genres for ${todo.length} book${todo.length>1?'s':''}…`);
- try{for(let i=0;i<todo.length;i+=40){
+ try{for(let i=0;i<todo.length;i+=40){await notWhileReading();
   const chunk=todo.slice(i,i+40),got=new Map();
   if(s){
    const p=`Give the main genre of each book below. Pick exactly one from this list: ${GENRES.join(', ')}. Use "" for a book you don't recognise and can't place from its title and author.
@@ -16592,6 +16600,17 @@ $('moreMenu').addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp','Home','
  const it=[...$('moreMenu').querySelectorAll('.menu .mi')].filter(x=>x.offsetParent),i=it.indexOf(document.activeElement.closest('.mi'));if(!it.length)return;e.preventDefault();
  const n=e.key==='Home'?0:e.key==='End'?it.length-1:e.key==='ArrowDown'?(i+1)%it.length:(i<=0?it.length-1:i-1);it[n].tabIndex=0;it[n].focus()});
 
+// in the desktop app: if the page is ever stuck for over two seconds, a line goes into desktop.log saying
+// what it was doing (no titles or other details of your books), so a freeze can be traced afterwards
+if(window.__STORYTIME_STANDALONE&&/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname)&&typeof PerformanceObserver!=='undefined'){
+ let diagAt=0;
+ try{new PerformanceObserver(l=>{for(const e of l.getEntries()){if(e.duration<2000||Date.now()-diagAt<30000)continue;diagAt=Date.now();
+  const cv=typeof RD!=='undefined'&&RD.cv,mem=performance.memory?Math.round(performance.memory.usedJSHeapSize/1e6):0;
+  const what=[`page stuck ${(e.duration/1000).toFixed(1)}s`,`view ${location.hash||'#library'}`,`${books.size} books`,
+   typeof RD!=='undefined'&&RD.open?`reading ${RD.doc?RD.doc.fmt:'?'}${cv?` ${cv.mode} page ${cv.i+1}/${RD.doc.pageCount} fit ${cvFit()}`:''}`:'',
+   typeof metaRun!=='undefined'&&metaRun?'details lookup on':'',typeof cdbRunning!=='undefined'&&cdbRunning?'comic lookup on':'',
+   BULK?'adding files':'',mem?`memory ${mem} MB`:''].filter(Boolean).join(', ');
+  fetch('/api/diag',{method:'POST',headers:{'X-Storytime':'1'},body:what}).catch(()=>{})}}).observe({entryTypes:['longtask']})}catch(e){}}
 /* ---------- the reader: read EPUB and text files right here ---------- */
 const RD_DEF={strip:'',font:'literata',size:19,lh:1.6,margin:7,align:'justify',hyph:true,indent:true,layout:'auto',theme:'paper',bright:100,wpm:250,rate:1,voice:'',
  words:true,sleep:0,wake:true,log:true,tap:'normal',auto:4,clayout:'auto',cfit:'page',cbg:'page',ctrim:false,cpanel:false};
@@ -16900,7 +16919,7 @@ function closeReader(){
  rdEl().hidden=true;document.body.classList.remove('reading');$('rdStage').innerHTML='';cvClose();
  if(RD.doc&&RD.doc.close)RD.doc.close();RD.doc=null;setTimeout(()=>{if(!RD.open)rdDaySummary()},900);
  try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
- render();
+ renderHeld=false;render();
 }
 function rdCSS(){
  const th=RS.theme==='match'?null:RD_THEMES[RS.theme];

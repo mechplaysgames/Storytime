@@ -229,3 +229,14 @@ $('moreMenu').addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp','Home','
  const it=[...$('moreMenu').querySelectorAll('.menu .mi')].filter(x=>x.offsetParent),i=it.indexOf(document.activeElement.closest('.mi'));if(!it.length)return;e.preventDefault();
  const n=e.key==='Home'?0:e.key==='End'?it.length-1:e.key==='ArrowDown'?(i+1)%it.length:(i<=0?it.length-1:i-1);it[n].tabIndex=0;it[n].focus()});
 
+// in the desktop app: if the page is ever stuck for over two seconds, a line goes into desktop.log saying
+// what it was doing (no titles or other details of your books), so a freeze can be traced afterwards
+if(window.__STORYTIME_STANDALONE&&/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname)&&typeof PerformanceObserver!=='undefined'){
+ let diagAt=0;
+ try{new PerformanceObserver(l=>{for(const e of l.getEntries()){if(e.duration<2000||Date.now()-diagAt<30000)continue;diagAt=Date.now();
+  const cv=typeof RD!=='undefined'&&RD.cv,mem=performance.memory?Math.round(performance.memory.usedJSHeapSize/1e6):0;
+  const what=[`page stuck ${(e.duration/1000).toFixed(1)}s`,`view ${location.hash||'#library'}`,`${books.size} books`,
+   typeof RD!=='undefined'&&RD.open?`reading ${RD.doc?RD.doc.fmt:'?'}${cv?` ${cv.mode} page ${cv.i+1}/${RD.doc.pageCount} fit ${cvFit()}`:''}`:'',
+   typeof metaRun!=='undefined'&&metaRun?'details lookup on':'',typeof cdbRunning!=='undefined'&&cdbRunning?'comic lookup on':'',
+   BULK?'adding files':'',mem?`memory ${mem} MB`:''].filter(Boolean).join(', ');
+  fetch('/api/diag',{method:'POST',headers:{'X-Storytime':'1'},body:what}).catch(()=>{})}}).observe({entryTypes:['longtask']})}catch(e){}}

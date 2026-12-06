@@ -128,3 +128,15 @@ func TestKoboRoute(t *testing.T) {
 		}
 	}
 }
+
+func TestDiagLog(t *testing.T) {
+	old := dataDir
+	dataDir = t.TempDir()
+	defer func() { dataDir = old }()
+	diagLog("page stuck 4.2s, view #comics\nsecond line")
+	diagLog("   ")
+	b, _ := os.ReadFile(filepath.Join(dataDir, "desktop.log"))
+	if lines := strings.Split(strings.TrimSpace(string(b)), "\n"); len(lines) != 1 || !strings.HasSuffix(lines[0], "page stuck 4.2s, view #comics second line") {
+		t.Fatalf("%q", b)
+	}
+}

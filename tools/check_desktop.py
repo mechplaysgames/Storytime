@@ -512,6 +512,19 @@ async def main(url, home):
         await pg.wait_for_function("/already here/.test(document.getElementById('koboBackMsg').textContent)", timeout=10000)
         check(True, "checking again finds nothing new")
         await pg.click("#koboClose")
+        # a freeze leaves a line in desktop.log saying what the page was doing
+        await pg.evaluate("location.hash='#comics';0")
+        await pg.wait_for_timeout(500)
+        await pg.evaluate("setTimeout(()=>{const t=Date.now();while(Date.now()-t<2600){}},0);0")
+        await pg.wait_for_timeout(3000)
+        logp = os.path.join(home, ".local", "share", "storytime", "desktop.log")
+        for _ in range(30):
+            if os.path.exists(logp) and "page stuck" in open(logp).read():
+                break
+            await pg.wait_for_timeout(200)
+        line = [l for l in open(logp).read().splitlines() if "page stuck" in l] if os.path.exists(logp) else []
+        check(line and "view #comics" in line[-1] and "books" in line[-1], "a page stuck for seconds says so in desktop.log (%s)" % (line[-1:] or "nothing"))
+        await pg.evaluate("location.hash='#library';0")
 
         # ---------- live: what one device changes shows on another that's open, within a few seconds ----------
         pg2 = await br.new_page(viewport={"width": 390, "height": 844}, locale="en-US")

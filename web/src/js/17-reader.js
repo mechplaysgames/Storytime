@@ -306,7 +306,7 @@ function closeReader(){
  rdEl().hidden=true;document.body.classList.remove('reading');$('rdStage').innerHTML='';cvClose();
  if(RD.doc&&RD.doc.close)RD.doc.close();RD.doc=null;setTimeout(()=>{if(!RD.open)rdDaySummary()},900);
  try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
- render();
+ renderHeld=false;render();
 }
 function rdCSS(){
  const th=RS.theme==='match'?null:RD_THEMES[RS.theme];

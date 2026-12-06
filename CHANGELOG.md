@@ -2,6 +2,8 @@
 
 ## 2.4.2 (not released yet)
 
+- **Fixed: the app could stop responding while you read a comic** in a big library. Background lookups (details for newly added comics and books) changed one book a second, and each change redrew the whole library behind the reader. Now the library isn't redrawn while a book or comic is open (it catches up when you close it), and the background lookups wait until you've finished reading.
+- If the desktop app is ever stuck for more than two seconds, a line in `desktop.log` says what it was doing, so a freeze can be traced.
 - **Kobo:** plug a Kobo into the computer and use More → Kobo to send it books and comics (EPUB, PDF, text and CBZ go into a Storytime folder on it), and to bring your reading back: what you finished or started on the Kobo, how far you are, and your highlights and notes, shown first so you pick what to keep. Changes the Kobo hadn't finished saving are read too. (The Flatpak can now write to USB drives for this.)
 - **CBR and CB7 comics:** comics packed with RAR or 7-Zip can now be added like CBZ ones: drop them in, add a folder of them, pick them, or put them in the inbox folder. The app turns them into CBZ as they're added, copying the pictures as they are, and picking the same folder again still knows they're there. (In the desktop apps; password-protected and split archives say so.)
 - **Smoother page turns in comics:** the next page is ready before it slides in, so it never arrives blank; a swipe carries on from where your finger let go; quick turns in a row land where you meant without pages piling up; and three spreads ahead are made ready instead of two.

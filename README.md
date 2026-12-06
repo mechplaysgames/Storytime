@@ -199,6 +199,8 @@ Every push runs the tests and the Linux and Windows builds (`.github/workflows/t
 
 Use **More → Report a problem** in the app, which fills in your version for you, or [open an issue](https://github.com/mechplaysgames/Storytime/issues/new/choose). Questions, ideas and tips are welcome in [Discussions](https://github.com/mechplaysgames/Storytime/discussions). To report a security problem privately, see [SECURITY.md](SECURITY.md).
 
+If the desktop app freezes or crashes, `desktop.log` in its data folder (`~/.local/share/storytime` on Linux) says when and what it was doing (no book titles or other details of your library); adding it to a report helps.
+
 Want to help? [CONTRIBUTING.md](CONTRIBUTING.md) explains how the code is laid out and how to test a change. Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## License

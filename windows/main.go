@@ -1014,6 +1014,17 @@ func handler(w http.ResponseWriter, r *http.Request) {
 	if strings.HasPrefix(p, "/api/inbox") && !isLAN(r) && inboxRoute(w, r, p) {
 		return
 	}
+	// the page saying it was stuck for a while: a line in desktop.log, for tracing freezes afterwards
+	if p == "/api/diag" && r.Method == "POST" {
+		if isLAN(r) || isAway(r) {
+			send(w, 403, "application/json", []byte("{}"))
+			return
+		}
+		b, _ := io.ReadAll(io.LimitReader(r.Body, 600))
+		diagLog(string(b))
+		send(w, 200, "application/json", []byte("{}"))
+		return
+	}
 	// a Kobo plugged into this computer (not a phone's business, nor a kids' profile's)
 	if strings.HasPrefix(p, "/api/kobo") {
 		if isLAN(r) || isAway(r) || kidNow(r) {

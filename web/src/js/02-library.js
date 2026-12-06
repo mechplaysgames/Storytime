@@ -107,7 +107,11 @@ document.addEventListener('click',e=>{const m=e.target.closest('[data-more-btn]'
 // while a big batch of files is being added, the shelf is redrawn every couple of seconds rather than after
 // every single book (redrawing a big library a thousand times over is what made large imports crawl)
 let renderQ=0,renderT=0,BULK=0;
-function renderSoon(){if(BULK){if(!renderT)renderT=setTimeout(()=>{renderT=0;render()},2500);return}
+// while a book or comic is open, the library behind it isn't redrawn for every change (background lookups
+// change one book a second); it's drawn once when the reader closes
+let renderHeld=false;
+function renderSoon(){if(typeof RD!=='undefined'&&RD.open){renderHeld=true;return}
+ if(BULK){if(!renderT)renderT=setTimeout(()=>{renderT=0;render()},2500);return}
  if(!renderQ)renderQ=requestAnimationFrame(()=>{renderQ=0;render()})}
 const shelfHTML=b=>{
   const p=pct(b),showP=b.status==='reading'||((b.status==='lent'||b.status==='unread'||b.status==='tbr')&&p>0&&p<100);

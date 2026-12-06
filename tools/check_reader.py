@@ -613,7 +613,14 @@ async def main(url, files):
           const plain=await mk(300,450,x=>{x.fillStyle='#888';x.fillRect(0,0,300,450)});
           return [cvSeamOf(margin,margin),cvSeamOf(plain,plain)]})()""")
         check(seam == [False, False], "pages with margins, or plain edges, are never taken for halves of one picture (%s)" % seam)
+        # while reading, changes to other books (background lookups) don't redraw the library behind the reader
+        await pg.evaluate("""(async()=>{const db=await claude.use('db');const d=(await db.collection('books').get()).docs.find(x=>x.id.endsWith('demo-ti'));
+          await db.doc('books/'+d.id).set({...d.data(),title:'Held Back Title'})})()""")
+        await pg.wait_for_timeout(800)
+        check("Held Back Title" not in await pg.evaluate("document.querySelector('main').textContent"), "while reading, a change to another book doesn't redraw the library")
         await close()
+        await pg.wait_for_timeout(400)
+        check("Held Back Title" in await pg.evaluate("document.querySelector('main').textContent"), "…and closing the reader draws it with the change")
 
         # comics in another language: the new settings are translated
         # ---------- PDF ----------
