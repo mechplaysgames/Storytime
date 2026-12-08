@@ -14,6 +14,7 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"hash/fnv"
 	"io"
 	"net"
@@ -1336,6 +1337,11 @@ func main() {
 		case "--no-window", "--background":
 			noWindow = true
 		case "--install", "--uninstall":
+			// the .deb puts Storytime in the app menu itself (and takes it out when it's removed)
+			if debPackage() {
+				fmt.Println("Storytime is in your app menu already: the .deb put it there. To remove it, uninstall the package (sudo apt remove storytime).")
+				return
+			}
 			icon, _ := web.ReadFile("web/icon.png")
 			installMenu(a == "--uninstall", icon)
 			return
@@ -1355,6 +1361,7 @@ func main() {
 		}
 	}
 	os.MkdirAll(dataDir, 0o700)
+	cleanWork()
 	libDir = chooseLibDir()
 	blobDir = filepath.Join(libDir, "blobs")
 	dbFile = filepath.Join(libDir, "db.json")

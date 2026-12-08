@@ -109,6 +109,7 @@ jobs:
       - name: The .deb installs, starts and serves the library (Debian, Ubuntu, Chromebooks)
         run: |
           dpkg-deb -I dist/Storytime-arm64.deb | grep -q 'Architecture: arm64'
+          dpkg-deb -I dist/Storytime-amd64.deb | grep -q postrm
           sudo dpkg -i dist/Storytime-amd64.deb
           test -f /usr/share/applications/storytime.desktop && test -f /usr/share/icons/hicolor/256x256/apps/storytime.png
           export HOME="$RUNNER_TEMP/debhome" STORYTIME_PORT=47998; mkdir -p "$HOME"
@@ -118,6 +119,7 @@ jobs:
           curl -sf -o /dev/null -b "$c" "http://127.0.0.1:47998/fonts/ui.css"
           curl -sf -b "$c" "http://127.0.0.1:47998/" | grep -q '<title>Storytime</title>'
           curl -sf -b "$c" -H 'X-Storytime: 1' "http://127.0.0.1:47998/api/away" | grep -q '"canBoot":true'
+          storytime --install | grep -q 'app menu already'
           kill $pid; sudo dpkg -r storytime
 
   desktop:

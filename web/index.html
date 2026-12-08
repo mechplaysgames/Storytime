@@ -11883,6 +11883,14 @@ function renderKeep(){const row=$('keepRow');if(!row)return;
  row.hidden=!list.length;if(!list.length){$('keepCards').innerHTML='';return}
  $('keepCards').innerHTML=list.map(([id,b])=>{const p=Math.round(pct(b));return `<div class="kcard">${coverHTML(b,'kcv')}<div class="kbody"><b>${esc(b.title)}</b>${b.author?`<span>${esc(b.author)}</span>`:''}
   <span class="kbar" role="img" aria-label="${p}% read"><i style="width:${p}%"></i></span><span class="kp">${p}%</span></div><button type="button" class="pri sm" data-keep="${esc(id)}">${b.file.type==='audio'?'🎧':'📖'} Continue</button></div>`}).join('')}
+// the issue to read next in a series (its issues in order): the one you're partway through (the latest you
+// opened, if more than one); otherwise the first not yet read after the furthest one you've read; otherwise
+// the first not yet read. Only issues with a file to read count.
+function upNextOf(its){const open=b=>b.status!=='read'&&b.status!=='dnf'&&!!b.file;
+ const reading=its.filter(b=>open(b)&&b.pos&&pct(b)<100).sort((a,b)=>String(b.updated||'').localeCompare(String(a.updated||'')))[0];
+ if(reading)return reading;
+ let far=-1;its.forEach((b,i)=>{if(b.status==='read')far=i});
+ return its.slice(far+1).find(open)||its.find(open)||null}
 // in Comics: each series you've started, with the issue to read next (the one you're in, or the first unread
 // one after what you've read), most recently read first; and a comic outside any series that you're partway through
 function renderUpNext(row){
@@ -11893,7 +11901,7 @@ function renderUpNext(row){
  const cards=[];
  for(const its of groups.values()){its.sort((a,b)=>(a.seriesN??999)-(b.seriesN??999)||a.title.localeCompare(b.title));
   if(!its.some(b=>b.status==='read'||b.pos))continue;
-  const next=its.find(b=>b.status!=='read'&&b.status!=='dnf');if(!next||!next.file)continue;
+  const next=upNextOf(its);if(!next)continue;
   cards.push({next,its,at:its.reduce((m,b)=>(b.status==='read'||b.pos)&&String(b.updated||'')>m?String(b.updated||''):m,'')})}
  const list=cards.concat(solo).sort((a,b)=>b.at.localeCompare(a.at)).slice(0,4);
  $('keepT').textContent='Up next in your series';
@@ -17752,7 +17760,7 @@ function cvOpen(i){
  RD.flow=null;RD.root=null;RD.chText='';RD.chLen=0;RD.busy=false;
  cvWire(el);cvBuild(false);
  // the first pages' sizes, so the first spread is right, then every page's
- for(let k=-1;k<6;k++)cvPreload(RD.cv.i+k);cvSurvey(RD.cv);
+ for(let k=-1;k<6;k++)cvPreload(RD.cv.i+k);
 }
 function cvClose(){if(RD.cv&&RD.cv.io)RD.cv.io.disconnect();if(RD.cv&&RD.cv.ro)RD.cv.ro.disconnect();RD.cv=null}
 function cvBuild(keep){const cv=RD.cv;if(!cv)return;
@@ -17761,6 +17769,9 @@ function cvBuild(keep){const cv=RD.cv;if(!cv)return;
  el.dataset.bg=RS.cbg||'page';
  RD.scroll=cv.mode==='strip';RD.dbl=cv.mode==='double';
  if(cv.mode==='strip')cvStrip();else cvDraw(0);
+ // every page's shape, read in the background: for a comic (cheap: the start of each picture) always, as it
+ // also keeps a strip from jumping; for a PDF (each page has to be looked at) only when spreads need it
+ if(!cv.surveyed&&(RD.doc.fmt!=='pdf'||cv.mode==='double')){cv.surveyed=true;cvSurvey(cv)}
 }
 function cvSetPos(i){const s=Math.floor(i/PIC_GROUP);RD.s=s;RD.pages=RD.doc.sizes[s];RD.page=i-s*PIC_GROUP;RD.f=RD.pages>1?RD.page/RD.pages:0}
 // keep: {z, at:'start'|'end'} to stay zoomed in on the new page, at its first (or, going back, its last) corner
@@ -18360,7 +18371,7 @@ function audSleepCheck(){if(!AU.open)return;const el=audEl();if(el.paused)return
    The desktop app's server finds the Kobo (a drive with a .kobo folder), copies book files into a
    Storytime folder on it, and reads its own database for what's been finished, how far each book is, and
    the highlights and notes. Only on the computer the Kobo is plugged into. */
-let KOBO=null,koboPoll=0,koboSeen='',koboOn=new Set(),koboPlan=null;
+let KOBO=null,koboPoll=0,koboSeen='',koboOn=new Set(),koboPlan=null,koboLooking=false;
 const koboSel=new Set();
 const KOBO_KINDS=['epub','cbz','pdf','txt'];
 const koboHere=()=>!!(window.__STORYTIME_STANDALONE&&/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname));
@@ -18376,8 +18387,9 @@ function openKobo(){$('moreMenu').open=false;koboPlan=null;koboSeen='';$('koboPl
  $('koboDlg').classList.add('on');koboLook();clearInterval(koboPoll);koboPoll=setInterval(koboLook,3000)}
 function closeKobo(){clearInterval(koboPoll);koboPoll=0;$('koboDlg').classList.remove('on')}
 
-// is a Kobo plugged in? (checked every few seconds while the window is open)
-async function koboLook(){
+// is a Kobo plugged in? (checked every few seconds while the window is open; never two checks at once)
+async function koboLook(){if(koboLooking)return;koboLooking=true;try{await koboLook1()}finally{koboLooking=false}}
+async function koboLook1(){
  let devs=[];try{devs=(await koboApi('/api/kobo')).devices||[]}catch(e){$('koboState').textContent=e.message;$('koboBody').hidden=true;return}
  KOBO=devs[0]||null;
  if(!KOBO){koboSeen='';$('koboBody').hidden=true;$('koboEject').hidden=true;
@@ -18389,9 +18401,19 @@ async function koboLook(){
   try{const j=await koboApi('/api/kobo/reading?path='+encodeURIComponent(KOBO.path));for(const k of j.books||[]){const id=koboMatch(k);if(id)koboOn.add(id)}}catch(e){}
   koboDraw()}}
 
-// the book here that a book on the Kobo is: the one Storytime sent, or the same ISBN, or title and author
+// the book here that a book on the Kobo is: the one Storytime sent, or the same ISBN, or the same title by the
+// same author. A title alone is enough only when one side has no author; another author's book of the same
+// title is a different book.
 function koboMatch(k){if(k.bookId&&books.has(k.bookId))return k.bookId;
- const m=matchBook({isbn:isbnOK(k.isbn||''),title:k.title,author:tidyAuthors(String(k.author||'').replace(/\s*;\s*/g,', '))});return m?m.id:null}
+ const isbn=isbnOK(k.isbn||'');if(isbn){for(const [id,b] of books)if(isbnOK(b.isbn||'')===isbn)return id}
+ const t=normT(k.title||'');if(!t)return null;
+ // the Kobo's authors: "A; B", "A & B", and "Last, First" (as Calibre writes them) turned round
+ const ka=String(k.author||'').split(/\s*(?:;|&|\band\b)\s*/).map(a=>a.trim()).filter(Boolean).map(a=>{const m=/^([^,]+),\s*([^,]+)$/.exec(a);return entKey(m?`${m[2]} ${m[1]}`:a)});
+ let loose=null;
+ for(const [id,b] of books){if(normT(b.title||'')!==t)continue;const ba=splitAuthors(b.author||'').map(entKey);
+  if(ka.length&&ba.length){if(ba.some(a=>ka.includes(a)))return id;continue}
+  if(!loose)loose=id}
+ return loose}
 
 // ---- sending ----
 const koboCan=b=>b.file&&KOBO_KINDS.includes(b.file.type);

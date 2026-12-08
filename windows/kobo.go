@@ -5,11 +5,13 @@ package main
 // back from its own database, .kobo/KoboReader.sqlite.
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
 	"os"
+	"os/user"
 	"path"
 	"path/filepath"
 	"regexp"
@@ -61,8 +63,13 @@ func koboFind() []koboDev {
 	return out
 }
 
-// subfolders of the places drives are mounted (one level, and the per-user level under them)
+// the drives mounted in these places: each folder in them, and for the one named after you (as in
+// /run/media/<you>/KOBOeReader), the folders in that. Nothing deeper: a drive's own folders aren't looked through.
 func mountsUnder(bases ...string) []string {
+	me := os.Getenv("USER")
+	if u, err := user.Current(); err == nil {
+		me = u.Username
+	}
 	var out []string
 	for _, b := range bases {
 		ents, err := os.ReadDir(b)
@@ -71,16 +78,20 @@ func mountsUnder(bases ...string) []string {
 		}
 		for _, e := range ents {
 			p := filepath.Join(b, e.Name())
-			if st, err := os.Stat(p); err == nil && st.IsDir() {
-				out = append(out, p)
-				if sub, err := os.ReadDir(p); err == nil && len(sub) < 40 {
+			if !e.IsDir() && e.Type()&os.ModeSymlink == 0 {
+				continue
+			}
+			if me != "" && e.Name() == me {
+				if sub, err := os.ReadDir(p); err == nil {
 					for _, s := range sub {
 						if s.IsDir() {
 							out = append(out, filepath.Join(p, s.Name()))
 						}
 					}
 				}
+				continue
 			}
+			out = append(out, p)
 		}
 	}
 	return out
@@ -152,18 +163,18 @@ func koboSend(dev koboDev, items []koboItem) map[string]any {
 			name = koboFileName(it.Name+" ("+strconv.Itoa(n)+")", it.Kind)
 		}
 		src := filepath.Join(blobDir, it.Blob)
-		sst, err := os.Stat(src)
+		size, err := bookFileSize(src)
 		if err != nil {
 			failed = append(failed, it.Name)
 			continue
 		}
 		dst := filepath.Join(dir, name)
-		if dst2, err := os.Stat(dst); err == nil && dst2.Size() == sst.Size() {
+		if dst2, err := os.Stat(dst); err == nil && dst2.Size() == size {
 			already++
 			man[name] = it.ID
 			continue
 		}
-		if err := copySafe(src, dst); err != nil {
+		if err := sendBookFile(src, dst); err != nil {
 			failed = append(failed, it.Name)
 			continue
 		}
@@ -177,6 +188,76 @@ func koboSend(dev koboDev, items []koboItem) map[string]any {
 	return map[string]any{"sent": sent, "already": already, "failed": failed, "free": free}
 }
 
+// A book file as it's kept: EPUBs added outside the desktop apps are stored as text (a line saying so, then
+// the EPUB in base64); everything else as it is.
+const epubTag = "STORYTIME-EPUB-BASE64\n"
+
+// openBookFile gives the book's real bytes, unwrapping a stored-as-text EPUB
+func openBookFile(src string) (io.ReadCloser, error) {
+	f, err := os.Open(src)
+	if err != nil {
+		return nil, err
+	}
+	head := make([]byte, len(epubTag))
+	n, _ := io.ReadFull(f, head)
+	if string(head[:n]) != epubTag {
+		if _, err := f.Seek(0, io.SeekStart); err != nil {
+			f.Close()
+			return nil, err
+		}
+		return f, nil
+	}
+	return struct {
+		io.Reader
+		io.Closer
+	}{base64.NewDecoder(base64.StdEncoding, noSpace{f}), f}, nil
+}
+
+// the size of the book's real bytes
+func bookFileSize(src string) (int64, error) {
+	r, err := openBookFile(src)
+	if err != nil {
+		return 0, err
+	}
+	defer r.Close()
+	if f, ok := r.(*os.File); ok {
+		st, err := f.Stat()
+		if err != nil {
+			return 0, err
+		}
+		return st.Size(), nil
+	}
+	return io.Copy(io.Discard, r)
+}
+
+// noSpace drops line breaks and spaces (base64 text may be wrapped)
+type noSpace struct{ r io.Reader }
+
+func (n noSpace) Read(p []byte) (int, error) {
+	for {
+		k, err := n.r.Read(p)
+		j := 0
+		for _, c := range p[:k] {
+			if c != '\n' && c != '\r' && c != ' ' && c != '\t' {
+				p[j] = c
+				j++
+			}
+		}
+		if j > 0 || err != nil {
+			return j, err
+		}
+	}
+}
+
+func sendBookFile(src, dst string) error {
+	in, err := openBookFile(src)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+	return writeSafe(in, dst)
+}
+
 // written beside, then put in place, so a Kobo unplugged halfway never has half a book
 func copySafe(src, dst string) error {
 	in, err := os.Open(src)
@@ -184,6 +265,10 @@ func copySafe(src, dst string) error {
 		return err
 	}
 	defer in.Close()
+	return writeSafe(in, dst)
+}
+
+func writeSafe(in io.Reader, dst string) error {
 	tmp := dst + ".part"
 	out, err := os.Create(tmp)
 	if err != nil {
@@ -232,7 +317,7 @@ var errNoKoboDB = errors.New("couldn’t read the Kobo’s list of books")
 func koboReading(dev koboDev) ([]koboBook, error) {
 	src := filepath.Join(dev.Path, ".kobo", "KoboReader.sqlite")
 	// read from a copy: the Kobo may be writing to its own as it's unplugged
-	tmp, err := os.MkdirTemp("", "storytime-kobo-")
+	tmp, err := os.MkdirTemp(workDir(), "storytime-kobo-")
 	if err != nil {
 		return nil, err
 	}
@@ -305,8 +390,11 @@ func koboReading(dev koboDev) ([]koboBook, error) {
 
 // /api/kobo (GET: the Kobos plugged in), /api/kobo/send (POST), /api/kobo/reading (GET ?path=)
 func koboRoute(w http.ResponseWriter, r *http.Request, p string) {
-	koboMu.Lock()
-	defer koboMu.Unlock()
+	// looking for a Kobo doesn't wait for a send or a read already going on
+	if p != "/api/kobo" {
+		koboMu.Lock()
+		defer koboMu.Unlock()
+	}
 	switch {
 	case p == "/api/kobo" && r.Method == "GET":
 		b, _ := json.Marshal(map[string]any{"devices": koboFind()})

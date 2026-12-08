@@ -35,7 +35,7 @@ flatpak install --user storytime io.github.mechplaysgames.Storytime
 
 Opening the downloaded `Storytime-x86_64.flatpak` sets up the same updates. The Flatpak uses the same library as the AppImages (`~/.local/share/storytime`). You can drag books, comics and whole folders into it from anywhere in your home folder or on a USB drive; it reads them there and keeps its own copy in your library. It can also write to USB drives, to send books to a Kobo. All the Linux versions share one library, so you can switch between them. The small one opens in a browser; the Desktop one is a normal program with its own window and taskbar icon.
 
-**Debian, Ubuntu and Chromebooks:** double-click the `.deb` (on a Chromebook, it's in the Files app; choose **Install with Linux**), or run `sudo apt install ./Storytime-amd64.deb`. Storytime then appears in your app list and opens in your browser. To update it, install the newer `.deb` the same way; Storytime tells you when there is one.
+**Debian, Ubuntu and Chromebooks:** double-click the `.deb` (on a Chromebook, it's in the Files app; choose **Install with Linux**), or run `sudo apt install ./Storytime-amd64.deb`. Storytime then appears in your app list and opens in your browser. To update it, install the newer `.deb` the same way; Storytime tells you when there is one. To remove it, use your app store or `sudo apt remove storytime`; your library stays in `~/.local/share/storytime`.
 
 To add the small one to your app menu, run it once with `--install` (`--uninstall` takes it out again), or use [Gear Lever](https://flathub.org/apps/it.mijorus.gearlever) or AppImageLauncher. Gear Lever can also update Storytime for you, because the AppImage carries its update information.
 
@@ -107,7 +107,7 @@ Add MP3, M4B or M4A files like ebooks and press **Listen**. The player reads the
 ### Getting books in
 - **Free ebook catalogs** (More → Free ebook catalogs): browse and search **Project Gutenberg**, or add any OPDS catalog, such as your own Calibre, Calibre-Web, Kavita or Komga library, including ones on your home network. One click adds a book, ready to read.
 - **Inbox folder** (More → Library folder): put ebook, comic, PDF or audiobook files in it, from your downloads or a sync app on another computer, and Storytime adds them by itself. Added files move into an "Added to Storytime" subfolder.
-- **Kobo** (More → Kobo): plug a Kobo e-reader into the computer with its USB cable and send it books and comics (EPUB, PDF, text, CBZ) into a Storytime folder on it. Then bring your reading back: books finished or started on the Kobo, how far you are, and your highlights and notes come back to the same books here (you see the changes first and pick which to keep). On Linux, Mac and Windows; on the Flatpak too.
+- **Kobo** (More → Kobo): plug a Kobo e-reader into the computer with its USB cable and send it books and comics (EPUB, PDF, text, CBZ) into a Storytime folder on it. EPUBs added outside the desktop apps are sent as ordinary EPUBs too. Then bring your reading back: books finished or started on the Kobo, how far you are, and your highlights and notes come back to the same books here (you see the changes first and pick which to keep). On Linux, Mac and Windows; on the Flatpak too.
 
 ![The reader in two-page mode, showing the opening of Pride and Prejudice](docs/reader-1.1.png)
 

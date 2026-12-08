@@ -473,8 +473,16 @@ async def main(url, home):
         await pg.wait_for_timeout(400)
         # Comics: the next issue of each series you've started
         check(await pg.is_visible("#keepRow") and await pg.text_content("#keepT") == "Up next in your series"
-              and "Saga #1" in await pg.text_content("#keepCards"),
-              "Comics shows Up next in your series, with the first issue not yet read (%r)" % (await pg.text_content("#keepCards")).strip()[:120])
+              and "Saga #3" in await pg.text_content("#keepCards") and "Saga #1" not in await pg.text_content("#keepCards"),
+              "Comics shows Up next in your series: the issue you went on to, not the first one you skipped (%r)" % (await pg.text_content("#keepCards")).strip()[:120])
+        # which issue is next: the one you're partway through, else the one after the furthest read, else the first unread
+        pick = await pg.evaluate("""(()=>{const f={type:'cbz'},I=(n,st,pos)=>({title:'#'+n,status:st,file:f,pos:pos||null,progress:pos?30:0,mode:'percent',updated:'2026-12-0'+n});
+          return [upNextOf([I(1,'unread'),I(2,'read'),I(3,'unread'),I(4,'unread')]).title,
+                  upNextOf([I(1,'unread'),I(2,'read'),I(3,'unread'),I(4,'reading',{p:30})]).title,
+                  upNextOf([I(1,'read'),I(2,'read'),I(3,'read'),I(4,'unread')]).title,
+                  upNextOf([I(1,'unread'),I(2,'read'),I(3,'read')]).title,
+                  upNextOf([I(1,'read'),{...I(2,'unread'),file:null},I(3,'unread')]).title]})()""")
+        check(pick == ["#3", "#4", "#4", "#1", "#3"], "Up next: after the furthest read, the one you're in, the first unread when you've read the end, skipping issues without a file (%s)" % pick)
         a = {k: v for k, v in (await pg.evaluate(AUDIT)).items() if v}
         check(not a, "Up next passes the accessibility checks (%s)" % json.dumps(a)[:300])
 
@@ -511,6 +519,10 @@ async def main(url, home):
         await pg.click("#koboCheck")
         await pg.wait_for_function("/already here/.test(document.getElementById('koboBackMsg').textContent)", timeout=10000)
         check(True, "checking again finds nothing new")
+        # matching a book on the Kobo to one here: the same title by another author is a different book
+        m = await pg.evaluate("""[koboMatch({title:'Moby-Dick; or, The Whale',author:'Melville, Herman'}),koboMatch({title:'Moby-Dick; or, The Whale',author:'Someone Else'}),
+          koboMatch({title:'Moby-Dick; or, The Whale',author:''}),koboMatch({title:'Not Here At All',author:'Herman Melville'})]""")
+        check(m == ["mobykobo", None, "mobykobo", None], "a Kobo book matches by title and author (\"Last, First\" too), never another author's book of the same title (%s)" % m)
         await pg.click("#koboClose")
         # a freeze leaves a line in desktop.log saying what the page was doing
         await pg.evaluate("location.hash='#comics';0")

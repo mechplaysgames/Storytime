@@ -2,7 +2,7 @@
    The desktop app's server finds the Kobo (a drive with a .kobo folder), copies book files into a
    Storytime folder on it, and reads its own database for what's been finished, how far each book is, and
    the highlights and notes. Only on the computer the Kobo is plugged into. */
-let KOBO=null,koboPoll=0,koboSeen='',koboOn=new Set(),koboPlan=null;
+let KOBO=null,koboPoll=0,koboSeen='',koboOn=new Set(),koboPlan=null,koboLooking=false;
 const koboSel=new Set();
 const KOBO_KINDS=['epub','cbz','pdf','txt'];
 const koboHere=()=>!!(window.__STORYTIME_STANDALONE&&/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname));
@@ -18,8 +18,9 @@ function openKobo(){$('moreMenu').open=false;koboPlan=null;koboSeen='';$('koboPl
  $('koboDlg').classList.add('on');koboLook();clearInterval(koboPoll);koboPoll=setInterval(koboLook,3000)}
 function closeKobo(){clearInterval(koboPoll);koboPoll=0;$('koboDlg').classList.remove('on')}
 
-// is a Kobo plugged in? (checked every few seconds while the window is open)
-async function koboLook(){
+// is a Kobo plugged in? (checked every few seconds while the window is open; never two checks at once)
+async function koboLook(){if(koboLooking)return;koboLooking=true;try{await koboLook1()}finally{koboLooking=false}}
+async function koboLook1(){
  let devs=[];try{devs=(await koboApi('/api/kobo')).devices||[]}catch(e){$('koboState').textContent=e.message;$('koboBody').hidden=true;return}
  KOBO=devs[0]||null;
  if(!KOBO){koboSeen='';$('koboBody').hidden=true;$('koboEject').hidden=true;
@@ -31,9 +32,19 @@ async function koboLook(){
   try{const j=await koboApi('/api/kobo/reading?path='+encodeURIComponent(KOBO.path));for(const k of j.books||[]){const id=koboMatch(k);if(id)koboOn.add(id)}}catch(e){}
   koboDraw()}}
 
-// the book here that a book on the Kobo is: the one Storytime sent, or the same ISBN, or title and author
+// the book here that a book on the Kobo is: the one Storytime sent, or the same ISBN, or the same title by the
+// same author. A title alone is enough only when one side has no author; another author's book of the same
+// title is a different book.
 function koboMatch(k){if(k.bookId&&books.has(k.bookId))return k.bookId;
- const m=matchBook({isbn:isbnOK(k.isbn||''),title:k.title,author:tidyAuthors(String(k.author||'').replace(/\s*;\s*/g,', '))});return m?m.id:null}
+ const isbn=isbnOK(k.isbn||'');if(isbn){for(const [id,b] of books)if(isbnOK(b.isbn||'')===isbn)return id}
+ const t=normT(k.title||'');if(!t)return null;
+ // the Kobo's authors: "A; B", "A & B", and "Last, First" (as Calibre writes them) turned round
+ const ka=String(k.author||'').split(/\s*(?:;|&|\band\b)\s*/).map(a=>a.trim()).filter(Boolean).map(a=>{const m=/^([^,]+),\s*([^,]+)$/.exec(a);return entKey(m?`${m[2]} ${m[1]}`:a)});
+ let loose=null;
+ for(const [id,b] of books){if(normT(b.title||'')!==t)continue;const ba=splitAuthors(b.author||'').map(entKey);
+  if(ka.length&&ba.length){if(ba.some(a=>ka.includes(a)))return id;continue}
+  if(!loose)loose=id}
+ return loose}
 
 // ---- sending ----
 const koboCan=b=>b.file&&KOBO_KINDS.includes(b.file.type);

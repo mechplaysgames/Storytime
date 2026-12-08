@@ -106,7 +106,7 @@ function cvOpen(i){
  RD.flow=null;RD.root=null;RD.chText='';RD.chLen=0;RD.busy=false;
  cvWire(el);cvBuild(false);
  // the first pages' sizes, so the first spread is right, then every page's
- for(let k=-1;k<6;k++)cvPreload(RD.cv.i+k);cvSurvey(RD.cv);
+ for(let k=-1;k<6;k++)cvPreload(RD.cv.i+k);
 }
 function cvClose(){if(RD.cv&&RD.cv.io)RD.cv.io.disconnect();if(RD.cv&&RD.cv.ro)RD.cv.ro.disconnect();RD.cv=null}
 function cvBuild(keep){const cv=RD.cv;if(!cv)return;
@@ -115,6 +115,9 @@ function cvBuild(keep){const cv=RD.cv;if(!cv)return;
  el.dataset.bg=RS.cbg||'page';
  RD.scroll=cv.mode==='strip';RD.dbl=cv.mode==='double';
  if(cv.mode==='strip')cvStrip();else cvDraw(0);
+ // every page's shape, read in the background: for a comic (cheap: the start of each picture) always, as it
+ // also keeps a strip from jumping; for a PDF (each page has to be looked at) only when spreads need it
+ if(!cv.surveyed&&(RD.doc.fmt!=='pdf'||cv.mode==='double')){cv.surveyed=true;cvSurvey(cv)}
 }
 function cvSetPos(i){const s=Math.floor(i/PIC_GROUP);RD.s=s;RD.pages=RD.doc.sizes[s];RD.page=i-s*PIC_GROUP;RD.f=RD.pages>1?RD.page/RD.pages:0}
 // keep: {z, at:'start'|'end'} to stay zoomed in on the new page, at its first (or, going back, its last) corner

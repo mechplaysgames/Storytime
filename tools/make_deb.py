@@ -95,7 +95,10 @@ def main(server, arch, version, dest):
                " read, lend or want, with comics and audiobooks too. It opens in your browser and\n"
                " keeps your library on this computer.\n") % (version, arch, size_kb)
     postinst = "#!/bin/sh\nset -e\ncommand -v update-desktop-database >/dev/null 2>&1 && update-desktop-database -q /usr/share/applications || true\n"
-    ctrl = tgz([("", None, 0o755), ("control", control.encode(), 0o644), ("postinst", postinst.encode(), 0o755)], mtime)
+    # after removing it too, so the app menu forgets it
+    postrm = "#!/bin/sh\nset -e\ncommand -v update-desktop-database >/dev/null 2>&1 && update-desktop-database -q /usr/share/applications || true\n"
+    ctrl = tgz([("", None, 0o755), ("control", control.encode(), 0o644), ("postinst", postinst.encode(), 0o755),
+                ("postrm", postrm.encode(), 0o755)], mtime)
     with open(dest, "wb") as f:
         f.write(ar([("debian-binary", b"2.0\n"), ("control.tar.gz", ctrl), ("data.tar.gz", data)], mtime))
     print("%s (%d KB)" % (dest, os.path.getsize(dest) // 1024))

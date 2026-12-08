@@ -37,7 +37,7 @@ var (
 
 // POST /api/tocbz with the archive as the body → the same comic as a CBZ
 func tocbzRoute(w http.ResponseWriter, r *http.Request) {
-	tmp, err := os.CreateTemp("", "storytime-comic-*")
+	tmp, err := os.CreateTemp(workDir(), "storytime-comic-*")
 	if err != nil {
 		send(w, 500, "application/json", jsonErr("Couldn’t make room to unpack the comic."))
 		return
@@ -54,7 +54,7 @@ func tocbzRoute(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// written to disk, not kept in memory: a comic can be hundreds of megabytes
-	out, err := os.CreateTemp("", "storytime-cbz-*")
+	out, err := os.CreateTemp(workDir(), "storytime-cbz-*")
 	if err != nil {
 		send(w, 500, "application/json", jsonErr("Couldn’t make room to unpack the comic."))
 		return

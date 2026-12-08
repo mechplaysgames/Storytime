@@ -67,12 +67,23 @@ func relaunchLater(path string) error { return errors.New("not an AppImage") }
 func saveBrowser(string)       {}
 func installMenu(bool, []byte) {}
 
-// drives: D:\ to Z:\ (A, B and C are never a Kobo)
+// drives: removable ones (a Kobo plugged in by USB), from D:\ to Z:\. Network drives, CD drives and the
+// like are never looked at: one that's disconnected can take many seconds to answer.
 func koboRoots() []string {
+	k32 := syscall.NewLazyDLL("kernel32.dll")
+	mask, _, _ := k32.NewProc("GetLogicalDrives").Call()
+	getType := k32.NewProc("GetDriveTypeW")
 	var out []string
 	for c := 'D'; c <= 'Z'; c++ {
+		if mask&(1<<uint(c-'A')) == 0 {
+			continue
+		}
 		p := string(c) + `:\`
-		if _, err := os.Stat(p); err == nil {
+		ptr, err := syscall.UTF16PtrFromString(p)
+		if err != nil {
+			continue
+		}
+		if t, _, _ := getType.Call(uintptr(unsafe.Pointer(ptr))); t == 2 || t == 3 { // removable, or a fixed disk
 			out = append(out, p)
 		}
 	}

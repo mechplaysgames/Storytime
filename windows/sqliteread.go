@@ -197,7 +197,8 @@ func (db *sqliteDB) rows(root uint32, fn func(rowid int64, vals []any) bool) err
 func (db *sqliteDB) payload(p []byte, at int, size uint64) ([]byte, error) {
 	U := db.usable
 	X := U - 35
-	if size > 1<<30 {
+	// a row can't be bigger than the database holding it (a damaged size would otherwise be believed)
+	if size > 1<<30 || int64(size) > db.size+int64(len(db.wal))*int64(db.pageSize) {
 		return nil, errSqlite
 	}
 	if int(size) <= X {
@@ -217,10 +218,13 @@ func (db *sqliteDB) payload(p []byte, at int, size uint64) ([]byte, error) {
 	}
 	out := append([]byte{}, p[at:at+local]...)
 	next := binary.BigEndian.Uint32(p[at+local:])
-	for hops := 0; len(out) < int(size); hops++ {
-		if next == 0 || hops > 1<<20 {
+	seen := map[uint32]bool{}
+	for len(out) < int(size) {
+		// a damaged chain that comes back on itself is never followed round again
+		if next == 0 || seen[next] {
 			return nil, errSqlite
 		}
+		seen[next] = true
 		op, err := db.page(next)
 		if err != nil {
 			return nil, err

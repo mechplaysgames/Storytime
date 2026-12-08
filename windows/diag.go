@@ -34,3 +34,29 @@ func diagLog(msg string) {
 	defer f.Close()
 	f.WriteString(time.Now().UTC().Format("2006-01-02T15:04:05.000Z") + " " + msg + "\n")
 }
+
+// workDir: where comics being unpacked and copies of a Kobo's database go for a moment. In the data folder,
+// on disk: /tmp is often kept in memory (as on Fedora and Bazzite), and a comic can be hundreds of megabytes.
+func workDir() string {
+	if dataDir == "" {
+		return os.TempDir()
+	}
+	d := filepath.Join(dataDir, "tmp")
+	if os.MkdirAll(d, 0o700) != nil {
+		return os.TempDir()
+	}
+	return d
+}
+
+// cleanWork removes what an earlier run left behind (it stopped mid-way)
+func cleanWork() {
+	ents, err := os.ReadDir(filepath.Join(dataDir, "tmp"))
+	if err != nil {
+		return
+	}
+	for _, e := range ents {
+		if info, err := e.Info(); err == nil && time.Since(info.ModTime()) > 6*time.Hour && strings.HasPrefix(e.Name(), "storytime-") {
+			os.RemoveAll(filepath.Join(dataDir, "tmp", e.Name()))
+		}
+	}
+}

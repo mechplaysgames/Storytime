@@ -140,6 +140,14 @@ function renderKeep(){const row=$('keepRow');if(!row)return;
  row.hidden=!list.length;if(!list.length){$('keepCards').innerHTML='';return}
  $('keepCards').innerHTML=list.map(([id,b])=>{const p=Math.round(pct(b));return `<div class="kcard">${coverHTML(b,'kcv')}<div class="kbody"><b>${esc(b.title)}</b>${b.author?`<span>${esc(b.author)}</span>`:''}
   <span class="kbar" role="img" aria-label="${p}% read"><i style="width:${p}%"></i></span><span class="kp">${p}%</span></div><button type="button" class="pri sm" data-keep="${esc(id)}">${b.file.type==='audio'?'🎧':'📖'} Continue</button></div>`}).join('')}
+// the issue to read next in a series (its issues in order): the one you're partway through (the latest you
+// opened, if more than one); otherwise the first not yet read after the furthest one you've read; otherwise
+// the first not yet read. Only issues with a file to read count.
+function upNextOf(its){const open=b=>b.status!=='read'&&b.status!=='dnf'&&!!b.file;
+ const reading=its.filter(b=>open(b)&&b.pos&&pct(b)<100).sort((a,b)=>String(b.updated||'').localeCompare(String(a.updated||'')))[0];
+ if(reading)return reading;
+ let far=-1;its.forEach((b,i)=>{if(b.status==='read')far=i});
+ return its.slice(far+1).find(open)||its.find(open)||null}
 // in Comics: each series you've started, with the issue to read next (the one you're in, or the first unread
 // one after what you've read), most recently read first; and a comic outside any series that you're partway through
 function renderUpNext(row){
@@ -150,7 +158,7 @@ function renderUpNext(row){
  const cards=[];
  for(const its of groups.values()){its.sort((a,b)=>(a.seriesN??999)-(b.seriesN??999)||a.title.localeCompare(b.title));
   if(!its.some(b=>b.status==='read'||b.pos))continue;
-  const next=its.find(b=>b.status!=='read'&&b.status!=='dnf');if(!next||!next.file)continue;
+  const next=upNextOf(its);if(!next)continue;
   cards.push({next,its,at:its.reduce((m,b)=>(b.status==='read'||b.pos)&&String(b.updated||'')>m?String(b.updated||''):m,'')})}
  const list=cards.concat(solo).sort((a,b)=>b.at.localeCompare(a.at)).slice(0,4);
  $('keepT').textContent='Up next in your series';
