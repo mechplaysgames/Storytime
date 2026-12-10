@@ -27,6 +27,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -86,9 +87,22 @@ func fileSig(f string) string {
 	return strconv.FormatInt(st.ModTime().UnixNano(), 10) + "/" + strconv.FormatInt(st.Size(), 10)
 }
 
+// what db.json held when we last read or wrote it: its time and size can change with nothing else changing
+// (a drive that keeps times less exactly than the computer, once the file has left the computer's memory,
+// or a sync app touching it), and reading the whole library again for that made the open window start over
+var dbHash [32]byte
+
+// the change count as the last ping saw it
+var lastExt atomic.Int64
+
 // if db.json was changed by something else since we last read it, read it again (call with mu held)
 func fresh() {
 	if s := fileSig(dbFile); s != "" && s != dbSig {
+		if b, err := os.ReadFile(dbFile); err == nil && sha256.Sum256(b) == dbHash {
+			dbSig = s
+			mergeConflicts(false)
+			return
+		}
 		db = map[string]json.RawMessage{}
 		loadDB()
 		ext++
@@ -480,6 +494,7 @@ func loadDB() {
 	if err != nil {
 		return
 	}
+	dbHash = sha256.Sum256(b)
 	if json.Unmarshal(b, &db) != nil {
 		// keep a damaged file aside rather than losing it
 		os.WriteFile(dbFile+".damaged-"+strconv.FormatInt(time.Now().Unix(), 10), b, 0o600)
@@ -786,8 +801,8 @@ func saveDB() {
 	noteChange(false)
 	b, _ := json.Marshal(db)
 	tmp := dbFile + ".tmp"
-	if os.WriteFile(tmp, b, 0o600) == nil {
-		os.Rename(tmp, dbFile)
+	if os.WriteFile(tmp, b, 0o600) == nil && os.Rename(tmp, dbFile) == nil {
+		dbHash = sha256.Sum256(b)
 	}
 	dbSig = fileSig(dbFile)
 	// one dated copy per day, last 7 kept, in the backup folder chosen under More → Library folder
@@ -1035,6 +1050,15 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		koboRoute(w, r, p)
 		return
 	}
+	// an EPUB being added: handed back without the download site's name in every chapter
+	if p == "/api/cleanepub" && r.Method == "POST" {
+		if kidNow(r) {
+			send(w, 403, "application/json", []byte("{}"))
+			return
+		}
+		cleanEpubRoute(w, r)
+		return
+	}
 	// a CBR or CB7 comic being added: handed back as a CBZ
 	if p == "/api/tocbz" && r.Method == "POST" {
 		if kidNow(r) {
@@ -1049,10 +1073,14 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		pingMu.Lock()
 		lastPing = time.Now()
 		pingMu.Unlock()
-		mu.Lock()
-		fresh()
-		e := ext
-		mu.Unlock()
+		// "still here" is answered at once: if the library is busy (a big save, a drive waking up), the
+		// change count waits for the next ping instead of this answer waiting for the library
+		if mu.TryLock() {
+			fresh()
+			lastExt.Store(int64(ext))
+			mu.Unlock()
+		}
+		e := int(lastExt.Load())
 		send(w, 200, "application/json", []byte(`{"build":"`+buildID()+`","ext":`+strconv.Itoa(e)+`}`))
 	case p == "/api/phone" && r.Method == "GET":
 		phoneMu.Lock()
@@ -1336,6 +1364,13 @@ func main() {
 		switch a {
 		case "--no-window", "--background":
 			noWindow = true
+		case "--clean-epubs":
+			// storytime --clean-epubs FOLDER: the same tidying for the EPUBs in a folder (and its folders)
+			if i+2 < len(os.Args) {
+				os.Exit(cleanFolder(os.Args[i+2]))
+			}
+			fmt.Println("usage: storytime --clean-epubs FOLDER")
+			os.Exit(2)
 		case "--install", "--uninstall":
 			// the .deb puts Storytime in the app menu itself (and takes it out when it's removed)
 			if debPackage() {

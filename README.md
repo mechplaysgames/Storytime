@@ -86,6 +86,8 @@ Each download's SHA-256 checksum is in `SHA256SUMS.txt` on the release page.
 ### Built-in e-reader
 Attach an EPUB, PDF, comic (CBZ, CBR or CB7) or text file to any book, or just drop the file onto the app, and read it right there. Drop a whole folder (or use More → **Add a folder**) to add everything in it at once; comics in a series folder like `Saga (2012)/` take their series from it. Adding the same folder again only adds what's new, even if you've renamed files since (a file the same size whose name still names the same book counts as already there).
 
+In the desktop apps, EPUBs from download sites that stamp their name on every chapter (like OceanofPDF's "OceanofPDF.com" link at the end of each one) are tidied as they're added: only the site's link and its stray file are taken out, nothing else in the book changes, and a book whose pages wouldn't stay readable is left as it was. EPUBs already in your library are tidied once, in the background, keeping your place. To tidy a folder of EPUBs on disk, run the desktop server with `--clean-epubs FOLDER`.
+
 - **Text:** ten fonts, including OpenDyslexic, plus size, line spacing, margins, justification, hyphenation and paragraph style.
 - **Layout:** one page, two pages side by side, or continuous scroll, with paper, sepia, gray or night page colours and a brightness control.
 - **Navigation:** contents, full-text search, bookmarks, footnotes that open in place, and **Go to** (G) a page, percentage or chapter.
@@ -199,7 +201,7 @@ Every push runs the tests and the Linux and Windows builds (`.github/workflows/t
 
 Use **More → Report a problem** in the app, which fills in your version for you, or [open an issue](https://github.com/mechplaysgames/Storytime/issues/new/choose). Questions, ideas and tips are welcome in [Discussions](https://github.com/mechplaysgames/Storytime/discussions). To report a security problem privately, see [SECURITY.md](SECURITY.md).
 
-If the desktop app freezes or crashes, `desktop.log` in its data folder (`~/.local/share/storytime` on Linux) says when and what it was doing (no book titles or other details of your library); adding it to a report helps.
+If the desktop app freezes or crashes, `desktop.log` in its data folder (`~/.local/share/storytime` on Linux) says when and what it was doing (no book titles or other details of your library): the page or the built-in server being slow to answer, and the computer locking, sleeping or waking. Adding it to a report helps.
 
 Want to help? [CONTRIBUTING.md](CONTRIBUTING.md) explains how the code is laid out and how to test a change. Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
 

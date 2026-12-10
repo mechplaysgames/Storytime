@@ -678,7 +678,9 @@ strings:{
 "Brought in 1 change from your Kobo.":"1 wijziging van je Kobo overgenomen.",
 "The Kobo isn’t plugged in any more.":"De Kobo is niet meer aangesloten.",
 "Couldn’t write to the Kobo. Is it still plugged in?":"Kon niet naar de Kobo schrijven. Is hij nog aangesloten?",
-"Couldn’t read the Kobo’s list of books.":"De boekenlijst van de Kobo kon niet worden gelezen."
+"Couldn’t read the Kobo’s list of books.":"De boekenlijst van de Kobo kon niet worden gelezen.",
+// ── Tidying download-site EPUBs
+"Took the download site’s name out of 1 book.":"De naam van de downloadsite uit 1 boek gehaald."
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",
@@ -844,5 +846,7 @@ patterns:{
 "{}: 1 highlight or note":"{}: 1 markering of notitie",
 "{}: {n} highlights and notes":"{}: {} markeringen en notities",
 "{n} books read on the Kobo aren’t in your library.":"{} boeken die op de Kobo zijn gelezen, staan niet in je bibliotheek.",
-"Brought in {n} changes from your Kobo.":"{} wijzigingen van je Kobo overgenomen."
+"Brought in {n} changes from your Kobo.":"{} wijzigingen van je Kobo overgenomen.",
+// ── Tidying download-site EPUBs
+"Took the download site’s name out of {n} books.":"De naam van de downloadsite uit {} boeken gehaald."
 }};

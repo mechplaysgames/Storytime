@@ -145,7 +145,8 @@ if(window.__STORYTIME_STANDALONE&&!REMOTE){$('libBtn').hidden=false;$('phoneBtn'
  setTimeout(inbCheck,4000);setInterval(inbCheck,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(inbCheck,800)});
  setTimeout(()=>libApi('GET').then(({j})=>{if(j&&j.missing)toast(`Your library folder isn’t available right now (${j.missing}). Showing the library saved on this computer.`)}).catch(()=>{}),1500)}
 // another computer changed the shared library: refresh, once nothing is open for editing
-window.addEventListener('storytime-library-changed',()=>{const go=()=>{if(document.querySelector('.modal.on')||!$('reader').hidden)return setTimeout(go,3000);location.reload()};go()});
+// (the changes themselves come in through the storage; this just redraws once they have)
+window.addEventListener('storytime-library-changed',()=>setTimeout(()=>{if(typeof renderSoon==='function')renderSoon()},1500));
 // on a phone: the Wi-Fi dropped, or came back (the storage keeps changes on the phone meanwhile)
 window.addEventListener('storytime-offline',()=>toast('Can’t reach your computer. Changes are kept on this phone and sent when you’re back on the Wi-Fi.'));
 window.addEventListener('storytime-online',()=>toast('Connected to your computer again. Your changes are saved there.'));

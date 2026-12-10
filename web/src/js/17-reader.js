@@ -59,7 +59,10 @@ async function uploadBookFile(f){
  let up;try{try{up=await assets.upload(blob,{type})}catch(e){if(!retry)throw e;up=await assets.upload(await retry(),{type})}}
  catch(e){const err=new Error(e&&e.code==='too_large'?'That file is too big to keep here.':e&&e.code==='quota_or_state'?'Storage for this library is full.':'Couldn’t keep that file here'+(e&&e.code?` (${e.code})`:'')+'.');err.cause=e;throw err}
  // a CBR or CB7 made into a CBZ is remembered by its own name and size, so adding it again finds it
- return {id:up.id,type:t,name:keptName(f.origName||f.name),size:f.origSize||f.size};
+ const rec={id:up.id,type:t,name:keptName(f.origName||f.name),size:f.origSize||f.size};
+ // a tidied EPUB (or a CBR made into a CBZ): its own size too, so the tidied file in a folder is known as well
+ if(f.origSize&&f.origSize!==f.size)rec.alt=f.size;
+ return rec;
 }
 // the stored bytes, unpacked if they were stored as base64 text
 async function bookFileBytes(file){
@@ -70,7 +73,7 @@ async function bookFileBytes(file){
 }
 // the name a kept file goes by (and, with its size, how a file already in the library is recognised)
 function keptName(n){return (stripName(String(n).replace(/\.[a-z0-9]+$/i,''))||'book')+(String(n).match(/\.[a-z0-9]+$/i)||[''])[0]}
-const cleanFile=f=>f&&/^[A-Za-z0-9_-]{8,64}$/.test(String(f.id||''))&&['epub','txt','cbz','pdf','audio'].includes(f.type)?{id:String(f.id),type:f.type,name:String(f.name||'').slice(0,200),size:Number(f.size)||0}:null;
+const cleanFile=f=>f&&/^[A-Za-z0-9_-]{8,64}$/.test(String(f.id||''))&&['epub','txt','cbz','pdf','audio'].includes(f.type)?{id:String(f.id),type:f.type,name:String(f.name||'').slice(0,200),size:Number(f.size)||0,...(Number(f.alt)>0?{alt:Number(f.alt)}:{})}:null;
 const cleanPos=p=>p&&Number.isFinite(Number(p.s))?{s:Math.max(0,Math.floor(Number(p.s))),f:Math.max(0,Math.min(1,Number(p.f)||0)),p:Math.max(0,Math.min(100,Number(p.p)||0)),...(/^[\w-]{1,24}$/.test(String(p.dev||''))?{dev:String(p.dev)}:{})}:null;
 const cleanMarks=a=>Array.isArray(a)?a.filter(x=>x&&x.id).slice(0,500).map(x=>({id:String(x.id).slice(0,40),s:Math.max(0,Math.floor(Number(x.s)||0)),f:Math.max(0,Math.min(1,Number(x.f)||0)),p:Math.max(0,Math.min(100,Number(x.p)||0)),label:String(x.label||'').slice(0,160),at:String(x.at||'')})):[];
 const cleanHls=a=>Array.isArray(a)?a.filter(x=>x&&x.id&&x.q).slice(0,2000).map(x=>({id:String(x.id).slice(0,40),s:Math.max(0,Math.floor(Number(x.s)||0)),...(Number.isFinite(Number(x.pg))&&x.pg!==null&&x.pg!==''?{pg:Math.max(0,Math.floor(Number(x.pg)))}:{}),o:Math.max(0,Math.floor(Number(x.o)||0)),l:Math.max(1,Math.min(5000,Math.floor(Number(x.l)||1))),
@@ -1023,7 +1026,7 @@ $('rdOpen').onclick=()=>{const id=editing;closeBook();openReader(id)};
 $('rdAttach').addEventListener('change',async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;
  if(!fileKind(f)){toast('Storytime can read EPUB, PDF, comic (CBZ, CBR, CB7) and text (.txt) files, and play MP3 and M4B audiobooks.');return}
  $('rdFileTxt').textContent='Uploading '+f.name+'…';
- try{f=await asCbz(f);const rec=await uploadBookFile(f);if(!rec)throw new Error('Couldn’t keep that file here.');
+ try{f=await asCbz(f);f=await asTidyEpub(f);const rec=await uploadBookFile(f);if(!rec)throw new Error('Couldn’t keep that file here.');
   if(editing&&books.get(editing)){const b=books.get(editing),au=rec.type==='audio';
    // an audiobook file makes the book an audiobook, its progress counted in time (its length is learned when it first plays)
    await put(editing,clean({...b,file:rec,pos:null,apos:0,...(au?{format:'Audiobook',mode:'time'}:{})}));toast(au?'File attached — you can listen to it now.':'File attached — you can read it now.')}else{pendingFile=rec;if(rec.type==='audio'){$('format').value='Audiobook'}}

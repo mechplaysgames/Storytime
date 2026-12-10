@@ -678,7 +678,9 @@ strings:{
 "Brought in 1 change from your Kobo.":"Importata 1 modifica dal tuo Kobo.",
 "The Kobo isn’t plugged in any more.":"Il Kobo non è più collegato.",
 "Couldn’t write to the Kobo. Is it still plugged in?":"Impossibile scrivere sul Kobo. È ancora collegato?",
-"Couldn’t read the Kobo’s list of books.":"Impossibile leggere l’elenco dei libri del Kobo."
+"Couldn’t read the Kobo’s list of books.":"Impossibile leggere l’elenco dei libri del Kobo.",
+// ── Tidying download-site EPUBs
+"Took the download site’s name out of 1 book.":"Tolto il nome del sito di download da 1 libro."
 },
 patterns:{
 "{n}nd read":"{}ª lettura","{n}rd read":"{}ª lettura","{n}th read":"{}ª lettura","{n}st read":"{}ª lettura","right on pace · {n} to go":"in pari col ritmo · ne mancano {}","{n} short":"ne mancano {}","Reading goal for {n}:":"Obiettivo di lettura per il {}:","Books to read in {n}":"Libri da leggere nel {}",
@@ -844,5 +846,7 @@ patterns:{
 "{}: 1 highlight or note":"{}: 1 evidenziazione o nota",
 "{}: {n} highlights and notes":"{}: {} evidenziazioni e note",
 "{n} books read on the Kobo aren’t in your library.":"{} libri letti sul Kobo non sono nella tua biblioteca.",
-"Brought in {n} changes from your Kobo.":"Importate {} modifiche dal tuo Kobo."
+"Brought in {n} changes from your Kobo.":"Importate {} modifiche dal tuo Kobo.",
+// ── Tidying download-site EPUBs
+"Took the download site’s name out of {n} books.":"Tolto il nome del sito di download da {} libri."
 }};

@@ -24,7 +24,7 @@ render();route();
   books=new Map(snap.docs.map(x=>[x.id,x.data()]));
   if(RD.open)setTimeout(rdRemotePos,0);if(AU.open)setTimeout(audRemote,0);
   if(!snap.metadata.fromCache){clearTimeout(timer);setNotice(canEdit?'Saved automatically and kept in sync across your devices.':'')}
-  if(booted)renderSoon();else render();if(!snap.metadata.fromCache&&!booted){booted=true;autoAuthors();autoMeta();setTimeout(fillGenres,2500);setTimeout(tidyExistingAuthors,1200);setTimeout(tidyGenres,1800);setTimeout(tidySeries,2200)}
+  if(booted)renderSoon();else render();if(!snap.metadata.fromCache&&!booted){booted=true;autoAuthors();autoMeta();setTimeout(fillGenres,2500);setTimeout(tidyExistingAuthors,1200);setTimeout(tidyGenres,1800);setTimeout(tidySeries,2200);setTimeout(tidyKeptEpubs,9000)}
  },err=>{clearTimeout(timer);setNotice(err&&err.code==='revoked'?'':'Your library could not be loaded right now.')});
 })();
 // a language whose letters the heading font lacks loads Literata as well (after translations start)

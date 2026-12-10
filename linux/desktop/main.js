@@ -3,7 +3,7 @@
 // library lives in the same place as the other versions': ~/.local/share/storytime on Linux,
 // ~/Library/Application Support/Storytime on a Mac.
 'use strict';
-const { app, BrowserWindow, Menu, Tray, shell } = require('electron');
+const { app, BrowserWindow, Menu, Tray, shell, powerMonitor } = require('electron');
 const { spawn } = require('child_process');
 const fs = require('fs');
 const http = require('http');
@@ -51,7 +51,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function ping(port, token) {
   return new Promise(resolve => {
-    const req = http.get({ host: '127.0.0.1', port, path: '/api/ping', timeout: 2000,
+    const req = http.get({ host: '127.0.0.1', port, path: '/api/ping', timeout: 8000,
       headers: { 'X-Storytime': '1', Cookie: `st_${port}=${token}` } }, res => { res.resume(); resolve(res.statusCode === 200); });
     req.on('error', () => resolve(false));
     req.on('timeout', () => { req.destroy(); resolve(false); });
@@ -199,6 +199,35 @@ async function openWindow() {
   win.loadURL(`${origin()}/?t=${server.token}`);
 
   watchServer();
+  watchPage();
+}
+
+// what the window was doing when Storytime seemed stuck, written to desktop.log: the page or the server slow
+// to answer (and for how long), and the computer going idle, locking or sleeping, so the next time it
+// happens there's something to go on
+function watchPage() {
+  let busySince = 0, asking = false;
+  setInterval(async () => {
+    if (asking || !win || win.isDestroyed() || !win.webContents.getURL().startsWith('http')) return;
+    asking = true;
+    const t = Date.now();
+    const answered = await Promise.race([win.webContents.executeJavaScript('1').then(() => true, () => true), sleep(5000).then(() => false)]);
+    if (!answered) { if (!busySince) { busySince = t; log('page busy (no answer for 5 s)'); } await win.webContents.executeJavaScript('1').catch(() => { }); }
+    const took = Date.now() - t;
+    if (busySince) { log('page answering again after', Math.round((Date.now() - busySince) / 1000), 's'); busySince = 0; }
+    else if (took > 1500) log('page slow to answer:', took, 'ms');
+    asking = false;
+  }, 15000);
+  const t0 = Date.now();
+  setInterval(async () => {
+    if (!server) return;
+    const t = Date.now(), ok = await ping(server.port, server.token), took = Date.now() - t;
+    if (!ok || took > 1500) log(ok ? 'server slow to answer: ' + took + ' ms' : 'server not answering', Math.round((t - t0) / 1000) + ' s after opening');
+  }, 30000);
+  for (const ev of ['suspend', 'resume', 'lock-screen', 'unlock-screen'])
+    try { powerMonitor.on(ev, () => log('computer:', ev)); } catch (e) { }
+  win && win.on('hide', () => log('window hidden'));
+  win && win.on('minimize', () => log('window minimised'));
 }
 
 // if the server stops (another copy of Storytime took over, or it crashed), bring one back
@@ -207,14 +236,23 @@ function watchServer() {
   watching = true;
   let misses = 0;
   const reload = () => { if (win && !win.isDestroyed()) win.loadURL(`http://127.0.0.1:${server.port}/?t=${server.token}`); };
+  let checking = false;
   setInterval(async () => {
+    if (checking) return;
+    checking = true;
+    try { await check(); } finally { checking = false; }
+  }, 10000);
+  async function check() {
     const port = +read('port'), token = read('token');
     if (port && token && await ping(port, token)) { misses = 0; if (!server || port !== server.port) { server = { port, token }; reload(); } return; }
-    if (++misses < 2) return;
+    // a slow answer (a drive waking up, a big save) isn't a stopped server: give it a while, and only start
+    // the page over when a different copy of the server is answering (reloading it all looked like a freeze)
+    if (++misses < 3) return;
     misses = 0; startServer();
     const s = await waitForServer();
-    if (s) { server = s; reload(); }
-  }, 10000);
+    if (s && (!server || s.port !== server.port || s.token !== server.token)) { log('server changed; reloading the page'); server = s; reload(); }
+    else if (s) log('server was slow to answer');
+  }
 }
 
 app.on('window-all-closed', () => { if (!quitting && !smoke && awayOn()) { showTray(); return; } app.quit(); });

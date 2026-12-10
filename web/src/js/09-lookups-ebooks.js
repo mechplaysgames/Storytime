@@ -138,6 +138,44 @@ $('webUse').onclick=()=>{
 const EB_RE=/\.(epub|pdf|mobi|azw3?|prc|txt|cbz|cbr|cb7|mp3|m4b|m4a)$/i;
 // CBR (RAR) and CB7 (7-Zip) comics: the desktop app turns them into CBZ as they're added (pictures copied as
 // they are), so everything after this only knows CBZ. A "CBR" that's really a ZIP just gets the right name.
+// EPUBs from some download sites carry the site's name in every chapter (OceanofPDF ends each one with a
+// link to itself). In the desktop apps an EPUB is tidied as it's added: the app takes those out (and nothing
+// else) and keeps the tidied book, remembering the file as it was added so adding it again still finds it.
+// Anything going wrong just keeps the book as it is.
+async function asTidyEpub(f){
+ if(!/\.epub$/i.test(f.origName||f.name)||!window.__STORYTIME_STANDALONE||f.size>400*1024*1024)return f;
+ try{const r=await fetch('/api/cleanepub',{method:'POST',headers:{'X-Storytime':'1'},body:f});
+  if(!r.ok||!/epub/.test(r.headers.get('Content-Type')||''))return f;
+  const n=new File([await r.blob()],f.name,{type:'application/epub+zip',lastModified:f.lastModified});
+  n.stPath=f.stPath||relPath(f);n.origName=f.origName||f.name;n.origSize=f.origSize||f.size;return n}
+ catch(e){return f}}
+// books already here: each EPUB is looked at once, in the background, on the computer that keeps the library
+// (meta/tidy remembers which files have been looked at, so a book added from a phone or the web is looked at
+// next time the app opens). A tidied book keeps its reading place and remembers both sizes.
+async function tidyKeptEpubs(){
+ if(!koboHere()||!canEdit||whoKid()||!db)return;
+ const ref=db.doc('meta/tidy');let seen;
+ try{const s=await ref.get();seen=new Set(s.exists&&Array.isArray(s.data().ids)?s.data().ids:[])}catch(e){return}
+ const todo=[...books.entries()].filter(([,b])=>b.file&&b.file.type==='epub'&&!b.file.alt&&!seen.has(b.file.id));
+ if(!todo.length)return;
+ const save=()=>{const live=new Set([...books.values()].map(b=>b.file&&b.file.id).filter(Boolean));
+  return ref.set({ids:[...seen].filter(x=>live.has(x))}).catch(()=>{})};
+ let n=0,i=0;
+ for(const [id,b] of todo){
+  await notWhileReading();
+  try{const r=await fetch('/api/cleanepub',{method:'POST',headers:{'X-Storytime':'1'},body:await bookFileBytes(b.file)});
+   if(r.status===422){seen.add(b.file.id);continue}          // not a book this can open: leave it be
+   if(!r.ok)continue;                                         // try again next time
+   if(!/epub/.test(r.headers.get('Content-Type')||'')){seen.add(b.file.id);continue}  // nothing to take out
+   const f=new File([await r.blob()],b.file.name,{type:'application/epub+zip'});
+   const rec=await uploadBookFile(f);const now=books.get(id);
+   if(!now||!now.file||now.file.id!==b.file.id)continue;     // changed meanwhile
+   await put(id,clean({...now,file:{...rec,name:b.file.name,size:b.file.size,alt:f.size}}));n++}
+  catch(e){}
+  if(++i%25===0)await save()}
+ await save();
+ if(n)quietToast(n===1?'Took the download site’s name out of 1 book.':`Took the download site’s name out of ${n} books.`)}
+window.__storytimeTidy=()=>tidyKeptEpubs();   // (for the desktop check)
 // does a file name (of a file the same size as this book's) still name this book? Its words, against the
 // book's kept file name or its title and series: the author's name doesn't count (every book by them has it),
 // nor do site tags (OceanofPDF, z-library) or little words, and 002 is 2. At least one word has to be shared,
@@ -416,6 +454,7 @@ async function addReadable(files){
   if(!f.size){unreachable++;why.push(`${fileDesc(f)}: arrived empty (a folder the app can't open?)`);continue}
   toast(files.length>1?`Reading ${i+1} of ${files.length}: ${f.name}`:`Opening ${f.name}…`);
   try{f=await asCbz(f)}catch(e){errs.push(f.name);why.push(`${fileDesc(f)}: unpacking it: ${errText(e)}`);continue}
+  f=await asTidyEpub(f);
   let m;try{m=await readEbook(f)}catch(e){errs.push(f.name);why.push(`${fileDesc(f)}: reading it: ${errText(e)}`);continue}
   const sameAuthor=b=>!m.author||!b.author||splitAuthors(b.author).some(a=>splitAuthors(m.author).some(x=>entKey(x)===entKey(a)));
   // an audiobook is its own book on the shelf, next to the ebook or paper copy
@@ -504,7 +543,7 @@ async function addFolder(files,more){
  // the same folder again: what's already in the library isn't opened again: the same file name and size, or
  // a renamed file of the same size whose name still names the same book
  const kept=new Set(),bySize=new Map();
- for(const b of books.values())if(b.file&&b.file.size){kept.add(b.file.name+'|'+b.file.size);(bySize.get(b.file.size)||bySize.set(b.file.size,[]).get(b.file.size)).push(b)}
+ for(const b of books.values())if(b.file&&b.file.size)for(const sz of [b.file.size,b.file.alt].filter(Boolean)){kept.add(b.file.name+'|'+sz);(bySize.get(sz)||bySize.set(sz,[]).get(sz)).push(b)}
  const isKept=f=>kept.has(keptName(f.name)+'|'+f.size)||(bySize.get(f.size)||[]).some(b=>sameBookFile(f.name,b));
  const total=fs.length;for(let i=fs.length-1;i>=0;i--)if(isKept(fs[i]))fs.splice(i,1);
  const had=total-fs.length;

@@ -142,6 +142,65 @@ async def main(url, home):
         n2 = len((await pg.evaluate("""(async()=>{const db=await claude.use('db');const all=await db.collection('books').get();return all.docs.map(x=>x.data()).filter(b=>b.file).map(b=>b.file.type).sort().join(',')})()""")).split(","))
         check(n2 == 2 and os.path.exists(os.path.join(added, "The Lamp (2).epub")), "a book that's already there isn't added twice")
 
+        # ---------- download sites' names taken out of EPUBs (OceanofPDF) ----------
+        mark = '<div style="text-align: center;"><p><a href="https://oceanofpdf.com"><i>OceanofPDF.com</i></a></p></div>'
+        def ocean_epub(title):
+            import io
+            b = io.BytesIO()
+            with zipfile.ZipFile(b, "w") as z:
+                z.writestr("META-INF/container.xml", '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>')
+                z.writestr("OEBPS/content.opf", '<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">%s</dc:identifier><dc:title>%s</dc:title><dc:language>en</dc:language></metadata><manifest><item id="c0" href="c0.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="c0"/></spine></package>' % (title, title))
+                z.writestr("OEBPS/c0.xhtml", '<?xml version="1.0" encoding="utf-8"?><html xmlns="http://www.w3.org/1999/xhtml"><head><title>c</title></head><body><h2>One</h2><p>Words of %s.</p>%s</body></html>' % (title, mark))
+                z.writestr("oceanofpdf.com", "oceanofpdf.com\n")
+                z.writestr(zipfile.ZipInfo("mimetype"), "application/epub+zip")
+            return base64.b64encode(b.getvalue()).decode()
+        tdir = tempfile.mkdtemp()
+        tpath = os.path.join(tdir, "Tidy Me.epub")
+        open(tpath, "wb").write(base64.b64decode(ocean_epub("TidyMe")))
+        tsize = os.path.getsize(tpath)
+        await pg.evaluate("document.getElementById('moreMenu').open=true;0")
+        await pg.set_input_files("#ebMany", tpath)
+        q_tidy = """(async (name)=>{const db=await claude.use('db');const b=(await db.collection('books').get()).docs.map(x=>x.data()).find(b=>b.file&&b.file.name===name);
+          if(!b)return null;const r=await fetch('/_blob/'+b.file.id);const t=new TextDecoder('latin1').decode(await r.arrayBuffer());
+          return {size:b.file.size,alt:b.file.alt||0,ocean:/oceanofpdf/i.test(t),id:b.file.id}})"""
+        got = None
+        for _ in range(40):
+            got = await pg.evaluate(q_tidy + "('Tidy Me.epub')")
+            if got:
+                break
+            await pg.wait_for_timeout(500)
+        check(bool(got) and got["size"] == tsize and 0 < got["alt"] < tsize and not got["ocean"],
+              "an EPUB from a download site comes in with the site's name taken out, remembered by its own size (%s)" % got)
+        # books kept before this: looked at once, in the background, after the app opens
+        kept = await pg.evaluate("""async (b64)=>{const u=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));const as=await claude.use('assets');const db=await claude.use('db');
+          const up=await as.upload(new Blob([u],{type:'application/epub+zip'}),{});
+          await db.collection('books').doc('keptbefore1').set({title:'Kept Before',author:'Old Hand',status:'want',file:{id:up.id,type:'epub',name:'Kept Before.epub',size:u.length}});
+          const clean=(await db.collection('books').get()).docs.map(x=>x.data()).find(b=>b.file&&b.file.name!=='Tidy Me.epub'&&b.file.type==='epub');
+          return {size:u.length,clean:clean?clean.file.id:null}}""", ocean_epub("KeptBefore"))
+        await pg.evaluate("window.__storytimeTidy()")
+        got = await pg.evaluate(q_tidy + "('Kept Before.epub')")
+        check(bool(got) and got["size"] == kept["size"] and 0 < got["alt"] < kept["size"] and not got["ocean"],
+              "an EPUB kept before is tidied once in the background, keeping its name and size (%s)" % got)
+        seen = await pg.evaluate("(async()=>{const db=await claude.use('db');return ((await db.doc('meta/tidy').get()).data()||{}).ids||[]})()")
+        check(kept["clean"] is None or kept["clean"] in seen, "an EPUB with nothing to take out is left as it is, and not looked at again")
+
+        # ---------- left alone: db.json touched with nothing changed doesn't start the window over ----------
+        dbf = os.path.join(home, ".local", "share", "storytime", "db.json")
+        await pg.evaluate("window.__stillHere=1")
+        later = time.time() + 5
+        os.utime(dbf, (later, later))
+        await pg.wait_for_timeout(17000)    # a ping comes every 15 s
+        check(await pg.evaluate("window.__stillHere===1"), "a touched but unchanged library doesn't reload the window")
+        # a real change from another computer comes in, still without starting over
+        with open(dbf) as f:
+            d = json.load(f)
+        d["books/elsewhere1"] = {"title": "From Elsewhere", "author": "Someone Far", "status": "want"}
+        with open(dbf, "w") as f:
+            json.dump(d, f)
+        os.utime(dbf, (later + 5, later + 5))
+        await pg.wait_for_function("(async()=>{const db=await claude.use('db');const d=await db.doc('books/elsewhere1').get();return d.exists})()", timeout=30000)
+        check(await pg.evaluate("window.__stillHere===1"), "a change from another computer shows up without reloading the window")
+
         # ---------- ebook catalogs (OPDS) ----------
         tmpd = tempfile.mkdtemp()
         make_epub(os.path.join(tmpd, "c.epub"))

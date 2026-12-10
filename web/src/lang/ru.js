@@ -679,7 +679,9 @@ strings:{
 "Brought in 1 change from your Kobo.":"Перенесено 1 изменение с Kobo.",
 "The Kobo isn’t plugged in any more.":"Kobo больше не подключён.",
 "Couldn’t write to the Kobo. Is it still plugged in?":"Не удалось записать на Kobo. Он всё ещё подключён?",
-"Couldn’t read the Kobo’s list of books.":"Не удалось прочитать список книг Kobo."
+"Couldn’t read the Kobo’s list of books.":"Не удалось прочитать список книг Kobo.",
+// ── Tidying download-site EPUBs
+"Took the download site’s name out of 1 book.":"Название сайта загрузки убрано из 1 книги."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
@@ -845,5 +847,7 @@ patterns:{
 "{}: 1 highlight or note":"{}: 1 выделение или заметка",
 "{}: {n} highlights and notes":"{}: выделений и заметок: {}",
 "{n} books read on the Kobo aren’t in your library.":"Книг, прочитанных на Kobo, которых нет в библиотеке: {}.",
-"Brought in {n} changes from your Kobo.":"Перенесено изменений с Kobo: {}."
+"Brought in {n} changes from your Kobo.":"Перенесено изменений с Kobo: {}.",
+// ── Tidying download-site EPUBs
+"Took the download site’s name out of {n} books.":"Название сайта загрузки убрано из книг: {}."
 }};

@@ -678,7 +678,9 @@ strings:{
 "Brought in 1 change from your Kobo.":"已从 Kobo 导入 1 项更改。",
 "The Kobo isn’t plugged in any more.":"Kobo 已经断开连接。",
 "Couldn’t write to the Kobo. Is it still plugged in?":"无法写入 Kobo。它还连着吗？",
-"Couldn’t read the Kobo’s list of books.":"无法读取 Kobo 的书单。"
+"Couldn’t read the Kobo’s list of books.":"无法读取 Kobo 的书单。",
+// ── Tidying download-site EPUBs
+"Took the download site’s name out of 1 book.":"已从 1 本书中删去下载网站的名字。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",
@@ -844,5 +846,7 @@ patterns:{
 "{}: 1 highlight or note":"{}：1 条划线或笔记",
 "{}: {n} highlights and notes":"{}：{} 条划线和笔记",
 "{n} books read on the Kobo aren’t in your library.":"有 {} 本在 Kobo 上读的书不在你的书库里。",
-"Brought in {n} changes from your Kobo.":"已从 Kobo 导入 {} 项更改。"
+"Brought in {n} changes from your Kobo.":"已从 Kobo 导入 {} 项更改。",
+// ── Tidying download-site EPUBs
+"Took the download site’s name out of {n} books.":"已从 {} 本书中删去下载网站的名字。"
 }};

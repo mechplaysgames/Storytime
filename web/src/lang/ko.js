@@ -678,7 +678,9 @@ strings:{
 "Brought in 1 change from your Kobo.":"Kobo에서 변경 사항 1개를 가져왔습니다.",
 "The Kobo isn’t plugged in any more.":"Kobo가 더 이상 연결되어 있지 않습니다.",
 "Couldn’t write to the Kobo. Is it still plugged in?":"Kobo에 쓸 수 없습니다. 아직 연결되어 있나요?",
-"Couldn’t read the Kobo’s list of books.":"Kobo의 책 목록을 읽을 수 없습니다."
+"Couldn’t read the Kobo’s list of books.":"Kobo의 책 목록을 읽을 수 없습니다.",
+// ── Tidying download-site EPUBs
+"Took the download site’s name out of 1 book.":"책 1권에서 다운로드 사이트 이름을 지웠어요."
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",
@@ -844,5 +846,7 @@ patterns:{
 "{}: 1 highlight or note":"{}: 하이라이트 또는 메모 1개",
 "{}: {n} highlights and notes":"{}: 하이라이트와 메모 {}개",
 "{n} books read on the Kobo aren’t in your library.":"Kobo에서 읽은 책 {}권이 서재에 없습니다.",
-"Brought in {n} changes from your Kobo.":"Kobo에서 변경 사항 {}개를 가져왔습니다."
+"Brought in {n} changes from your Kobo.":"Kobo에서 변경 사항 {}개를 가져왔습니다.",
+// ── Tidying download-site EPUBs
+"Took the download site’s name out of {n} books.":"책 {}권에서 다운로드 사이트 이름을 지웠어요."
 }};

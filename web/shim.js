@@ -5,6 +5,8 @@
   const PAGE = Math.random().toString(36).slice(2, 12);
   const H = { 'X-Storytime': '1', 'X-Storytime-Page': PAGE };
   const api = (p, o = {}) => fetch(p, { ...o, headers: { ...H, ...(o.headers || {}) } });
+  // the background checks give up after a while, so one answer that never comes can't stop them for good
+  const quick = (p, ms) => api(p, typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? { signal: AbortSignal.timeout(ms) } : {});
   window.__STORYTIME_STANDALONE = true;
 
   // ---- storage: every document lives at a path; the server writes them to db.json ----
@@ -160,11 +162,11 @@
     if (liveBusy || !store || offline || document.hidden) return;   // (rev -1: opened without the server, so all of it)
     liveBusy = true;
     try {
-      const r = await api('/api/changes?since=' + rev + '&page=' + PAGE);
+      const r = await quick('/api/changes?since=' + rev + '&page=' + PAGE, 20000);
       if (!r.ok) return;
       const j = await r.json();
       if (j.reset) {
-        const r2 = await api('/api/db'); if (!r2.ok) return;
+        const r2 = await quick('/api/db', 60000); if (!r2.ok) return;
         const all = await r2.json(), docs = { ...all };
         for (const k of store.keys()) if (!(k in all)) docs[k] = null;
         take(docs); rev = +(r2.headers.get('X-Storytime-Rev') ?? j.rev);
@@ -180,13 +182,14 @@
 
   // keep the local server running while this window is open
   // keep the local server awake; if a newer version of Storytime has taken over, reload to get it
-  // and if the library changed on another computer (a shared sync folder), tell the page so it can refresh
+  // and if the library changed on another computer (a shared sync folder), bring the changes in where you are
+  // (it used to reload the whole window, which with a big library looked like Storytime had frozen)
   let build = null, ext = null;
-  const ping = () => api('/api/ping').then(r => r.json()).then(j => {
+  const ping = () => quick('/api/ping', 10000).then(r => r.json()).then(j => {
     const b = (j && j.build) || '';
     if (build === null) build = b; else if (b && b !== build) location.reload();
     const x = j && j.ext;
-    if (ext === null || x === undefined) ext = x; else if (x !== ext && !pending.length) { ext = x; window.dispatchEvent(new Event('storytime-library-changed')); }
+    if (ext === null || x === undefined) ext = x; else if (x !== ext && !pending.length) { ext = x; if (!liveBusy) rev = -1; live(); window.dispatchEvent(new Event('storytime-library-changed')); }
     if (offline) { setOffline(false); if (pending.length) flush(); }
   }).catch(() => { if (PHONE) setOffline(true); });
   ping(); setInterval(ping, 15000);
