@@ -680,7 +680,13 @@ strings:{
 "Couldn’t write to the Kobo. Is it still plugged in?":"无法写入 Kobo。它还连着吗？",
 "Couldn’t read the Kobo’s list of books.":"无法读取 Kobo 的书单。",
 // ── Tidying download-site EPUBs
-"Took the download site’s name out of 1 book.":"已从 1 本书中删去下载网站的名字。"
+"Took the download site’s name out of 1 book.":"已从 1 本书中删去下载网站的名字。",
+// ── What's new in 2.4.2
+"Kobo: plug in a Kobo and use More → Kobo to send it books and comics, and bring your reading back.":"Kobo：连接 Kobo，在“更多”→“Kobo”中把书和漫画发送过去，并取回阅读进度。",
+"CBR and CB7 comics can be added like CBZ ones, page turns are smoother, and two-page spreads land right.":"CBR 和 CB7 漫画可以像 CBZ 一样添加，翻页更顺滑，跨页也能正确排好。",
+"Read a series straight through: the next issue opens when you finish one, and Comics shows what’s up next.":"连续读完一个系列：读完一期会自动打开下一期，“漫画”里会显示接下来读什么。",
+"EPUBs from download sites like OceanofPDF have the site’s link taken out of every chapter.":"来自 OceanofPDF 等下载网站的 EPUB，会删去每章里的网站链接。",
+"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"已修复：阅读漫画时或闲置一段时间后，Storytime 可能看起来像卡住了。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",

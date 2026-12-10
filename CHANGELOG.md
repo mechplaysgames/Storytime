@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.4.2 (not released yet)
+## 2.4.2 (December 10, 2026)
 
 - **Fixed: Storytime could seem to freeze after being left alone for a while.** When the library file's time changed with nothing in it changing (a drive or sync app touching it), the window reloaded the whole library from scratch, and the desktop app also started the page over whenever the built-in server was a little slow to answer twice in a row. Now the library is only read again when what's in it really changed, changes from another computer come into the open window without reloading it, a busy server still answers "I'm here" at once, and the app waits longer and only reloads the page if a different server has taken over. Background checks also give up on an answer that never comes instead of stopping for good.
 - `desktop.log` now also notes when the page or the server is slow to answer, and when the computer locks, sleeps or wakes, so any freeze that's left can be traced.

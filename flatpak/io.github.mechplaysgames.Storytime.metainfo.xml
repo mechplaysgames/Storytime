@@ -105,6 +105,18 @@
   </keywords>
 
   <releases>
+    <release version="2.4.2" date="2026-12-10">
+      <description>
+        <p>Kobo, better comics, and a freeze fix.</p>
+        <ul>
+          <li>Send books and comics to a Kobo, and bring your reading back</li>
+          <li>CBR and CB7 comics, smoother page turns, smarter two-page spreads</li>
+          <li>Read a series straight through, with Up next in your series</li>
+          <li>Download-site links taken out of EPUBs</li>
+          <li>Fixed: freezes while reading a comic or after being left idle</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.4.1" date="2026-12-05">
       <description>
         <p>Live between devices.</p>

@@ -680,7 +680,13 @@ strings:{
 "Couldn’t write to the Kobo. Is it still plugged in?":"Kobo에 쓸 수 없습니다. 아직 연결되어 있나요?",
 "Couldn’t read the Kobo’s list of books.":"Kobo의 책 목록을 읽을 수 없습니다.",
 // ── Tidying download-site EPUBs
-"Took the download site’s name out of 1 book.":"책 1권에서 다운로드 사이트 이름을 지웠어요."
+"Took the download site’s name out of 1 book.":"책 1권에서 다운로드 사이트 이름을 지웠어요.",
+// ── What's new in 2.4.2
+"Kobo: plug in a Kobo and use More → Kobo to send it books and comics, and bring your reading back.":"Kobo: Kobo를 연결하고 더 보기 → Kobo에서 책과 만화를 보내고 읽은 기록을 가져올 수 있어요.",
+"CBR and CB7 comics can be added like CBZ ones, page turns are smoother, and two-page spreads land right.":"CBR·CB7 만화도 CBZ처럼 추가할 수 있고, 페이지 넘김이 부드러워졌으며 양면 페이지도 제대로 놓여요.",
+"Read a series straight through: the next issue opens when you finish one, and Comics shows what’s up next.":"시리즈를 쭉 이어 읽기: 한 권을 다 읽으면 다음 권이 열리고, 만화에서 다음에 읽을 권을 보여 줘요.",
+"EPUBs from download sites like OceanofPDF have the site’s link taken out of every chapter.":"OceanofPDF 같은 다운로드 사이트의 EPUB에서 각 장의 사이트 링크를 지워요.",
+"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"수정: 만화를 읽거나 한동안 그대로 두었을 때 Storytime이 멈춘 것처럼 보일 수 있던 문제."
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",

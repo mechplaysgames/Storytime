@@ -681,7 +681,13 @@ strings:{
 "Couldn’t write to the Kobo. Is it still plugged in?":"Не удалось записать на Kobo. Он всё ещё подключён?",
 "Couldn’t read the Kobo’s list of books.":"Не удалось прочитать список книг Kobo.",
 // ── Tidying download-site EPUBs
-"Took the download site’s name out of 1 book.":"Название сайта загрузки убрано из 1 книги."
+"Took the download site’s name out of 1 book.":"Название сайта загрузки убрано из 1 книги.",
+// ── What's new in 2.4.2
+"Kobo: plug in a Kobo and use More → Kobo to send it books and comics, and bring your reading back.":"Kobo: подключите Kobo и откройте Ещё → Kobo, чтобы отправить на него книги и комиксы и вернуть прогресс чтения.",
+"CBR and CB7 comics can be added like CBZ ones, page turns are smoother, and two-page spreads land right.":"Комиксы CBR и CB7 добавляются как CBZ, страницы листаются плавнее, а развороты встают на место.",
+"Read a series straight through: the next issue opens when you finish one, and Comics shows what’s up next.":"Читайте серию подряд: после выпуска открывается следующий, а в Комиксах видно, что дальше.",
+"EPUBs from download sites like OceanofPDF have the site’s link taken out of every chapter.":"Из EPUB с сайтов загрузки вроде OceanofPDF убирается ссылка сайта в каждой главе.",
+"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"Исправлено: Storytime мог казаться зависшим при чтении комикса или после простоя."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",

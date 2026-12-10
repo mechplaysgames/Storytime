@@ -680,7 +680,13 @@ strings:{
 "Couldn’t write to the Kobo. Is it still plugged in?":"Kon niet naar de Kobo schrijven. Is hij nog aangesloten?",
 "Couldn’t read the Kobo’s list of books.":"De boekenlijst van de Kobo kon niet worden gelezen.",
 // ── Tidying download-site EPUBs
-"Took the download site’s name out of 1 book.":"De naam van de downloadsite uit 1 boek gehaald."
+"Took the download site’s name out of 1 book.":"De naam van de downloadsite uit 1 boek gehaald.",
+// ── What's new in 2.4.2
+"Kobo: plug in a Kobo and use More → Kobo to send it books and comics, and bring your reading back.":"Kobo: sluit een Kobo aan en gebruik Meer → Kobo om er boeken en strips naartoe te sturen en je leesvoortgang terug te halen.",
+"CBR and CB7 comics can be added like CBZ ones, page turns are smoother, and two-page spreads land right.":"CBR- en CB7-strips voeg je toe zoals CBZ, bladeren gaat soepeler en dubbele pagina’s staan goed.",
+"Read a series straight through: the next issue opens when you finish one, and Comics shows what’s up next.":"Lees een reeks in één ruk uit: het volgende deel opent als je er een uit hebt, en Strips laat zien wat er volgt.",
+"EPUBs from download sites like OceanofPDF have the site’s link taken out of every chapter.":"Bij EPUB’s van downloadsites zoals OceanofPDF wordt de link van de site uit elk hoofdstuk gehaald.",
+"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"Opgelost: Storytime leek soms vast te lopen tijdens het lezen van een strip of na een tijdje niets doen."
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",

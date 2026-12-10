@@ -678,7 +678,13 @@ strings:{
 "Couldn’t write to the Kobo. Is it still plugged in?":"No se pudo escribir en el Kobo. ¿Sigue conectado?",
 "Couldn’t read the Kobo’s list of books.":"No se pudo leer la lista de libros del Kobo.",
 // ── Tidying download-site EPUBs
-"Took the download site’s name out of 1 book.":"Se quitó el nombre del sitio de descargas de 1 libro."
+"Took the download site’s name out of 1 book.":"Se quitó el nombre del sitio de descargas de 1 libro.",
+// ── What's new in 2.4.2
+"Kobo: plug in a Kobo and use More → Kobo to send it books and comics, and bring your reading back.":"Kobo: conecta un Kobo y usa Más → Kobo para enviarle libros y cómics, y traer de vuelta tu lectura.",
+"CBR and CB7 comics can be added like CBZ ones, page turns are smoother, and two-page spreads land right.":"Los cómics CBR y CB7 se añaden como los CBZ, el paso de página es más suave y las páginas dobles quedan bien.",
+"Read a series straight through: the next issue opens when you finish one, and Comics shows what’s up next.":"Lee una serie de corrido: al terminar un número se abre el siguiente, y Cómics muestra lo que sigue.",
+"EPUBs from download sites like OceanofPDF have the site’s link taken out of every chapter.":"En los EPUB de sitios de descarga como OceanofPDF se quita el enlace del sitio de cada capítulo.",
+"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"Corregido: Storytime podía parecer congelado al leer un cómic o tras un rato sin usarlo."
 },
 patterns:{
 "{n}nd read":"{}.ª lectura","{n}rd read":"{}.ª lectura","{n}th read":"{}.ª lectura","{n}st read":"{}.ª lectura","right on pace · {n} to go":"justo a tiempo · faltan {}","{n} short":"faltaron {}","Reading goal for {n}:":"Objetivo de lectura para {}:","Books to read in {n}":"Libros para leer en {}",
