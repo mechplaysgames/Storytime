@@ -84,7 +84,7 @@ Each download's SHA-256 checksum is in `SHA256SUMS.txt` on the release page.
 ![The Authors page, under Stats, in the Forest theme](docs/authors.png)
 
 ### Built-in e-reader
-Attach an EPUB, PDF, comic (CBZ, CBR or CB7) or text file to any book, or just drop the file onto the app, and read it right there. Drop a whole folder (or use More → **Add a folder**) to add everything in it at once; comics in a series folder like `Saga (2012)/` take their series from it.
+Attach an EPUB, PDF, comic (CBZ, CBR or CB7) or text file to any book, or just drop the file onto the app, and read it right there. Drop a whole folder (or use More → **Add a folder**) to add everything in it at once; comics in a series folder like `Saga (2012)/` take their series from it. Adding the same folder again only adds what's new, even if you've renamed files since (a file the same size whose name still names the same book counts as already there).
 
 - **Text:** ten fonts, including OpenDyslexic, plus size, line spacing, margins, justification, hyphenation and paragraph style.
 - **Layout:** one page, two pages side by side, or continuous scroll, with paper, sepia, gray or night page colours and a brightness control.

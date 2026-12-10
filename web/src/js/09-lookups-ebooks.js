@@ -138,6 +138,19 @@ $('webUse').onclick=()=>{
 const EB_RE=/\.(epub|pdf|mobi|azw3?|prc|txt|cbz|cbr|cb7|mp3|m4b|m4a)$/i;
 // CBR (RAR) and CB7 (7-Zip) comics: the desktop app turns them into CBZ as they're added (pictures copied as
 // they are), so everything after this only knows CBZ. A "CBR" that's really a ZIP just gets the right name.
+// does a file name (of a file the same size as this book's) still name this book? Its words, against the
+// book's kept file name or its title and series: the author's name doesn't count (every book by them has it),
+// nor do site tags (OceanofPDF, z-library) or little words, and 002 is 2. At least one word has to be shared,
+// and most of the shorter list has to be in the longer one.
+function fileWords(s){return new Set(String(s||'').toLowerCase().replace(/\.[a-z0-9]{2,5}$/,'').split(/[^\p{L}\p{N}]+/u)
+ .filter(w=>w&&!/^(oceanofpdf|com|z|library|lib|1lib|sk|org|net|epub|pdf|cbz|cbr|the|a|an|of|and)$/.test(w)).map(w=>/^\d+$/.test(w)?String(+w):w))}
+function sameBookFile(name,b){if(!b||!b.file)return false;
+ const ext=n=>(String(n).match(/\.([a-z0-9]{2,5})$/i)||['',''])[1].toLowerCase(),a=ext(name),k=ext(b.file.name);
+ if(a&&k&&a!==k&&!(a==='cbz'&&/^cb[r7]$/.test(k))&&!(k==='cbz'&&/^cb[r7]$/.test(a)))return false;
+ const by=fileWords(b.author),less=set=>new Set([...set].filter(x=>!by.has(x)));
+ const w=less(fileWords(name));if(!w.size)return false;
+ const close=o=>{o=less(o);const [sh,lo]=w.size<=o.size?[w,o]:[o,w];if(!sh.size)return false;let n=0;for(const x of sh)if(lo.has(x))n++;return n>=1&&n>=Math.ceil(sh.size*2/3)};
+ return close(fileWords(b.file.name))||close(fileWords([b.title,b.series,b.seriesN].filter(x=>x!=null&&x!=='').join(' ')))}
 async function asCbz(f){
  if(!/\.(cbr|cb7)$/i.test(f.name))return f;
  const head=new Uint8Array(await f.slice(0,4).arrayBuffer());
@@ -488,9 +501,12 @@ async function addFolder(files,more){
  if(partSet.size){for(let i=fs.length-1;i>=0;i--)if(partSet.has(fs[i]))fs.splice(i,1)}
  const partMsg=parted.length?(parted.length===1?`Left out the audiobook in “${parted[0][0].split('/').pop()||name}”: it’s in ${parted[0][1].length} parts, and Storytime plays audiobooks that are one file (like M4B). Join the parts into one file to add it.`:`Left out ${parted.length} audiobooks that are in parts: Storytime plays audiobooks that are one file (like M4B). Join each one’s parts into one file to add it.`):'';
  if(!fs.length){toast(partMsg||(name?`No books, comics or audiobooks in “${name}”.`:'No books, comics or audiobooks in that folder.'));return}
- // the same folder again: what's already in the library (the same file name and size) isn't opened again
- const kept=new Set();for(const b of books.values())if(b.file&&b.file.size)kept.add(b.file.name+'|'+b.file.size);
- const total=fs.length;for(let i=fs.length-1;i>=0;i--)if(kept.has(keptName(fs[i].name)+'|'+fs[i].size))fs.splice(i,1);
+ // the same folder again: what's already in the library isn't opened again: the same file name and size, or
+ // a renamed file of the same size whose name still names the same book
+ const kept=new Set(),bySize=new Map();
+ for(const b of books.values())if(b.file&&b.file.size){kept.add(b.file.name+'|'+b.file.size);(bySize.get(b.file.size)||bySize.set(b.file.size,[]).get(b.file.size)).push(b)}
+ const isKept=f=>kept.has(keptName(f.name)+'|'+f.size)||(bySize.get(f.size)||[]).some(b=>sameBookFile(f.name,b));
+ const total=fs.length;for(let i=fs.length-1;i>=0;i--)if(isKept(fs[i]))fs.splice(i,1);
  const had=total-fs.length;
  if(!fs.length){toast(name?`Everything in “${name}” is already in your library.`:'Everything in that folder is already in your library.');return}
  toast(had?(name?`Adding ${fs.length} new from “${name}” (${had} already in your library)…`:`Adding ${fs.length} new from the folder (${had} already in your library)…`)

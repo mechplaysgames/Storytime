@@ -630,6 +630,20 @@ async def main(url, home):
                 break
             await pg.wait_for_timeout(500)
         check([x[0] for x in got["inv"]] == [1, 2, 10, 11], "…and added (%s)" % got["inv"])
+        # files renamed since they were added are still known (same size, and the name still names the book)
+        os.rename(os.path.join(top, "Invincible (2003)", "10.cbz"), os.path.join(top, "Invincible (2003)", "Invincible #10 (2003).cbz"))
+        os.rename(os.path.join(top, "Invincible (2003)", "2.cbr"), os.path.join(top, "Invincible (2003)", "Invincible 002.cbr"))
+        await pg.wait_for_timeout(500)
+        await pg.evaluate("document.getElementById('moreMenu').open=true;0")
+        await pg.set_input_files("#ebDir", top)
+        await pg.wait_for_function("/already in your library/.test(document.getElementById('toastMsg').textContent)", timeout=8000)
+        check(await pg.text_content("#toastMsg") == "Everything in “My comics” is already in your library.",
+              "renamed files already in the library aren't added again (%r)" % await pg.text_content("#toastMsg"))
+        same = await pg.evaluate("""(()=>{const seed={title:'Seed',author:'Ania Ahlborn',file:{name:'OceanofPDF.com_Seed_-_Ania_Ahlborn.epub',size:5}};
+          const stand={title:'The Stand',author:'Stephen King',file:{name:'The Stand (Complete Uncut Edition) (Stephen King) (z-library.sk, 1lib.sk, z-lib.sk).epub',size:5}};
+          return [sameBookFile('Ania Ahlborn - Seed.epub',seed),sameBookFile('Stephen King - The Stand (Complete Uncut Edition).epub',stand),
+                  sameBookFile('Stephen King - The Dead Zone.epub',stand),sameBookFile('Ania Ahlborn - Seed.pdf',seed),sameBookFile('Ania Ahlborn - Brother.epub',seed)]})()""")
+        check(same == [True, True, False, False, False], "a renamed file is matched by its words, never another book, nor another kind of file (%s)" % same)
         # dropping a folder: the same, through the folder entries a drop gives
         dropped = await pg.evaluate("""(async()=>{
           const f=(name,size)=>({isFile:true,isDirectory:false,name,file:(ok)=>ok(new File([new Uint8Array(size)],name))});

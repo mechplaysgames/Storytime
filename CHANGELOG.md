@@ -2,6 +2,7 @@
 
 ## 2.4.2 (not released yet)
 
+- **Renamed files aren't added twice:** adding a folder again used to recognise books only by their file name and size, so renaming your files (say from `OceanofPDF.com_Seed_-_Ania_Ahlborn.epub` to `Ania Ahlborn - Seed.epub`) made them look new. Now a file of the same size whose name still names the same book (its title or series, not just the author) counts as already in your library.
 - **Fixed: the app could stop responding while you read a comic** in a big library. Background lookups (details for newly added comics and books) changed one book a second, and each change redrew the whole library behind the reader. Now the library isn't redrawn while a book or comic is open (it catches up when you close it), and the background lookups wait until you've finished reading.
 - If the desktop app is ever stuck for more than two seconds, a line in `desktop.log` says what it was doing, so a freeze can be traced.
 - **Kobo:** plug a Kobo into the computer and use More → Kobo to send it books and comics (EPUB, PDF, text and CBZ go into a Storytime folder on it), and to bring your reading back: what you finished or started on the Kobo, how far you are, and your highlights and notes, shown first so you pick what to keep. Books here and on the Kobo are matched by ISBN, or by title and author (a book of the same title by someone else is left alone). Changes the Kobo hadn't finished saving are read too. (The Flatpak can now write to USB drives for this.)
