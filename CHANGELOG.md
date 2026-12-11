@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.5.0 (not released yet)
+## 2.5.0 (December 11, 2026)
 
 - **More places to look books up** (desktop apps): **Apple Books** for big covers, descriptions and genres; **Audible** for audiobooks (narrator, length, series and number, cover); **AniList** and **MangaDex** for manga (writers, artists, genre, summary, and each volume's own cover); and **Hardcover**, with your own free API token, for series and each book's place in it, page counts, genres and moods. None of the others need an account. They're asked alongside Open Library and Google Books when a book is added or you use *Fill in details from → The internet*, and each only fills in what the others didn't find.
 - Series and book number, narrator, length (audiobooks), moods and a cover are now filled in too when a source knows them.

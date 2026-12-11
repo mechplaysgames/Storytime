@@ -700,7 +700,12 @@ strings:{
 "Too many lookups for now. Try again in a minute.":"目前查找次数太多。请一分钟后再试。",
 "The book database didn’t answer.":"图书数据库没有回应。",
 "Removed the Hardcover token.":"已删除 Hardcover 令牌。",
-"Hardcover works.":"Hardcover 可以使用。"
+"Hardcover works.":"Hardcover 可以使用。",
+// ── What's new in 2.5.0
+"More places to look books up: Apple Books for covers and descriptions, and Audible for audiobooks (narrator, length, series).":"更多查找图书的地方：Apple Books 提供封面和简介，Audible 提供有声书信息（朗读者、时长、系列）。",
+"Add your free Hardcover API token in More → Book & comic databases for series order, page counts, genres and moods.":"在“更多”→“图书和漫画数据库”中加入免费的 Hardcover API 令牌，即可获得系列顺序、页数、类型和氛围。",
+"Manga is looked up on AniList and MangaDex, with each volume’s own cover. No account needed.":"漫画会在 AniList 和 MangaDex 查找，并带上每一卷的封面。无需账户。",
+"Audiobooks have a Narrator field.":"有声书新增“朗读者”栏。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",

@@ -105,6 +105,18 @@
   </keywords>
 
   <releases>
+    <release version="2.5.0" date="2026-12-11">
+      <description>
+        <p>More places to look books up.</p>
+        <ul>
+          <li>Apple Books for covers, descriptions and genres</li>
+          <li>Audible for audiobooks: narrator, length, series</li>
+          <li>Hardcover (with your own free token): series order, pages, genres, moods</li>
+          <li>AniList and MangaDex for manga, with each volume's own cover</li>
+          <li>A Narrator field for audiobooks</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.4.2" date="2026-12-10">
       <description>
         <p>Kobo, better comics, and a freeze fix.</p>

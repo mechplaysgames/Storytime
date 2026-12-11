@@ -700,7 +700,12 @@ strings:{
 "Too many lookups for now. Try again in a minute.":"Even te veel zoekopdrachten. Probeer het over een minuut opnieuw.",
 "The book database didn’t answer.":"De boekendatabase gaf geen antwoord.",
 "Removed the Hardcover token.":"Het Hardcover-token is verwijderd.",
-"Hardcover works.":"Hardcover werkt."
+"Hardcover works.":"Hardcover werkt.",
+// ── What's new in 2.5.0
+"More places to look books up: Apple Books for covers and descriptions, and Audible for audiobooks (narrator, length, series).":"Meer plekken om boeken op te zoeken: Apple Books voor covers en beschrijvingen, en Audible voor luisterboeken (verteller, lengte, reeks).",
+"Add your free Hardcover API token in More → Book & comic databases for series order, page counts, genres and moods.":"Voeg je gratis Hardcover-API-token toe via Meer → Boeken- & stripdatabases voor reeksvolgorde, aantal pagina’s, genres en sferen.",
+"Manga is looked up on AniList and MangaDex, with each volume’s own cover. No account needed.":"Manga wordt opgezocht bij AniList en MangaDex, met de eigen cover van elk deel. Geen account nodig.",
+"Audiobooks have a Narrator field.":"Luisterboeken hebben een veld Verteller."
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",

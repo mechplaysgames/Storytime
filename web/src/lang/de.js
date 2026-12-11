@@ -705,7 +705,12 @@ strings:{
 "Too many lookups for now. Try again in a minute.":"Gerade zu viele Abfragen. Versuch es in einer Minute noch einmal.",
 "The book database didn’t answer.":"Die Buchdatenbank hat nicht geantwortet.",
 "Removed the Hardcover token.":"Das Hardcover-Token wurde entfernt.",
-"Hardcover works.":"Hardcover funktioniert."
+"Hardcover works.":"Hardcover funktioniert.",
+// ── What's new in 2.5.0
+"More places to look books up: Apple Books for covers and descriptions, and Audible for audiobooks (narrator, length, series).":"Mehr Quellen zum Nachschlagen: Apple Books für Cover und Beschreibungen, Audible für Hörbücher (Sprecher, Länge, Reihe).",
+"Add your free Hardcover API token in More → Book & comic databases for series order, page counts, genres and moods.":"Trag dein kostenloses Hardcover-API-Token unter Mehr → Buch- & Comic-Datenbanken ein, für Reihenfolge, Seitenzahlen, Genres und Stimmungen.",
+"Manga is looked up on AniList and MangaDex, with each volume’s own cover. No account needed.":"Manga werden bei AniList und MangaDex nachgeschlagen, mit dem eigenen Cover jedes Bands. Kein Konto nötig.",
+"Audiobooks have a Narrator field.":"Hörbücher haben ein Feld für den Sprecher."
 },
 patterns:{
 "{n}nd read":"{}. Lektüre","{n}rd read":"{}. Lektüre","{n}th read":"{}. Lektüre","{n}st read":"{}. Lektüre","right on pace · {n} to go":"genau im Plan · noch {}","{n} short":"{} zu wenig","Reading goal for {n}:":"Leseziel für {}:","Books to read in {n}":"Bücher, die du {} lesen willst",

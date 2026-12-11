@@ -59,7 +59,7 @@ async function restoreBackup(text){
 }
 
 /* ---------- version ---------- */
-const APP_VERSION='2.4.2';
+const APP_VERSION='2.5.0';
 $('appVer').textContent=APP_VERSION;
 const REPO='mechplaysgames/Storytime';
 const PLATFORM=(()=>{const u=navigator.userAgent;
@@ -120,12 +120,11 @@ if(window.__STORYTIME_STANDALONE&&!window.__STORYTIME_FLATPAK){
 
 // "What's new": shown once, the first time a newer version opens (not on a first install or in the demo),
 // and any time from More → What's new. Keep only the newest version's notes here; the CHANGELOG has the rest.
-const NEWS={v:'2.4.2',items:[
- 'Kobo: plug in a Kobo and use More → Kobo to send it books and comics, and bring your reading back.',
- 'CBR and CB7 comics can be added like CBZ ones, page turns are smoother, and two-page spreads land right.',
- 'Read a series straight through: the next issue opens when you finish one, and Comics shows what’s up next.',
- 'EPUBs from download sites like OceanofPDF have the site’s link taken out of every chapter.',
- 'Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.'
+const NEWS={v:'2.5.0',items:[
+ 'More places to look books up: Apple Books for covers and descriptions, and Audible for audiobooks (narrator, length, series).',
+ 'Add your free Hardcover API token in More → Book & comic databases for series order, page counts, genres and moods.',
+ 'Manga is looked up on AniList and MangaDex, with each volume’s own cover. No account needed.',
+ 'Audiobooks have a Narrator field.'
 ]};
 function newsShow(){$('moreMenu').open=false;$('newsSubH').textContent='Storytime '+NEWS.v;
  $('newsList').innerHTML=NEWS.items.map(t=>`<li>${esc(t)}</li>`).join('');$('newsDlg').classList.add('on')}
