@@ -1,7 +1,10 @@
 /* ---------- editor ---------- */
 $('status').innerHTML=Object.entries(STATUS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 $('fStatus').innerHTML+=Object.entries(STATUS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
-const F=['title','author','isbn','genre','status','year','pages','series','seriesN','publisher','location','format','lentTo','lentDue','notes'];
+const F=['title','author','isbn','genre','status','year','pages','series','seriesN','narrator','publisher','location','format','lentTo','lentDue','notes'];
+// the narrator, for audiobooks (or when one is already filled in)
+function syncNarr(){$('narrWrap').hidden=$('format').value!=='Audiobook'&&!$('narrator').value.trim()}
+$('format').addEventListener('change',syncNarr);
 function drawRate(show){
  const v=show??rating,el=$('rate');
  el.innerHTML=starRow(v);
@@ -88,7 +91,7 @@ $('cvPrev').addEventListener('dragover',e=>e.preventDefault());
 $('cvPrev').addEventListener('drop',e=>{e.preventDefault();const f=[...e.dataTransfer.files].find(f=>f.type.startsWith('image/'));if(f&&canEdit)uploadCover(f,$('cvMsg'))});
 function openBook(id){
  editing=id||null;const b=id?books.get(id):{status:'unread',format:'Hardcover'};
- F.forEach(k=>$(k).value=b[k]??'');if(!b.format)$('format').value='Hardcover';
+ F.forEach(k=>$(k).value=b[k]??'');if(!b.format)$('format').value='Hardcover';syncNarr();
  $('genre').value=canonGenre(b.genre,b.notes); // an older free-text genre shows as its place on the list
  $('dStart').value=b.started||'';$('dFin').value=b.status==='read'||b.status==='dnf'?(b.finished||''):'';
  $('dStart').max=$('dFin').max=today();$('dHint').classList.remove('err');

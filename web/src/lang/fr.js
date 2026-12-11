@@ -691,7 +691,21 @@ strings:{
 "CBR and CB7 comics can be added like CBZ ones, page turns are smoother, and two-page spreads land right.":"Les BD CBR et CB7 s’ajoutent comme les CBZ, les pages tournent plus doucement et les doubles pages tombent juste.",
 "Read a series straight through: the next issue opens when you finish one, and Comics shows what’s up next.":"Lisez une série d’une traite : le numéro suivant s’ouvre quand vous en finissez un, et BD montre la suite.",
 "EPUBs from download sites like OceanofPDF have the site’s link taken out of every chapter.":"Dans les EPUB de sites de téléchargement comme OceanofPDF, le lien du site est retiré de chaque chapitre.",
-"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"Corrigé : Storytime pouvait sembler figé pendant la lecture d’une BD ou après être resté inactif un moment."
+"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"Corrigé : Storytime pouvait sembler figé pendant la lecture d’une BD ou après être resté inactif un moment.",
+// ── More book sources
+"A book-tracking site that knows series and their order, genres and moods. Sign in, then copy your API token from the API page.":"Un site de suivi de lectures qui connaît les séries et leur ordre, les genres et les ambiances. Connectez-vous, puis copiez votre jeton d’API depuis la page API.",
+"API token":"Jeton d’API",
+"Book & comic databases":"Bases de données de livres et de BD",
+"Get a Hardcover API token":"Obtenir un jeton d’API Hardcover",
+"More places to look up details and covers":"D’autres sources pour les détails et les couvertures",
+"Narrator":"Narrateur",
+"Remove the token":"Retirer le jeton",
+"Storytime looks books up on Open Library, Google Books, Apple Books and, for audiobooks, Audible, and manga on AniList and MangaDex, with no account needed. The databases below are free too, but each needs your own account. Storytime keeps the keys and passwords on this computer only.":"Storytime cherche les livres sur Open Library, Google Books, Apple Books et, pour les livres audio, Audible, et les mangas sur AniList et MangaDex, sans compte. Les bases ci-dessous sont gratuites aussi, mais chacune demande votre propre compte. Storytime garde les clés et mots de passe sur cet ordinateur uniquement.",
+"Hardcover didn’t accept the API token. Get a new one at hardcover.app/account/api.":"Hardcover n’a pas accepté le jeton d’API. Obtenez-en un nouveau sur hardcover.app/account/api.",
+"Too many lookups for now. Try again in a minute.":"Trop de recherches pour l’instant. Réessayez dans une minute.",
+"The book database didn’t answer.":"La base de données de livres n’a pas répondu.",
+"Removed the Hardcover token.":"Le jeton Hardcover a été retiré.",
+"Hardcover works.":"Hardcover fonctionne."
 },
 patterns:{
 "{n}nd read":"{}e lecture","{n}rd read":"{}e lecture","{n}th read":"{}e lecture","{n}st read":"{}e lecture","right on pace · {n} to go":"pile dans les temps · encore {}","{n} short":"il en manquait {}","Reading goal for {n}:":"Objectif de lecture pour {} :","Books to read in {n}":"Livres à lire en {}",

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.5.0 (not released yet)
+
+- **More places to look books up** (desktop apps): **Apple Books** for big covers, descriptions and genres; **Audible** for audiobooks (narrator, length, series and number, cover); **AniList** and **MangaDex** for manga (writers, artists, genre, summary, and each volume's own cover); and **Hardcover**, with your own free API token, for series and each book's place in it, page counts, genres and moods. None of the others need an account. They're asked alongside Open Library and Google Books when a book is added or you use *Fill in details from → The internet*, and each only fills in what the others didn't find.
+- Series and book number, narrator, length (audiobooks), moods and a cover are now filled in too when a source knows them.
+- **Manga is looked up on its own:** comics marked as manga in ComicInfo.xml, kept in a folder called Manga, or tagged manga are filled in from AniList and MangaDex as they're added, no Comic Vine or Metron account needed. *Look up comic details* also searches them for any comic.
+- **Narrator field** for audiobooks, filled in from the audiobook file's tags or from Audible.
+- More → *Comic databases* is now *Book & comic databases*, with a place for the Hardcover token.
+
 ## 2.4.2 (December 10, 2026)
 
 - **Fixed: Storytime could seem to freeze after being left alone for a while.** When the library file's time changed with nothing in it changing (a drive or sync app touching it), the window reloaded the whole library from scratch, and the desktop app also started the page over whenever the built-in server was a little slow to answer twice in a row. Now the library is only read again when what's in it really changed, changes from another computer come into the open window without reloading it, a busy server still answers "I'm here" at once, and the app waits longer and only reloads the page if a different server has taken over. Background checks also give up on an answer that never comes instead of stopping for good.

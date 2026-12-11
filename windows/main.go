@@ -1242,6 +1242,8 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		comicDBSet(w, r)
 	case p == "/api/comicdb/get" && r.Method == "GET":
 		comicDBProxy(w, r)
+	case (p == "/api/books/hardcover" || p == "/api/books/anilist") && r.Method == "GET":
+		bookSourceRoute(w, r, strings.TrimPrefix(p, "/api/books/"))
 	case p == "/api/fetch" && r.Method == "GET":
 		// http:// too, for catalogs on the home network (Calibre and the like); name:password@ signs in
 		u := r.URL.Query().Get("url")

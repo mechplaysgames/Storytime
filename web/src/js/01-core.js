@@ -157,7 +157,7 @@ function canonGenre(raw,text){
  return g;
 }
 const clean=b=>(b=withSeries(b),{title:String(b.title||'').trim().slice(0,300),author:tidyAuthors(b.author).slice(0,200),isbn:String(b.isbn||'').replace(/[^\dXx]/g,'').slice(0,13),
- genre:canonGenre(b.genre,b.notes),status:STATUS[b.status]?b.status:'unread',year:num(b.year),pages:num(b.pages),pagesEst:num(b.pagesEst),publisher:String(b.publisher||'').trim().slice(0,120),
+ genre:canonGenre(b.genre,b.notes),status:STATUS[b.status]?b.status:'unread',year:num(b.year),pages:num(b.pages),pagesEst:num(b.pagesEst),publisher:String(b.publisher||'').trim().slice(0,120),...(String(b.narrator||'').trim()?{narrator:String(b.narrator).trim().slice(0,200)}:{}),
  series:String(b.series||'').trim().slice(0,120),seriesN:b.series&&b.seriesN!==''&&b.seriesN!=null&&Number.isFinite(Number(b.seriesN))&&Number(b.seriesN)>=0?Math.round(Number(b.seriesN)*10)/10:null,
  tags:cleanTags(b.tags),moods:(Array.isArray(b.moods)?b.moods:String(b.moods||'').split(/[,;]/)).map(x=>String(x).trim().toLowerCase()).filter((x,i,a)=>MOODS.includes(x)&&a.indexOf(x)===i).slice(0,5),pace:PACES.includes(String(b.pace||'').toLowerCase())?String(b.pace).toLowerCase():'',sessions:cleanSessions(b.sessions),
  lentDue:b.status==='lent'&&ISO_D.test(String(b.lentDue||''))?String(b.lentDue):'',

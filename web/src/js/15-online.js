@@ -54,7 +54,7 @@ function autoMeta(){clearTimeout(metaTimer);metaTimer=setTimeout(runMeta,700)}
 async function lookupMeta(b){
  const isbn=isbnOK(b.isbn||''),a=splitAuthors(b.author)[0]||'';
  if(desk||mcpNS){
-  let list=[];try{list=await netFind(isbn?'isbn:'+isbn:[b.title,a].filter(Boolean).join(' '))}catch(e){if(e&&e.code==='rate_limited'&&!sampleOK)throw e}
+  let list=[];try{list=await netFind(isbn?'isbn:'+isbn:[b.title,a].filter(Boolean).join(' '),bookKind(b))}catch(e){if(e&&e.code==='rate_limited'&&!sampleOK)throw e}
   const f=list.find(x=>normT(x.title)===normT(b.title)&&(!a||!x.author||splitAuthors(x.author).some(y=>entKey(y)===entKey(a))))||(isbn?list[0]:null);
   if(f)return {...f,src:f.src.join(' + ')};
  }
@@ -77,11 +77,14 @@ async function runMeta(){
   try{f=await lookupMeta(books.get(id))}catch(e){if(e&&e.code==='rate_limited'){metaTried.delete(id);setTimeout(autoMeta,90e3);break}continue} // other failures: try again next visit
   const b=books.get(id);if(!b||b.meta!=='pending')continue;
   const nb={...b,meta:'done'},got=[];
-  if(f){for(const [k,l] of [['author','author'],['isbn','ISBN'],['year','year'],['pages','pages'],['publisher','publisher'],['genre','genre']])if(f[k]&&!nb[k]){nb[k]=f[k];got.push(l)}}
-  if(desk&&assets&&!nb.cover&&!coverOf(nb)){try{const c=await findCover(nb);if(c){nb.cover=(await assets.upload(await toCoverBlob(c.blob),{type:'image/jpeg'})).id;got.push('cover')}}catch(e){}}
+  if(f){for(const [k,l] of [['author','author'],['isbn','ISBN'],['year','year'],['pages','pages'],['publisher','publisher'],['genre','genre'],['narrator','narrator']])if(f[k]&&!nb[k]){nb[k]=f[k];got.push(l)}
+   if(f.series&&!nb.series){nb.series=f.series;if(f.seriesN!=null&&nb.seriesN==null)nb.seriesN=f.seriesN;got.push('series')}
+   if(f.mins&&!nb.mins&&bookKind(nb)==='audio'){nb.mins=f.mins;got.push('length')}
+   if((f.moods||[]).length&&!(nb.moods||[]).length){nb.moods=f.moods;got.push('moods')}}
+  if(desk&&assets&&!nb.cover&&!coverOf(nb)){try{const c=await foundCover(f)||await findCover(nb);if(c){nb.cover=(await assets.upload(await toCoverBlob(c.blob),{type:'image/jpeg'})).id;got.push('cover')}}catch(e){}}
   try{await put(id,clean(nb))}catch(e){break}
   // the open book card picks the details up in its blank fields
-  if(editing===id&&$('m').classList.contains('on')){for(const k of ['author','isbn','year','pages','publisher','genre'])if(!$(k).value.trim()&&nb[k])$(k).value=nb[k];syncProg()}
+  if(editing===id&&$('m').classList.contains('on')){for(const k of ['author','isbn','year','pages','publisher','genre','series','seriesN','narrator'])if(!$(k).value.trim()&&nb[k])$(k).value=nb[k];syncProg()}
   metaLog.push({t:b.title,n:got.length,src:f&&f.src||''});
   await new Promise(r=>setTimeout(r,db?500:150));
  }}finally{
@@ -124,26 +127,27 @@ Answer with JSON only: {"genres":[{"i":number,"genre":string}]}`;
  if(manual||todo.length>2||n)(manual?toast:quietToast)(stop||(n?`Added a genre to ${n} of ${todo.length} book${todo.length>1?'s':''}.`+(done>n?` ${done-n} couldn’t be placed.`:''):'Couldn’t find genres for those books.'));
 }
 $('genreBtn').onclick=()=>fillGenres(true);
-async function netFind(q){
+async function netFind(q,kind){
  const enc=encodeURIComponent(q);
  const olURL=`https://openlibrary.org/search.json?q=${enc}&limit=8&fields=key,title,subtitle,author_name,first_publish_year,number_of_pages_median,isbn,publisher,subject,language`;
  const gbURL=`https://www.googleapis.com/books/v1/volumes?q=${enc}&maxResults=8&printType=books&fields=items(volumeInfo(title,subtitle,authors,publishedDate,pageCount,publisher,categories,description,industryIdentifiers,infoLink))`;
  const obj=`Return the raw JSON response for this book search: ${q}`;
- const [ol,gb]=await Promise.allSettled([webGet(olURL,obj),webGet(gbURL,obj)]);
- if(ol.status==='rejected'&&gb.status==='rejected')throw ol.reason;
+ // Apple Books, Hardcover and (for audiobooks, asked first) Audible, alongside: see 15b-sources.js
+ const more=moreSources(q,kind),audibleFirst=kind==='audio'&&more.length>0;
+ const [ol,gb,...extra]=await Promise.allSettled([webGet(olURL,obj),webGet(gbURL,obj),...more]);
+ if(ol.status==='rejected'&&gb.status==='rejected'&&!extra.some(x=>x.status==='fulfilled'&&x.value.length))throw ol.reason;
  const list=[],texts=[];
+ if(audibleFirst&&extra[0].status==='fulfilled')for(const f of extra[0].value)mergeFound(list,f);
  if(ol.status==='fulfilled'){const t=textOf(ol.value);texts.push(t);const j=jsonIn(t,'docs');
   for(const d of (j&&j.docs)||[]){const isbns=(d.isbn||[]).map(isbnOK).filter(Boolean);
-   list.push({title:strip(d.title),author:(d.author_name||[]).slice(0,3).join(', '),year:yr(d.first_publish_year),pages:num(d.number_of_pages_median)||null,
+   mergeFound(list,{title:strip(d.title),author:(d.author_name||[]).slice(0,3).join(', '),year:yr(d.first_publish_year),pages:num(d.number_of_pages_median)||null,
     isbn:isbns.find(x=>x.length===13)||isbns[0]||'',publisher:strip((d.publisher||[])[0]||''),genre:genreFrom((d.subject||[]).slice(0,6)),description:'',
     src:['Open Library'],links:[['Open Library',d.key?'https://openlibrary.org'+d.key:'']]})}}
  if(gb.status==='fulfilled'){const t=textOf(gb.value);texts.push(t);const j=jsonIn(t,'items');
   for(const it of (j&&j.items)||[]){const v=it.volumeInfo||{},ids=(v.industryIdentifiers||[]).map(x=>isbnOK(x.identifier)).filter(Boolean);
-   const f={title:strip(v.title),author:(v.authors||[]).slice(0,3).join(', '),year:yearOf(v.publishedDate),pages:num(v.pageCount)||null,isbn:ids.find(x=>x.length===13)||ids[0]||'',
-    publisher:strip(v.publisher||''),genre:genreFrom(v.categories||[]),description:strip(v.description||'').slice(0,400),src:['Google Books'],links:[['Google Books',String(v.infoLink||'').replace(/^http:/,'https:')]]};
-   const same=list.find(x=>normT(x.title)===normT(f.title)&&(!x.author||!f.author||entKey(splitAuthors(x.author)[0])===entKey(splitAuthors(f.author)[0])));
-   if(same){for(const k of ['year','pages','isbn','publisher','genre','description'])if(!same[k]&&f[k])same[k]=f[k];if(!same.year||f.year&&f.year<same.year)same.year=same.year||f.year;same.src.push('Google Books');same.links.push(...f.links)}
-   else list.push(f)}}
+   mergeFound(list,{title:strip(v.title),author:(v.authors||[]).slice(0,3).join(', '),year:yearOf(v.publishedDate),pages:num(v.pageCount)||null,isbn:ids.find(x=>x.length===13)||ids[0]||'',
+    publisher:strip(v.publisher||''),genre:genreFrom(v.categories||[]),description:strip(v.description||'').slice(0,400),src:['Google Books'],links:[['Google Books',String(v.infoLink||'').replace(/^http:/,'https:')]]})}}
+ extra.forEach((x,i)=>{if(x.status==='fulfilled'&&!(audibleFirst&&i===0))for(const f of x.value)mergeFound(list,f)});
  // the fetch tool may hand back page text rather than raw JSON: let Claude read it
  if(!list.length&&texts.join('').trim()&&sampleOK){const s=await claude.use('sample');if(s){
   const p=`These are web search results for books matching "${q}". Extract the books listed. Answer with JSON only: {"books":[{"title":string,"author":string,"year":number,"pages":number,"publisher":string,"isbn":string,"genre":string,"description":string}]} (at most 8; 0 or "" when the text doesn't say).\n\n${texts.join('\n\n').slice(0,14000)}`;
@@ -251,15 +255,17 @@ function openAuthorFromSearch(name,a){
 }
 // fill a book's missing details from the web
 async function netFillBook(){
- const t=$('title').value.trim(),a=$('author').value.trim(),isbn=$('isbn').value.trim();
+ const t=$('title').value.trim(),a=$('author').value.trim(),isbn=$('isbn').value.trim(),kind=$('format').value==='Audiobook'?'audio':$('format').value==='Comic'?'comic':'book';
  if(!t&&!isbnOK(isbn)){$('webMsg').textContent='Type a title or ISBN first.';return}
  $('webMsg').textContent='Looking it up online…';$('netFill').disabled=true;
- try{const list=await netFind(isbnOK(isbn)?'isbn:'+isbnOK(isbn):[t,a].filter(Boolean).join(' '));
+ try{const list=await netFind(isbnOK(isbn)?'isbn:'+isbnOK(isbn):[t,a].filter(Boolean).join(' '),kind);
   const f=list.find(x=>normT(x.title)===normT(t)&&(!a||!x.author||splitAuthors(x.author).some(y=>entKey(y)===entKey(splitAuthors(a)[0]))))||(isbnOK(isbn)?list[0]:null);
   if(!f){$('webMsg').textContent='Couldn’t find a confident match online. Check the title and author.';return}
-  let n=0;for(const [k,v] of [['title',f.title],['author',f.author],['isbn',f.isbn],['year',f.year],['pages',f.pages],['publisher',f.publisher],['genre',f.genre],['notes',f.description]])
-   if(v&&!$(k).value.trim()){$(k).value=String(v);n++}
+  let n=0;for(const [k,v] of [['title',f.title],['author',f.author],['isbn',f.isbn],['year',f.year],['pages',f.pages],['publisher',f.publisher],['genre',f.genre],['notes',f.description],['series',f.series],['seriesN',f.series?f.seriesN:null],['narrator',f.narrator]])
+   if(v!=null&&v!==''&&!$(k).value.trim()){$(k).value=String(v);n++}
   syncProg();if(!editCover)drawCoverPrev();
+  // and the cover, when there isn't one yet
+  if(desk&&assets&&!editCover){const c=await foundCover(f).catch(()=>null);if(c&&await uploadCover(c.blob,$('cvMsg')))n++}
   $('webMsg').textContent=n?`Filled ${n} detail${n>1?'s':''} from ${f.src.join(' + ')}. Check them before saving.`:`Found it on ${f.src.join(' + ')} — nothing missing to fill.`;
  }catch(e){$('webMsg').textContent=netErr(e)}
  finally{$('netFill').disabled=false}
@@ -286,7 +292,7 @@ function findSection(q){
 var libTitles=memoB(function(){const m=new Map();for(const [id,b] of books){const k=normT(b.title);if(!m.has(k))m.set(k,[]);m.get(k).push([id,b])}return m});
 function inLibrary(f){const t=normT(f.title),ak=splitAuthors(f.author).map(entKey);for(const [id,b] of libTitles().get(t)||[])if((!ak.length||splitAuthors(b.author).some(a=>ak.includes(entKey(a)))))return id;return null}
 function renderFound(f,i,set='ai'){
- const have=inLibrary(f),meta=[f.year,f.pages?f.pages+' pages':'',f.publisher,f.genre,f.series?f.series+(f.seriesNumber?' #'+f.seriesNumber:''):'',f.isbn?'ISBN '+f.isbn:''].filter(Boolean).join(' · ');
+ const have=inLibrary(f),meta=[f.year,f.pages?f.pages+' pages':'',f.publisher,f.genre,f.series?f.series+((f.seriesNumber??f.seriesN)!=null?' #'+(f.seriesNumber??f.seriesN):''):'',f.isbn?'ISBN '+f.isbn:''].filter(Boolean).join(' · ');
  const ol=f.isbn?`https://openlibrary.org/isbn/${encodeURIComponent(f.isbn)}`:`https://openlibrary.org/search?q=${encodeURIComponent(f.title+' '+f.author)}`;
  return `<div class="fr" data-f="${i}" data-set="${set}">${coverHTML(f)}<div><div class="t">${esc(f.title)}</div><div class="a">${esc(f.author)}</div>${meta?`<div class="meta">${esc(meta)}</div>`:''}${f.description?`<div class="desc">${esc(f.description)}</div>`:''}
   <div class="meta" style="margin-top:4px">${f.src?`<span class="live">Live · ${esc(f.src.join(' + '))}</span> `:''}${(f.links||[[ 'Open Library',ol]]).filter(([,u])=>/^https:\/\//.test(u)).map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join(' ')}</div></div>

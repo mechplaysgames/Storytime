@@ -81,6 +81,7 @@ async function cdbSearch(c){
  if(!c||!c.series)return [];
  if(!CDB)await cdbInfo();
  const jobs=[];if(CDB&&CDB.metron)jobs.push(cdbSearchMetron(c));if(CDB&&CDB.cv)jobs.push(cdbSearchCV(c));
+ if(c.manga||c.anyKind)jobs.push(mangaSearch(c)); // AniList + MangaDex: no account needed
  const got=await Promise.allSettled(jobs),all=[];let err=null;
  for(const g of got){if(g.status==='fulfilled')all.push(...g.value);else err=err||g.reason}
  if(!all.length&&err)throw err;
@@ -93,6 +94,7 @@ async function cdbDetails(x){
  try{return await cdbDetails1(x)}catch(e){if(x.alt&&!(e&&e.code==='rate'&&x.alt.src===x.src))return await cdbDetails1(x.alt);throw e}}
 async function cdbDetails1(x){
  const out={...x,writers:[],artists:[]};
+ if(x.src==='manga')return {...out,writers:x.writers||[],artists:x.artists||[]}; // already all there
  if(x.src==='cv'){
   const r=(await cdbGet('cv','issue/4000-'+x.id+'/',{field_list:'person_credits,description,name,volume,cover_date,store_date,image'})).results||{};
   for(const p of r.person_credits||[]){const role=String(p.role||'').toLowerCase();if(/writer|plotter|script/.test(role))out.writers.push(p.name);else if(/pencil|artist|inker/.test(role))out.artists.push(p.name)}
@@ -111,7 +113,7 @@ async function cdbImage(url){
  if(!/^https?:\/\//.test(url||''))return null;
  const r=await fetch('/api/fetch?bin=1&url='+encodeURIComponent(url),{headers:{'X-Storytime':'1'}});
  if(!r.ok)return null;const b=await r.blob();return /^image\//.test(b.type)||b.size>2000?b:null}
-const cdbSrcName=s=>s==='cv'?'Comic Vine':'Metron';
+const cdbSrcName=(s,x)=>s==='cv'?'Comic Vine':s==='manga'?(x&&x.srcName||'AniList'):'Metron';
 // what the form gets from a match
 function cdbFields(d){
  return {title:comicTitle({series:d.series,number:d.number,title:d.title}),series:d.series,seriesN:d.number!=null&&/^\d+(\.\d+)?$/.test(d.number)?+d.number:null,
@@ -121,17 +123,17 @@ function cdbFields(d){
 const cdbQueue=[];let cdbRunning=false,cdbPause=0,cdbTimer=0;
 // a big folder of comics is looked up one at a time at the pace the sites ask for; told to slow down,
 // it waits a quarter of an hour and carries on where it stopped
-function cdbAuto(id){if(!cdbOK())return;if(!cdbQueue.includes(id))cdbQueue.push(id);cdbLater(1500)}
+function cdbAuto(id){if(!cdbOK()&&!isManga(books.get(id)))return;if(!cdbQueue.includes(id))cdbQueue.push(id);cdbLater(1500)}
 function cdbLater(ms){clearTimeout(cdbTimer);cdbTimer=setTimeout(()=>{if(!cdbRunning)cdbRun()},Math.max(ms,cdbPause-Date.now()))}
 async function cdbRun(){
- if(cdbRunning||!cdbOK())return;if(Date.now()<cdbPause){cdbLater(0);return}
+ if(cdbRunning||!cdbQueue.length)return;if(Date.now()<cdbPause){cdbLater(0);return}
  cdbRunning=true;let n=0,t='';
  const wait=src=>new Promise(r=>setTimeout(r,src==='metron'?3200:1500)); // both sites ask for an unhurried pace
  const stop=(id,e)=>{if(e.code==='rate'){cdbQueue.unshift(id);cdbPause=Date.now()+15*60000;cdbLater(0)}else cdbQueue.length=0}; // a wrong key: nothing more to try
  try{while(cdbQueue.length){
   await notWhileReading();
   const id=cdbQueue.shift(),b=books.get(id);if(!b||!b.series)continue;
-  let list;try{list=await cdbSearch({series:b.series,number:b.seriesN!=null?String(b.seriesN):null,year:b.year})}catch(e){if(e&&e.code){stop(id,e);break}await wait();continue}
+  let list;try{list=await cdbSearch({series:b.series,number:b.seriesN!=null?String(b.seriesN):null,year:b.year,manga:isManga(b)})}catch(e){if(e&&e.code){stop(id,e);break}await wait();continue}
   const top=list[0],next=list[1];
   // only a clear match: the same series and issue, and no second one just as likely
   if(!top||top.score<8||(next&&next.score>=top.score&&(next.year!==top.year))){await wait(top&&top.src);continue}
@@ -149,7 +151,7 @@ async function cdbRun(){
 
 /* ---- the book form: Look up comic details ---- */
 let cdbPicks=[];
-function cdbFormComic(){return {series:$('series').value.trim(),number:$('seriesN').value.trim()||null,year:+$('year').value||null}}
+function cdbFormComic(){return {series:$('series').value.trim(),number:$('seriesN').value.trim()||null,year:+$('year').value||null,anyKind:true}}
 async function cdbLookForm(){
  const c=cdbFormComic();
  if(!c.series){const p=parseComicName($('title').value);Object.assign(c,{series:p.series||'',number:c.number||p.number||null,year:c.year||p.year||null})}
@@ -172,14 +174,14 @@ async function cdbUse(i){
   syncProg();
   if(d.image){const b=await cdbImage(d.image).catch(()=>null);if(b){await uploadCover(b,$('cvMsg'));n++}}
   $('cdbList').innerHTML='';
-  $('cdbMsg').innerHTML=`Filled in ${n} detail${n===1?'':'s'}. Check them, then save. <a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Details from ${cdbSrcName(x.src)}</a>`;
+  $('cdbMsg').innerHTML=`Filled in ${n} detail${n===1?'':'s'}. Check them, then save. <a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Details from ${cdbSrcName(x.src,x)}</a>`;
  }catch(e){$('cdbMsg').textContent=e&&e.message||'The comic database didn’t answer.'}}
 $('cdbBtn').onclick=cdbLookForm;
 $('cdbList').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)cdbUse(+b.dataset.i)});
 function cdbFormShow(b){
  const comic=$('format').value==='Comic'||(b&&(bookKind(b)==='comic'));
  $('cdbRow').hidden=!(window.__STORYTIME_STANDALONE&&comic&&canEdit&&!whoKid());$('cdbMsg').textContent='';$('cdbList').innerHTML='';
- $('cdbSetup').hidden=cdbOK();$('cdbBtn').hidden=!cdbOK()}
+ $('cdbSetup').hidden=cdbOK()}  // manga look-ups work without an account, so the button is always there
 $('format').addEventListener('change',()=>cdbFormShow(editing&&books.get(editing)));
 $('cdbSetup').onclick=()=>openCdb();
 
@@ -188,7 +190,7 @@ async function openCdb(){$('moreMenu').open=false;await cdbInfo();drawCdb();$('c
 function drawCdb(){const c=CDB||{};$('cdbCv').value='';$('cdbCv').placeholder=c.cv?'Saved. Leave empty to keep it.':'';
  $('cdbMu').value=c.metronUser||'';$('cdbMp').value='';$('cdbMp').placeholder=c.metron?'Saved. Leave empty to keep it.':'';
  $('cdbState').textContent=c.cv&&c.metron?'Comic Vine and Metron are set up.':c.cv?'Comic Vine is set up.':c.metron?'Metron is set up.':'Neither is set up yet.';
- $('cdbClearCv').hidden=!c.cv;$('cdbClearM').hidden=!c.metron;$('cdbDlgMsg').textContent=''}
+ $('cdbClearCv').hidden=!c.cv;$('cdbClearM').hidden=!c.metron;$('cdbDlgMsg').textContent='';drawHc()}
 async function cdbSave(body,msg){$('cdbDlgMsg').textContent='Saving…';
  try{const r=await fetch('/api/comicdb',{method:'POST',headers:{'X-Storytime':'1','Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));
   if(!r.ok){$('cdbDlgMsg').textContent=j.error||'That didn’t work.';return false}
@@ -198,6 +200,7 @@ $('cdbForm').addEventListener('submit',async e=>{e.preventDefault();const b={};
  if($('cdbCv').value.trim())b.cv=$('cdbCv').value.trim();
  if($('cdbMu').value.trim()!==(CDB&&CDB.metronUser||'')||$('cdbMp').value)b.metronUser=$('cdbMu').value.trim();
  if($('cdbMp').value)b.metronPass=$('cdbMp').value;
+ if($('hcKey').value.trim())b.hardcover=$('hcKey').value.trim();
  if(b.metronUser&&!b.metronPass&&!(CDB&&CDB.metron)){$('cdbDlgMsg').textContent='Add your Metron password too.';$('cdbMp').focus();return}
  if(!Object.keys(b).length){$('cdbDlgMsg').textContent='Nothing to save.';return}
  if(await cdbSave(b,'Saved.'))cdbTest()});
@@ -205,6 +208,7 @@ async function cdbTest(){
  const c=CDB||{},res=[];
  if(c.cv){try{await cdbGet('cv','search/',{query:'Saga',resources:'volume',limit:'1',field_list:'id'});res.push('Comic Vine works.')}catch(e){res.push(e.message)}}
  if(c.metron){try{await cdbGet('metron','series/',{name:'Saga'});res.push('Metron works.')}catch(e){res.push(e.message)}}
+ if(c.hardcover){try{await bookSourceGet('hardcover','Dune');res.push('Hardcover works.')}catch(e){res.push(e.message)}}
  if(res.length)$('cdbDlgMsg').innerHTML=res.map(r=>`<span>${esc(r)}</span>`).join(' ')}
 $('cdbClearCv').onclick=()=>cdbSave({cv:''},'Removed the Comic Vine key.');
 $('cdbClearM').onclick=()=>cdbSave({metronUser:''},'Removed the Metron account.');

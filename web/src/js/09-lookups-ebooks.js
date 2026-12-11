@@ -310,7 +310,7 @@ async function readCbz(buf){
    // the page the tagger marked as the front cover
    const fc=byLocal(x,'Page').find(e=>/frontcover/i.test(e.getAttribute('Type')||''));if(fc&&pages[+fc.getAttribute('Image')])out.coverPage=pages[+fc.getAttribute('Image')];
    out.author=g('Writer');out.publisher=g('Publisher');out.year=g('Year');out.genre=g('Genre').split(',')[0].trim();out.notes=g('Summary').slice(0,2000);
-   if(Number(g('PageCount'))>0)out.pages=Number(g('PageCount'))}catch(e){}}
+   if(Number(g('PageCount'))>0)out.pages=Number(g('PageCount'));if(/^yes/i.test(g('Manga')))out.manga=true}catch(e){}}
  // otherwise the first page, unless it's a small credits or scanner page in front of the real cover
  let cp=out.coverPage;
  if(!cp){cp=pages[0];const sz=pages.slice(0,12).map(k=>(z.files.get(k)||{}).usize||0),mid=[...sz].sort((a,b)=>a-b)[sz.length>>1];
@@ -418,6 +418,8 @@ async function readEbook(file){
   const c={...p};for(const k of ['series','number','volume','title','year'])if(ci[k]!=null&&ci[k]!=='')c[k]=ci[k];
   if(c.series){m.title=comicTitle(c);m.series=c.series+(c.number!=null?' #'+c.number:c.volume?' #'+c.volume:'')}
   if(!m.year&&c.year)m.year=c.year;delete m.comic;
+  // manga: marked so in ComicInfo.xml, or kept in a folder called Manga (looked up on AniList and MangaDex)
+  if(m.manga||/(^|\/)manga(\/|$)/i.test(relPath(file)))m.tags=['manga'];
  }
  const fn=fromFilename(stripName(file.name.replace(/\.[a-z0-9]+$/i,''))+(file.name.match(/\.[a-z0-9]+$/i)||[''])[0]);
  for(const k of ['title','author','publisher','notes','series','description'])if(typeof m[k]==='string')m[k]=stripName(m[k]);
@@ -426,7 +428,7 @@ async function readEbook(file){
  if(m.series&&!m.notes)m.notes='Series: '+m.series;else if(m.series)m.notes='Series: '+m.series+'\n'+m.notes;
  return m;
 }
-const EB_FIELDS=['title','author','isbn','year','pages','publisher','genre','notes'];
+const EB_FIELDS=['title','author','isbn','year','pages','publisher','genre','notes','narrator'];
 // one file into the open book form: fills empty fields (all fields for a brand-new book)
 async function ebookIntoForm(file){
  $('webMsg').textContent='Reading '+file.name+'…';
@@ -464,7 +466,7 @@ async function addReadable(files){
   let file=null;try{file=await uploadBookFile(f)}catch(e){errs.push(`${f.name} (${e&&e.message||'couldn’t be kept'})`);why.push(`${fileDesc(f)}: keeping it: ${errText(e)}`);continue}
   if(hit){const [id,b]=hit;await put(id,clean({...b,file,pos:null,format:b.format||(au?'Audiobook':'E-book'),...(au&&m.mins&&!b.mins?{mode:'time',mins:m.mins}:{})}));done.push({id,title:b.title,attached:true,name:f.origName||f.name,au});continue}
   let cover='';if(m.cover&&assets){try{cover=(await assets.upload(await toCoverBlob(m.cover),{type:'image/jpeg'})).id}catch(e){}}
-  const id=newId();await put(id,clean({...Object.fromEntries(EB_FIELDS.map(k=>[k,m[k]])),...(au?{format:'Audiobook',mode:'time',mins:m.mins||null}:{format:m.kind==='comic'?'Comic':'E-book'}),status:'unread',cover,file}));done.push({id,title:m.title,added:true,name:f.origName||f.name,au});
+  const id=newId();await put(id,clean({...Object.fromEntries(EB_FIELDS.map(k=>[k,m[k]])),...(au?{format:'Audiobook',mode:'time',mins:m.mins||null}:{format:m.kind==='comic'?'Comic':'E-book'}),...(m.tags?{tags:m.tags}:{}),status:'unread',cover,file}));done.push({id,title:m.title,added:true,name:f.origName||f.name,au});
   if(m.kind==='comic')cdbAuto(id);
   if(col&&!bulk)await new Promise(r=>setTimeout(r,150));
  }

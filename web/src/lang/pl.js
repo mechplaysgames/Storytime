@@ -686,7 +686,21 @@ strings:{
 "CBR and CB7 comics can be added like CBZ ones, page turns are smoother, and two-page spreads land right.":"Komiksy CBR i CB7 dodaje się jak CBZ, strony przewracają się płynniej, a rozkładówki trafiają na miejsce.",
 "Read a series straight through: the next issue opens when you finish one, and Comics shows what’s up next.":"Czytaj serię jednym ciągiem: po skończeniu zeszytu otwiera się następny, a Komiksy pokazują, co dalej.",
 "EPUBs from download sites like OceanofPDF have the site’s link taken out of every chapter.":"Z EPUB-ów ze stron do pobierania, takich jak OceanofPDF, usuwany jest link strony z każdego rozdziału.",
-"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"Naprawiono: Storytime mógł się zawieszać podczas czytania komiksu lub po chwili bezczynności."
+"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"Naprawiono: Storytime mógł się zawieszać podczas czytania komiksu lub po chwili bezczynności.",
+// ── More book sources
+"A book-tracking site that knows series and their order, genres and moods. Sign in, then copy your API token from the API page.":"Serwis do śledzenia lektur, który zna serie i ich kolejność, gatunki i nastroje. Zaloguj się, a potem skopiuj token API ze strony API.",
+"API token":"Token API",
+"Book & comic databases":"Bazy książek i komiksów",
+"Get a Hardcover API token":"Pobierz token API Hardcover",
+"More places to look up details and covers":"Więcej miejsc do szukania szczegółów i okładek",
+"Narrator":"Lektor",
+"Remove the token":"Usuń token",
+"Storytime looks books up on Open Library, Google Books, Apple Books and, for audiobooks, Audible, and manga on AniList and MangaDex, with no account needed. The databases below are free too, but each needs your own account. Storytime keeps the keys and passwords on this computer only.":"Storytime szuka książek w Open Library, Google Books, Apple Books, a audiobooków w Audible, mang zaś w AniList i MangaDex, bez zakładania konta. Bazy poniżej też są darmowe, ale każda wymaga własnego konta. Storytime przechowuje klucze i hasła tylko na tym komputerze.",
+"Hardcover didn’t accept the API token. Get a new one at hardcover.app/account/api.":"Hardcover nie przyjął tokenu API. Pobierz nowy na hardcover.app/account/api.",
+"Too many lookups for now. Try again in a minute.":"Na razie za dużo wyszukiwań. Spróbuj ponownie za minutę.",
+"The book database didn’t answer.":"Baza książek nie odpowiedziała.",
+"Removed the Hardcover token.":"Usunięto token Hardcover.",
+"Hardcover works.":"Hardcover działa."
 },
 patterns:{
 "{n}nd read":"{}. czytanie","{n}rd read":"{}. czytanie","{n}th read":"{}. czytanie","{n}st read":"{}. czytanie","right on pace · {n} to go":"zgodnie z tempem · zostało {}","{n} short":"brakuje {}","Reading goal for {n}:":"Cel czytelniczy na {}:","Books to read in {n}":"Książki do przeczytania w {}",

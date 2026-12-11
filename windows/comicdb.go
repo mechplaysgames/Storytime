@@ -23,6 +23,7 @@ var (
 		CV string `json:"cv"`
 		MU string `json:"mu"`
 		MP string `json:"mp"`
+		HC string `json:"hc"` // Hardcover (books): the person's own API token
 	}
 	comicCache = map[string]comicHit{} // the same question within an hour isn't asked again
 	cvPath     = regexp.MustCompile(`^(search|volumes|issues|issue/4000-\d+|volume/4050-\d+)/$`)
@@ -59,7 +60,7 @@ func metronBase() string {
 }
 
 func comicInfo() map[string]any { // call with comicMu held
-	return map[string]any{"cv": comicCreds.CV != "", "metron": comicCreds.MU != "" && comicCreds.MP != "", "metronUser": comicCreds.MU}
+	return map[string]any{"cv": comicCreds.CV != "", "metron": comicCreds.MU != "" && comicCreds.MP != "", "metronUser": comicCreds.MU, "hardcover": comicCreds.HC != ""}
 }
 
 func comicDBGet(w http.ResponseWriter, r *http.Request) {
@@ -92,6 +93,17 @@ func comicDBSet(w http.ResponseWriter, r *http.Request) {
 		if comicCreds.MU == "" {
 			comicCreds.MP = ""
 		}
+	}
+	if _, ok := req["hardcover"]; ok {
+		k := str("hardcover")
+		if len(k) > 7 && strings.EqualFold(k[:7], "bearer ") {
+			k = strings.TrimSpace(k[7:])
+		}
+		if k != "" && (len(k) > 4000 || !hcKeyRe.MatchString(k)) {
+			jsonOut(w, 400, map[string]any{"error": "That doesn't look like a Hardcover API token. Copy it from hardcover.app/account/api."})
+			return
+		}
+		comicCreds.HC = k
 	}
 	if p, _ := req["metronPass"].(string); p != "" {
 		if len(p) > 200 {

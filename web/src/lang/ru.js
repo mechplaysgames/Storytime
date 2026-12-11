@@ -687,7 +687,21 @@ strings:{
 "CBR and CB7 comics can be added like CBZ ones, page turns are smoother, and two-page spreads land right.":"Комиксы CBR и CB7 добавляются как CBZ, страницы листаются плавнее, а развороты встают на место.",
 "Read a series straight through: the next issue opens when you finish one, and Comics shows what’s up next.":"Читайте серию подряд: после выпуска открывается следующий, а в Комиксах видно, что дальше.",
 "EPUBs from download sites like OceanofPDF have the site’s link taken out of every chapter.":"Из EPUB с сайтов загрузки вроде OceanofPDF убирается ссылка сайта в каждой главе.",
-"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"Исправлено: Storytime мог казаться зависшим при чтении комикса или после простоя."
+"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"Исправлено: Storytime мог казаться зависшим при чтении комикса или после простоя.",
+// ── More book sources
+"A book-tracking site that knows series and their order, genres and moods. Sign in, then copy your API token from the API page.":"Сайт для учёта чтения, который знает серии и их порядок, жанры и настроения. Войдите, затем скопируйте токен API со страницы API.",
+"API token":"Токен API",
+"Book & comic databases":"Базы книг и комиксов",
+"Get a Hardcover API token":"Получить токен API Hardcover",
+"More places to look up details and covers":"Ещё места для поиска сведений и обложек",
+"Narrator":"Чтец",
+"Remove the token":"Удалить токен",
+"Storytime looks books up on Open Library, Google Books, Apple Books and, for audiobooks, Audible, and manga on AniList and MangaDex, with no account needed. The databases below are free too, but each needs your own account. Storytime keeps the keys and passwords on this computer only.":"Storytime ищет книги в Open Library, Google Books, Apple Books, аудиокниги — в Audible, а мангу — в AniList и MangaDex, без учётной записи. Базы ниже тоже бесплатны, но для каждой нужна своя учётная запись. Storytime хранит ключи и пароли только на этом компьютере.",
+"Hardcover didn’t accept the API token. Get a new one at hardcover.app/account/api.":"Hardcover не принял токен API. Получите новый на hardcover.app/account/api.",
+"Too many lookups for now. Try again in a minute.":"Пока слишком много запросов. Попробуйте через минуту.",
+"The book database didn’t answer.":"База книг не ответила.",
+"Removed the Hardcover token.":"Токен Hardcover удалён.",
+"Hardcover works.":"Hardcover работает."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",

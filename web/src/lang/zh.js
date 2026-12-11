@@ -686,7 +686,21 @@ strings:{
 "CBR and CB7 comics can be added like CBZ ones, page turns are smoother, and two-page spreads land right.":"CBR 和 CB7 漫画可以像 CBZ 一样添加，翻页更顺滑，跨页也能正确排好。",
 "Read a series straight through: the next issue opens when you finish one, and Comics shows what’s up next.":"连续读完一个系列：读完一期会自动打开下一期，“漫画”里会显示接下来读什么。",
 "EPUBs from download sites like OceanofPDF have the site’s link taken out of every chapter.":"来自 OceanofPDF 等下载网站的 EPUB，会删去每章里的网站链接。",
-"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"已修复：阅读漫画时或闲置一段时间后，Storytime 可能看起来像卡住了。"
+"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"已修复：阅读漫画时或闲置一段时间后，Storytime 可能看起来像卡住了。",
+// ── More book sources
+"A book-tracking site that knows series and their order, genres and moods. Sign in, then copy your API token from the API page.":"一个记录阅读的网站，了解系列及其顺序、类型和氛围。登录后，从 API 页面复制你的 API 令牌。",
+"API token":"API 令牌",
+"Book & comic databases":"图书和漫画数据库",
+"Get a Hardcover API token":"获取 Hardcover API 令牌",
+"More places to look up details and covers":"更多查找详细信息和封面的地方",
+"Narrator":"朗读者",
+"Remove the token":"删除令牌",
+"Storytime looks books up on Open Library, Google Books, Apple Books and, for audiobooks, Audible, and manga on AniList and MangaDex, with no account needed. The databases below are free too, but each needs your own account. Storytime keeps the keys and passwords on this computer only.":"Storytime 无需账户即可在 Open Library、Google Books、Apple Books 查找图书，有声书在 Audible 查找，漫画在 AniList 和 MangaDex 查找。下面的数据库也免费，但每个都需要你自己的账户。Storytime 只在这台电脑上保存密钥和密码。",
+"Hardcover didn’t accept the API token. Get a new one at hardcover.app/account/api.":"Hardcover 不接受这个 API 令牌。请到 hardcover.app/account/api 获取新的。",
+"Too many lookups for now. Try again in a minute.":"目前查找次数太多。请一分钟后再试。",
+"The book database didn’t answer.":"图书数据库没有回应。",
+"Removed the Hardcover token.":"已删除 Hardcover 令牌。",
+"Hardcover works.":"Hardcover 可以使用。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",

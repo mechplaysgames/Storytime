@@ -686,7 +686,21 @@ strings:{
 "CBR and CB7 comics can be added like CBZ ones, page turns are smoother, and two-page spreads land right.":"CBR·CB7 만화도 CBZ처럼 추가할 수 있고, 페이지 넘김이 부드러워졌으며 양면 페이지도 제대로 놓여요.",
 "Read a series straight through: the next issue opens when you finish one, and Comics shows what’s up next.":"시리즈를 쭉 이어 읽기: 한 권을 다 읽으면 다음 권이 열리고, 만화에서 다음에 읽을 권을 보여 줘요.",
 "EPUBs from download sites like OceanofPDF have the site’s link taken out of every chapter.":"OceanofPDF 같은 다운로드 사이트의 EPUB에서 각 장의 사이트 링크를 지워요.",
-"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"수정: 만화를 읽거나 한동안 그대로 두었을 때 Storytime이 멈춘 것처럼 보일 수 있던 문제."
+"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"수정: 만화를 읽거나 한동안 그대로 두었을 때 Storytime이 멈춘 것처럼 보일 수 있던 문제.",
+// ── More book sources
+"A book-tracking site that knows series and their order, genres and moods. Sign in, then copy your API token from the API page.":"시리즈와 순서, 장르, 분위기를 잘 아는 독서 기록 사이트예요. 로그인한 다음 API 페이지에서 API 토큰을 복사하세요.",
+"API token":"API 토큰",
+"Book & comic databases":"책·만화 데이터베이스",
+"Get a Hardcover API token":"Hardcover API 토큰 받기",
+"More places to look up details and covers":"정보와 표지를 찾을 곳 더 보기",
+"Narrator":"내레이터",
+"Remove the token":"토큰 지우기",
+"Storytime looks books up on Open Library, Google Books, Apple Books and, for audiobooks, Audible, and manga on AniList and MangaDex, with no account needed. The databases below are free too, but each needs your own account. Storytime keeps the keys and passwords on this computer only.":"Storytime은 계정 없이 Open Library, Google Books, Apple Books, 오디오북은 Audible, 만화는 AniList와 MangaDex에서 찾아요. 아래 데이터베이스도 무료지만 각각 본인 계정이 필요해요. 키와 비밀번호는 이 컴퓨터에만 저장돼요.",
+"Hardcover didn’t accept the API token. Get a new one at hardcover.app/account/api.":"Hardcover가 API 토큰을 받아들이지 않았어요. hardcover.app/account/api에서 새로 받으세요.",
+"Too many lookups for now. Try again in a minute.":"지금은 검색이 너무 많아요. 1분 뒤에 다시 해 보세요.",
+"The book database didn’t answer.":"책 데이터베이스가 응답하지 않았어요.",
+"Removed the Hardcover token.":"Hardcover 토큰을 지웠어요.",
+"Hardcover works.":"Hardcover가 작동해요."
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",

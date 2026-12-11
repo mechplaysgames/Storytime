@@ -37,6 +37,7 @@ js/13-covers-for-you.js
 js/14-top5-search.js
 js/14b-comic-shelf.js
 js/15-online.js
+js/15b-sources.js
 js/16-desktop.js
 js/17-reader.js
 js/17b-comics.js

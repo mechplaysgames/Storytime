@@ -686,7 +686,21 @@ strings:{
 "CBR and CB7 comics can be added like CBZ ones, page turns are smoother, and two-page spreads land right.":"CBR・CB7のコミックもCBZと同じように追加でき、ページめくりがなめらかになり、見開きも正しく並びます。",
 "Read a series straight through: the next issue opens when you finish one, and Comics shows what’s up next.":"シリーズを続けて読めます。1冊読み終えると次の号が開き、コミックに次に読む号が表示されます。",
 "EPUBs from download sites like OceanofPDF have the site’s link taken out of every chapter.":"OceanofPDFのようなダウンロードサイトのEPUBから、各章のサイトのリンクを取り除きます。",
-"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"修正：コミックを読んでいるときや、しばらく放置したあとにStorytimeが固まったように見えることがありました。"
+"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"修正：コミックを読んでいるときや、しばらく放置したあとにStorytimeが固まったように見えることがありました。",
+// ── More book sources
+"A book-tracking site that knows series and their order, genres and moods. Sign in, then copy your API token from the API page.":"シリーズとその順番、ジャンル、ムードに詳しい読書記録サイトです。サインインして、APIページからAPIトークンをコピーしてください。",
+"API token":"APIトークン",
+"Book & comic databases":"本とコミックのデータベース",
+"Get a Hardcover API token":"HardcoverのAPIトークンを取得",
+"More places to look up details and covers":"詳細や表紙を調べる場所を増やす",
+"Narrator":"ナレーター",
+"Remove the token":"トークンを削除",
+"Storytime looks books up on Open Library, Google Books, Apple Books and, for audiobooks, Audible, and manga on AniList and MangaDex, with no account needed. The databases below are free too, but each needs your own account. Storytime keeps the keys and passwords on this computer only.":"Storytimeは、アカウントなしでOpen Library、Google Books、Apple Books、オーディオブックはAudible、マンガはAniListとMangaDexで調べます。下のデータベースも無料ですが、それぞれご自身のアカウントが必要です。キーとパスワードはこのコンピューターにだけ保存されます。",
+"Hardcover didn’t accept the API token. Get a new one at hardcover.app/account/api.":"HardcoverがAPIトークンを受け付けませんでした。hardcover.app/account/api で新しいものを取得してください。",
+"Too many lookups for now. Try again in a minute.":"今は検索が多すぎます。1分後にもう一度お試しください。",
+"The book database didn’t answer.":"本のデータベースから応答がありませんでした。",
+"Removed the Hardcover token.":"Hardcoverのトークンを削除しました。",
+"Hardcover works.":"Hardcoverは使えます。"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",

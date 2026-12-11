@@ -21,7 +21,7 @@
        <label class="mi" id="ebHead" role="menuitem"><input type="file" id="ebMany" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,.txt,.cbz,.cbr,.cb7,.mp3,.m4b,.m4a,audio/mpeg,audio/mp4,application/epub+zip,application/pdf,application/x-mobipocket-ebook,text/plain" multiple hidden>Add ebook files<small>EPUB, PDF, Kindle</small></label>
        <label class="mi" id="ebDirMi" role="menuitem"><input type="file" id="ebDir" webkitdirectory multiple hidden>Add a folder<small>Every book, comic and audiobook in it</small></label>
        <button type="button" class="mi" id="opdsBtn" role="menuitem" hidden>Free ebook catalogs<small>Project Gutenberg and your own</small></button>
-       <button type="button" class="mi" id="cdbMenu" role="menuitem" hidden>Comic databases<small>Details and covers for comics</small></button>
+       <button type="button" class="mi" id="cdbMenu" role="menuitem" hidden>Book &amp; comic databases<small>More places to look up details and covers</small></button>
        <button type="button" class="mi" id="absBtn" role="menuitem" hidden>Import from Audiobookshelf<small>Audiobooks and listening progress</small></button>
        <button type="button" class="mi" id="kinBtn" role="menuitem">Import highlights<small>From a Kindle or Kobo</small></button>
        <button type="button" class="mi" id="koboBtn" role="menuitem" hidden>Kobo<small>Send books to it, bring your reading back</small></button>
@@ -240,6 +240,7 @@
   <div><label for="pages">Pages</label><input id="pages" type="number" inputmode="numeric"></div>
   <div class="serrow full"><div><label for="series">Series</label><input id="series" autocomplete="off" list="seriesList" placeholder="e.g. The Sun Eater"><datalist id="seriesList"></datalist></div>
    <div><label for="seriesN">Book number</label><input id="seriesN" type="number" inputmode="decimal" min="0" step="0.5" placeholder="1"></div></div>
+  <div id="narrWrap" hidden><label for="narrator">Narrator</label><input id="narrator" autocomplete="off"></div>
   <div><div class="lblrow"><label for="publisher">Publisher</label><button type="button" class="lnk" data-entopen="publishers">Publisher page</button></div><input id="publisher" autocomplete="off" list="pubList"><datalist id="pubList"></datalist></div>
   <div><label for="location">Shelf / location</label><input id="location" placeholder="e.g. Living room, top shelf" autocomplete="off"></div>
   <div><label for="format">Format</label><select id="format"><option>Hardcover</option><option>Paperback</option><option>E-book</option><option>Audiobook</option><option>Comic</option></select></div>
@@ -376,9 +377,13 @@
 </div></div>
 
 <div class="modal" id="cdbDlg" role="dialog" aria-modal="true" aria-labelledby="cdbH"><div class="card cdbcard">
- <h2 id="cdbH">Comic databases</h2>
- <p class="hint">Storytime can look up a comic’s title, writers, publisher, summary and cover by its series and issue number. Both databases are free; each needs your own account. Storytime keeps the key and password on this computer only.</p>
+ <h2 id="cdbH">Book &amp; comic databases</h2>
+ <p class="hint">Storytime looks books up on Open Library, Google Books, Apple Books and, for audiobooks, Audible, and manga on AniList and MangaDex, with no account needed. The databases below are free too, but each needs your own account. Storytime keeps the keys and passwords on this computer only.</p>
  <form id="cdbForm" class="cdbform">
+  <h3>Hardcover</h3>
+  <p class="hint">A book-tracking site that knows series and their order, genres and moods. Sign in, then copy your API token from the API page. <a href="https://hardcover.app/account/api" target="_blank" rel="noopener noreferrer">Get a Hardcover API token</a></p>
+  <label for="hcKey">API token</label><input id="hcKey" type="password" autocomplete="off" spellcheck="false">
+  <button type="button" class="sm" id="hcClear" hidden>Remove the token</button>
   <h3>Comic Vine</h3>
   <p class="hint">The biggest comic database. Sign in, then copy your API key from the API page. <a href="https://comicvine.gamespot.com/api/" target="_blank" rel="noopener noreferrer">Get a Comic Vine API key</a></p>
   <label for="cdbCv">API key</label><input id="cdbCv" type="password" autocomplete="off" spellcheck="false">

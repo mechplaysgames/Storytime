@@ -142,6 +142,74 @@ async def main(url, home):
         n2 = len((await pg.evaluate("""(async()=>{const db=await claude.use('db');const all=await db.collection('books').get();return all.docs.map(x=>x.data()).filter(b=>b.file).map(b=>b.file.type).sort().join(',')})()""")).split(","))
         check(n2 == 2 and os.path.exists(os.path.join(added, "The Lamp (2).epub")), "a book that's already there isn't added twice")
 
+        # ---------- more book sources: each site's answer read right (answers as the sites give them) ----------
+        res = await pg.evaluate(r"""()=>{const o={};
+          const apple={resultCount:1,results:[{artistName:'Andy Weir',genres:['Adventure Sci-Fi','Books','Sci-Fi & Fantasy','Science Fiction'],trackName:'Project Hail Mary',releaseDate:'2021-05-04T07:00:00Z',kind:'ebook',
+            description:'<b>#1 BESTSELLER</b> A lone astronaut must save the earth.',trackViewUrl:'https://books.apple.com/us/book/project-hail-mary/id1526997052?uo=4',
+            artworkUrl100:'https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/13/fb/63/13fb6355/9780593135211.d.jpg/100x100bb.jpg'}]};
+          const a=fromApple(apple)[0];o.apple=[a.title,a.author,a.year,a.isbn,a.cover[0].endsWith('/1200x1200bb.jpg'),/sci/i.test(canonGenre(a.genre)),a.description.startsWith('#1 BESTSELLER'),a.links[0][1]];
+          const aa=fromApple({results:[{wrapperType:'audiobook',artistName:'Andy Weir',collectionName:'Project Hail Mary (Unabridged)',releaseDate:'2021-05-04T07:00:00Z',primaryGenreName:'Sci-Fi & Fantasy',artworkUrl100:'https://x/y/100x100bb.jpg'}]})[0];
+          o.appleAudio=aa.title;
+          const aud={products:[{asin:'1501991558',title:'Howling Dark',subtitle:'Sun Eater, Book 2',language:'english',series:[{asin:'B07F2WWQRB',sequence:'2',title:'Sun Eater'}],narrators:[{name:'Samuel Roukin'}],
+             authors:[{asin:'B07FZX5GSD',name:'Christopher Ruocchio'}],runtime_length_min:1683,release_date:'2020-07-14',publisher_name:'Recorded Books',
+             category_ladders:[{ladder:[{id:'1',name:'Science Fiction & Fantasy'},{id:'2',name:'Science Fiction'}],root:'Genres'}],merchandising_summary:'<p>Hadrian Marlowe sets out.</p>',
+             product_images:{'500':'https://m.media-amazon.com/images/I/51mt._SL500_.jpg','1024':'https://m.media-amazon.com/images/I/81iM._SL1024_.jpg'}},
+            {asin:'B0GR5XY62Z',title:'Howling Dark - L’ululato dell’oscurità',language:'italian',series:[{sequence:'2',title:'The Sun Eater'}],narrators:[{name:'Oliviero Cappellini'}],authors:[{name:'Christopher Ruocchio'}]}]};
+          const d=fromAudible(aud);o.audible=[d.length,d[0].title,d[0].narrator,d[0].series,d[0].seriesN,d[0].mins,d[0].year,d[0].publisher,d[0].cover[0].includes('_SL1024_'),/sci/i.test(canonGenre(d[0].genre)),d[0].description];
+          const hcDoc={title:'Howling Dark',author_names:['Christopher Ruocchio'],release_year:2019,pages:704,isbns:['0756413966','9780756413965'],series_names:['Sun Eater'],
+            featured_series:{position:2,series:{name:'Sun Eater'}},genres:['Science fiction','Fantasy'],moods:['Adventurous','dark','Tense','reflective','sad','emotional'],image:{url:'https://assets.hardcover.app/x.jpg'},slug:'howling-dark',description:'The second book.'};
+          const h=fromHardcover({data:{search:{results:{found:1,hits:[{document:hcDoc}]}}}})[0],h2=fromHardcover({data:{search:{results:JSON.stringify({hits:[{document:hcDoc}]})}}})[0];
+          o.hardcover=[h.title,h.pages,h.isbn,h.series,h.seriesN,h.moods.join(),h.cover[0],h.links[0][1],!!h2&&h2.series];
+          const al={data:{Page:{media:[{id:30002,siteUrl:'https://anilist.co/manga/30002',title:{romaji:'Berserk',english:'Berserk'},volumes:null,genres:['Action','Fantasy'],startDate:{year:1989},
+            coverImage:{extraLarge:'https://s4.anilist.co/c.jpg'},description:'His name is Guts.<br>',staff:{edges:[{role:'Story & Art (vols 1-41)',node:{name:{full:'Kentarou Miura'}}},{role:'Story & Art (vols 41- )',node:{name:{full:'Studio Gaga'}}},
+            {role:'Supervisor (vols 41- )',node:{name:{full:'Kouji Mori'}}},{role:'Translator (English: vols 1-4, 9)',node:{name:{full:'Jason DeAngelis'}}},{role:'Touch-up Art & Lettering (English)',node:{name:{full:'Someone'}}}]}}]}}};
+          const m=fromAniList(al)[0];o.anilist=[m.series,m.writers.join('|'),m.artists.join('|'),m.genre,m.year,m.summary];
+          const md={data:[{id:'801513ba',type:'manga',attributes:{title:{en:'Berserk'},altTitles:[{ja:'ベルセルク'},{'ja-ro':'Beruseruku'}],description:{en:'Guts, a former mercenary.'},year:1989,
+            tags:[{attributes:{name:{en:'Gore'},group:'content'}},{attributes:{name:{en:'Action'},group:'genre'}}]},
+            relationships:[{type:'author',attributes:{name:'Miura Kentarou'}},{type:'artist',attributes:{name:'Miura Kentarou'}},{type:'cover_art',attributes:{fileName:'f1.jpg',volume:'41'}}]}]};
+          const x=fromMangaDex(md)[0];o.mangadex=[x.series,x.names.join('|'),x.writers[0],x.artists[0],x.genre,x.image];
+          o.cover=mangaDexCover({data:[{attributes:{volume:'3',fileName:'ja3.jpg',locale:'ja'}},{attributes:{volume:'3',fileName:'en3.jpg',locale:'en'}},{attributes:{volume:'30',fileName:'x.jpg',locale:'en'}}]},'801513ba','03');
+          // the same book from two places becomes one, the first answer for each detail kept
+          const L=[];mergeFound(L,{title:'Howling Dark',author:'Christopher Ruocchio',isbn:'9780756413965',year:2019,pages:null,src:['Open Library'],links:[]});mergeFound(L,h);mergeFound(L,{...a,title:'Something Else'});
+          o.merged=[L.length,L[0].pages,L[0].series,L[0].seriesN,L[0].src.join('+'),L[0].moods.length];
+          o.manga=[isManga({genre:'',tags:['manga']}),isManga({genre:'Superhero',tags:[]})];
+          return JSON.stringify(o)}""")
+        r = json.loads(res)
+        check(r["apple"] == ["Project Hail Mary", "Andy Weir", 2021, "9780593135211", True, True, True, "https://books.apple.com/us/book/project-hail-mary/id1526997052"], "Apple Books: title, author, year, ISBN from the cover, big cover, genre (%s)" % r["apple"])
+        check(r["appleAudio"] == "Project Hail Mary", "Apple Books audiobooks lose the (Unabridged)")
+        check(r["audible"] == [1, "Howling Dark", "Samuel Roukin", "Sun Eater", 2, 1683, 2020, "Recorded Books", True, True, "Hadrian Marlowe sets out."], "Audible: narrator, series and number, length, the English edition (%s)" % r["audible"])
+        check(r["hardcover"] == ["Howling Dark", 704, "9780756413965", "Sun Eater", 2, "adventurous,dark,tense,reflective,sad", "https://assets.hardcover.app/x.jpg", "https://hardcover.app/books/howling-dark", "Sun Eater"], "Hardcover: series and place, pages, ISBN-13, moods (%s)" % r["hardcover"])
+        check(r["anilist"] == ["Berserk", "Kentarou Miura|Studio Gaga", "Kentarou Miura|Studio Gaga", "Action", 1989, "His name is Guts."], "AniList: writers and artists without translators (%s)" % r["anilist"])
+        check(r["mangadex"] == ["Berserk", "Berserk|Beruseruku", "Miura Kentarou", "Miura Kentarou", "Action", "https://uploads.mangadex.org/covers/801513ba/f1.jpg"], "MangaDex: names, people, genre, cover (%s)" % r["mangadex"])
+        check(r["cover"] == "https://uploads.mangadex.org/covers/801513ba/en3.jpg", "MangaDex: the volume's own (English) cover (%s)" % r["cover"])
+        check(r["merged"] == [2, 704, "Sun Eater", 2, "Open Library+Hardcover", 5], "two finds of one book become one (%s)" % r["merged"])
+        check(r["manga"] == [True, False], "manga is told apart")
+        # the Hardcover token is kept by the app (never in the page), and can be taken away again
+        await pg.evaluate("document.getElementById('cdbMenu').click()")
+        await pg.wait_for_selector("#cdbDlg.on", timeout=10000)
+        for sel in ("#cdbCv", "#cdbMp"):
+            await pg.fill(sel, "")
+        await pg.fill("#hcKey", "Bearer test-token-0123456789abcdefghij")
+        await pg.click("#cdbSave")
+        try:
+            await pg.wait_for_selector("#hcClear:not([hidden])", timeout=15000)
+        except Exception:
+            print("DEBUG", await pg.evaluate("[document.getElementById('cdbDlgMsg').textContent,document.getElementById('cdbDlg').className,document.getElementById('hcKey').value]"))
+            raise
+        check(await pg.evaluate("!document.getElementById('hcClear').hidden&&document.getElementById('hcKey').value===''"), "the Hardcover token is saved and the field cleared")
+        await pg.click("#hcClear")
+        try:
+            await pg.wait_for_selector("#hcClear[hidden]", state="attached", timeout=15000)
+        except Exception:
+            print("DEBUG2", await pg.evaluate("[document.getElementById('cdbDlgMsg').textContent,document.getElementById('hcClear').hidden]"))
+            raise
+        await pg.click("#cdbClose")
+        # a narrator for audiobooks
+        res = await pg.evaluate("""()=>{const f=document.getElementById('format'),w=document.getElementById('narrWrap'),old=f.value;
+          f.value='Audiobook';f.dispatchEvent(new Event('change'));const on=!w.hidden;f.value='Paperback';f.dispatchEvent(new Event('change'));const off=w.hidden;
+          f.value=old;f.dispatchEvent(new Event('change'));return [on,off].join()}""")
+        check(res == "true,true", "the narrator field shows for audiobooks (%s)" % res)
+
         # ---------- download sites' names taken out of EPUBs (OceanofPDF) ----------
         mark = '<div style="text-align: center;"><p><a href="https://oceanofpdf.com"><i>OceanofPDF.com</i></a></p></div>'
         def ocean_epub(title):

@@ -1306,7 +1306,7 @@ a,button,summary,label,.gc,[role=button],[data-id]{-webkit-tap-highlight-color:t
        <label class="mi" id="ebHead" role="menuitem"><input type="file" id="ebMany" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,.txt,.cbz,.cbr,.cb7,.mp3,.m4b,.m4a,audio/mpeg,audio/mp4,application/epub+zip,application/pdf,application/x-mobipocket-ebook,text/plain" multiple hidden>Add ebook files<small>EPUB, PDF, Kindle</small></label>
        <label class="mi" id="ebDirMi" role="menuitem"><input type="file" id="ebDir" webkitdirectory multiple hidden>Add a folder<small>Every book, comic and audiobook in it</small></label>
        <button type="button" class="mi" id="opdsBtn" role="menuitem" hidden>Free ebook catalogs<small>Project Gutenberg and your own</small></button>
-       <button type="button" class="mi" id="cdbMenu" role="menuitem" hidden>Comic databases<small>Details and covers for comics</small></button>
+       <button type="button" class="mi" id="cdbMenu" role="menuitem" hidden>Book &amp; comic databases<small>More places to look up details and covers</small></button>
        <button type="button" class="mi" id="absBtn" role="menuitem" hidden>Import from Audiobookshelf<small>Audiobooks and listening progress</small></button>
        <button type="button" class="mi" id="kinBtn" role="menuitem">Import highlights<small>From a Kindle or Kobo</small></button>
        <button type="button" class="mi" id="koboBtn" role="menuitem" hidden>Kobo<small>Send books to it, bring your reading back</small></button>
@@ -1525,6 +1525,7 @@ a,button,summary,label,.gc,[role=button],[data-id]{-webkit-tap-highlight-color:t
   <div><label for="pages">Pages</label><input id="pages" type="number" inputmode="numeric"></div>
   <div class="serrow full"><div><label for="series">Series</label><input id="series" autocomplete="off" list="seriesList" placeholder="e.g. The Sun Eater"><datalist id="seriesList"></datalist></div>
    <div><label for="seriesN">Book number</label><input id="seriesN" type="number" inputmode="decimal" min="0" step="0.5" placeholder="1"></div></div>
+  <div id="narrWrap" hidden><label for="narrator">Narrator</label><input id="narrator" autocomplete="off"></div>
   <div><div class="lblrow"><label for="publisher">Publisher</label><button type="button" class="lnk" data-entopen="publishers">Publisher page</button></div><input id="publisher" autocomplete="off" list="pubList"><datalist id="pubList"></datalist></div>
   <div><label for="location">Shelf / location</label><input id="location" placeholder="e.g. Living room, top shelf" autocomplete="off"></div>
   <div><label for="format">Format</label><select id="format"><option>Hardcover</option><option>Paperback</option><option>E-book</option><option>Audiobook</option><option>Comic</option></select></div>
@@ -1661,9 +1662,13 @@ a,button,summary,label,.gc,[role=button],[data-id]{-webkit-tap-highlight-color:t
 </div></div>
 
 <div class="modal" id="cdbDlg" role="dialog" aria-modal="true" aria-labelledby="cdbH"><div class="card cdbcard">
- <h2 id="cdbH">Comic databases</h2>
- <p class="hint">Storytime can look up a comic’s title, writers, publisher, summary and cover by its series and issue number. Both databases are free; each needs your own account. Storytime keeps the key and password on this computer only.</p>
+ <h2 id="cdbH">Book &amp; comic databases</h2>
+ <p class="hint">Storytime looks books up on Open Library, Google Books, Apple Books and, for audiobooks, Audible, and manga on AniList and MangaDex, with no account needed. The databases below are free too, but each needs your own account. Storytime keeps the keys and passwords on this computer only.</p>
  <form id="cdbForm" class="cdbform">
+  <h3>Hardcover</h3>
+  <p class="hint">A book-tracking site that knows series and their order, genres and moods. Sign in, then copy your API token from the API page. <a href="https://hardcover.app/account/api" target="_blank" rel="noopener noreferrer">Get a Hardcover API token</a></p>
+  <label for="hcKey">API token</label><input id="hcKey" type="password" autocomplete="off" spellcheck="false">
+  <button type="button" class="sm" id="hcClear" hidden>Remove the token</button>
   <h3>Comic Vine</h3>
   <p class="hint">The biggest comic database. Sign in, then copy your API key from the API page. <a href="https://comicvine.gamespot.com/api/" target="_blank" rel="noopener noreferrer">Get a Comic Vine API key</a></p>
   <label for="cdbCv">API key</label><input id="cdbCv" type="password" autocomplete="off" spellcheck="false">
@@ -2833,7 +2838,21 @@ strings:{
 "CBR and CB7 comics can be added like CBZ ones, page turns are smoother, and two-page spreads land right.":"Los cómics CBR y CB7 se añaden como los CBZ, el paso de página es más suave y las páginas dobles quedan bien.",
 "Read a series straight through: the next issue opens when you finish one, and Comics shows what’s up next.":"Lee una serie de corrido: al terminar un número se abre el siguiente, y Cómics muestra lo que sigue.",
 "EPUBs from download sites like OceanofPDF have the site’s link taken out of every chapter.":"En los EPUB de sitios de descarga como OceanofPDF se quita el enlace del sitio de cada capítulo.",
-"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"Corregido: Storytime podía parecer congelado al leer un cómic o tras un rato sin usarlo."
+"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"Corregido: Storytime podía parecer congelado al leer un cómic o tras un rato sin usarlo.",
+// ── More book sources
+"A book-tracking site that knows series and their order, genres and moods. Sign in, then copy your API token from the API page.":"Un sitio para seguir tus lecturas que conoce las series y su orden, los géneros y los estados de ánimo. Inicia sesión y copia tu token de API desde la página de la API.",
+"API token":"Token de API",
+"Book & comic databases":"Bases de datos de libros y cómics",
+"Get a Hardcover API token":"Obtener un token de API de Hardcover",
+"More places to look up details and covers":"Más sitios donde buscar detalles y portadas",
+"Narrator":"Narrador",
+"Remove the token":"Quitar el token",
+"Storytime looks books up on Open Library, Google Books, Apple Books and, for audiobooks, Audible, and manga on AniList and MangaDex, with no account needed. The databases below are free too, but each needs your own account. Storytime keeps the keys and passwords on this computer only.":"Storytime busca libros en Open Library, Google Books, Apple Books y, para audiolibros, Audible, y manga en AniList y MangaDex, sin necesidad de cuenta. Las bases de datos de abajo también son gratis, pero cada una necesita tu propia cuenta. Storytime guarda las claves y contraseñas solo en este ordenador.",
+"Hardcover didn’t accept the API token. Get a new one at hardcover.app/account/api.":"Hardcover no aceptó el token de API. Consigue uno nuevo en hardcover.app/account/api.",
+"Too many lookups for now. Try again in a minute.":"Demasiadas búsquedas por ahora. Inténtalo de nuevo en un minuto.",
+"The book database didn’t answer.":"La base de datos de libros no respondió.",
+"Removed the Hardcover token.":"Se quitó el token de Hardcover.",
+"Hardcover works.":"Hardcover funciona."
 },
 patterns:{
 "{n}nd read":"{}.ª lectura","{n}rd read":"{}.ª lectura","{n}th read":"{}.ª lectura","{n}st read":"{}.ª lectura","right on pace · {n} to go":"justo a tiempo · faltan {}","{n} short":"faltaron {}","Reading goal for {n}:":"Objetivo de lectura para {}:","Books to read in {n}":"Libros para leer en {}",
@@ -3692,7 +3711,21 @@ strings:{
 "CBR and CB7 comics can be added like CBZ ones, page turns are smoother, and two-page spreads land right.":"Комиксы CBR и CB7 добавляются как CBZ, страницы листаются плавнее, а развороты встают на место.",
 "Read a series straight through: the next issue opens when you finish one, and Comics shows what’s up next.":"Читайте серию подряд: после выпуска открывается следующий, а в Комиксах видно, что дальше.",
 "EPUBs from download sites like OceanofPDF have the site’s link taken out of every chapter.":"Из EPUB с сайтов загрузки вроде OceanofPDF убирается ссылка сайта в каждой главе.",
-"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"Исправлено: Storytime мог казаться зависшим при чтении комикса или после простоя."
+"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"Исправлено: Storytime мог казаться зависшим при чтении комикса или после простоя.",
+// ── More book sources
+"A book-tracking site that knows series and their order, genres and moods. Sign in, then copy your API token from the API page.":"Сайт для учёта чтения, который знает серии и их порядок, жанры и настроения. Войдите, затем скопируйте токен API со страницы API.",
+"API token":"Токен API",
+"Book & comic databases":"Базы книг и комиксов",
+"Get a Hardcover API token":"Получить токен API Hardcover",
+"More places to look up details and covers":"Ещё места для поиска сведений и обложек",
+"Narrator":"Чтец",
+"Remove the token":"Удалить токен",
+"Storytime looks books up on Open Library, Google Books, Apple Books and, for audiobooks, Audible, and manga on AniList and MangaDex, with no account needed. The databases below are free too, but each needs your own account. Storytime keeps the keys and passwords on this computer only.":"Storytime ищет книги в Open Library, Google Books, Apple Books, аудиокниги — в Audible, а мангу — в AniList и MangaDex, без учётной записи. Базы ниже тоже бесплатны, но для каждой нужна своя учётная запись. Storytime хранит ключи и пароли только на этом компьютере.",
+"Hardcover didn’t accept the API token. Get a new one at hardcover.app/account/api.":"Hardcover не принял токен API. Получите новый на hardcover.app/account/api.",
+"Too many lookups for now. Try again in a minute.":"Пока слишком много запросов. Попробуйте через минуту.",
+"The book database didn’t answer.":"База книг не ответила.",
+"Removed the Hardcover token.":"Токен Hardcover удалён.",
+"Hardcover works.":"Hardcover работает."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
@@ -4555,7 +4588,21 @@ strings:{
 "CBR and CB7 comics can be added like CBZ ones, page turns are smoother, and two-page spreads land right.":"Les BD CBR et CB7 s’ajoutent comme les CBZ, les pages tournent plus doucement et les doubles pages tombent juste.",
 "Read a series straight through: the next issue opens when you finish one, and Comics shows what’s up next.":"Lisez une série d’une traite : le numéro suivant s’ouvre quand vous en finissez un, et BD montre la suite.",
 "EPUBs from download sites like OceanofPDF have the site’s link taken out of every chapter.":"Dans les EPUB de sites de téléchargement comme OceanofPDF, le lien du site est retiré de chaque chapitre.",
-"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"Corrigé : Storytime pouvait sembler figé pendant la lecture d’une BD ou après être resté inactif un moment."
+"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"Corrigé : Storytime pouvait sembler figé pendant la lecture d’une BD ou après être resté inactif un moment.",
+// ── More book sources
+"A book-tracking site that knows series and their order, genres and moods. Sign in, then copy your API token from the API page.":"Un site de suivi de lectures qui connaît les séries et leur ordre, les genres et les ambiances. Connectez-vous, puis copiez votre jeton d’API depuis la page API.",
+"API token":"Jeton d’API",
+"Book & comic databases":"Bases de données de livres et de BD",
+"Get a Hardcover API token":"Obtenir un jeton d’API Hardcover",
+"More places to look up details and covers":"D’autres sources pour les détails et les couvertures",
+"Narrator":"Narrateur",
+"Remove the token":"Retirer le jeton",
+"Storytime looks books up on Open Library, Google Books, Apple Books and, for audiobooks, Audible, and manga on AniList and MangaDex, with no account needed. The databases below are free too, but each needs your own account. Storytime keeps the keys and passwords on this computer only.":"Storytime cherche les livres sur Open Library, Google Books, Apple Books et, pour les livres audio, Audible, et les mangas sur AniList et MangaDex, sans compte. Les bases ci-dessous sont gratuites aussi, mais chacune demande votre propre compte. Storytime garde les clés et mots de passe sur cet ordinateur uniquement.",
+"Hardcover didn’t accept the API token. Get a new one at hardcover.app/account/api.":"Hardcover n’a pas accepté le jeton d’API. Obtenez-en un nouveau sur hardcover.app/account/api.",
+"Too many lookups for now. Try again in a minute.":"Trop de recherches pour l’instant. Réessayez dans une minute.",
+"The book database didn’t answer.":"La base de données de livres n’a pas répondu.",
+"Removed the Hardcover token.":"Le jeton Hardcover a été retiré.",
+"Hardcover works.":"Hardcover fonctionne."
 },
 patterns:{
 "{n}nd read":"{}e lecture","{n}rd read":"{}e lecture","{n}th read":"{}e lecture","{n}st read":"{}e lecture","right on pace · {n} to go":"pile dans les temps · encore {}","{n} short":"il en manquait {}","Reading goal for {n}:":"Objectif de lecture pour {} :","Books to read in {n}":"Livres à lire en {}",
@@ -5418,7 +5465,21 @@ strings:{
 "CBR and CB7 comics can be added like CBZ ones, page turns are smoother, and two-page spreads land right.":"CBR- und CB7-Comics lassen sich wie CBZ hinzufügen, das Umblättern ist flüssiger und Doppelseiten sitzen richtig.",
 "Read a series straight through: the next issue opens when you finish one, and Comics shows what’s up next.":"Eine Reihe am Stück lesen: Am Ende eines Hefts öffnet sich das nächste, und Comics zeigt, was als Nächstes kommt.",
 "EPUBs from download sites like OceanofPDF have the site’s link taken out of every chapter.":"Bei EPUBs von Download-Seiten wie OceanofPDF wird der Link der Seite aus jedem Kapitel entfernt.",
-"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"Behoben: Storytime konnte beim Lesen eines Comics oder nach einer Weile ohne Benutzung hängen."
+"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"Behoben: Storytime konnte beim Lesen eines Comics oder nach einer Weile ohne Benutzung hängen.",
+// ── More book sources
+"A book-tracking site that knows series and their order, genres and moods. Sign in, then copy your API token from the API page.":"Eine Seite zum Verfolgen von Büchern, die Reihen und ihre Reihenfolge, Genres und Stimmungen kennt. Melde dich an und kopiere dann dein API-Token von der API-Seite.",
+"API token":"API-Token",
+"Book & comic databases":"Buch- & Comic-Datenbanken",
+"Get a Hardcover API token":"Hardcover-API-Token holen",
+"More places to look up details and covers":"Weitere Quellen für Angaben und Cover",
+"Narrator":"Sprecher",
+"Remove the token":"Token entfernen",
+"Storytime looks books up on Open Library, Google Books, Apple Books and, for audiobooks, Audible, and manga on AniList and MangaDex, with no account needed. The databases below are free too, but each needs your own account. Storytime keeps the keys and passwords on this computer only.":"Storytime schlägt Bücher bei Open Library, Google Books, Apple Books und, für Hörbücher, Audible nach, und Manga bei AniList und MangaDex, ganz ohne Konto. Die Datenbanken unten sind ebenfalls kostenlos, brauchen aber jeweils ein eigenes Konto. Storytime speichert die Schlüssel und Passwörter nur auf diesem Computer.",
+"Hardcover didn’t accept the API token. Get a new one at hardcover.app/account/api.":"Hardcover hat das API-Token nicht angenommen. Hol dir ein neues unter hardcover.app/account/api.",
+"Too many lookups for now. Try again in a minute.":"Gerade zu viele Abfragen. Versuch es in einer Minute noch einmal.",
+"The book database didn’t answer.":"Die Buchdatenbank hat nicht geantwortet.",
+"Removed the Hardcover token.":"Das Hardcover-Token wurde entfernt.",
+"Hardcover works.":"Hardcover funktioniert."
 },
 patterns:{
 "{n}nd read":"{}. Lektüre","{n}rd read":"{}. Lektüre","{n}th read":"{}. Lektüre","{n}st read":"{}. Lektüre","right on pace · {n} to go":"genau im Plan · noch {}","{n} short":"{} zu wenig","Reading goal for {n}:":"Leseziel für {}:","Books to read in {n}":"Bücher, die du {} lesen willst",
@@ -6281,7 +6342,21 @@ strings:{
 "CBR and CB7 comics can be added like CBZ ones, page turns are smoother, and two-page spreads land right.":"Quadrinhos CBR e CB7 entram como os CBZ, as páginas viram com mais suavidade e as páginas duplas ficam certas.",
 "Read a series straight through: the next issue opens when you finish one, and Comics shows what’s up next.":"Leia uma série de uma vez: ao terminar uma edição a próxima abre, e Quadrinhos mostra o que vem a seguir.",
 "EPUBs from download sites like OceanofPDF have the site’s link taken out of every chapter.":"Nos EPUBs de sites de download como o OceanofPDF, o link do site é tirado de cada capítulo.",
-"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"Corrigido: o Storytime podia parecer travado ao ler um quadrinho ou depois de ficar parado um tempo."
+"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"Corrigido: o Storytime podia parecer travado ao ler um quadrinho ou depois de ficar parado um tempo.",
+// ── More book sources
+"A book-tracking site that knows series and their order, genres and moods. Sign in, then copy your API token from the API page.":"Um site para acompanhar leituras que conhece séries e sua ordem, gêneros e climas. Entre na sua conta e copie seu token de API na página da API.",
+"API token":"Token de API",
+"Book & comic databases":"Bancos de dados de livros e quadrinhos",
+"Get a Hardcover API token":"Obter um token de API do Hardcover",
+"More places to look up details and covers":"Mais lugares para buscar detalhes e capas",
+"Narrator":"Narrador",
+"Remove the token":"Remover o token",
+"Storytime looks books up on Open Library, Google Books, Apple Books and, for audiobooks, Audible, and manga on AniList and MangaDex, with no account needed. The databases below are free too, but each needs your own account. Storytime keeps the keys and passwords on this computer only.":"O Storytime busca livros no Open Library, Google Books, Apple Books e, para audiolivros, no Audible, e mangás no AniList e no MangaDex, sem precisar de conta. Os bancos abaixo também são gratuitos, mas cada um pede sua própria conta. O Storytime guarda as chaves e senhas só neste computador.",
+"Hardcover didn’t accept the API token. Get a new one at hardcover.app/account/api.":"O Hardcover não aceitou o token de API. Pegue um novo em hardcover.app/account/api.",
+"Too many lookups for now. Try again in a minute.":"Muitas buscas por agora. Tente de novo em um minuto.",
+"The book database didn’t answer.":"O banco de dados de livros não respondeu.",
+"Removed the Hardcover token.":"O token do Hardcover foi removido.",
+"Hardcover works.":"O Hardcover funciona."
 },
 patterns:{
 "{n}nd read":"{}ª leitura","{n}rd read":"{}ª leitura","{n}th read":"{}ª leitura","{n}st read":"{}ª leitura","right on pace · {n} to go":"no ritmo certo · faltam {}","{n} short":"faltaram {}","Reading goal for {n}:":"Meta de leitura para {}:","Books to read in {n}":"Livros para ler em {}",
@@ -7139,7 +7214,21 @@ strings:{
 "CBR and CB7 comics can be added like CBZ ones, page turns are smoother, and two-page spreads land right.":"I fumetti CBR e CB7 si aggiungono come i CBZ, le pagine girano più fluide e le doppie pagine vanno al posto giusto.",
 "Read a series straight through: the next issue opens when you finish one, and Comics shows what’s up next.":"Leggi una serie tutta d’un fiato: finito un numero si apre il successivo, e Fumetti mostra cosa viene dopo.",
 "EPUBs from download sites like OceanofPDF have the site’s link taken out of every chapter.":"Negli EPUB dei siti di download come OceanofPDF il link del sito viene tolto da ogni capitolo.",
-"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"Risolto: Storytime poteva sembrare bloccato leggendo un fumetto o dopo un po’ di inattività."
+"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"Risolto: Storytime poteva sembrare bloccato leggendo un fumetto o dopo un po’ di inattività.",
+// ── More book sources
+"A book-tracking site that knows series and their order, genres and moods. Sign in, then copy your API token from the API page.":"Un sito per tenere traccia delle letture che conosce le serie e il loro ordine, i generi e le atmosfere. Accedi, poi copia il tuo token API dalla pagina API.",
+"API token":"Token API",
+"Book & comic databases":"Database di libri e fumetti",
+"Get a Hardcover API token":"Ottieni un token API di Hardcover",
+"More places to look up details and covers":"Altri posti dove cercare dettagli e copertine",
+"Narrator":"Narratore",
+"Remove the token":"Rimuovi il token",
+"Storytime looks books up on Open Library, Google Books, Apple Books and, for audiobooks, Audible, and manga on AniList and MangaDex, with no account needed. The databases below are free too, but each needs your own account. Storytime keeps the keys and passwords on this computer only.":"Storytime cerca i libri su Open Library, Google Books, Apple Books e, per gli audiolibri, Audible, e i manga su AniList e MangaDex, senza bisogno di un account. Anche i database qui sotto sono gratuiti, ma ognuno richiede un tuo account. Storytime tiene chiavi e password solo su questo computer.",
+"Hardcover didn’t accept the API token. Get a new one at hardcover.app/account/api.":"Hardcover non ha accettato il token API. Prendine uno nuovo su hardcover.app/account/api.",
+"Too many lookups for now. Try again in a minute.":"Troppe ricerche per ora. Riprova tra un minuto.",
+"The book database didn’t answer.":"Il database dei libri non ha risposto.",
+"Removed the Hardcover token.":"Token di Hardcover rimosso.",
+"Hardcover works.":"Hardcover funziona."
 },
 patterns:{
 "{n}nd read":"{}ª lettura","{n}rd read":"{}ª lettura","{n}th read":"{}ª lettura","{n}st read":"{}ª lettura","right on pace · {n} to go":"in pari col ritmo · ne mancano {}","{n} short":"ne mancano {}","Reading goal for {n}:":"Obiettivo di lettura per il {}:","Books to read in {n}":"Libri da leggere nel {}",
@@ -7997,7 +8086,21 @@ strings:{
 "CBR and CB7 comics can be added like CBZ ones, page turns are smoother, and two-page spreads land right.":"CBR・CB7のコミックもCBZと同じように追加でき、ページめくりがなめらかになり、見開きも正しく並びます。",
 "Read a series straight through: the next issue opens when you finish one, and Comics shows what’s up next.":"シリーズを続けて読めます。1冊読み終えると次の号が開き、コミックに次に読む号が表示されます。",
 "EPUBs from download sites like OceanofPDF have the site’s link taken out of every chapter.":"OceanofPDFのようなダウンロードサイトのEPUBから、各章のサイトのリンクを取り除きます。",
-"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"修正：コミックを読んでいるときや、しばらく放置したあとにStorytimeが固まったように見えることがありました。"
+"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"修正：コミックを読んでいるときや、しばらく放置したあとにStorytimeが固まったように見えることがありました。",
+// ── More book sources
+"A book-tracking site that knows series and their order, genres and moods. Sign in, then copy your API token from the API page.":"シリーズとその順番、ジャンル、ムードに詳しい読書記録サイトです。サインインして、APIページからAPIトークンをコピーしてください。",
+"API token":"APIトークン",
+"Book & comic databases":"本とコミックのデータベース",
+"Get a Hardcover API token":"HardcoverのAPIトークンを取得",
+"More places to look up details and covers":"詳細や表紙を調べる場所を増やす",
+"Narrator":"ナレーター",
+"Remove the token":"トークンを削除",
+"Storytime looks books up on Open Library, Google Books, Apple Books and, for audiobooks, Audible, and manga on AniList and MangaDex, with no account needed. The databases below are free too, but each needs your own account. Storytime keeps the keys and passwords on this computer only.":"Storytimeは、アカウントなしでOpen Library、Google Books、Apple Books、オーディオブックはAudible、マンガはAniListとMangaDexで調べます。下のデータベースも無料ですが、それぞれご自身のアカウントが必要です。キーとパスワードはこのコンピューターにだけ保存されます。",
+"Hardcover didn’t accept the API token. Get a new one at hardcover.app/account/api.":"HardcoverがAPIトークンを受け付けませんでした。hardcover.app/account/api で新しいものを取得してください。",
+"Too many lookups for now. Try again in a minute.":"今は検索が多すぎます。1分後にもう一度お試しください。",
+"The book database didn’t answer.":"本のデータベースから応答がありませんでした。",
+"Removed the Hardcover token.":"Hardcoverのトークンを削除しました。",
+"Hardcover works.":"Hardcoverは使えます。"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",
@@ -8855,7 +8958,21 @@ strings:{
 "CBR and CB7 comics can be added like CBZ ones, page turns are smoother, and two-page spreads land right.":"CBR 和 CB7 漫画可以像 CBZ 一样添加，翻页更顺滑，跨页也能正确排好。",
 "Read a series straight through: the next issue opens when you finish one, and Comics shows what’s up next.":"连续读完一个系列：读完一期会自动打开下一期，“漫画”里会显示接下来读什么。",
 "EPUBs from download sites like OceanofPDF have the site’s link taken out of every chapter.":"来自 OceanofPDF 等下载网站的 EPUB，会删去每章里的网站链接。",
-"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"已修复：阅读漫画时或闲置一段时间后，Storytime 可能看起来像卡住了。"
+"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"已修复：阅读漫画时或闲置一段时间后，Storytime 可能看起来像卡住了。",
+// ── More book sources
+"A book-tracking site that knows series and their order, genres and moods. Sign in, then copy your API token from the API page.":"一个记录阅读的网站，了解系列及其顺序、类型和氛围。登录后，从 API 页面复制你的 API 令牌。",
+"API token":"API 令牌",
+"Book & comic databases":"图书和漫画数据库",
+"Get a Hardcover API token":"获取 Hardcover API 令牌",
+"More places to look up details and covers":"更多查找详细信息和封面的地方",
+"Narrator":"朗读者",
+"Remove the token":"删除令牌",
+"Storytime looks books up on Open Library, Google Books, Apple Books and, for audiobooks, Audible, and manga on AniList and MangaDex, with no account needed. The databases below are free too, but each needs your own account. Storytime keeps the keys and passwords on this computer only.":"Storytime 无需账户即可在 Open Library、Google Books、Apple Books 查找图书，有声书在 Audible 查找，漫画在 AniList 和 MangaDex 查找。下面的数据库也免费，但每个都需要你自己的账户。Storytime 只在这台电脑上保存密钥和密码。",
+"Hardcover didn’t accept the API token. Get a new one at hardcover.app/account/api.":"Hardcover 不接受这个 API 令牌。请到 hardcover.app/account/api 获取新的。",
+"Too many lookups for now. Try again in a minute.":"目前查找次数太多。请一分钟后再试。",
+"The book database didn’t answer.":"图书数据库没有回应。",
+"Removed the Hardcover token.":"已删除 Hardcover 令牌。",
+"Hardcover works.":"Hardcover 可以使用。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",
@@ -9713,7 +9830,21 @@ strings:{
 "CBR and CB7 comics can be added like CBZ ones, page turns are smoother, and two-page spreads land right.":"CBR·CB7 만화도 CBZ처럼 추가할 수 있고, 페이지 넘김이 부드러워졌으며 양면 페이지도 제대로 놓여요.",
 "Read a series straight through: the next issue opens when you finish one, and Comics shows what’s up next.":"시리즈를 쭉 이어 읽기: 한 권을 다 읽으면 다음 권이 열리고, 만화에서 다음에 읽을 권을 보여 줘요.",
 "EPUBs from download sites like OceanofPDF have the site’s link taken out of every chapter.":"OceanofPDF 같은 다운로드 사이트의 EPUB에서 각 장의 사이트 링크를 지워요.",
-"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"수정: 만화를 읽거나 한동안 그대로 두었을 때 Storytime이 멈춘 것처럼 보일 수 있던 문제."
+"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"수정: 만화를 읽거나 한동안 그대로 두었을 때 Storytime이 멈춘 것처럼 보일 수 있던 문제.",
+// ── More book sources
+"A book-tracking site that knows series and their order, genres and moods. Sign in, then copy your API token from the API page.":"시리즈와 순서, 장르, 분위기를 잘 아는 독서 기록 사이트예요. 로그인한 다음 API 페이지에서 API 토큰을 복사하세요.",
+"API token":"API 토큰",
+"Book & comic databases":"책·만화 데이터베이스",
+"Get a Hardcover API token":"Hardcover API 토큰 받기",
+"More places to look up details and covers":"정보와 표지를 찾을 곳 더 보기",
+"Narrator":"내레이터",
+"Remove the token":"토큰 지우기",
+"Storytime looks books up on Open Library, Google Books, Apple Books and, for audiobooks, Audible, and manga on AniList and MangaDex, with no account needed. The databases below are free too, but each needs your own account. Storytime keeps the keys and passwords on this computer only.":"Storytime은 계정 없이 Open Library, Google Books, Apple Books, 오디오북은 Audible, 만화는 AniList와 MangaDex에서 찾아요. 아래 데이터베이스도 무료지만 각각 본인 계정이 필요해요. 키와 비밀번호는 이 컴퓨터에만 저장돼요.",
+"Hardcover didn’t accept the API token. Get a new one at hardcover.app/account/api.":"Hardcover가 API 토큰을 받아들이지 않았어요. hardcover.app/account/api에서 새로 받으세요.",
+"Too many lookups for now. Try again in a minute.":"지금은 검색이 너무 많아요. 1분 뒤에 다시 해 보세요.",
+"The book database didn’t answer.":"책 데이터베이스가 응답하지 않았어요.",
+"Removed the Hardcover token.":"Hardcover 토큰을 지웠어요.",
+"Hardcover works.":"Hardcover가 작동해요."
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",
@@ -10571,7 +10702,21 @@ strings:{
 "CBR and CB7 comics can be added like CBZ ones, page turns are smoother, and two-page spreads land right.":"Komiksy CBR i CB7 dodaje się jak CBZ, strony przewracają się płynniej, a rozkładówki trafiają na miejsce.",
 "Read a series straight through: the next issue opens when you finish one, and Comics shows what’s up next.":"Czytaj serię jednym ciągiem: po skończeniu zeszytu otwiera się następny, a Komiksy pokazują, co dalej.",
 "EPUBs from download sites like OceanofPDF have the site’s link taken out of every chapter.":"Z EPUB-ów ze stron do pobierania, takich jak OceanofPDF, usuwany jest link strony z każdego rozdziału.",
-"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"Naprawiono: Storytime mógł się zawieszać podczas czytania komiksu lub po chwili bezczynności."
+"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"Naprawiono: Storytime mógł się zawieszać podczas czytania komiksu lub po chwili bezczynności.",
+// ── More book sources
+"A book-tracking site that knows series and their order, genres and moods. Sign in, then copy your API token from the API page.":"Serwis do śledzenia lektur, który zna serie i ich kolejność, gatunki i nastroje. Zaloguj się, a potem skopiuj token API ze strony API.",
+"API token":"Token API",
+"Book & comic databases":"Bazy książek i komiksów",
+"Get a Hardcover API token":"Pobierz token API Hardcover",
+"More places to look up details and covers":"Więcej miejsc do szukania szczegółów i okładek",
+"Narrator":"Lektor",
+"Remove the token":"Usuń token",
+"Storytime looks books up on Open Library, Google Books, Apple Books and, for audiobooks, Audible, and manga on AniList and MangaDex, with no account needed. The databases below are free too, but each needs your own account. Storytime keeps the keys and passwords on this computer only.":"Storytime szuka książek w Open Library, Google Books, Apple Books, a audiobooków w Audible, mang zaś w AniList i MangaDex, bez zakładania konta. Bazy poniżej też są darmowe, ale każda wymaga własnego konta. Storytime przechowuje klucze i hasła tylko na tym komputerze.",
+"Hardcover didn’t accept the API token. Get a new one at hardcover.app/account/api.":"Hardcover nie przyjął tokenu API. Pobierz nowy na hardcover.app/account/api.",
+"Too many lookups for now. Try again in a minute.":"Na razie za dużo wyszukiwań. Spróbuj ponownie za minutę.",
+"The book database didn’t answer.":"Baza książek nie odpowiedziała.",
+"Removed the Hardcover token.":"Usunięto token Hardcover.",
+"Hardcover works.":"Hardcover działa."
 },
 patterns:{
 "{n}nd read":"{}. czytanie","{n}rd read":"{}. czytanie","{n}th read":"{}. czytanie","{n}st read":"{}. czytanie","right on pace · {n} to go":"zgodnie z tempem · zostało {}","{n} short":"brakuje {}","Reading goal for {n}:":"Cel czytelniczy na {}:","Books to read in {n}":"Książki do przeczytania w {}",
@@ -11429,7 +11574,21 @@ strings:{
 "CBR and CB7 comics can be added like CBZ ones, page turns are smoother, and two-page spreads land right.":"CBR- en CB7-strips voeg je toe zoals CBZ, bladeren gaat soepeler en dubbele pagina’s staan goed.",
 "Read a series straight through: the next issue opens when you finish one, and Comics shows what’s up next.":"Lees een reeks in één ruk uit: het volgende deel opent als je er een uit hebt, en Strips laat zien wat er volgt.",
 "EPUBs from download sites like OceanofPDF have the site’s link taken out of every chapter.":"Bij EPUB’s van downloadsites zoals OceanofPDF wordt de link van de site uit elk hoofdstuk gehaald.",
-"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"Opgelost: Storytime leek soms vast te lopen tijdens het lezen van een strip of na een tijdje niets doen."
+"Fixed: Storytime could seem to freeze while reading a comic or after being left alone for a while.":"Opgelost: Storytime leek soms vast te lopen tijdens het lezen van een strip of na een tijdje niets doen.",
+// ── More book sources
+"A book-tracking site that knows series and their order, genres and moods. Sign in, then copy your API token from the API page.":"Een site om je boeken bij te houden die reeksen en hun volgorde, genres en sferen kent. Log in en kopieer dan je API-token van de API-pagina.",
+"API token":"API-token",
+"Book & comic databases":"Boeken- & stripdatabases",
+"Get a Hardcover API token":"Een Hardcover-API-token halen",
+"More places to look up details and covers":"Meer plekken om gegevens en covers op te zoeken",
+"Narrator":"Verteller",
+"Remove the token":"Token verwijderen",
+"Storytime looks books up on Open Library, Google Books, Apple Books and, for audiobooks, Audible, and manga on AniList and MangaDex, with no account needed. The databases below are free too, but each needs your own account. Storytime keeps the keys and passwords on this computer only.":"Storytime zoekt boeken op bij Open Library, Google Books, Apple Books en, voor luisterboeken, Audible, en manga bij AniList en MangaDex, zonder account. De databases hieronder zijn ook gratis, maar elk vraagt een eigen account. Storytime bewaart de sleutels en wachtwoorden alleen op deze computer.",
+"Hardcover didn’t accept the API token. Get a new one at hardcover.app/account/api.":"Hardcover accepteerde het API-token niet. Haal een nieuw op hardcover.app/account/api.",
+"Too many lookups for now. Try again in a minute.":"Even te veel zoekopdrachten. Probeer het over een minuut opnieuw.",
+"The book database didn’t answer.":"De boekendatabase gaf geen antwoord.",
+"Removed the Hardcover token.":"Het Hardcover-token is verwijderd.",
+"Hardcover works.":"Hardcover werkt."
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",
@@ -11758,7 +11917,7 @@ function canonGenre(raw,text){
  return g;
 }
 const clean=b=>(b=withSeries(b),{title:String(b.title||'').trim().slice(0,300),author:tidyAuthors(b.author).slice(0,200),isbn:String(b.isbn||'').replace(/[^\dXx]/g,'').slice(0,13),
- genre:canonGenre(b.genre,b.notes),status:STATUS[b.status]?b.status:'unread',year:num(b.year),pages:num(b.pages),pagesEst:num(b.pagesEst),publisher:String(b.publisher||'').trim().slice(0,120),
+ genre:canonGenre(b.genre,b.notes),status:STATUS[b.status]?b.status:'unread',year:num(b.year),pages:num(b.pages),pagesEst:num(b.pagesEst),publisher:String(b.publisher||'').trim().slice(0,120),...(String(b.narrator||'').trim()?{narrator:String(b.narrator).trim().slice(0,200)}:{}),
  series:String(b.series||'').trim().slice(0,120),seriesN:b.series&&b.seriesN!==''&&b.seriesN!=null&&Number.isFinite(Number(b.seriesN))&&Number(b.seriesN)>=0?Math.round(Number(b.seriesN)*10)/10:null,
  tags:cleanTags(b.tags),moods:(Array.isArray(b.moods)?b.moods:String(b.moods||'').split(/[,;]/)).map(x=>String(x).trim().toLowerCase()).filter((x,i,a)=>MOODS.includes(x)&&a.indexOf(x)===i).slice(0,5),pace:PACES.includes(String(b.pace||'').toLowerCase())?String(b.pace).toLowerCase():'',sessions:cleanSessions(b.sessions),
  lentDue:b.status==='lent'&&ISO_D.test(String(b.lentDue||''))?String(b.lentDue):'',
@@ -12328,7 +12487,10 @@ $('serList').addEventListener('click',e=>{const b=e.target.closest('[data-serfin
 /* ---------- editor ---------- */
 $('status').innerHTML=Object.entries(STATUS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 $('fStatus').innerHTML+=Object.entries(STATUS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
-const F=['title','author','isbn','genre','status','year','pages','series','seriesN','publisher','location','format','lentTo','lentDue','notes'];
+const F=['title','author','isbn','genre','status','year','pages','series','seriesN','narrator','publisher','location','format','lentTo','lentDue','notes'];
+// the narrator, for audiobooks (or when one is already filled in)
+function syncNarr(){$('narrWrap').hidden=$('format').value!=='Audiobook'&&!$('narrator').value.trim()}
+$('format').addEventListener('change',syncNarr);
 function drawRate(show){
  const v=show??rating,el=$('rate');
  el.innerHTML=starRow(v);
@@ -12415,7 +12577,7 @@ $('cvPrev').addEventListener('dragover',e=>e.preventDefault());
 $('cvPrev').addEventListener('drop',e=>{e.preventDefault();const f=[...e.dataTransfer.files].find(f=>f.type.startsWith('image/'));if(f&&canEdit)uploadCover(f,$('cvMsg'))});
 function openBook(id){
  editing=id||null;const b=id?books.get(id):{status:'unread',format:'Hardcover'};
- F.forEach(k=>$(k).value=b[k]??'');if(!b.format)$('format').value='Hardcover';
+ F.forEach(k=>$(k).value=b[k]??'');if(!b.format)$('format').value='Hardcover';syncNarr();
  $('genre').value=canonGenre(b.genre,b.notes); // an older free-text genre shows as its place on the list
  $('dStart').value=b.started||'';$('dFin').value=b.status==='read'||b.status==='dnf'?(b.finished||''):'';
  $('dStart').max=$('dFin').max=today();$('dHint').classList.remove('err');
@@ -14146,7 +14308,7 @@ async function readCbz(buf){
    // the page the tagger marked as the front cover
    const fc=byLocal(x,'Page').find(e=>/frontcover/i.test(e.getAttribute('Type')||''));if(fc&&pages[+fc.getAttribute('Image')])out.coverPage=pages[+fc.getAttribute('Image')];
    out.author=g('Writer');out.publisher=g('Publisher');out.year=g('Year');out.genre=g('Genre').split(',')[0].trim();out.notes=g('Summary').slice(0,2000);
-   if(Number(g('PageCount'))>0)out.pages=Number(g('PageCount'))}catch(e){}}
+   if(Number(g('PageCount'))>0)out.pages=Number(g('PageCount'));if(/^yes/i.test(g('Manga')))out.manga=true}catch(e){}}
  // otherwise the first page, unless it's a small credits or scanner page in front of the real cover
  let cp=out.coverPage;
  if(!cp){cp=pages[0];const sz=pages.slice(0,12).map(k=>(z.files.get(k)||{}).usize||0),mid=[...sz].sort((a,b)=>a-b)[sz.length>>1];
@@ -14254,6 +14416,8 @@ async function readEbook(file){
   const c={...p};for(const k of ['series','number','volume','title','year'])if(ci[k]!=null&&ci[k]!=='')c[k]=ci[k];
   if(c.series){m.title=comicTitle(c);m.series=c.series+(c.number!=null?' #'+c.number:c.volume?' #'+c.volume:'')}
   if(!m.year&&c.year)m.year=c.year;delete m.comic;
+  // manga: marked so in ComicInfo.xml, or kept in a folder called Manga (looked up on AniList and MangaDex)
+  if(m.manga||/(^|\/)manga(\/|$)/i.test(relPath(file)))m.tags=['manga'];
  }
  const fn=fromFilename(stripName(file.name.replace(/\.[a-z0-9]+$/i,''))+(file.name.match(/\.[a-z0-9]+$/i)||[''])[0]);
  for(const k of ['title','author','publisher','notes','series','description'])if(typeof m[k]==='string')m[k]=stripName(m[k]);
@@ -14262,7 +14426,7 @@ async function readEbook(file){
  if(m.series&&!m.notes)m.notes='Series: '+m.series;else if(m.series)m.notes='Series: '+m.series+'\n'+m.notes;
  return m;
 }
-const EB_FIELDS=['title','author','isbn','year','pages','publisher','genre','notes'];
+const EB_FIELDS=['title','author','isbn','year','pages','publisher','genre','notes','narrator'];
 // one file into the open book form: fills empty fields (all fields for a brand-new book)
 async function ebookIntoForm(file){
  $('webMsg').textContent='Reading '+file.name+'…';
@@ -14300,7 +14464,7 @@ async function addReadable(files){
   let file=null;try{file=await uploadBookFile(f)}catch(e){errs.push(`${f.name} (${e&&e.message||'couldn’t be kept'})`);why.push(`${fileDesc(f)}: keeping it: ${errText(e)}`);continue}
   if(hit){const [id,b]=hit;await put(id,clean({...b,file,pos:null,format:b.format||(au?'Audiobook':'E-book'),...(au&&m.mins&&!b.mins?{mode:'time',mins:m.mins}:{})}));done.push({id,title:b.title,attached:true,name:f.origName||f.name,au});continue}
   let cover='';if(m.cover&&assets){try{cover=(await assets.upload(await toCoverBlob(m.cover),{type:'image/jpeg'})).id}catch(e){}}
-  const id=newId();await put(id,clean({...Object.fromEntries(EB_FIELDS.map(k=>[k,m[k]])),...(au?{format:'Audiobook',mode:'time',mins:m.mins||null}:{format:m.kind==='comic'?'Comic':'E-book'}),status:'unread',cover,file}));done.push({id,title:m.title,added:true,name:f.origName||f.name,au});
+  const id=newId();await put(id,clean({...Object.fromEntries(EB_FIELDS.map(k=>[k,m[k]])),...(au?{format:'Audiobook',mode:'time',mins:m.mins||null}:{format:m.kind==='comic'?'Comic':'E-book'}),...(m.tags?{tags:m.tags}:{}),status:'unread',cover,file}));done.push({id,title:m.title,added:true,name:f.origName||f.name,au});
   if(m.kind==='comic')cdbAuto(id);
   if(col&&!bulk)await new Promise(r=>setTimeout(r,150));
  }
@@ -14498,6 +14662,7 @@ async function cdbSearch(c){
  if(!c||!c.series)return [];
  if(!CDB)await cdbInfo();
  const jobs=[];if(CDB&&CDB.metron)jobs.push(cdbSearchMetron(c));if(CDB&&CDB.cv)jobs.push(cdbSearchCV(c));
+ if(c.manga||c.anyKind)jobs.push(mangaSearch(c)); // AniList + MangaDex: no account needed
  const got=await Promise.allSettled(jobs),all=[];let err=null;
  for(const g of got){if(g.status==='fulfilled')all.push(...g.value);else err=err||g.reason}
  if(!all.length&&err)throw err;
@@ -14510,6 +14675,7 @@ async function cdbDetails(x){
  try{return await cdbDetails1(x)}catch(e){if(x.alt&&!(e&&e.code==='rate'&&x.alt.src===x.src))return await cdbDetails1(x.alt);throw e}}
 async function cdbDetails1(x){
  const out={...x,writers:[],artists:[]};
+ if(x.src==='manga')return {...out,writers:x.writers||[],artists:x.artists||[]}; // already all there
  if(x.src==='cv'){
   const r=(await cdbGet('cv','issue/4000-'+x.id+'/',{field_list:'person_credits,description,name,volume,cover_date,store_date,image'})).results||{};
   for(const p of r.person_credits||[]){const role=String(p.role||'').toLowerCase();if(/writer|plotter|script/.test(role))out.writers.push(p.name);else if(/pencil|artist|inker/.test(role))out.artists.push(p.name)}
@@ -14528,7 +14694,7 @@ async function cdbImage(url){
  if(!/^https?:\/\//.test(url||''))return null;
  const r=await fetch('/api/fetch?bin=1&url='+encodeURIComponent(url),{headers:{'X-Storytime':'1'}});
  if(!r.ok)return null;const b=await r.blob();return /^image\//.test(b.type)||b.size>2000?b:null}
-const cdbSrcName=s=>s==='cv'?'Comic Vine':'Metron';
+const cdbSrcName=(s,x)=>s==='cv'?'Comic Vine':s==='manga'?(x&&x.srcName||'AniList'):'Metron';
 // what the form gets from a match
 function cdbFields(d){
  return {title:comicTitle({series:d.series,number:d.number,title:d.title}),series:d.series,seriesN:d.number!=null&&/^\d+(\.\d+)?$/.test(d.number)?+d.number:null,
@@ -14538,17 +14704,17 @@ function cdbFields(d){
 const cdbQueue=[];let cdbRunning=false,cdbPause=0,cdbTimer=0;
 // a big folder of comics is looked up one at a time at the pace the sites ask for; told to slow down,
 // it waits a quarter of an hour and carries on where it stopped
-function cdbAuto(id){if(!cdbOK())return;if(!cdbQueue.includes(id))cdbQueue.push(id);cdbLater(1500)}
+function cdbAuto(id){if(!cdbOK()&&!isManga(books.get(id)))return;if(!cdbQueue.includes(id))cdbQueue.push(id);cdbLater(1500)}
 function cdbLater(ms){clearTimeout(cdbTimer);cdbTimer=setTimeout(()=>{if(!cdbRunning)cdbRun()},Math.max(ms,cdbPause-Date.now()))}
 async function cdbRun(){
- if(cdbRunning||!cdbOK())return;if(Date.now()<cdbPause){cdbLater(0);return}
+ if(cdbRunning||!cdbQueue.length)return;if(Date.now()<cdbPause){cdbLater(0);return}
  cdbRunning=true;let n=0,t='';
  const wait=src=>new Promise(r=>setTimeout(r,src==='metron'?3200:1500)); // both sites ask for an unhurried pace
  const stop=(id,e)=>{if(e.code==='rate'){cdbQueue.unshift(id);cdbPause=Date.now()+15*60000;cdbLater(0)}else cdbQueue.length=0}; // a wrong key: nothing more to try
  try{while(cdbQueue.length){
   await notWhileReading();
   const id=cdbQueue.shift(),b=books.get(id);if(!b||!b.series)continue;
-  let list;try{list=await cdbSearch({series:b.series,number:b.seriesN!=null?String(b.seriesN):null,year:b.year})}catch(e){if(e&&e.code){stop(id,e);break}await wait();continue}
+  let list;try{list=await cdbSearch({series:b.series,number:b.seriesN!=null?String(b.seriesN):null,year:b.year,manga:isManga(b)})}catch(e){if(e&&e.code){stop(id,e);break}await wait();continue}
   const top=list[0],next=list[1];
   // only a clear match: the same series and issue, and no second one just as likely
   if(!top||top.score<8||(next&&next.score>=top.score&&(next.year!==top.year))){await wait(top&&top.src);continue}
@@ -14566,7 +14732,7 @@ async function cdbRun(){
 
 /* ---- the book form: Look up comic details ---- */
 let cdbPicks=[];
-function cdbFormComic(){return {series:$('series').value.trim(),number:$('seriesN').value.trim()||null,year:+$('year').value||null}}
+function cdbFormComic(){return {series:$('series').value.trim(),number:$('seriesN').value.trim()||null,year:+$('year').value||null,anyKind:true}}
 async function cdbLookForm(){
  const c=cdbFormComic();
  if(!c.series){const p=parseComicName($('title').value);Object.assign(c,{series:p.series||'',number:c.number||p.number||null,year:c.year||p.year||null})}
@@ -14589,14 +14755,14 @@ async function cdbUse(i){
   syncProg();
   if(d.image){const b=await cdbImage(d.image).catch(()=>null);if(b){await uploadCover(b,$('cvMsg'));n++}}
   $('cdbList').innerHTML='';
-  $('cdbMsg').innerHTML=`Filled in ${n} detail${n===1?'':'s'}. Check them, then save. <a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Details from ${cdbSrcName(x.src)}</a>`;
+  $('cdbMsg').innerHTML=`Filled in ${n} detail${n===1?'':'s'}. Check them, then save. <a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Details from ${cdbSrcName(x.src,x)}</a>`;
  }catch(e){$('cdbMsg').textContent=e&&e.message||'The comic database didn’t answer.'}}
 $('cdbBtn').onclick=cdbLookForm;
 $('cdbList').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)cdbUse(+b.dataset.i)});
 function cdbFormShow(b){
  const comic=$('format').value==='Comic'||(b&&(bookKind(b)==='comic'));
  $('cdbRow').hidden=!(window.__STORYTIME_STANDALONE&&comic&&canEdit&&!whoKid());$('cdbMsg').textContent='';$('cdbList').innerHTML='';
- $('cdbSetup').hidden=cdbOK();$('cdbBtn').hidden=!cdbOK()}
+ $('cdbSetup').hidden=cdbOK()}  // manga look-ups work without an account, so the button is always there
 $('format').addEventListener('change',()=>cdbFormShow(editing&&books.get(editing)));
 $('cdbSetup').onclick=()=>openCdb();
 
@@ -14605,7 +14771,7 @@ async function openCdb(){$('moreMenu').open=false;await cdbInfo();drawCdb();$('c
 function drawCdb(){const c=CDB||{};$('cdbCv').value='';$('cdbCv').placeholder=c.cv?'Saved. Leave empty to keep it.':'';
  $('cdbMu').value=c.metronUser||'';$('cdbMp').value='';$('cdbMp').placeholder=c.metron?'Saved. Leave empty to keep it.':'';
  $('cdbState').textContent=c.cv&&c.metron?'Comic Vine and Metron are set up.':c.cv?'Comic Vine is set up.':c.metron?'Metron is set up.':'Neither is set up yet.';
- $('cdbClearCv').hidden=!c.cv;$('cdbClearM').hidden=!c.metron;$('cdbDlgMsg').textContent=''}
+ $('cdbClearCv').hidden=!c.cv;$('cdbClearM').hidden=!c.metron;$('cdbDlgMsg').textContent='';drawHc()}
 async function cdbSave(body,msg){$('cdbDlgMsg').textContent='Saving…';
  try{const r=await fetch('/api/comicdb',{method:'POST',headers:{'X-Storytime':'1','Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));
   if(!r.ok){$('cdbDlgMsg').textContent=j.error||'That didn’t work.';return false}
@@ -14615,6 +14781,7 @@ $('cdbForm').addEventListener('submit',async e=>{e.preventDefault();const b={};
  if($('cdbCv').value.trim())b.cv=$('cdbCv').value.trim();
  if($('cdbMu').value.trim()!==(CDB&&CDB.metronUser||'')||$('cdbMp').value)b.metronUser=$('cdbMu').value.trim();
  if($('cdbMp').value)b.metronPass=$('cdbMp').value;
+ if($('hcKey').value.trim())b.hardcover=$('hcKey').value.trim();
  if(b.metronUser&&!b.metronPass&&!(CDB&&CDB.metron)){$('cdbDlgMsg').textContent='Add your Metron password too.';$('cdbMp').focus();return}
  if(!Object.keys(b).length){$('cdbDlgMsg').textContent='Nothing to save.';return}
  if(await cdbSave(b,'Saved.'))cdbTest()});
@@ -14622,6 +14789,7 @@ async function cdbTest(){
  const c=CDB||{},res=[];
  if(c.cv){try{await cdbGet('cv','search/',{query:'Saga',resources:'volume',limit:'1',field_list:'id'});res.push('Comic Vine works.')}catch(e){res.push(e.message)}}
  if(c.metron){try{await cdbGet('metron','series/',{name:'Saga'});res.push('Metron works.')}catch(e){res.push(e.message)}}
+ if(c.hardcover){try{await bookSourceGet('hardcover','Dune');res.push('Hardcover works.')}catch(e){res.push(e.message)}}
  if(res.length)$('cdbDlgMsg').innerHTML=res.map(r=>`<span>${esc(r)}</span>`).join(' ')}
 $('cdbClearCv').onclick=()=>cdbSave({cv:''},'Removed the Comic Vine key.');
 $('cdbClearM').onclick=()=>cdbSave({metronUser:''},'Removed the Metron account.');
@@ -16273,7 +16441,7 @@ function autoMeta(){clearTimeout(metaTimer);metaTimer=setTimeout(runMeta,700)}
 async function lookupMeta(b){
  const isbn=isbnOK(b.isbn||''),a=splitAuthors(b.author)[0]||'';
  if(desk||mcpNS){
-  let list=[];try{list=await netFind(isbn?'isbn:'+isbn:[b.title,a].filter(Boolean).join(' '))}catch(e){if(e&&e.code==='rate_limited'&&!sampleOK)throw e}
+  let list=[];try{list=await netFind(isbn?'isbn:'+isbn:[b.title,a].filter(Boolean).join(' '),bookKind(b))}catch(e){if(e&&e.code==='rate_limited'&&!sampleOK)throw e}
   const f=list.find(x=>normT(x.title)===normT(b.title)&&(!a||!x.author||splitAuthors(x.author).some(y=>entKey(y)===entKey(a))))||(isbn?list[0]:null);
   if(f)return {...f,src:f.src.join(' + ')};
  }
@@ -16296,11 +16464,14 @@ async function runMeta(){
   try{f=await lookupMeta(books.get(id))}catch(e){if(e&&e.code==='rate_limited'){metaTried.delete(id);setTimeout(autoMeta,90e3);break}continue} // other failures: try again next visit
   const b=books.get(id);if(!b||b.meta!=='pending')continue;
   const nb={...b,meta:'done'},got=[];
-  if(f){for(const [k,l] of [['author','author'],['isbn','ISBN'],['year','year'],['pages','pages'],['publisher','publisher'],['genre','genre']])if(f[k]&&!nb[k]){nb[k]=f[k];got.push(l)}}
-  if(desk&&assets&&!nb.cover&&!coverOf(nb)){try{const c=await findCover(nb);if(c){nb.cover=(await assets.upload(await toCoverBlob(c.blob),{type:'image/jpeg'})).id;got.push('cover')}}catch(e){}}
+  if(f){for(const [k,l] of [['author','author'],['isbn','ISBN'],['year','year'],['pages','pages'],['publisher','publisher'],['genre','genre'],['narrator','narrator']])if(f[k]&&!nb[k]){nb[k]=f[k];got.push(l)}
+   if(f.series&&!nb.series){nb.series=f.series;if(f.seriesN!=null&&nb.seriesN==null)nb.seriesN=f.seriesN;got.push('series')}
+   if(f.mins&&!nb.mins&&bookKind(nb)==='audio'){nb.mins=f.mins;got.push('length')}
+   if((f.moods||[]).length&&!(nb.moods||[]).length){nb.moods=f.moods;got.push('moods')}}
+  if(desk&&assets&&!nb.cover&&!coverOf(nb)){try{const c=await foundCover(f)||await findCover(nb);if(c){nb.cover=(await assets.upload(await toCoverBlob(c.blob),{type:'image/jpeg'})).id;got.push('cover')}}catch(e){}}
   try{await put(id,clean(nb))}catch(e){break}
   // the open book card picks the details up in its blank fields
-  if(editing===id&&$('m').classList.contains('on')){for(const k of ['author','isbn','year','pages','publisher','genre'])if(!$(k).value.trim()&&nb[k])$(k).value=nb[k];syncProg()}
+  if(editing===id&&$('m').classList.contains('on')){for(const k of ['author','isbn','year','pages','publisher','genre','series','seriesN','narrator'])if(!$(k).value.trim()&&nb[k])$(k).value=nb[k];syncProg()}
   metaLog.push({t:b.title,n:got.length,src:f&&f.src||''});
   await new Promise(r=>setTimeout(r,db?500:150));
  }}finally{
@@ -16343,26 +16514,27 @@ Answer with JSON only: {"genres":[{"i":number,"genre":string}]}`;
  if(manual||todo.length>2||n)(manual?toast:quietToast)(stop||(n?`Added a genre to ${n} of ${todo.length} book${todo.length>1?'s':''}.`+(done>n?` ${done-n} couldn’t be placed.`:''):'Couldn’t find genres for those books.'));
 }
 $('genreBtn').onclick=()=>fillGenres(true);
-async function netFind(q){
+async function netFind(q,kind){
  const enc=encodeURIComponent(q);
  const olURL=`https://openlibrary.org/search.json?q=${enc}&limit=8&fields=key,title,subtitle,author_name,first_publish_year,number_of_pages_median,isbn,publisher,subject,language`;
  const gbURL=`https://www.googleapis.com/books/v1/volumes?q=${enc}&maxResults=8&printType=books&fields=items(volumeInfo(title,subtitle,authors,publishedDate,pageCount,publisher,categories,description,industryIdentifiers,infoLink))`;
  const obj=`Return the raw JSON response for this book search: ${q}`;
- const [ol,gb]=await Promise.allSettled([webGet(olURL,obj),webGet(gbURL,obj)]);
- if(ol.status==='rejected'&&gb.status==='rejected')throw ol.reason;
+ // Apple Books, Hardcover and (for audiobooks, asked first) Audible, alongside: see 15b-sources.js
+ const more=moreSources(q,kind),audibleFirst=kind==='audio'&&more.length>0;
+ const [ol,gb,...extra]=await Promise.allSettled([webGet(olURL,obj),webGet(gbURL,obj),...more]);
+ if(ol.status==='rejected'&&gb.status==='rejected'&&!extra.some(x=>x.status==='fulfilled'&&x.value.length))throw ol.reason;
  const list=[],texts=[];
+ if(audibleFirst&&extra[0].status==='fulfilled')for(const f of extra[0].value)mergeFound(list,f);
  if(ol.status==='fulfilled'){const t=textOf(ol.value);texts.push(t);const j=jsonIn(t,'docs');
   for(const d of (j&&j.docs)||[]){const isbns=(d.isbn||[]).map(isbnOK).filter(Boolean);
-   list.push({title:strip(d.title),author:(d.author_name||[]).slice(0,3).join(', '),year:yr(d.first_publish_year),pages:num(d.number_of_pages_median)||null,
+   mergeFound(list,{title:strip(d.title),author:(d.author_name||[]).slice(0,3).join(', '),year:yr(d.first_publish_year),pages:num(d.number_of_pages_median)||null,
     isbn:isbns.find(x=>x.length===13)||isbns[0]||'',publisher:strip((d.publisher||[])[0]||''),genre:genreFrom((d.subject||[]).slice(0,6)),description:'',
     src:['Open Library'],links:[['Open Library',d.key?'https://openlibrary.org'+d.key:'']]})}}
  if(gb.status==='fulfilled'){const t=textOf(gb.value);texts.push(t);const j=jsonIn(t,'items');
   for(const it of (j&&j.items)||[]){const v=it.volumeInfo||{},ids=(v.industryIdentifiers||[]).map(x=>isbnOK(x.identifier)).filter(Boolean);
-   const f={title:strip(v.title),author:(v.authors||[]).slice(0,3).join(', '),year:yearOf(v.publishedDate),pages:num(v.pageCount)||null,isbn:ids.find(x=>x.length===13)||ids[0]||'',
-    publisher:strip(v.publisher||''),genre:genreFrom(v.categories||[]),description:strip(v.description||'').slice(0,400),src:['Google Books'],links:[['Google Books',String(v.infoLink||'').replace(/^http:/,'https:')]]};
-   const same=list.find(x=>normT(x.title)===normT(f.title)&&(!x.author||!f.author||entKey(splitAuthors(x.author)[0])===entKey(splitAuthors(f.author)[0])));
-   if(same){for(const k of ['year','pages','isbn','publisher','genre','description'])if(!same[k]&&f[k])same[k]=f[k];if(!same.year||f.year&&f.year<same.year)same.year=same.year||f.year;same.src.push('Google Books');same.links.push(...f.links)}
-   else list.push(f)}}
+   mergeFound(list,{title:strip(v.title),author:(v.authors||[]).slice(0,3).join(', '),year:yearOf(v.publishedDate),pages:num(v.pageCount)||null,isbn:ids.find(x=>x.length===13)||ids[0]||'',
+    publisher:strip(v.publisher||''),genre:genreFrom(v.categories||[]),description:strip(v.description||'').slice(0,400),src:['Google Books'],links:[['Google Books',String(v.infoLink||'').replace(/^http:/,'https:')]]})}}
+ extra.forEach((x,i)=>{if(x.status==='fulfilled'&&!(audibleFirst&&i===0))for(const f of x.value)mergeFound(list,f)});
  // the fetch tool may hand back page text rather than raw JSON: let Claude read it
  if(!list.length&&texts.join('').trim()&&sampleOK){const s=await claude.use('sample');if(s){
   const p=`These are web search results for books matching "${q}". Extract the books listed. Answer with JSON only: {"books":[{"title":string,"author":string,"year":number,"pages":number,"publisher":string,"isbn":string,"genre":string,"description":string}]} (at most 8; 0 or "" when the text doesn't say).\n\n${texts.join('\n\n').slice(0,14000)}`;
@@ -16470,15 +16642,17 @@ function openAuthorFromSearch(name,a){
 }
 // fill a book's missing details from the web
 async function netFillBook(){
- const t=$('title').value.trim(),a=$('author').value.trim(),isbn=$('isbn').value.trim();
+ const t=$('title').value.trim(),a=$('author').value.trim(),isbn=$('isbn').value.trim(),kind=$('format').value==='Audiobook'?'audio':$('format').value==='Comic'?'comic':'book';
  if(!t&&!isbnOK(isbn)){$('webMsg').textContent='Type a title or ISBN first.';return}
  $('webMsg').textContent='Looking it up online…';$('netFill').disabled=true;
- try{const list=await netFind(isbnOK(isbn)?'isbn:'+isbnOK(isbn):[t,a].filter(Boolean).join(' '));
+ try{const list=await netFind(isbnOK(isbn)?'isbn:'+isbnOK(isbn):[t,a].filter(Boolean).join(' '),kind);
   const f=list.find(x=>normT(x.title)===normT(t)&&(!a||!x.author||splitAuthors(x.author).some(y=>entKey(y)===entKey(splitAuthors(a)[0]))))||(isbnOK(isbn)?list[0]:null);
   if(!f){$('webMsg').textContent='Couldn’t find a confident match online. Check the title and author.';return}
-  let n=0;for(const [k,v] of [['title',f.title],['author',f.author],['isbn',f.isbn],['year',f.year],['pages',f.pages],['publisher',f.publisher],['genre',f.genre],['notes',f.description]])
-   if(v&&!$(k).value.trim()){$(k).value=String(v);n++}
+  let n=0;for(const [k,v] of [['title',f.title],['author',f.author],['isbn',f.isbn],['year',f.year],['pages',f.pages],['publisher',f.publisher],['genre',f.genre],['notes',f.description],['series',f.series],['seriesN',f.series?f.seriesN:null],['narrator',f.narrator]])
+   if(v!=null&&v!==''&&!$(k).value.trim()){$(k).value=String(v);n++}
   syncProg();if(!editCover)drawCoverPrev();
+  // and the cover, when there isn't one yet
+  if(desk&&assets&&!editCover){const c=await foundCover(f).catch(()=>null);if(c&&await uploadCover(c.blob,$('cvMsg')))n++}
   $('webMsg').textContent=n?`Filled ${n} detail${n>1?'s':''} from ${f.src.join(' + ')}. Check them before saving.`:`Found it on ${f.src.join(' + ')} — nothing missing to fill.`;
  }catch(e){$('webMsg').textContent=netErr(e)}
  finally{$('netFill').disabled=false}
@@ -16505,7 +16679,7 @@ function findSection(q){
 var libTitles=memoB(function(){const m=new Map();for(const [id,b] of books){const k=normT(b.title);if(!m.has(k))m.set(k,[]);m.get(k).push([id,b])}return m});
 function inLibrary(f){const t=normT(f.title),ak=splitAuthors(f.author).map(entKey);for(const [id,b] of libTitles().get(t)||[])if((!ak.length||splitAuthors(b.author).some(a=>ak.includes(entKey(a)))))return id;return null}
 function renderFound(f,i,set='ai'){
- const have=inLibrary(f),meta=[f.year,f.pages?f.pages+' pages':'',f.publisher,f.genre,f.series?f.series+(f.seriesNumber?' #'+f.seriesNumber:''):'',f.isbn?'ISBN '+f.isbn:''].filter(Boolean).join(' · ');
+ const have=inLibrary(f),meta=[f.year,f.pages?f.pages+' pages':'',f.publisher,f.genre,f.series?f.series+((f.seriesNumber??f.seriesN)!=null?' #'+(f.seriesNumber??f.seriesN):''):'',f.isbn?'ISBN '+f.isbn:''].filter(Boolean).join(' · ');
  const ol=f.isbn?`https://openlibrary.org/isbn/${encodeURIComponent(f.isbn)}`:`https://openlibrary.org/search?q=${encodeURIComponent(f.title+' '+f.author)}`;
  return `<div class="fr" data-f="${i}" data-set="${set}">${coverHTML(f)}<div><div class="t">${esc(f.title)}</div><div class="a">${esc(f.author)}</div>${meta?`<div class="meta">${esc(meta)}</div>`:''}${f.description?`<div class="desc">${esc(f.description)}</div>`:''}
   <div class="meta" style="margin-top:4px">${f.src?`<span class="live">Live · ${esc(f.src.join(' + '))}</span> `:''}${(f.links||[[ 'Open Library',ol]]).filter(([,u])=>/^https:\/\//.test(u)).map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join(' ')}</div></div>
@@ -16544,6 +16718,124 @@ Answer from the catalog only. Answer with JSON only: {"answer": string (1-3 sent
  finally{if($('sAsk'))btn.disabled=false}
 }
 
+/* ---------- more places to look a book up ----------
+   Besides Open Library and Google Books, the desktop apps also ask:
+   - Apple Books: big covers, descriptions, genres (no account needed)
+   - Hardcover: series and the book's place in it, pages, genres and moods (with your own free API token,
+     kept on this computer; set it up in More → Book & comic databases)
+   - Audible, for audiobooks: narrator, length, series, publisher and cover (no account needed)
+   - AniList and MangaDex, for manga: writers, artists, genres, a summary, and each volume's own cover
+   Each one only adds what the others didn't have: the first answer for a detail is kept, and nothing you
+   typed is replaced. The parsers below are plain functions of a site's answer, so they can be tested. */
+
+// a site's answer, read into the shape netFind uses
+function fromApple(j){
+ return ((j&&j.results)||[]).filter(r=>r&&(r.trackName||r.collectionName)).map(r=>{
+  const audio=r.wrapperType==='audiobook',art=String(r.artworkUrl100||'');
+  // the cover's file name is often the edition's ISBN
+  const isbn=isbnOK((art.match(/\b97[89]\d{10}\b/)||[''])[0])||'';
+  return {title:strip(String((audio?r.collectionName:r.trackName)||'').replace(/\s*\((un)?abridged\)\s*$/i,'')),author:strip(r.artistName||''),year:yearOf(r.releaseDate),pages:null,isbn,publisher:'',
+   genre:genreFrom(audio?[r.primaryGenreName||'']:(r.genres||[]).filter(g=>g!=='Books')),description:cdbText(r.description).slice(0,400),
+   cover:art?[art.replace(/\/\d+x\d+bb\.(jpg|png)$/i,'/1200x1200bb.jpg')]:[],src:['Apple Books'],links:[['Apple Books',String(r.trackViewUrl||r.collectionViewUrl||'').replace(/\?uo=\d+$/,'')]]}})}
+function fromHardcover(j){
+ let res=j&&j.data&&j.data.search&&j.data.search.results;
+ if(typeof res==='string'){try{res=JSON.parse(res)}catch(e){res=null}}
+ return ((res&&res.hits)||[]).map(h=>h&&h.document).filter(d=>d&&d.title).map(d=>{
+  const fs=d.featured_series&&typeof d.featured_series==='object'?d.featured_series:{};
+  const series=strip((fs.series&&fs.series.name)||(d.series_names||[])[0]||'');
+  const pos=series?Number(fs.position??d.featured_series_position):NaN;
+  const isbns=(d.isbns||[]).map(isbnOK).filter(Boolean);
+  return {title:strip(d.title),author:(d.author_names||[]).slice(0,3).join(', '),year:yearOf(d.release_year),pages:num(d.pages)||null,isbn:isbns.find(x=>x.length===13)||isbns[0]||'',publisher:'',
+   genre:genreFrom(d.genres||[]),description:strip(d.description||'').slice(0,400),series,seriesN:Number.isFinite(pos)&&pos>=0?pos:null,
+   moods:(d.moods||[]).map(m=>String(m).toLowerCase().trim()).filter((m,i,a)=>MOODS.includes(m)&&a.indexOf(m)===i).slice(0,5),
+   cover:d.image&&d.image.url?[d.image.url]:[],src:['Hardcover'],links:[['Hardcover',d.slug?'https://hardcover.app/books/'+d.slug:'']]}})}
+function fromAudible(j){
+ const ps=((j&&j.products)||[]).filter(p=>p&&p.title);
+ // the English edition when there is one (the same book narrated in Italian is a different recording)
+ const en=ps.filter(p=>!p.language||/english/i.test(p.language));
+ return (en.length?en:ps).map(p=>{
+  const s=(p.series||[])[0],n=s?parseFloat(String(s.sequence||'').replace(',','.')):NaN,img=p.product_images||{};
+  const ladders=(p.category_ladders||[]).flatMap(l=>(l.ladder||[]).map(x=>x.name)).filter(Boolean);
+  return {title:strip(p.title),author:(p.authors||[]).map(a=>a.name).filter(Boolean).slice(0,3).join(', '),narrator:(p.narrators||[]).map(a=>a.name).filter(Boolean).slice(0,4).join(', '),
+   year:yearOf(p.release_date||p.issue_date),mins:num(p.runtime_length_min)||null,pages:null,isbn:'',publisher:strip(p.publisher_name||''),genre:genreFrom(ladders),
+   description:cdbText(p.merchandising_summary||p.publisher_summary||'').slice(0,400),series:s?strip(s.title||''):'',seriesN:Number.isFinite(n)&&n>=0?n:null,
+   cover:[img['1024'],img['500']].filter(Boolean),src:['Audible'],links:[['Audible',p.asin?'https://www.audible.com/pd/'+p.asin:'']]}})}
+const mangaWriter=r=>/story|original creator|^original|^creator|author/i.test(r)&&!/translat|letter|touch|assist|edit/i.test(r);
+const mangaArtist=r=>/art|illustrat/i.test(r)&&!/translat|letter|touch|assist|edit|cover/i.test(r);
+function fromAniList(j){
+ return ((j&&j.data&&j.data.Page&&j.data.Page.media)||[]).filter(m=>m&&m.title).map(m=>{
+  const edges=(m.staff&&m.staff.edges)||[],who=t=>[...new Set(edges.filter(e=>t(String(e.role||''))).map(e=>e.node&&e.node.name&&e.node.name.full).filter(Boolean))].slice(0,4);
+  return {src:'anilist',names:[m.title.english,m.title.romaji].filter(Boolean),series:m.title.english||m.title.romaji,writers:who(mangaWriter),artists:who(mangaArtist),
+   genre:(m.genres||[])[0]||'',year:m.startDate&&m.startDate.year||null,volumes:m.volumes||null,summary:cdbText(m.description).slice(0,2000),
+   image:m.coverImage&&(m.coverImage.extraLarge||m.coverImage.large)||'',url:m.siteUrl||''}})}
+function fromMangaDex(j){
+ return ((j&&j.data)||[]).filter(m=>m&&m.id&&m.attributes).map(m=>{
+  const a=m.attributes,rel=m.relationships||[],one=o=>o&&(o.en||Object.values(o)[0])||'';
+  const names=[one(a.title),...(a.altTitles||[]).filter(t=>t&&(t.en||t['ja-ro'])).map(t=>t.en||t['ja-ro'])].filter(Boolean);
+  const people=t=>[...new Set(rel.filter(r=>r.type===t&&r.attributes&&r.attributes.name).map(r=>r.attributes.name))].slice(0,4);
+  const ca=rel.find(r=>r.type==='cover_art'&&r.attributes&&r.attributes.fileName);
+  return {src:'mangadex',id:m.id,names,series:names[0],writers:people('author'),artists:people('artist'),year:a.year||null,
+   genre:((a.tags||[]).find(t=>t.attributes&&t.attributes.group==='genre')||{attributes:{name:{}}}).attributes.name.en||'',
+   summary:cdbText(one(a.description)).slice(0,2000),image:ca?`https://uploads.mangadex.org/covers/${m.id}/${ca.attributes.fileName}`:'',url:'https://mangadex.org/title/'+m.id}})}
+// one volume's cover from MangaDex's list of covers (an English one when there is one)
+function mangaDexCover(j,id,vol){
+ const cs=((j&&j.data)||[]).filter(c=>c&&c.attributes&&c.attributes.fileName&&cdbNum(c.attributes.volume)===cdbNum(vol));
+ const c=cs.find(c=>c.attributes.locale==='en')||cs.find(c=>c.attributes.locale==='ja')||cs[0];
+ return c?`https://uploads.mangadex.org/covers/${id}/${c.attributes.fileName}`:''}
+
+// two finds of the same book become one, the first answer for each detail kept
+const sameFound=(x,f)=>normT(x.title)===normT(f.title)&&(!x.author||!f.author||entKey(splitAuthors(x.author)[0])===entKey(splitAuthors(f.author)[0]));
+function mergeFound(list,f){
+ const same=list.find(x=>sameFound(x,f));
+ if(!same){list.push({...f,src:[...f.src],links:[...(f.links||[])],cover:[...(f.cover||[])]});return}
+ for(const k of ['author','year','pages','isbn','publisher','genre','description','series','seriesN','narrator','mins'])if((same[k]==null||same[k]==='')&&f[k]!=null&&f[k]!=='')same[k]=f[k];
+ if(f.year&&same.year&&f.year<same.year&&!f.narrator)same.year=f.year; // the first edition's year
+ if(!(same.moods||[]).length&&(f.moods||[]).length)same.moods=f.moods;
+ same.cover=[...(same.cover||[]),...(f.cover||[])];if(!same.src.includes(f.src[0]))same.src.push(...f.src);same.links=[...(same.links||[]),...(f.links||[])]}
+
+// the extra sources, asked alongside Open Library and Google Books (in the desktop apps)
+const hcOK=()=>!!(window.__STORYTIME_STANDALONE&&CDB&&CDB.hardcover);
+async function srcJSON(url){const t=textOf(await webGet(url,'Return the raw JSON response.'));try{return JSON.parse(t)}catch(e){return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}}
+async function bookSourceGet(src,q){
+ const r=await fetch(`/api/books/${src}?q=${encodeURIComponent(q)}`,{headers:{'X-Storytime':'1'}});
+ if(r.status===401||r.status===403)throw Object.assign(new Error('Hardcover didn’t accept the API token. Get a new one at hardcover.app/account/api.'),{code:'auth'});
+ if(r.status===429)throw Object.assign(new Error('Too many lookups for now. Try again in a minute.'),{code:'rate'});
+ if(!r.ok)throw new Error('The book database didn’t answer.');
+ return r.json()}
+function moreSources(q,kind){
+ if(!desk)return [];
+ const term=q.replace(/^isbn:/i,''),enc=encodeURIComponent(term),jobs=[];
+ jobs.push(srcJSON(`https://itunes.apple.com/search?term=${enc}&media=${kind==='audio'?'audiobook':'ebook'}&limit=8`).then(fromApple));
+ if(hcOK())jobs.push(bookSourceGet('hardcover',term).then(fromHardcover));
+ if(kind==='audio')jobs.unshift(srcJSON(`https://api.audible.com/1.0/catalog/products?keywords=${enc}&num_results=8&products_sort_by=Relevance&response_groups=contributors,product_attrs,product_desc,media,series,category_ladders&image_sizes=500,1024`).then(fromAudible));
+ return jobs}
+
+// the cover a find came with (the biggest first), downloaded
+async function foundCover(f){if(!f||!desk)return null;for(const u of [...new Set(f.cover||[])].slice(0,3)){const img=await grabImage(u).catch(()=>null);if(img)return {blob:img,src:f.src[0]}}return null}
+
+/* ---- manga: AniList for the series, MangaDex for the series and each volume's cover ---- */
+function isManga(b){return !!b&&[b.genre,...(b.tags||[])].some(t=>/\bmanga\b/i.test(String(t||'')))}
+const mangaName=(x,s)=>x.names.some(n=>normT(n)===normT(s));
+async function mangaSearch(c){
+ if(!c||!c.series||!window.__STORYTIME_STANDALONE)return [];
+ const enc=encodeURIComponent(c.series);
+ const [al,md]=await Promise.allSettled([bookSourceGet('anilist',c.series).then(fromAniList),
+  srcJSON(`https://api.mangadex.org/manga?title=${enc}&limit=5&includes%5B%5D=author&includes%5B%5D=artist&includes%5B%5D=cover_art&order%5Brelevance%5D=desc`).then(fromMangaDex)]);
+ const a=al.status==='fulfilled'?al.value.find(x=>mangaName(x,c.series)):null,m=md.status==='fulfilled'?md.value.find(x=>mangaName(x,c.series)):null;
+ if(!a&&!m){if(al.status==='rejected'&&md.status==='rejected')throw al.reason;return []}
+ let volCover='';
+ if(m&&c.number!=null){try{volCover=mangaDexCover(await srcJSON(`https://api.mangadex.org/cover?manga%5B%5D=${m.id}&volume%5B%5D=${encodeURIComponent(c.number)}&limit=20`),m.id,c.number)}catch(e){}}
+ // the volume is known to exist when MangaDex has its cover, or AniList counts at least that many
+ const has=c.number!=null&&(volCover||(a&&a.volumes&&+c.number<=a.volumes));
+ const base=a||m,other=a&&m?m:null;
+ const pick=k=>(base[k]&&(!Array.isArray(base[k])||base[k].length))?base[k]:other&&other[k]||base[k];
+ return [{src:'manga',id:(a?'al'+a.url:'')+(m?'md'+m.id:''),series:base.series,number:has?cdbNum(c.number):null,title:'',year:pick('year'),seriesYear:pick('year'),publisher:'',
+  summary:pick('summary')||'',writers:pick('writers')||[],artists:pick('artists')||[],genre:pick('genre')||'',image:volCover||(m&&m.image)||(a&&a.image)||'',thumb:volCover||(m&&m.image)||(a&&a.image)||'',
+  url:(a&&a.url)||(m&&m.url)||'',label:base.series+(has?' · Vol. '+cdbNum(c.number):''),srcName:[a?'AniList':'',m?'MangaDex':''].filter(Boolean).join(' + ')}]}
+
+/* ---- Hardcover's token, in the same dialog as the comic databases ---- */
+function drawHc(){const on=!!(CDB&&CDB.hardcover);$('hcKey').value='';$('hcKey').placeholder=on?'Saved. Leave empty to keep it.':'';$('hcClear').hidden=!on}
+$('hcClear').onclick=()=>cdbSave({hardcover:''},'Removed the Hardcover token.');
 /* ---------- desktop app: installable, with its own window, icon, menus and Dock badge ---------- */
 let desk=null;const deskInfo={d:null,state:null,checked:false};
 function instExplain(){
