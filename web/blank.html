@@ -16858,7 +16858,9 @@ async function bookSourceGet(src,q){
  if(!r.ok)throw new Error('The book database didn’t answer.');
  return r.json()}
 function moreSources(q,kind){
- if(!desk)return [];
+ // comics are left to the comic databases (and AniList and MangaDex for manga): a shop's listing of a single
+ // issue runs the writer and artist together as one author
+ if(!desk||kind==='comic')return [];
  const term=q.replace(/^isbn:/i,''),enc=encodeURIComponent(term),jobs=[];
  jobs.push(srcJSON(`https://itunes.apple.com/search?term=${enc}&media=${kind==='audio'?'audiobook':'ebook'}&limit=8`).then(fromApple));
  if(hcOK())jobs.push(bookSourceGet('hardcover',term).then(fromHardcover));
