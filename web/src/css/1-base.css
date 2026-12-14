@@ -667,3 +667,6 @@ button.danger{color:var(--acc)}
 .cserbar #cserNext{margin-left:auto}
 /* the Read button and badges sit over a real cover picture, not under it */
 .gread,.gcount,.gcw>.gpct,.gcw>.gbar,.gcw>.gdone{z-index:2}
+
+/* covers view, big libraries: cards off screen aren't laid out or painted until they're near (each keeps its last size) */
+#bgrid .gc{content-visibility:auto;contain-intrinsic-size:auto 160px auto 300px}

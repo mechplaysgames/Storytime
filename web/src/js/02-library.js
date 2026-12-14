@@ -7,7 +7,7 @@ async function put(id,b){
  if(!b.cover&&isNew){const c=COVERS.get(coverKey(b.title,b.author));if(c&&c.asset)b={...b,cover:c.asset}}
  // a new book gets its missing details looked up in the background
  if(isNew&&canEdit&&b.title&&!b.meta&&!(isbnOK(b.isbn||'')&&b.year&&b.pages&&b.publisher&&b.genre&&(b.cover||!desk)))b={...b,meta:'pending'};
- if(col){await col.doc(id).set(b)} else {books.set(id,b);local.save();render()}
+ if(col){await col.doc(id).set(b)} else {books=new Map(books).set(id,b);local.save();render()}
  if(b.meta==='pending')autoMeta();
  if(b.cover)registerCover(b,'library').catch(()=>{});
 }
@@ -23,7 +23,7 @@ async function registerCover(b,src){
  await coverPut(key,{t:String(b.title).slice(0,300),a:String(b.author||'').slice(0,200),isbn:isbnOK(b.isbn||'')||'',asset:b.cover,src:src||'library',at:new Date().toISOString()});
 }
 async function drop(id){
- if(col){await col.doc(id).delete()} else {books.delete(id);local.save();render()}
+ if(col){await col.doc(id).delete()} else {books=new Map(books);books.delete(id);local.save();render()}
 }
 // the line about saving: problems at the top of the books; the routine "saved" note quietly under them
 function setNotice(t){const n=$('notice'),ok=/^(Saved|Demo:)/.test(t||'');n.textContent=t;n.classList.toggle('ok',ok);
@@ -57,19 +57,44 @@ function goalPace(done,goal,Y){
  const len=Y%4===0?366:365,doy=Math.ceil((Date.now()-new Date(Y,0,1))/864e5),ahead=Math.round(done-goal*doy/len);
  return (ahead>0?`${ahead} ahead of pace`:ahead<0?`${-ahead} behind pace`:'right on pace')+` · ${goal-done} to go`
 }
+// per book, worked out once and kept as long as that book is unchanged (the storage only replaces the books
+// that change, so with a big library almost everything here is reused on each redraw): the row the list
+// is drawn from, the text a search looks in, and what it's sorted by
+const DERIV=new WeakMap(),COLL=new Intl.Collator(I18N.locale).compare;
+function der(id,b){let d=DERIV.get(b);if(!d||d.id!==id){d={id,row:{id,...b},hay:null,kind:null,ser:null,alast:null};DERIV.set(b,d)}return d}
+const hayOf=d=>{if(d.hay==null){const b=d.row;d.hay=[b.title,b.author,b.isbn,b.notes,b.publisher,b.location,b.genre,b.lentTo,b.series,...(b.tags||[]),...(b.moods||[]),b.pace?b.pace+' pace':''].join(' ').toLowerCase()}return d.hay};
+// the books with each status, worked out once per change to the library (rows: don't change them)
+let stIdx=null,stIdxKey=null;
+function statusRows(st){if(stIdxKey!==books){stIdx=new Map();for(const [id,b] of books){const r=der(id,b).row;(stIdx.get(b.status)||stIdx.set(b.status,[]).get(b.status)).push(r)}stIdxKey=books}return stIdx.get(st)||[]}
+const kindOf=d=>d.kind??=bookKind(d.row),serOf=d=>d.ser??=serKey(d.row.series),alastOf=d=>d.alast??=(String(d.row.author||'').split(' ').pop()||'');
 function view(){
  const q=$('q').value.trim().toLowerCase(),fs=$('fStatus').value,fg=$('fGenre').value,ft=$('fTag').value.toLowerCase(),s=$('sort').value;
- let list=[...books.entries()].map(([id,b])=>({id,...b}));
- if(ft)list=list.filter(b=>(b.tags||[]).some(t=>t.toLowerCase()===ft));
- if(q)list=list.filter(b=>[b.title,b.author,b.isbn,b.notes,b.publisher,b.location,b.genre,b.lentTo,b.series,...(b.tags||[]),...(b.moods||[]),b.pace?b.pace+' pace':''].join(' ').toLowerCase().includes(q));
- if(fs)list=list.filter(b=>b.status===fs);
- renderKinds();if(kindOn)list=list.filter(b=>bookKind(b)===libKind);
- if(comicSer&&comicPlace())list=list.filter(b=>b.series&&serKey(b.series)===serKey(comicSer));
- if(fg)list=list.filter(b=>b.genre===fg);
- const by={due:(a,b)=>(!a.lentDue)-(!b.lentDue)||String(a.lentDue).localeCompare(String(b.lentDue))||a.title.localeCompare(b.title),series:(a,b)=>(!a.series)-(!b.series)||serKey(a.series).localeCompare(serKey(b.series))||(a.seriesN??999)-(b.seriesN??999)||a.title.localeCompare(b.title),title:(a,b)=>a.title.localeCompare(b.title),author:(a,b)=>(a.author.split(' ').pop()||'').localeCompare(b.author.split(' ').pop()||'')||a.title.localeCompare(b.title),
-  year:(a,b)=>(b.year||0)-(a.year||0),rating:(a,b)=>(b.rating||-1)-(a.rating||-1)||a.title.localeCompare(b.title),ratingAsc:(a,b)=>(a.rating||9)-(b.rating||9)||a.title.localeCompare(b.title),pages:(a,b)=>(b.pages||0)-(a.pages||0),finished:(a,b)=>String(b.finished||'').localeCompare(String(a.finished||''))||a.title.localeCompare(b.title),added:(a,b)=>String(b.added).localeCompare(String(a.added))};
- return list.sort(by[s]||by.added);
+ renderKinds();
+ const cs=comicSer&&comicPlace()?serKey(comicSer):'';
+ const out=[];
+ // everything in this order already (sorted once per change to the library or the sort), so a search or a
+ // filter only has to pick
+ for(const d of sortedAll(s)){const r=d.row;
+  if(fs&&r.status!==fs)continue;if(fg&&r.genre!==fg)continue;
+  if(ft&&!(r.tags||[]).some(t=>t.toLowerCase()===ft))continue;
+  if(kindOn&&kindOf(d)!==libKind)continue;
+  if(cs&&!(r.series&&serOf(d)===cs))continue;
+  if(q&&!hayOf(d).includes(q))continue;
+  out.push(r)}
+ return out;
 }
+let sortMemo={books:null,s:null,all:null};
+function sortedAll(s){
+ if(sortMemo.books===books&&sortMemo.s===s)return sortMemo.all;
+ const ds=[];for(const [id,b] of books)ds.push(der(id,b));
+ const T=(a,b)=>COLL(a.row.title,b.row.title),S=(x,y)=>(x=String(x??''),y=String(y??''),x<y?-1:x>y?1:0); // (dates: plain order is right and quicker)
+ const by={due:(a,b)=>(!a.row.lentDue)-(!b.row.lentDue)||S(a.row.lentDue,b.row.lentDue)||T(a,b),
+  series:(a,b)=>(!a.row.series)-(!b.row.series)||COLL(serOf(a),serOf(b))||(a.row.seriesN??999)-(b.row.seriesN??999)||T(a,b),title:T,
+  author:(a,b)=>COLL(alastOf(a),alastOf(b))||T(a,b),year:(a,b)=>(b.row.year||0)-(a.row.year||0),
+  rating:(a,b)=>(b.row.rating||-1)-(a.row.rating||-1)||T(a,b),ratingAsc:(a,b)=>(a.row.rating||9)-(b.row.rating||9)||T(a,b),
+  pages:(a,b)=>(b.row.pages||0)-(a.row.pages||0),finished:(a,b)=>S(b.row.finished||'',a.row.finished||'')||T(a,b),
+  added:(a,b)=>S(b.row.added,a.row.added)};
+ ds.sort(by[s]||by.added);sortMemo={books,s,all:ds};return ds}
 let bview='list',gsize='m',shelves=false;try{bview=localStorage.getItem(LS+'-bview')||'list';gsize=localStorage.getItem(LS+'-gsize')||'m';shelves=localStorage.getItem(LS+'-shelves')==='1'}catch(e){}
 function renderGrid(list){
  const g=$('bgrid'),grid=bview==='grid';
@@ -83,13 +108,14 @@ function renderGrid(list){
  g.innerHTML=items.slice(0,gridN).map(x=>x.stack?stackHTML(x):gridHTML(x)).join('')+moreMark('grid',items.length-gridN);watchMore();
 }
 document.querySelector('.bookspg .tools').addEventListener('click',e=>{
- const v=e.target.closest('[data-bv]');if(v){bview=v.dataset.bv;try{localStorage.setItem(comicPlace()?LS+'-bview-comic':LS+'-bview',bview)}catch(err){}render();return}
+ const v=e.target.closest('[data-bv]');if(v){bview=v.dataset.bv;try{localStorage.setItem(comicPlace()?LS+'-bview-comic':LS+'-bview',bview)}catch(err){}renderList();return}
  const z=e.target.closest('[data-gs]');if(z){gsize=z.dataset.gs;try{localStorage.setItem(LS+'-gsize',gsize)}catch(err){}renderGrid(view())}
  if(e.target.closest('#shelfTog')){shelves=!shelves;try{localStorage.setItem(LS+'-shelves',shelves?'1':'0')}catch(err){}renderGrid(view())}});
 $('bgrid').addEventListener('click',e=>{const st=e.target.closest('[data-stack]');if(st){openComicSeries(st.dataset.stack);return}const c=e.target.closest('.gc');if(!c)return;if(selMode){e.preventDefault();toggleSel(c.dataset.id);return}if(e.target.closest('[data-read]')){e.stopPropagation();openReader(c.dataset.id);return}openBook(c.dataset.id)});
 $('bgrid').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('gc')){e.preventDefault();if(e.target.dataset.stack)openComicSeries(e.target.dataset.stack);else openBook(e.target.dataset.id)}});
 /* big libraries: the list, the grid and the shelf are drawn in chunks; more appear as you scroll to the end */
-const CHUNK=200;let curList=[],curKey='',rowsN=CHUNK,gridN=CHUNK,shelfN=100;
+// what's drawn at first is a little more than a screenful; scrolling near the end draws the next lot
+const CHUNK=150,FIRST=60,SHELF_FIRST=48;let curList=[],curKey='',rowsN=FIRST,gridN=FIRST,shelfN=SHELF_FIRST;
 const moreIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)showMore(e.target.dataset.more)}),{rootMargin:'600px 0px'}):null;
 function moreMark(kind,left){if(left<=0)return '';const btn=`<button type="button" class="lnk" data-more-btn="${kind}">Show ${Math.min(CHUNK,left).toLocaleString()} more · ${left.toLocaleString()} to go</button>`;
  return kind==='rows'?`<tr class="morer" data-more="rows"><td colspan="7">${btn}</td></tr>`:`<div class="morer" data-more="${kind}">${btn}</div>`}
@@ -110,9 +136,10 @@ let renderQ=0,renderT=0,BULK=0;
 // while a book or comic is open, the library behind it isn't redrawn for every change (background lookups
 // change one book a second); it's drawn once when the reader closes
 let renderHeld=false;
-function renderSoon(){if(typeof RD!=='undefined'&&RD.open){renderHeld=true;return}
- if(BULK){if(!renderT)renderT=setTimeout(()=>{renderT=0;render()},2500);return}
- if(!renderQ)renderQ=requestAnimationFrame(()=>{renderQ=0;render()})}
+function renderSoon(why){if(why!=='books')dirtyAll=true;
+ if(typeof RD!=='undefined'&&RD.open){renderHeld=true;dirtyAll=true;return}
+ if(BULK){dirtyAll=true;if(!renderT)renderT=setTimeout(()=>{renderT=0;render()},2500);return}
+ if(!renderQ)renderQ=requestAnimationFrame(()=>{renderQ=0;render(true)})}
 const shelfHTML=b=>{
   const p=pct(b),showP=b.status==='reading'||((b.status==='lent'||b.status==='unread'||b.status==='tbr')&&p>0&&p<100);
   const cls=[b.status==='wishlist'||b.status==='interested'?'wish':'',b.status==='dnf'?'dnf':'',b.status==='lent'?'lent':'',b.status==='read'?'done':''].filter(Boolean).join(' ');
@@ -120,11 +147,13 @@ const shelfHTML=b=>{
   return `<div class="slot"><button class="fb ${cls}" data-id="${esc(b.id)}" title="${esc(b.title)}${b.author?' — '+esc(b.author):''}" aria-label="${esc(label)}">${coverHTML(b)}${showP?`<span class="pct">${Math.round(p)}%</span>`:''}${b.status==='tbr'?'<span class="tag">TBR</span>':''}${b.status==='lent'?'<span class="tag">Lent</span>':''}${b.status==='dnf'?'<span class="tag">DNF</span>':''}</button></div>`};
 // the quick button on a book with a file: read it, or listen to an audiobook
 const rdTag=b=>b.file.type==='audio'?'<button type="button" class="rdtag" data-read title="Listen to this audiobook">🎧 Listen</button>':'<button type="button" class="rdtag" data-read title="Read this book">📖 Read</button>';
-const rowHTML=b=>`<tr data-id="${esc(b.id)}" tabindex="0"${selMode&&selIds.has(b.id)?' class="sel"':''}><td><div class="tcell">${selMode?`<input type="checkbox" class="selbox" data-sel tabindex="-1" aria-label="Select ${esc(b.title)}"${selIds.has(b.id)?' checked':''}>`:''}<div class="tcw${b.status==='wishlist'||b.status==='interested'?' wish':''}">${coverHTML(b,'tcv')}${(b.status==='reading'||(pct(b)>0&&pct(b)<100&&b.status!=='read'&&b.status!=='dnf'))?`<span class="tpct">${Math.round(pct(b))}%</span>`:pctBadge(b,'tpct')}</div><div><div class="t">${esc(b.title)}${b.file?rdTag(b):''}</div><div class="a">${b.series?`<span class="tser">${esc(serLabel(b))}</span> · `:''}${esc(b.author)}${b.thoughts&&b.thoughts.length?` · ${b.thoughts.length} thought${b.thoughts.length>1?'s':''}`:''}</div>${(b.moods||[]).length||b.pace?`<div class="tmoods">${esc([...(b.moods||[]),b.pace?b.pace+' pace':''].filter(Boolean).join(' · '))}</div>`:''}${(b.tags||[]).length?`<div class="ttags">${b.tags.map(t=>`<button type="button" class="tagc" data-tag="${esc(t)}" title="Show books tagged ${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}</div></div></td>
-  <td>${esc(b.genre)}</td><td><span class="pill ${esc(b.status)}${loanLate(b)>0?' late':''}">${esc(STATUS[b.status])}${b.status==='lent'&&b.lentTo?' · '+esc(b.lentTo):''}${b.status==='reading'?' · '+pctTxt(b):''}</span>${b.status==='lent'&&b.lentDue?`<div class="a">${esc(loanTxt(b))}</div>`:''}
+// the column names, on each cell, for phones (where the table becomes a stack of cards)
+let TH_L=[];const thLabels=()=>{TH_L=[...$('rows').closest('table').tHead.rows[0].cells].map(c=>esc(c.textContent.trim()))};
+const rowHTML=b=>`<tr data-id="${esc(b.id)}" tabindex="0"${selMode&&selIds.has(b.id)?' class="sel"':''}><td data-l="${TH_L[0]}"><div class="tcell">${selMode?`<input type="checkbox" class="selbox" data-sel tabindex="-1" aria-label="Select ${esc(b.title)}"${selIds.has(b.id)?' checked':''}>`:''}<div class="tcw${b.status==='wishlist'||b.status==='interested'?' wish':''}">${coverHTML(b,'tcv')}${(b.status==='reading'||(pct(b)>0&&pct(b)<100&&b.status!=='read'&&b.status!=='dnf'))?`<span class="tpct">${Math.round(pct(b))}%</span>`:pctBadge(b,'tpct')}</div><div><div class="t">${esc(b.title)}${b.file?rdTag(b):''}</div><div class="a">${b.series?`<span class="tser">${esc(serLabel(b))}</span> · `:''}${esc(b.author)}${b.thoughts&&b.thoughts.length?` · ${b.thoughts.length} thought${b.thoughts.length>1?'s':''}`:''}</div>${(b.moods||[]).length||b.pace?`<div class="tmoods">${esc([...(b.moods||[]),b.pace?b.pace+' pace':''].filter(Boolean).join(' · '))}</div>`:''}${(b.tags||[]).length?`<div class="ttags">${b.tags.map(t=>`<button type="button" class="tagc" data-tag="${esc(t)}" title="Show books tagged ${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}</div></div></td>
+  <td data-l="${TH_L[1]}">${esc(b.genre)}</td><td data-l="${TH_L[2]}"><span class="pill ${esc(b.status)}${loanLate(b)>0?' late':''}">${esc(STATUS[b.status])}${b.status==='lent'&&b.lentTo?' · '+esc(b.lentTo):''}${b.status==='reading'?' · '+pctTxt(b):''}</span>${b.status==='lent'&&b.lentDue?`<div class="a">${esc(loanTxt(b))}</div>`:''}
    ${b.status==='reading'||(b.status==='lent'&&pct(b)>0)?`<div class="bar"><i style="width:${pct(b).toFixed(1)}%"></i></div>`:''}${b.status==='read'&&b.finished?`<div class="a">Finished ${esc(fmtD(b.finished))}${(b.reads||[]).length?`<span class="rrtag">Read ${finishes(b).length}×</span>`:''}</div>`:''}${b.status==='reading'&&(b.reads||[]).length?`<div class="a">${esc(nth(b.reads.length+1))} read</div>`:''}${b.status==='dnf'?`<div class="a">Stopped at ${esc(progTxt(b))}${b.dnfWhy?' · '+esc(b.dnfWhy):''}</div>`:''}</td>
-  <td>${b.rating?`<span class="stars" role="img" aria-label="${fmtR(b.rating)} out of 5 stars"><span class="srow" style="--s:16px">${starRow(b.rating)}</span><b>${fmtR(b.rating)}</b></span>`:''}</td>
-  <td class="n">${esc(b.year??'')}</td><td class="n">${b.pages?esc(b.pages.toLocaleString()):b.mins?esc(hm(b.mins)):''}</td><td>${esc(b.location)}</td></tr>`;
+  <td data-l="${TH_L[3]}">${b.rating?`<span class="stars" role="img" aria-label="${fmtR(b.rating)} out of 5 stars"><span class="srow" style="--s:16px">${starRow(b.rating)}</span><b>${fmtR(b.rating)}</b></span>`:''}</td>
+  <td data-l="${TH_L[4]}" class="n">${esc(b.year??'')}</td><td data-l="${TH_L[5]}" class="n">${b.pages?esc(b.pages.toLocaleString()):b.mins?esc(hm(b.mins)):''}</td><td data-l="${TH_L[6]}">${esc(b.location)}</td></tr>`;
 // on the All tab every cover shows how far through it you are: 0% not started, 100% finished
 const pctBadge=(b,cls)=>{if(libTab!=='library')return '';const p=pct(b);
  // only what tells you something: a tick when it's finished, how far along when it's started; nothing on the rest
@@ -172,51 +201,106 @@ const gridHTML=b=>{const p=pct(b),inProg=b.status==='reading'||(p>0&&p<100&&b.st
   return `<div class="gc ${cls}${selMode&&selIds.has(b.id)?' sel':''}" role="button" tabindex="0" data-id="${esc(b.id)}" aria-label="${esc(b.title+(b.author?' by '+b.author:'')+', '+STATUS[b.status]+(inProg||libTab==='library'?`, ${Math.round(p)}% read`:''))}">
    <div class="gcw">${selMode?`<input type="checkbox" class="selbox" data-sel tabindex="-1" aria-label="Select ${esc(b.title)}"${selIds.has(b.id)?' checked':''}>`:''}${coverHTML(b,'gcv')}${inProg?`<span class="gpct">${Math.round(p)}%</span><span class="gbar"><i style="width:${p.toFixed(1)}%"></i></span>`:libTab==='library'?pctBadge(b,'gpct'):b.status==='read'?'<span class="gdone" title="Finished" aria-hidden="true">✓</span>':''}${b.file?`<button type="button" class="gread" data-read tabindex="0">${b.file.type==='audio'?'🎧 Listen':'📖 Read'}</button>`:''}</div>
    <div class="gt">${esc(b.title)}</div>${b.series?`<div class="gser" title="${esc(serLabel(b))}">${esc(serLabel(b))}</div>`:''}${b.author?`<div class="ga">${esc(b.author)}</div>`:''}${b.rating?`<span class="stars" role="img" aria-label="${fmtR(b.rating)} out of 5 stars"><span class="srow" style="--s:13px">${starRow(b.rating)}</span></span>`:''}</div>`};
-function render(){
- booksVer++;filtSync();
+// how long each part of a redraw takes, kept when timing is on (localStorage "storytime-perf" set to 1, or the
+// speed checks): window.__storytimePerf lists them, so a part that grows slow shows up
+const PERF=(()=>{try{return localStorage.getItem('storytime-perf')==='1'}catch(e){return false}})(),perfLog={};
+if(PERF)window.__storytimePerf=perfLog;
+function pt(n,f){if(!PERF)return f();const t=performance.now();try{return f()}finally{const e=perfLog[n]||(perfLog[n]={n:0,ms:0,last:0});e.n++;e.last=performance.now()-t;e.ms+=e.last}}
+// A redraw has two halves. The list (shelf, rows or covers, and its counts) follows the search, filters, sort and
+// view, and is all that changes while you search or filter. The panels around it (numbers, tabs, Reading now,
+// series, loans, Discover, the calendar...) follow the whole library, and are drawn after it.
+// When only a few books changed (a save, a lookup, another device), and the list still holds the same books in
+// the same order, just their rows and covers are drawn again, and the panels follow when the page is idle.
+let dirtyAll=true,dirtyIds=new Set(),drawnIds='',drawnKey='',panelIdle=0;
+function render(fromQueue){
+ const ids=fromQueue===true&&!dirtyAll&&dirtyIds.size&&dirtyIds.size<=60?dirtyIds:null;
+ dirtyAll=false;dirtyIds=new Set();
+ booksVer++;
+ if(renderQ){cancelAnimationFrame(renderQ);renderQ=0}
+ drawList(true,ids);
+ if(ids){if(!panelIdle)panelIdle=(window.requestIdleCallback||setTimeout)(()=>{panelIdle=0;drawPanels()},{timeout:400})}
+ else{if(panelIdle){(window.cancelIdleCallback||clearTimeout)(panelIdle);panelIdle=0}drawPanels()}
+}
+// the search, filters, sort and view: just the list
+function renderList(){drawList(false,null)}
+function drawList(lib,ids){
+ pt('filtSync',()=>filtSync());
  // keep the keyboard highlight and focus on the same book through a redraw
  const kfId=document.querySelector('#rows tr.kfocus,#bgrid .gc.kfocus')?.dataset.id,ae=document.activeElement,actId=ae&&ae.closest&&ae.closest('#rows tr[data-id],#bgrid .gc')?.dataset.id;
- if(renderQ){cancelAnimationFrame(renderQ);renderQ=0}
- stats();
  {const sv=$('sort').value;$('rateArr').textContent=sv==='rating'?'▼':sv==='ratingAsc'?'▲':'';
   $('rateTh').setAttribute('aria-sort',sv==='rating'?'descending':sv==='ratingAsc'?'ascending':'none')}
+ if(lib)pt('filterLists',drawFilterLists);
+ const list=pt('view',view);curList=list;if(!TH_L.length||lib)thLabels();
+ {const k=[$('q').value,$('fStatus').value,$('fGenre').value,$('fTag').value,$('sort').value,libTab,libKind,bview,comicSer].join('\u0001');if(k!==curKey){curKey=k;rowsN=gridN=FIRST;shelfN=shelfOpen?CHUNK:SHELF_FIRST}}
+ const order=list.map(b=>b.id).join('\n'),key=[curKey,shelfOpen,selMode,bview,gsize,shelves].join('\u0001'); // (more drawn by scrolling still matches)
+ if(!(ids&&order===drawnIds&&key===drawnKey&&pt('patch',()=>patchList(list,ids)))){
+  // face-out covers; a progress badge sits in the top-right corner of books in progress
+  pt('shelf',()=>{$('shelf').innerHTML=list.length?list.slice(0,shelfN).map(shelfHTML).join('')+moreMark('shelf',list.length-shelfN)
+   :Array.from({length:10},()=>`<div class="slot"><div class="ghost"></div></div>`).join('')});
+  // the table only in list view (the covers only in covers view)
+  pt('rows',()=>{$('rows').innerHTML=bview==='grid'?'':list.slice(0,rowsN).map(rowHTML).join('')+moreMark('rows',list.length-rowsN)});
+  pt('grid',()=>renderGrid(list));watchMore();
+  drawnIds=order;drawnKey=key}
+ requestAnimationFrame(clampShelf);
+ const inKind=libCounts().inKind;
+ $('shelfCount').textContent=books.size?`Showing ${list.length} of ${inKind} books`:'An empty shelf, ready for your first book';
+ pt('drawBulk',()=>drawBulk());
+ {const q=id=>id&&document.querySelector(`${bview==='grid'?'#bgrid .gc':'#rows tr'}[data-id="${CSS.escape(id)}"]`);const k=q(kfId);if(k)k.classList.add('kfocus');const a=q(actId);if(a&&a!==document.activeElement)a.focus({preventScroll:true})}
+ $('vCount').textContent=books.size?`${list.length} of ${inKind} book${inKind===1?'':'s'}`:'';
+ const e=$('empty');
+ e.hidden=list.length>0;
+ $('rows').closest('table').classList.toggle('noloc',!list.some(b=>b.location));
+ e.textContent=books.size?($('q').value||$('fGenre').value||$('fTag').value?'No books match these filters.':LTAB_EMPTY[libTab]||'No books match these filters.'):(canEdit?'Your catalog is empty. Add a book, or import a list or a Goodreads export.':'This library has no books yet.');
+ pt('renderKeep',()=>renderKeep());
+}
+// just the changed books' row, cover and shelf slot, drawn again in place (false: the whole list is needed)
+function patchList(list,ids){
+ const at=new Map();list.forEach((b,i)=>{if(ids.has(b.id))at.set(b.id,i)});
+ const no=w=>{if(PERF)perfLog.patchMiss=w;return false}; // (why not, when timing is on)
+ if(at.size!==[...ids].filter(id=>books.has(id)).length)return no('count'); // a book came or went
+ const grid=bview==='grid',stacked=grid&&comicStacks(list)!==list,todo=[];
+ for(const [id,i] of at){const b=list[i],sel=`[data-id="${CSS.escape(id)}"]`;
+  if(!grid&&i<rowsN){const el=$('rows').querySelector('tr'+sel);if(!el)return no('row');todo.push([el,rowHTML(b)])}
+  if(grid&&i<gridN){if(stacked)return no('stack');const el=$('bgrid').querySelector('.gc'+sel);if(!el)return no('card');todo.push([el,gridHTML(b)])}
+  if(i<shelfN&&list.length){const el=$('shelf').querySelector('.fb'+sel)?.closest('.slot');if(!el)return no('slot');todo.push([el,shelfHTML(b)])}}
+ for(const [el,html] of todo)el.outerHTML=html;
+ return true}
+// the genre and tag choices in the filters, and the editor's genres: from the whole library
+function drawFilterLists(){
  const genres=[...new Set([...books.values()].map(b=>b.genre).filter(Boolean))].sort();
  {const tg=allTags(),ft=$('fTag'),tc=ft.value;ft.hidden=!tg.length&&!tc;ft.closest('.tools').classList.toggle('hastags',!ft.hidden);
   ft.innerHTML='<option value="">All tags</option>'+tg.map(x=>`<option value="${esc(x.t)}"${x.t.toLowerCase()===tc.toLowerCase()?' selected':''}>${esc(x.t)} (${x.n})</option>`).join('')+(tc&&!tg.some(x=>x.t.toLowerCase()===tc.toLowerCase())?`<option selected>${esc(tc)}</option>`:'')}
  const fg=$('fGenre'),cur=fg.value;
  fg.innerHTML='<option value="">All genres</option>'+genres.map(g=>`<option${g===cur?' selected':''}>${esc(g)}</option>`).join('');
  const gsel=$('genre'),gcur=gsel.value;
- gsel.innerHTML='<option value="">—</option>'+GENRES.map(g=>`<option>${esc(g)}</option>`).join('');gsel.value=GENRE_SET.has(gcur)?gcur:'';
- const list=view();curList=list;
- {const k=[$('q').value,$('fStatus').value,$('fGenre').value,$('fTag').value,$('sort').value,libTab,libKind,bview,comicSer].join('\u0001');if(k!==curKey){curKey=k;rowsN=gridN=CHUNK;shelfN=shelfOpen?CHUNK:100}}
- const small=matchMedia('(max-width:600px)').matches;
- // face-out covers; a progress badge sits in the top-right corner of books in progress
- $('shelf').innerHTML=list.length?list.slice(0,shelfN).map(shelfHTML).join('')+moreMark('shelf',list.length-shelfN)
-  :Array.from({length:10},()=>`<div class="slot"><div class="ghost"></div></div>`).join('');
- requestAnimationFrame(clampShelf);
- $('shelfCount').textContent=books.size?`Showing ${list.length} of ${kindOn?[...books.values()].filter(b=>bookKind(b)===libKind).length:books.size} books`:'An empty shelf, ready for your first book';
- $('rows').innerHTML=list.slice(0,rowsN).map(rowHTML).join('')+moreMark('rows',list.length-rowsN);
- renderGrid(list);watchMore();drawBulk();
- {const q=id=>id&&document.querySelector(`${bview==='grid'?'#bgrid .gc':'#rows tr'}[data-id="${CSS.escape(id)}"]`);const k=q(kfId);if(k)k.classList.add('kfocus');const a=q(actId);if(a)a.focus({preventScroll:true})}$('vCount').textContent=books.size?(n=>`${list.length} of ${n} book${n===1?'':'s'}`)(kindOn?[...books.values()].filter(b=>bookKind(b)===libKind).length:books.size):'';
- const e=$('empty');
- e.hidden=list.length>0;
- renderTabs();
- $('rows').closest('table').classList.toggle('noloc',!list.some(b=>b.location));
- e.textContent=books.size?($('q').value||$('fGenre').value||$('fTag').value?'No books match these filters.':LTAB_EMPTY[libTab]||'No books match these filters.'):(canEdit?'Your catalog is empty. Add a book, or import a list or a Goodreads export.':'This library has no books yet.');
- renderReading();
- renderKeep();
- renderNext();
- renderSeries();
- renderLoans();
- timerDraw();
- deskBadge();
- if(!$('topPage').hidden)renderTop();
- if(!$('yrPage').hidden)renderYears();
- renderDiscover();
- renderRecs();
- renderEntAll();
- renderCal();
- if(editing&&$('m').classList.contains('on'))renderThoughts();
+ if(gsel.options.length!==GENRES.length+1)gsel.innerHTML='<option value="">—</option>'+GENRES.map(g=>`<option>${esc(g)}</option>`).join('');gsel.value=GENRE_SET.has(gcur)?gcur:'';
+}
+// how many books of each kind and status: worked out once per change to the library
+let countsOf=null,countsKey=null;
+function libCounts(){
+ if(countsKey!==books||countsOf.ver!==booksVer||countsOf.kind!==libKind||countsOf.on!==kindOn){
+  const n=kindCounts(),st={};
+  for(const [id,b] of books){const k=kindOf(der(id,b));if(!kindOn||!libKind||k===libKind)st[b.status]=(st[b.status]||0)+1}
+  countsKey=books;countsOf={ver:booksVer,kind:libKind,on:kindOn,kinds:n,status:st,inKind:kindOn?n[libKind]||0:books.size}}
+ return countsOf}
+let kindsOf=null,kindsKey=null,kindsVer=-1;
+function kindCounts(){if(kindsKey!==books||kindsVer!==booksVer){const n={book:0,comic:0,audio:0};for(const [id,b] of books)n[kindOf(der(id,b))]++;kindsKey=books;kindsVer=booksVer;kindsOf=n}return kindsOf}
+function drawPanels(){
+ pt('stats',()=>stats());
+ pt('renderTabs',()=>renderTabs());
+ pt('renderReading',()=>renderReading());
+ pt('renderNext',()=>renderNext());
+ pt('renderSeries',()=>renderSeries());
+ pt('renderLoans',()=>renderLoans());
+ pt('timerDraw',()=>timerDraw());
+ pt('deskBadge',()=>deskBadge());
+ if(!$('topPage').hidden)pt('renderTop',()=>renderTop());
+ if(!$('yrPage').hidden)pt('renderYears',()=>renderYears());
+ pt('renderDiscover',()=>renderDiscover());
+ pt('renderRecs',()=>renderRecs());
+ pt('renderEntAll',()=>renderEntAll());
+ pt('renderCal',()=>renderCal());
+ if(editing&&$('m').classList.contains('on'))pt('renderThoughts',()=>renderThoughts());
 }
 
 let shelfOpen=false;
@@ -224,7 +308,7 @@ function clampShelf(){const sh=$('shelf'),btn=$('shelfMore');const mobile=matchM
  sh.classList.toggle('clamp',!shelfOpen&&!mobile);
  const over=!mobile&&(shelfOpen||sh.scrollHeight>sh.clientHeight+4);btn.hidden=!over;
  btn.textContent=shelfOpen?'Show less':`Show all ${curList.length.toLocaleString()} books`}
-document.addEventListener('click',e=>{if(e.target.id==='shelfMore'){shelfOpen=!shelfOpen;shelfN=shelfOpen?Math.max(shelfN,CHUNK):100;$('shelf').innerHTML=curList.slice(0,shelfN).map(shelfHTML).join('')+moreMark('shelf',curList.length-shelfN);watchMore();clampShelf();if(!shelfOpen)$('caseBand').scrollIntoView({block:'start'})}});
+document.addEventListener('click',e=>{if(e.target.id==='shelfMore'){shelfOpen=!shelfOpen;shelfN=shelfOpen?Math.max(shelfN,CHUNK):SHELF_FIRST;$('shelf').innerHTML=curList.slice(0,shelfN).map(shelfHTML).join('')+moreMark('shelf',curList.length-shelfN);watchMore();clampShelf();if(!shelfOpen)$('caseBand').scrollIntoView({block:'start'})}});
 
 /* ---------- what to read next: one pick from your TBR (and shelf), by length and genre ---------- */
 let pickLen='',pickCur=null,pickSeen=[];
@@ -269,7 +353,7 @@ $('pickStart').onclick=()=>{const id=pickCur,b=id&&books.get(id);if(!b)return;$(
 
 /* ---------- loans that are overdue, or due in the next few days ---------- */
 function renderLoans(){
- const late=[...books.entries()].map(([id,b])=>({id,...b})).filter(b=>b.status==='lent'&&b.lentDue&&loanLate(b)>=-2).sort((a,b)=>a.lentDue.localeCompare(b.lentDue));
+ const late=statusRows('lent').filter(b=>b.lentDue&&loanLate(b)>=-2).sort((a,b)=>a.lentDue.localeCompare(b.lentDue));
  // on the All tab only, and in red only when a book is more than two weeks late
  const el=$('loanWarn');el.hidden=!late.length||libTab!=='library';if(el.hidden){el.innerHTML='';return}
  el.classList.toggle('late',late.some(b=>loanLate(b)>14));
@@ -281,7 +365,13 @@ $('loanWarn').addEventListener('click',e=>{const b=e.target.closest('[data-loan]
 const SER_NET={};try{Object.assign(SER_NET,JSON.parse(localStorage.getItem(LS+'-series1')||'{}'))}catch(e){}
 const serSave=()=>{try{localStorage.setItem(LS+'-series1',JSON.stringify(SER_NET))}catch(e){}};
 let serBusy=new Set();
+// worked out once per change to the library, the author records or the series look-ups (the tabs, the series
+// page, Up next and the pick all ask for it)
+let serMemo=null,serNetVer=0;
 function seriesGroups(){
+ if(serMemo&&serMemo.books===books&&serMemo.ents===ENT.authors.map&&serMemo.net===serNetVer)return serMemo.out;
+ const out=seriesGroups1();serMemo={books,ents:ENT.authors.map,net:serNetVer,out};return out}
+function seriesGroups1(){
  const g=new Map();
  for(const [id,b] of books){if(!b.series)continue;const k=serKey(b.series);if(!k)continue;
   const e=g.get(k)||{key:k,names:{},authors:{},books:[]};e.names[b.series]=(e.names[b.series]||0)+1;
@@ -381,7 +471,7 @@ async function lookupSeries(g){
   }catch(e){}
   const items=[...found.values()];
   // the books you own count as found, so they aren't listed twice under a slightly different title
-  SER_NET[g.key]={at:new Date().toISOString(),items,src:[...srcs].join(' + '),
+  serNetVer++;SER_NET[g.key]={at:new Date().toISOString(),items,src:[...srcs].join(' + '),
    note:items.length?`Found ${items.length} book${items.length>1?'s':''} in this series on ${[...srcs].join(' and ')}.`:'Couldn’t find more of this series online. You can add the others yourself.'};
   serSave();
   // fill in missing numbers on books you own when the look-up knows them
@@ -399,8 +489,9 @@ function pace(b){
  const eta=`${e.getFullYear()}-${String(e.getMonth()+1).padStart(2,'0')}-${String(e.getDate()).padStart(2,'0')}`;
  return {days,perDay,eta,pagesDay:b.mode!=='time'&&b.pages?perDay/100*b.pages:null,minsDay:b.mode==='time'&&b.mins?perDay/100*b.mins:null};
 }
+const FMT_MD=new Intl.DateTimeFormat(I18N.locale,{month:'short',day:'numeric'});
 function renderReading(){
- const list=[...books.entries()].map(([id,b])=>({id,...b})).filter(b=>b.status==='reading')
+ const list=statusRows('reading').slice()
   .sort((a,b)=>String(b.updated).localeCompare(String(a.updated)));
  $('readingBand').hidden=!list.length;libPanels();if(!list.length){$('rlist').innerHTML='';return}
  const avg=Math.round(list.reduce((s,b)=>s+pct(b),0)/list.length);
@@ -408,7 +499,7 @@ function renderReading(){
  $('rlist').innerHTML=list.map(b=>{
   const p=pct(b),pc=pace(b),c=CLOTH[hash(b.title+b.author)%CLOTH.length];
   const left=b.mode==='pages'&&b.pages?`${(b.pages-(b.progress||0)).toLocaleString()} pages to go`:b.mode==='time'&&b.mins?`${hm(b.mins-(b.progress||0))} to go`:`${Math.round(100-p)}% to go`;
-  const short=d=>{const x=new Date(d+'T12:00');return isNaN(x)?'':x.toLocaleDateString(I18N.locale,{month:'short',day:'numeric'})};
+  const short=d=>{const x=new Date(d+'T12:00');return isNaN(x)?'':FMT_MD.format(x)};
   const sp=speedOf(b);
   const meta=[progTxt(b),sp?sp.txt:'',pc&&p<100&&pc.pagesDay&&!sp?`~${Math.max(1,Math.round(pc.pagesDay))} pages/day`:'',pc&&p<100&&pc.minsDay?`~${hm(Math.max(1,pc.minsDay))}/day`:'',pc&&p<100?`done ~${short(pc.eta)}`:left].filter(Boolean);
   const log=(b.log||[]).slice(-20);

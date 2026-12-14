@@ -22,7 +22,10 @@ for(const k of Object.keys(ENT)){try{ENT[k].map=new Map(Object.entries(JSON.pars
 async function entPut(kind,id,data){if(db)await db.collection(kind).doc(id).set(data);else{ENT[kind].map.set(id,data);try{localStorage.setItem(ENT_LS(kind),JSON.stringify(Object.fromEntries(ENT[kind].map)))}catch(e){}renderEntAll()}}
 async function entDrop(kind,id){if(db)await db.collection(kind).doc(id).delete();else{ENT[kind].map.delete(id);try{localStorage.setItem(ENT_LS(kind),JSON.stringify(Object.fromEntries(ENT[kind].map)))}catch(e){}renderEntAll()}}
 // every author/publisher: from books, plus records with no books yet
+// once per change to the library or to the records (it's asked for many times per redraw)
+const entMemo={};
 function entIndex(kind){
+ const m=entMemo[kind];if(m&&m.books===books&&m.recs===ENT[kind].map)return m.idx;
  const idx=new Map();
  if(kind==='authors')rebuildAuthorAliases();
  for(const [id,b] of books)for(const nm of namesOf(kind,b)){const k=entKey(nm);const e=idx.get(k)||{key:k,spell:{},books:[]};e.spell[nm]=(e.spell[nm]||0)+1;e.books.push(id);idx.set(k,e)}
@@ -31,6 +34,7 @@ function entIndex(kind){
   const bs=e.books.map(id=>books.get(id)).filter(Boolean),rated=bs.filter(b=>b.rating>0);
   e.read=bs.filter(b=>b.status==='read').length;e.avg=rated.length?rated.reduce((s,b)=>s+b.rating,0)/rated.length:0;
   e.pagesRead=bs.filter(b=>b.status==='read').reduce((s,b)=>s+(b.pages||0),0);e.tbr=bs.filter(b=>b.status==='tbr').length}
+ entMemo[kind]={books,recs:ENT[kind].map,idx};
  return idx;
 }
 const initials=n=>String(n).split(/\s+/).filter(w=>/^[\p{L}\p{N}]/u.test(w)).map(w=>w[0]).filter((c,i,a)=>i===0||i===a.length-1).join('').toUpperCase().slice(0,2)||'?';
@@ -54,13 +58,17 @@ function renderEnt(){
    ${covers?`<div class="strip">${covers}</div>`:''}</div>${r.fav?'<span class="fav" aria-label="Favourite">★</span>':''}${r.follow?'<span class="folpill">Following</span>':''}</button>`}).join('')
   :`<div class="topempty">${idx.length?'Nobody matches.':`No ${E.Many.toLowerCase()} yet. They appear here as soon as a book names them.`}</div>`;
 }
+const dlDrawn={};
+function drawEntLists(){dlDrawn.q=0;const ai=entIndex('authors'),pi=entIndex('publishers');
+ if(ai!==dlDrawn.a){dlDrawn.a=ai;$('authorList').innerHTML=[...ai.values()].map(e=>`<option value="${esc(e.name)}">`).join('')}
+ if(pi!==dlDrawn.p){dlDrawn.p=pi;$('pubList').innerHTML=[...pi.values()].map(e=>`<option value="${esc(e.name)}">`).join('')}}
 function renderEntAll(){
  const page=location.hash==='#authors'||location.hash==='#publishers';
  if(page)renderEnt();
  if(entOpen&&$('ent').classList.contains('on')){renderEntBooks();renderWorks()}
  autoAuthors();
- $('authorList').innerHTML=[...entIndex('authors').values()].map(e=>`<option value="${esc(e.name)}">`).join('');
- $('pubList').innerHTML=[...entIndex('publishers').values()].map(e=>`<option value="${esc(e.name)}">`).join('');
+ // the editor's author and publisher suggestions: when the page is idle (they're only needed in the editor)
+ if(!dlDrawn.q)dlDrawn.q=(window.requestIdleCallback||setTimeout)(drawEntLists,{timeout:2000});
 }
 ['entQ','entSort','entShow'].forEach(k=>$(k).addEventListener('input',renderEnt));
 $('entGrid').addEventListener('click',e=>{const c=e.target.closest('.ec');if(c)openEnt(entKind,c.dataset.key)});

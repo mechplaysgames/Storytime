@@ -134,20 +134,23 @@ function bookKind(b){if(b.format==='Audiobook'||(b.file&&b.file.type==='audio'))
 const KIND_HASH={book:'#library',comic:'#comics',audio:'#audiobooks'},HASH_KIND={comics:'comic',audiobooks:'audio'};
 let libKind='book',kindOn=false;try{libKind=localStorage.getItem(LS+'-kind')||'book'}catch(e){}if(!KIND_HASH[libKind])libKind='book';
 function setKind(k){if(k===libKind)return false;libKind=k;try{localStorage.setItem(LS+'-kind',k)}catch(e){}return true}
-function renderKinds(){const n={book:0,comic:0,audio:0};for(const b of books.values())n[bookKind(b)]++;
+function renderKinds(){const n=kindCounts();
  const several=Object.values(n).filter(Boolean).length>1;kindOn=several;
  $('navComics').hidden=!several||!n.comic;$('navAudio').hidden=!several||!n.audio;$('navLib').querySelector('.nl').textContent=several?'Books':'Library';
  // the place you were in has nothing left (its last comic was deleted, say): back to the books
  if(several&&!n[libKind]&&booted){setKind(n.book?'book':n.comic?'comic':'audio');if(curView==='books'&&location.hash!==KIND_HASH[libKind]&&(HASH_KIND[location.hash.slice(1)]||location.hash==='#library'))history.replaceState(null,'',KIND_HASH[libKind])}
  const cur=curView==='books';$('navLib').setAttribute('aria-current',cur&&(!several||libKind==='book')?'page':'false');
  $('navComics').setAttribute('aria-current',cur&&several&&libKind==='comic'?'page':'false');$('navAudio').setAttribute('aria-current',cur&&several&&libKind==='audio'?'page':'false')}
+let tabsShown=null;
 function renderTabs(){
  renderKinds();
- const c={};for(const b of books.values())if(!kindOn||!libKind||bookKind(b)===libKind)c[b.status]=(c[b.status]||0)+1;
+ const c={...libCounts().status};
  c['#series']=seriesGroups().length;
  $('stabs').innerHTML=LTABS.filter(([k,,st])=>!st||c[st]||k===libTab||['reading','tbr'].includes(k))
   .map(([k,l,st])=>`<a href="${k==='library'&&kindOn?KIND_HASH[libKind]:'#'+k}"${k===libTab?' aria-current="page"':''}>${esc(l)}<span>${st?(c[st]||0):kindOn&&libKind?Object.values(c).reduce((a,x)=>a+x,0)-(c['#series']||0):books.size}</span></a>`).join('');
- const cur=$('stabs').querySelector('[aria-current]');if(cur){const r=$('stabs'),o=cur.offsetLeft-r.offsetLeft;if(o<r.scrollLeft||o+cur.offsetWidth>r.scrollLeft+r.clientWidth)r.scrollLeft=Math.max(0,o-16)}
+ // the current tab scrolled into view (on a narrow screen), once the page has been laid out: measuring it here,
+ // in the middle of a redraw, made the browser lay out the whole page an extra time
+ if(libTab!==tabsShown){tabsShown=libTab;requestAnimationFrame(()=>{const cur=$('stabs').querySelector('[aria-current]');if(cur){const r=$('stabs'),o=cur.offsetLeft-r.offsetLeft;if(o<r.scrollLeft||o+cur.offsetWidth>r.scrollLeft+r.clientWidth)r.scrollLeft=Math.max(0,o-16)}})}
 }
 function applyLibTab(){
  const t=LTABS.find(x=>x[0]===libTab)||LTABS[0],all=t[0]==='library';

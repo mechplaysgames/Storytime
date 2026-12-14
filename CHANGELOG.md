@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.5.1 (not released yet)
+
+- **A faster library, especially a big one.** When a book changes (you save it, a lookup fills it in, another device changes it), only that book is drawn again instead of the whole library: about 20 ms instead of half a second with 5,000 books. Searching, filtering, sorting and switching between the list and covers redraw just the list, not everything around it, and a search no longer waits before it starts. The library is sorted once per change rather than on every keystroke, each book's search text and sort keys are kept until the book changes, and a little more than a screenful is drawn at first (more as you scroll). Covers off screen in the covers view aren't laid out until you scroll near them.
+- With 5,000 books, a full redraw went from about 140 ms to 60 ms, and the covers view from 130 ms to 65 ms; with 20,000 books, a full redraw takes about 85 ms.
+
 ## 2.5.0 (December 11, 2026)
 
 - **More places to look books up** (desktop apps): **Apple Books** for big covers, descriptions and genres; **Audible** for audiobooks (narrator, length, series and number, cover); **AniList** and **MangaDex** for manga (writers, artists, genre, summary, and each volume's own cover); and **Hardcover**, with your own free API token, for series and each book's place in it, page counts, genres and moods. None of the others need an account. They're asked alongside Open Library and Google Books when a book is added or you use *Fill in details from → The internet*, and each only fills in what the others didn't find.

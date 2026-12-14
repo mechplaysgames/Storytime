@@ -98,6 +98,8 @@ async function tidyExistingAuthors(){
  quietToast(`Tidied ${todo.length} author name${todo.length===1?'':'s'} — e.g. “${ex}” is now “${tidyAuthors(ex)}”.`);
 }
 function rebuildAuthorAliases(){
+ // once per change to the library or the author records
+ const me=rebuildAuthorAliases;if(me.books===books&&me.recs===ENT.authors.map)return;me.books=books;me.recs=ENT.authors.map;
  AUTH_ALIAS.clear();
  const groups=new Map(),seen=new Map();
  const note=(nm,id)=>{const k=rawKey(nm);if(!seen.has(k))seen.set(k,{k,name:nm,books:0,rec:ENT.authors.map.get(k)});if(id)seen.get(k).books++};
@@ -224,7 +226,7 @@ const COVERS=new Map();
 const coverKey=(t,a)=>(entKey(normT(t||''))+'--'+entKey(splitAuthors(a||'')[0]||'')).slice(0,180);
 const coverOf=b=>b.cover||(COVERS.get(coverKey(b.title,b.author))||{}).asset||'';
 const coverHTML=(b,cls='',lookup=true)=>{const cid=lookup?coverOf(b):b.cover;const t=String(b.title||''),lw=Math.max(0,...t.split(/\s+/).map(w=>w.length)),fit=lw>=10||t.length>42?' tlong':'';
- return `<div class="cv ${cls} cs${hash(t+'|')%3}${fit}" style="--c:${colorOf(b)}">${cid&&/^[\w-]{8,64}$/.test(cid)?`<img src="/_blob/${esc(cid)}" alt="" loading="lazy" data-fb>`:''}<span class="ct">${esc(b.title)}</span><span class="ca">${esc(b.author)}</span></div>`};
+ return `<div class="cv ${cls} cs${hash(t+'|')%3}${fit}" style="--c:${colorOf(b)}">${cid&&/^[\w-]{8,64}$/.test(cid)?`<img src="/_blob/${esc(cid)}" alt="" loading="lazy" decoding="async" data-fb>`:''}<span class="ct">${esc(b.title)}</span><span class="ca">${esc(b.author)}</span></div>`};
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.hasAttribute('data-fb'))t.remove()},true);
 const FMT_D=new Intl.DateTimeFormat(I18N.locale,{month:'short',day:'numeric',year:'numeric'}),fmtDC=new Map();
 const fmtD=d=>{if(!d)return '';let r=fmtDC.get(d);if(r!==undefined)return r;const x=new Date(d+(d.length===10?'T12:00':''));r=isNaN(x)?'':FMT_D.format(x);if(fmtDC.size>20000)fmtDC.clear();fmtDC.set(d,r);return r};

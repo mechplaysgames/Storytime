@@ -21,10 +21,14 @@ render();route();
  topRef.onSnapshot(doc=>{setTop(doc.exists?doc.data():{});if(!$('topPage').hidden)renderTop()},()=>{});
  const timer=setTimeout(()=>{setNotice(books.size?'Showing your saved copy; it may be out of date.':'Your library can’t be reached yet — still trying.')},10000);
  col.onSnapshot(snap=>{
-  books=new Map(snap.docs.map(x=>[x.id,x.data()]));
+  // just the books that changed, when the storage can say which: the others keep their objects, so what's
+  // worked out about them (search text, sort keys, drawn rows) is kept too
+  if(snap.incremental&&books.size&&typeof snap.docChanges==='function'){const m=new Map(books),ch=snap.docChanges();
+   for(const c of ch){if(c.type==='removed')m.delete(c.doc.id);else m.set(c.doc.id,c.doc.data());dirtyIds.add(c.doc.id)}books=m}
+  else{books=new Map(snap.docs.map(x=>[x.id,x.data()]));dirtyAll=true}
   if(RD.open)setTimeout(rdRemotePos,0);if(AU.open)setTimeout(audRemote,0);
   if(!snap.metadata.fromCache){clearTimeout(timer);setNotice(canEdit?'Saved automatically and kept in sync across your devices.':'')}
-  if(booted)renderSoon();else render();if(!snap.metadata.fromCache&&!booted){booted=true;autoAuthors();autoMeta();setTimeout(fillGenres,2500);setTimeout(tidyExistingAuthors,1200);setTimeout(tidyGenres,1800);setTimeout(tidySeries,2200);setTimeout(tidyKeptEpubs,9000)}
+  if(booted)renderSoon('books');else render();if(!snap.metadata.fromCache&&!booted){booted=true;autoAuthors();autoMeta();setTimeout(fillGenres,2500);setTimeout(tidyExistingAuthors,1200);setTimeout(tidyGenres,1800);setTimeout(tidySeries,2200);setTimeout(tidyKeptEpubs,9000)}
  },err=>{clearTimeout(timer);setNotice(err&&err.code==='revoked'?'':'Your library could not be loaded right now.')});
 })();
 // a language whose letters the heading font lacks loads Literata as well (after translations start)

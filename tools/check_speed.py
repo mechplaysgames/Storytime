@@ -60,6 +60,10 @@ async def measure(url, lang):
             await pg.mouse.wheel(0, 2500)
             await pg.evaluate("new Promise(r=>requestAnimationFrame(r))")
         out['scroll x10'] = time.perf_counter() - t
+        # one book changing (a save, a lookup, another device): just its row is drawn again
+        out['one change'] = await pg.evaluate("""async()=>{const db=await claude.use('db'),rows=document.querySelectorAll('#rows tr[data-id]'),id=rows[3].dataset.id;
+          const t=performance.now();await db.collection('books').doc(id).update({rating:4});
+          await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return (performance.now()-t)/1000}""")
         for name, sel in [('years', '#navYears'), ('authors', '#navAuth'), ('calendar', '#navCal'), ('library again', '#navLib')]:
             if await pg.locator(sel).count():
                 # timed inside the page, from the click until the new page has been drawn

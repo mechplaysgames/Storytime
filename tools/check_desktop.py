@@ -252,6 +252,19 @@ async def main(url, home):
         seen = await pg.evaluate("(async()=>{const db=await claude.use('db');return ((await db.doc('meta/tidy').get()).data()||{}).ids||[]})()")
         check(kept["clean"] is None or kept["clean"] in seen, "an EPUB with nothing to take out is left as it is, and not looked at again")
 
+        # ---------- a book changing redraws just that book; the panels around the list follow ----------
+        await pg.evaluate("location.hash='#library'")
+        await pg.wait_for_timeout(400)
+        res = await pg.evaluate("""async()=>{const rows=document.querySelectorAll('#rows tr[data-id]');if(rows.length<3)return 'few rows';
+          rows[0].__keep=1;const tr=rows[1],id=tr.dataset.id,title=tr.querySelector('.t,b,strong')?.textContent||'';
+          const db=await claude.use('db');await db.collection('books').doc(id).update({status:'reading',progress:1,mode:'percent'});
+          await new Promise(r=>setTimeout(r,1500));
+          const now=document.querySelector(`#rows tr[data-id="${CSS.escape(id)}"]`);
+          return [document.querySelector('#rows tr[data-id]').__keep===1,!!now&&/Reading/.test(now.textContent),
+            [...document.querySelectorAll('#rlist .rc')].some(c=>c.dataset.id===id),
+            [...document.querySelectorAll('#rows tr[data-id] td')].every(td=>td.dataset.l)].join()}""")
+        check(res == "true,true,true,true", "a changed book is redrawn in place, the Reading panel follows, and cells keep their labels for phones (%s)" % res)
+
         # ---------- left alone: db.json touched with nothing changed doesn't start the window over ----------
         dbf = os.path.join(home, ".local", "share", "storytime", "db.json")
         await pg.evaluate("window.__stillHere=1")

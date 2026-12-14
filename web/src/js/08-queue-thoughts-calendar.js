@@ -22,10 +22,10 @@ $('aiBtn').onclick=async()=>{
 /* ---------- up next: TBR queue + interested ---------- */
 let tbrN=CHUNK;
 document.addEventListener('click',e=>{if(e.target.closest('[data-qmore]')){tbrN+=CHUNK;renderNext()}});
-const tbrSorted=()=>[...books.entries()].map(([id,b])=>({id,...b})).filter(b=>b.status==='tbr')
+const tbrSorted=()=>statusRows('tbr').slice()
  .sort((a,b)=>(a.queue??1e15)-(b.queue??1e15)||String(a.added).localeCompare(String(b.added)));
 function renderNext(){
- const tbr=tbrSorted(),int=[...books.entries()].map(([id,b])=>({id,...b})).filter(b=>b.status==='interested').sort((a,b)=>String(b.added).localeCompare(String(a.added)));
+ const tbr=tbrSorted(),int=statusRows('interested').slice().sort((a,b)=>String(b.added).localeCompare(String(a.added)));
  $('tbrCount').textContent=tbr.length?`${tbr.length} book${tbr.length>1?'s':''}${tbr.some(b=>b.pages)?' · '+tbr.reduce((s,b)=>s+(b.pages||0),0).toLocaleString()+' pages':''}`:'';
  $('intCount').textContent=int.length?`${int.length}`:'';
  $('tbrQuick').hidden=$('intQuick').hidden=!canEdit;

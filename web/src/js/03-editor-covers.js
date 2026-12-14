@@ -90,6 +90,7 @@ $('f').addEventListener('paste',e=>{const it=[...(e.clipboardData?.items||[])].f
 $('cvPrev').addEventListener('dragover',e=>e.preventDefault());
 $('cvPrev').addEventListener('drop',e=>{e.preventDefault();const f=[...e.dataTransfer.files].find(f=>f.type.startsWith('image/'));if(f&&canEdit)uploadCover(f,$('cvMsg'))});
 function openBook(id){
+ if(typeof drawEntLists==='function'&&(dlDrawn.q||!dlDrawn.a))drawEntLists(); // the author suggestions, if they're still waiting
  editing=id||null;const b=id?books.get(id):{status:'unread',format:'Hardcover'};
  F.forEach(k=>$(k).value=b[k]??'');if(!b.format)$('format').value='Hardcover';syncNarr();
  $('genre').value=canonGenre(b.genre,b.notes); // an older free-text genre shows as its place on the list
@@ -219,8 +220,9 @@ $('shelf').addEventListener('click',e=>{const s=e.target.closest('.fb');if(s)ope
 $('rows').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(!r)return;if(selMode){e.preventDefault();toggleSel(r.dataset.id);return}if(e.target.closest('[data-read]')){e.stopPropagation();openReader(r.dataset.id);return}openBook(r.dataset.id)});
 $('rows').addEventListener('keydown',e=>{if(e.key==='Enter'&&!selMode){const r=e.target.closest('tr[data-id]');if(r)openBook(r.dataset.id)}});
 $('addBtn').onclick=()=>openBook();
-let qT=0;$('q').addEventListener('input',()=>{clearTimeout(qT);if(books.size>1500)qT=setTimeout(render,180);else render()});
-['fStatus','fGenre','fTag','sort'].forEach(id=>$(id).addEventListener('input',render));
+// a search redraws just the list, once per frame however fast you type
+let qT=0;$('q').addEventListener('input',()=>{if(!qT)qT=requestAnimationFrame(()=>{qT=0;renderList()})});
+['fGenre','fTag','sort'].forEach(id=>$(id).addEventListener('input',()=>renderList()));$('fStatus').addEventListener('input',()=>render());
 // genre and tag sit behind a Filters button, which says how many are on (and opens when one is turned on elsewhere,
 // such as by clicking a tag, so you can see why the list is shorter; it stays shut if you close it)
 let filtN=0;

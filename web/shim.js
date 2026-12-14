@@ -55,7 +55,10 @@
   window.__storytimeFlush = () => Promise.resolve(flush()).catch(() => { });
   addEventListener('pagehide', () => flush(true));
   // a change counter per collection, so listeners don't compare the whole library on every save
-  const ver = new Map(), bump = (p) => { const c = p.slice(0, p.lastIndexOf('/')); ver.set(c, (ver.get(c) || 0) + 1); };
+  // and one per entry, so a listener can be told just which entries changed since it last heard (a big library
+  // then isn't copied over again when one book changes)
+  let seq = 0; const dver = new Map();
+  const ver = new Map(), bump = (p) => { const c = p.slice(0, p.lastIndexOf('/')); ver.set(c, (ver.get(c) || 0) + 1); dver.set(p, ++seq); };
   const notify = () => listeners.forEach(f => { try { f(); } catch (e) { } });
   const clone = (v) => v == null ? v : JSON.parse(JSON.stringify(v));
   const docSnap = (p) => ({ id: p.split('/').pop(), exists: store.has(p), data: () => clone(store.get(p)), metadata: { fromCache: false } });
@@ -74,14 +77,26 @@
     path: c, doc: (id) => docRef(c + '/' + (id || Math.random().toString(36).slice(2, 16))),
     async get() { await load(); return colSnap(c); },
     onSnapshot(cb, err) {
-      let last; const f = () => { const k = ver.get(c) || 0; if (k !== last) { last = k; cb(colSnap(c)); } };
+      let last, seen = -1; const f = () => { const k = ver.get(c) || 0; if (k !== last) { last = k; const since = seen; seen = seq; cb(colSnap(c, since)); } };
       load().then(() => { listeners.add(f); f(); }, err); return () => listeners.delete(f);
     }
   });
-  const colSnap = (c) => {
+  const inCol = (pre, k) => k.startsWith(pre) && !k.slice(pre.length).includes('/');
+  const colSnap = (c, since = -1) => {
     const pre = c + '/', docs = [];
-    for (const [k, v] of store) if (k.startsWith(pre) && !k.slice(pre.length).includes('/')) { const id = k.slice(pre.length); docs.push({ id, exists: true, data: () => clone(v) }); }
-    return { docs, size: docs.length, empty: !docs.length, metadata: { fromCache: false } };
+    for (const [k, v] of store) if (inCol(pre, k)) { const id = k.slice(pre.length); docs.push({ id, exists: true, data: () => clone(v) }); }
+    // what changed since this listener last heard: Firestore's docChanges(), with incremental set when it's
+    // only those (the first snapshot has every entry as added)
+    const docChanges = () => {
+      if (since < 0) return docs.map(doc => ({ type: 'added', doc }));
+      const out = [];
+      for (const [k, s] of dver) if (s > since && inCol(pre, k)) {
+        const id = k.slice(pre.length), v = store.get(k);
+        out.push(store.has(k) ? { type: 'modified', doc: { id, exists: true, data: () => clone(v) } } : { type: 'removed', doc: { id, exists: false, data: () => undefined } });
+      }
+      return out;
+    };
+    return { docs, size: docs.length, empty: !docs.length, incremental: since >= 0, docChanges, metadata: { fromCache: false } };
   };
   const db = { collection: colRef, doc: docRef };
 
