@@ -150,17 +150,42 @@ main.bookspg{padding-top:4px}
 a,button,summary,label,.gc,[role=button],[data-id]{-webkit-tap-highlight-color:transparent}
 @media(hover:none){.gc:active .gcv{filter:brightness(.92)}.stab a:active,.pagenav a:active,button:active{opacity:.8}}
 
-/* Kobo */
-.kobocard{max-width:640px}
-.kobocard section{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
-.kobocard h3{margin:0 0 4px}
-.kobostate{font-weight:600;margin:4px 0 0}
-.koborow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
-.koborow input[type=search]{flex:1;min-width:160px}
-.kobolist{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px 0;margin:6px 0}
-.kobolist label{display:flex;gap:10px;align-items:baseline;padding:6px 12px;cursor:pointer}
-.kobolist label:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
-.kobolist .kbt{flex:1;min-width:0}
-.kobolist .kbt small{display:block;color:var(--mut)}
-.kobolist .kon{font-size:12px;color:var(--mut);white-space:nowrap}
-.kobolist .kmore{padding:6px 12px;color:var(--mut);font-size:13px}
+/* Kobo: the device at the top, two tabs, books to send as covers, changes to bring back as rows */
+.kobocard{max-width:900px;width:min(900px,100%)}
+.kobohead{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.koboico{width:40px;height:40px;flex:none;color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);border-radius:12px;padding:6px}
+.kobodev{flex:1;min-width:200px}.kobodev h2{margin:0;font-size:22px}
+.kobostate{margin:2px 0 0;font-size:15px;color:var(--mut)}
+.kobofree{width:180px}.kobofree .serbar{height:8px}.kobofree small{display:block;margin-top:4px;color:var(--mut);font-size:12.5px;text-align:right}
+.kobotabs{display:flex;gap:4px;margin:14px 0 4px;border-bottom:1px solid var(--line)}
+.kobotabs [role=tab]{all:unset;cursor:pointer;padding:10px 14px;font-weight:600;font-size:15px;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-1px}
+.kobotabs [role=tab][aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.kobotabs [role=tab]:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:6px}
+.kobocard .hint{font-size:14px}
+.koborow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.koborow input[type=search]{flex:1;min-width:180px}
+.kobofilt{display:flex;gap:6px;flex-wrap:wrap}.kobofilt button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.kobogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:16px 14px;max-height:min(52vh,520px);overflow:auto;padding:6px 4px 10px;margin:4px 0}
+.kbtile{position:relative;display:grid;gap:3px;cursor:pointer;border-radius:8px;padding:6px;min-width:0}
+.kbtile:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.kbtile.on{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.kbtile .kbcov{position:relative;display:block}.kbtile .cv{width:100%;height:auto;aspect-ratio:2/3;border-radius:5px}
+.kbtile.on .cv{outline:3px solid var(--acc);outline-offset:2px}
+.kbtile input{position:absolute;top:10px;left:10px;width:22px;height:22px;margin:0;z-index:2;accent-color:var(--acc);cursor:pointer}
+.kbtile .kbt{font-size:13.5px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px}
+.kbtile .kba{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kbtile .kbkind{z-index:1;position:absolute;right:5px;bottom:5px;padding:1px 6px;border-radius:5px;background:rgba(20,16,12,.78);color:#fff;font:600 10.5px/1.6 "Inter Tight",sans-serif;letter-spacing:.03em}
+.kbtile .kbon{z-index:1;position:absolute;left:5px;right:5px;top:auto;bottom:24px;padding:2px 6px;border-radius:5px;background:#2f6b3f;color:#fff;font:600 11px/1.5 "Inter Tight",sans-serif;text-align:center}
+.kobogrid .kmore{grid-column:1/-1;padding:10px 4px;color:var(--mut);font-size:14px}
+.kobofoot{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
+.kobofoot .acts,.kobofoot #koboSend{margin-left:auto}
+.kobosel{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;font-weight:600}.kobosel .warn{color:#b3261e}
+.kobolist{max-height:min(52vh,520px);overflow:auto;margin:8px 0;display:grid;gap:6px}
+.kprow{display:flex;gap:12px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.kprow:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.kprow input{width:20px;height:20px;flex:none;accent-color:var(--acc)}
+.kprow .cv{width:44px;height:66px;flex:none;border-radius:4px}.kprow .cv .ct,.kprow .cv .ca{display:none}
+.kprow .kbt{flex:1;min-width:0;font-size:15px}.kprow .kbt b{display:block}.kprow .kbt small{display:block;color:var(--mut);font-size:13.5px;margin-top:2px}
+.kprow .serbar{max-width:200px;margin-top:6px}
+.koboend{margin-top:14px;gap:12px}.koboend #koboClose{margin-left:auto}
+@media(max-width:600px){.kobofree{width:100%}.kobogrid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px 8px}}

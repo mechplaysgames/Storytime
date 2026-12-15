@@ -718,7 +718,15 @@ strings:{
 "Added":"추가한 날",
 "More like this":"비슷한 책",
 "More in your library":"서재의 다른 책",
-"by":"지은이"
+"by":"지은이",
+// ── Kobo window
+"Pick books to copy to a Storytime folder on your Kobo. EPUB, PDF, text and comic (CBZ) files can go.":"Kobo의 Storytime 폴더로 복사할 책을 고르세요. EPUB, PDF, 텍스트, 만화(CBZ) 파일을 보낼 수 있어요.",
+"Not on your Kobo":"Kobo에 없는 책",
+"Nothing picked yet":"아직 고른 책이 없어요",
+"Pick what I’m reading":"읽고 있는 책 고르기",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here. Nothing is changed until you choose Bring it in.":"Kobo에서 다 읽었거나 읽기 시작한 책, 하이라이트와 메모를 여기 같은 책으로 가져와요. ‘가져오기’를 누르기 전에는 아무것도 바뀌지 않아요.",
+"more than the Kobo has room for":"Kobo 남은 공간보다 많아요",
+"1 highlight or note":"하이라이트나 메모 1개"
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",
@@ -893,5 +901,13 @@ patterns:{
 "{n} thoughts":"생각 {}개",
 "to {}":"{}에게",
 "p. {n} of {n}":"{}/{}쪽",
-"· read {n}×":"· {}번 읽음"
+"· read {n}×":"· {}번 읽음",
+// ── Kobo window
+"{n} more: search to find them.":"{}권 더 있어요: 검색해서 찾으세요.",
+"{n} picked":"{}권 고름",
+"{n} picked · {}":"{}권 고름 · {}",
+"{} GB free of {} GB":"{} GB 중 {} GB 남음",
+"Finished on {}":"{}에 다 읽음",
+"{n}% read (here: {n}%)":"{}% 읽음 (여기: {}%)",
+"{n} highlights and notes":"하이라이트와 메모 {}개"
 }};

@@ -718,7 +718,15 @@ strings:{
 "Added":"添加于",
 "More like this":"相似的书",
 "More in your library":"书库里的其他书",
-"by":"作者"
+"by":"作者",
+// ── Kobo window
+"Pick books to copy to a Storytime folder on your Kobo. EPUB, PDF, text and comic (CBZ) files can go.":"选择要复制到 Kobo 上 Storytime 文件夹的书。可以发送 EPUB、PDF、文本和漫画（CBZ）文件。",
+"Not on your Kobo":"不在你的 Kobo 上",
+"Nothing picked yet":"还没选",
+"Pick what I’m reading":"选我正在读的",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here. Nothing is changed until you choose Bring it in.":"在 Kobo 上读完或开始读的书，以及你的标注和笔记，会回到这里的同一本书。选择“导入”之前不会有任何改动。",
+"more than the Kobo has room for":"超出 Kobo 的剩余空间",
+"1 highlight or note":"1 条标注或笔记"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",
@@ -893,5 +901,13 @@ patterns:{
 "{n} thoughts":"{} 条想法",
 "to {}":"借给 {}",
 "p. {n} of {n}":"第 {} 页，共 {} 页",
-"· read {n}×":"· 读过 {} 次"
+"· read {n}×":"· 读过 {} 次",
+// ── Kobo window
+"{n} more: search to find them.":"还有 {} 本：搜索即可找到。",
+"{n} picked":"已选 {} 本",
+"{n} picked · {}":"已选 {} 本 · {}",
+"{} GB free of {} GB":"剩余 {} GB，共 {} GB",
+"Finished on {}":"{} 读完",
+"{n}% read (here: {n}%)":"已读 {}%（这里：{}%）",
+"{n} highlights and notes":"{} 条标注和笔记"
 }};

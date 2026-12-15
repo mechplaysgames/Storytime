@@ -719,7 +719,15 @@ strings:{
 "Added":"Добавлено",
 "More like this":"Похожие книги",
 "More in your library":"Ещё из вашей библиотеки",
-"by":"автор:"
+"by":"автор:",
+// ── Kobo window
+"Pick books to copy to a Storytime folder on your Kobo. EPUB, PDF, text and comic (CBZ) files can go.":"Выберите книги, которые скопируются в папку Storytime на вашем Kobo. Подойдут файлы EPUB, PDF, текст и комиксы (CBZ).",
+"Not on your Kobo":"Нет на Kobo",
+"Nothing picked yet":"Пока ничего не выбрано",
+"Pick what I’m reading":"Выбрать то, что читаю",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here. Nothing is changed until you choose Bring it in.":"Книги, прочитанные или начатые на Kobo, а также выделения и заметки вернутся к тем же книгам здесь. Ничего не изменится, пока вы не нажмёте «Перенести».",
+"more than the Kobo has room for":"больше, чем поместится на Kobo",
+"1 highlight or note":"1 выделение или заметка"
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
@@ -894,5 +902,13 @@ patterns:{
 "{n} thoughts":"Мыслей: {}",
 "to {}":"для {}",
 "p. {n} of {n}":"с. {} из {}",
-"· read {n}×":"· прочитано {}×"
+"· read {n}×":"· прочитано {}×",
+// ── Kobo window
+"{n} more: search to find them.":"Ещё {}: найдите их через поиск.",
+"{n} picked":"Выбрано: {}",
+"{n} picked · {}":"Выбрано: {} · {}",
+"{} GB free of {} GB":"Свободно {} ГБ из {} ГБ",
+"Finished on {}":"Прочитано {}",
+"{n}% read (here: {n}%)":"Прочитано {}% (здесь: {}%)",
+"{n} highlights and notes":"Выделений и заметок: {}"
 }};

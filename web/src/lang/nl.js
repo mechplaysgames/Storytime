@@ -718,7 +718,15 @@ strings:{
 "Added":"Toegevoegd",
 "More like this":"Meer zoals dit",
 "More in your library":"Meer uit je bibliotheek",
-"by":"door"
+"by":"door",
+// ── Kobo window
+"Pick books to copy to a Storytime folder on your Kobo. EPUB, PDF, text and comic (CBZ) files can go.":"Kies boeken om naar een Storytime-map op je Kobo te kopiëren. EPUB-, PDF-, tekst- en stripbestanden (CBZ) kunnen mee.",
+"Not on your Kobo":"Niet op je Kobo",
+"Nothing picked yet":"Nog niets gekozen",
+"Pick what I’m reading":"Kies wat ik lees",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here. Nothing is changed until you choose Bring it in.":"Boeken die je op de Kobo hebt uitgelezen of begonnen, met je markeringen en notities, komen hier bij dezelfde boeken terug. Er verandert niets tot je Binnenhalen kiest.",
+"more than the Kobo has room for":"meer dan er op de Kobo past",
+"1 highlight or note":"1 markering of notitie"
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",
@@ -893,5 +901,13 @@ patterns:{
 "{n} thoughts":"{} gedachten",
 "to {}":"aan {}",
 "p. {n} of {n}":"p. {} van {}",
-"· read {n}×":"· {}× gelezen"
+"· read {n}×":"· {}× gelezen",
+// ── Kobo window
+"{n} more: search to find them.":"Nog {}: zoek om ze te vinden.",
+"{n} picked":"{} gekozen",
+"{n} picked · {}":"{} gekozen · {}",
+"{} GB free of {} GB":"{} GB vrij van {} GB",
+"Finished on {}":"Uitgelezen op {}",
+"{n}% read (here: {n}%)":"{}% gelezen (hier: {}%)",
+"{n} highlights and notes":"{} markeringen en notities"
 }};

@@ -2,7 +2,7 @@
    The desktop app's server finds the Kobo (a drive with a .kobo folder), copies book files into a
    Storytime folder on it, and reads its own database for what's been finished, how far each book is, and
    the highlights and notes. Only on the computer the Kobo is plugged into. */
-let KOBO=null,koboPoll=0,koboSeen='',koboOn=new Set(),koboPlan=null,koboLooking=false;
+let KOBO=null,koboPoll=0,koboSeen='',koboOn=new Set(),koboPlan=null,koboLooking=false,koboFilt='';
 const koboSel=new Set();
 const KOBO_KINDS=['epub','cbz','pdf','txt'];
 const koboHere=()=>!!(window.__STORYTIME_STANDALONE&&/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname));
@@ -13,7 +13,7 @@ async function koboApi(path,body){
  if(!r.ok)throw new Error(j.error||'Couldn’t reach the Storytime app.');return j}
 const koboGB=n=>(n/1e9).toLocaleString(I18N.locale,{maximumFractionDigits:n>=1e10?0:1});
 
-function openKobo(){$('moreMenu').open=false;koboPlan=null;koboSeen='';$('koboPlan').hidden=true;$('koboBring').hidden=true;
+function openKobo(){$('moreMenu').open=false;koboPlan=null;koboSeen='';$('koboPlan').hidden=true;$('koboBring').hidden=true;koboTab('send');
  $('koboSendMsg').textContent='';$('koboBackMsg').textContent='';$('koboQ').value='';
  $('koboDlg').classList.add('on');koboLook();clearInterval(koboPoll);koboPoll=setInterval(koboLook,3000)}
 function closeKobo(){clearInterval(koboPoll);koboPoll=0;$('koboDlg').classList.remove('on')}
@@ -23,9 +23,9 @@ async function koboLook(){if(koboLooking)return;koboLooking=true;try{await koboL
 async function koboLook1(){
  let devs=[];try{devs=(await koboApi('/api/kobo')).devices||[]}catch(e){$('koboState').textContent=e.message;$('koboBody').hidden=true;return}
  KOBO=devs[0]||null;
- if(!KOBO){koboSeen='';$('koboBody').hidden=true;$('koboEject').hidden=true;
+ if(!KOBO){koboSeen='';$('koboBody').hidden=true;$('koboEject').hidden=true;$('koboFree').hidden=true;
   $('koboState').textContent='Plug your Kobo into this computer with its USB cable, and tap Connect on the Kobo.';return}
- $('koboState').textContent=`Your Kobo is connected (${KOBO.name}) · ${koboGB(KOBO.free)} GB free`;
+ $('koboState').textContent=`Your Kobo is connected (${KOBO.name}) · ${koboGB(KOBO.free)} GB free`;koboFreeDraw();
  $('koboBody').hidden=false;$('koboEject').hidden=false;
  // a Kobo just plugged in: which of your books are on it already
  if(koboSeen!==KOBO.path){koboSeen=KOBO.path;koboOn=new Set();koboDraw();
@@ -48,16 +48,37 @@ function koboMatch(k){if(k.bookId&&books.has(k.bookId))return k.bookId;
 
 // ---- sending ----
 const koboCan=b=>b.file&&KOBO_KINDS.includes(b.file.type);
+const koboMB=n=>n>=1e9?koboGB(n)+' GB':Math.max(0.1,n/1e6).toLocaleString(I18N.locale,{maximumFractionDigits:n>=1e8?0:1})+' MB';
+// how full the Kobo is, as a bar
+function koboFreeDraw(){const f=$('koboFree');if(!KOBO||!KOBO.total){f.hidden=true;return}f.hidden=false;
+ const used=Math.max(0,Math.min(1,1-KOBO.free/KOBO.total));f.querySelector('i').style.width=(used*100).toFixed(1)+'%';
+ f.querySelector('small').textContent=`${koboGB(KOBO.free)} GB free of ${koboGB(KOBO.total)} GB`}
+// the books that can go, as covers (the ones picked first, then what you're reading, then by title)
 function koboDraw(){const q=normT($('koboQ').value||'');
  const all=[...books.entries()].map(([id,b])=>({...b,id})).filter(koboCan);
- const list=all.filter(b=>!q||normT(b.title+' '+(b.author||'')+' '+(b.series||'')).includes(q))
-  .sort((a,b)=>(koboSel.has(b.id)-koboSel.has(a.id))||((b.status==='reading')-(a.status==='reading'))||a.title.localeCompare(b.title));
- const shown=list.slice(0,200);
- $('koboList').innerHTML=all.length?shown.map(b=>`<label><input type="checkbox" data-kb="${esc(b.id)}"${koboSel.has(b.id)?' checked':''}><span class="kbt">${esc(b.title)}<small>${esc([b.author,FILE_KIND_NAME[b.file.type]].filter(Boolean).join(' · '))}</small></span>${koboOn.has(b.id)?'<span class="kon">On your Kobo</span>':''}</label>`).join('')+(list.length>shown.length?`<div class="kmore">${list.length-shown.length} more: type to find them</div>`:'')
-  :'<div class="kmore">None of your books have an EPUB, PDF, text or comic file yet.</div>';
+ const list=all.filter(b=>(!q||normT(b.title+' '+(b.author||'')+' '+(b.series||'')).includes(q))&&(koboFilt!=='reading'||b.status==='reading')&&(koboFilt!=='off'||!koboOn.has(b.id)))
+  .sort((a,b)=>(koboSel.has(b.id)-koboSel.has(a.id))||((b.status==='reading')-(a.status==='reading'))||COLL(a.title,b.title));
+ const shown=list.slice(0,240);
+ $('koboList').innerHTML=!all.length?'<div class="kmore">None of your books have an EPUB, PDF, text or comic file yet.</div>'
+  :!list.length?'<div class="kmore">No books match.</div>'
+  :shown.map(b=>{const on=koboOn.has(b.id),sel=koboSel.has(b.id);
+   return `<label class="kbtile${sel?' on':''}"><input type="checkbox" data-kb="${esc(b.id)}"${sel?' checked':''} aria-label="${esc(b.title)}${b.author?', '+esc(b.author):''}${on?', on your Kobo':''}"><span class="kbcov">${coverHTML(b,'cv')}${on?'<span class="kbon">On your Kobo</span>':''}<span class="kbkind">${esc(FILE_KIND_NAME[b.file.type]||b.file.type)}</span></span><span class="kbt">${esc(b.title)}</span><span class="kba">${esc(b.author||'')}</span></label>`}).join('')
+   +(list.length>shown.length?`<div class="kmore">${list.length-shown.length} more: search to find them.</div>`:'');
  koboCount()}
-function koboCount(){const n=koboSel.size;$('koboSend').disabled=!n||!KOBO;$('koboSend').textContent=n?`Send ${n} to Kobo`:'Send to Kobo'}
-$('koboList').addEventListener('change',e=>{const c=e.target.closest('[data-kb]');if(!c)return;c.checked?koboSel.add(c.dataset.kb):koboSel.delete(c.dataset.kb);koboCount()});
+function koboCount(){const n=koboSel.size;$('koboSend').disabled=!n||!KOBO;$('koboSend').textContent=n?`Send ${n} to Kobo`:'Send to Kobo';
+ $('koboNone').hidden=!n;
+ const size=[...koboSel].reduce((t,id)=>t+((books.get(id)||{}).file?.size||0),0),txt=$('koboSelTxt');
+ txt.textContent=!n?'Nothing picked yet':`${n} picked${size?' · '+koboMB(size):''}`;
+ const full=KOBO&&size>KOBO.free;txt.classList.toggle('warn',!!full);if(full)txt.insertAdjacentHTML('beforeend',' · <span>more than the Kobo has room for</span>')}
+$('koboList').addEventListener('change',e=>{const c=e.target.closest('[data-kb]');if(!c)return;c.checked?koboSel.add(c.dataset.kb):koboSel.delete(c.dataset.kb);c.closest('.kbtile').classList.toggle('on',c.checked);koboCount()});
+document.querySelector('.kobofilt').addEventListener('click',e=>{const b=e.target.closest('[data-kf]');if(!b)return;koboFilt=b.dataset.kf;
+ for(const x of document.querySelectorAll('.kobofilt [data-kf]'))x.setAttribute('aria-pressed',String(x===b));koboDraw()});
+// the two tabs
+function koboTab(t){const send=t==='send';$('koboTabSend').setAttribute('aria-selected',String(send));$('koboTabBack').setAttribute('aria-selected',String(!send));
+ $('koboTabSend').tabIndex=send?0:-1;$('koboTabBack').tabIndex=send?-1:0;$('koboSendPane').hidden=!send;$('koboBackPane').hidden=send}
+$('koboTabSend').onclick=()=>koboTab('send');$('koboTabBack').onclick=()=>koboTab('back');
+document.querySelector('.kobotabs').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();
+ const back=$('koboTabSend').getAttribute('aria-selected')==='true';koboTab(back?'back':'send');(back?$('koboTabBack'):$('koboTabSend')).focus()});
 $('koboQ').addEventListener('input',koboDraw);
 $('koboReading').onclick=()=>{for(const [id,b] of books)if(koboCan(b)&&b.status==='reading')koboSel.add(id);koboDraw()};
 $('koboNone').onclick=()=>{koboSel.clear();koboDraw()};
@@ -70,7 +91,7 @@ $('koboSend').onclick=async()=>{if(!KOBO||!koboSel.size)return;
   const parts=[];if(j.sent)parts.push(`Sent ${j.sent} to your Kobo.`);if(j.already)parts.push(`${j.already} already there.`);
   if((j.failed||[]).length)parts.push(`Couldn’t send ${j.failed.join(', ')}.`);
   $('koboSendMsg').textContent=parts.join(' ')||'Nothing to send.';koboSel.clear();
-  if(typeof j.free==='number')KOBO.free=j.free;koboDraw()}
+  if(typeof j.free==='number')KOBO.free=j.free;koboFreeDraw();koboDraw()}
  catch(e){$('koboSendMsg').textContent=e.message;koboCount()}};
 
 // ---- bringing your reading back ----
@@ -83,16 +104,17 @@ $('koboCheck').onclick=async()=>{if(!KOBO)return;$('koboCheck').disabled=true;$(
 function koboChanges(list){const plan=[];let missing=0;
  for(const k of list){const id=koboMatch(k),b=id&&books.get(id);
   if(!b){if(k.status>0||(k.marks||[]).length)missing++;continue}
-  if(k.status===2&&b.status!=='read')plan.push({id,kind:'fin',day:koboDay(k.lastRead),label:`${b.title}: finished`});
-  else if(k.status===1&&b.status!=='read'&&b.mode!=='time'&&k.percent>pct(b)+1)plan.push({id,kind:'pct',p:Math.min(99,k.percent),label:`${b.title}: ${Math.round(k.percent)}% read`});
+  if(k.status===2&&b.status!=='read')plan.push({id,kind:'fin',day:koboDay(k.lastRead),what:'Finished'+(koboDay(k.lastRead)?' on '+fmtD(koboDay(k.lastRead)):''),label:`${b.title}: finished`});
+  else if(k.status===1&&b.status!=='read'&&b.mode!=='time'&&k.percent>pct(b)+1)plan.push({id,kind:'pct',p:Math.min(99,k.percent),what:`${Math.round(k.percent)}% read`+(pct(b)>0?` (here: ${Math.round(pct(b))}%)`:''),label:`${b.title}: ${Math.round(k.percent)}% read`});
   if((k.marks||[]).length){const hk=t=>t.text.slice(0,3900).replace(/\n\nMy note:[\s\S]*$/,'');const seen=new Set((b.thoughts||[]).map(hk));
    const items=k.marks.map(m=>{const d=new Date(m.at||'');return {kind:m.text?'highlight':'note',text:m.text||'',note:m.note||'',at:isNaN(d)?new Date().toISOString():d.toISOString(),page:null,loc:null}});
    const fresh=clippingThoughts(items,b).filter(t=>!seen.has(hk(t)));
-   if(fresh.length)plan.push({id,kind:'th',th:fresh,label:fresh.length===1?`${b.title}: 1 highlight or note`:`${b.title}: ${fresh.length} highlights and notes`})}}
+   if(fresh.length)plan.push({id,kind:'th',th:fresh,what:fresh.length===1?'1 highlight or note':`${fresh.length} highlights and notes`,label:fresh.length===1?`${b.title}: 1 highlight or note`:`${b.title}: ${fresh.length} highlights and notes`})}}
  return {plan,missing}}
 function koboShowPlan(){const {plan,missing}=koboPlan;
  $('koboPlan').hidden=!plan.length;$('koboBring').hidden=!plan.length||!canEdit;
- $('koboPlan').innerHTML=plan.map((c,i)=>`<label><input type="checkbox" data-kp="${i}" checked><span class="kbt">${esc(c.label)}</span></label>`).join('');
+ $('koboPlan').innerHTML=plan.map((c,i)=>{const b=books.get(c.id)||{title:''};
+  return `<label class="kprow"><input type="checkbox" data-kp="${i}" checked aria-label="${esc(c.label)}">${coverHTML({...b,id:c.id},'cv')}<span class="kbt"><b>${esc(b.title)}</b><span class="vh">: </span><small>${esc(c.what)}</small>${c.kind==='pct'?`<span class="serbar"><i style="width:${c.p.toFixed(0)}%"></i></span>`:''}</span></label>`}).join('');
  $('koboBackMsg').textContent=[plan.length?'':'Everything on your Kobo is already here.',missing===1?'1 book read on the Kobo isn’t in your library.':missing?`${missing} books read on the Kobo aren’t in your library.`:''].filter(Boolean).join(' ')}
 $('koboBring').onclick=async()=>{if(!koboPlan||!canEdit)return;
  const pick=[...$('koboPlan').querySelectorAll('[data-kp]')].filter(c=>c.checked).map(c=>koboPlan.plan[+c.dataset.kp]);if(!pick.length)return;

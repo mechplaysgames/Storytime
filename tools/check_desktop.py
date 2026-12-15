@@ -675,10 +675,16 @@ async def main(url, home):
         on = sorted(os.listdir(os.path.join(home, "media", "KOBOeReader", "Storytime")))
         check(any(n.startswith("Brian K. Vaughan - Saga #1") and n.endswith(".cbz") for n in on), "the comic is copied to a Storytime folder on the Kobo (%s)" % on)
         check("On your Kobo" in await pg.text_content("#koboList"), "…and shown as on your Kobo")
+        await pg.fill("#koboQ", "")
+        if os.environ.get("SHOTS"):
+            await pg.wait_for_timeout(300); await pg.screenshot(path=os.environ["SHOTS"] + "/kobo-send.png")
+        await pg.click("#koboTabBack")
         await pg.click("#koboCheck")
         await pg.wait_for_selector("#koboPlan:not([hidden])", timeout=10000)
         plan = await pg.text_content("#koboPlan")
         check("Moby-Dick; or, The Whale: 37% read" in plan and "1 highlight or note" in plan, "See what's new lists how far a book is on the Kobo, and its highlight (%r)" % plan)
+        if os.environ.get("SHOTS"):
+            await pg.screenshot(path=os.environ["SHOTS"] + "/kobo-back.png")
         await pg.click("#koboBring")
         await pg.wait_for_function("/Brought in/.test(document.getElementById('koboBackMsg').textContent)", timeout=10000)
         mb = await pg.evaluate("""(async()=>{const d=(await (await claude.use('db')).doc('books/mobykobo').get()).data();return {s:d.status,m:d.mode,p:d.progress,t:(d.thoughts||[]).map(t=>t.text)}})()""")

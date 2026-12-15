@@ -1288,20 +1288,45 @@ main.bookspg{padding-top:4px}
 a,button,summary,label,.gc,[role=button],[data-id]{-webkit-tap-highlight-color:transparent}
 @media(hover:none){.gc:active .gcv{filter:brightness(.92)}.stab a:active,.pagenav a:active,button:active{opacity:.8}}
 
-/* Kobo */
-.kobocard{max-width:640px}
-.kobocard section{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
-.kobocard h3{margin:0 0 4px}
-.kobostate{font-weight:600;margin:4px 0 0}
-.koborow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
-.koborow input[type=search]{flex:1;min-width:160px}
-.kobolist{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px 0;margin:6px 0}
-.kobolist label{display:flex;gap:10px;align-items:baseline;padding:6px 12px;cursor:pointer}
-.kobolist label:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
-.kobolist .kbt{flex:1;min-width:0}
-.kobolist .kbt small{display:block;color:var(--mut)}
-.kobolist .kon{font-size:12px;color:var(--mut);white-space:nowrap}
-.kobolist .kmore{padding:6px 12px;color:var(--mut);font-size:13px}
+/* Kobo: the device at the top, two tabs, books to send as covers, changes to bring back as rows */
+.kobocard{max-width:900px;width:min(900px,100%)}
+.kobohead{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.koboico{width:40px;height:40px;flex:none;color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);border-radius:12px;padding:6px}
+.kobodev{flex:1;min-width:200px}.kobodev h2{margin:0;font-size:22px}
+.kobostate{margin:2px 0 0;font-size:15px;color:var(--mut)}
+.kobofree{width:180px}.kobofree .serbar{height:8px}.kobofree small{display:block;margin-top:4px;color:var(--mut);font-size:12.5px;text-align:right}
+.kobotabs{display:flex;gap:4px;margin:14px 0 4px;border-bottom:1px solid var(--line)}
+.kobotabs [role=tab]{all:unset;cursor:pointer;padding:10px 14px;font-weight:600;font-size:15px;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-1px}
+.kobotabs [role=tab][aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.kobotabs [role=tab]:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:6px}
+.kobocard .hint{font-size:14px}
+.koborow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.koborow input[type=search]{flex:1;min-width:180px}
+.kobofilt{display:flex;gap:6px;flex-wrap:wrap}.kobofilt button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.kobogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:16px 14px;max-height:min(52vh,520px);overflow:auto;padding:6px 4px 10px;margin:4px 0}
+.kbtile{position:relative;display:grid;gap:3px;cursor:pointer;border-radius:8px;padding:6px;min-width:0}
+.kbtile:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.kbtile.on{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.kbtile .kbcov{position:relative;display:block}.kbtile .cv{width:100%;height:auto;aspect-ratio:2/3;border-radius:5px}
+.kbtile.on .cv{outline:3px solid var(--acc);outline-offset:2px}
+.kbtile input{position:absolute;top:10px;left:10px;width:22px;height:22px;margin:0;z-index:2;accent-color:var(--acc);cursor:pointer}
+.kbtile .kbt{font-size:13.5px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px}
+.kbtile .kba{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kbtile .kbkind{z-index:1;position:absolute;right:5px;bottom:5px;padding:1px 6px;border-radius:5px;background:rgba(20,16,12,.78);color:#fff;font:600 10.5px/1.6 "Inter Tight",sans-serif;letter-spacing:.03em}
+.kbtile .kbon{z-index:1;position:absolute;left:5px;right:5px;top:auto;bottom:24px;padding:2px 6px;border-radius:5px;background:#2f6b3f;color:#fff;font:600 11px/1.5 "Inter Tight",sans-serif;text-align:center}
+.kobogrid .kmore{grid-column:1/-1;padding:10px 4px;color:var(--mut);font-size:14px}
+.kobofoot{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
+.kobofoot .acts,.kobofoot #koboSend{margin-left:auto}
+.kobosel{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;font-weight:600}.kobosel .warn{color:#b3261e}
+.kobolist{max-height:min(52vh,520px);overflow:auto;margin:8px 0;display:grid;gap:6px}
+.kprow{display:flex;gap:12px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.kprow:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.kprow input{width:20px;height:20px;flex:none;accent-color:var(--acc)}
+.kprow .cv{width:44px;height:66px;flex:none;border-radius:4px}.kprow .cv .ct,.kprow .cv .ca{display:none}
+.kprow .kbt{flex:1;min-width:0;font-size:15px}.kprow .kbt b{display:block}.kprow .kbt small{display:block;color:var(--mut);font-size:13.5px;margin-top:2px}
+.kprow .serbar{max-width:200px;margin-top:6px}
+.koboend{margin-top:14px;gap:12px}.koboend #koboClose{margin-left:auto}
+@media(max-width:600px){.kobofree{width:100%}.kobogrid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px 8px}}
 </style>
 
 </head>
@@ -1843,22 +1868,31 @@ a,button,summary,label,.gc,[role=button],[data-id]{-webkit-tap-highlight-color:t
 </div></div>
 
 <div class="modal" id="koboDlg" role="dialog" aria-modal="true" aria-labelledby="koboH"><div class="card kobocard">
- <h2 id="koboH">Kobo</h2>
- <p class="kobostate" id="koboState" aria-live="polite">Looking for your Kobo…</p>
+ <div class="kobohead">
+  <svg class="koboico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 7h7M8.5 10h7M8.5 13h4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+  <div class="kobodev"><h2 id="koboH">Kobo</h2><p class="kobostate" id="koboState" aria-live="polite">Looking for your Kobo…</p></div>
+  <div class="kobofree" id="koboFree" hidden><div class="serbar"><i></i></div><small></small></div>
+ </div>
  <div id="koboBody" hidden>
-  <section aria-labelledby="koboSendH"><h3 id="koboSendH">Send books</h3>
-   <p class="hint">EPUB, PDF, text and comic (CBZ) files go to a Storytime folder on your Kobo.</p>
-   <div class="koborow"><input type="search" id="koboQ" placeholder="Find a book" aria-label="Find a book to send"><button type="button" class="sm" id="koboReading">What I’m reading</button><button type="button" class="sm" id="koboNone">Clear</button></div>
-   <div class="kobolist" id="koboList" role="group" aria-label="Books to send"></div>
-   <div class="row"><span class="hint" id="koboSendMsg" aria-live="polite"></span><button type="button" class="pri" id="koboSend" style="margin-left:auto" disabled>Send to Kobo</button></div>
+  <div class="kobotabs" role="tablist" aria-label="Kobo">
+   <button type="button" role="tab" id="koboTabSend" aria-selected="true" aria-controls="koboSendPane">Send books</button>
+   <button type="button" role="tab" id="koboTabBack" aria-selected="false" aria-controls="koboBackPane" tabindex="-1">Bring your reading back</button>
+  </div>
+  <section id="koboSendPane" role="tabpanel" aria-labelledby="koboTabSend">
+   <p class="hint">Pick books to copy to a Storytime folder on your Kobo. EPUB, PDF, text and comic (CBZ) files can go.</p>
+   <div class="koborow"><input type="search" id="koboQ" placeholder="Find a book" aria-label="Find a book to send">
+    <div class="kobofilt" role="group" aria-label="Show"><button type="button" class="sm" data-kf="" aria-pressed="true">All</button><button type="button" class="sm" data-kf="reading" aria-pressed="false">Reading now</button><button type="button" class="sm" data-kf="off" aria-pressed="false">Not on your Kobo</button></div></div>
+   <div class="kobogrid" id="koboList" role="group" aria-label="Books to send"></div>
+   <div class="kobofoot"><div class="kobosel"><span id="koboSelTxt">Nothing picked yet</span><button type="button" class="lnk" id="koboReading">Pick what I’m reading</button><button type="button" class="lnk" id="koboNone" hidden>Clear</button></div>
+    <span class="hint" id="koboSendMsg" aria-live="polite"></span><button type="button" class="pri" id="koboSend" disabled>Send to Kobo</button></div>
   </section>
-  <section aria-labelledby="koboBackH"><h3 id="koboBackH">Bring your reading back</h3>
-   <p class="hint">Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here.</p>
+  <section id="koboBackPane" role="tabpanel" aria-labelledby="koboTabBack" hidden>
+   <p class="hint">Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here. Nothing is changed until you choose Bring it in.</p>
    <div id="koboPlan" class="kobolist" hidden></div>
-   <div class="row"><span class="hint" id="koboBackMsg" aria-live="polite"></span><div class="acts" style="margin-left:auto"><button type="button" id="koboCheck">See what’s new</button><button type="button" class="pri" id="koboBring" hidden>Bring it in</button></div></div>
+   <div class="kobofoot"><span class="hint" id="koboBackMsg" aria-live="polite"></span><div class="acts"><button type="button" id="koboCheck">See what’s new</button><button type="button" class="pri" id="koboBring" hidden>Bring it in</button></div></div>
   </section>
  </div>
- <div class="row"><span class="hint" id="koboEject">When you’re done, eject the Kobo from your computer before unplugging it, so it finds the new books.</span><button type="button" id="koboClose" style="margin-left:auto">Close</button></div>
+ <div class="row koboend"><span class="hint" id="koboEject">When you’re done, eject the Kobo from your computer before unplugging it, so it finds the new books.</span><button type="button" id="koboClose">Close</button></div>
 </div></div>
 
 <div class="modal" id="bak" role="dialog" aria-modal="true" aria-labelledby="bakTitle" style="z-index:26"><div class="card">
@@ -2890,7 +2924,15 @@ strings:{
 "Added":"Añadido",
 "More like this":"Más como este",
 "More in your library":"Más de tu biblioteca",
-"by":"de"
+"by":"de",
+// ── Kobo window
+"Pick books to copy to a Storytime folder on your Kobo. EPUB, PDF, text and comic (CBZ) files can go.":"Elige libros para copiarlos a una carpeta de Storytime en tu Kobo. Pueden ir archivos EPUB, PDF, de texto y de cómic (CBZ).",
+"Not on your Kobo":"No está en tu Kobo",
+"Nothing picked yet":"Aún no has elegido nada",
+"Pick what I’m reading":"Elegir lo que estoy leyendo",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here. Nothing is changed until you choose Bring it in.":"Los libros que terminaste o empezaste en el Kobo, y tus subrayados y notas, vuelven a los mismos libros aquí. No cambia nada hasta que elijas Traerlo.",
+"more than the Kobo has room for":"más de lo que cabe en el Kobo",
+"1 highlight or note":"1 subrayado o nota"
 },
 patterns:{
 "{n}nd read":"{}.ª lectura","{n}rd read":"{}.ª lectura","{n}th read":"{}.ª lectura","{n}st read":"{}.ª lectura","right on pace · {n} to go":"justo a tiempo · faltan {}","{n} short":"faltaron {}","Reading goal for {n}:":"Objetivo de lectura para {}:","Books to read in {n}":"Libros para leer en {}",
@@ -3065,7 +3107,15 @@ patterns:{
 "{n} thoughts":"{} reflexiones",
 "to {}":"a {}",
 "p. {n} of {n}":"p. {} de {}",
-"· read {n}×":"· leído {}×"
+"· read {n}×":"· leído {}×",
+// ── Kobo window
+"{n} more: search to find them.":"{} más: busca para encontrarlos.",
+"{n} picked":"{} elegidos",
+"{n} picked · {}":"{} elegidos · {}",
+"{} GB free of {} GB":"{} GB libres de {} GB",
+"Finished on {}":"Terminado el {}",
+"{n}% read (here: {n}%)":"{} % leído (aquí: {} %)",
+"{n} highlights and notes":"{} subrayados y notas"
 }};
 // Russian. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -3788,7 +3838,15 @@ strings:{
 "Added":"Добавлено",
 "More like this":"Похожие книги",
 "More in your library":"Ещё из вашей библиотеки",
-"by":"автор:"
+"by":"автор:",
+// ── Kobo window
+"Pick books to copy to a Storytime folder on your Kobo. EPUB, PDF, text and comic (CBZ) files can go.":"Выберите книги, которые скопируются в папку Storytime на вашем Kobo. Подойдут файлы EPUB, PDF, текст и комиксы (CBZ).",
+"Not on your Kobo":"Нет на Kobo",
+"Nothing picked yet":"Пока ничего не выбрано",
+"Pick what I’m reading":"Выбрать то, что читаю",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here. Nothing is changed until you choose Bring it in.":"Книги, прочитанные или начатые на Kobo, а также выделения и заметки вернутся к тем же книгам здесь. Ничего не изменится, пока вы не нажмёте «Перенести».",
+"more than the Kobo has room for":"больше, чем поместится на Kobo",
+"1 highlight or note":"1 выделение или заметка"
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
@@ -3963,7 +4021,15 @@ patterns:{
 "{n} thoughts":"Мыслей: {}",
 "to {}":"для {}",
 "p. {n} of {n}":"с. {} из {}",
-"· read {n}×":"· прочитано {}×"
+"· read {n}×":"· прочитано {}×",
+// ── Kobo window
+"{n} more: search to find them.":"Ещё {}: найдите их через поиск.",
+"{n} picked":"Выбрано: {}",
+"{n} picked · {}":"Выбрано: {} · {}",
+"{} GB free of {} GB":"Свободно {} ГБ из {} ГБ",
+"Finished on {}":"Прочитано {}",
+"{n}% read (here: {n}%)":"Прочитано {}% (здесь: {}%)",
+"{n} highlights and notes":"Выделений и заметок: {}"
 }};
 // French. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -4690,7 +4756,15 @@ strings:{
 "Added":"Ajouté",
 "More like this":"Dans le même genre",
 "More in your library":"Encore dans votre bibliothèque",
-"by":"de"
+"by":"de",
+// ── Kobo window
+"Pick books to copy to a Storytime folder on your Kobo. EPUB, PDF, text and comic (CBZ) files can go.":"Choisissez les livres à copier dans un dossier Storytime de votre Kobo. Les fichiers EPUB, PDF, texte et BD (CBZ) peuvent y aller.",
+"Not on your Kobo":"Pas sur votre Kobo",
+"Nothing picked yet":"Rien de choisi pour l’instant",
+"Pick what I’m reading":"Choisir ce que je lis",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here. Nothing is changed until you choose Bring it in.":"Les livres terminés ou commencés sur la Kobo, avec vos surlignages et notes, reviennent aux mêmes livres ici. Rien ne change avant que vous choisissiez Les récupérer.",
+"more than the Kobo has room for":"plus que la place libre sur la Kobo",
+"1 highlight or note":"1 surlignage ou note"
 },
 patterns:{
 "{n}nd read":"{}e lecture","{n}rd read":"{}e lecture","{n}th read":"{}e lecture","{n}st read":"{}e lecture","right on pace · {n} to go":"pile dans les temps · encore {}","{n} short":"il en manquait {}","Reading goal for {n}:":"Objectif de lecture pour {} :","Books to read in {n}":"Livres à lire en {}",
@@ -4865,7 +4939,15 @@ patterns:{
 "{n} thoughts":"{} pensées",
 "to {}":"à {}",
 "p. {n} of {n}":"p. {} sur {}",
-"· read {n}×":"· lu {}×"
+"· read {n}×":"· lu {}×",
+// ── Kobo window
+"{n} more: search to find them.":"{} de plus : cherchez pour les trouver.",
+"{n} picked":"{} choisis",
+"{n} picked · {}":"{} choisis · {}",
+"{} GB free of {} GB":"{} Go libres sur {} Go",
+"Finished on {}":"Terminé le {}",
+"{n}% read (here: {n}%)":"{} % lu (ici : {} %)",
+"{n} highlights and notes":"{} surlignages et notes"
 }};
 // German. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -5592,7 +5674,15 @@ strings:{
 "Added":"Hinzugefügt",
 "More like this":"Mehr in dieser Art",
 "More in your library":"Mehr aus deiner Bibliothek",
-"by":"von"
+"by":"von",
+// ── Kobo window
+"Pick books to copy to a Storytime folder on your Kobo. EPUB, PDF, text and comic (CBZ) files can go.":"Wähle Bücher, die in einen Storytime-Ordner auf deinem Kobo kopiert werden. EPUB-, PDF-, Text- und Comic-Dateien (CBZ) gehen.",
+"Not on your Kobo":"Nicht auf deinem Kobo",
+"Nothing picked yet":"Noch nichts ausgewählt",
+"Pick what I’m reading":"Was ich gerade lese",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here. Nothing is changed until you choose Bring it in.":"Bücher, die du auf dem Kobo beendet oder angefangen hast, und deine Markierungen und Notizen kommen zu denselben Büchern hier zurück. Nichts ändert sich, bevor du „Übernehmen“ wählst.",
+"more than the Kobo has room for":"mehr, als auf den Kobo passt",
+"1 highlight or note":"1 Markierung oder Notiz"
 },
 patterns:{
 "{n}nd read":"{}. Lektüre","{n}rd read":"{}. Lektüre","{n}th read":"{}. Lektüre","{n}st read":"{}. Lektüre","right on pace · {n} to go":"genau im Plan · noch {}","{n} short":"{} zu wenig","Reading goal for {n}:":"Leseziel für {}:","Books to read in {n}":"Bücher, die du {} lesen willst",
@@ -5767,7 +5857,15 @@ patterns:{
 "{n} thoughts":"{} Gedanken",
 "to {}":"an {}",
 "p. {n} of {n}":"S. {} von {}",
-"· read {n}×":"· {}× gelesen"
+"· read {n}×":"· {}× gelesen",
+// ── Kobo window
+"{n} more: search to find them.":"{} weitere: suche, um sie zu finden.",
+"{n} picked":"{} ausgewählt",
+"{n} picked · {}":"{} ausgewählt · {}",
+"{} GB free of {} GB":"{} GB frei von {} GB",
+"Finished on {}":"Beendet am {}",
+"{n}% read (here: {n}%)":"{} % gelesen (hier: {} %)",
+"{n} highlights and notes":"{} Markierungen und Notizen"
 }};
 // Portuguese (Brazil). Machine-made with Claude and not yet checked by a native speaker: corrections are very
 // welcome (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -6494,7 +6592,15 @@ strings:{
 "Added":"Adicionado",
 "More like this":"Mais parecidos",
 "More in your library":"Mais da sua biblioteca",
-"by":"de"
+"by":"de",
+// ── Kobo window
+"Pick books to copy to a Storytime folder on your Kobo. EPUB, PDF, text and comic (CBZ) files can go.":"Escolha livros para copiar para uma pasta Storytime no seu Kobo. Podem ir arquivos EPUB, PDF, de texto e quadrinhos (CBZ).",
+"Not on your Kobo":"Não está no seu Kobo",
+"Nothing picked yet":"Nada escolhido ainda",
+"Pick what I’m reading":"Escolher o que estou lendo",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here. Nothing is changed until you choose Bring it in.":"Livros que você terminou ou começou no Kobo, com seus destaques e notas, voltam para os mesmos livros aqui. Nada muda até você escolher Trazer.",
+"more than the Kobo has room for":"mais do que cabe no Kobo",
+"1 highlight or note":"1 destaque ou nota"
 },
 patterns:{
 "{n}nd read":"{}ª leitura","{n}rd read":"{}ª leitura","{n}th read":"{}ª leitura","{n}st read":"{}ª leitura","right on pace · {n} to go":"no ritmo certo · faltam {}","{n} short":"faltaram {}","Reading goal for {n}:":"Meta de leitura para {}:","Books to read in {n}":"Livros para ler em {}",
@@ -6669,7 +6775,15 @@ patterns:{
 "{n} thoughts":"{} pensamentos",
 "to {}":"para {}",
 "p. {n} of {n}":"p. {} de {}",
-"· read {n}×":"· lido {}×"
+"· read {n}×":"· lido {}×",
+// ── Kobo window
+"{n} more: search to find them.":"Mais {}: pesquise para encontrá-los.",
+"{n} picked":"{} escolhidos",
+"{n} picked · {}":"{} escolhidos · {}",
+"{} GB free of {} GB":"{} GB livres de {} GB",
+"Finished on {}":"Terminado em {}",
+"{n}% read (here: {n}%)":"{}% lido (aqui: {}%)",
+"{n} highlights and notes":"{} destaques e notas"
 }};
 // Italian. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -7391,7 +7505,15 @@ strings:{
 "Added":"Aggiunto",
 "More like this":"Altri simili",
 "More in your library":"Altro dalla tua libreria",
-"by":"di"
+"by":"di",
+// ── Kobo window
+"Pick books to copy to a Storytime folder on your Kobo. EPUB, PDF, text and comic (CBZ) files can go.":"Scegli i libri da copiare in una cartella Storytime sul tuo Kobo. Possono andare file EPUB, PDF, di testo e fumetti (CBZ).",
+"Not on your Kobo":"Non sul tuo Kobo",
+"Nothing picked yet":"Ancora niente di scelto",
+"Pick what I’m reading":"Scegli quello che sto leggendo",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here. Nothing is changed until you choose Bring it in.":"I libri finiti o iniziati sul Kobo, con evidenziazioni e note, tornano agli stessi libri qui. Non cambia nulla finché non scegli Importa.",
+"more than the Kobo has room for":"più di quanto ci stia sul Kobo",
+"1 highlight or note":"1 evidenziazione o nota"
 },
 patterns:{
 "{n}nd read":"{}ª lettura","{n}rd read":"{}ª lettura","{n}th read":"{}ª lettura","{n}st read":"{}ª lettura","right on pace · {n} to go":"in pari col ritmo · ne mancano {}","{n} short":"ne mancano {}","Reading goal for {n}:":"Obiettivo di lettura per il {}:","Books to read in {n}":"Libri da leggere nel {}",
@@ -7566,7 +7688,15 @@ patterns:{
 "{n} thoughts":"{} pensieri",
 "to {}":"a {}",
 "p. {n} of {n}":"p. {} di {}",
-"· read {n}×":"· letto {}×"
+"· read {n}×":"· letto {}×",
+// ── Kobo window
+"{n} more: search to find them.":"Altri {}: cerca per trovarli.",
+"{n} picked":"{} scelti",
+"{n} picked · {}":"{} scelti · {}",
+"{} GB free of {} GB":"{} GB liberi su {} GB",
+"Finished on {}":"Finito il {}",
+"{n}% read (here: {n}%)":"{}% letto (qui: {}%)",
+"{n} highlights and notes":"{} evidenziazioni e note"
 }};
 // Japanese. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -8288,7 +8418,15 @@ strings:{
 "Added":"追加日",
 "More like this":"似ている本",
 "More in your library":"ライブラリのほかの本",
-"by":"著"
+"by":"著",
+// ── Kobo window
+"Pick books to copy to a Storytime folder on your Kobo. EPUB, PDF, text and comic (CBZ) files can go.":"Koboの「Storytime」フォルダーにコピーする本を選んでください。EPUB、PDF、テキスト、コミック（CBZ）のファイルを送れます。",
+"Not on your Kobo":"Koboにない本",
+"Nothing picked yet":"まだ選んでいません",
+"Pick what I’m reading":"読んでいる本を選ぶ",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here. Nothing is changed until you choose Bring it in.":"Koboで読み終えた本や読み始めた本、ハイライトやメモを、ここの同じ本に取り込みます。「取り込む」を選ぶまで何も変わりません。",
+"more than the Kobo has room for":"Koboの空き容量を超えています",
+"1 highlight or note":"ハイライトかメモ 1件"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",
@@ -8463,7 +8601,15 @@ patterns:{
 "{n} thoughts":"感想 {}件",
 "to {}":"{}さんへ",
 "p. {n} of {n}":"{}／{}ページ",
-"· read {n}×":"· {}回読了"
+"· read {n}×":"· {}回読了",
+// ── Kobo window
+"{n} more: search to find them.":"ほかに{}冊：検索して見つけてください。",
+"{n} picked":"{}冊を選択",
+"{n} picked · {}":"{}冊を選択 · {}",
+"{} GB free of {} GB":"空き {} GB／{} GB",
+"Finished on {}":"{}に読了",
+"{n}% read (here: {n}%)":"{}%読了（こちら：{}%）",
+"{n} highlights and notes":"ハイライトとメモ {}件"
 }};
 // Chinese (Simplified). Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -9185,7 +9331,15 @@ strings:{
 "Added":"添加于",
 "More like this":"相似的书",
 "More in your library":"书库里的其他书",
-"by":"作者"
+"by":"作者",
+// ── Kobo window
+"Pick books to copy to a Storytime folder on your Kobo. EPUB, PDF, text and comic (CBZ) files can go.":"选择要复制到 Kobo 上 Storytime 文件夹的书。可以发送 EPUB、PDF、文本和漫画（CBZ）文件。",
+"Not on your Kobo":"不在你的 Kobo 上",
+"Nothing picked yet":"还没选",
+"Pick what I’m reading":"选我正在读的",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here. Nothing is changed until you choose Bring it in.":"在 Kobo 上读完或开始读的书，以及你的标注和笔记，会回到这里的同一本书。选择“导入”之前不会有任何改动。",
+"more than the Kobo has room for":"超出 Kobo 的剩余空间",
+"1 highlight or note":"1 条标注或笔记"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",
@@ -9360,7 +9514,15 @@ patterns:{
 "{n} thoughts":"{} 条想法",
 "to {}":"借给 {}",
 "p. {n} of {n}":"第 {} 页，共 {} 页",
-"· read {n}×":"· 读过 {} 次"
+"· read {n}×":"· 读过 {} 次",
+// ── Kobo window
+"{n} more: search to find them.":"还有 {} 本：搜索即可找到。",
+"{n} picked":"已选 {} 本",
+"{n} picked · {}":"已选 {} 本 · {}",
+"{} GB free of {} GB":"剩余 {} GB，共 {} GB",
+"Finished on {}":"{} 读完",
+"{n}% read (here: {n}%)":"已读 {}%（这里：{}%）",
+"{n} highlights and notes":"{} 条标注和笔记"
 }};
 // Korean. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -10082,7 +10244,15 @@ strings:{
 "Added":"추가한 날",
 "More like this":"비슷한 책",
 "More in your library":"서재의 다른 책",
-"by":"지은이"
+"by":"지은이",
+// ── Kobo window
+"Pick books to copy to a Storytime folder on your Kobo. EPUB, PDF, text and comic (CBZ) files can go.":"Kobo의 Storytime 폴더로 복사할 책을 고르세요. EPUB, PDF, 텍스트, 만화(CBZ) 파일을 보낼 수 있어요.",
+"Not on your Kobo":"Kobo에 없는 책",
+"Nothing picked yet":"아직 고른 책이 없어요",
+"Pick what I’m reading":"읽고 있는 책 고르기",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here. Nothing is changed until you choose Bring it in.":"Kobo에서 다 읽었거나 읽기 시작한 책, 하이라이트와 메모를 여기 같은 책으로 가져와요. ‘가져오기’를 누르기 전에는 아무것도 바뀌지 않아요.",
+"more than the Kobo has room for":"Kobo 남은 공간보다 많아요",
+"1 highlight or note":"하이라이트나 메모 1개"
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",
@@ -10257,7 +10427,15 @@ patterns:{
 "{n} thoughts":"생각 {}개",
 "to {}":"{}에게",
 "p. {n} of {n}":"{}/{}쪽",
-"· read {n}×":"· {}번 읽음"
+"· read {n}×":"· {}번 읽음",
+// ── Kobo window
+"{n} more: search to find them.":"{}권 더 있어요: 검색해서 찾으세요.",
+"{n} picked":"{}권 고름",
+"{n} picked · {}":"{}권 고름 · {}",
+"{} GB free of {} GB":"{} GB 중 {} GB 남음",
+"Finished on {}":"{}에 다 읽음",
+"{n}% read (here: {n}%)":"{}% 읽음 (여기: {}%)",
+"{n} highlights and notes":"하이라이트와 메모 {}개"
 }};
 // Polish. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -10979,7 +11157,15 @@ strings:{
 "Added":"Dodano",
 "More like this":"Więcej podobnych",
 "More in your library":"Więcej z twojej biblioteki",
-"by":"autor:"
+"by":"autor:",
+// ── Kobo window
+"Pick books to copy to a Storytime folder on your Kobo. EPUB, PDF, text and comic (CBZ) files can go.":"Wybierz książki do skopiowania do folderu Storytime na Kobo. Mogą trafić tam pliki EPUB, PDF, tekstowe i komiksy (CBZ).",
+"Not on your Kobo":"Nie ma na Kobo",
+"Nothing picked yet":"Nic jeszcze nie wybrano",
+"Pick what I’m reading":"Wybierz to, co czytam",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here. Nothing is changed until you choose Bring it in.":"Książki skończone lub zaczęte na Kobo oraz zakreślenia i notatki wracają tu do tych samych książek. Nic się nie zmieni, dopóki nie wybierzesz Przenieś.",
+"more than the Kobo has room for":"więcej, niż zmieści się na Kobo",
+"1 highlight or note":"1 zakreślenie lub notatka"
 },
 patterns:{
 "{n}nd read":"{}. czytanie","{n}rd read":"{}. czytanie","{n}th read":"{}. czytanie","{n}st read":"{}. czytanie","right on pace · {n} to go":"zgodnie z tempem · zostało {}","{n} short":"brakuje {}","Reading goal for {n}:":"Cel czytelniczy na {}:","Books to read in {n}":"Książki do przeczytania w {}",
@@ -11154,7 +11340,15 @@ patterns:{
 "{n} thoughts":"Myśli: {}",
 "to {}":"dla {}",
 "p. {n} of {n}":"s. {} z {}",
-"· read {n}×":"· przeczytano {}×"
+"· read {n}×":"· przeczytano {}×",
+// ── Kobo window
+"{n} more: search to find them.":"Jeszcze {}: wyszukaj, aby je znaleźć.",
+"{n} picked":"Wybrano: {}",
+"{n} picked · {}":"Wybrano: {} · {}",
+"{} GB free of {} GB":"{} GB wolne z {} GB",
+"Finished on {}":"Skończona {}",
+"{n}% read (here: {n}%)":"Przeczytano {}% (tutaj: {}%)",
+"{n} highlights and notes":"Zakreślenia i notatki: {}"
 }};
 // Dutch. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -11876,7 +12070,15 @@ strings:{
 "Added":"Toegevoegd",
 "More like this":"Meer zoals dit",
 "More in your library":"Meer uit je bibliotheek",
-"by":"door"
+"by":"door",
+// ── Kobo window
+"Pick books to copy to a Storytime folder on your Kobo. EPUB, PDF, text and comic (CBZ) files can go.":"Kies boeken om naar een Storytime-map op je Kobo te kopiëren. EPUB-, PDF-, tekst- en stripbestanden (CBZ) kunnen mee.",
+"Not on your Kobo":"Niet op je Kobo",
+"Nothing picked yet":"Nog niets gekozen",
+"Pick what I’m reading":"Kies wat ik lees",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here. Nothing is changed until you choose Bring it in.":"Boeken die je op de Kobo hebt uitgelezen of begonnen, met je markeringen en notities, komen hier bij dezelfde boeken terug. Er verandert niets tot je Binnenhalen kiest.",
+"more than the Kobo has room for":"meer dan er op de Kobo past",
+"1 highlight or note":"1 markering of notitie"
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",
@@ -12051,7 +12253,15 @@ patterns:{
 "{n} thoughts":"{} gedachten",
 "to {}":"aan {}",
 "p. {n} of {n}":"p. {} van {}",
-"· read {n}×":"· {}× gelezen"
+"· read {n}×":"· {}× gelezen",
+// ── Kobo window
+"{n} more: search to find them.":"Nog {}: zoek om ze te vinden.",
+"{n} picked":"{} gekozen",
+"{n} picked · {}":"{} gekozen · {}",
+"{} GB free of {} GB":"{} GB vrij van {} GB",
+"Finished on {}":"Uitgelezen op {}",
+"{n}% read (here: {n}%)":"{}% gelezen (hier: {}%)",
+"{n} highlights and notes":"{} markeringen en notities"
 }};
 {
 const $=id=>document.getElementById(id);
@@ -19330,7 +19540,7 @@ function audSleepCheck(){if(!AU.open)return;const el=audEl();if(el.paused)return
    The desktop app's server finds the Kobo (a drive with a .kobo folder), copies book files into a
    Storytime folder on it, and reads its own database for what's been finished, how far each book is, and
    the highlights and notes. Only on the computer the Kobo is plugged into. */
-let KOBO=null,koboPoll=0,koboSeen='',koboOn=new Set(),koboPlan=null,koboLooking=false;
+let KOBO=null,koboPoll=0,koboSeen='',koboOn=new Set(),koboPlan=null,koboLooking=false,koboFilt='';
 const koboSel=new Set();
 const KOBO_KINDS=['epub','cbz','pdf','txt'];
 const koboHere=()=>!!(window.__STORYTIME_STANDALONE&&/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname));
@@ -19341,7 +19551,7 @@ async function koboApi(path,body){
  if(!r.ok)throw new Error(j.error||'Couldn’t reach the Storytime app.');return j}
 const koboGB=n=>(n/1e9).toLocaleString(I18N.locale,{maximumFractionDigits:n>=1e10?0:1});
 
-function openKobo(){$('moreMenu').open=false;koboPlan=null;koboSeen='';$('koboPlan').hidden=true;$('koboBring').hidden=true;
+function openKobo(){$('moreMenu').open=false;koboPlan=null;koboSeen='';$('koboPlan').hidden=true;$('koboBring').hidden=true;koboTab('send');
  $('koboSendMsg').textContent='';$('koboBackMsg').textContent='';$('koboQ').value='';
  $('koboDlg').classList.add('on');koboLook();clearInterval(koboPoll);koboPoll=setInterval(koboLook,3000)}
 function closeKobo(){clearInterval(koboPoll);koboPoll=0;$('koboDlg').classList.remove('on')}
@@ -19351,9 +19561,9 @@ async function koboLook(){if(koboLooking)return;koboLooking=true;try{await koboL
 async function koboLook1(){
  let devs=[];try{devs=(await koboApi('/api/kobo')).devices||[]}catch(e){$('koboState').textContent=e.message;$('koboBody').hidden=true;return}
  KOBO=devs[0]||null;
- if(!KOBO){koboSeen='';$('koboBody').hidden=true;$('koboEject').hidden=true;
+ if(!KOBO){koboSeen='';$('koboBody').hidden=true;$('koboEject').hidden=true;$('koboFree').hidden=true;
   $('koboState').textContent='Plug your Kobo into this computer with its USB cable, and tap Connect on the Kobo.';return}
- $('koboState').textContent=`Your Kobo is connected (${KOBO.name}) · ${koboGB(KOBO.free)} GB free`;
+ $('koboState').textContent=`Your Kobo is connected (${KOBO.name}) · ${koboGB(KOBO.free)} GB free`;koboFreeDraw();
  $('koboBody').hidden=false;$('koboEject').hidden=false;
  // a Kobo just plugged in: which of your books are on it already
  if(koboSeen!==KOBO.path){koboSeen=KOBO.path;koboOn=new Set();koboDraw();
@@ -19376,16 +19586,37 @@ function koboMatch(k){if(k.bookId&&books.has(k.bookId))return k.bookId;
 
 // ---- sending ----
 const koboCan=b=>b.file&&KOBO_KINDS.includes(b.file.type);
+const koboMB=n=>n>=1e9?koboGB(n)+' GB':Math.max(0.1,n/1e6).toLocaleString(I18N.locale,{maximumFractionDigits:n>=1e8?0:1})+' MB';
+// how full the Kobo is, as a bar
+function koboFreeDraw(){const f=$('koboFree');if(!KOBO||!KOBO.total){f.hidden=true;return}f.hidden=false;
+ const used=Math.max(0,Math.min(1,1-KOBO.free/KOBO.total));f.querySelector('i').style.width=(used*100).toFixed(1)+'%';
+ f.querySelector('small').textContent=`${koboGB(KOBO.free)} GB free of ${koboGB(KOBO.total)} GB`}
+// the books that can go, as covers (the ones picked first, then what you're reading, then by title)
 function koboDraw(){const q=normT($('koboQ').value||'');
  const all=[...books.entries()].map(([id,b])=>({...b,id})).filter(koboCan);
- const list=all.filter(b=>!q||normT(b.title+' '+(b.author||'')+' '+(b.series||'')).includes(q))
-  .sort((a,b)=>(koboSel.has(b.id)-koboSel.has(a.id))||((b.status==='reading')-(a.status==='reading'))||a.title.localeCompare(b.title));
- const shown=list.slice(0,200);
- $('koboList').innerHTML=all.length?shown.map(b=>`<label><input type="checkbox" data-kb="${esc(b.id)}"${koboSel.has(b.id)?' checked':''}><span class="kbt">${esc(b.title)}<small>${esc([b.author,FILE_KIND_NAME[b.file.type]].filter(Boolean).join(' · '))}</small></span>${koboOn.has(b.id)?'<span class="kon">On your Kobo</span>':''}</label>`).join('')+(list.length>shown.length?`<div class="kmore">${list.length-shown.length} more: type to find them</div>`:'')
-  :'<div class="kmore">None of your books have an EPUB, PDF, text or comic file yet.</div>';
+ const list=all.filter(b=>(!q||normT(b.title+' '+(b.author||'')+' '+(b.series||'')).includes(q))&&(koboFilt!=='reading'||b.status==='reading')&&(koboFilt!=='off'||!koboOn.has(b.id)))
+  .sort((a,b)=>(koboSel.has(b.id)-koboSel.has(a.id))||((b.status==='reading')-(a.status==='reading'))||COLL(a.title,b.title));
+ const shown=list.slice(0,240);
+ $('koboList').innerHTML=!all.length?'<div class="kmore">None of your books have an EPUB, PDF, text or comic file yet.</div>'
+  :!list.length?'<div class="kmore">No books match.</div>'
+  :shown.map(b=>{const on=koboOn.has(b.id),sel=koboSel.has(b.id);
+   return `<label class="kbtile${sel?' on':''}"><input type="checkbox" data-kb="${esc(b.id)}"${sel?' checked':''} aria-label="${esc(b.title)}${b.author?', '+esc(b.author):''}${on?', on your Kobo':''}"><span class="kbcov">${coverHTML(b,'cv')}${on?'<span class="kbon">On your Kobo</span>':''}<span class="kbkind">${esc(FILE_KIND_NAME[b.file.type]||b.file.type)}</span></span><span class="kbt">${esc(b.title)}</span><span class="kba">${esc(b.author||'')}</span></label>`}).join('')
+   +(list.length>shown.length?`<div class="kmore">${list.length-shown.length} more: search to find them.</div>`:'');
  koboCount()}
-function koboCount(){const n=koboSel.size;$('koboSend').disabled=!n||!KOBO;$('koboSend').textContent=n?`Send ${n} to Kobo`:'Send to Kobo'}
-$('koboList').addEventListener('change',e=>{const c=e.target.closest('[data-kb]');if(!c)return;c.checked?koboSel.add(c.dataset.kb):koboSel.delete(c.dataset.kb);koboCount()});
+function koboCount(){const n=koboSel.size;$('koboSend').disabled=!n||!KOBO;$('koboSend').textContent=n?`Send ${n} to Kobo`:'Send to Kobo';
+ $('koboNone').hidden=!n;
+ const size=[...koboSel].reduce((t,id)=>t+((books.get(id)||{}).file?.size||0),0),txt=$('koboSelTxt');
+ txt.textContent=!n?'Nothing picked yet':`${n} picked${size?' · '+koboMB(size):''}`;
+ const full=KOBO&&size>KOBO.free;txt.classList.toggle('warn',!!full);if(full)txt.insertAdjacentHTML('beforeend',' · <span>more than the Kobo has room for</span>')}
+$('koboList').addEventListener('change',e=>{const c=e.target.closest('[data-kb]');if(!c)return;c.checked?koboSel.add(c.dataset.kb):koboSel.delete(c.dataset.kb);c.closest('.kbtile').classList.toggle('on',c.checked);koboCount()});
+document.querySelector('.kobofilt').addEventListener('click',e=>{const b=e.target.closest('[data-kf]');if(!b)return;koboFilt=b.dataset.kf;
+ for(const x of document.querySelectorAll('.kobofilt [data-kf]'))x.setAttribute('aria-pressed',String(x===b));koboDraw()});
+// the two tabs
+function koboTab(t){const send=t==='send';$('koboTabSend').setAttribute('aria-selected',String(send));$('koboTabBack').setAttribute('aria-selected',String(!send));
+ $('koboTabSend').tabIndex=send?0:-1;$('koboTabBack').tabIndex=send?-1:0;$('koboSendPane').hidden=!send;$('koboBackPane').hidden=send}
+$('koboTabSend').onclick=()=>koboTab('send');$('koboTabBack').onclick=()=>koboTab('back');
+document.querySelector('.kobotabs').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();
+ const back=$('koboTabSend').getAttribute('aria-selected')==='true';koboTab(back?'back':'send');(back?$('koboTabBack'):$('koboTabSend')).focus()});
 $('koboQ').addEventListener('input',koboDraw);
 $('koboReading').onclick=()=>{for(const [id,b] of books)if(koboCan(b)&&b.status==='reading')koboSel.add(id);koboDraw()};
 $('koboNone').onclick=()=>{koboSel.clear();koboDraw()};
@@ -19398,7 +19629,7 @@ $('koboSend').onclick=async()=>{if(!KOBO||!koboSel.size)return;
   const parts=[];if(j.sent)parts.push(`Sent ${j.sent} to your Kobo.`);if(j.already)parts.push(`${j.already} already there.`);
   if((j.failed||[]).length)parts.push(`Couldn’t send ${j.failed.join(', ')}.`);
   $('koboSendMsg').textContent=parts.join(' ')||'Nothing to send.';koboSel.clear();
-  if(typeof j.free==='number')KOBO.free=j.free;koboDraw()}
+  if(typeof j.free==='number')KOBO.free=j.free;koboFreeDraw();koboDraw()}
  catch(e){$('koboSendMsg').textContent=e.message;koboCount()}};
 
 // ---- bringing your reading back ----
@@ -19411,16 +19642,17 @@ $('koboCheck').onclick=async()=>{if(!KOBO)return;$('koboCheck').disabled=true;$(
 function koboChanges(list){const plan=[];let missing=0;
  for(const k of list){const id=koboMatch(k),b=id&&books.get(id);
   if(!b){if(k.status>0||(k.marks||[]).length)missing++;continue}
-  if(k.status===2&&b.status!=='read')plan.push({id,kind:'fin',day:koboDay(k.lastRead),label:`${b.title}: finished`});
-  else if(k.status===1&&b.status!=='read'&&b.mode!=='time'&&k.percent>pct(b)+1)plan.push({id,kind:'pct',p:Math.min(99,k.percent),label:`${b.title}: ${Math.round(k.percent)}% read`});
+  if(k.status===2&&b.status!=='read')plan.push({id,kind:'fin',day:koboDay(k.lastRead),what:'Finished'+(koboDay(k.lastRead)?' on '+fmtD(koboDay(k.lastRead)):''),label:`${b.title}: finished`});
+  else if(k.status===1&&b.status!=='read'&&b.mode!=='time'&&k.percent>pct(b)+1)plan.push({id,kind:'pct',p:Math.min(99,k.percent),what:`${Math.round(k.percent)}% read`+(pct(b)>0?` (here: ${Math.round(pct(b))}%)`:''),label:`${b.title}: ${Math.round(k.percent)}% read`});
   if((k.marks||[]).length){const hk=t=>t.text.slice(0,3900).replace(/\n\nMy note:[\s\S]*$/,'');const seen=new Set((b.thoughts||[]).map(hk));
    const items=k.marks.map(m=>{const d=new Date(m.at||'');return {kind:m.text?'highlight':'note',text:m.text||'',note:m.note||'',at:isNaN(d)?new Date().toISOString():d.toISOString(),page:null,loc:null}});
    const fresh=clippingThoughts(items,b).filter(t=>!seen.has(hk(t)));
-   if(fresh.length)plan.push({id,kind:'th',th:fresh,label:fresh.length===1?`${b.title}: 1 highlight or note`:`${b.title}: ${fresh.length} highlights and notes`})}}
+   if(fresh.length)plan.push({id,kind:'th',th:fresh,what:fresh.length===1?'1 highlight or note':`${fresh.length} highlights and notes`,label:fresh.length===1?`${b.title}: 1 highlight or note`:`${b.title}: ${fresh.length} highlights and notes`})}}
  return {plan,missing}}
 function koboShowPlan(){const {plan,missing}=koboPlan;
  $('koboPlan').hidden=!plan.length;$('koboBring').hidden=!plan.length||!canEdit;
- $('koboPlan').innerHTML=plan.map((c,i)=>`<label><input type="checkbox" data-kp="${i}" checked><span class="kbt">${esc(c.label)}</span></label>`).join('');
+ $('koboPlan').innerHTML=plan.map((c,i)=>{const b=books.get(c.id)||{title:''};
+  return `<label class="kprow"><input type="checkbox" data-kp="${i}" checked aria-label="${esc(c.label)}">${coverHTML({...b,id:c.id},'cv')}<span class="kbt"><b>${esc(b.title)}</b><span class="vh">: </span><small>${esc(c.what)}</small>${c.kind==='pct'?`<span class="serbar"><i style="width:${c.p.toFixed(0)}%"></i></span>`:''}</span></label>`}).join('');
  $('koboBackMsg').textContent=[plan.length?'':'Everything on your Kobo is already here.',missing===1?'1 book read on the Kobo isn’t in your library.':missing?`${missing} books read on the Kobo aren’t in your library.`:''].filter(Boolean).join(' ')}
 $('koboBring').onclick=async()=>{if(!koboPlan||!canEdit)return;
  const pick=[...$('koboPlan').querySelectorAll('[data-kp]')].filter(c=>c.checked).map(c=>koboPlan.plan[+c.dataset.kp]);if(!pick.length)return;

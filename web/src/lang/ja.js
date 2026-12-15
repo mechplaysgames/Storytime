@@ -718,7 +718,15 @@ strings:{
 "Added":"追加日",
 "More like this":"似ている本",
 "More in your library":"ライブラリのほかの本",
-"by":"著"
+"by":"著",
+// ── Kobo window
+"Pick books to copy to a Storytime folder on your Kobo. EPUB, PDF, text and comic (CBZ) files can go.":"Koboの「Storytime」フォルダーにコピーする本を選んでください。EPUB、PDF、テキスト、コミック（CBZ）のファイルを送れます。",
+"Not on your Kobo":"Koboにない本",
+"Nothing picked yet":"まだ選んでいません",
+"Pick what I’m reading":"読んでいる本を選ぶ",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here. Nothing is changed until you choose Bring it in.":"Koboで読み終えた本や読み始めた本、ハイライトやメモを、ここの同じ本に取り込みます。「取り込む」を選ぶまで何も変わりません。",
+"more than the Kobo has room for":"Koboの空き容量を超えています",
+"1 highlight or note":"ハイライトかメモ 1件"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",
@@ -893,5 +901,13 @@ patterns:{
 "{n} thoughts":"感想 {}件",
 "to {}":"{}さんへ",
 "p. {n} of {n}":"{}／{}ページ",
-"· read {n}×":"· {}回読了"
+"· read {n}×":"· {}回読了",
+// ── Kobo window
+"{n} more: search to find them.":"ほかに{}冊：検索して見つけてください。",
+"{n} picked":"{}冊を選択",
+"{n} picked · {}":"{}冊を選択 · {}",
+"{} GB free of {} GB":"空き {} GB／{} GB",
+"Finished on {}":"{}に読了",
+"{n}% read (here: {n}%)":"{}%読了（こちら：{}%）",
+"{n} highlights and notes":"ハイライトとメモ {}件"
 }};

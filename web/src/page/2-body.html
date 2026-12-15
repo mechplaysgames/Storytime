@@ -539,22 +539,31 @@
 </div></div>
 
 <div class="modal" id="koboDlg" role="dialog" aria-modal="true" aria-labelledby="koboH"><div class="card kobocard">
- <h2 id="koboH">Kobo</h2>
- <p class="kobostate" id="koboState" aria-live="polite">Looking for your Kobo…</p>
+ <div class="kobohead">
+  <svg class="koboico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 7h7M8.5 10h7M8.5 13h4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+  <div class="kobodev"><h2 id="koboH">Kobo</h2><p class="kobostate" id="koboState" aria-live="polite">Looking for your Kobo…</p></div>
+  <div class="kobofree" id="koboFree" hidden><div class="serbar"><i></i></div><small></small></div>
+ </div>
  <div id="koboBody" hidden>
-  <section aria-labelledby="koboSendH"><h3 id="koboSendH">Send books</h3>
-   <p class="hint">EPUB, PDF, text and comic (CBZ) files go to a Storytime folder on your Kobo.</p>
-   <div class="koborow"><input type="search" id="koboQ" placeholder="Find a book" aria-label="Find a book to send"><button type="button" class="sm" id="koboReading">What I’m reading</button><button type="button" class="sm" id="koboNone">Clear</button></div>
-   <div class="kobolist" id="koboList" role="group" aria-label="Books to send"></div>
-   <div class="row"><span class="hint" id="koboSendMsg" aria-live="polite"></span><button type="button" class="pri" id="koboSend" style="margin-left:auto" disabled>Send to Kobo</button></div>
+  <div class="kobotabs" role="tablist" aria-label="Kobo">
+   <button type="button" role="tab" id="koboTabSend" aria-selected="true" aria-controls="koboSendPane">Send books</button>
+   <button type="button" role="tab" id="koboTabBack" aria-selected="false" aria-controls="koboBackPane" tabindex="-1">Bring your reading back</button>
+  </div>
+  <section id="koboSendPane" role="tabpanel" aria-labelledby="koboTabSend">
+   <p class="hint">Pick books to copy to a Storytime folder on your Kobo. EPUB, PDF, text and comic (CBZ) files can go.</p>
+   <div class="koborow"><input type="search" id="koboQ" placeholder="Find a book" aria-label="Find a book to send">
+    <div class="kobofilt" role="group" aria-label="Show"><button type="button" class="sm" data-kf="" aria-pressed="true">All</button><button type="button" class="sm" data-kf="reading" aria-pressed="false">Reading now</button><button type="button" class="sm" data-kf="off" aria-pressed="false">Not on your Kobo</button></div></div>
+   <div class="kobogrid" id="koboList" role="group" aria-label="Books to send"></div>
+   <div class="kobofoot"><div class="kobosel"><span id="koboSelTxt">Nothing picked yet</span><button type="button" class="lnk" id="koboReading">Pick what I’m reading</button><button type="button" class="lnk" id="koboNone" hidden>Clear</button></div>
+    <span class="hint" id="koboSendMsg" aria-live="polite"></span><button type="button" class="pri" id="koboSend" disabled>Send to Kobo</button></div>
   </section>
-  <section aria-labelledby="koboBackH"><h3 id="koboBackH">Bring your reading back</h3>
-   <p class="hint">Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here.</p>
+  <section id="koboBackPane" role="tabpanel" aria-labelledby="koboTabBack" hidden>
+   <p class="hint">Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here. Nothing is changed until you choose Bring it in.</p>
    <div id="koboPlan" class="kobolist" hidden></div>
-   <div class="row"><span class="hint" id="koboBackMsg" aria-live="polite"></span><div class="acts" style="margin-left:auto"><button type="button" id="koboCheck">See what’s new</button><button type="button" class="pri" id="koboBring" hidden>Bring it in</button></div></div>
+   <div class="kobofoot"><span class="hint" id="koboBackMsg" aria-live="polite"></span><div class="acts"><button type="button" id="koboCheck">See what’s new</button><button type="button" class="pri" id="koboBring" hidden>Bring it in</button></div></div>
   </section>
  </div>
- <div class="row"><span class="hint" id="koboEject">When you’re done, eject the Kobo from your computer before unplugging it, so it finds the new books.</span><button type="button" id="koboClose" style="margin-left:auto">Close</button></div>
+ <div class="row koboend"><span class="hint" id="koboEject">When you’re done, eject the Kobo from your computer before unplugging it, so it finds the new books.</span><button type="button" id="koboClose">Close</button></div>
 </div></div>
 
 <div class="modal" id="bak" role="dialog" aria-modal="true" aria-labelledby="bakTitle" style="z-index:26"><div class="card">

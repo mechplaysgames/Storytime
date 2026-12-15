@@ -718,7 +718,15 @@ strings:{
 "Added":"Dodano",
 "More like this":"Więcej podobnych",
 "More in your library":"Więcej z twojej biblioteki",
-"by":"autor:"
+"by":"autor:",
+// ── Kobo window
+"Pick books to copy to a Storytime folder on your Kobo. EPUB, PDF, text and comic (CBZ) files can go.":"Wybierz książki do skopiowania do folderu Storytime na Kobo. Mogą trafić tam pliki EPUB, PDF, tekstowe i komiksy (CBZ).",
+"Not on your Kobo":"Nie ma na Kobo",
+"Nothing picked yet":"Nic jeszcze nie wybrano",
+"Pick what I’m reading":"Wybierz to, co czytam",
+"Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here. Nothing is changed until you choose Bring it in.":"Książki skończone lub zaczęte na Kobo oraz zakreślenia i notatki wracają tu do tych samych książek. Nic się nie zmieni, dopóki nie wybierzesz Przenieś.",
+"more than the Kobo has room for":"więcej, niż zmieści się na Kobo",
+"1 highlight or note":"1 zakreślenie lub notatka"
 },
 patterns:{
 "{n}nd read":"{}. czytanie","{n}rd read":"{}. czytanie","{n}th read":"{}. czytanie","{n}st read":"{}. czytanie","right on pace · {n} to go":"zgodnie z tempem · zostało {}","{n} short":"brakuje {}","Reading goal for {n}:":"Cel czytelniczy na {}:","Books to read in {n}":"Książki do przeczytania w {}",
@@ -893,5 +901,13 @@ patterns:{
 "{n} thoughts":"Myśli: {}",
 "to {}":"dla {}",
 "p. {n} of {n}":"s. {} z {}",
-"· read {n}×":"· przeczytano {}×"
+"· read {n}×":"· przeczytano {}×",
+// ── Kobo window
+"{n} more: search to find them.":"Jeszcze {}: wyszukaj, aby je znaleźć.",
+"{n} picked":"Wybrano: {}",
+"{n} picked · {}":"Wybrano: {} · {}",
+"{} GB free of {} GB":"{} GB wolne z {} GB",
+"Finished on {}":"Skończona {}",
+"{n}% read (here: {n}%)":"Przeczytano {}% (tutaj: {}%)",
+"{n} highlights and notes":"Zakreślenia i notatki: {}"
 }};
