@@ -202,7 +202,10 @@ async def main(url, files):
         await pg.wait_for_timeout(2500)
 
         async def attach(book, path):
+            await pg.evaluate("document.getElementById('bookPage').hidden||bookBack()")
+            await pg.wait_for_selector('#bgrid .gc[data-id$="%s"]' % book, state="visible")
             await pg.click('#bgrid .gc[data-id$="%s"]' % book)
+            await pg.click("#bookPage [data-bpedit]")
             await pg.wait_for_selector("#rdAttach", state="attached")
             await pg.set_input_files("#rdAttach", path)
             await pg.wait_for_function("!document.getElementById('rdOpen').hidden", timeout=20000)
@@ -226,14 +229,18 @@ async def main(url, files):
         # a phone on your Wi-Fi has no wake lock: a silent video keeps the screen on instead
         await close()
         await pg.evaluate("Object.defineProperty(navigator,'wakeLock',{value:undefined,configurable:true});0")
+        await pg.evaluate("document.getElementById('bookPage').hidden||bookBack()")
+        await pg.wait_for_selector('#bgrid .gc[data-id$="demo-cotw"]', state="visible")
         await pg.click('#bgrid .gc[data-id$="demo-cotw"]')
-        await pg.click("#rdOpen")
+        await pg.click("#bookPage [data-bpread]")
         await pg.wait_for_timeout(1500)
         check(await pg.evaluate("(()=>{const v=document.querySelector('video[aria-hidden]');return !!v&&!v.paused&&v.muted})()"), "without a wake lock, a silent video keeps the screen on")
         await close()
         check(await pg.evaluate("(()=>{const v=document.querySelector('video[aria-hidden]');return !!v&&v.paused})()"), "and it stops when the book closes")
+        await pg.evaluate("document.getElementById('bookPage').hidden||bookBack()")
+        await pg.wait_for_selector('#bgrid .gc[data-id$="demo-cotw"]', state="visible")
         await pg.click('#bgrid .gc[data-id$="demo-cotw"]')
-        await pg.click("#rdOpen")
+        await pg.click("#bookPage [data-bpread]")
         await pg.wait_for_timeout(1200)
         page_before = await info()
         # read aloud follows word by word
@@ -403,8 +410,10 @@ async def main(url, files):
         check(await pg.is_visible("#rdEndNext") and "Hound of the Baskervilles" in await pg.text_content("#rdEndNext"),
               "the end of a book offers the next in its series (%s)" % await pg.text_content("#rdEndNext"))
         await close()
+        await pg.evaluate("document.getElementById('bookPage').hidden||bookBack()")
+        await pg.wait_for_selector('#bgrid .gc[data-id$="demo-cotw"]', state="visible")
         await pg.click('#bgrid .gc[data-id$="demo-cotw"]')
-        await pg.click("#rdOpen")
+        await pg.click("#bookPage [data-bpread]")
         await pg.wait_for_timeout(1500)
         # dyslexia font
         await pg.click("#rdAa")
@@ -590,7 +599,7 @@ async def main(url, files):
 
         # ---------- spreads: a picture in two halves stays together, wide pages are known from the start ----------
         # (the demo's Oz is a comic now, so it's opened from its record rather than from the shelf)
-        await pg.evaluate("""(async()=>{const db=await claude.use('db');const d=(await db.collection('books').get()).docs.find(x=>x.id.endsWith('demo-oz'));openBook(d.id)})()""")
+        await pg.evaluate("""(async()=>{const db=await claude.use('db');const d=(await db.collection('books').get()).docs.find(x=>x.id.endsWith('demo-oz'));editBook(d.id)})()""")
         await pg.wait_for_selector("#rdAttach", state="attached")
         await pg.set_input_files("#rdAttach", files["spreads"])
         await pg.wait_for_function("/Spread Test/.test(document.getElementById('rdFileTxt').textContent)", timeout=20000)
@@ -741,6 +750,8 @@ async def main(url, files):
         await close()
 
         # ---------- a comic added as a new book, with its details ----------
+        await pg.evaluate("document.getElementById('bookPage').hidden||bookBack()")
+        await pg.wait_for_timeout(300)
         await pg.set_input_files("#ebMany", files["cbz"])
         await pg.wait_for_function("[...document.querySelectorAll('.toast,#toast,[role=status]')].some(e=>/Night Lamp/.test(e.textContent))", timeout=20000)
         made = await pg.evaluate("""(async()=>{const db=await claude.use('db');const all=await db.collection('books').get();
@@ -756,8 +767,10 @@ async def main(url, files):
         # ---------- reading time ----------
         sess_before = await pg.evaluate("(async()=>{const db=await claude.use('db');const d=await db.doc('books/demo-cotw').get();return (d.data().sessions||[]).length})()")
         await pg.clock.install()
+        await pg.evaluate("document.getElementById('bookPage').hidden||bookBack()")
+        await pg.wait_for_selector('#bgrid .gc[data-id$="demo-cotw"]', state="visible")
         await pg.click('#bgrid .gc[data-id$="demo-cotw"]')
-        await pg.click("#rdOpen")
+        await pg.click("#bookPage [data-bpread]")
         await pg.clock.run_for(3000)
         for _ in range(9):  # 9 × 15 s = 2¼ minutes of steady reading
             await pg.keyboard.press("ArrowRight")
@@ -787,8 +800,10 @@ async def main(url, files):
         await close()
         await pg.evaluate("location.hash='#library';0")
         await pg.clock.run_for(500)
+        await pg.evaluate("document.getElementById('bookPage').hidden||bookBack()")
+        await pg.wait_for_selector('#bgrid .gc[data-id$="demo-cotw"]', state="visible")
         await pg.click('#bgrid .gc[data-id$="demo-cotw"]')
-        await pg.click("#rdOpen")
+        await pg.click("#bookPage [data-bpread]")
         await pg.clock.run_for(2000)
         # back to the start of the chapter, and saved (again if the book hadn't finished opening the first time)
         for _ in range(6):
@@ -804,8 +819,10 @@ async def main(url, files):
         await close()
         pos = await pg.evaluate(getpos)
         check(pos.get("dev") == "phone1" and pos.get("p") == 76.9, "closing the book here doesn't undo the other device's place (%s)" % json.dumps(pos))
+        await pg.evaluate("document.getElementById('bookPage').hidden||bookBack()")
+        await pg.wait_for_selector('#bgrid .gc[data-id$="demo-cotw"]', state="visible")
         await pg.click('#bgrid .gc[data-id$="demo-cotw"]')
-        await pg.click("#rdOpen")
+        await pg.click("#bookPage [data-bpread]")
         for _ in range(16):  # the book opens over a few real and fake-clock moments
             await pg.wait_for_timeout(500)
             await pg.clock.run_for(500)

@@ -181,6 +181,7 @@ document.addEventListener('keydown',e=>{
    const el=items[i];el.classList.add('kfocus');el.focus({preventScroll:true});el.scrollIntoView({block:'nearest'});return}
   const cur=items[i]||(a&&a.closest&&a.closest('[data-id]'));if(!cur||!cur.dataset.id)return;
   if(k==='x'&&canEdit){e.preventDefault();if(!selMode){selMode=true}toggleSel(cur.dataset.id);requestAnimationFrame(()=>{const el=document.querySelector(`${bview==='grid'?'#bgrid .gc':'#rows tr'}[data-id="${CSS.escape(cur.dataset.id)}"]`);if(el){el.classList.add('kfocus');el.focus({preventScroll:true})}});return}
+  if(k==='e'&&canEdit){e.preventDefault();editBook(cur.dataset.id);return}
   if(k==='e'||(k==='Enter'&&!selMode&&a===document.body)){e.preventDefault();openBook(cur.dataset.id)}}
 });
 

@@ -705,7 +705,20 @@ strings:{
 "More places to look books up: Apple Books for covers and descriptions, and Audible for audiobooks (narrator, length, series).":"更多查找图书的地方：Apple Books 提供封面和简介，Audible 提供有声书信息（朗读者、时长、系列）。",
 "Add your free Hardcover API token in More → Book & comic databases for series order, page counts, genres and moods.":"在“更多”→“图书和漫画数据库”中加入免费的 Hardcover API 令牌，即可获得系列顺序、页数、类型和氛围。",
 "Manga is looked up on AniList and MangaDex, with each volume’s own cover. No account needed.":"漫画会在 AniList 和 MangaDex 查找，并带上每一卷的封面。无需账户。",
-"Audiobooks have a Narrator field.":"有声书新增“朗读者”栏。"
+"Audiobooks have a Narrator field.":"有声书新增“朗读者”栏。",
+// ── Book page
+"← Library":"← 书库",
+"← Back":"← 返回",
+"✎ Edit":"✎ 编辑",
+"This book isn’t in the library any more.":"这本书已不在书库中。",
+"Stopped":"已放弃",
+"Started":"开始于",
+"Published":"出版",
+"Where it is":"放在哪里",
+"Added":"添加于",
+"More like this":"相似的书",
+"More in your library":"书库里的其他书",
+"by":"作者"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",
@@ -873,5 +886,12 @@ patterns:{
 "{n} books read on the Kobo aren’t in your library.":"有 {} 本在 Kobo 上读的书不在你的书库里。",
 "Brought in {n} changes from your Kobo.":"已从 Kobo 导入 {} 项更改。",
 // ── Tidying download-site EPUBs
-"Took the download site’s name out of {n} books.":"已从 {} 本书中删去下载网站的名字。"
+"Took the download site’s name out of {n} books.":"已从 {} 本书中删去下载网站的名字。",
+// ── Book page
+"More by {}":"{}的更多作品",
+"{n} thought":"{} 条想法",
+"{n} thoughts":"{} 条想法",
+"to {}":"借给 {}",
+"p. {n} of {n}":"第 {} 页，共 {} 页",
+"· read {n}×":"· 读过 {} 次"
 }};

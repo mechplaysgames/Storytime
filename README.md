@@ -54,6 +54,7 @@ Each download's SHA-256 checksum is in `SHA256SUMS.txt` on the release page.
 - **Progress** by pages or percentage, shown on every book you've started in the All tab (and a tick on the ones you've finished), with a **reading calendar** that shows the covers you read each day and how far into each book you'd got.
 - **Quarter-star ratings**, and **thoughts** that remember how far into the book you were.
 - **Top 5 lists**, all-time and per year, and **yearly stats** for books and pages read.
+- **Every book has its own page:** click a book anywhere to see its cover beside everything known about it (status and progress, rating, genre, format, pages or length, narrator, publisher and year, ISBN, where it is, moods and tags, your notes), with **Read** or **Listen** and an **Edit** button for its details. Below are the rest of its series, more by the same author, and more like it from your library. Its address (`#book/…`) works with the browser's Back button, and Esc goes back too.
 - **A list or a grid of covers**, with search, filters and sort. In Covers view, **Shelves** stands them on wooden shelves, and a book without a picture gets a cloth cover with its title set in type.
 - **Books, Comics and Audiobooks:** switch between the kinds of book in your library, or see them all together.
 - **Authors and publishers.** Author pages show bibliographies and details filled in automatically. Search for any author, even one you don't own yet, to see what they've written. "King, Stephen" and "Stephen King" are understood as the same author.

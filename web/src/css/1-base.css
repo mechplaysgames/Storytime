@@ -670,3 +670,19 @@ button.danger{color:var(--acc)}
 
 /* covers view, big libraries: cards off screen aren't laid out or painted until they're near (each keeps its last size) */
 #bgrid .gc{content-visibility:auto;contain-intrinsic-size:auto 160px auto 300px}
+
+/* a book's own page: the cover beside what's known about it, other books below */
+.bpback{margin:0 0 14px}
+.bphero{display:grid;grid-template-columns:minmax(160px,300px) 1fr;gap:clamp(20px,4vw,48px);align-items:start}
+.bpcov .cv{width:100%;max-width:300px;height:auto;aspect-ratio:2/3;border-radius:8px;box-shadow:0 14px 34px rgba(20,12,8,.28)}
+.bpcov .cv .ct{font-size:clamp(16px,2.2vw,24px)}.bpcov .cv .ca{font-size:clamp(11px,1.3vw,14px)}
+.bpinfo h2{margin:0 0 6px;font-size:clamp(24px,3.4vw,38px);line-height:1.12}
+.bpser{margin:0 0 4px;color:var(--mut);font-size:15px}.bpby{margin:0 0 14px;font-size:17px}
+.bpacts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 18px}
+.bpdl{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px 22px;margin:0 0 16px}
+.bpdl dt{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 2px}.bpdl dd{margin:0;font-size:15px}
+.bpdl .bar{margin-top:6px;max-width:220px}.bpdl .chip{margin:0 4px 4px 0}
+.bpnotes{white-space:pre-wrap;line-height:1.55;max-width:72ch;font-size:15px}
+.bprow{margin-top:clamp(26px,4vw,42px)}.bprow .serhead{margin-bottom:10px}
+.bpk{width:120px}.bpk .cv{width:120px}.bpk.cur .cv{outline:3px solid var(--acc);outline-offset:2px}
+@media(max-width:640px){.bphero{grid-template-columns:1fr}.bpcov{width:min(200px,60vw);justify-self:center}.bpdl{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.bpinfo h2{text-align:center}.bpser,.bpby{text-align:center}.bpacts{justify-content:center}}

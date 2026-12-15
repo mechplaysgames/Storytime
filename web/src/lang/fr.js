@@ -710,7 +710,20 @@ strings:{
 "More places to look books up: Apple Books for covers and descriptions, and Audible for audiobooks (narrator, length, series).":"Plus de sources pour les livres : Apple Books pour les couvertures et descriptions, et Audible pour les livres audio (narrateur, durée, série).",
 "Add your free Hardcover API token in More → Book & comic databases for series order, page counts, genres and moods.":"Ajoutez votre jeton d’API Hardcover gratuit dans Plus → Bases de données de livres et de BD pour l’ordre des séries, le nombre de pages, les genres et les ambiances.",
 "Manga is looked up on AniList and MangaDex, with each volume’s own cover. No account needed.":"Les mangas sont cherchés sur AniList et MangaDex, avec la couverture de chaque volume. Sans compte.",
-"Audiobooks have a Narrator field.":"Les livres audio ont un champ Narrateur."
+"Audiobooks have a Narrator field.":"Les livres audio ont un champ Narrateur.",
+// ── Book page
+"← Library":"← Bibliothèque",
+"← Back":"← Retour",
+"✎ Edit":"✎ Modifier",
+"This book isn’t in the library any more.":"Ce livre n’est plus dans la bibliothèque.",
+"Stopped":"Abandonné",
+"Started":"Commencé",
+"Published":"Publication",
+"Where it is":"Où il se trouve",
+"Added":"Ajouté",
+"More like this":"Dans le même genre",
+"More in your library":"Encore dans votre bibliothèque",
+"by":"de"
 },
 patterns:{
 "{n}nd read":"{}e lecture","{n}rd read":"{}e lecture","{n}th read":"{}e lecture","{n}st read":"{}e lecture","right on pace · {n} to go":"pile dans les temps · encore {}","{n} short":"il en manquait {}","Reading goal for {n}:":"Objectif de lecture pour {} :","Books to read in {n}":"Livres à lire en {}",
@@ -878,5 +891,12 @@ patterns:{
 "{n} books read on the Kobo aren’t in your library.":"{} livres lus sur le Kobo ne sont pas dans votre bibliothèque.",
 "Brought in {n} changes from your Kobo.":"{} modifications récupérées de votre Kobo.",
 // ── Tidying download-site EPUBs
-"Took the download site’s name out of {n} books.":"Nom du site de téléchargement retiré de {} livres."
+"Took the download site’s name out of {n} books.":"Nom du site de téléchargement retiré de {} livres.",
+// ── Book page
+"More by {}":"Plus de {}",
+"{n} thought":"{} pensée",
+"{n} thoughts":"{} pensées",
+"to {}":"à {}",
+"p. {n} of {n}":"p. {} sur {}",
+"· read {n}×":"· lu {}×"
 }};

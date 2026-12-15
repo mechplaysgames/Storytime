@@ -705,7 +705,20 @@ strings:{
 "More places to look books up: Apple Books for covers and descriptions, and Audible for audiobooks (narrator, length, series).":"Meer plekken om boeken op te zoeken: Apple Books voor covers en beschrijvingen, en Audible voor luisterboeken (verteller, lengte, reeks).",
 "Add your free Hardcover API token in More → Book & comic databases for series order, page counts, genres and moods.":"Voeg je gratis Hardcover-API-token toe via Meer → Boeken- & stripdatabases voor reeksvolgorde, aantal pagina’s, genres en sferen.",
 "Manga is looked up on AniList and MangaDex, with each volume’s own cover. No account needed.":"Manga wordt opgezocht bij AniList en MangaDex, met de eigen cover van elk deel. Geen account nodig.",
-"Audiobooks have a Narrator field.":"Luisterboeken hebben een veld Verteller."
+"Audiobooks have a Narrator field.":"Luisterboeken hebben een veld Verteller.",
+// ── Book page
+"← Library":"← Bibliotheek",
+"← Back":"← Terug",
+"✎ Edit":"✎ Bewerken",
+"This book isn’t in the library any more.":"Dit boek staat niet meer in de bibliotheek.",
+"Stopped":"Gestopt",
+"Started":"Begonnen",
+"Published":"Verschenen",
+"Where it is":"Waar het staat",
+"Added":"Toegevoegd",
+"More like this":"Meer zoals dit",
+"More in your library":"Meer uit je bibliotheek",
+"by":"door"
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",
@@ -873,5 +886,12 @@ patterns:{
 "{n} books read on the Kobo aren’t in your library.":"{} boeken die op de Kobo zijn gelezen, staan niet in je bibliotheek.",
 "Brought in {n} changes from your Kobo.":"{} wijzigingen van je Kobo overgenomen.",
 // ── Tidying download-site EPUBs
-"Took the download site’s name out of {n} books.":"De naam van de downloadsite uit {} boeken gehaald."
+"Took the download site’s name out of {n} books.":"De naam van de downloadsite uit {} boeken gehaald.",
+// ── Book page
+"More by {}":"Meer van {}",
+"{n} thought":"{} gedachte",
+"{n} thoughts":"{} gedachten",
+"to {}":"aan {}",
+"p. {n} of {n}":"p. {} van {}",
+"· read {n}×":"· {}× gelezen"
 }};

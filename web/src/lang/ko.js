@@ -705,7 +705,20 @@ strings:{
 "More places to look books up: Apple Books for covers and descriptions, and Audible for audiobooks (narrator, length, series).":"책을 찾을 곳이 늘었어요: 표지와 소개는 Apple Books, 오디오북은 Audible(내레이터, 길이, 시리즈).",
 "Add your free Hardcover API token in More → Book & comic databases for series order, page counts, genres and moods.":"더 보기 → 책·만화 데이터베이스에 무료 Hardcover API 토큰을 넣으면 시리즈 순서, 쪽수, 장르, 분위기도 알 수 있어요.",
 "Manga is looked up on AniList and MangaDex, with each volume’s own cover. No account needed.":"만화는 AniList와 MangaDex에서 찾고, 권마다 표지도 가져와요. 계정은 필요 없어요.",
-"Audiobooks have a Narrator field.":"오디오북에 내레이터 칸이 생겼어요."
+"Audiobooks have a Narrator field.":"오디오북에 내레이터 칸이 생겼어요.",
+// ── Book page
+"← Library":"← 서재",
+"← Back":"← 뒤로",
+"✎ Edit":"✎ 편집",
+"This book isn’t in the library any more.":"이 책은 이제 서재에 없어요.",
+"Stopped":"중단",
+"Started":"시작",
+"Published":"출간",
+"Where it is":"있는 곳",
+"Added":"추가한 날",
+"More like this":"비슷한 책",
+"More in your library":"서재의 다른 책",
+"by":"지은이"
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",
@@ -873,5 +886,12 @@ patterns:{
 "{n} books read on the Kobo aren’t in your library.":"Kobo에서 읽은 책 {}권이 서재에 없습니다.",
 "Brought in {n} changes from your Kobo.":"Kobo에서 변경 사항 {}개를 가져왔습니다.",
 // ── Tidying download-site EPUBs
-"Took the download site’s name out of {n} books.":"책 {}권에서 다운로드 사이트 이름을 지웠어요."
+"Took the download site’s name out of {n} books.":"책 {}권에서 다운로드 사이트 이름을 지웠어요.",
+// ── Book page
+"More by {}":"{}의 다른 책",
+"{n} thought":"생각 {}개",
+"{n} thoughts":"생각 {}개",
+"to {}":"{}에게",
+"p. {n} of {n}":"{}/{}쪽",
+"· read {n}×":"· {}번 읽음"
 }};

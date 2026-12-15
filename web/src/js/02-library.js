@@ -300,6 +300,7 @@ function drawPanels(){
  pt('renderRecs',()=>renderRecs());
  pt('renderEntAll',()=>renderEntAll());
  pt('renderCal',()=>renderCal());
+ if(curView==='book')pt('renderBookPage',()=>renderBookPage());
  if(editing&&$('m').classList.contains('on'))pt('renderThoughts',()=>renderThoughts());
 }
 
@@ -545,7 +546,7 @@ $('rlist').addEventListener('click',e=>{
  if(e.target.closest('[data-done]'))return markDone(id);
  if(e.target.closest('[data-timer]'))return timerNow&&timerNow.id===id?timerStop():timerStart(id);
  if(e.target.closest('[data-dnf]'))return setStatus(id,'dnf',{},`Moved “${b.title}” to Did not finish — your progress is kept.`);
- if(e.target.closest('[data-th]')){openBook(id);setTimeout(()=>{$('thSec').scrollIntoView({block:'start'});$('thText').focus()},60);return}
+ if(e.target.closest('[data-th]')){editBook(id);setTimeout(()=>{$('thSec').scrollIntoView({block:'start'});$('thText').focus()},60);return}
 });
 async function markNotRead(id){
  const old=books.get(id);if(!old)return false;

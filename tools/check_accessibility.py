@@ -83,7 +83,8 @@ async def audit(url, theme):
         await js("location.hash='#library'"); await w(500)
         for bv in ['grid', 'shelf', 'list']:
             await js(f"document.querySelector('[data-bv={bv}]')?.click()"); await w(400); merge('view ' + bv, await js(AUDIT))
-        await js("document.querySelector('#rows tr[data-id]').click()"); await w(700); merge('editor', await js(AUDIT))
+        await js("document.querySelector('#rows tr[data-id]').click()"); await w(700); merge('book page', await js(AUDIT))
+        await js("document.querySelector('#bookPage [data-bpedit]').click()"); await w(700); merge('editor', await js(AUDIT))
         # keyboard: Tab inside the editor must stay inside it
         trapped = True
         for i in range(60):

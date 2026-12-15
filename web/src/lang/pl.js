@@ -705,7 +705,20 @@ strings:{
 "More places to look books up: Apple Books for covers and descriptions, and Audible for audiobooks (narrator, length, series).":"Więcej miejsc do szukania książek: Apple Books dla okładek i opisów, Audible dla audiobooków (lektor, długość, seria).",
 "Add your free Hardcover API token in More → Book & comic databases for series order, page counts, genres and moods.":"Dodaj darmowy token API Hardcover w Więcej → Bazy książek i komiksów, aby mieć kolejność serii, liczbę stron, gatunki i nastroje.",
 "Manga is looked up on AniList and MangaDex, with each volume’s own cover. No account needed.":"Mangi są wyszukiwane w AniList i MangaDex, z okładką każdego tomu. Bez konta.",
-"Audiobooks have a Narrator field.":"Audiobooki mają pole Lektor."
+"Audiobooks have a Narrator field.":"Audiobooki mają pole Lektor.",
+// ── Book page
+"← Library":"← Biblioteka",
+"← Back":"← Wstecz",
+"✎ Edit":"✎ Edytuj",
+"This book isn’t in the library any more.":"Tej książki nie ma już w bibliotece.",
+"Stopped":"Przerwano",
+"Started":"Rozpoczęto",
+"Published":"Wydano",
+"Where it is":"Gdzie stoi",
+"Added":"Dodano",
+"More like this":"Więcej podobnych",
+"More in your library":"Więcej z twojej biblioteki",
+"by":"autor:"
 },
 patterns:{
 "{n}nd read":"{}. czytanie","{n}rd read":"{}. czytanie","{n}th read":"{}. czytanie","{n}st read":"{}. czytanie","right on pace · {n} to go":"zgodnie z tempem · zostało {}","{n} short":"brakuje {}","Reading goal for {n}:":"Cel czytelniczy na {}:","Books to read in {n}":"Książki do przeczytania w {}",
@@ -873,5 +886,12 @@ patterns:{
 "{n} books read on the Kobo aren’t in your library.":"Książek czytanych na Kobo, których nie ma w bibliotece: {}.",
 "Brought in {n} changes from your Kobo.":"Przeniesiono zmiany z Kobo: {}.",
 // ── Tidying download-site EPUBs
-"Took the download site’s name out of {n} books.":"Usunięto nazwę strony z książek: {}."
+"Took the download site’s name out of {n} books.":"Usunięto nazwę strony z książek: {}.",
+// ── Book page
+"More by {}":"Więcej od {}",
+"{n} thought":"Myśli: {}",
+"{n} thoughts":"Myśli: {}",
+"to {}":"dla {}",
+"p. {n} of {n}":"s. {} z {}",
+"· read {n}×":"· przeczytano {}×"
 }};

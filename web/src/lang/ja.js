@@ -705,7 +705,20 @@ strings:{
 "More places to look books up: Apple Books for covers and descriptions, and Audible for audiobooks (narrator, length, series).":"本を調べる場所が増えました。表紙と紹介文はApple Books、オーディオブックはAudible（ナレーター、長さ、シリーズ）。",
 "Add your free Hardcover API token in More → Book & comic databases for series order, page counts, genres and moods.":"「その他」→「本とコミックのデータベース」に無料のHardcover APIトークンを入れると、シリーズの順番、ページ数、ジャンル、ムードもわかります。",
 "Manga is looked up on AniList and MangaDex, with each volume’s own cover. No account needed.":"マンガはAniListとMangaDexで調べ、各巻の表紙も入ります。アカウント不要。",
-"Audiobooks have a Narrator field.":"オーディオブックにナレーター欄ができました。"
+"Audiobooks have a Narrator field.":"オーディオブックにナレーター欄ができました。",
+// ── Book page
+"← Library":"← ライブラリ",
+"← Back":"← 戻る",
+"✎ Edit":"✎ 編集",
+"This book isn’t in the library any more.":"この本はもうライブラリにありません。",
+"Stopped":"中断",
+"Started":"開始",
+"Published":"出版",
+"Where it is":"置き場所",
+"Added":"追加日",
+"More like this":"似ている本",
+"More in your library":"ライブラリのほかの本",
+"by":"著"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",
@@ -873,5 +886,12 @@ patterns:{
 "{n} books read on the Kobo aren’t in your library.":"Koboで読んだ本のうち{}冊がライブラリにありません。",
 "Brought in {n} changes from your Kobo.":"Koboから{}件の変更を取り込みました。",
 // ── Tidying download-site EPUBs
-"Took the download site’s name out of {n} books.":"{}冊からダウンロードサイトの名前を取り除きました。"
+"Took the download site’s name out of {n} books.":"{}冊からダウンロードサイトの名前を取り除きました。",
+// ── Book page
+"More by {}":"{}のほかの本",
+"{n} thought":"感想 {}件",
+"{n} thoughts":"感想 {}件",
+"to {}":"{}さんへ",
+"p. {n} of {n}":"{}／{}ページ",
+"· read {n}×":"· {}回読了"
 }};

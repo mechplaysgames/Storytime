@@ -89,7 +89,10 @@ $('cvRemove').onclick=()=>{editCover='';drawCoverPrev();$('cvMsg').textContent='
 $('f').addEventListener('paste',e=>{const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it&&canEdit){e.preventDefault();uploadCover(it.getAsFile(),$('cvMsg'))}});
 $('cvPrev').addEventListener('dragover',e=>e.preventDefault());
 $('cvPrev').addEventListener('drop',e=>{e.preventDefault();const f=[...e.dataTransfer.files].find(f=>f.type.startsWith('image/'));if(f&&canEdit)uploadCover(f,$('cvMsg'))});
-function openBook(id){
+// a book from the library: its own page (the cover, what's known about it, and other books below); the editor
+// for a new book, or from the page's Edit button
+function openBook(id){if(id&&books.has(id)){bookFrom=curView==='book'?bookFrom:location.hash||'#library';location.hash='#book/'+encodeURIComponent(id);return}editBook(id)}
+function editBook(id){
  if(typeof drawEntLists==='function'&&(dlDrawn.q||!dlDrawn.a))drawEntLists(); // the author suggestions, if they're still waiting
  editing=id||null;const b=id?books.get(id):{status:'unread',format:'Hardcover'};
  F.forEach(k=>$(k).value=b[k]??'');if(!b.format)$('format').value='Hardcover';syncNarr();
@@ -155,11 +158,11 @@ $('rHist').addEventListener('click',async e=>{
   if(!f){$('rhF').focus();return}if(s&&s>f){$('dHint').textContent='That read’s start is after its finish.';$('dHint').classList.add('err');return}
   editReads=cleanReads([...editReads,{s,f}]);rhAdding=false;drawHist();$('dHint').classList.remove('err');$('dHint').textContent='Earlier read added. Save the book to keep it.';return}
  const del=t.closest('[data-rhdel]');if(del){editReads.splice(+del.dataset.rhdel,1);drawHist();$('dHint').textContent='Read removed. Save the book to keep the change.';return}
- if(t.id==='rhNot'){const id=editing;t.disabled=true;if(await markNotRead(id))openBook(id);else t.disabled=false;return}
+ if(t.id==='rhNot'){const id=editing;t.disabled=true;if(await markNotRead(id))editBook(id);else t.disabled=false;return}
  if(t.id==='rhAgain'){const id=editing,b=books.get(id);if(!b)return;
   // the finished read moves into the history; this one starts from the beginning today
   const nb=clean({...b,reads:[...(b.reads||[]),{s:b.started||null,f:b.finished}],status:'reading',progress:0,started:today(),finished:null});
-  t.disabled=true;try{await put(id,nb);toast(`Started your ${nth(finishes(nb).length+1)} read of “${b.title}”.`,()=>put(id,b));openBook(id)}catch(err){t.disabled=false;toast('Could not save. Please try again.')}}
+  t.disabled=true;try{await put(id,nb);toast(`Started your ${nth(finishes(nb).length+1)} read of “${b.title}”.`,()=>put(id,b));editBook(id)}catch(err){t.disabled=false;toast('Could not save. Please try again.')}}
 });
 $('cancel').onclick=closeBook;
 $('m').addEventListener('click',e=>{if(e.target===$("m"))closeBook()});

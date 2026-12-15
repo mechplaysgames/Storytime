@@ -96,7 +96,7 @@ function route(){
  const h=location.hash,t=h.slice(1),hk=HASH_KIND[t];
  // Books, Comics and Audiobooks: the Library page for that kind
  const kindMoved=hk?setKind(hk):t==='library'?setKind('book'):false;
- const view=hk?'books':h==='#for-you'?'rec':h==='#discover'?'discover':h==='#new-releases'?'new':h==='#top-5'?'top':h==='#years'?'years':h==='#authors'?'authors':h==='#publishers'?'publishers':h==='#calendar'?'cal':'books';
+ const view=/^#book\//.test(h)?'book':hk?'books':h==='#for-you'?'rec':h==='#discover'?'discover':h==='#new-releases'?'new':h==='#top-5'?'top':h==='#years'?'years':h==='#authors'?'authors':h==='#publishers'?'publishers':h==='#calendar'?'cal':'books';
  curView=view; // set first: the panels drawn below depend on which page is showing
  // the Library page is home; #reading, #tbr and the other tabs open it on that tab
  if(view==='books'){const nt=LTABS.some(x=>x[0]===t)?t:'library';if(nt!==libTab||!route.done){libTab=nt;route.done=true;applyLibTab()}else if(kindMoved)applyLibTab()}
@@ -104,6 +104,8 @@ function route(){
  document.querySelectorAll('.books').forEach(el=>el.classList.toggle('offpage',view!=='books'));
  libPanels();
  document.querySelectorAll('.calpg').forEach(el=>el.classList.toggle('offpage',view!=='cal'));
+ // a book's own page
+ {const was=!$('bookPage').hidden;$('bookPage').hidden=view!=='book';if(view==='book'){if(!was){bookTitle=document.title;scrollTo({top:0})}renderBookPage()}else if(was&&bookTitle){document.title=bookTitle;bookTitle=''}}
  if(view==='cal')renderCal();
  $('topPage').hidden=view!=='top';$('discPage').hidden=view!=='discover';$('newPage').hidden=view!=='new';if(view==='new')renderNew();$('recPage').hidden=view!=='rec';if(view==='rec')renderRecs();if(view==='discover')renderDiscover();$('yrPage').hidden=view!=='years';if(view==='years')renderYears();$('entPage').hidden=view!=='authors'&&view!=='publishers';
  $('navLib').setAttribute('href',!kindOn&&libTab&&libTab!=='library'?'#'+libTab:'#library');
@@ -333,7 +335,7 @@ $('sRes').addEventListener('click',async e=>{
  const ex=e.target.closest('[data-ex]');if(ex){$('sIn').value=ex.dataset.ex;runSearch();$('sIn').focus();return}
  const na=e.target.closest('[data-nauth]');if(na){if(na.dataset.nauth==='-1'){openAuthorFromSearch(titleCase($('sIn').value.trim()));return}const a=anet.list&&anet.list[+na.dataset.nauth];if(a)openAuthorFromSearch(a.name,a);return}
  const en=e.target.closest('[data-ent]');if(en){closeSearch();location.hash='#'+en.dataset.ent;setTimeout(()=>openEnt(en.dataset.ent,en.dataset.key),30);return}
- const bk=e.target.closest('[data-book]');if(bk){const id=bk.dataset.book,tid=bk.dataset.th;closeSearch();openBook(id);
+ const bk=e.target.closest('[data-book]');if(bk){const id=bk.dataset.book,tid=bk.dataset.th;closeSearch();if(tid)editBook(id);else openBook(id);
   if(tid)setTimeout(()=>{const el=$('th-'+tid);if(el){el.scrollIntoView({block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)}},80);return}
  if(e.target.id==='sAsk')askClaude();
  if(e.target.id==='sFind')findBooks();

@@ -706,7 +706,20 @@ strings:{
 "More places to look books up: Apple Books for covers and descriptions, and Audible for audiobooks (narrator, length, series).":"Больше мест для поиска книг: Apple Books — обложки и описания, Audible — аудиокниги (чтец, длительность, серия).",
 "Add your free Hardcover API token in More → Book & comic databases for series order, page counts, genres and moods.":"Добавьте бесплатный токен API Hardcover в Ещё → Базы книг и комиксов, чтобы знать порядок серий, число страниц, жанры и настроения.",
 "Manga is looked up on AniList and MangaDex, with each volume’s own cover. No account needed.":"Манга ищется в AniList и MangaDex, с обложкой каждого тома. Без учётной записи.",
-"Audiobooks have a Narrator field.":"У аудиокниг появилось поле «Чтец»."
+"Audiobooks have a Narrator field.":"У аудиокниг появилось поле «Чтец».",
+// ── Book page
+"← Library":"← Библиотека",
+"← Back":"← Назад",
+"✎ Edit":"✎ Изменить",
+"This book isn’t in the library any more.":"Этой книги больше нет в библиотеке.",
+"Stopped":"Брошено",
+"Started":"Начато",
+"Published":"Издано",
+"Where it is":"Где стоит",
+"Added":"Добавлено",
+"More like this":"Похожие книги",
+"More in your library":"Ещё из вашей библиотеки",
+"by":"автор:"
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
@@ -874,5 +887,12 @@ patterns:{
 "{n} books read on the Kobo aren’t in your library.":"Книг, прочитанных на Kobo, которых нет в библиотеке: {}.",
 "Brought in {n} changes from your Kobo.":"Перенесено изменений с Kobo: {}.",
 // ── Tidying download-site EPUBs
-"Took the download site’s name out of {n} books.":"Название сайта загрузки убрано из книг: {}."
+"Took the download site’s name out of {n} books.":"Название сайта загрузки убрано из книг: {}.",
+// ── Book page
+"More by {}":"Ещё от автора: {}",
+"{n} thought":"Мыслей: {}",
+"{n} thoughts":"Мыслей: {}",
+"to {}":"для {}",
+"p. {n} of {n}":"с. {} из {}",
+"· read {n}×":"· прочитано {}×"
 }};
