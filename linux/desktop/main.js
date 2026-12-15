@@ -23,6 +23,17 @@ try {
   }
 } catch (e) { /* no such setting: the normal sandbox works */ }
 
+// On a Wayland desktop (KDE Plasma, GNOME), Chromium's own Wayland support can stop drawing a window, and the
+// page with it, after the window has been in the background (alt-tabbed away from): Storytime then looked
+// frozen until it was restarted. It runs through XWayland instead, which every Wayland desktop has and where
+// this doesn't happen. STORYTIME_WAYLAND=1 runs it on Wayland itself (sharper with fractional scaling).
+if (process.platform === 'linux' && !mac && process.env.STORYTIME_WAYLAND !== '1' && (process.env.XDG_SESSION_TYPE === 'wayland' || process.env.WAYLAND_DISPLAY) && process.env.DISPLAY) {
+  app.commandLine.appendSwitch('ozone-platform', 'x11');
+}
+// pictures drawn in the page (cover colours, resized covers) are worked out on the processor, not the graphics
+// card: asking the graphics card for them can wait forever while the window isn't on screen
+app.commandLine.appendSwitch('disable-accelerated-2d-canvas');
+
 app.setName('Storytime');
 let win = null, child = null, server = null, tray = null, watching = false, quitting = false;
 // started at login with --background (More → Use away from home): no window, just the library for your devices
@@ -139,7 +150,9 @@ async function openWindow() {
   win = new BrowserWindow({
     width: b.width || 1280, height: b.height || 860, x: b.x, y: b.y, minWidth: 420, minHeight: 500,
     title: 'Storytime', icon: path.join(__dirname, 'icon.png'), backgroundColor: '#f7f4ee', autoHideMenuBar: true, show: false,
-    webPreferences: { contextIsolation: true, sandbox: true, spellcheck: true },
+    // (backgroundThrottling off: in the background the page keeps its timers, so saving, syncing and the
+    // server checks carry on at their normal pace)
+    webPreferences: { contextIsolation: true, sandbox: true, spellcheck: true, backgroundThrottling: false },
   });
   if (b.maximized) win.maximize();
   win.once('ready-to-show', () => { if (!smoke) win.show(); });
@@ -173,7 +186,7 @@ async function openWindow() {
     });
     setTimeout(() => { console.log('SMOKE FAIL: timed out'); app.exit(1); }, 60000);
   }
-  log('started', app.getVersion(), 'electron', process.versions.electron, 'session', process.env.XDG_SESSION_TYPE || '?', 'desktop', process.env.XDG_CURRENT_DESKTOP || '?');
+  log('started', app.getVersion(), 'electron', process.versions.electron, 'session', process.env.XDG_SESSION_TYPE || '?', 'desktop', process.env.XDG_CURRENT_DESKTOP || '?', 'drawing', app.commandLine.getSwitchValue('ozone-platform') || 'default');
   // if the page crashes, say so in the log and load it again instead of leaving a dead window
   win.webContents.on('render-process-gone', (e, d) => {
     log('page stopped:', d.reason, d.exitCode);
@@ -228,6 +241,23 @@ function watchPage() {
     try { powerMonitor.on(ev, () => log('computer:', ev)); } catch (e) { }
   win && win.on('hide', () => log('window hidden'));
   win && win.on('minimize', () => log('window minimised'));
+  // coming back to the window (alt-tab, a click): the page should answer straight away. If it doesn't
+  // within a few seconds, it's stuck: say so in the log and start the page again (everything is saved
+  // as it goes, so nothing is lost), instead of leaving a window that ignores every click.
+  let away = 0, checking = false;
+  win && win.on('blur', () => { away = Date.now(); });
+  win && win.on('focus', async () => {
+    if (checking || !win || win.isDestroyed() || !win.webContents.getURL().startsWith('http')) return;
+    const gone = away ? Math.round((Date.now() - away) / 1000) : 0; away = 0;
+    checking = true;
+    const ok = await Promise.race([win.webContents.executeJavaScript('1').then(() => true, () => true), sleep(4000).then(() => false)]);
+    checking = false;
+    if (ok) return;
+    log('page stuck after the window came back (away', gone, 's): starting it again');
+    try { win.webContents.forcefullyCrashRenderer(); } catch (e) { win.webContents.reload(); }
+  });
+  // and anything else that stops: the graphics or another helper process
+  app.on('child-process-gone', (e, d) => log('helper stopped:', d.type, d.reason, d.exitCode, d.name || ''));
 }
 
 // if the server stops (another copy of Storytime took over, or it crashed), bring one back
