@@ -187,10 +187,8 @@ async def main(url, home):
         # the Hardcover token is kept by the app (never in the page), and can be taken away again
         await pg.evaluate("document.getElementById('cdbMenu').click()")
         await pg.wait_for_selector("#cdbDlg.on", timeout=10000)
-        for sel in ("#cdbCv", "#cdbMp"):
-            await pg.fill(sel, "")
-        await pg.fill("#hcKey", "Bearer test-token-0123456789abcdefghij")
-        await pg.click("#cdbSave")
+        # (the other keys emptied right as it's saved: the browser can fill a remembered one back into those boxes)
+        await pg.evaluate("for(const i of ['cdbCv','cdbMp'])document.getElementById(i).value='';document.getElementById('hcKey').value='Bearer test-token-0123456789abcdefghij';document.getElementById('cdbForm').requestSubmit()")
         try:
             await pg.wait_for_selector("#hcClear:not([hidden])", timeout=15000)
         except Exception:
