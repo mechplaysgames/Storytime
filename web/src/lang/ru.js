@@ -727,7 +727,12 @@ strings:{
 "Pick what I’m reading":"Выбрать то, что читаю",
 "Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here. Nothing is changed until you choose Bring it in.":"Книги, прочитанные или начатые на Kobo, а также выделения и заметки вернутся к тем же книгам здесь. Ничего не изменится, пока вы не нажмёте «Перенести».",
 "more than the Kobo has room for":"больше, чем поместится на Kobo",
-"1 highlight or note":"1 выделение или заметка"
+"1 highlight or note":"1 выделение или заметка",
+// ── What's new in 2.5.1
+"Every book has its own page: its cover beside everything about it, with Read and Edit, and its series, more by the author and more like it below.":"У каждой книги теперь своя страница: обложка рядом со всеми сведениями, кнопки «Читать» и «Изменить», а ниже серия, другие книги автора и похожие книги.",
+"A clearer Kobo window, with your books as covers and how full the Kobo is.":"Более понятное окно Kobo: книги показаны обложками, видно, насколько заполнен Kobo.",
+"A faster library: when a book changes, only that book is drawn again.":"Библиотека стала быстрее: когда меняется книга, перерисовывается только она.",
+"Fixed: on Linux, Storytime could freeze after you switched to another window.":"Исправлено: в Linux Storytime мог зависать после переключения на другое окно."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",

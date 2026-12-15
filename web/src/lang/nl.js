@@ -726,7 +726,12 @@ strings:{
 "Pick what I’m reading":"Kies wat ik lees",
 "Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here. Nothing is changed until you choose Bring it in.":"Boeken die je op de Kobo hebt uitgelezen of begonnen, met je markeringen en notities, komen hier bij dezelfde boeken terug. Er verandert niets tot je Binnenhalen kiest.",
 "more than the Kobo has room for":"meer dan er op de Kobo past",
-"1 highlight or note":"1 markering of notitie"
+"1 highlight or note":"1 markering of notitie",
+// ── What's new in 2.5.1
+"Every book has its own page: its cover beside everything about it, with Read and Edit, and its series, more by the author and more like it below.":"Elk boek heeft een eigen pagina: de cover naast alles wat erover bekend is, met Lezen en Bewerken, en daaronder de reeks, meer van de auteur en vergelijkbare boeken.",
+"A clearer Kobo window, with your books as covers and how full the Kobo is.":"Een duidelijker Kobo-venster, met je boeken als covers en hoe vol de Kobo is.",
+"A faster library: when a book changes, only that book is drawn again.":"Een snellere bibliotheek: als een boek verandert, wordt alleen dat boek opnieuw getekend.",
+"Fixed: on Linux, Storytime could freeze after you switched to another window.":"Opgelost: op Linux kon Storytime vastlopen nadat je naar een ander venster was gewisseld."
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",

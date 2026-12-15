@@ -726,7 +726,12 @@ strings:{
 "Pick what I’m reading":"Scegli quello che sto leggendo",
 "Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here. Nothing is changed until you choose Bring it in.":"I libri finiti o iniziati sul Kobo, con evidenziazioni e note, tornano agli stessi libri qui. Non cambia nulla finché non scegli Importa.",
 "more than the Kobo has room for":"più di quanto ci stia sul Kobo",
-"1 highlight or note":"1 evidenziazione o nota"
+"1 highlight or note":"1 evidenziazione o nota",
+// ── What's new in 2.5.1
+"Every book has its own page: its cover beside everything about it, with Read and Edit, and its series, more by the author and more like it below.":"Ogni libro ha la sua pagina: la copertina accanto a tutto ciò che lo riguarda, con Leggi e Modifica, e sotto la serie, altro dell’autore e libri simili.",
+"A clearer Kobo window, with your books as covers and how full the Kobo is.":"Una finestra Kobo più chiara, con i tuoi libri come copertine e quanto è pieno il Kobo.",
+"A faster library: when a book changes, only that book is drawn again.":"Una libreria più veloce: quando cambia un libro, viene ridisegnato solo quello.",
+"Fixed: on Linux, Storytime could freeze after you switched to another window.":"Risolto: su Linux, Storytime poteva bloccarsi dopo il passaggio a un’altra finestra."
 },
 patterns:{
 "{n}nd read":"{}ª lettura","{n}rd read":"{}ª lettura","{n}th read":"{}ª lettura","{n}st read":"{}ª lettura","right on pace · {n} to go":"in pari col ritmo · ne mancano {}","{n} short":"ne mancano {}","Reading goal for {n}:":"Obiettivo di lettura per il {}:","Books to read in {n}":"Libri da leggere nel {}",

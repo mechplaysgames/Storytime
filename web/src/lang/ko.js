@@ -726,7 +726,12 @@ strings:{
 "Pick what I’m reading":"읽고 있는 책 고르기",
 "Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here. Nothing is changed until you choose Bring it in.":"Kobo에서 다 읽었거나 읽기 시작한 책, 하이라이트와 메모를 여기 같은 책으로 가져와요. ‘가져오기’를 누르기 전에는 아무것도 바뀌지 않아요.",
 "more than the Kobo has room for":"Kobo 남은 공간보다 많아요",
-"1 highlight or note":"하이라이트나 메모 1개"
+"1 highlight or note":"하이라이트나 메모 1개",
+// ── What's new in 2.5.1
+"Every book has its own page: its cover beside everything about it, with Read and Edit, and its series, more by the author and more like it below.":"책마다 자기 페이지가 생겼어요: 표지 옆에 책 정보와 읽기·편집 버튼, 아래에 시리즈, 같은 작가의 책, 비슷한 책이 나와요.",
+"A clearer Kobo window, with your books as covers and how full the Kobo is.":"더 보기 쉬운 Kobo 창: 책이 표지로 보이고 Kobo가 얼마나 찼는지 알 수 있어요.",
+"A faster library: when a book changes, only that book is drawn again.":"더 빨라진 서재: 책이 바뀌면 그 책만 다시 그려요.",
+"Fixed: on Linux, Storytime could freeze after you switched to another window.":"수정: Linux에서 다른 창으로 바꾼 뒤 Storytime이 멈출 수 있던 문제."
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",

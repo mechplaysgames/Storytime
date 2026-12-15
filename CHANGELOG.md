@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.5.1 (not released yet)
+## 2.5.1 (December 15, 2026)
 
 - **Fixed: the Linux desktop app could freeze after you alt-tabbed away from it** (on Wayland desktops such as KDE Plasma). Chromium's own Wayland drawing could stall while the window was in the background, and the page with it, often while covers were being worked out in the background. Storytime now runs through XWayland on Wayland desktops (set `STORYTIME_WAYLAND=1` to run on Wayland itself), works out cover pictures without the graphics card, keeps its timers running in the background, and if the page still doesn't answer when you come back to the window, it starts the page again by itself within a few seconds (nothing is lost) and notes it in `desktop.log`, along with any helper process that stops.
 - **A clearer Kobo window.** The Kobo, how full it is (with a bar), and two tabs: **Send books** shows your books as covers to tick, with their file type and a mark on the ones already on your Kobo; filter to everything, what you're reading or what isn't on the Kobo yet; and the total size of what you've picked, with a warning if it won't fit. **Bring your reading back** lists each change with the book's cover: finished (and when), how far you are (with a bar), or new highlights and notes.

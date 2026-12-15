@@ -726,7 +726,12 @@ strings:{
 "Pick what I’m reading":"読んでいる本を選ぶ",
 "Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here. Nothing is changed until you choose Bring it in.":"Koboで読み終えた本や読み始めた本、ハイライトやメモを、ここの同じ本に取り込みます。「取り込む」を選ぶまで何も変わりません。",
 "more than the Kobo has room for":"Koboの空き容量を超えています",
-"1 highlight or note":"ハイライトかメモ 1件"
+"1 highlight or note":"ハイライトかメモ 1件",
+// ── What's new in 2.5.1
+"Every book has its own page: its cover beside everything about it, with Read and Edit, and its series, more by the author and more like it below.":"本ごとに専用のページができました。表紙の横に本の情報、「読む」と「編集」、下にはシリーズ、同じ著者の本、似ている本が並びます。",
+"A clearer Kobo window, with your books as covers and how full the Kobo is.":"Koboの画面が見やすくなりました。本が表紙で並び、Koboの空き容量もわかります。",
+"A faster library: when a book changes, only that book is drawn again.":"ライブラリが速くなりました。本が変わったときは、その本だけを描き直します。",
+"Fixed: on Linux, Storytime could freeze after you switched to another window.":"修正：Linuxで別のウィンドウに切り替えたあと、Storytimeが固まることがありました。"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",

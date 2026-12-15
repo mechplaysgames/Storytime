@@ -726,7 +726,12 @@ strings:{
 "Pick what I’m reading":"选我正在读的",
 "Books you’ve finished or started on the Kobo, and your highlights and notes, come back to the same books here. Nothing is changed until you choose Bring it in.":"在 Kobo 上读完或开始读的书，以及你的标注和笔记，会回到这里的同一本书。选择“导入”之前不会有任何改动。",
 "more than the Kobo has room for":"超出 Kobo 的剩余空间",
-"1 highlight or note":"1 条标注或笔记"
+"1 highlight or note":"1 条标注或笔记",
+// ── What's new in 2.5.1
+"Every book has its own page: its cover beside everything about it, with Read and Edit, and its series, more by the author and more like it below.":"每本书都有自己的页面：封面旁边是这本书的全部信息，以及“阅读”和“编辑”，下方是同一系列、同一作者的其他书和相似的书。",
+"A clearer Kobo window, with your books as covers and how full the Kobo is.":"更清晰的 Kobo 窗口：书以封面显示，还能看到 Kobo 的剩余空间。",
+"A faster library: when a book changes, only that book is drawn again.":"更快的书库：一本书有变化时，只重新绘制这一本。",
+"Fixed: on Linux, Storytime could freeze after you switched to another window.":"已修复：在 Linux 上切换到其他窗口后，Storytime 可能会卡住。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",

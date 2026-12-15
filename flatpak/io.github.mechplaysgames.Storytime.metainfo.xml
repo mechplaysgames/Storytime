@@ -105,6 +105,17 @@
   </keywords>
 
   <releases>
+    <release version="2.5.1" date="2026-12-15">
+      <description>
+        <p>A page for every book, and fixes.</p>
+        <ul>
+          <li>Every book has its own page, with its series and similar books below</li>
+          <li>A clearer Kobo window with covers</li>
+          <li>A faster library</li>
+          <li>Fixed: freezing after switching to another window on Linux</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.5.0" date="2026-12-11">
       <description>
         <p>More places to look books up.</p>
