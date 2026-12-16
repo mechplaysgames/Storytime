@@ -743,7 +743,13 @@ strings:{
 "Swap blurry covers for sharper ones":"Wazige omslagen vervangen door scherpere",
 "Blurry cover":"Wazige omslag",
 "No sharper cover found":"Geen scherpere omslag gevonden",
-"1 cover looks blurry: Download covers can find a sharper one.":"1 omslag ziet er wazig uit: Omslagen downloaden kan een scherpere vinden."
+"1 cover looks blurry: Download covers can find a sharper one.":"1 omslag ziet er wazig uit: Omslagen downloaden kan een scherpere vinden.",
+// ── Update notices
+"Update Storytime":"Storytime bijwerken",
+"How to update":"Zo werk je bij",
+"Copy command":"Opdracht kopiëren",
+"(an update is ready)":"(er staat een update klaar)",
+"Copied. Paste it into a terminal, then open Storytime again.":"Gekopieerd. Plak hem in een terminal en open Storytime daarna opnieuw."
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",
@@ -928,5 +934,8 @@ patterns:{
 "{n}% read (here: {n}%)":"{}% gelezen (hier: {}%)",
 "{n} highlights and notes":"{} markeringen en notities",
 // ── Clean look and covers
-"{n} covers look blurry: Download covers can find sharper ones.":"{} omslagen zien er wazig uit: Omslagen downloaden kan scherpere vinden."
+"{n} covers look blurry: Download covers can find sharper ones.":"{} omslagen zien er wazig uit: Omslagen downloaden kan scherpere vinden.",
+// ── Update notices
+"Version {} is ready":"Versie {} staat klaar",
+"Update Storytime in Discover or GNOME Software, or with this command: {}":"Werk Storytime bij in Discover of GNOME Software, of met deze opdracht: {}"
 }};

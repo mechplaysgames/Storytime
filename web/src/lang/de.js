@@ -748,7 +748,13 @@ strings:{
 "Swap blurry covers for sharper ones":"Unscharfe Cover gegen schärfere tauschen",
 "Blurry cover":"Unscharfes Cover",
 "No sharper cover found":"Kein schärferes Cover gefunden",
-"1 cover looks blurry: Download covers can find a sharper one.":"1 Cover sieht unscharf aus: „Cover herunterladen“ kann ein schärferes finden."
+"1 cover looks blurry: Download covers can find a sharper one.":"1 Cover sieht unscharf aus: „Cover herunterladen“ kann ein schärferes finden.",
+// ── Update notices
+"Update Storytime":"Storytime aktualisieren",
+"How to update":"So aktualisierst du",
+"Copy command":"Befehl kopieren",
+"(an update is ready)":"(ein Update ist bereit)",
+"Copied. Paste it into a terminal, then open Storytime again.":"Kopiert. Füge ihn in ein Terminal ein und öffne Storytime dann neu."
 },
 patterns:{
 "{n}nd read":"{}. Lektüre","{n}rd read":"{}. Lektüre","{n}th read":"{}. Lektüre","{n}st read":"{}. Lektüre","right on pace · {n} to go":"genau im Plan · noch {}","{n} short":"{} zu wenig","Reading goal for {n}:":"Leseziel für {}:","Books to read in {n}":"Bücher, die du {} lesen willst",
@@ -933,5 +939,8 @@ patterns:{
 "{n}% read (here: {n}%)":"{} % gelesen (hier: {} %)",
 "{n} highlights and notes":"{} Markierungen und Notizen",
 // ── Clean look and covers
-"{n} covers look blurry: Download covers can find sharper ones.":"{} Cover sehen unscharf aus: „Cover herunterladen“ kann schärfere finden."
+"{n} covers look blurry: Download covers can find sharper ones.":"{} Cover sehen unscharf aus: „Cover herunterladen“ kann schärfere finden.",
+// ── Update notices
+"Version {} is ready":"Version {} ist bereit",
+"Update Storytime in Discover or GNOME Software, or with this command: {}":"Aktualisiere Storytime in Discover oder GNOME Software oder mit diesem Befehl: {}"
 }};

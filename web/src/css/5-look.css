@@ -192,3 +192,7 @@ a,button,summary,label,.gc,[role=button],[data-id]{-webkit-tap-highlight-color:t
 
 .kobokep{display:flex;align-items:center;gap:.5em;margin:.6em 0 0;font-weight:600}
 .kobokep+.hint{margin:.15em 0 .4em 1.9em}
+
+.upddot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin:0 0 0 6px;vertical-align:middle;box-shadow:0 0 0 2px var(--bg,#fff)}
+.upddot[hidden]{display:none}
+.upddot .vh{color:#fff}

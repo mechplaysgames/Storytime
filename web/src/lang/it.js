@@ -743,7 +743,13 @@ strings:{
 "Swap blurry covers for sharper ones":"Sostituisci le copertine sfocate con altre più nitide",
 "Blurry cover":"Copertina sfocata",
 "No sharper cover found":"Nessuna copertina più nitida trovata",
-"1 cover looks blurry: Download covers can find a sharper one.":"1 copertina sembra sfocata: «Scarica copertine» può trovarne una più nitida."
+"1 cover looks blurry: Download covers can find a sharper one.":"1 copertina sembra sfocata: «Scarica copertine» può trovarne una più nitida.",
+// ── Update notices
+"Update Storytime":"Aggiorna Storytime",
+"How to update":"Come aggiornare",
+"Copy command":"Copia comando",
+"(an update is ready)":"(un aggiornamento è pronto)",
+"Copied. Paste it into a terminal, then open Storytime again.":"Copiato. Incollalo in un terminale, poi riapri Storytime."
 },
 patterns:{
 "{n}nd read":"{}ª lettura","{n}rd read":"{}ª lettura","{n}th read":"{}ª lettura","{n}st read":"{}ª lettura","right on pace · {n} to go":"in pari col ritmo · ne mancano {}","{n} short":"ne mancano {}","Reading goal for {n}:":"Obiettivo di lettura per il {}:","Books to read in {n}":"Libri da leggere nel {}",
@@ -928,5 +934,8 @@ patterns:{
 "{n}% read (here: {n}%)":"{}% letto (qui: {}%)",
 "{n} highlights and notes":"{} evidenziazioni e note",
 // ── Clean look and covers
-"{n} covers look blurry: Download covers can find sharper ones.":"{} copertine sembrano sfocate: «Scarica copertine» può trovarne di più nitide."
+"{n} covers look blurry: Download covers can find sharper ones.":"{} copertine sembrano sfocate: «Scarica copertine» può trovarne di più nitide.",
+// ── Update notices
+"Version {} is ready":"La versione {} è pronta",
+"Update Storytime in Discover or GNOME Software, or with this command: {}":"Aggiorna Storytime in Discover o GNOME Software, oppure con questo comando: {}"
 }};

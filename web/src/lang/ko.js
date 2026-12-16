@@ -743,7 +743,13 @@ strings:{
 "Swap blurry covers for sharper ones":"흐릿한 표지를 더 선명한 것으로 바꾸기",
 "Blurry cover":"흐릿한 표지",
 "No sharper cover found":"더 선명한 표지를 찾지 못했습니다",
-"1 cover looks blurry: Download covers can find a sharper one.":"표지 1개가 흐릿해 보입니다. ‘표지 다운로드’로 더 선명한 표지를 찾을 수 있습니다."
+"1 cover looks blurry: Download covers can find a sharper one.":"표지 1개가 흐릿해 보입니다. ‘표지 다운로드’로 더 선명한 표지를 찾을 수 있습니다.",
+// ── Update notices
+"Update Storytime":"Storytime 업데이트",
+"How to update":"업데이트 방법",
+"Copy command":"명령 복사",
+"(an update is ready)":"(업데이트가 준비됨)",
+"Copied. Paste it into a terminal, then open Storytime again.":"복사했습니다. 터미널에 붙여 넣은 다음 Storytime을 다시 여세요."
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",
@@ -928,5 +934,8 @@ patterns:{
 "{n}% read (here: {n}%)":"{}% 읽음 (여기: {}%)",
 "{n} highlights and notes":"하이라이트와 메모 {}개",
 // ── Clean look and covers
-"{n} covers look blurry: Download covers can find sharper ones.":"표지 {}개가 흐릿해 보입니다. ‘표지 다운로드’로 더 선명한 표지를 찾을 수 있습니다."
+"{n} covers look blurry: Download covers can find sharper ones.":"표지 {}개가 흐릿해 보입니다. ‘표지 다운로드’로 더 선명한 표지를 찾을 수 있습니다.",
+// ── Update notices
+"Version {} is ready":"버전 {} 준비됨",
+"Update Storytime in Discover or GNOME Software, or with this command: {}":"Discover나 GNOME 소프트웨어에서, 또는 이 명령으로 Storytime을 업데이트하세요: {}"
 }};

@@ -469,6 +469,27 @@ async def main(url, home):
         check(await pg.text_content("#toastBtn") == "Copy details", "a file dragged from a folder the Flatpak can't open says so, with the ways that work")
         await pg.evaluate("window.__STORYTIME_FLATPAK=false;0")
 
+        # ---------- a newer version: a notice, and an item that stays in More until it's installed ----------
+        async def fake_release(r):
+            if "releases%2Flatest" in r.request.url or "releases/latest" in r.request.url:
+                return await r.fulfill(json={"tag_name": "v99.0.0", "html_url": "https://github.com/mechplaysgames/Storytime/releases/tag/v99.0.0", "draft": False, "prerelease": False})
+            return await r.fallback()
+        await pg.route("**/api/fetch?*", fake_release)
+        await pg.click("#moreMenu summary")
+        await pg.click("#updBtn")  # off
+        await pg.click("#updBtn")  # on again: looks now
+        await pg.wait_for_function("/99\\.0\\.0 is available/.test(document.getElementById('toastMsg').textContent)", timeout=8000)
+        check(not await pg.is_hidden("#updDot") and "99.0.0" in await pg.text_content("#updAvailSub"), "a newer version puts a dot on More and an Update Storytime item in it")
+        await pg.evaluate("window.__STORYTIME_FLATPAK=true;0")
+        if not await pg.evaluate("document.getElementById('moreMenu').open"):
+            await pg.click("#moreMenu summary")
+        await pg.click("#updAvail")
+        await pg.wait_for_function("/flatpak update --user io\\.github\\.mechplaysgames\\.Storytime/.test(document.getElementById('toastMsg').textContent)", timeout=5000)
+        check(await pg.text_content("#toastBtn") == "Copy command", "the Flatpak says how to update it, with the command to copy")
+        await pg.evaluate("window.__STORYTIME_FLATPAK=false;Object.keys(localStorage).filter(k=>k.endsWith('-updavail')).forEach(k=>localStorage.removeItem(k));updAvailShow();0")
+        await pg.unroute("**/api/fetch?*", fake_release)
+        await pg.evaluate("document.getElementById('moreMenu').open=false")
+
         # ---------- the dictionary that comes with the app ----------
         if os.path.exists(os.path.join(ROOT, "fonts", "dict-en.gz")):
             ok = await pg.evaluate("""(async()=>{const D=await rdDict();if(!D)return 'no dictionary';const h=rdDictFind(D,'lanterns');return h?h.word+': '+D.d[+h.list.slice(1).split(/[.;]/)[0]]:'not found'})()""")

@@ -88,12 +88,28 @@ async function updCheck(force){
   if(!force&&seen===tag)return;
   try{localStorage.setItem(LS+'-updseen',tag)}catch(e){}
   const url=/^https:\/\/github\.com\//.test(j.html_url||'')?j.html_url:'https://github.com/'+REPO+'/releases/latest';
-  // the Linux AppImages can fetch and swap in the new version themselves; the others open the release page
-  let can=false;try{can=!!(await (await fetch('/api/update',{headers:{'X-Storytime':'1'}})).json()).can}catch(e){}
-  if(can)toastAct('Storytime '+tag.replace(/^v/i,'')+' is available.','Update now',()=>updNow(tag));
-  else toastAct('Storytime '+tag.replace(/^v/i,'')+' is available.','Get it',()=>window.open(url,'_blank','noopener'));
+  updAvailSet(tag,url);
+  const how=await updHow();
+  toastAct('Storytime '+tag.replace(/^v/i,'')+' is available.',how==='self'?'Update now':how==='flatpak'?'How to update':'Get it',()=>updAct(tag,url));
  }catch(e){if(force)toast('Couldn’t check for updates.')}
 }
+// how this copy gets a new version: the Linux AppImages fetch and swap it in themselves; the Flatpak is updated
+// by Flatpak (Discover, GNOME Software, or one command); the others open the release page
+async function updHow(){if(window.__STORYTIME_FLATPAK)return 'flatpak';
+ try{if((await (await fetch('/api/update',{headers:{'X-Storytime':'1'}})).json()).can)return 'self'}catch(e){}return 'page'}
+const FLATPAK_CMD='flatpak update --user io.github.mechplaysgames.Storytime';
+async function updAct(tag,url){const how=await updHow();
+ if(how==='self')return updNow(tag);
+ if(how==='flatpak'){toastAct('Update Storytime in Discover or GNOME Software, or with this command: '+FLATPAK_CMD,'Copy command',()=>{
+  (navigator.clipboard?navigator.clipboard.writeText(FLATPAK_CMD):Promise.reject()).then(()=>toast('Copied. Paste it into a terminal, then open Storytime again.'),()=>toast(FLATPAK_CMD))});return}
+ window.open(url||'https://github.com/'+REPO+'/releases/latest','_blank','noopener')}
+// a newer version stays in the More menu (with a dot on More) until it's installed, so a missed notice isn't lost
+function updAvailSet(tag,url){try{localStorage.setItem(LS+'-updavail',JSON.stringify({tag,url}))}catch(e){}updAvailShow()}
+function updAvailShow(){let a=null;try{a=JSON.parse(localStorage.getItem(LS+'-updavail')||'null')}catch(e){}
+ const on=!!(a&&a.tag&&newerVer(a.tag,APP_VERSION)&&window.__STORYTIME_STANDALONE);
+ if(a&&!on)try{localStorage.removeItem(LS+'-updavail')}catch(e){}
+ $('updAvail').hidden=!on;$('updDot').hidden=!on;if(on)$('updAvailSub').textContent='Version '+a.tag.replace(/^v/i,'')+' is ready';
+ $('updAvail').onclick=on?()=>{$('moreMenu').open=false;updAct(a.tag,a.url)}:null}
 // one-click update: download (checked against the release's checksums), swap in, restart
 async function updNow(tag){
  const api=(body)=>fetch('/api/update',{method:body?'POST':'GET',headers:{'X-Storytime':'1','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined}).then(r=>r.json());
@@ -111,8 +127,9 @@ async function updNow(tag){
    toast('Close Storytime and open it again to finish updating.')})}
  catch(e){toast('The update didn’t work. Try again later.')}
 }
-// the Flathub version is updated by the software centre, so it doesn't look for releases itself
-if(window.__STORYTIME_STANDALONE&&!window.__STORYTIME_FLATPAK){
+// every installed copy looks (the Flatpak too: it comes from Storytime's own Flatpak repository, not Flathub)
+if(window.__STORYTIME_STANDALONE){
+ updAvailShow();
  $('updBtn').hidden=false;updShow();
  $('updChk').addEventListener('change',()=>{const on=$('updChk').checked;try{localStorage.setItem(LS+'-upd',on?'on':'off')}catch(e){}updShow();if(on)updCheck(true);else toast('Update notices are off.')});
  setTimeout(()=>updCheck(false),8000);

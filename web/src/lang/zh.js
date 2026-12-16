@@ -743,7 +743,13 @@ strings:{
 "Swap blurry covers for sharper ones":"把模糊的封面换成更清晰的",
 "Blurry cover":"封面模糊",
 "No sharper cover found":"没有找到更清晰的封面",
-"1 cover looks blurry: Download covers can find a sharper one.":"有 1 张封面看起来模糊：“下载封面”可以找到更清晰的。"
+"1 cover looks blurry: Download covers can find a sharper one.":"有 1 张封面看起来模糊：“下载封面”可以找到更清晰的。",
+// ── Update notices
+"Update Storytime":"更新 Storytime",
+"How to update":"如何更新",
+"Copy command":"复制命令",
+"(an update is ready)":"（有可用更新）",
+"Copied. Paste it into a terminal, then open Storytime again.":"已复制。粘贴到终端运行，然后重新打开 Storytime。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",
@@ -928,5 +934,8 @@ patterns:{
 "{n}% read (here: {n}%)":"已读 {}%（这里：{}%）",
 "{n} highlights and notes":"{} 条标注和笔记",
 // ── Clean look and covers
-"{n} covers look blurry: Download covers can find sharper ones.":"有 {} 张封面看起来模糊：“下载封面”可以找到更清晰的。"
+"{n} covers look blurry: Download covers can find sharper ones.":"有 {} 张封面看起来模糊：“下载封面”可以找到更清晰的。",
+// ── Update notices
+"Version {} is ready":"{} 版已就绪",
+"Update Storytime in Discover or GNOME Software, or with this command: {}":"在 Discover 或 GNOME 软件中更新 Storytime，或使用此命令：{}"
 }};

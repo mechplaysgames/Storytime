@@ -744,7 +744,13 @@ strings:{
 "Swap blurry covers for sharper ones":"Заменять размытые обложки более чёткими",
 "Blurry cover":"Размытая обложка",
 "No sharper cover found":"Более чёткой обложки не нашлось",
-"1 cover looks blurry: Download covers can find a sharper one.":"1 обложка выглядит размытой: «Скачать обложки» может найти более чёткую."
+"1 cover looks blurry: Download covers can find a sharper one.":"1 обложка выглядит размытой: «Скачать обложки» может найти более чёткую.",
+// ── Update notices
+"Update Storytime":"Обновить Storytime",
+"How to update":"Как обновить",
+"Copy command":"Скопировать команду",
+"(an update is ready)":"(обновление готово)",
+"Copied. Paste it into a terminal, then open Storytime again.":"Скопировано. Вставьте её в терминал, затем снова откройте Storytime."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
@@ -929,5 +935,8 @@ patterns:{
 "{n}% read (here: {n}%)":"Прочитано {}% (здесь: {}%)",
 "{n} highlights and notes":"Выделений и заметок: {}",
 // ── Clean look and covers
-"{n} covers look blurry: Download covers can find sharper ones.":"Размытых обложек: {}. «Скачать обложки» может найти более чёткие."
+"{n} covers look blurry: Download covers can find sharper ones.":"Размытых обложек: {}. «Скачать обложки» может найти более чёткие.",
+// ── Update notices
+"Version {} is ready":"Версия {} готова",
+"Update Storytime in Discover or GNOME Software, or with this command: {}":"Обновите Storytime в Discover или GNOME Software либо этой командой: {}"
 }};

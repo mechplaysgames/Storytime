@@ -939,7 +939,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 	case r.Method == "GET" && p == "/shim.js":
 		b, _ := web.ReadFile("web/shim.js")
 		if os.Getenv("FLATPAK_ID") != "" {
-			// installed from Flathub: updates come from there, and folders need the sandbox's permission
+			// the Flatpak: Flatpak updates it (the page says how), and folders need the sandbox's permission
 			b = append([]byte("window.__STORYTIME_FLATPAK=true;\n"), b...)
 		}
 		send(w, 200, "text/javascript; charset=utf-8", b)

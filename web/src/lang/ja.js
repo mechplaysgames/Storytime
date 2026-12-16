@@ -743,7 +743,13 @@ strings:{
 "Swap blurry covers for sharper ones":"ぼやけた表紙をより鮮明なものに替える",
 "Blurry cover":"ぼやけた表紙",
 "No sharper cover found":"より鮮明な表紙は見つかりませんでした",
-"1 cover looks blurry: Download covers can find a sharper one.":"1 枚の表紙がぼやけています。「表紙をダウンロード」でより鮮明なものを探せます。"
+"1 cover looks blurry: Download covers can find a sharper one.":"1 枚の表紙がぼやけています。「表紙をダウンロード」でより鮮明なものを探せます。",
+// ── Update notices
+"Update Storytime":"Storytime を更新",
+"How to update":"更新の方法",
+"Copy command":"コマンドをコピー",
+"(an update is ready)":"（更新の準備ができています）",
+"Copied. Paste it into a terminal, then open Storytime again.":"コピーしました。ターミナルに貼り付けてから、Storytime を開き直してください。"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",
@@ -928,5 +934,8 @@ patterns:{
 "{n}% read (here: {n}%)":"{}%読了（こちら：{}%）",
 "{n} highlights and notes":"ハイライトとメモ {}件",
 // ── Clean look and covers
-"{n} covers look blurry: Download covers can find sharper ones.":"{} 枚の表紙がぼやけています。「表紙をダウンロード」でより鮮明なものを探せます。"
+"{n} covers look blurry: Download covers can find sharper ones.":"{} 枚の表紙がぼやけています。「表紙をダウンロード」でより鮮明なものを探せます。",
+// ── Update notices
+"Version {} is ready":"バージョン {} の準備ができました",
+"Update Storytime in Discover or GNOME Software, or with this command: {}":"Discover か GNOME ソフトウェア、またはこのコマンドで Storytime を更新してください: {}"
 }};

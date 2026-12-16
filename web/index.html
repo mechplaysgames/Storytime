@@ -1331,6 +1331,10 @@ a,button,summary,label,.gc,[role=button],[data-id]{-webkit-tap-highlight-color:t
 
 .kobokep{display:flex;align-items:center;gap:.5em;margin:.6em 0 0;font-weight:600}
 .kobokep+.hint{margin:.15em 0 .4em 1.9em}
+
+.upddot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin:0 0 0 6px;vertical-align:middle;box-shadow:0 0 0 2px var(--bg,#fff)}
+.upddot[hidden]{display:none}
+.upddot .vh{color:#fff}
 </style>
 
 </head>
@@ -1345,7 +1349,7 @@ a,button,summary,label,.gc,[role=button],[data-id]{-webkit-tap-highlight-color:t
    <button type="button" id="installBtn" class="pri" hidden title="Install Storytime as its own app on this computer">Install as app</button>
    <button type="button" class="srchbtn" id="srchBtn" aria-keyshortcuts="/ Control+K Meta+K" aria-label="Search books and authors"><svg class="ni srchico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5 20 20"/></svg><span>Search books and authors…</span><kbd>/</kbd></button>
    <button class="pri" id="addBtn">Add a book</button>
-   <details class="more" id="moreMenu"><summary class="btn">More<span aria-hidden="true">▾</span></summary>
+   <details class="more" id="moreMenu"><summary class="btn">More<span class="upddot" id="updDot" hidden><span class="vh">(an update is ready)</span></span><span aria-hidden="true">▾</span></summary>
     <div class="menu" role="menu">
      <div class="mgrid">
       <div class="mgrp" role="group" aria-labelledby="mg0"><div class="mgh" id="mg0">Add books</div>
@@ -1380,6 +1384,7 @@ a,button,summary,label,.gc,[role=button],[data-id]{-webkit-tap-highlight-color:t
        <label class="mi msel" id="langMi" role="menuitem">Language<small><select id="langSel" data-noi18n aria-label="Language"></select></small></label>
        <button type="button" class="mi" id="renameBtn" role="menuitem">Rename<small>Name your library</small></button>
        <button type="button" class="mi" id="installMi" role="menuitem">Install as app<small id="installMiSub">Its own window and icon</small></button>
+       <button type="button" class="mi" id="updAvail" role="menuitem" hidden>Update Storytime<small id="updAvailSub"></small></button>
        <label class="mi mchk" id="updBtn" role="menuitemcheckbox" hidden><input type="checkbox" id="updChk"><span>Update notices<small id="updSub">Checks GitHub once a day</small></span></label>
        <button type="button" class="mi" id="newsBtn" role="menuitem">What’s new<small id="newsSub">In this version</small></button>
        <button type="button" class="mi" id="keysBtn" role="menuitem">Keyboard shortcuts<small>Press ? any time</small></button>
@@ -2956,7 +2961,13 @@ strings:{
 "Swap blurry covers for sharper ones":"Cambiar las portadas borrosas por otras más nítidas",
 "Blurry cover":"Portada borrosa",
 "No sharper cover found":"No se encontró una portada más nítida",
-"1 cover looks blurry: Download covers can find a sharper one.":"1 portada se ve borrosa: «Descargar portadas» puede encontrar una más nítida."
+"1 cover looks blurry: Download covers can find a sharper one.":"1 portada se ve borrosa: «Descargar portadas» puede encontrar una más nítida.",
+// ── Update notices
+"Update Storytime":"Actualizar Storytime",
+"How to update":"Cómo actualizar",
+"Copy command":"Copiar comando",
+"(an update is ready)":"(hay una actualización lista)",
+"Copied. Paste it into a terminal, then open Storytime again.":"Copiado. Pégalo en una terminal y luego vuelve a abrir Storytime."
 },
 patterns:{
 "{n}nd read":"{}.ª lectura","{n}rd read":"{}.ª lectura","{n}th read":"{}.ª lectura","{n}st read":"{}.ª lectura","right on pace · {n} to go":"justo a tiempo · faltan {}","{n} short":"faltaron {}","Reading goal for {n}:":"Objetivo de lectura para {}:","Books to read in {n}":"Libros para leer en {}",
@@ -3141,7 +3152,10 @@ patterns:{
 "{n}% read (here: {n}%)":"{} % leído (aquí: {} %)",
 "{n} highlights and notes":"{} subrayados y notas",
 // ── Clean look and covers
-"{n} covers look blurry: Download covers can find sharper ones.":"{} portadas se ven borrosas: «Descargar portadas» puede encontrar otras más nítidas."
+"{n} covers look blurry: Download covers can find sharper ones.":"{} portadas se ven borrosas: «Descargar portadas» puede encontrar otras más nítidas.",
+// ── Update notices
+"Version {} is ready":"La versión {} está lista",
+"Update Storytime in Discover or GNOME Software, or with this command: {}":"Actualiza Storytime en Discover o GNOME Software, o con este comando: {}"
 }};
 // Russian. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -3889,7 +3903,13 @@ strings:{
 "Swap blurry covers for sharper ones":"Заменять размытые обложки более чёткими",
 "Blurry cover":"Размытая обложка",
 "No sharper cover found":"Более чёткой обложки не нашлось",
-"1 cover looks blurry: Download covers can find a sharper one.":"1 обложка выглядит размытой: «Скачать обложки» может найти более чёткую."
+"1 cover looks blurry: Download covers can find a sharper one.":"1 обложка выглядит размытой: «Скачать обложки» может найти более чёткую.",
+// ── Update notices
+"Update Storytime":"Обновить Storytime",
+"How to update":"Как обновить",
+"Copy command":"Скопировать команду",
+"(an update is ready)":"(обновление готово)",
+"Copied. Paste it into a terminal, then open Storytime again.":"Скопировано. Вставьте её в терминал, затем снова откройте Storytime."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
@@ -4074,7 +4094,10 @@ patterns:{
 "{n}% read (here: {n}%)":"Прочитано {}% (здесь: {}%)",
 "{n} highlights and notes":"Выделений и заметок: {}",
 // ── Clean look and covers
-"{n} covers look blurry: Download covers can find sharper ones.":"Размытых обложек: {}. «Скачать обложки» может найти более чёткие."
+"{n} covers look blurry: Download covers can find sharper ones.":"Размытых обложек: {}. «Скачать обложки» может найти более чёткие.",
+// ── Update notices
+"Version {} is ready":"Версия {} готова",
+"Update Storytime in Discover or GNOME Software, or with this command: {}":"Обновите Storytime в Discover или GNOME Software либо этой командой: {}"
 }};
 // French. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -4826,7 +4849,13 @@ strings:{
 "Swap blurry covers for sharper ones":"Remplacer les couvertures floues par des plus nettes",
 "Blurry cover":"Couverture floue",
 "No sharper cover found":"Aucune couverture plus nette trouvée",
-"1 cover looks blurry: Download covers can find a sharper one.":"1 couverture semble floue : « Télécharger les couvertures » peut en trouver une plus nette."
+"1 cover looks blurry: Download covers can find a sharper one.":"1 couverture semble floue : « Télécharger les couvertures » peut en trouver une plus nette.",
+// ── Update notices
+"Update Storytime":"Mettre à jour Storytime",
+"How to update":"Comment mettre à jour",
+"Copy command":"Copier la commande",
+"(an update is ready)":"(une mise à jour est prête)",
+"Copied. Paste it into a terminal, then open Storytime again.":"Copié. Collez-la dans un terminal, puis rouvrez Storytime."
 },
 patterns:{
 "{n}nd read":"{}e lecture","{n}rd read":"{}e lecture","{n}th read":"{}e lecture","{n}st read":"{}e lecture","right on pace · {n} to go":"pile dans les temps · encore {}","{n} short":"il en manquait {}","Reading goal for {n}:":"Objectif de lecture pour {} :","Books to read in {n}":"Livres à lire en {}",
@@ -5011,7 +5040,10 @@ patterns:{
 "{n}% read (here: {n}%)":"{} % lu (ici : {} %)",
 "{n} highlights and notes":"{} surlignages et notes",
 // ── Clean look and covers
-"{n} covers look blurry: Download covers can find sharper ones.":"{} couvertures semblent floues : « Télécharger les couvertures » peut en trouver de plus nettes."
+"{n} covers look blurry: Download covers can find sharper ones.":"{} couvertures semblent floues : « Télécharger les couvertures » peut en trouver de plus nettes.",
+// ── Update notices
+"Version {} is ready":"La version {} est prête",
+"Update Storytime in Discover or GNOME Software, or with this command: {}":"Mettez à jour Storytime dans Discover ou GNOME Logiciels, ou avec cette commande : {}"
 }};
 // German. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -5763,7 +5795,13 @@ strings:{
 "Swap blurry covers for sharper ones":"Unscharfe Cover gegen schärfere tauschen",
 "Blurry cover":"Unscharfes Cover",
 "No sharper cover found":"Kein schärferes Cover gefunden",
-"1 cover looks blurry: Download covers can find a sharper one.":"1 Cover sieht unscharf aus: „Cover herunterladen“ kann ein schärferes finden."
+"1 cover looks blurry: Download covers can find a sharper one.":"1 Cover sieht unscharf aus: „Cover herunterladen“ kann ein schärferes finden.",
+// ── Update notices
+"Update Storytime":"Storytime aktualisieren",
+"How to update":"So aktualisierst du",
+"Copy command":"Befehl kopieren",
+"(an update is ready)":"(ein Update ist bereit)",
+"Copied. Paste it into a terminal, then open Storytime again.":"Kopiert. Füge ihn in ein Terminal ein und öffne Storytime dann neu."
 },
 patterns:{
 "{n}nd read":"{}. Lektüre","{n}rd read":"{}. Lektüre","{n}th read":"{}. Lektüre","{n}st read":"{}. Lektüre","right on pace · {n} to go":"genau im Plan · noch {}","{n} short":"{} zu wenig","Reading goal for {n}:":"Leseziel für {}:","Books to read in {n}":"Bücher, die du {} lesen willst",
@@ -5948,7 +5986,10 @@ patterns:{
 "{n}% read (here: {n}%)":"{} % gelesen (hier: {} %)",
 "{n} highlights and notes":"{} Markierungen und Notizen",
 // ── Clean look and covers
-"{n} covers look blurry: Download covers can find sharper ones.":"{} Cover sehen unscharf aus: „Cover herunterladen“ kann schärfere finden."
+"{n} covers look blurry: Download covers can find sharper ones.":"{} Cover sehen unscharf aus: „Cover herunterladen“ kann schärfere finden.",
+// ── Update notices
+"Version {} is ready":"Version {} ist bereit",
+"Update Storytime in Discover or GNOME Software, or with this command: {}":"Aktualisiere Storytime in Discover oder GNOME Software oder mit diesem Befehl: {}"
 }};
 // Portuguese (Brazil). Machine-made with Claude and not yet checked by a native speaker: corrections are very
 // welcome (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -6700,7 +6741,13 @@ strings:{
 "Swap blurry covers for sharper ones":"Trocar capas desfocadas por outras mais nítidas",
 "Blurry cover":"Capa desfocada",
 "No sharper cover found":"Nenhuma capa mais nítida encontrada",
-"1 cover looks blurry: Download covers can find a sharper one.":"1 capa parece desfocada: Baixar capas pode encontrar uma mais nítida."
+"1 cover looks blurry: Download covers can find a sharper one.":"1 capa parece desfocada: Baixar capas pode encontrar uma mais nítida.",
+// ── Update notices
+"Update Storytime":"Atualizar o Storytime",
+"How to update":"Como atualizar",
+"Copy command":"Copiar comando",
+"(an update is ready)":"(há uma atualização pronta)",
+"Copied. Paste it into a terminal, then open Storytime again.":"Copiado. Cole-o num terminal e depois abra o Storytime de novo."
 },
 patterns:{
 "{n}nd read":"{}ª leitura","{n}rd read":"{}ª leitura","{n}th read":"{}ª leitura","{n}st read":"{}ª leitura","right on pace · {n} to go":"no ritmo certo · faltam {}","{n} short":"faltaram {}","Reading goal for {n}:":"Meta de leitura para {}:","Books to read in {n}":"Livros para ler em {}",
@@ -6885,7 +6932,10 @@ patterns:{
 "{n}% read (here: {n}%)":"{}% lido (aqui: {}%)",
 "{n} highlights and notes":"{} destaques e notas",
 // ── Clean look and covers
-"{n} covers look blurry: Download covers can find sharper ones.":"{} capas parecem desfocadas: Baixar capas pode encontrar outras mais nítidas."
+"{n} covers look blurry: Download covers can find sharper ones.":"{} capas parecem desfocadas: Baixar capas pode encontrar outras mais nítidas.",
+// ── Update notices
+"Version {} is ready":"A versão {} está pronta",
+"Update Storytime in Discover or GNOME Software, or with this command: {}":"Atualize o Storytime no Discover ou no GNOME Software, ou com este comando: {}"
 }};
 // Italian. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -7632,7 +7682,13 @@ strings:{
 "Swap blurry covers for sharper ones":"Sostituisci le copertine sfocate con altre più nitide",
 "Blurry cover":"Copertina sfocata",
 "No sharper cover found":"Nessuna copertina più nitida trovata",
-"1 cover looks blurry: Download covers can find a sharper one.":"1 copertina sembra sfocata: «Scarica copertine» può trovarne una più nitida."
+"1 cover looks blurry: Download covers can find a sharper one.":"1 copertina sembra sfocata: «Scarica copertine» può trovarne una più nitida.",
+// ── Update notices
+"Update Storytime":"Aggiorna Storytime",
+"How to update":"Come aggiornare",
+"Copy command":"Copia comando",
+"(an update is ready)":"(un aggiornamento è pronto)",
+"Copied. Paste it into a terminal, then open Storytime again.":"Copiato. Incollalo in un terminale, poi riapri Storytime."
 },
 patterns:{
 "{n}nd read":"{}ª lettura","{n}rd read":"{}ª lettura","{n}th read":"{}ª lettura","{n}st read":"{}ª lettura","right on pace · {n} to go":"in pari col ritmo · ne mancano {}","{n} short":"ne mancano {}","Reading goal for {n}:":"Obiettivo di lettura per il {}:","Books to read in {n}":"Libri da leggere nel {}",
@@ -7817,7 +7873,10 @@ patterns:{
 "{n}% read (here: {n}%)":"{}% letto (qui: {}%)",
 "{n} highlights and notes":"{} evidenziazioni e note",
 // ── Clean look and covers
-"{n} covers look blurry: Download covers can find sharper ones.":"{} copertine sembrano sfocate: «Scarica copertine» può trovarne di più nitide."
+"{n} covers look blurry: Download covers can find sharper ones.":"{} copertine sembrano sfocate: «Scarica copertine» può trovarne di più nitide.",
+// ── Update notices
+"Version {} is ready":"La versione {} è pronta",
+"Update Storytime in Discover or GNOME Software, or with this command: {}":"Aggiorna Storytime in Discover o GNOME Software, oppure con questo comando: {}"
 }};
 // Japanese. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -8564,7 +8623,13 @@ strings:{
 "Swap blurry covers for sharper ones":"ぼやけた表紙をより鮮明なものに替える",
 "Blurry cover":"ぼやけた表紙",
 "No sharper cover found":"より鮮明な表紙は見つかりませんでした",
-"1 cover looks blurry: Download covers can find a sharper one.":"1 枚の表紙がぼやけています。「表紙をダウンロード」でより鮮明なものを探せます。"
+"1 cover looks blurry: Download covers can find a sharper one.":"1 枚の表紙がぼやけています。「表紙をダウンロード」でより鮮明なものを探せます。",
+// ── Update notices
+"Update Storytime":"Storytime を更新",
+"How to update":"更新の方法",
+"Copy command":"コマンドをコピー",
+"(an update is ready)":"（更新の準備ができています）",
+"Copied. Paste it into a terminal, then open Storytime again.":"コピーしました。ターミナルに貼り付けてから、Storytime を開き直してください。"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",
@@ -8749,7 +8814,10 @@ patterns:{
 "{n}% read (here: {n}%)":"{}%読了（こちら：{}%）",
 "{n} highlights and notes":"ハイライトとメモ {}件",
 // ── Clean look and covers
-"{n} covers look blurry: Download covers can find sharper ones.":"{} 枚の表紙がぼやけています。「表紙をダウンロード」でより鮮明なものを探せます。"
+"{n} covers look blurry: Download covers can find sharper ones.":"{} 枚の表紙がぼやけています。「表紙をダウンロード」でより鮮明なものを探せます。",
+// ── Update notices
+"Version {} is ready":"バージョン {} の準備ができました",
+"Update Storytime in Discover or GNOME Software, or with this command: {}":"Discover か GNOME ソフトウェア、またはこのコマンドで Storytime を更新してください: {}"
 }};
 // Chinese (Simplified). Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -9496,7 +9564,13 @@ strings:{
 "Swap blurry covers for sharper ones":"把模糊的封面换成更清晰的",
 "Blurry cover":"封面模糊",
 "No sharper cover found":"没有找到更清晰的封面",
-"1 cover looks blurry: Download covers can find a sharper one.":"有 1 张封面看起来模糊：“下载封面”可以找到更清晰的。"
+"1 cover looks blurry: Download covers can find a sharper one.":"有 1 张封面看起来模糊：“下载封面”可以找到更清晰的。",
+// ── Update notices
+"Update Storytime":"更新 Storytime",
+"How to update":"如何更新",
+"Copy command":"复制命令",
+"(an update is ready)":"（有可用更新）",
+"Copied. Paste it into a terminal, then open Storytime again.":"已复制。粘贴到终端运行，然后重新打开 Storytime。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",
@@ -9681,7 +9755,10 @@ patterns:{
 "{n}% read (here: {n}%)":"已读 {}%（这里：{}%）",
 "{n} highlights and notes":"{} 条标注和笔记",
 // ── Clean look and covers
-"{n} covers look blurry: Download covers can find sharper ones.":"有 {} 张封面看起来模糊：“下载封面”可以找到更清晰的。"
+"{n} covers look blurry: Download covers can find sharper ones.":"有 {} 张封面看起来模糊：“下载封面”可以找到更清晰的。",
+// ── Update notices
+"Version {} is ready":"{} 版已就绪",
+"Update Storytime in Discover or GNOME Software, or with this command: {}":"在 Discover 或 GNOME 软件中更新 Storytime，或使用此命令：{}"
 }};
 // Korean. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -10428,7 +10505,13 @@ strings:{
 "Swap blurry covers for sharper ones":"흐릿한 표지를 더 선명한 것으로 바꾸기",
 "Blurry cover":"흐릿한 표지",
 "No sharper cover found":"더 선명한 표지를 찾지 못했습니다",
-"1 cover looks blurry: Download covers can find a sharper one.":"표지 1개가 흐릿해 보입니다. ‘표지 다운로드’로 더 선명한 표지를 찾을 수 있습니다."
+"1 cover looks blurry: Download covers can find a sharper one.":"표지 1개가 흐릿해 보입니다. ‘표지 다운로드’로 더 선명한 표지를 찾을 수 있습니다.",
+// ── Update notices
+"Update Storytime":"Storytime 업데이트",
+"How to update":"업데이트 방법",
+"Copy command":"명령 복사",
+"(an update is ready)":"(업데이트가 준비됨)",
+"Copied. Paste it into a terminal, then open Storytime again.":"복사했습니다. 터미널에 붙여 넣은 다음 Storytime을 다시 여세요."
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",
@@ -10613,7 +10696,10 @@ patterns:{
 "{n}% read (here: {n}%)":"{}% 읽음 (여기: {}%)",
 "{n} highlights and notes":"하이라이트와 메모 {}개",
 // ── Clean look and covers
-"{n} covers look blurry: Download covers can find sharper ones.":"표지 {}개가 흐릿해 보입니다. ‘표지 다운로드’로 더 선명한 표지를 찾을 수 있습니다."
+"{n} covers look blurry: Download covers can find sharper ones.":"표지 {}개가 흐릿해 보입니다. ‘표지 다운로드’로 더 선명한 표지를 찾을 수 있습니다.",
+// ── Update notices
+"Version {} is ready":"버전 {} 준비됨",
+"Update Storytime in Discover or GNOME Software, or with this command: {}":"Discover나 GNOME 소프트웨어에서, 또는 이 명령으로 Storytime을 업데이트하세요: {}"
 }};
 // Polish. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -11360,7 +11446,13 @@ strings:{
 "Swap blurry covers for sharper ones":"Zamień rozmyte okładki na ostrzejsze",
 "Blurry cover":"Rozmyta okładka",
 "No sharper cover found":"Nie znaleziono ostrzejszej okładki",
-"1 cover looks blurry: Download covers can find a sharper one.":"1 okładka wygląda na rozmytą: Pobierz okładki może znaleźć ostrzejszą."
+"1 cover looks blurry: Download covers can find a sharper one.":"1 okładka wygląda na rozmytą: Pobierz okładki może znaleźć ostrzejszą.",
+// ── Update notices
+"Update Storytime":"Zaktualizuj Storytime",
+"How to update":"Jak zaktualizować",
+"Copy command":"Kopiuj polecenie",
+"(an update is ready)":"(aktualizacja jest gotowa)",
+"Copied. Paste it into a terminal, then open Storytime again.":"Skopiowano. Wklej je w terminalu, a potem otwórz Storytime ponownie."
 },
 patterns:{
 "{n}nd read":"{}. czytanie","{n}rd read":"{}. czytanie","{n}th read":"{}. czytanie","{n}st read":"{}. czytanie","right on pace · {n} to go":"zgodnie z tempem · zostało {}","{n} short":"brakuje {}","Reading goal for {n}:":"Cel czytelniczy na {}:","Books to read in {n}":"Książki do przeczytania w {}",
@@ -11545,7 +11637,10 @@ patterns:{
 "{n}% read (here: {n}%)":"Przeczytano {}% (tutaj: {}%)",
 "{n} highlights and notes":"Zakreślenia i notatki: {}",
 // ── Clean look and covers
-"{n} covers look blurry: Download covers can find sharper ones.":"Okładki wyglądające na rozmyte: {}. Pobierz okładki może znaleźć ostrzejsze."
+"{n} covers look blurry: Download covers can find sharper ones.":"Okładki wyglądające na rozmyte: {}. Pobierz okładki może znaleźć ostrzejsze.",
+// ── Update notices
+"Version {} is ready":"Wersja {} jest gotowa",
+"Update Storytime in Discover or GNOME Software, or with this command: {}":"Zaktualizuj Storytime w Discover lub GNOME Software albo tym poleceniem: {}"
 }};
 // Dutch. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -12292,7 +12387,13 @@ strings:{
 "Swap blurry covers for sharper ones":"Wazige omslagen vervangen door scherpere",
 "Blurry cover":"Wazige omslag",
 "No sharper cover found":"Geen scherpere omslag gevonden",
-"1 cover looks blurry: Download covers can find a sharper one.":"1 omslag ziet er wazig uit: Omslagen downloaden kan een scherpere vinden."
+"1 cover looks blurry: Download covers can find a sharper one.":"1 omslag ziet er wazig uit: Omslagen downloaden kan een scherpere vinden.",
+// ── Update notices
+"Update Storytime":"Storytime bijwerken",
+"How to update":"Zo werk je bij",
+"Copy command":"Opdracht kopiëren",
+"(an update is ready)":"(er staat een update klaar)",
+"Copied. Paste it into a terminal, then open Storytime again.":"Gekopieerd. Plak hem in een terminal en open Storytime daarna opnieuw."
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",
@@ -12477,7 +12578,10 @@ patterns:{
 "{n}% read (here: {n}%)":"{}% gelezen (hier: {}%)",
 "{n} highlights and notes":"{} markeringen en notities",
 // ── Clean look and covers
-"{n} covers look blurry: Download covers can find sharper ones.":"{} omslagen zien er wazig uit: Omslagen downloaden kan scherpere vinden."
+"{n} covers look blurry: Download covers can find sharper ones.":"{} omslagen zien er wazig uit: Omslagen downloaden kan scherpere vinden.",
+// ── Update notices
+"Version {} is ready":"Versie {} staat klaar",
+"Update Storytime in Discover or GNOME Software, or with this command: {}":"Werk Storytime bij in Discover of GNOME Software, of met deze opdracht: {}"
 }};
 {
 const $=id=>document.getElementById(id);
@@ -20072,12 +20176,28 @@ async function updCheck(force){
   if(!force&&seen===tag)return;
   try{localStorage.setItem(LS+'-updseen',tag)}catch(e){}
   const url=/^https:\/\/github\.com\//.test(j.html_url||'')?j.html_url:'https://github.com/'+REPO+'/releases/latest';
-  // the Linux AppImages can fetch and swap in the new version themselves; the others open the release page
-  let can=false;try{can=!!(await (await fetch('/api/update',{headers:{'X-Storytime':'1'}})).json()).can}catch(e){}
-  if(can)toastAct('Storytime '+tag.replace(/^v/i,'')+' is available.','Update now',()=>updNow(tag));
-  else toastAct('Storytime '+tag.replace(/^v/i,'')+' is available.','Get it',()=>window.open(url,'_blank','noopener'));
+  updAvailSet(tag,url);
+  const how=await updHow();
+  toastAct('Storytime '+tag.replace(/^v/i,'')+' is available.',how==='self'?'Update now':how==='flatpak'?'How to update':'Get it',()=>updAct(tag,url));
  }catch(e){if(force)toast('Couldn’t check for updates.')}
 }
+// how this copy gets a new version: the Linux AppImages fetch and swap it in themselves; the Flatpak is updated
+// by Flatpak (Discover, GNOME Software, or one command); the others open the release page
+async function updHow(){if(window.__STORYTIME_FLATPAK)return 'flatpak';
+ try{if((await (await fetch('/api/update',{headers:{'X-Storytime':'1'}})).json()).can)return 'self'}catch(e){}return 'page'}
+const FLATPAK_CMD='flatpak update --user io.github.mechplaysgames.Storytime';
+async function updAct(tag,url){const how=await updHow();
+ if(how==='self')return updNow(tag);
+ if(how==='flatpak'){toastAct('Update Storytime in Discover or GNOME Software, or with this command: '+FLATPAK_CMD,'Copy command',()=>{
+  (navigator.clipboard?navigator.clipboard.writeText(FLATPAK_CMD):Promise.reject()).then(()=>toast('Copied. Paste it into a terminal, then open Storytime again.'),()=>toast(FLATPAK_CMD))});return}
+ window.open(url||'https://github.com/'+REPO+'/releases/latest','_blank','noopener')}
+// a newer version stays in the More menu (with a dot on More) until it's installed, so a missed notice isn't lost
+function updAvailSet(tag,url){try{localStorage.setItem(LS+'-updavail',JSON.stringify({tag,url}))}catch(e){}updAvailShow()}
+function updAvailShow(){let a=null;try{a=JSON.parse(localStorage.getItem(LS+'-updavail')||'null')}catch(e){}
+ const on=!!(a&&a.tag&&newerVer(a.tag,APP_VERSION)&&window.__STORYTIME_STANDALONE);
+ if(a&&!on)try{localStorage.removeItem(LS+'-updavail')}catch(e){}
+ $('updAvail').hidden=!on;$('updDot').hidden=!on;if(on)$('updAvailSub').textContent='Version '+a.tag.replace(/^v/i,'')+' is ready';
+ $('updAvail').onclick=on?()=>{$('moreMenu').open=false;updAct(a.tag,a.url)}:null}
 // one-click update: download (checked against the release's checksums), swap in, restart
 async function updNow(tag){
  const api=(body)=>fetch('/api/update',{method:body?'POST':'GET',headers:{'X-Storytime':'1','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined}).then(r=>r.json());
@@ -20095,8 +20215,9 @@ async function updNow(tag){
    toast('Close Storytime and open it again to finish updating.')})}
  catch(e){toast('The update didn’t work. Try again later.')}
 }
-// the Flathub version is updated by the software centre, so it doesn't look for releases itself
-if(window.__STORYTIME_STANDALONE&&!window.__STORYTIME_FLATPAK){
+// every installed copy looks (the Flatpak too: it comes from Storytime's own Flatpak repository, not Flathub)
+if(window.__STORYTIME_STANDALONE){
+ updAvailShow();
  $('updBtn').hidden=false;updShow();
  $('updChk').addEventListener('change',()=>{const on=$('updChk').checked;try{localStorage.setItem(LS+'-upd',on?'on':'off')}catch(e){}updShow();if(on)updCheck(true);else toast('Update notices are off.')});
  setTimeout(()=>updCheck(false),8000);

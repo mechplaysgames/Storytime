@@ -12,7 +12,7 @@
    <button type="button" id="installBtn" class="pri" hidden title="Install Storytime as its own app on this computer">Install as app</button>
    <button type="button" class="srchbtn" id="srchBtn" aria-keyshortcuts="/ Control+K Meta+K" aria-label="Search books and authors"><svg class="ni srchico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5 20 20"/></svg><span>Search books and authors…</span><kbd>/</kbd></button>
    <button class="pri" id="addBtn">Add a book</button>
-   <details class="more" id="moreMenu"><summary class="btn">More<span aria-hidden="true">▾</span></summary>
+   <details class="more" id="moreMenu"><summary class="btn">More<span class="upddot" id="updDot" hidden><span class="vh">(an update is ready)</span></span><span aria-hidden="true">▾</span></summary>
     <div class="menu" role="menu">
      <div class="mgrid">
       <div class="mgrp" role="group" aria-labelledby="mg0"><div class="mgh" id="mg0">Add books</div>
@@ -47,6 +47,7 @@
        <label class="mi msel" id="langMi" role="menuitem">Language<small><select id="langSel" data-noi18n aria-label="Language"></select></small></label>
        <button type="button" class="mi" id="renameBtn" role="menuitem">Rename<small>Name your library</small></button>
        <button type="button" class="mi" id="installMi" role="menuitem">Install as app<small id="installMiSub">Its own window and icon</small></button>
+       <button type="button" class="mi" id="updAvail" role="menuitem" hidden>Update Storytime<small id="updAvailSub"></small></button>
        <label class="mi mchk" id="updBtn" role="menuitemcheckbox" hidden><input type="checkbox" id="updChk"><span>Update notices<small id="updSub">Checks GitHub once a day</small></span></label>
        <button type="button" class="mi" id="newsBtn" role="menuitem">What’s new<small id="newsSub">In this version</small></button>
        <button type="button" class="mi" id="keysBtn" role="menuitem">Keyboard shortcuts<small>Press ? any time</small></button>
