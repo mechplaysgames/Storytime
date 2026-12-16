@@ -734,7 +734,9 @@ strings:{
 "Fixed: on Linux, Storytime could freeze after you switched to another window.":"修正：Linuxで別のウィンドウに切り替えたあと、Storytimeが固まることがありました。",
 // ── Kobo EPUBs
 "Send EPUBs as Kobo EPUBs":"EPUB を Kobo EPUB として送る",
-"Kobo EPUBs (KEPUB) turn pages faster and get page numbers in each chapter and reading stats on the Kobo. Nothing in the book changes, and books already on your Kobo stay as they are.":"Kobo EPUB（KEPUB）はページめくりが速くなり、Kobo で章ごとのページ番号と読書の記録が使えます。本の中身は何も変わらず、すでに Kobo にある本はそのままです。"
+"Kobo EPUBs (KEPUB) turn pages faster and get page numbers in each chapter and reading stats on the Kobo. Nothing in the book changes, and books already on your Kobo stay as they are.":"Kobo EPUB（KEPUB）はページめくりが速くなり、Kobo で章ごとのページ番号と読書の記録が使えます。本の中身は何も変わらず、すでに Kobo にある本はそのままです。",
+// ── What's new in 2.5.2
+"Books go to your Kobo as Kobo EPUBs: faster page turns, page numbers in each chapter and reading stats on the Kobo.":"本は Kobo EPUB として Kobo に送られます。ページめくりが速くなり、章ごとのページ番号と読書の記録が Kobo で使えます。"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",

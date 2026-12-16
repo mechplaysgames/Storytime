@@ -105,6 +105,14 @@
   </keywords>
 
   <releases>
+    <release version="2.5.2" date="2026-12-16">
+      <description>
+        <p>Kobo EPUBs.</p>
+        <ul>
+          <li>EPUBs are sent to a Kobo as Kobo EPUBs (KEPUB), for faster page turns, page numbers and reading stats</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.5.1" date="2026-12-15">
       <description>
         <p>A page for every book, and fixes.</p>

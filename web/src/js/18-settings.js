@@ -59,7 +59,7 @@ async function restoreBackup(text){
 }
 
 /* ---------- version ---------- */
-const APP_VERSION='2.5.1';
+const APP_VERSION='2.5.2';
 $('appVer').textContent=APP_VERSION;
 const REPO='mechplaysgames/Storytime';
 const PLATFORM=(()=>{const u=navigator.userAgent;
@@ -120,11 +120,8 @@ if(window.__STORYTIME_STANDALONE&&!window.__STORYTIME_FLATPAK){
 
 // "What's new": shown once, the first time a newer version opens (not on a first install or in the demo),
 // and any time from More → What's new. Keep only the newest version's notes here; the CHANGELOG has the rest.
-const NEWS={v:'2.5.1',items:[
- 'Every book has its own page: its cover beside everything about it, with Read and Edit, and its series, more by the author and more like it below.',
- 'A clearer Kobo window, with your books as covers and how full the Kobo is.',
- 'A faster library: when a book changes, only that book is drawn again.',
- 'Fixed: on Linux, Storytime could freeze after you switched to another window.'
+const NEWS={v:'2.5.2',items:[
+ 'Books go to your Kobo as Kobo EPUBs: faster page turns, page numbers in each chapter and reading stats on the Kobo.'
 ]};
 function newsShow(){$('moreMenu').open=false;$('newsSubH').textContent='Storytime '+NEWS.v;
  $('newsList').innerHTML=NEWS.items.map(t=>`<li>${esc(t)}</li>`).join('');$('newsDlg').classList.add('on')}

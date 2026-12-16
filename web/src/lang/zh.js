@@ -734,7 +734,9 @@ strings:{
 "Fixed: on Linux, Storytime could freeze after you switched to another window.":"已修复：在 Linux 上切换到其他窗口后，Storytime 可能会卡住。",
 // ── Kobo EPUBs
 "Send EPUBs as Kobo EPUBs":"以 Kobo EPUB 格式发送 EPUB",
-"Kobo EPUBs (KEPUB) turn pages faster and get page numbers in each chapter and reading stats on the Kobo. Nothing in the book changes, and books already on your Kobo stay as they are.":"Kobo EPUB（KEPUB）翻页更快，并且在 Kobo 上有每章的页码和阅读统计。书的内容不会有任何改变，已经在 Kobo 上的书保持原样。"
+"Kobo EPUBs (KEPUB) turn pages faster and get page numbers in each chapter and reading stats on the Kobo. Nothing in the book changes, and books already on your Kobo stay as they are.":"Kobo EPUB（KEPUB）翻页更快，并且在 Kobo 上有每章的页码和阅读统计。书的内容不会有任何改变，已经在 Kobo 上的书保持原样。",
+// ── What's new in 2.5.2
+"Books go to your Kobo as Kobo EPUBs: faster page turns, page numbers in each chapter and reading stats on the Kobo.":"书以 Kobo EPUB 格式传到你的 Kobo：翻页更快，在 Kobo 上有每章的页码和阅读统计。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",

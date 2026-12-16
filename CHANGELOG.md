@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.5.2 (December 16, 2026)
 
 - **Books go to your Kobo as Kobo EPUBs.** EPUBs are now sent as KEPUBs, the Kobo's own kind of EPUB: the same book with its text marked out sentence by sentence, which the Kobo reads with its own faster engine, so pages turn quicker and you get page numbers in each chapter, reading stats and steadier highlights. Nothing in the book's words or pictures changes; fixed-layout books (picture books, comics as EPUB) and any book that can't be converted cleanly go as plain EPUBs, and a book already on your Kobo as a plain EPUB stays as it is so your place isn't lost. A switch in the Kobo window turns it off. Tried on 71 real EPUBs, including Calibre books whose chapters have unusual file names.
 - **Fixed: some EPUBs couldn't be tidied of OceanofPDF's name** when their zip listed folders as entries of their own; those entries are now left out (books don't need them).
