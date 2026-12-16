@@ -16,7 +16,10 @@ function matchBook(hint){
   if(!b.cover)sc+=1;if(sc>score){score=sc;best=id}}
  return best?{id:best,why:'file name'}:null;
 }
-function covMissingLine(){const miss=[...books.values()].filter(b=>!b.cover).length;$('covMissing').textContent=books.size?(miss?`${miss} of your ${books.size} books don’t have a cover yet.`:'Every book in your library has a cover.'):''}
+function covMissingLine(){const miss=[...books.values()].filter(b=>!b.cover).length,blur=[...books.values()].filter(b=>b.cover&&covBlurry(COVSHAPE.get(b.cover))).length;
+ const a=books.size?(miss?`${miss} of your ${books.size} books don’t have a cover yet.`:'Every book in your library has a cover.'):'';
+ const b=books.size&&blur?(blur===1?'1 cover looks blurry: Download covers can find a sharper one.':`${blur} covers look blurry: Download covers can find sharper ones.`):'';
+ $('covMissing').replaceChildren(...[a,b].filter(Boolean).flatMap((t,i)=>i?[' ',Object.assign(document.createElement('span'),{textContent:t})]:[t]))}
 function openCovers(files){
  if(!canEdit){toast('Only people who can edit this library can add covers.');return}
  $('moreMenu').open=false;covItems.forEach(x=>x.url&&URL.revokeObjectURL(x.url));covItems=[];

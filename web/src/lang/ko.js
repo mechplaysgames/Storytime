@@ -736,7 +736,14 @@ strings:{
 "Send EPUBs as Kobo EPUBs":"EPUB을 Kobo EPUB으로 보내기",
 "Kobo EPUBs (KEPUB) turn pages faster and get page numbers in each chapter and reading stats on the Kobo. Nothing in the book changes, and books already on your Kobo stay as they are.":"Kobo EPUB(KEPUB)은 페이지가 더 빨리 넘어가고, Kobo에서 장마다 페이지 번호와 읽기 통계가 나옵니다. 책 내용은 전혀 바뀌지 않으며, 이미 Kobo에 있는 책은 그대로 둡니다.",
 // ── What's new in 2.5.2
-"Books go to your Kobo as Kobo EPUBs: faster page turns, page numbers in each chapter and reading stats on the Kobo.":"책이 Kobo EPUB으로 Kobo에 들어갑니다. 페이지가 더 빨리 넘어가고, Kobo에서 장마다 페이지 번호와 읽기 통계가 나옵니다."
+"Books go to your Kobo as Kobo EPUBs: faster page turns, page numbers in each chapter and reading stats on the Kobo.":"책이 Kobo EPUB으로 Kobo에 들어갑니다. 페이지가 더 빨리 넘어가고, Kobo에서 장마다 페이지 번호와 읽기 통계가 나옵니다.",
+// ── Clean look and covers
+"Tidy each book’s layout":"책마다 레이아웃 정리하기",
+"Chapter titles, centred lines and scene breaks look the same in every book. Turn off to see a book’s paragraphs just as they come.":"장 제목, 가운데 정렬된 줄, 장면 구분이 모든 책에서 똑같이 보입니다. 끄면 책의 단락을 있는 그대로 봅니다.",
+"Swap blurry covers for sharper ones":"흐릿한 표지를 더 선명한 것으로 바꾸기",
+"Blurry cover":"흐릿한 표지",
+"No sharper cover found":"더 선명한 표지를 찾지 못했습니다",
+"1 cover looks blurry: Download covers can find a sharper one.":"표지 1개가 흐릿해 보입니다. ‘표지 다운로드’로 더 선명한 표지를 찾을 수 있습니다."
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",
@@ -919,5 +926,7 @@ patterns:{
 "{} GB free of {} GB":"{} GB 중 {} GB 남음",
 "Finished on {}":"{}에 다 읽음",
 "{n}% read (here: {n}%)":"{}% 읽음 (여기: {}%)",
-"{n} highlights and notes":"하이라이트와 메모 {}개"
+"{n} highlights and notes":"하이라이트와 메모 {}개",
+// ── Clean look and covers
+"{n} covers look blurry: Download covers can find sharper ones.":"표지 {}개가 흐릿해 보입니다. ‘표지 다운로드’로 더 선명한 표지를 찾을 수 있습니다."
 }};

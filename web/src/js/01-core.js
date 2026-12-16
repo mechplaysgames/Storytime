@@ -225,8 +225,20 @@ const colorOf=b=>CLOTH[hash((b.title||'')+(b.author||''))%CLOTH.length];
 const COVERS=new Map();
 const coverKey=(t,a)=>(entKey(normT(t||''))+'--'+entKey(splitAuthors(a||'')[0]||'')).slice(0,180);
 const coverOf=b=>b.cover||(COVERS.get(coverKey(b.title,b.author))||{}).asset||'';
+// covers that aren't book-shaped (square audiobook art, wide comic covers) are shown whole, on a blur of
+// themselves, instead of having their edges cut off; each cover's size is remembered so it's right at once
+const COVSHAPE=(()=>{try{return new Map(JSON.parse(localStorage.getItem(LS+'-covshape')||'[]'))}catch(e){return new Map()}})();
+let covShapeT=0;
+const covOdd=d=>d&&d[0]>0&&d[1]>0&&Math.abs(d[0]/d[1]-2/3)>.09;
+const covBlurry=d=>d&&d[1]>0&&d[1]<400;
+document.addEventListener('load',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.hasAttribute('data-fb')||!t.naturalWidth)return;
+ const m=/(?:^|\/)_blob\/([\w-]{8,64})$/.exec(t.getAttribute('src')||'');if(!m)return;const d=[t.naturalWidth,t.naturalHeight],old=COVSHAPE.get(m[1]);
+ const cv=t.parentElement;if(cv&&cv.classList.contains('cv')&&covOdd(d)&&!cv.classList.contains('fit')){cv.classList.add('fit');cv.style.setProperty('--bgi',`url("${t.getAttribute('src')}")`)}
+ if(!old||old[0]!==d[0]||old[1]!==d[1]){COVSHAPE.set(m[1],d);if(COVSHAPE.size>30000)COVSHAPE.delete(COVSHAPE.keys().next().value);
+  clearTimeout(covShapeT);covShapeT=setTimeout(()=>{try{localStorage.setItem(LS+'-covshape',JSON.stringify([...COVSHAPE]))}catch(e){}},3000)}},true);
 const coverHTML=(b,cls='',lookup=true)=>{const cid=lookup?coverOf(b):b.cover;const t=String(b.title||''),lw=Math.max(0,...t.split(/\s+/).map(w=>w.length)),fit=lw>=10||t.length>42?' tlong':'';
- return `<div class="cv ${cls} cs${hash(t+'|')%3}${fit}" style="--c:${colorOf(b)}">${cid&&/^[\w-]{8,64}$/.test(cid)?`<img src="/_blob/${esc(cid)}" alt="" loading="lazy" decoding="async" data-fb>`:''}<span class="ct">${esc(b.title)}</span><span class="ca">${esc(b.author)}</span></div>`};
+ const odd=cid&&covOdd(COVSHAPE.get(cid));
+ return `<div class="cv ${cls} cs${hash(t+'|')%3}${fit}${odd?' fit':''}" style="--c:${colorOf(b)}${odd?`;--bgi:url(_blob/${esc(cid)})`:''}">${cid&&/^[\w-]{8,64}$/.test(cid)?`<img src="/_blob/${esc(cid)}" alt="" loading="lazy" decoding="async" data-fb>`:''}<span class="ct">${esc(b.title)}</span><span class="ca">${esc(b.author)}</span></div>`};
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.hasAttribute('data-fb'))t.remove()},true);
 const FMT_D=new Intl.DateTimeFormat(I18N.locale,{month:'short',day:'numeric',year:'numeric'}),fmtDC=new Map();
 const fmtD=d=>{if(!d)return '';let r=fmtDC.get(d);if(r!==undefined)return r;const x=new Date(d+(d.length===10?'T12:00':''));r=isNaN(x)?'':FMT_D.format(x);if(fmtDC.size>20000)fmtDC.clear();fmtDC.set(d,r);return r};

@@ -741,7 +741,14 @@ strings:{
 "Send EPUBs as Kobo EPUBs":"Envoyer les EPUB en EPUB Kobo",
 "Kobo EPUBs (KEPUB) turn pages faster and get page numbers in each chapter and reading stats on the Kobo. Nothing in the book changes, and books already on your Kobo stay as they are.":"Les EPUB Kobo (KEPUB) tournent les pages plus vite et ont des numéros de page dans chaque chapitre et des statistiques de lecture sur la Kobo. Rien ne change dans le livre, et les livres déjà sur votre Kobo restent tels quels.",
 // ── What's new in 2.5.2
-"Books go to your Kobo as Kobo EPUBs: faster page turns, page numbers in each chapter and reading stats on the Kobo.":"Les livres vont sur votre Kobo en EPUB Kobo : pages qui tournent plus vite, numéros de page dans chaque chapitre et statistiques de lecture sur la Kobo."
+"Books go to your Kobo as Kobo EPUBs: faster page turns, page numbers in each chapter and reading stats on the Kobo.":"Les livres vont sur votre Kobo en EPUB Kobo : pages qui tournent plus vite, numéros de page dans chaque chapitre et statistiques de lecture sur la Kobo.",
+// ── Clean look and covers
+"Tidy each book’s layout":"Mettre en ordre la mise en page de chaque livre",
+"Chapter titles, centred lines and scene breaks look the same in every book. Turn off to see a book’s paragraphs just as they come.":"Les titres de chapitre, les lignes centrées et les changements de scène ont le même aspect dans chaque livre. Désactivez pour voir les paragraphes d’un livre tels quels.",
+"Swap blurry covers for sharper ones":"Remplacer les couvertures floues par des plus nettes",
+"Blurry cover":"Couverture floue",
+"No sharper cover found":"Aucune couverture plus nette trouvée",
+"1 cover looks blurry: Download covers can find a sharper one.":"1 couverture semble floue : « Télécharger les couvertures » peut en trouver une plus nette."
 },
 patterns:{
 "{n}nd read":"{}e lecture","{n}rd read":"{}e lecture","{n}th read":"{}e lecture","{n}st read":"{}e lecture","right on pace · {n} to go":"pile dans les temps · encore {}","{n} short":"il en manquait {}","Reading goal for {n}:":"Objectif de lecture pour {} :","Books to read in {n}":"Livres à lire en {}",
@@ -924,5 +931,7 @@ patterns:{
 "{} GB free of {} GB":"{} Go libres sur {} Go",
 "Finished on {}":"Terminé le {}",
 "{n}% read (here: {n}%)":"{} % lu (ici : {} %)",
-"{n} highlights and notes":"{} surlignages et notes"
+"{n} highlights and notes":"{} surlignages et notes",
+// ── Clean look and covers
+"{n} covers look blurry: Download covers can find sharper ones.":"{} couvertures semblent floues : « Télécharger les couvertures » peut en trouver de plus nettes."
 }};

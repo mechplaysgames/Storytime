@@ -741,7 +741,14 @@ strings:{
 "Send EPUBs as Kobo EPUBs":"EPUBs als Kobo-EPUBs senden",
 "Kobo EPUBs (KEPUB) turn pages faster and get page numbers in each chapter and reading stats on the Kobo. Nothing in the book changes, and books already on your Kobo stay as they are.":"Kobo-EPUBs (KEPUB) blättern schneller und bekommen auf dem Kobo Seitenzahlen in jedem Kapitel und Lesestatistiken. Am Buch selbst ändert sich nichts, und Bücher, die schon auf deinem Kobo sind, bleiben, wie sie sind.",
 // ── What's new in 2.5.2
-"Books go to your Kobo as Kobo EPUBs: faster page turns, page numbers in each chapter and reading stats on the Kobo.":"Bücher kommen als Kobo-EPUBs auf deinen Kobo: schnelleres Blättern, Seitenzahlen in jedem Kapitel und Lesestatistiken auf dem Kobo."
+"Books go to your Kobo as Kobo EPUBs: faster page turns, page numbers in each chapter and reading stats on the Kobo.":"Bücher kommen als Kobo-EPUBs auf deinen Kobo: schnelleres Blättern, Seitenzahlen in jedem Kapitel und Lesestatistiken auf dem Kobo.",
+// ── Clean look and covers
+"Tidy each book’s layout":"Das Layout jedes Buchs aufräumen",
+"Chapter titles, centred lines and scene breaks look the same in every book. Turn off to see a book’s paragraphs just as they come.":"Kapitelüberschriften, zentrierte Zeilen und Szenenwechsel sehen in jedem Buch gleich aus. Ausschalten, um die Absätze eines Buchs so zu sehen, wie sie kommen.",
+"Swap blurry covers for sharper ones":"Unscharfe Cover gegen schärfere tauschen",
+"Blurry cover":"Unscharfes Cover",
+"No sharper cover found":"Kein schärferes Cover gefunden",
+"1 cover looks blurry: Download covers can find a sharper one.":"1 Cover sieht unscharf aus: „Cover herunterladen“ kann ein schärferes finden."
 },
 patterns:{
 "{n}nd read":"{}. Lektüre","{n}rd read":"{}. Lektüre","{n}th read":"{}. Lektüre","{n}st read":"{}. Lektüre","right on pace · {n} to go":"genau im Plan · noch {}","{n} short":"{} zu wenig","Reading goal for {n}:":"Leseziel für {}:","Books to read in {n}":"Bücher, die du {} lesen willst",
@@ -924,5 +931,7 @@ patterns:{
 "{} GB free of {} GB":"{} GB frei von {} GB",
 "Finished on {}":"Beendet am {}",
 "{n}% read (here: {n}%)":"{} % gelesen (hier: {} %)",
-"{n} highlights and notes":"{} Markierungen und Notizen"
+"{n} highlights and notes":"{} Markierungen und Notizen",
+// ── Clean look and covers
+"{n} covers look blurry: Download covers can find sharper ones.":"{} Cover sehen unscharf aus: „Cover herunterladen“ kann schärfere finden."
 }};

@@ -736,7 +736,14 @@ strings:{
 "Send EPUBs as Kobo EPUBs":"Invia gli EPUB come EPUB Kobo",
 "Kobo EPUBs (KEPUB) turn pages faster and get page numbers in each chapter and reading stats on the Kobo. Nothing in the book changes, and books already on your Kobo stay as they are.":"Gli EPUB Kobo (KEPUB) girano le pagine più in fretta e hanno i numeri di pagina in ogni capitolo e le statistiche di lettura sul Kobo. Nel libro non cambia nulla, e i libri già sul tuo Kobo restano come sono.",
 // ── What's new in 2.5.2
-"Books go to your Kobo as Kobo EPUBs: faster page turns, page numbers in each chapter and reading stats on the Kobo.":"I libri vanno sul tuo Kobo come EPUB Kobo: pagine che girano più in fretta, numeri di pagina in ogni capitolo e statistiche di lettura sul Kobo."
+"Books go to your Kobo as Kobo EPUBs: faster page turns, page numbers in each chapter and reading stats on the Kobo.":"I libri vanno sul tuo Kobo come EPUB Kobo: pagine che girano più in fretta, numeri di pagina in ogni capitolo e statistiche di lettura sul Kobo.",
+// ── Clean look and covers
+"Tidy each book’s layout":"Riordina l’impaginazione di ogni libro",
+"Chapter titles, centred lines and scene breaks look the same in every book. Turn off to see a book’s paragraphs just as they come.":"Titoli dei capitoli, righe centrate e cambi di scena hanno lo stesso aspetto in ogni libro. Disattiva per vedere i paragrafi di un libro così come sono.",
+"Swap blurry covers for sharper ones":"Sostituisci le copertine sfocate con altre più nitide",
+"Blurry cover":"Copertina sfocata",
+"No sharper cover found":"Nessuna copertina più nitida trovata",
+"1 cover looks blurry: Download covers can find a sharper one.":"1 copertina sembra sfocata: «Scarica copertine» può trovarne una più nitida."
 },
 patterns:{
 "{n}nd read":"{}ª lettura","{n}rd read":"{}ª lettura","{n}th read":"{}ª lettura","{n}st read":"{}ª lettura","right on pace · {n} to go":"in pari col ritmo · ne mancano {}","{n} short":"ne mancano {}","Reading goal for {n}:":"Obiettivo di lettura per il {}:","Books to read in {n}":"Libri da leggere nel {}",
@@ -919,5 +926,7 @@ patterns:{
 "{} GB free of {} GB":"{} GB liberi su {} GB",
 "Finished on {}":"Finito il {}",
 "{n}% read (here: {n}%)":"{}% letto (qui: {}%)",
-"{n} highlights and notes":"{} evidenziazioni e note"
+"{n} highlights and notes":"{} evidenziazioni e note",
+// ── Clean look and covers
+"{n} covers look blurry: Download covers can find sharper ones.":"{} copertine sembrano sfocate: «Scarica copertine» può trovarne di più nitide."
 }};

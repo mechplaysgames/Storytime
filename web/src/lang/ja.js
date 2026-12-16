@@ -736,7 +736,14 @@ strings:{
 "Send EPUBs as Kobo EPUBs":"EPUB を Kobo EPUB として送る",
 "Kobo EPUBs (KEPUB) turn pages faster and get page numbers in each chapter and reading stats on the Kobo. Nothing in the book changes, and books already on your Kobo stay as they are.":"Kobo EPUB（KEPUB）はページめくりが速くなり、Kobo で章ごとのページ番号と読書の記録が使えます。本の中身は何も変わらず、すでに Kobo にある本はそのままです。",
 // ── What's new in 2.5.2
-"Books go to your Kobo as Kobo EPUBs: faster page turns, page numbers in each chapter and reading stats on the Kobo.":"本は Kobo EPUB として Kobo に送られます。ページめくりが速くなり、章ごとのページ番号と読書の記録が Kobo で使えます。"
+"Books go to your Kobo as Kobo EPUBs: faster page turns, page numbers in each chapter and reading stats on the Kobo.":"本は Kobo EPUB として Kobo に送られます。ページめくりが速くなり、章ごとのページ番号と読書の記録が Kobo で使えます。",
+// ── Clean look and covers
+"Tidy each book’s layout":"本ごとのレイアウトを整える",
+"Chapter titles, centred lines and scene breaks look the same in every book. Turn off to see a book’s paragraphs just as they come.":"章のタイトル、中央揃えの行、場面の区切りがどの本でも同じ見た目になります。オフにすると本の段落をそのまま表示します。",
+"Swap blurry covers for sharper ones":"ぼやけた表紙をより鮮明なものに替える",
+"Blurry cover":"ぼやけた表紙",
+"No sharper cover found":"より鮮明な表紙は見つかりませんでした",
+"1 cover looks blurry: Download covers can find a sharper one.":"1 枚の表紙がぼやけています。「表紙をダウンロード」でより鮮明なものを探せます。"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",
@@ -919,5 +926,7 @@ patterns:{
 "{} GB free of {} GB":"空き {} GB／{} GB",
 "Finished on {}":"{}に読了",
 "{n}% read (here: {n}%)":"{}%読了（こちら：{}%）",
-"{n} highlights and notes":"ハイライトとメモ {}件"
+"{n} highlights and notes":"ハイライトとメモ {}件",
+// ── Clean look and covers
+"{n} covers look blurry: Download covers can find sharper ones.":"{} 枚の表紙がぼやけています。「表紙をダウンロード」でより鮮明なものを探せます。"
 }};

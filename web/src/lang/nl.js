@@ -736,7 +736,14 @@ strings:{
 "Send EPUBs as Kobo EPUBs":"EPUB’s als Kobo-EPUB’s sturen",
 "Kobo EPUBs (KEPUB) turn pages faster and get page numbers in each chapter and reading stats on the Kobo. Nothing in the book changes, and books already on your Kobo stay as they are.":"Kobo-EPUB’s (KEPUB) slaan sneller om en krijgen op de Kobo paginanummers per hoofdstuk en leesstatistieken. Er verandert niets aan het boek, en boeken die al op je Kobo staan, blijven zoals ze zijn.",
 // ── What's new in 2.5.2
-"Books go to your Kobo as Kobo EPUBs: faster page turns, page numbers in each chapter and reading stats on the Kobo.":"Boeken gaan als Kobo-EPUB’s naar je Kobo: sneller omslaan, paginanummers per hoofdstuk en leesstatistieken op de Kobo."
+"Books go to your Kobo as Kobo EPUBs: faster page turns, page numbers in each chapter and reading stats on the Kobo.":"Boeken gaan als Kobo-EPUB’s naar je Kobo: sneller omslaan, paginanummers per hoofdstuk en leesstatistieken op de Kobo.",
+// ── Clean look and covers
+"Tidy each book’s layout":"De opmaak van elk boek opruimen",
+"Chapter titles, centred lines and scene breaks look the same in every book. Turn off to see a book’s paragraphs just as they come.":"Hoofdstuktitels, gecentreerde regels en scènewisselingen zien er in elk boek hetzelfde uit. Zet uit om de alinea’s van een boek te zien zoals ze komen.",
+"Swap blurry covers for sharper ones":"Wazige omslagen vervangen door scherpere",
+"Blurry cover":"Wazige omslag",
+"No sharper cover found":"Geen scherpere omslag gevonden",
+"1 cover looks blurry: Download covers can find a sharper one.":"1 omslag ziet er wazig uit: Omslagen downloaden kan een scherpere vinden."
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",
@@ -919,5 +926,7 @@ patterns:{
 "{} GB free of {} GB":"{} GB vrij van {} GB",
 "Finished on {}":"Uitgelezen op {}",
 "{n}% read (here: {n}%)":"{}% gelezen (hier: {}%)",
-"{n} highlights and notes":"{} markeringen en notities"
+"{n} highlights and notes":"{} markeringen en notities",
+// ── Clean look and covers
+"{n} covers look blurry: Download covers can find sharper ones.":"{} omslagen zien er wazig uit: Omslagen downloaden kan scherpere vinden."
 }};

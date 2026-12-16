@@ -736,7 +736,14 @@ strings:{
 "Send EPUBs as Kobo EPUBs":"以 Kobo EPUB 格式发送 EPUB",
 "Kobo EPUBs (KEPUB) turn pages faster and get page numbers in each chapter and reading stats on the Kobo. Nothing in the book changes, and books already on your Kobo stay as they are.":"Kobo EPUB（KEPUB）翻页更快，并且在 Kobo 上有每章的页码和阅读统计。书的内容不会有任何改变，已经在 Kobo 上的书保持原样。",
 // ── What's new in 2.5.2
-"Books go to your Kobo as Kobo EPUBs: faster page turns, page numbers in each chapter and reading stats on the Kobo.":"书以 Kobo EPUB 格式传到你的 Kobo：翻页更快，在 Kobo 上有每章的页码和阅读统计。"
+"Books go to your Kobo as Kobo EPUBs: faster page turns, page numbers in each chapter and reading stats on the Kobo.":"书以 Kobo EPUB 格式传到你的 Kobo：翻页更快，在 Kobo 上有每章的页码和阅读统计。",
+// ── Clean look and covers
+"Tidy each book’s layout":"整理每本书的版式",
+"Chapter titles, centred lines and scene breaks look the same in every book. Turn off to see a book’s paragraphs just as they come.":"每本书的章节标题、居中的行和场景分隔看起来都一样。关闭后，按书本身的样子显示段落。",
+"Swap blurry covers for sharper ones":"把模糊的封面换成更清晰的",
+"Blurry cover":"封面模糊",
+"No sharper cover found":"没有找到更清晰的封面",
+"1 cover looks blurry: Download covers can find a sharper one.":"有 1 张封面看起来模糊：“下载封面”可以找到更清晰的。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",
@@ -919,5 +926,7 @@ patterns:{
 "{} GB free of {} GB":"剩余 {} GB，共 {} GB",
 "Finished on {}":"{} 读完",
 "{n}% read (here: {n}%)":"已读 {}%（这里：{}%）",
-"{n} highlights and notes":"{} 条标注和笔记"
+"{n} highlights and notes":"{} 条标注和笔记",
+// ── Clean look and covers
+"{n} covers look blurry: Download covers can find sharper ones.":"有 {} 张封面看起来模糊：“下载封面”可以找到更清晰的。"
 }};

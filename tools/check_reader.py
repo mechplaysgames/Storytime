@@ -55,6 +55,34 @@ def make_epub(path):
             z.writestr("OEBPS/c%d.xhtml" % i, c)
 
 
+def make_messy_epub(path):
+    """A book made the way converters make them: every paragraph a class, titles that are only big bold text,
+    scene breaks as * * *, a little picture, a classed empty line and a blank line."""
+    css = (".calibre1{font-size:1.67em;font-weight:bold;text-align:center;margin:2em 0}"
+           ".calibre2{text-indent:1.2em;margin:0}.cen,.dedication p{text-align:center}"
+           ".sc1{font-variant:small-caps}.ital{font-style:italic}.space-break{margin-top:2em}")
+    body = ('<p class="calibre1">CHAPTER ONE</p><p class="calibre2">%s</p><p class="calibre2">%s</p>'
+            '<p class="calibre2 cen">* * *</p><p class="calibre2">%s</p><p class="calibre2">\u00a0</p><p class="calibre2">%s</p>'
+            '<div class="cen"><img src="orn.png" alt=""/></div><p class="calibre2"><span class="sc1">Morning</span> came %s</p>'
+            '<p class="space-break"></p><p class="calibre2">%s</p><p class="calibre2 ital">The end of it all.</p>'
+            '<p class="calibre2" style="text-align:right">Signed, a friend</p>') % tuple(para(20, k) for k in range(6))
+    page = ('<?xml version="1.0" encoding="utf-8"?><html xmlns="http://www.w3.org/1999/xhtml"><head><title>c</title>'
+            '<link rel="stylesheet" href="style.css"/></head><body>%s</body></html>' % body)
+    png = bytes.fromhex("89504e470d0a1a0a0000000d4948445200000001000000010806000000"
+                        "1f15c4890000000d49444154789c6360000002000001e221bc330000000049454e44ae426082")
+    with zipfile.ZipFile(path, "w") as z:
+        z.writestr(zipfile.ZipInfo("mimetype"), "application/epub+zip")
+        z.writestr("META-INF/container.xml", '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">'
+                   '<rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>')
+        z.writestr("OEBPS/content.opf", '<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" version="2.0" unique-identifier="id">'
+                   '<metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">messy</dc:identifier><dc:title>Messy</dc:title><dc:language>en</dc:language></metadata>'
+                   '<manifest><item id="css" href="style.css" media-type="text/css"/><item id="o" href="orn.png" media-type="image/png"/>'
+                   '<item id="c0" href="c0.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="c0"/></spine></package>')
+        z.writestr("OEBPS/style.css", css)
+        z.writestr("OEBPS/orn.png", png)
+        z.writestr("OEBPS/c0.xhtml", page)
+
+
 def make_cbz(path, n=25):
     from PIL import Image, ImageDraw
     with zipfile.ZipFile(path, "w") as z:
@@ -200,6 +228,12 @@ async def main(url, files):
         pg.on("pageerror", lambda e: errs.append(str(e) + " @ " + (getattr(e, "stack", "") or "")[:600].replace("\n", " | ")))
         await pg.goto(url)
         await pg.wait_for_timeout(2500)
+        # covers that aren't book-shaped are shown whole, on a blur of themselves
+        await pg.evaluate("document.querySelector('#bgrid .gc[data-id$=\"demo-huck\"]').scrollIntoView()")
+        await pg.wait_for_timeout(800)
+        shape = await pg.evaluate("""()=>{const q=id=>document.querySelector('#bgrid .gc[data-id$="'+id+'"] .cv');const h=q('demo-huck'),c=q('demo-cotw');
+          return {huck:h&&h.classList.contains('fit'),fitImg:h&&getComputedStyle(h.querySelector('img')).objectFit,cotw:c&&c.classList.contains('fit')}}""")
+        check(shape["huck"] and shape["fitImg"] == "contain" and shape["cotw"] is False, "a squarish cover is shown whole, a book-shaped one fills its space (%s)" % shape)
 
         async def attach(book, path):
             await pg.evaluate("document.getElementById('bookPage').hidden||bookBack()")
@@ -423,6 +457,31 @@ async def main(url, files):
         check("OpenDyslexic" in ff, "OpenDyslexic can be chosen (%s)" % ff[:40])
         await pg.click("#rdAa")
         await pg.click('[data-font="literata"]')
+        await pg.click("#rdAa")
+        await close()
+
+        # ---------- tidying a book's layout ----------
+        await attach("demo-sg", files["messy"])
+        flow = "document.querySelector('#rdStage .rdhost').shadowRoot.querySelector('.flow')"
+        t = await pg.evaluate("""()=>{const f=%s;const q=s=>[...f.querySelectorAll(s)];
+          return {h:q('h2.ph').map(e=>e.textContent+'|'+getComputedStyle(e).textAlign), sb:q('.sb').length,
+            sbShown:q('.sb').map(e=>getComputedStyle(e,'::after').content), gap:q('.gap').length,
+            sc:q('span.sc').length, it:q('p.it').length, r:q('p.r').length,
+            text:f.textContent.includes('* * *'), pic:q('.sb img').map(i=>getComputedStyle(i).display),
+            after:q('.sb').map(e=>{const n=e.nextElementSibling;return n?getComputedStyle(n).textIndent:''})}}""" % flow)
+        check(t["h"] == ["CHAPTER ONE|center"], "a big bold centred line is drawn as the chapter title (%s)" % t["h"])
+        check(t["sb"] == 4 and all('⁂' in x for x in t["sbShown"]), "* * *, a little picture, a classed break and a blank line are all one ornament (%s)" % t)
+        check(t["pic"] == ["none"], "the book's own ornament picture isn't shown as well")
+        check(t["text"], "nothing is taken out of the text (highlights stay put)")
+        check(all(x == "0px" for x in t["after"]), "the paragraph after a scene break isn't indented (%s)" % t["after"])
+        check(t["sc"] == 1 and t["it"] == 1 and t["r"] == 1, "small caps, italics and right-aligned lines from the book's styles are kept (%s)" % t)
+        await pg.click("#rdAa")
+        await pg.uncheck("[data-tidy]")
+        await pg.wait_for_timeout(900)
+        await pg.click("#rdAa")
+        check(await pg.evaluate("%s.querySelectorAll('h2.ph,.sb').length" % flow) == 0, "turning tidying off shows paragraphs just as they come")
+        await pg.click("#rdAa")
+        await pg.check("[data-tidy]")
         await pg.click("#rdAa")
         await close()
 
@@ -851,6 +910,8 @@ if __name__ == "__main__":
     tmp = tempfile.mkdtemp()
     files = {"epub": os.path.join(tmp, "The Lamp.epub"), "cbz": os.path.join(tmp, "Test Comic.cbz"), "pdf": os.path.join(tmp, "Test.pdf")}
     make_epub(files["epub"])
+    files["messy"] = os.path.join(tmp, "Messy.epub")
+    make_messy_epub(files["messy"])
     make_cbz(files["cbz"])
     files["spreads"] = os.path.join(tmp, "Spread Test.cbz")
     make_spreads_cbz(files["spreads"])

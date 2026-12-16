@@ -734,7 +734,14 @@ strings:{
 "Send EPUBs as Kobo EPUBs":"Enviar los EPUB como EPUB de Kobo",
 "Kobo EPUBs (KEPUB) turn pages faster and get page numbers in each chapter and reading stats on the Kobo. Nothing in the book changes, and books already on your Kobo stay as they are.":"Los EPUB de Kobo (KEPUB) pasan las páginas más rápido y tienen números de página en cada capítulo y estadísticas de lectura en el Kobo. El libro no cambia en nada, y los libros que ya están en tu Kobo se quedan como están.",
 // ── What's new in 2.5.2
-"Books go to your Kobo as Kobo EPUBs: faster page turns, page numbers in each chapter and reading stats on the Kobo.":"Los libros van a tu Kobo como EPUB de Kobo: páginas que pasan más rápido, números de página en cada capítulo y estadísticas de lectura en el Kobo."
+"Books go to your Kobo as Kobo EPUBs: faster page turns, page numbers in each chapter and reading stats on the Kobo.":"Los libros van a tu Kobo como EPUB de Kobo: páginas que pasan más rápido, números de página en cada capítulo y estadísticas de lectura en el Kobo.",
+// ── Clean look and covers
+"Tidy each book’s layout":"Ordenar el diseño de cada libro",
+"Chapter titles, centred lines and scene breaks look the same in every book. Turn off to see a book’s paragraphs just as they come.":"Los títulos de capítulo, las líneas centradas y los cambios de escena se ven igual en todos los libros. Desactívalo para ver los párrafos de un libro tal como vienen.",
+"Swap blurry covers for sharper ones":"Cambiar las portadas borrosas por otras más nítidas",
+"Blurry cover":"Portada borrosa",
+"No sharper cover found":"No se encontró una portada más nítida",
+"1 cover looks blurry: Download covers can find a sharper one.":"1 portada se ve borrosa: «Descargar portadas» puede encontrar una más nítida."
 },
 patterns:{
 "{n}nd read":"{}.ª lectura","{n}rd read":"{}.ª lectura","{n}th read":"{}.ª lectura","{n}st read":"{}.ª lectura","right on pace · {n} to go":"justo a tiempo · faltan {}","{n} short":"faltaron {}","Reading goal for {n}:":"Objetivo de lectura para {}:","Books to read in {n}":"Libros para leer en {}",
@@ -917,5 +924,7 @@ patterns:{
 "{} GB free of {} GB":"{} GB libres de {} GB",
 "Finished on {}":"Terminado el {}",
 "{n}% read (here: {n}%)":"{} % leído (aquí: {} %)",
-"{n} highlights and notes":"{} subrayados y notas"
+"{n} highlights and notes":"{} subrayados y notas",
+// ── Clean look and covers
+"{n} covers look blurry: Download covers can find sharper ones.":"{} portadas se ven borrosas: «Descargar portadas» puede encontrar otras más nítidas."
 }};

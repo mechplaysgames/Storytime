@@ -107,7 +107,9 @@ async function findCover(b){
  }
  return null;
 }
-function dlList(){const all=$('dlAll').checked;return [...books.entries()].filter(([id,b])=>all||!b.cover||dlState.has(id)).sort((a,b)=>(a[1].cover?1:0)-(b[1].cover?1:0)||a[1].title.localeCompare(b[1].title))}
+// a cover is blurry when its picture is under 400 pixels tall (sizes are learnt as covers are shown)
+const blurryOf=b=>!!b.cover&&covBlurry(COVSHAPE.get(b.cover));
+function dlList(){const all=$('dlAll').checked,blur=$('dlBlur').checked;return [...books.entries()].filter(([id,b])=>all||!b.cover||blur&&blurryOf(b)||dlState.has(id)).sort((a,b)=>(a[1].cover?1:0)-(b[1].cover?1:0)||a[1].title.localeCompare(b[1].title))}
 const dlState=new Map(); // id -> {st, msg, url}
 function renderDl(){
  const body=$('dlBody');
@@ -120,12 +122,13 @@ function renderDl(){
   return;
  }
  $('dlGo').hidden=false;$('dlAllLbl').hidden=false;
+ const nBlur=[...books.values()].filter(blurryOf).length;$('dlBlurN').textContent='('+nBlur+')';$('dlBlurLbl').hidden=!nBlur&&!$('dlBlur').checked;
  const list=dlList();
  body.innerHTML=`<p class="hint">Covers come from Open Library (by ISBN, then title and author) and Google Books. Untick any you want to skip.</p>`+
   (list.length?`<div class="covlist">${list.map(([id,b])=>{const st=dlState.get(id)||{};
    return `<div class="dlrow" data-id="${esc(id)}"><input type="checkbox" data-pick${st.skip?'':' checked'}${dlRunning||st.st==='ok'?' disabled':''} aria-label="Download a cover for ${esc(b.title)}">
     <div class="thumb">${st.url?`<img src="${st.url}" alt="">`:coverHTML(b)}</div><div><div class="t">${esc(b.title)}</div><div class="a">${esc(b.author||'')}${b.isbn?' · ISBN '+esc(b.isbn):''}</div></div>
-    <span class="st ${st.st||''}">${esc(st.msg||(b.cover?'Has a cover':''))}</span></div>`}).join('')}</div>`:'<p class="hint">Every book already has a cover. Tick the box below to look again for all of them.</p>');
+    <span class="st ${st.st||''}">${esc(st.msg||(blurryOf(b)?'Blurry cover':b.cover?'Has a cover':''))}</span></div>`}).join('')}</div>`:'<p class="hint">Every book already has a cover. Tick the box below to look again for all of them.</p>');
  const n=list.filter(([id])=>!(dlState.get(id)||{}).skip&&(dlState.get(id)||{}).st!=='ok').length;
  $('dlGo').disabled=dlRunning||!n;$('dlGo').textContent=dlRunning?'Downloading…':n?`Download ${n} cover${n>1?'s':''}`:'Download covers';
 }
@@ -138,6 +141,7 @@ $('dl').addEventListener('click',e=>{if(e.target===$('dl'))$('dl').classList.rem
  if(e.target.id==='dlToImport'){$('dl').classList.remove('on');openCovers()}
  if(e.target.id==='dlInstall')$('installBtn').click()});
 $('dlAll').addEventListener('change',renderDl);
+$('dlBlur').addEventListener('change',renderDl);
 $('dlBody').addEventListener('change',e=>{const c=e.target.closest('[data-pick]');if(!c)return;const id=c.closest('.dlrow').dataset.id;const st=dlState.get(id)||{};st.skip=!c.checked;dlState.set(id,st);renderDl()});
 $('dlGo').onclick=async()=>{
  if(!canDownload()||dlRunning)return;
@@ -149,7 +153,10 @@ $('dlGo').onclick=async()=>{
  renderDl();
  for(const [i,[id,b]] of todo.entries()){
   dlState.set(id,{st:'',msg:'Searching…'});renderDl();$('dlMsg').textContent=`${i+1} of ${todo.length}`;
-  try{const f=await findCover(b);
+  try{let f=await findCover(b);
+   // replacing a blurry cover: only with a clearly sharper one
+   if(f&&blurryOf(b)){const old=COVSHAPE.get(b.cover);let h=0;try{const bm=await createImageBitmap(f.blob);h=bm.height;bm.close()}catch(e){}
+    if(!(h>=400&&h>=old[1]*1.3)){dlState.set(id,{st:'no',msg:'No sharper cover found'});miss++;renderDl();continue}}
    if(!f){dlState.set(id,{st:'no',msg:'No cover found'});miss++}
    else{const up=await assets.upload(await toCoverBlob(f.blob),{type:'image/jpeg'});const cur=books.get(id);if(cur)await put(id,clean({...cur,cover:up.id}));
     dlState.set(id,{st:'ok',msg:'✓ '+f.src,url:URL.createObjectURL(f.blob)});ok++;if(col)await new Promise(r=>setTimeout(r,150))}

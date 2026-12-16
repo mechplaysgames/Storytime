@@ -737,7 +737,14 @@ strings:{
 "Send EPUBs as Kobo EPUBs":"Отправлять EPUB как Kobo EPUB",
 "Kobo EPUBs (KEPUB) turn pages faster and get page numbers in each chapter and reading stats on the Kobo. Nothing in the book changes, and books already on your Kobo stay as they are.":"Kobo EPUB (KEPUB) быстрее перелистываются, а на Kobo у них есть номера страниц в каждой главе и статистика чтения. В самой книге ничего не меняется, а книги, которые уже есть на вашем Kobo, остаются как есть.",
 // ── What's new in 2.5.2
-"Books go to your Kobo as Kobo EPUBs: faster page turns, page numbers in each chapter and reading stats on the Kobo.":"Книги отправляются на Kobo как Kobo EPUB: быстрее листаются страницы, есть номера страниц в каждой главе и статистика чтения на Kobo."
+"Books go to your Kobo as Kobo EPUBs: faster page turns, page numbers in each chapter and reading stats on the Kobo.":"Книги отправляются на Kobo как Kobo EPUB: быстрее листаются страницы, есть номера страниц в каждой главе и статистика чтения на Kobo.",
+// ── Clean look and covers
+"Tidy each book’s layout":"Приводить в порядок оформление каждой книги",
+"Chapter titles, centred lines and scene breaks look the same in every book. Turn off to see a book’s paragraphs just as they come.":"Названия глав, строки по центру и разделители сцен выглядят одинаково в каждой книге. Выключите, чтобы видеть абзацы книги как есть.",
+"Swap blurry covers for sharper ones":"Заменять размытые обложки более чёткими",
+"Blurry cover":"Размытая обложка",
+"No sharper cover found":"Более чёткой обложки не нашлось",
+"1 cover looks blurry: Download covers can find a sharper one.":"1 обложка выглядит размытой: «Скачать обложки» может найти более чёткую."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
@@ -920,5 +927,7 @@ patterns:{
 "{} GB free of {} GB":"Свободно {} ГБ из {} ГБ",
 "Finished on {}":"Прочитано {}",
 "{n}% read (here: {n}%)":"Прочитано {}% (здесь: {}%)",
-"{n} highlights and notes":"Выделений и заметок: {}"
+"{n} highlights and notes":"Выделений и заметок: {}",
+// ── Clean look and covers
+"{n} covers look blurry: Download covers can find sharper ones.":"Размытых обложек: {}. «Скачать обложки» может найти более чёткие."
 }};

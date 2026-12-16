@@ -1,6 +1,6 @@
 /* ---------- the reader: read EPUB and text files right here ---------- */
 const RD_DEF={strip:'',font:'literata',size:19,lh:1.6,margin:7,align:'justify',hyph:true,indent:true,layout:'auto',theme:'paper',bright:100,wpm:250,rate:1,voice:'',
- words:true,sleep:0,wake:true,log:true,tap:'normal',auto:4,clayout:'auto',cfit:'page',cbg:'page',ctrim:false,cpanel:false};
+ tidy:true,words:true,sleep:0,wake:true,log:true,tap:'normal',auto:4,clayout:'auto',cfit:'page',cbg:'page',ctrim:false,cpanel:false};
 let RS={...RD_DEF};try{Object.assign(RS,JSON.parse(localStorage.getItem(LS+'-reader')||'{}'))}catch(e){}
 // text removed from every book: each phrase also catches "www." / "https://" in front of it
 function stripRes(){const ps=String(RS.strip||'').split('\n').map(x=>x.trim()).filter(x=>x.length>=3).slice(0,40);
@@ -117,13 +117,19 @@ async function epubBook(buf){
  const res=async path=>{if(urls.has(path))return urls.get(path);const b=await z.read(path);if(!b){urls.set(path,'');return ''}
   const ext=(path.split('.').pop()||'').toLowerCase();const u=URL.createObjectURL(new Blob([b],{type:MIME[ext]||'application/octet-stream'}));urls.set(path,u);return u};
  res.strip=true;
+ // the book's own styles, read once for what they mean (a centred line, a big bold title), never for how they look
+ let stylesP=null;
+ res.styles=()=>stylesP||(stylesP=(async()=>{const m=new Map();let total=0;
+  for(const x of man.values()){if(!/css/.test(x.type)||total>3e6)continue;const b=await z.read(x.path);if(!b)continue;total+=b.length;rdCssMeaning(new TextDecoder().decode(b),m)}
+  return m})());
  const lang=((byLocal(opf,'language')[0]||{}).textContent||'').trim().slice(0,20);
  return {kind:'epub',lang,spine,sizes,toc,
   async chapter(i){const path=spine[i],b=await z.read(path);if(!b)return {html:document.createElement('div'),path};
    let txt=new TextDecoder().decode(b),d=new DOMParser().parseFromString(txt,'application/xhtml+xml');
    if(d.getElementsByTagName('parsererror').length)d=new DOMParser().parseFromString(txt,'text/html');
    const body=d.getElementsByTagName('body')[0]||d.documentElement;
-   return {html:await rdSanitize(body,path,res),path}},
+   let cls=null;if(RS.tidy){cls=new Map(await res.styles());for(const st of d.getElementsByTagName('style'))rdCssMeaning(st.textContent||'',cls)}
+   return {html:await rdSanitize(body,path,res,cls),path}},
   async text(i){const b=await z.read(spine[i]);if(!b)return '';const d=new DOMParser().parseFromString(new TextDecoder().decode(b),'text/html');return (d.body&&d.body.textContent||'').replace(/\s+/g,' ')},
   // when a book's own contents list is missing or thin, name each section from its opening line
   async guessToc(){const out=[];
@@ -135,7 +141,46 @@ async function epubBook(buf){
    return out},
   close(){for(const u of urls.values())if(u)URL.revokeObjectURL(u)}};
 }
-async function rdSanitize(src,path,res){
+// ---- tidying a book's layout: the reader never uses a publisher's styles for how things look, but they say what
+// things are. A class the book makes centred, bold, italic, small caps or big is drawn that way in your style,
+// a short big line is a chapter title, and scene breaks (* * *, a little picture, a blank line) become one ornament.
+// Nothing is taken out of the text, so highlights and places stay where they were.
+function rdCssFlags(st){const f={};
+ const ta=(st.textAlign||'').toLowerCase();if(ta)f.c=ta==='center',f.r=ta==='right'||ta==='end';
+ const fw=(st.fontWeight||'').toLowerCase();if(fw)f.bd=/bold/.test(fw)||parseInt(fw,10)>=600;
+ const fs=(st.fontStyle||'').toLowerCase();if(fs)f.it=/italic|oblique/.test(fs);
+ const fv=((st.fontVariantCaps||'')+' '+(st.fontVariant||'')).toLowerCase();if(fv.trim())f.sc=/small-caps/.test(fv);
+ const sz=(st.fontSize||'').toLowerCase().trim();
+ if(sz){const n=parseFloat(sz);f.big=/^(large|x-large|xx-large|xxx-large|larger)$/.test(sz)||(/em$/.test(sz)&&n>=1.2)||(/%$/.test(sz)&&n>=120)||(/px$/.test(sz)&&n>=20)||(/pt$/.test(sz)&&n>=15)}
+ return f}
+function rdCssMeaning(text,m){
+ text=String(text||'').replace(/@import[^;]*;/g,'');if(text.length>2e6)return m;
+ let rules=[];
+ try{const sh=new CSSStyleSheet();sh.replaceSync(text);const walk=rs=>{for(const r of rs){if(r.selectorText!=null)rules.push([r.selectorText,r.style]);else if(r.cssRules)walk(r.cssRules)}};walk(sh.cssRules)}
+ catch(e){rules=[];const tmp=document.createElement('i');for(const mm of text.replace(/\/\*[\s\S]*?\*\//g,'').matchAll(/([^{}@]+)\{([^{}]*)\}/g)){tmp.setAttribute('style',mm[2]);rules.push([mm[1],{...rdStyleCopy(tmp.style)}])}}
+ for(const [sel,st] of rules){const f=rdCssFlags(st);if(!Object.keys(f).length)continue;
+  for(const one of sel.split(',')){const k=one.trim().match(/^(?:[a-z][a-z0-9]*)?\.([\w-]+)$/i);if(k){const key=k[1].toLowerCase();m.set(key,{...(m.get(key)||{}),...f})}}}
+ return m}
+const rdStyleCopy=st=>({textAlign:st.textAlign,fontWeight:st.fontWeight,fontStyle:st.fontStyle,fontVariant:st.fontVariant,fontVariantCaps:st.fontVariantCaps,fontSize:st.fontSize});
+const RD_SB_CLASS=/\b(scene-?break|scenebreak|sb|break|sep|separator|space-?break|tb|section-?break|transition|ornament|orn|dinkus|asterism|fleuron|divider)\b/;
+const RD_SB_PIC=/(orn|fleur|divid|break|sep|dingbat|asterism|scene|squiggle|flourish|dinkus)/i;
+const RD_HEAD_CLASS=/(^|[\s_-])(chapter|chap|ch|title|heading|head|ct|cn|chapnum|chapter-?num(ber)?|chapter-?title|part-?title)(\d*)($|[\s_-])/;
+// a line with no words, only marks: * * *, #, ~, ⁂, ❧, o o o…
+const rdIsMarks=t=>{const x=t.replace(/[\s ]+/g,'');return x.length>0&&x.length<=20&&!/[a-np-wyz0-9]/i.test(x)&&!/^[.,;:!?'"’”)]+$/.test(x)||/^(\s*[oOxX]\s*){3,5}$/.test(t)&&/\s/.test(t.trim())};
+function rdTidy(out){
+ // blank paragraphs: between two paragraphs of text, a scene break; anywhere else, just space. A book that puts
+ // a blank line between every paragraph only meant spacing.
+ const blocks=[...out.querySelectorAll('p,div')].filter(el=>!el.querySelector('p,div,img,svg,table,hr,ul,ol,h1,h2,h3,h4,h5,h6'));
+ const blank=blocks.filter(el=>!el.textContent.replace(/[\s ]+/g,''));
+ const texty=blocks.length-blank.length;
+ const isText=el=>el&&/^(P|DIV)$/.test(el.tagName)&&!el.classList.contains('sb')&&el.textContent.replace(/[\s ]+/g,'').length>0;
+ for(const el of blank){if(el.classList.contains('sb'))continue;
+  if(blank.length>3&&blank.length>texty*.3){el.classList.add('gap');continue}
+  if(isText(el.previousElementSibling)&&isText(el.nextElementSibling))el.classList.add('sb');else el.classList.add('gap')}
+ // paragraphs that start with spaces to fake an indent
+ for(const el of blocks)if(/^[    ]{2,}|^ /.test(el.textContent))el.classList.add('ni');
+}
+async function rdSanitize(src,path,res,bcs){
  const dir=path.includes('/')?path.slice(0,path.lastIndexOf('/')):'';
  const out=document.createElement('div'),waits=[];
  const copy=(node,into)=>{
@@ -150,7 +195,20 @@ async function rdSanitize(src,path,res){
    else if(tag==='image'){el=document.createElementNS('http://www.w3.org/2000/svg','image');const h=n.getAttribute('href')||n.getAttributeNS('http://www.w3.org/1999/xlink','href')||n.getAttribute('xlink:href');
     for(const a of ['width','height','x','y','preserveAspectRatio'])if(n.getAttribute(a))el.setAttribute(a,n.getAttribute(a));
     if(h&&!/^[a-z]+:/i.test(h))waits.push(res(joinPath(dir,h)).then(u=>{if(u)el.setAttribute('href',u)}))}
-   else{el=document.createElement(tag==='center'?'div':tag);
+   else{
+    // what the book's styles say this is (tidying on)
+    let fl=null,mk='';
+    if(bcs){fl={};const cn=(n.getAttribute('class')||'').toLowerCase();for(const c of cn.split(/\s+/))if(c&&bcs.has(c))Object.assign(fl,bcs.get(c));
+     const inl=n.getAttribute('style');if(inl){const tmp=document.createElement('i');tmp.setAttribute('style',inl);Object.assign(fl,rdCssFlags(tmp.style))}
+     if(/^(p|div|center|h[1-6])$/.test(tag)){const txt=(n.textContent||'').replace(/[\s\u00a0]+/g,' ').trim();
+      const pics=n.getElementsByTagName('img'),solo=pics.length===1&&!txt;
+      if(txt&&rdIsMarks(txt)||RD_SB_CLASS.test(cn)&&(!txt||rdIsMarks(txt))&&!pics.length||solo&&RD_SB_PIC.test(pics[0].getAttribute('src')||''))mk='sb';
+      else if(/^(p|div)$/.test(tag)&&txt&&txt.length<=100&&!n.querySelector('p,div,table,ul,ol,img,blockquote')&&
+       (fl.big||RD_HEAD_CLASS.test(cn)&&txt.length<=80||fl.c&&fl.bd&&bcs.blockN<3&&txt.length<=60))mk='head';
+      if(txt)bcs.blockN=(bcs.blockN||0)+1}}
+    el=document.createElement(mk==='head'?'h2':tag==='center'?'div':tag);
+    if(mk==='head')el.classList.add('ph');if(mk==='sb')el.classList.add('sb');
+    if(fl){if(fl.c)el.classList.add('c');if(fl.r)el.classList.add('r');if(fl.sc)el.classList.add('sc');if(fl.it&&mk!=='head')el.classList.add('it');if(fl.bd&&mk!=='head'&&!/^h[1-6]$/.test(tag))el.classList.add('bd')}
     const id=n.getAttribute('id');if(id)el.id=id;
     const et=n.getAttribute('epub:type')||n.getAttributeNS('http://www.idpf.org/2007/ops','type')||n.getAttribute('role')||'';if(et)el.dataset.et=et;
     for(const a of ['lang','dir','colspan','rowspan','title','alt','start','reversed'])if(n.getAttribute(a)!=null)el.setAttribute(a,n.getAttribute(a));
@@ -163,9 +221,11 @@ async function rdSanitize(src,path,res){
     if(/\b(smallcaps|small-caps|sc)\b/.test(cls))el.classList.add('sc');if(/\b(italic|ital)\b/.test(cls))el.classList.add('it');if(/\b(bold)\b/.test(cls))el.classList.add('bd');}
    into.append(el);if(tag!=='image')copy(n,el);
   }};
+ if(bcs)bcs.blockN=0;
  copy(src,out);await Promise.all(waits);
+ if(bcs)rdTidy(out);
  // paragraphs left empty once a phrase is removed go too
- if(res.strip)for(const el of [...out.querySelectorAll('p,div,span,a,h1,h2,h3,h4,h5,h6,li,center')].reverse())if(!el.textContent.trim()&&!el.querySelector('img,svg,br,hr,table'))el.remove();
+ if(res.strip)for(const el of [...out.querySelectorAll('p,div,span,a,h1,h2,h3,h4,h5,h6,li,center')].reverse())if(!el.textContent.trim()&&!el.classList.contains('sb')&&!el.querySelector('img,svg,br,hr,table'))el.remove();
  return out;
 }
 function txtBook(buf){
@@ -331,6 +391,9 @@ function rdCSS(){
  figure{margin:1em 0;break-inside:avoid}figcaption{font-size:.85em;text-align:center;color:var(--rd-mut)}
  table{border-collapse:collapse;font-size:.9em;margin:1em 0}td,th{border:1px solid var(--rd-line);padding:.3em .5em}
  hr{border:0;text-align:center;margin:1.4em 0;break-after:avoid}hr::after{content:"⁂";color:var(--rd-mut)}
+ .sb{font-size:0;line-height:0;text-align:center;text-indent:0;margin:1.4em 0;break-after:avoid;color:transparent}.sb *{display:none}.sb::after{content:"⁂";font-size:${RS.size}px;line-height:1.6;color:var(--rd-mut);display:inline-block}
+ .sb+p,.sb+div,.ph+p,.ph+div,.ni{text-indent:0}.gap{display:none}
+ h2.ph{font-size:1.35em;margin:1.4em 0 1em}h2.ph:first-child{margin-top:.4em}
  a{color:var(--rd-acc);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px;cursor:pointer}
  sup,sub{line-height:0}.c{text-align:center;text-indent:0}.r{text-align:right}.sc{font-variant:small-caps}.it{font-style:italic}.bd{font-weight:600}
  aside[data-et*=note],aside[data-et*=footnote],aside[data-et*=endnote],aside[data-et*=rearnote]{display:none}[data-et*=footnotes],[data-et*=endnotes],[data-et*=rearnotes]{font-size:.85em;color:var(--rd-mut)}
@@ -362,7 +425,9 @@ async function rdLoadChapter(s,{f=0,last=false,frag='',off=null}={}){
  if(RD.doc.kind==='pics'){const n=RD.doc.sizes[s]||1,i=frag&&/^p\d+$/.test(frag)?Number(frag.slice(1)):s*PIC_GROUP+(last?n-1:Math.min(n-1,Math.round(f*n)));
   if(!RD.cv)cvOpen(i);else cvGo(i);RD.view=RD.cv.el;rdUpdateChrome();return}
  RD.busy=true;
- const ch=await RD.doc.chapter(s);RD.s=s;RD.path=ch.path;
+ // a newer load, or the reader closing, makes this one stop where it is
+ const doc=RD.doc,tok=RD.loadTok=(RD.loadTok||0)+1,stale=()=>RD.doc!==doc||RD.loadTok!==tok||!RD.open;
+ const ch=await doc.chapter(s);if(stale())return void(RD.loadTok===tok&&(RD.busy=false));RD.s=s;RD.path=ch.path;
  const stage=$('rdStage');stage.innerHTML='';
  const host=document.createElement('div');host.className='rdhost';stage.append(host);
  const root=host.attachShadow({mode:'open'});
@@ -374,10 +439,10 @@ async function rdLoadChapter(s,{f=0,last=false,frag='',off=null}={}){
  rdPaintHighlights();
  root.addEventListener('click',rdClickInBook);
  view.addEventListener('scroll',()=>{if(RD.scroll){RD.f=view.scrollHeight>view.clientHeight?Math.min(.999,view.scrollTop/(view.scrollHeight-view.clientHeight+1)):0;rdAfterMove(true)}},{passive:true});
- await rdLayout();
+ await rdLayout();if(stale())return void(RD.loadTok===tok&&(RD.busy=false));
  // wait for images so pages are measured right
  const imgs=[...flow.querySelectorAll('img')];if(imgs.length)await Promise.race([Promise.all(imgs.map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r}))),new Promise(r=>setTimeout(r,2500))]);
- await rdLayout();
+ if(stale())return void(RD.loadTok===tok&&(RD.busy=false));await rdLayout();if(stale())return void(RD.loadTok===tok&&(RD.busy=false));
  if(off!=null)rdGoOffset(off);else if(frag)rdGoFrag(frag);else if(last)rdGo(RD.pages-1,true);else rdGo(Math.round(f*RD.pages),true,f);
  RD.busy=false;rdUpdateChrome();
 }
@@ -416,6 +481,7 @@ function rdGo(page,instant,f){
  RD.f=RD.pages>1?RD.page/RD.pages:0;rdAfterMove(!instant);
 }
 function rdAfterMove(user){
+ if(!RD.doc||!RD.open)return;
  // reading speed: learn it from how long each page stays open
  const now=Date.now();
  if(user&&RD.turnedAt&&!RD.scroll){const dt=(now-RD.turnedAt)/1000,words=RD.chLen/5.8/(RD.pages||1)*(RD.dbl?1:1);
@@ -872,7 +938,9 @@ function rdRenderSettings(){
  <div class="rdsetg" data-text><span class="lab">Layout</span><div class="seg2">${[['auto','Auto'],['single','One page'],['double','Two pages'],['scroll','Scroll']].map(([k,n])=>`<button type="button" data-layout="${k}" aria-pressed="${RS.layout===k}">${n}</button>`).join('')}</div></div>
  <div class="rdsetg" data-text><span class="lab">Text</span><div class="seg2"><button type="button" data-align="left" aria-pressed="${RS.align==='left'}">Ragged</button><button type="button" data-align="justify" aria-pressed="${RS.align==='justify'}">Justified</button></div>
   <div class="seg2"><button type="button" data-indent="1" aria-pressed="${!!RS.indent}">Indented paragraphs</button><button type="button" data-indent="0" aria-pressed="${!RS.indent}">Spaced</button></div>
-  <label class="tog"><input type="checkbox" data-hyph ${RS.hyph?'checked':''}> Hyphenate words</label></div>
+  <label class="tog"><input type="checkbox" data-hyph ${RS.hyph?'checked':''}> Hyphenate words</label>
+  <label class="tog"><input type="checkbox" data-tidy ${RS.tidy?'checked':''}> Tidy each book’s layout</label>
+  <span class="hint" style="margin:0;font-size:12.5px">Chapter titles, centred lines and scene breaks look the same in every book. Turn off to see a book’s paragraphs just as they come.</span></div>
  <div class="rdsetg" data-pics><span class="lab">Comics and PDFs</span>
   <div class="seg2" role="group" aria-label="Layout">${[['auto','Auto'],['single','One page'],['double','Two pages'],['strip','Webtoon strip']].map(([k,n])=>`<button type="button" data-cl="${k}" aria-pressed="${(RS.clayout||'auto')===k}">${n}</button>`).join('')}</div>
   <div class="seg2" role="group" aria-label="Fit">${[['page','Fit page'],['width','Fit width'],['actual','Actual size']].map(([k,n])=>`<button type="button" data-cfit="${k}" aria-pressed="${cvFitNow()===k}">${n}</button>`).join('')}</div>
@@ -931,6 +999,7 @@ $('rdSet').addEventListener('input',e=>{const r=e.target.closest('[data-r]');
  if(r){const k=r.dataset.r,v=Number(r.value);const o=r.parentElement.querySelector('output');
   if(o)o.textContent=k==='size'?v+'px':k==='lh'?v.toFixed(2):k==='rate'?v.toFixed(1)+'×':k==='auto'?String(v):v+'%';rdSet(k,v);return}
  if(e.target.matches('[data-hyph]'))rdSet('hyph',e.target.checked,true);
+ if(e.target.matches('[data-tidy]')){RS.tidy=e.target.checked;rdSaveSettings();if(RD.open&&RD.flow&&RD.doc&&RD.doc.kind==='epub'){const f=RD.f;rdLoadChapter(RD.s,{f})}}
  if(e.target.matches('[data-words]')){rdSet('words',e.target.checked);if(!e.target.checked)rdWordClear()}
  if(e.target.matches('[data-wake]'))rdSet('wake',e.target.checked);
  if(e.target.matches('[data-ctrim]')){RS.ctrim=e.target.checked;rdSaveSettings();if(RD.cv)cvBuild(true)}

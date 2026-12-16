@@ -736,7 +736,14 @@ strings:{
 "Send EPUBs as Kobo EPUBs":"Wysyłaj EPUB-y jako EPUB-y Kobo",
 "Kobo EPUBs (KEPUB) turn pages faster and get page numbers in each chapter and reading stats on the Kobo. Nothing in the book changes, and books already on your Kobo stay as they are.":"EPUB-y Kobo (KEPUB) szybciej przewracają strony i mają na Kobo numery stron w każdym rozdziale oraz statystyki czytania. W książce nic się nie zmienia, a książki, które już są na Twoim Kobo, zostają bez zmian.",
 // ── What's new in 2.5.2
-"Books go to your Kobo as Kobo EPUBs: faster page turns, page numbers in each chapter and reading stats on the Kobo.":"Książki trafiają na Twoje Kobo jako EPUB-y Kobo: szybsze przewracanie stron, numery stron w każdym rozdziale i statystyki czytania na Kobo."
+"Books go to your Kobo as Kobo EPUBs: faster page turns, page numbers in each chapter and reading stats on the Kobo.":"Książki trafiają na Twoje Kobo jako EPUB-y Kobo: szybsze przewracanie stron, numery stron w każdym rozdziale i statystyki czytania na Kobo.",
+// ── Clean look and covers
+"Tidy each book’s layout":"Porządkuj układ każdej książki",
+"Chapter titles, centred lines and scene breaks look the same in every book. Turn off to see a book’s paragraphs just as they come.":"Tytuły rozdziałów, wyśrodkowane wiersze i zmiany scen wyglądają tak samo w każdej książce. Wyłącz, aby zobaczyć akapity książki dokładnie takie, jakie są.",
+"Swap blurry covers for sharper ones":"Zamień rozmyte okładki na ostrzejsze",
+"Blurry cover":"Rozmyta okładka",
+"No sharper cover found":"Nie znaleziono ostrzejszej okładki",
+"1 cover looks blurry: Download covers can find a sharper one.":"1 okładka wygląda na rozmytą: Pobierz okładki może znaleźć ostrzejszą."
 },
 patterns:{
 "{n}nd read":"{}. czytanie","{n}rd read":"{}. czytanie","{n}th read":"{}. czytanie","{n}st read":"{}. czytanie","right on pace · {n} to go":"zgodnie z tempem · zostało {}","{n} short":"brakuje {}","Reading goal for {n}:":"Cel czytelniczy na {}:","Books to read in {n}":"Książki do przeczytania w {}",
@@ -919,5 +926,7 @@ patterns:{
 "{} GB free of {} GB":"{} GB wolne z {} GB",
 "Finished on {}":"Skończona {}",
 "{n}% read (here: {n}%)":"Przeczytano {}% (tutaj: {}%)",
-"{n} highlights and notes":"Zakreślenia i notatki: {}"
+"{n} highlights and notes":"Zakreślenia i notatki: {}",
+// ── Clean look and covers
+"{n} covers look blurry: Download covers can find sharper ones.":"Okładki wyglądające na rozmyte: {}. Pobierz okładki może znaleźć ostrzejsze."
 }};
