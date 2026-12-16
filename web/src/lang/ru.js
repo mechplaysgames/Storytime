@@ -750,7 +750,12 @@ strings:{
 "How to update":"Как обновить",
 "Copy command":"Скопировать команду",
 "(an update is ready)":"(обновление готово)",
-"Copied. Paste it into a terminal, then open Storytime again.":"Скопировано. Вставьте её в терминал, затем снова откройте Storytime."
+"Copied. Paste it into a terminal, then open Storytime again.":"Скопировано. Вставьте её в терминал, затем снова откройте Storytime.",
+// ── What's new in 2.5.3
+"Every book in the reader gets the same clean look: proper chapter titles, and one tidy ornament for every scene break.":"Каждая книга в читалке выглядит одинаково аккуратно: настоящие заголовки глав и один простой орнамент на каждой смене сцены.",
+"Covers that aren’t book-shaped are shown whole, and Download covers can swap blurry covers for sharper ones.":"Обложки не книжной формы показываются целиком, а «Скачать обложки» может заменить размытые обложки более чёткими.",
+"Big comics open straight away, read page by page.":"Большие комиксы открываются сразу и читаются по страницам.",
+"A new version stays in the More menu until it’s installed.":"Новая версия остаётся в меню «Ещё», пока её не установят."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",

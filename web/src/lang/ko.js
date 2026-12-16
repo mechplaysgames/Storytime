@@ -749,7 +749,12 @@ strings:{
 "How to update":"업데이트 방법",
 "Copy command":"명령 복사",
 "(an update is ready)":"(업데이트가 준비됨)",
-"Copied. Paste it into a terminal, then open Storytime again.":"복사했습니다. 터미널에 붙여 넣은 다음 Storytime을 다시 여세요."
+"Copied. Paste it into a terminal, then open Storytime again.":"복사했습니다. 터미널에 붙여 넣은 다음 Storytime을 다시 여세요.",
+// ── What's new in 2.5.3
+"Every book in the reader gets the same clean look: proper chapter titles, and one tidy ornament for every scene break.":"리더에서 모든 책이 똑같이 깔끔해 보입니다. 장 제목은 제대로 된 제목으로, 장면 구분은 모두 같은 장식으로 보입니다.",
+"Covers that aren’t book-shaped are shown whole, and Download covers can swap blurry covers for sharper ones.":"책 모양이 아닌 표지는 잘리지 않고 전체가 보이며, ‘표지 다운로드’로 흐릿한 표지를 더 선명한 것으로 바꿀 수 있습니다.",
+"Big comics open straight away, read page by page.":"큰 만화도 바로 열리고 한 페이지씩 읽어 옵니다.",
+"A new version stays in the More menu until it’s installed.":"새 버전은 설치할 때까지 더보기 메뉴에 남아 있습니다."
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",

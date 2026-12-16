@@ -749,7 +749,12 @@ strings:{
 "How to update":"更新の方法",
 "Copy command":"コマンドをコピー",
 "(an update is ready)":"（更新の準備ができています）",
-"Copied. Paste it into a terminal, then open Storytime again.":"コピーしました。ターミナルに貼り付けてから、Storytime を開き直してください。"
+"Copied. Paste it into a terminal, then open Storytime again.":"コピーしました。ターミナルに貼り付けてから、Storytime を開き直してください。",
+// ── What's new in 2.5.3
+"Every book in the reader gets the same clean look: proper chapter titles, and one tidy ornament for every scene break.":"リーダーではどの本も同じすっきりした見た目になります。章のタイトルはきちんと見出しになり、場面の区切りはすべて同じ飾りになります。",
+"Covers that aren’t book-shaped are shown whole, and Download covers can swap blurry covers for sharper ones.":"本の形でない表紙は切り取らずに全体を表示し、「表紙をダウンロード」でぼやけた表紙をより鮮明なものに替えられます。",
+"Big comics open straight away, read page by page.":"大きなコミックもすぐに開き、1 ページずつ読み込みます。",
+"A new version stays in the More menu until it’s installed.":"新しいバージョンは、インストールするまで「その他」メニューに残ります。"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",

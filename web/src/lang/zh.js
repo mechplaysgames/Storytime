@@ -749,7 +749,12 @@ strings:{
 "How to update":"如何更新",
 "Copy command":"复制命令",
 "(an update is ready)":"（有可用更新）",
-"Copied. Paste it into a terminal, then open Storytime again.":"已复制。粘贴到终端运行，然后重新打开 Storytime。"
+"Copied. Paste it into a terminal, then open Storytime again.":"已复制。粘贴到终端运行，然后重新打开 Storytime。",
+// ── What's new in 2.5.3
+"Every book in the reader gets the same clean look: proper chapter titles, and one tidy ornament for every scene break.":"阅读器里的每本书都有同样整洁的样子：章节标题正常显示，每个场景分隔都换成同一个简洁的装饰。",
+"Covers that aren’t book-shaped are shown whole, and Download covers can swap blurry covers for sharper ones.":"不是书本形状的封面会完整显示，“下载封面”可以把模糊的封面换成更清晰的。",
+"Big comics open straight away, read page by page.":"大型漫画立即打开，逐页读取。",
+"A new version stays in the More menu until it’s installed.":"新版本会一直留在“更多”菜单里，直到安装为止。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",

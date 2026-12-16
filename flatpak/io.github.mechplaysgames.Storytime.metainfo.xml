@@ -105,6 +105,17 @@
   </keywords>
 
   <releases>
+    <release version="2.5.3" date="2026-12-16">
+      <description>
+        <p>A clean look for every book.</p>
+        <ul>
+          <li>Chapter titles, centred lines and scene breaks look the same in every book</li>
+          <li>Covers that aren't book-shaped are shown whole; blurry covers can be swapped for sharper ones</li>
+          <li>Big comics open straight away, read page by page</li>
+          <li>Fixes for the Linux app on Wayland desktops and for opening a book at your place</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.5.2" date="2026-12-16">
       <description>
         <p>Kobo EPUBs.</p>

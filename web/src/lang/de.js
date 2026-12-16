@@ -754,7 +754,12 @@ strings:{
 "How to update":"So aktualisierst du",
 "Copy command":"Befehl kopieren",
 "(an update is ready)":"(ein Update ist bereit)",
-"Copied. Paste it into a terminal, then open Storytime again.":"Kopiert. Füge ihn in ein Terminal ein und öffne Storytime dann neu."
+"Copied. Paste it into a terminal, then open Storytime again.":"Kopiert. Füge ihn in ein Terminal ein und öffne Storytime dann neu.",
+// ── What's new in 2.5.3
+"Every book in the reader gets the same clean look: proper chapter titles, and one tidy ornament for every scene break.":"Jedes Buch im Lesemodus bekommt dasselbe aufgeräumte Aussehen: richtige Kapitelüberschriften und ein schlichtes Ornament für jeden Szenenwechsel.",
+"Covers that aren’t book-shaped are shown whole, and Download covers can swap blurry covers for sharper ones.":"Cover, die keine Buchform haben, werden ganz gezeigt, und „Cover herunterladen“ kann unscharfe Cover gegen schärfere tauschen.",
+"Big comics open straight away, read page by page.":"Große Comics öffnen sofort und werden Seite für Seite gelesen.",
+"A new version stays in the More menu until it’s installed.":"Eine neue Version bleibt im Menü „Mehr“, bis sie installiert ist."
 },
 patterns:{
 "{n}nd read":"{}. Lektüre","{n}rd read":"{}. Lektüre","{n}th read":"{}. Lektüre","{n}st read":"{}. Lektüre","right on pace · {n} to go":"genau im Plan · noch {}","{n} short":"{} zu wenig","Reading goal for {n}:":"Leseziel für {}:","Books to read in {n}":"Bücher, die du {} lesen willst",

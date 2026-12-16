@@ -754,7 +754,12 @@ strings:{
 "How to update":"Comment mettre à jour",
 "Copy command":"Copier la commande",
 "(an update is ready)":"(une mise à jour est prête)",
-"Copied. Paste it into a terminal, then open Storytime again.":"Copié. Collez-la dans un terminal, puis rouvrez Storytime."
+"Copied. Paste it into a terminal, then open Storytime again.":"Copié. Collez-la dans un terminal, puis rouvrez Storytime.",
+// ── What's new in 2.5.3
+"Every book in the reader gets the same clean look: proper chapter titles, and one tidy ornament for every scene break.":"Chaque livre de la liseuse a le même aspect soigné : de vrais titres de chapitre et un seul ornement discret pour chaque changement de scène.",
+"Covers that aren’t book-shaped are shown whole, and Download covers can swap blurry covers for sharper ones.":"Les couvertures qui n’ont pas la forme d’un livre sont affichées en entier, et « Télécharger les couvertures » peut remplacer les floues par des plus nettes.",
+"Big comics open straight away, read page by page.":"Les grandes BD s’ouvrent tout de suite, lues page par page.",
+"A new version stays in the More menu until it’s installed.":"Une nouvelle version reste dans le menu Plus jusqu’à son installation."
 },
 patterns:{
 "{n}nd read":"{}e lecture","{n}rd read":"{}e lecture","{n}th read":"{}e lecture","{n}st read":"{}e lecture","right on pace · {n} to go":"pile dans les temps · encore {}","{n} short":"il en manquait {}","Reading goal for {n}:":"Objectif de lecture pour {} :","Books to read in {n}":"Livres à lire en {}",

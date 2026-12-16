@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.5.3 (December 16, 2026)
 
 - **Big comics open straight away.** A comic over 32 MB used to be loaded whole before its first page showed; the desktop apps (and phones using them) now read just its list of pages, then each page as you get to it, so a 500 MB omnibus opens as fast as a single issue and uses far less memory. Where a file can't be read in pieces, it's loaded whole as before.
 - **Fixed: a book could open at the start of the chapter instead of your place** (the place another device had reached, say). The window settling its size while the chapter was still loading laid the half-loaded page out again and then went back to that page's start. A re-layout now waits for the chapter to finish loading.

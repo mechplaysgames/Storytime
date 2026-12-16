@@ -59,7 +59,7 @@ async function restoreBackup(text){
 }
 
 /* ---------- version ---------- */
-const APP_VERSION='2.5.2';
+const APP_VERSION='2.5.3';
 $('appVer').textContent=APP_VERSION;
 const REPO='mechplaysgames/Storytime';
 const PLATFORM=(()=>{const u=navigator.userAgent;
@@ -137,8 +137,11 @@ if(window.__STORYTIME_STANDALONE){
 
 // "What's new": shown once, the first time a newer version opens (not on a first install or in the demo),
 // and any time from More → What's new. Keep only the newest version's notes here; the CHANGELOG has the rest.
-const NEWS={v:'2.5.2',items:[
- 'Books go to your Kobo as Kobo EPUBs: faster page turns, page numbers in each chapter and reading stats on the Kobo.'
+const NEWS={v:'2.5.3',items:[
+ 'Every book in the reader gets the same clean look: proper chapter titles, and one tidy ornament for every scene break.',
+ 'Covers that aren’t book-shaped are shown whole, and Download covers can swap blurry covers for sharper ones.',
+ 'Big comics open straight away, read page by page.',
+ 'A new version stays in the More menu until it’s installed.'
 ]};
 function newsShow(){$('moreMenu').open=false;$('newsSubH').textContent='Storytime '+NEWS.v;
  $('newsList').innerHTML=NEWS.items.map(t=>`<li>${esc(t)}</li>`).join('');$('newsDlg').classList.add('on')}

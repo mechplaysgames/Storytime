@@ -749,7 +749,12 @@ strings:{
 "How to update":"Zo werk je bij",
 "Copy command":"Opdracht kopiëren",
 "(an update is ready)":"(er staat een update klaar)",
-"Copied. Paste it into a terminal, then open Storytime again.":"Gekopieerd. Plak hem in een terminal en open Storytime daarna opnieuw."
+"Copied. Paste it into a terminal, then open Storytime again.":"Gekopieerd. Plak hem in een terminal en open Storytime daarna opnieuw.",
+// ── What's new in 2.5.3
+"Every book in the reader gets the same clean look: proper chapter titles, and one tidy ornament for every scene break.":"Elk boek in de lezer krijgt dezelfde nette opmaak: echte hoofdstuktitels en één eenvoudig ornament voor elke scènewisseling.",
+"Covers that aren’t book-shaped are shown whole, and Download covers can swap blurry covers for sharper ones.":"Omslagen die geen boekvorm hebben, worden helemaal getoond, en Omslagen downloaden kan wazige omslagen vervangen door scherpere.",
+"Big comics open straight away, read page by page.":"Grote strips openen meteen en worden pagina voor pagina gelezen.",
+"A new version stays in the More menu until it’s installed.":"Een nieuwe versie blijft in het menu Meer staan tot hij is geïnstalleerd."
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",
