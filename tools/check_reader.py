@@ -281,7 +281,13 @@ async def main(url, files):
         await pg.keyboard.press("r")
         await pg.wait_for_timeout(700)
         check(await pg.evaluate("window.__boundaries") > 2, "read aloud reports words")
-        check(await pg.evaluate("!!(CSS.highlights&&CSS.highlights.get('rd-word'))"), "the spoken word is highlighted")
+        # (between paragraphs it's briefly clear, so wait for the next word)
+        try:
+            await pg.wait_for_function("!!(CSS.highlights&&CSS.highlights.get('rd-word'))", timeout=3000)
+            spoken = True
+        except Exception:
+            spoken = False
+        check(spoken, "the spoken word is highlighted")
         check(await pg.get_attribute("#rdSpeak", "aria-pressed") == "true", "read aloud button shows it's on")
         await pg.keyboard.press("r")
         await pg.wait_for_timeout(200)

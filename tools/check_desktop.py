@@ -100,6 +100,10 @@ async def main(url, home):
         pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.route("https://**", lambda r: r.abort())
         await pg.add_init_script("localStorage.setItem('storytime-lang','en')")
+        # every comic is read in pieces here (normally only big ones are), so that way is tried by everything below
+        await pg.add_init_script("window.__cbzPieces=1")
+        ranges = []
+        pg.on("response", lambda r: ranges.append(r.status) if "/_blob/" in r.url and (r.request.headers.get("range") or "") else None)
         await pg.goto(url)
         await pg.wait_for_function("document.querySelectorAll('#bgrid .gc, #empty').length>0 || document.getElementById('libBtn') && !document.getElementById('libBtn').hidden", timeout=20000)
         await pg.wait_for_timeout(1500)
@@ -652,6 +656,7 @@ async def main(url, home):
         await pg.wait_for_function("/Saga #3/.test(document.getElementById('toastMsg').textContent)&&/Page 1 of 2/.test(document.getElementById('rdPageInfo').textContent)", timeout=10000)
         st = await pg.evaluate("""(async()=>{const db=await claude.use('db');return (await db.collection('books').get()).docs.map(d=>d.data()).filter(b=>b.series==='Saga').map(b=>[b.seriesN,b.status]).sort((a,b)=>a[0]-b[0])})()""")
         check([x for x in st if x[0] == 2][0][1] == "read", "…opening Saga #3 at its first page, with Saga #2 marked finished (%s)" % st)
+        check(len(ranges) >= 4 and all(x == 206 for x in ranges), "comics are read in pieces from the file, not loaded whole (%d pieces, %s)" % (len(ranges), sorted(set(ranges))))
         await pg.keyboard.press("Escape")
         await pg.wait_for_timeout(400)
         await pg.click("#cserBack")

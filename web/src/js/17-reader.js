@@ -259,8 +259,9 @@ function picCache(max=80){const m=new Map();return {
  get(k){if(!m.has(k))return null;const v=m.get(k);m.delete(k);m.set(k,v);return v},
  set(k,v){m.set(k,v);while(m.size>max){const [ok,ov]=m.entries().next().value;m.delete(ok);if(ov&&ov.url)setTimeout(()=>URL.revokeObjectURL(ov.url),4000)}},
  clear(){for(const v of m.values())if(v&&v.url)URL.revokeObjectURL(v.url);m.clear()}}}
+const CBZ_PIECES=32*1024*1024; // comics bigger than this are read in pieces
 async function cbzBook(buf){
- const z=openZip(buf,64*1024*1024*1024);
+ const z=buf&&buf.read?buf:openZip(buf,64*1024*1024*1024);
  const pages=[...z.files.keys()].filter(k=>/\.(jpe?g|png|gif|webp|avif|bmp)$/i.test(k)&&!/(^|\/)(__MACOSX|\.)/.test(k)).sort(natCmp);
  if(!pages.length)throw new Error('This comic has no pages Storytime can show.');
  // ComicInfo.xml says when a comic is manga, read right to left
@@ -331,7 +332,10 @@ async function openReader(id){
  $('rdTitle').textContent=b.title;$('rdSub').textContent=b.author||'';
  $('rdStage').innerHTML='<div class="rdload">Opening the book…</div>';rdApplyTheme();rdShowChrome(true);
  try{
-  const buf=await bookFileBytes(b.file);
+  // a big comic is read page by page from the file, not loaded whole first
+  let buf=null;
+  if(b.file.type==='cbz'&&Math.max(b.file.size||0,b.file.alt||0)>(window.__cbzPieces||CBZ_PIECES))try{buf=await openZipFile(await rangeOpen('/_blob/'+b.file.id))}catch(e){buf=null}
+  if(!buf)buf=await bookFileBytes(b.file);
   if(RD.doc&&RD.doc.close)RD.doc.close();cvClose();
   RD.doc=b.file.type==='epub'?await epubBook(buf):b.file.type==='cbz'?await cbzBook(buf):b.file.type==='pdf'?await pdfBook(buf):txtBook(buf);
  }catch(e){$('rdStage').innerHTML=`<div class="rdload"><div>${esc(e&&e.message||'This book couldn’t be opened.')}<br><button type="button" class="lnk" id="rdErrCopy">Copy details</button></div></div>`;
@@ -424,7 +428,7 @@ async function rdLoadChapter(s,{f=0,last=false,frag='',off=null}={}){
  // comics and PDFs: their own viewer, at the page this place points to
  if(RD.doc.kind==='pics'){const n=RD.doc.sizes[s]||1,i=frag&&/^p\d+$/.test(frag)?Number(frag.slice(1)):s*PIC_GROUP+(last?n-1:Math.min(n-1,Math.round(f*n)));
   if(!RD.cv)cvOpen(i);else cvGo(i);RD.view=RD.cv.el;rdUpdateChrome();return}
- RD.busy=true;
+ RD.busy=true;RD.relayLater=false;
  // a newer load, or the reader closing, makes this one stop where it is
  const doc=RD.doc,tok=RD.loadTok=(RD.loadTok||0)+1,stale=()=>RD.doc!==doc||RD.loadTok!==tok||!RD.open;
  const ch=await doc.chapter(s);if(stale())return void(RD.loadTok===tok&&(RD.busy=false));RD.s=s;RD.path=ch.path;
@@ -445,6 +449,7 @@ async function rdLoadChapter(s,{f=0,last=false,frag='',off=null}={}){
  if(stale())return void(RD.loadTok===tok&&(RD.busy=false));await rdLayout();if(stale())return void(RD.loadTok===tok&&(RD.busy=false));
  if(off!=null)rdGoOffset(off);else if(frag)rdGoFrag(frag);else if(last)rdGo(RD.pages-1,true);else rdGo(Math.round(f*RD.pages),true,f);
  RD.busy=false;rdUpdateChrome();
+ if(RD.relayLater){RD.relayLater=false;rdRelayout()}
 }
 async function rdLayout(){
  if(!RD.flow)return;const stage=$('rdStage'),W=stage.clientWidth,H=stage.clientHeight;
@@ -469,6 +474,7 @@ async function rdLayout(){
 }
 function rdGo(page,instant,f){
  if(RD.cv){cvGo(RD.s*PIC_GROUP+(f!=null?Math.min(RD.pages-1,Math.round(f*RD.pages)):Math.max(0,Math.min(RD.pages-1,page))));return}
+ if(!RD.flow||!RD.view)return; // the book is still opening: no page to move yet
  if(RD.scroll){const v=RD.view;v.style.scrollBehavior=instant?'auto':'';const ff=f!=null?f:(page/(RD.pages||1));v.scrollTop=ff*(v.scrollHeight-v.clientHeight);RD.f=ff;v.style.scrollBehavior='';rdAfterMove(true);return}
  // a place to go back to (f) while the pages can't be counted yet (the window still opening, or hidden):
  // it's kept as it is, and gone to once they can be, rather than rounded down to the chapter's start
@@ -968,9 +974,13 @@ function rdRenderSettings(){
 let rdRelayT=0,rdStripT=0;
 async function rdRelayout(keep=true){
  if(RD.cv){cvBuild(true);rdUpdateChrome();return}
- if(!RD.flow)return;const pend=RD.pendF,off=keep&&pend==null?rdPageStartOffset():0;
+ if(!RD.flow)return;
+ // a chapter still loading lays itself out at the end; laying out now would note where the half-loaded page is
+ // and go back there after the load had gone to your place (it opened at the chapter's start)
+ if(RD.busy){RD.relayLater=true;return}
+ const tok=RD.loadTok,pend=RD.pendF,off=keep&&pend==null?rdPageStartOffset():0;
  RD.root.querySelector('style').textContent=rdCSS();await rdLayout();
- if(!RD.open||!RD.doc)return; // closed while laying out
+ if(!RD.open||!RD.doc||RD.loadTok!==tok||RD.busy)return; // closed, or another chapter asked for, while laying out
  if(pend!=null)rdGo(Math.round(pend*RD.pages),true,pend);else if(keep)rdGoOffset(off);rdUpdateChrome()}
 function rdSet(k,v,instant){RS[k]=v;rdSaveSettings();
  if(k==='theme'||k==='bright'){rdApplyTheme();if(k==='theme')rdRenderSettings();return}

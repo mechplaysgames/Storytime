@@ -275,8 +275,31 @@ async function openZipFile(file){
   if(lh.byteLength<30||lh.getUint32(0,true)!==0x04034b50)throw new Error('damaged ebook');
   const start=f.off+30+lh.getUint16(26,true)+lh.getUint16(28,true);
   const raw=new Uint8Array(await file.slice(start,start+f.csize).arrayBuffer());
-  return openZipEntry(raw,f)}};
+  return openZipEntry(raw,f)},
+ // the first bytes of a file (a picture's size is near its start), reading only a little of the zip
+ async head(name,max=65536){
+  const k=find(name);if(!k)return null;const f=files.get(k);
+  const lh=new DataView(await file.slice(f.off,f.off+30).arrayBuffer());
+  if(lh.byteLength<30||lh.getUint32(0,true)!==0x04034b50)return null;
+  const start=f.off+30+lh.getUint16(26,true)+lh.getUint16(28,true);
+  const raw=new Uint8Array(await file.slice(start,start+Math.min(f.csize,f.method===0?max:max*2)).arrayBuffer());
+  if(f.method===0)return raw;
+  if(f.method!==8||typeof DecompressionStream==='undefined')return null;
+  // a piece of a packed file: unpack what's there (it ends early, which is fine for a size)
+  const rd=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),parts=[];let got=0;
+  try{while(got<max){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length}}catch(e){}finally{rd.cancel().catch(()=>{})}
+  const out=new Uint8Array(got);let o=0;for(const x of parts){out.set(x,o);o+=x.length}return out}};
 }
+// a stored file read in pieces from the server (HTTP ranges) instead of all at once: a big comic opens at
+// once and only the pages you look at are read. Anything that can't be read in pieces says so (RANGE_NO).
+const RANGE_NO=new Error('ranges not served');
+async function rangeOpen(url){
+ const r=await fetch(url,{headers:{Range:'bytes=0-3'}});const m=/\/(\d+)\s*$/.exec(r.headers.get('Content-Range')||'');
+ if(r.status!==206||!m){try{r.body&&r.body.cancel()}catch(e){}throw RANGE_NO}
+ const h=new Uint8Array(await r.arrayBuffer());if(h[0]!==0x50||h[1]!==0x4b)throw RANGE_NO; // not a plain zip (an EPUB kept as text, say)
+ return rangeFile(url,Number(m[1]))}
+function rangeFile(url,size){return {size,slice(a,b=size){a=Math.max(0,a);b=Math.min(size,b);return {async arrayBuffer(){if(b<=a)return new ArrayBuffer(0);
+ const r=await fetch(url,{headers:{Range:`bytes=${a}-${Math.max(a,b-1)}`}});if(r.status!==206){try{r.body&&r.body.cancel()}catch(e){}throw RANGE_NO}return r.arrayBuffer()}}}}}
 // one entry's bytes, unpacked (in pieces, stopping early, so a booby-trapped file can't fill the memory)
 async function openZipEntry(raw,f){
  if(f.method===0){if(raw.length>ZIP_MAX_FILE)throw new Error('a file in this ebook is too big');return raw}
