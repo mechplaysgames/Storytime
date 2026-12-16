@@ -27,9 +27,24 @@ try {
 // page with it, after the window has been in the background (alt-tabbed away from): Storytime then looked
 // frozen until it was restarted. It runs through XWayland instead, which every Wayland desktop has and where
 // this doesn't happen. STORYTIME_WAYLAND=1 runs it on Wayland itself (sharper with fractional scaling).
-if (process.platform === 'linux' && !mac && process.env.STORYTIME_WAYLAND !== '1' && (process.env.XDG_SESSION_TYPE === 'wayland' || process.env.WAYLAND_DISPLAY) && process.env.DISPLAY) {
-  app.commandLine.appendSwitch('ozone-platform', 'x11');
+// Electron 38 picks Wayland before this file runs, so setting it from here is too late: Storytime starts itself
+// again at once with --ozone-platform=x11 on its command line, where it counts (before taking the
+// one-copy-only lock, so the new copy can take it). A second start never happens twice.
+const wantX11 = process.platform === 'linux' && !mac && process.env.STORYTIME_WAYLAND !== '1' && (!process.env.STORYTIME_SMOKE || !!process.env.STORYTIME_SMOKE_RESTART) &&
+  (process.env.XDG_SESSION_TYPE === 'wayland' || !!process.env.WAYLAND_DISPLAY) && !!process.env.DISPLAY;
+const hasX11Arg = process.argv.some(a => a === '--ozone-platform=x11');
+let restartingForX11 = false;
+if (wantX11 && !hasX11Arg && !process.env.STORYTIME_X11_RESTART && (process.env.APPIMAGE || app.isPackaged)) {
+  try {
+    const exe = process.env.APPIMAGE || process.execPath;
+    const args = [...process.argv.slice(1).filter(a => !a.startsWith('--ozone-platform')), '--ozone-platform=x11'];
+    spawn(exe, args, { detached: true, stdio: 'ignore', env: { ...process.env, STORYTIME_X11_RESTART: '1' } }).unref();
+    restartingForX11 = true;
+    app.exit(0);
+  } catch (e) { /* couldn't: carry on, on Wayland */ }
 }
+if (wantX11) app.commandLine.appendSwitch('ozone-platform', 'x11');
+delete process.env.STORYTIME_X11_RESTART; // so a later restart (after an update) checks again
 // pictures drawn in the page (cover colours, resized covers) are worked out on the processor, not the graphics
 // card: asking the graphics card for them can wait forever while the window isn't on screen
 app.commandLine.appendSwitch('disable-accelerated-2d-canvas');
@@ -39,7 +54,9 @@ let win = null, child = null, server = null, tray = null, watching = false, quit
 // started at login with --background (More → Use away from home): no window, just the library for your devices
 const background = process.argv.includes('--background');
 
-if (!app.requestSingleInstanceLock()) {
+if (restartingForX11) {
+  // this copy is ending; the one just started takes over
+} else if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on('second-instance', () => { if (win && !win.isDestroyed()) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } else openWindow(); });
@@ -186,7 +203,7 @@ async function openWindow() {
     });
     setTimeout(() => { console.log('SMOKE FAIL: timed out'); app.exit(1); }, 60000);
   }
-  log('started', app.getVersion(), 'electron', process.versions.electron, 'session', process.env.XDG_SESSION_TYPE || '?', 'desktop', process.env.XDG_CURRENT_DESKTOP || '?', 'drawing', app.commandLine.getSwitchValue('ozone-platform') || 'default');
+  log('started', app.getVersion(), 'electron', process.versions.electron, 'session', process.env.XDG_SESSION_TYPE || '?', 'desktop', process.env.XDG_CURRENT_DESKTOP || '?', 'drawing', app.commandLine.getSwitchValue('ozone-platform') || 'default', hasX11Arg ? '(asked for x11)' : '');
   // if the page crashes, say so in the log and load it again instead of leaving a dead window
   win.webContents.on('render-process-gone', (e, d) => {
     log('page stopped:', d.reason, d.exitCode);

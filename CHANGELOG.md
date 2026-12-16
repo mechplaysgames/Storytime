@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Fixed: the alt-tab freeze fix from 2.5.1 wasn't switching on.** Electron 38 picks Wayland before Storytime's own code runs, so asking for XWayland from there came too late and the Linux desktop app kept drawing through Wayland (its log said "drawing wayland"). On a Wayland desktop it now starts itself again straight away with XWayland asked for on its command line, where it counts; the log says "drawing x11 (asked for x11)". `STORYTIME_WAYLAND=1` still keeps it on Wayland.
+
 ## 2.5.2 (December 16, 2026)
 
 - **Books go to your Kobo as Kobo EPUBs.** EPUBs are now sent as KEPUBs, the Kobo's own kind of EPUB: the same book with its text marked out sentence by sentence, which the Kobo reads with its own faster engine, so pages turn quicker and you get page numbers in each chapter, reading stats and steadier highlights. Nothing in the book's words or pictures changes; fixed-layout books (picture books, comics as EPUB) and any book that can't be converted cleanly go as plain EPUBs, and a book already on your Kobo as a plain EPUB stays as it is so your place isn't lost. A switch in the Kobo window turns it off. Tried on 71 real EPUBs, including Calibre books whose chapters have unusual file names.

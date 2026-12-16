@@ -149,6 +149,14 @@ jobs:
           test -f "$XDG_DATA_HOME/storytime/db.json" -o -f "$XDG_DATA_HOME/storytime/token"
           ls -la dist/Storytime-Desktop-x86_64.AppImage
 
+      - name: On a Wayland desktop it starts itself again through XWayland
+        run: |
+          export XDG_DATA_HOME="$RUNNER_TEMP/data-x11" STORYTIME_SMOKE=1 STORYTIME_SMOKE_RESTART=1 APPIMAGE_EXTRACT_AND_RUN=1
+          export XDG_SESSION_TYPE=wayland WAYLAND_DISPLAY=wayland-none
+          timeout 120 xvfb-run -a sh -c 'dist/Storytime-Desktop-x86_64.AppImage; for i in $(seq 1 60); do grep -q "drawing x11 (asked for x11)" "$XDG_DATA_HOME/storytime/desktop.log" 2>/dev/null && break; sleep 1; done'
+          cat "$XDG_DATA_HOME/storytime/desktop.log"
+          grep -q "drawing x11 (asked for x11)" "$XDG_DATA_HOME/storytime/desktop.log"
+
       - uses: actions/upload-artifact@v6
         with:
           name: storytime-desktop-test-build
