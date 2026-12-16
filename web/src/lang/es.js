@@ -729,7 +729,10 @@ strings:{
 "Every book has its own page: its cover beside everything about it, with Read and Edit, and its series, more by the author and more like it below.":"Cada libro tiene su propia página: su portada junto a todo lo que se sabe de él, con Leer y Editar, y debajo su serie, más del autor y libros parecidos.",
 "A clearer Kobo window, with your books as covers and how full the Kobo is.":"Una ventana de Kobo más clara, con tus libros como portadas y lo lleno que está el Kobo.",
 "A faster library: when a book changes, only that book is drawn again.":"Una biblioteca más rápida: cuando cambia un libro, solo se vuelve a dibujar ese libro.",
-"Fixed: on Linux, Storytime could freeze after you switched to another window.":"Corregido: en Linux, Storytime podía congelarse después de cambiar a otra ventana."
+"Fixed: on Linux, Storytime could freeze after you switched to another window.":"Corregido: en Linux, Storytime podía congelarse después de cambiar a otra ventana.",
+// ── Kobo EPUBs
+"Send EPUBs as Kobo EPUBs":"Enviar los EPUB como EPUB de Kobo",
+"Kobo EPUBs (KEPUB) turn pages faster and get page numbers in each chapter and reading stats on the Kobo. Nothing in the book changes, and books already on your Kobo stay as they are.":"Los EPUB de Kobo (KEPUB) pasan las páginas más rápido y tienen números de página en cada capítulo y estadísticas de lectura en el Kobo. El libro no cambia en nada, y los libros que ya están en tu Kobo se quedan como están."
 },
 patterns:{
 "{n}nd read":"{}.ª lectura","{n}rd read":"{}.ª lectura","{n}th read":"{}.ª lectura","{n}st read":"{}.ª lectura","right on pace · {n} to go":"justo a tiempo · faltan {}","{n} short":"faltaron {}","Reading goal for {n}:":"Objetivo de lectura para {}:","Books to read in {n}":"Libros para leer en {}",

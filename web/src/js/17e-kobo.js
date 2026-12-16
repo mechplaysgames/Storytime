@@ -80,11 +80,14 @@ $('koboTabSend').onclick=()=>koboTab('send');$('koboTabBack').onclick=()=>koboTa
 document.querySelector('.kobotabs').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();
  const back=$('koboTabSend').getAttribute('aria-selected')==='true';koboTab(back?'back':'send');(back?$('koboTabBack'):$('koboTabSend')).focus()});
 $('koboQ').addEventListener('input',koboDraw);
+// Kobo EPUBs: on unless you've turned them off
+try{$('koboKepub').checked=localStorage.getItem('storytime-kobo-kepub')!=='0'}catch(e){}
+$('koboKepub').onchange=()=>{try{localStorage.setItem('storytime-kobo-kepub',$('koboKepub').checked?'1':'0')}catch(e){}};
 $('koboReading').onclick=()=>{for(const [id,b] of books)if(koboCan(b)&&b.status==='reading')koboSel.add(id);koboDraw()};
 $('koboNone').onclick=()=>{koboSel.clear();koboDraw()};
 $('koboSend').onclick=async()=>{if(!KOBO||!koboSel.size)return;
  const items=[...koboSel].map(id=>[id,books.get(id)]).filter(([,b])=>b&&koboCan(b))
-  .map(([id,b])=>({id,blob:b.file.id,kind:b.file.type,name:(splitAuthors(b.author||'')[0]?splitAuthors(b.author)[0]+' - ':'')+b.title}));
+  .map(([id,b])=>({id,blob:b.file.id,kind:b.file.type,kepub:$('koboKepub').checked,name:(splitAuthors(b.author||'')[0]?splitAuthors(b.author)[0]+' - ':'')+b.title}));
  $('koboSend').disabled=true;$('koboSendMsg').textContent=`Sending ${items.length}…`;
  try{const j=await koboApi('/api/kobo/send',{path:KOBO.path,items});
   for(const it of items)if(!(j.failed||[]).includes(it.name))koboOn.add(it.id);

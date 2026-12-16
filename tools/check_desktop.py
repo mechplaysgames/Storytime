@@ -668,11 +668,18 @@ async def main(url, home):
         await pg.wait_for_timeout(200)
         await pg.check("#koboList [data-kb]")
         check((await pg.text_content("#koboSend")) == "Send 1 to Kobo", "ticking a book offers to send it")
+        check(await pg.is_checked("#koboKepub"), "EPUBs go as Kobo EPUBs unless you say otherwise")
+        sent = []
+        pg.on("request", lambda r: sent.append(r.post_data or "") if r.url.endswith("/api/kobo/send") else None)
         await pg.click("#koboSend")
         await pg.wait_for_function("/Sent 1 to your Kobo/.test(document.getElementById('koboSendMsg').textContent)", timeout=10000)
         on = sorted(os.listdir(os.path.join(home, "media", "KOBOeReader", "Storytime")))
         check(any(n.startswith("Brian K. Vaughan - Saga #1") and n.endswith(".cbz") for n in on), "the comic is copied to a Storytime folder on the Kobo (%s)" % on)
         check("On your Kobo" in await pg.text_content("#koboList"), "…and shown as on your Kobo")
+        check(any('"kepub":true' in d for d in sent), "…and the send asks for Kobo EPUBs")
+        await pg.uncheck("#koboKepub")
+        check(await pg.evaluate("localStorage.getItem('storytime-kobo-kepub')") == "0", "turning Kobo EPUBs off is remembered")
+        await pg.check("#koboKepub")
         await pg.fill("#koboQ", "")
         if os.environ.get("SHOTS"):
             await pg.wait_for_timeout(300); await pg.screenshot(path=os.environ["SHOTS"] + "/kobo-send.png")

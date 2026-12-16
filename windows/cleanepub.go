@@ -178,6 +178,9 @@ func cleanEPUB(r io.ReaderAt, size int64, out io.Writer) (int, error) {
 			rc.Close()
 			changes[f] = change{data: b}
 		}
+		if strings.HasSuffix(f.Name, "/") {
+			continue // a folder entry: books don't need them, and some are written so they can't be copied
+		}
 		c, changed := changes[f]
 		if c.drop {
 			continue

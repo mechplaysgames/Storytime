@@ -731,7 +731,10 @@ strings:{
 "Every book has its own page: its cover beside everything about it, with Read and Edit, and its series, more by the author and more like it below.":"每本书都有自己的页面：封面旁边是这本书的全部信息，以及“阅读”和“编辑”，下方是同一系列、同一作者的其他书和相似的书。",
 "A clearer Kobo window, with your books as covers and how full the Kobo is.":"更清晰的 Kobo 窗口：书以封面显示，还能看到 Kobo 的剩余空间。",
 "A faster library: when a book changes, only that book is drawn again.":"更快的书库：一本书有变化时，只重新绘制这一本。",
-"Fixed: on Linux, Storytime could freeze after you switched to another window.":"已修复：在 Linux 上切换到其他窗口后，Storytime 可能会卡住。"
+"Fixed: on Linux, Storytime could freeze after you switched to another window.":"已修复：在 Linux 上切换到其他窗口后，Storytime 可能会卡住。",
+// ── Kobo EPUBs
+"Send EPUBs as Kobo EPUBs":"以 Kobo EPUB 格式发送 EPUB",
+"Kobo EPUBs (KEPUB) turn pages faster and get page numbers in each chapter and reading stats on the Kobo. Nothing in the book changes, and books already on your Kobo stay as they are.":"Kobo EPUB（KEPUB）翻页更快，并且在 Kobo 上有每章的页码和阅读统计。书的内容不会有任何改变，已经在 Kobo 上的书保持原样。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",

@@ -732,7 +732,10 @@ strings:{
 "Every book has its own page: its cover beside everything about it, with Read and Edit, and its series, more by the author and more like it below.":"У каждой книги теперь своя страница: обложка рядом со всеми сведениями, кнопки «Читать» и «Изменить», а ниже серия, другие книги автора и похожие книги.",
 "A clearer Kobo window, with your books as covers and how full the Kobo is.":"Более понятное окно Kobo: книги показаны обложками, видно, насколько заполнен Kobo.",
 "A faster library: when a book changes, only that book is drawn again.":"Библиотека стала быстрее: когда меняется книга, перерисовывается только она.",
-"Fixed: on Linux, Storytime could freeze after you switched to another window.":"Исправлено: в Linux Storytime мог зависать после переключения на другое окно."
+"Fixed: on Linux, Storytime could freeze after you switched to another window.":"Исправлено: в Linux Storytime мог зависать после переключения на другое окно.",
+// ── Kobo EPUBs
+"Send EPUBs as Kobo EPUBs":"Отправлять EPUB как Kobo EPUB",
+"Kobo EPUBs (KEPUB) turn pages faster and get page numbers in each chapter and reading stats on the Kobo. Nothing in the book changes, and books already on your Kobo stay as they are.":"Kobo EPUB (KEPUB) быстрее перелистываются, а на Kobo у них есть номера страниц в каждой главе и статистика чтения. В самой книге ничего не меняется, а книги, которые уже есть на вашем Kobo, остаются как есть."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",

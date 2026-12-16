@@ -197,7 +197,7 @@ async def main(url, files):
         await ctx.route("**/*", route)
         pg = await ctx.new_page()
         errs = []
-        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.on("pageerror", lambda e: errs.append(str(e) + " @ " + (getattr(e, "stack", "") or "")[:600].replace("\n", " | ")))
         await pg.goto(url)
         await pg.wait_for_timeout(2500)
 

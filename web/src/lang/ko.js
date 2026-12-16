@@ -731,7 +731,10 @@ strings:{
 "Every book has its own page: its cover beside everything about it, with Read and Edit, and its series, more by the author and more like it below.":"책마다 자기 페이지가 생겼어요: 표지 옆에 책 정보와 읽기·편집 버튼, 아래에 시리즈, 같은 작가의 책, 비슷한 책이 나와요.",
 "A clearer Kobo window, with your books as covers and how full the Kobo is.":"더 보기 쉬운 Kobo 창: 책이 표지로 보이고 Kobo가 얼마나 찼는지 알 수 있어요.",
 "A faster library: when a book changes, only that book is drawn again.":"더 빨라진 서재: 책이 바뀌면 그 책만 다시 그려요.",
-"Fixed: on Linux, Storytime could freeze after you switched to another window.":"수정: Linux에서 다른 창으로 바꾼 뒤 Storytime이 멈출 수 있던 문제."
+"Fixed: on Linux, Storytime could freeze after you switched to another window.":"수정: Linux에서 다른 창으로 바꾼 뒤 Storytime이 멈출 수 있던 문제.",
+// ── Kobo EPUBs
+"Send EPUBs as Kobo EPUBs":"EPUB을 Kobo EPUB으로 보내기",
+"Kobo EPUBs (KEPUB) turn pages faster and get page numbers in each chapter and reading stats on the Kobo. Nothing in the book changes, and books already on your Kobo stay as they are.":"Kobo EPUB(KEPUB)은 페이지가 더 빨리 넘어가고, Kobo에서 장마다 페이지 번호와 읽기 통계가 나옵니다. 책 내용은 전혀 바뀌지 않으며, 이미 Kobo에 있는 책은 그대로 둡니다."
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",

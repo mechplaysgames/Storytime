@@ -189,3 +189,6 @@ a,button,summary,label,.gc,[role=button],[data-id]{-webkit-tap-highlight-color:t
 .kprow .serbar{max-width:200px;margin-top:6px}
 .koboend{margin-top:14px;gap:12px}.koboend #koboClose{margin-left:auto}
 @media(max-width:600px){.kobofree{width:100%}.kobogrid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px 8px}}
+
+.kobokep{display:flex;align-items:center;gap:.5em;margin:.6em 0 0;font-weight:600}
+.kobokep+.hint{margin:.15em 0 .4em 1.9em}

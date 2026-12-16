@@ -731,7 +731,10 @@ strings:{
 "Every book has its own page: its cover beside everything about it, with Read and Edit, and its series, more by the author and more like it below.":"本ごとに専用のページができました。表紙の横に本の情報、「読む」と「編集」、下にはシリーズ、同じ著者の本、似ている本が並びます。",
 "A clearer Kobo window, with your books as covers and how full the Kobo is.":"Koboの画面が見やすくなりました。本が表紙で並び、Koboの空き容量もわかります。",
 "A faster library: when a book changes, only that book is drawn again.":"ライブラリが速くなりました。本が変わったときは、その本だけを描き直します。",
-"Fixed: on Linux, Storytime could freeze after you switched to another window.":"修正：Linuxで別のウィンドウに切り替えたあと、Storytimeが固まることがありました。"
+"Fixed: on Linux, Storytime could freeze after you switched to another window.":"修正：Linuxで別のウィンドウに切り替えたあと、Storytimeが固まることがありました。",
+// ── Kobo EPUBs
+"Send EPUBs as Kobo EPUBs":"EPUB を Kobo EPUB として送る",
+"Kobo EPUBs (KEPUB) turn pages faster and get page numbers in each chapter and reading stats on the Kobo. Nothing in the book changes, and books already on your Kobo stay as they are.":"Kobo EPUB（KEPUB）はページめくりが速くなり、Kobo で章ごとのページ番号と読書の記録が使えます。本の中身は何も変わらず、すでに Kobo にある本はそのままです。"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",

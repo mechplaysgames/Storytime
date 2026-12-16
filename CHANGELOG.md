@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Books go to your Kobo as Kobo EPUBs.** EPUBs are now sent as KEPUBs, the Kobo's own kind of EPUB: the same book with its text marked out sentence by sentence, which the Kobo reads with its own faster engine, so pages turn quicker and you get page numbers in each chapter, reading stats and steadier highlights. Nothing in the book's words or pictures changes; fixed-layout books (picture books, comics as EPUB) and any book that can't be converted cleanly go as plain EPUBs, and a book already on your Kobo as a plain EPUB stays as it is so your place isn't lost. A switch in the Kobo window turns it off. Tried on 71 real EPUBs, including Calibre books whose chapters have unusual file names.
+- **Fixed: some EPUBs couldn't be tidied of OceanofPDF's name** when their zip listed folders as entries of their own; those entries are now left out (books don't need them).
+
 ## 2.5.1 (December 15, 2026)
 
 - **Fixed: the Linux desktop app could freeze after you alt-tabbed away from it** (on Wayland desktops such as KDE Plasma). Chromium's own Wayland drawing could stall while the window was in the background, and the page with it, often while covers were being worked out in the background. Storytime now runs through XWayland on Wayland desktops (set `STORYTIME_WAYLAND=1` to run on Wayland itself), works out cover pictures without the graphics card, keeps its timers running in the background, and if the page still doesn't answer when you come back to the window, it starts the page again by itself within a few seconds (nothing is lost) and notes it in `desktop.log`, along with any helper process that stops.

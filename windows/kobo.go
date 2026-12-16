@@ -5,6 +5,7 @@ package main
 // back from its own database, .kobo/KoboReader.sqlite.
 
 import (
+	"bytes"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
@@ -112,7 +113,7 @@ var bookExt = regexp.MustCompile(`(?i)(\.kepub)?\.(epub|cbz|cbr|cb7|pdf|txt)$`)
 
 // a file name that every Kobo (FAT32) and every computer accepts
 func koboFileName(name, kind string) string {
-	ext := map[string]string{"epub": ".epub", "cbz": ".cbz", "pdf": ".pdf", "txt": ".txt"}[kind]
+	ext := map[string]string{"epub": ".epub", "kepub": ".kepub.epub", "cbz": ".cbz", "pdf": ".pdf", "txt": ".txt"}[kind]
 	base := strings.TrimSpace(unsafeName.ReplaceAllString(name, " "))
 	base = bookExt.ReplaceAllString(base, "")
 	base = strings.Trim(strings.Join(strings.Fields(base), " "), ". ")
@@ -138,10 +139,11 @@ func readManifest(dev string) koboManifest {
 }
 
 type koboItem struct {
-	ID   string `json:"id"`   // the book
-	Blob string `json:"blob"` // its file
-	Name string `json:"name"` // what to call it ("Author - Title")
-	Kind string `json:"kind"` // epub, cbz, pdf, txt
+	ID    string `json:"id"`    // the book
+	Blob  string `json:"blob"`  // its file
+	Name  string `json:"name"`  // what to call it ("Author - Title")
+	Kind  string `json:"kind"`  // epub, cbz, pdf, txt
+	Kepub bool   `json:"kepub"` // send an EPUB as a Kobo EPUB
 }
 
 func koboSend(dev koboDev, items []koboItem) map[string]any {
@@ -157,14 +159,32 @@ func koboSend(dev koboDev, items []koboItem) map[string]any {
 			failed = append(failed, it.Name)
 			continue
 		}
-		name := koboFileName(it.Name, it.Kind)
+		src := filepath.Join(blobDir, it.Blob)
+		kind := it.Kind
+		var kep []byte
+		if kind == "epub" && it.Kepub {
+			// sent before as a plain EPUB: it stays, so the Kobo keeps your place in it
+			if old := onKobo(man, dir, it.ID, ".epub"); old != "" && !strings.HasSuffix(old, ".kepub.epub") {
+				already++
+				continue
+			}
+			if b, err := readBook(src); err == nil {
+				var buf bytes.Buffer
+				if kepubEPUB(b, &buf) == nil {
+					kep, kind = buf.Bytes(), "kepub"
+				}
+			}
+		}
+		name := koboFileName(it.Name, kind)
 		// a different book of the same name already there: this one gets a number
 		for n := 2; man[name] != "" && man[name] != it.ID && n < 100; n++ {
-			name = koboFileName(it.Name+" ("+strconv.Itoa(n)+")", it.Kind)
+			name = koboFileName(it.Name+" ("+strconv.Itoa(n)+")", kind)
 		}
-		src := filepath.Join(blobDir, it.Blob)
-		size, err := bookFileSize(src)
-		if err != nil {
+		var size int64
+		var err error
+		if kep != nil {
+			size = int64(len(kep))
+		} else if size, err = bookFileSize(src); err != nil {
 			failed = append(failed, it.Name)
 			continue
 		}
@@ -174,7 +194,12 @@ func koboSend(dev koboDev, items []koboItem) map[string]any {
 			man[name] = it.ID
 			continue
 		}
-		if err := sendBookFile(src, dst); err != nil {
+		if kep != nil {
+			err = writeSafe(bytes.NewReader(kep), dst)
+		} else {
+			err = sendBookFile(src, dst)
+		}
+		if err != nil {
 			failed = append(failed, it.Name)
 			continue
 		}
@@ -186,6 +211,32 @@ func koboSend(dev koboDev, items []koboItem) map[string]any {
 	}
 	free, _ := diskFree(dev.Path)
 	return map[string]any{"sent": sent, "already": already, "failed": failed, "free": free}
+}
+
+// the file a book was sent as before, if it's still on the Kobo
+func onKobo(man koboManifest, dir, id, suffix string) string {
+	for name, bid := range man {
+		if bid == id && strings.HasSuffix(name, suffix) {
+			if _, err := os.Stat(filepath.Join(dir, name)); err == nil {
+				return name
+			}
+		}
+	}
+	return ""
+}
+
+// the whole book, for books small enough to rework in memory
+func readBook(src string) ([]byte, error) {
+	r, err := openBookFile(src)
+	if err != nil {
+		return nil, err
+	}
+	defer r.Close()
+	b, err := io.ReadAll(io.LimitReader(r, 300<<20+1))
+	if err == nil && len(b) > 300<<20 {
+		return nil, errNoKepub
+	}
+	return b, err
 }
 
 // A book file as it's kept: EPUBs added outside the desktop apps are stored as text (a line saying so, then
