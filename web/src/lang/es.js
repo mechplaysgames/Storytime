@@ -831,7 +831,11 @@ strings:{
 // ── 2.7.0, series look-ups
 "Look again online":"Buscar otra vez en internet",
 "Not in library":"No está en la biblioteca",
-"Couldn’t find more of this series online. You can add the others yourself.":"No se encontró nada más de esta serie en internet. Puedes añadir los demás tú mismo."
+"Couldn’t find more of this series online. You can add the others yourself.":"No se encontró nada más de esta serie en internet. Puedes añadir los demás tú mismo.",
+// ── 2.7.0, what's new
+"Discover is now one page built from your own library: the next book in your series, new books by your authors, and more by the ones you love.":"Descubrir es ahora una sola página hecha con tu biblioteca: el siguiente libro de tus series, libros nuevos de tus autores y más de los que te encantan.",
+"Each suggestion says why it’s there, and “Not for me” hides it.":"Cada sugerencia dice por qué está ahí, y «No es para mí» la oculta.",
+"The Popular lists and the New releases page are gone. The authors you follow stay followed.":"Las listas de Populares y la página Novedades ya no están. Sigues siguiendo a tus autores."
 },
 patterns:{
 "{n}nd read":"{}.ª lectura","{n}rd read":"{}.ª lectura","{n}th read":"{}.ª lectura","{n}st read":"{}.ª lectura","right on pace · {n} to go":"justo a tiempo · faltan {}","{n} short":"faltaron {}","Reading goal for {n}:":"Objetivo de lectura para {}:","Books to read in {n}":"Libros para leer en {}",

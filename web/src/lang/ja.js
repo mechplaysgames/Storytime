@@ -833,7 +833,11 @@ strings:{
 // ── 2.7.0, series look-ups
 "Look again online":"もう一度オンラインで調べる",
 "Not in library":"ライブラリにありません",
-"Couldn’t find more of this series online. You can add the others yourself.":"このシリーズのほかの本はオンラインで見つかりませんでした。残りは自分で追加できます。"
+"Couldn’t find more of this series online. You can add the others yourself.":"このシリーズのほかの本はオンラインで見つかりませんでした。残りは自分で追加できます。",
+// ── 2.7.0, what's new
+"Discover is now one page built from your own library: the next book in your series, new books by your authors, and more by the ones you love.":"「見つける」が、あなたのライブラリから作る1ページになりました。シリーズの次の本、著者の新しい本、好きな著者のほかの本が並びます。",
+"Each suggestion says why it’s there, and “Not for me” hides it.":"おすすめには理由が表示され、「興味なし」で非表示にできます。",
+"The Popular lists and the New releases page are gone. The authors you follow stay followed.":"人気リストと新刊ページはなくなりました。フォロー中の著者はそのままです。"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",

@@ -105,6 +105,16 @@
   </keywords>
 
   <releases>
+    <release version="2.7.0" date="2026-12-22">
+      <description>
+        <p>Discover, built from your own library.</p>
+        <ul>
+          <li>One page with the next book in your series, new and announced books by your authors, and more by the ones you rated highly</li>
+          <li>Each suggestion says why it's there, and can be hidden with Not for me</li>
+          <li>The Popular lists and the New releases page are gone; authors you follow stay followed</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.6.1" date="2026-12-22">
       <description>
         <p>Full screen in the reader shows only the page.</p>

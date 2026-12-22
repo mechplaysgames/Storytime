@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.7.0 (not released yet)
+## 2.7.0 (December 22, 2026)
 
 - **Discover is one page, built from your own library.** It shows the next book in each series you've started, new and announced books by authors you follow or have enjoyed, and the most-read books you don't have yet by authors you gave four stars or more. Each one says why it's there, and **Not for me** hides it (with Undo). Inside Claude, Claude's picks are on the same page.
 - **New editions aren't shown as new books.** Reissues, box sets, samplers and untitled placeholders are left out of the new books.

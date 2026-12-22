@@ -833,7 +833,11 @@ strings:{
 // ── 2.7.0, series look-ups
 "Look again online":"再次联网查找",
 "Not in library":"不在书库中",
-"Couldn’t find more of this series online. You can add the others yourself.":"没有在网上找到这个系列的更多书。你可以自己添加其他的。"
+"Couldn’t find more of this series online. You can add the others yourself.":"没有在网上找到这个系列的更多书。你可以自己添加其他的。",
+// ── 2.7.0, what's new
+"Discover is now one page built from your own library: the next book in your series, new books by your authors, and more by the ones you love.":"“发现”现在是根据你的书库生成的一个页面：系列的下一本、你的作者的新书，以及你喜爱的作者的更多作品。",
+"Each suggestion says why it’s there, and “Not for me” hides it.":"每条推荐都会说明理由，点“不适合我”即可隐藏。",
+"The Popular lists and the New releases page are gone. The authors you follow stay followed.":"热门列表和新书页面已移除。你关注的作者保持不变。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",

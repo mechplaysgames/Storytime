@@ -834,7 +834,11 @@ strings:{
 // ── 2.7.0, series look-ups
 "Look again online":"Поискать в интернете ещё раз",
 "Not in library":"Нет в библиотеке",
-"Couldn’t find more of this series online. You can add the others yourself.":"Других книг этой серии в интернете не нашлось. Их можно добавить самостоятельно."
+"Couldn’t find more of this series online. You can add the others yourself.":"Других книг этой серии в интернете не нашлось. Их можно добавить самостоятельно.",
+// ── 2.7.0, what's new
+"Discover is now one page built from your own library: the next book in your series, new books by your authors, and more by the ones you love.":"«Обзор» теперь одна страница на основе вашей библиотеки: следующая книга в ваших сериях, новое у ваших авторов и ещё у любимых.",
+"Each suggestion says why it’s there, and “Not for me” hides it.":"У каждого совета указана причина, а «Не для меня» его скрывает.",
+"The Popular lists and the New releases page are gone. The authors you follow stay followed.":"Списков популярного и страницы «Новинки» больше нет. Подписки на авторов сохранились."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",

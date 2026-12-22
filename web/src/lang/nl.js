@@ -833,7 +833,11 @@ strings:{
 // ── 2.7.0, series look-ups
 "Look again online":"Opnieuw online zoeken",
 "Not in library":"Niet in de bibliotheek",
-"Couldn’t find more of this series online. You can add the others yourself.":"Online is niets meer van deze serie gevonden. Je kunt de andere zelf toevoegen."
+"Couldn’t find more of this series online. You can add the others yourself.":"Online is niets meer van deze serie gevonden. Je kunt de andere zelf toevoegen.",
+// ── 2.7.0, what's new
+"Discover is now one page built from your own library: the next book in your series, new books by your authors, and more by the ones you love.":"Ontdekken is nu één pagina uit je eigen bibliotheek: het volgende boek in je series, nieuwe boeken van jouw auteurs en meer van je favorieten.",
+"Each suggestion says why it’s there, and “Not for me” hides it.":"Elke suggestie zegt waarom die er staat, en “Niets voor mij” verbergt hem.",
+"The Popular lists and the New releases page are gone. The authors you follow stay followed.":"De lijsten onder Populair en de pagina Nieuw verschenen zijn weg. De auteurs die je volgt, blijf je volgen."
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",

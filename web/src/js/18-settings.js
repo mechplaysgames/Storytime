@@ -58,7 +58,7 @@ async function restoreBackup(text){
 }
 
 /* ---------- version ---------- */
-const APP_VERSION='2.6.1';
+const APP_VERSION='2.7.0';
 $('appVer').textContent=APP_VERSION;
 const REPO='mechplaysgames/Storytime';
 const PLATFORM=(()=>{const u=navigator.userAgent;
@@ -136,10 +136,10 @@ if(window.__STORYTIME_STANDALONE){
 
 // "What's new": shown once, the first time a newer version opens (not on a first install or in the demo),
 // and any time from More → What's new. Keep only the newest version's notes here; the CHANGELOG has the rest.
-const NEWS={v:'2.6.1',items:[
- 'Full screen in the reader shows only the page. Tap the middle, or move the mouse to an edge, to bring back the bars.',
- 'Phones have the full screen button too.',
- 'Fixed: messages with an Undo button didn’t show in full screen.'
+const NEWS={v:'2.7.0',items:[
+ 'Discover is now one page built from your own library: the next book in your series, new books by your authors, and more by the ones you love.',
+ 'Each suggestion says why it’s there, and “Not for me” hides it.',
+ 'The Popular lists and the New releases page are gone. The authors you follow stay followed.'
 ]};
 function newsShow(){$('moreMenu').open=false;$('newsSubH').textContent='Storytime '+NEWS.v;
  $('newsList').innerHTML=NEWS.items.map(t=>`<li>${esc(t)}</li>`).join('');$('newsDlg').classList.add('on')}

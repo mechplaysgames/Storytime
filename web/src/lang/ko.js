@@ -833,7 +833,11 @@ strings:{
 // ── 2.7.0, series look-ups
 "Look again online":"온라인에서 다시 찾기",
 "Not in library":"서재에 없음",
-"Couldn’t find more of this series online. You can add the others yourself.":"온라인에서 이 시리즈의 다른 책을 찾지 못했어요. 나머지는 직접 추가할 수 있어요."
+"Couldn’t find more of this series online. You can add the others yourself.":"온라인에서 이 시리즈의 다른 책을 찾지 못했어요. 나머지는 직접 추가할 수 있어요.",
+// ── 2.7.0, what's new
+"Discover is now one page built from your own library: the next book in your series, new books by your authors, and more by the ones you love.":"둘러보기가 내 서재로 만든 한 페이지가 됐어요. 시리즈의 다음 책, 내 작가들의 새 책, 좋아하는 작가의 다른 책을 보여줘요.",
+"Each suggestion says why it’s there, and “Not for me” hides it.":"추천마다 이유가 나오고, “관심 없음”을 누르면 숨겨져요.",
+"The Popular lists and the New releases page are gone. The authors you follow stay followed.":"인기 목록과 신간 페이지는 없어졌어요. 팔로우하는 작가는 그대로예요."
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",
