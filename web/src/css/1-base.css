@@ -297,9 +297,7 @@ td .bar{margin-top:6px;max-width:140px;height:5px}
 .ec .mt{font-size:13px;color:var(--mut)}
 .ec .fav{position:absolute;top:8px;right:10px;color:var(--acc);font-size:15px}
 .ec .folpill{position:absolute;bottom:8px;right:10px;font:600 11px/1.7 "Inter Tight",sans-serif;padding:0 8px;border-radius:99px;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
-.folmark{color:var(--acc);font-weight:600}
 #entFol[aria-pressed=true]{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
-.nfol{border:1px dashed var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
 .ec .strip{display:flex;gap:3px;margin-top:8px}.ec .strip .cv{width:22px}.ec .strip .cv .ct,.ec .strip .cv .ca{display:none}
 .av{width:56px;height:56px;border-radius:50%;background:var(--c,#4a3122);color:#fff;display:grid;place-items:center;font:20px/1 "Young Serif","Literata",serif;overflow:hidden;flex:none;position:relative}
 .av.pub{border-radius:12px}
@@ -446,13 +444,6 @@ td .bar{margin-top:6px;max-width:140px;height:5px}
 .desk-mac header.band{padding-top:max(48px,clamp(24px,4vw,56px))}
 .desk-mac .modal{padding-top:max(4vh,46px)}
 /* discover */
-.dlists{margin:4px 0 14px;flex-wrap:wrap}
-.dlists button{all:unset;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 13px;border-radius:99px;border:1px solid var(--line);font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
-.dlists button span{font-size:11.5px;font-weight:700;color:var(--mut)}
-.dlists button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.dlists button[aria-selected=true] span{color:var(--bg);opacity:.9}
-.dlists button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.dlists .live{margin:0;padding:1px 6px;font-size:10.5px}
-.disctools{grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr))}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,142px),1fr));gap:22px 18px}
 .dc{display:grid;gap:4px;align-content:start;min-width:0;position:relative}
 .dcv{all:unset;position:relative;display:block;border-radius:3px}
@@ -467,7 +458,7 @@ td .bar{margin-top:6px;max-width:140px;height:5px}
 .dc .own{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:2px}.dc .own .pill{font-size:11.5px}
 .dc select{font-size:13.5px;min-height:36px;padding:4px 8px;margin-top:4px}
 .dempty{padding:28px;border:1px dashed var(--line);border-radius:14px;color:var(--mut)}
-@media(max-width:600px){.dgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.disctools{grid-template-columns:minmax(0,1fr)}.dlists{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}}
+@media(max-width:600px){.dgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}}
 /* import covers */
 .covcard{width:min(780px,100%)}
 .covdrop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:110px;margin:12px 0 6px;border:2px dashed var(--line);border-radius:14px;color:var(--mut);cursor:pointer;text-align:center;padding:14px}
@@ -493,12 +484,6 @@ td .bar{margin-top:6px;max-width:140px;height:5px}
 .dlman a{color:var(--acc);font-weight:600;font-size:13.5px;text-decoration:none;margin-left:10px}.dlman a:hover{text-decoration:underline}
 .dlnote{padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin:8px 0 12px;font-size:14.5px}
 /* recommendations */
-.recbasis{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:8px}
-.recbasis .lbl{font-size:13.5px;color:var(--mut);flex-basis:100%}
-.recbasis .rb{display:flex;align-items:center;gap:8px;font-size:13.5px;max-width:230px}
-.recbasis .rb .cv{width:30px}.recbasis .rb .cv .ct,.recbasis .rb .cv .ca{display:none}
-.recbasis .rb b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.recbasis .taste{flex-basis:100%;font-size:14px}
 .rech{font:22px/1.2 "Young Serif","Literata",serif;margin:26px 0 2px}
 .recgrid{margin-top:12px}
 .dc .because{display:inline-block;font-size:12px;font-weight:600;color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent);border-radius:10px;padding:3px 9px;margin-top:2px;max-width:100%;line-height:1.35;white-space:normal;justify-self:start}
@@ -634,7 +619,7 @@ button.danger{color:var(--acc)}
 .kidsbook:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
 /* a kids' profile: reading, not running the library */
 .kidmode #addBtn,.kidmode #moreMenu .mgrp:has(#scanBtn),.kidmode #moreMenu .mgrp:has(#dupBtn),.kidmode #moreMenu .mgrp:has(#bakBtn),.kidmode #renameBtn,
-.kidmode #updBtn,.kidmode #cdbMenu,.kidmode #installMi,.kidmode .quick,.kidmode #navDisc,.kidmode #navNew,.kidmode #navRec{display:none!important}
+.kidmode #updBtn,.kidmode #cdbMenu,.kidmode #installMi,.kidmode .quick,.kidmode #navDiscG{display:none!important}
 .kidmode #appName{pointer-events:none}
 @media (max-width:560px){.whoname{display:none}.whobtn{padding:4px}.pplgrid{grid-template-columns:1fr}}
 /* away from home */

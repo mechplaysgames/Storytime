@@ -25,7 +25,7 @@ fi
 
 echo "== joining web/src into web/index.html"
 python3 tools/join.py
-python3 tools/make_blank.py web/index.html web/curated.json web/blank.html
+python3 tools/make_blank.py web/index.html web/blank.html
 # a stray replacement character or byte-order mark means a file was mangled on the way in
 python3 - <<'EOF'
 for f in ('web/index.html', 'web/blank.html'):

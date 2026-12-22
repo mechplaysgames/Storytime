@@ -78,7 +78,7 @@ async def audit(url, theme):
         def merge(name, r):
             for k, v in r.items():
                 for x in v: report.setdefault(k, {}).setdefault(x, name)
-        for h in ['library', 'calendar', 'for-you', 'discover', 'new-releases', 'authors', 'publishers', 'years', 'top-5']:
+        for h in ['library', 'calendar', 'discover', 'authors', 'publishers', 'years', 'top-5']:
             await js(f"location.hash='#{h}'"); await w(900); merge(h, await js(AUDIT))
         await js("location.hash='#library'"); await w(500)
         for bv in ['grid', 'shelf', 'list']:

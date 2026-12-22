@@ -140,16 +140,39 @@ test('openZip rejects something that is not a zip', () => {
   assert.throws(() => openZip(new ArrayBuffer(100)), /not a zip/);
 });
 
-test('Discover lists are well formed', () => {
-  const lists = JSON.parse(readFileSync(new URL('../web/curated.json', import.meta.url), 'utf8'));
-  for (const [id, l] of Object.entries(lists)) {
-    assert.ok(l.name && Array.isArray(l.books) && l.books.length >= 10, id);
-    const titles = new Set();
-    for (const b of l.books) {
-      assert.ok(b.t && b.a && Number.isInteger(b.y) && b.y <= new Date().getFullYear(), `${id}: ${b.t}`);
-      assert.ok(!titles.has(b.t), `${id}: ${b.t} twice`); titles.add(b.t);
-    }
-  }
+// ---- Discover: reading Open Library's answer ----
+const disc = load(slice('const RT_LOVE=', 'async function patientGet(') + slice('const DISC_MON=', '/* ---- who and what to look up'),
+  ['olDate', 'discBase', 'discNew', 'discBest', 'discSoon'],
+  `const DISC_DAY=864e5,JUNK=/\\b(study guide|summary of)\\b/i,strip=s=>String(s||'').trim(),yr=v=>parseInt(v,10)||null,num=v=>Number(v)||0,isbnOK=x=>x,canonGenre=()=>'',
+   entKey=s=>String(s).toLowerCase(),normT=s=>String(s||'').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu,' ').trim(),
+   ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');`);
+
+test('Discover: Open Library dates keep only what they say', () => {
+  assert.equal(disc.olDate('Nov 18, 2026'), '2026-11-18');
+  assert.equal(disc.olDate('November 2026'), '2026-11');
+  assert.equal(disc.olDate('18 November 2026'), '2026-11-18');
+  assert.equal(disc.olDate('2026-11-18'), '2026-11-18');
+  assert.equal(disc.olDate('2026'), '2026');
+  assert.equal(disc.olDate('Fall list'), '');
+  assert.equal(disc.discSoon('2027', '2026-12-22'), true);
+  assert.equal(disc.discSoon('2026-12', '2026-12-22'), false);
+  assert.equal(disc.discSoon('2026-12-23', '2026-12-22'), true);
+});
+
+test('Discover: new books only, without reissues, sets, placeholders or other people', () => {
+  const now = new Date('2026-12-22T12:00'), d = (title, first_publish_year, publish_date, author_name = ['Ann Lee']) => ({ title, first_publish_year, publish_date, author_name });
+  const got = disc.discNew([
+    d('Fresh Book', 2026, ['Oct 6, 2026']), d('Fresh Book: A Novel', 2026, ['2026', 'Oct 13, 2026']), d('Announced', 2027, ['Mar 2, 2027']), d('Some Day', 2027, ['2027']),
+    d('Old Favourite', 2019, ['2019', 'May 5, 2026']), d('Reissue (Deluxe)', 2026, ['May 5, 2026']), d('Reissue', 2012, ['2012']), d('Known Old', 2026, ['Jun 1, 2026']),
+    d('Fresh Series, 3 Books Collection Set', 2026, ['Jun 1, 2026']), d('Untitled Ann Lee', 2027, ['Jan 5, 2027']), d('Summary of Fresh Book', 2026, ['Nov 1, 2026']),
+    d('Not Hers', 2026, ['Nov 1, 2026'], ['Bo Ray']), d('Far Off', 2031, ['Jan 1, 2031']),
+  ], 'Ann Lee', now, new Map([['known old', 2001]]));
+  assert.deepEqual(got.map(b => [b.t, b.d]), [['Announced', '2027-03-02'], ['Some Day', '2027'], ['Fresh Book', '2026-10-06']]);
+});
+
+test('Discover: best-known books keep their order, each once', () => {
+  const d = title => ({ title, author_name: ['Ann Lee'], first_publish_year: 2001 });
+  assert.deepEqual(disc.discBest([d('Two'), d('One'), d('Two (Anniversary)'), d('Ann Lee Box Set'), d('One / Two / Three'), d('Saga #3'), { ...d('A Story'), number_of_pages_median: 12 }], 'Ann Lee').map(b => b.t), ['Two', 'One']);
 });
 
 // ---- importing Goodreads and StoryGraph exports ----
@@ -310,7 +333,7 @@ test('genres are simplified onto the fixed list', () => {
   assert.equal(genreInText('No clues here at all.'), '');
 });
 
-test('new releases: fantasy with a love story at its heart is Romantasy', () => {
+test('Discover: fantasy with a love story at its heart is Romantasy', () => {
   const { newGenre } = load(slice('const RT_LOVE=', 'async function patientGet('), ['newGenre']);
   const cases = [
     ['Fantasy', 'Fiction / Fantasy / Romance', 'The fae court awaits', 'Romantasy'],

@@ -2,7 +2,7 @@
 const BLOB_RE=/^[\w-]{8,64}$/;
 async function makeBackup(withImg){
  const o={app:'storytime',v:1,at:new Date().toISOString(),books:Object.fromEntries(books),authors:Object.fromEntries(ENT.authors.map),publishers:Object.fromEntries(ENT.publishers.map),
-  covers:Object.fromEntries(COVERS),popular:Object.fromEntries([...POP].filter(([k])=>!/^curated-/.test(k))),meta:{top5:top,goals,recs,look:{look,mode},reader:RS,name:appName},blobs:{}};
+  covers:Object.fromEntries(COVERS),meta:{top5:top,goals,recs,look:{look,mode},reader:RS,name:appName},blobs:{}};
  if(withImg){const ids=new Set();for(const b of books.values())if(b.cover&&BLOB_RE.test(b.cover))ids.add(b.cover);
   for(const c of COVERS.values())if(c.asset&&BLOB_RE.test(c.asset))ids.add(c.asset);
   for(const k of ['authors','publishers'])for(const r of ENT[k].map.values())if(r.photo&&BLOB_RE.test(r.photo))ids.add(r.photo);
@@ -45,7 +45,6 @@ async function restoreBackup(text){
   for(const [id,b] of Object.entries(o.books))jobs.push(()=>put(id,clean({...fix(b),meta:b.meta||'done',gq:b.gq||(b.genre?0:1)})));
   for(const k of ['authors','publishers'])for(const [id,r] of Object.entries(o[k]||{}))jobs.push(()=>entPut(k,id,cleanEnt(k,fix(r))));
   for(const [id,c] of Object.entries(o.covers||{}))jobs.push(()=>coverPut(id,fix(c)));
-  for(const [id,d] of Object.entries(o.popular||{}))jobs.push(()=>popPut(id,d));
   const m=o.meta||{};
   if(m.top5)jobs.push(async()=>{setTop(m.top5);if(topRef)await topRef.set(top);else{try{localStorage.setItem(TOPKEY,JSON.stringify(top))}catch(e){}}});
   if(m.goals)jobs.push(async()=>{goals=m.goals;if(goalsRef)await goalsRef.set(goals)});

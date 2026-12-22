@@ -4,7 +4,7 @@
 Opens the live demo (built by tools/make_site.py) in Chrome, in English, and visits every page,
 view, filter, menu item and dialog it can reach, collecting each piece of text on screen and in
 placeholders, tooltips and labels. Book titles, authors and descriptions from the demo's sample
-library and the curated book lists are left out. Then each language in web/src/lang/ must turn
+library is left out. Then each language in web/src/lang/ must turn
 every remaining piece into its own words (an exact entry or a pattern); the ones it can't are
 listed, and the script fails.
 
@@ -75,7 +75,7 @@ async def crawl(url):
         w = pg.wait_for_timeout
         js = pg.evaluate
         await js(COLLECT)
-        for h in ['library', 'calendar', 'for-you', 'discover', 'new-releases', 'authors', 'publishers', 'years', 'top-5', 'series',
+        for h in ['library', 'calendar', 'discover', 'authors', 'publishers', 'years', 'top-5', 'series',
                   'reading', 'tbr', 'interested', 'read', 'unread', 'wishlist', 'lent', 'dnf']:
             await js(f"location.hash='#{h}'"); await w(700)
         await js("location.hash='#library'"); await w(500)
@@ -97,8 +97,6 @@ async def crawl(url):
         await js("location.hash='#years'"); await w(700)
         await js("document.getElementById('yShare')?.click()"); await w(1200); await pg.keyboard.press('Escape')
         await js("location.hash='#discover'"); await w(700)
-        for i in range(await js("document.querySelectorAll('#discover [data-list], .dlist [data-l], [data-cur]').length")):
-            await js(f"document.querySelectorAll('#discover [data-list], .dlist [data-l], [data-cur]')[{i}]?.click()"); await w(300)
         await js(COLLECT)
         seen = await js("[...window.__seen]")
         await br.close()
@@ -106,7 +104,7 @@ async def crawl(url):
 
 
 def content(site):
-    """Book data that isn't the app's own words: the demo's sample library and the curated lists."""
+    """Book data that isn't the app's own words: the demo's sample library."""
     vals = set()
     def rec(o):
         if isinstance(o, str):
@@ -116,8 +114,6 @@ def content(site):
     seed = subprocess.run(['node', '-e', "global.window={};require(process.argv[1]);console.log(JSON.stringify(window.STORYTIME_DEMO_SEED()))",
                            os.path.join(ROOT, 'site', 'demo', 'seed.js')], capture_output=True, text=True, check=True).stdout
     rec(json.loads(seed))
-    with open(os.path.join(ROOT, 'web', 'curated.json'), encoding='utf-8') as f:
-        rec(json.load(f))
     return vals
 
 

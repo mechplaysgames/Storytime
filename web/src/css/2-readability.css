@@ -19,10 +19,7 @@ button.sm,.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
 .mi.mchk{grid-template-columns:auto 1fr;align-items:start;gap:10px}.mi.mchk span{display:grid}
 .mi.mchk input{all:revert;width:18px;height:18px;margin:2px 0 0;accent-color:var(--acc);cursor:pointer}a.mi{color:inherit;text-decoration:none}
 .mi.msel select{all:revert;margin-top:4px;font:inherit;font-size:13px;max-width:100%}
-.dpager{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:22px}
-.dpager button{min-width:40px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
-.dpager button[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.dpager button:disabled{opacity:.4;cursor:default}
-.dpager .gap{color:var(--mut);padding:0 2px}.dc .rk.soon{width:auto;padding:0 8px;font-size:11px;background:var(--acc);color:var(--accInk)}.dpager .hint{margin-left:auto}
+.dc .rk.soon{width:auto;padding:0 8px;font-size:11px;background:var(--acc);color:var(--accInk)}
 .rdates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}.rdates .hint{grid-column:1/-1;margin:0}.rdates .hint.err{color:var(--acc)}
 @media(max-width:520px){.rdates{grid-template-columns:minmax(0,1fr)}}
 .cvpick{max-width:880px;width:min(880px,94vw)}

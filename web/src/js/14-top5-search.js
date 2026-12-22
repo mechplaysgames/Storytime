@@ -91,7 +91,7 @@ function libPanels(){
  $('serBand').classList.toggle('offpage',!(on&&t==='series'));
  document.querySelector('main.bookspg').classList.toggle('offpage',!on||t==='tbr'||t==='interested'||t==='series'||rd);
 }
-const NAV_GROUPS=[['navDiscG','gsubDisc',['rec','discover','new']],['navStatsG','gsubStats',['cal','years','top','authors','publishers']]],navLast={};
+const NAV_GROUPS=[['navStatsG','gsubStats',['cal','years','top','authors','publishers']]],navLast={};
 // each page you go to remembers the one you came from (kept with the browser's own history, so it's still right
 // after Back, Forward or a reload); true when it's a page newly gone to, not one gone back to
 let lastHash=null;
@@ -104,7 +104,7 @@ function route(){
  const h=location.hash,t=h.slice(1),hk=HASH_KIND[t];
  // Books, Comics and Audiobooks: the Library page for that kind
  const kindMoved=hk?setKind(hk):t==='library'?setKind('book'):false;
- const view=/^#book\//.test(h)?'book':hk?'books':h==='#for-you'?'rec':h==='#discover'?'discover':h==='#new-releases'?'new':h==='#top-5'?'top':h==='#years'?'years':h==='#authors'?'authors':h==='#publishers'?'publishers':h==='#calendar'?'cal':'books';
+ const view=/^#book\//.test(h)?'book':hk?'books':!whoKid()&&['#discover','#for-you','#new-releases'].includes(h)?'discover':h==='#top-5'?'top':h==='#years'?'years':h==='#authors'?'authors':h==='#publishers'?'publishers':h==='#calendar'?'cal':'books';
  curView=view; // set first: the panels drawn below depend on which page is showing
  // the Library page is home; #reading, #tbr and the other tabs open it on that tab
  if(view==='books'){const nt=LTABS.some(x=>x[0]===t)?t:'library';if(nt!==libTab||!route.done){libTab=nt;route.done=true;applyLibTab()}else if(kindMoved)applyLibTab()}
@@ -115,11 +115,11 @@ function route(){
  // a book's own page
  {const was=!$('bookPage').hidden;$('bookPage').hidden=view!=='book';if(view==='book'){if(!was)bookTitle=document.title;renderBookPage()}else if(was&&bookTitle){document.title=bookTitle;bookTitle=''}}
  if(view==='cal')renderCal();
- $('topPage').hidden=view!=='top';$('discPage').hidden=view!=='discover';$('newPage').hidden=view!=='new';if(view==='new')renderNew();$('recPage').hidden=view!=='rec';if(view==='rec')renderRecs();if(view==='discover')renderDiscover();$('yrPage').hidden=view!=='years';if(view==='years')renderYears();$('entPage').hidden=view!=='authors'&&view!=='publishers';
+ $('topPage').hidden=view!=='top';$('discPage').hidden=view!=='discover';if(view==='discover')renderDiscover();$('yrPage').hidden=view!=='years';if(view==='years')renderYears();$('entPage').hidden=view!=='authors'&&view!=='publishers';
  $('navLib').setAttribute('href',!kindOn&&libTab&&libTab!=='library'?'#'+libTab:'#library');
  renderKinds();
- [['navCal','cal'],['navRec','rec'],['navDisc','discover'],['navNew','new'],['navAuth','authors'],['navPub','publishers'],['navYears','years'],['navTop','top']].forEach(([id,v])=>$(id).setAttribute('aria-current',v===view?'page':'false'));
- // the pages are in groups: Discover (For you, Popular, New releases) and Stats (Calendar, Years, Top 5, Authors,
+ [['navCal','cal'],['navDiscG','discover'],['navAuth','authors'],['navPub','publishers'],['navYears','years'],['navTop','top']].forEach(([id,v])=>$(id).setAttribute('aria-current',v===view?'page':'false'));
+ // some pages are in a group: Stats (Calendar, Years, Top 5, Authors,
  // Publishers); a group's tab opens the page last seen in it, and its pages show as a second row of tabs
  for(const [g,sub,views] of NAV_GROUPS){const on=views.includes(view);$(sub).hidden=!on;$(g).setAttribute('aria-current',on?'page':'false');
   if(on){navLast[g]=h;$(g).setAttribute('href',h)}}

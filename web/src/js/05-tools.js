@@ -167,7 +167,7 @@ document.addEventListener('keydown',e=>{
  const a=document.activeElement,typing=/INPUT|TEXTAREA|SELECT/.test(a?.tagName||'')||a?.isContentEditable;
  if(typing||document.querySelector('.modal.on')||!$('reader').hidden||$('moreMenu').open)return;
  const k=e.key;
- if(kGo&&Date.now()-kGo<1500){kGo=0;const to={l:'#library',c:'#calendar',n:'#new-releases',y:'#years',a:'#authors',d:'#discover',f:'#for-you',p:'#publishers'}[k.toLowerCase()];if(to){e.preventDefault();location.hash=to}return}
+ if(kGo&&Date.now()-kGo<1500){kGo=0;const to={l:'#library',c:'#calendar',y:'#years',a:'#authors',d:'#discover',p:'#publishers'}[k.toLowerCase()];if(to){e.preventDefault();location.hash=to}return}
  if(k==='g'){kGo=Date.now();return}
  if(k==='?'){e.preventDefault();$('keys').classList.add('on');return}
  if(k==='n'&&canEdit){e.preventDefault();openBook();return}

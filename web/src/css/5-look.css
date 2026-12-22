@@ -142,7 +142,7 @@ main.bookspg{padding-top:4px}
 /* (not the header or the books, which can be thousands long, and nothing kept once it's done: a kept animation
    would trap the More menu under the list's toolbar) */
 @media(prefers-reduced-motion:no-preference){
- .recpage:not([hidden]),.discpage:not([hidden]),#yrPage:not([hidden]),#topPage:not([hidden]),#entPage:not([hidden]){animation:stFade .2s ease backwards}
+ .discpage:not([hidden]),#yrPage:not([hidden]),#topPage:not([hidden]),#entPage:not([hidden]){animation:stFade .2s ease backwards}
  @keyframes stFade{from{opacity:0}to{opacity:1}}
 }
 

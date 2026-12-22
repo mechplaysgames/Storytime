@@ -299,7 +299,6 @@ function drawPanels(){
  if(!$('topPage').hidden)pt('renderTop',()=>renderTop());
  if(!$('yrPage').hidden)pt('renderYears',()=>renderYears());
  pt('renderDiscover',()=>renderDiscover());
- pt('renderRecs',()=>renderRecs());
  pt('renderEntAll',()=>renderEntAll());
  pt('renderCal',()=>renderCal());
  if(curView==='book')pt('renderBookPage',()=>renderBookPage());

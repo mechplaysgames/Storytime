@@ -60,7 +60,8 @@ Each download's SHA-256 checksum is in `SHA256SUMS.txt` on the release page.
 - **Authors and publishers.** Author pages show bibliographies and details filled in automatically. Search for any author, even one you don't own yet, to see what they've written. "King, Stephen" and "Stephen King" are understood as the same author.
 - **Adding books:** type them in, drop in ebook files, paste a list, or search online. Details, genres and covers are filled in for you, and **Find covers** lets you pick from several cover options.
 - **Bring your library from Goodreads, StoryGraph, Calibre or other apps:** choose your export under **More → Import a list**. Shelves, ratings, reviews and reading dates come across. (Goodreads: My Books → Import and export → Export library. StoryGraph: Manage account → Export StoryGraph library. Calibre: Convert books → Create a catalog for the books in your calibre library → CSV. Exports from other apps, such as Pagebound, work too when they're CSV files.)
-- **Discover lists**, recommendations, and a cover library.
+- **Discover:** what to read next, worked out from your own library: the next book in each series you've started, new and announced books by authors you follow or have enjoyed, and more by the ones you rated highest, each saying why it's there.
+- **A cover library** that keeps one cover per book for the whole app.
 - **Reading timer, challenges, moods and pace:** time your reading sessions and see your speed, set challenges like "5 classics this year", and describe books by mood.
 - **Tidy up:** find and merge duplicates, change many books at once, and print a list of any shelf.
 - **Keyboard shortcuts** for everything common (press ?).
@@ -79,7 +80,6 @@ Each download's SHA-256 checksum is in `SHA256SUMS.txt` on the release page.
 - **Lending:** note who has a book and when it's due back; overdue loans are flagged.
 - **Reading goals and rereads:** set a yearly goal and see your pace on the Library page; log rereads with their own dates; note why you stopped a book you didn't finish.
 - **Series:** see each series in order, what to read next and which books you're missing, and find the rest of a series online.
-- **New releases:** the newest books in every genre, out now or coming soon, live from Google Books and Open Library. Follow your favourite authors to see their new and announced books in one place.
 
 ![Storytime on a phone: the library as covers, and the year in books, with the Library, Discover and Stats tabs along the bottom](docs/phone.png)
 
@@ -182,7 +182,6 @@ site/                        the website's home page, its screenshots, and the d
 web/index.html               the app as one page, built from web/src by tools/join.py
                                (committed, so it runs in Claude straight from the repository)
 web/blank.html               a shareable Claude copy where each person gets a private library
-web/curated.json             the built-in Discover lists
 web/shim.js                  the page's bridge to the local server, in every desktop app
 windows/                     the local server, in Go, with the page built in: every desktop app
                                (Linux, Windows, Mac, the Flatpak and the Desktop AppImage) runs it

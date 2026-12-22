@@ -33,7 +33,7 @@ js/09-lookups-ebooks.js
 js/09b-comics-meta.js
 js/10-authors.js
 js/11-years-share.js
-js/12-discover-new-releases.js
+js/12-discover.js
 js/13-covers-for-you.js
 js/14-top5-search.js
 js/14b-comic-shelf.js

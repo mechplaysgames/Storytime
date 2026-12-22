@@ -24,7 +24,7 @@ strings:{
 "On the shelf":"在书架上","To be read":"待读","to be read":"待读","Reading now":"正在读","reading now":"正在读","Read":"已读","Did not finish":"弃读","Didn’t finish":"未读完","Interested":"感兴趣","Wishlist":"心愿单","Lent out":"已借出","Lent":"已借出","DNF":"弃读",
 "All":"全部","TBR":"待读","Reading":"在读","All books":"全部图书","All genres":"全部类型","All tags":"全部标签","All series":"全部系列","All statuses":"全部状态","Any length":"任意长度","Any mood":"任意心情","Any genre":"任意类型",
 "Filter by genre":"按类型筛选","Filter by status":"按状态筛选","Filter by tag":"按标签筛选","Recently added":"最近添加","Title A–Z":"书名 A–Z","Author A–Z":"作者 A–Z","Name A–Z":"名称 A–Z","Rating: highest first":"评分：从高到低","Rating: lowest first":"评分：从低到高",
-"Search title, author, ISBN, notes…":"搜索书名、作者、ISBN、笔记…","Search titles and authors…":"搜索书名和作者…","No books match these filters.":"没有符合这些筛选条件的书。","No books yet":"还没有书",
+"Search title, author, ISBN, notes…":"搜索书名、作者、ISBN、笔记…","No books match these filters.":"没有符合这些筛选条件的书。","No books yet":"还没有书",
 "☑ Select":"☑ 选择","☰ List":"☰ 列表","▦ Covers":"▦ 封面","List":"列表","Covers":"封面","Shelf":"书架","Bookshelf":"书柜","Cover size":"封面大小","Small covers":"小封面","Medium covers":"中封面","Large covers":"大封面","Show books as":"图书显示方式",
 "books":"本书","pages":"页","average rating":"平均评分","reading days":"阅读天数","pages read":"已读页数","books finished":"读完的书","on average":"平均","pages a day":"每天页数","average length":"平均长度","pages per finished book":"每本读完的书的页数","covers stored":"已保存的封面","timed reading":"计时阅读","from your logged progress":"来自你记录的进度",
 "Select books to change many at once":"选择多本书以一次性修改","Select the book (for changing many at once)":"选择这本书（用于一次性修改多本）","Select all shown":"全选显示的书","Change the selected books":"修改所选图书","Set status":"设置状态","Set genre":"设置类型","Set status…":"设置状态…","Set genre…":"设置类型…","Add tag":"添加标签","Remove tag":"移除标签","Remove from library":"从书库中移除",
@@ -43,7 +43,7 @@ strings:{
 "Read in Storytime":"在 Storytime 中阅读","Attach file":"附加文件","Remove file":"移除文件","Attach the EPUB or text file to read this book here.":"附加 EPUB 或文本文件，即可在这里读这本书。","Start reading":"开始阅读","Open the book":"打开这本书",
 "Mark as finished":"标记为读完","↻ Read it again":"↻ 再读一遍","⏱ Start timer":"⏱ 开始计时","Start or stop the reading timer":"开始或停止阅读计时","Highlights":"标注","Highlights & notes":"标注和笔记","Highlights and notes":"标注和笔记",
 "Scan the barcode on the back of the book with your camera":"用摄像头扫描书背面的条形码","📷 Scan barcode":"📷 扫描条形码","📷 Take a photo of the barcode":"📷 拍摄条形码","ISBN":"ISBN","(optional)":"（可选）","Why it’s here (optional)":"为什么在这里（可选）",
-"Add as: Interested":"添加为：感兴趣","Add as: On the shelf":"添加为：在书架上","Add as: Read":"添加为：已读","Add as: To be read":"添加为：待读","Add as: Wishlist":"添加为：心愿单","Add to library":"添加到书库","In library":"在书库中","In my library":"在我的书库中","In your library":"在你的书库中","Not in my library":"不在我的书库中","You don’t have this one":"你还没有这本书",
+"Add as: Interested":"添加为：感兴趣","Add as: On the shelf":"添加为：在书架上","Add as: Read":"添加为：已读","Add as: To be read":"添加为：待读","Add as: Wishlist":"添加为：心愿单","Add to library":"添加到书库","In library":"在书库中","In your library":"在你的书库中","You don’t have this one":"你还没有这本书",
 "Add: title — author":"添加：书名 — 作者","Add to TBR: title — author":"添加到待读：书名 — 作者","Add a book to your TBR":"把一本书加到待读","Add a book you're interested in":"添加一本你感兴趣的书","Up next":"下一本","Next up:":"接下来：","Move up":"上移","Move down":"下移",
 // ── stats strip and library notices
 "Goal:":"目标：","Your reading goal — open Years":"你的阅读目标（打开年度）","Keep going":"继续加油","Nice reading!":"读得不错！","Showing":"显示",
@@ -54,12 +54,12 @@ strings:{
 "Jan":"1月","Feb":"2月","Mar":"3月","Apr":"4月","May":"5月","Jun":"6月","Jul":"7月","Aug":"8月","Sep":"9月","Oct":"10月","Nov":"11月","Dec":"12月",
 // ── for you, discover, new releases
 "What should I read next?":"接下来读什么？","🎲 What should I read next?":"🎲 接下来读什么？","🎲 Another one":"🎲 换一本","Not for me":"不适合我","I’ve read it":"我读过了","Get recommendations":"获取推荐","Claude’s picks for you":"Claude 为你挑选","Suggested from your ratings.":"根据你的评分推荐。",
-"Popular books that match the genres and authors you’ve enjoyed lately.":"与你最近喜欢的类型和作者相符的热门图书。","Your taste lately:":"你最近的口味：","Your recent reads":"你最近读的书","Mood":"心情","Pace":"节奏","Length":"长度","Short":"短","Medium":"中","Long":"长","Slow":"慢","Fast":"快",
+"Mood":"心情","Pace":"节奏","Length":"长度","Short":"短","Medium":"中","Long":"长","Slow":"慢","Fast":"快",
 "challenging":"有挑战","informative":"有知识","inspiring":"激励人心","lighthearted":"轻松","relaxing":"放松","sad":"悲伤","funny":"有趣","hopeful":"充满希望","dark":"黑暗","tense":"紧张","emotional":"动人","reflective":"发人深省","adventurous":"冒险","mysterious":"神秘",
-"Book lists":"书单","Lists":"书单","This list":"这个书单","From popular lists":"来自热门书单","Refresh live lists":"刷新实时书单","Every list together. Live lists come from Open Library; the rest were compiled by Claude.":"所有书单合在一起。实时书单来自 Open Library，其余由 Claude 整理。",
-"Search popular books":"搜索热门图书","Most popular first":"最热门优先","Highest rated":"评分最高","Top rated":"高分","Newest":"最新","Newest first":"最新优先","Oldest first":"最早优先","Coming soon first":"即将出版优先","Latest":"最新",
+"Book lists":"书单","Lists":"书单","This list":"这个书单",
+"Highest rated":"评分最高","Top rated":"高分","Newest":"最新","Latest":"最新",
 "All-time classics":"历久弥新的经典","Book club favourites":"读书会最爱","Children’s favourites":"孩子们的最爱","Modern literary fiction":"现代文学","Big ideas & history":"大思想与历史","Long books":"长篇","Short books":"短篇","Written works in English":"英文原创作品","Everyone":"所有人",
-"Search new releases":"搜索新书","Out now":"已出版","Coming soon":"即将出版","Out now and coming soon":"已出版和即将出版","★ Your authors":"★ 你的作者","Looking up the newest books in every genre…":"正在查找每个类型的最新图书…","Their newest books show up under New releases → Your authors":"他们的新书会显示在 新书 → 你的作者",
+"Out now":"已出版","Coming soon":"即将出版","Their newest books show up under New releases → Your authors":"他们的新书会显示在 新书 → 你的作者",
 "Classics":"经典","Classic":"经典","Fantasy":"奇幻","Science fiction":"科幻","Mystery & thriller":"悬疑与惊悚","Horror":"恐怖","Romance":"爱情","Romantasy":"浪漫奇幻","Romance & romantasy":"爱情与浪漫奇幻","Children's":"儿童","Historical fiction":"历史小说","Literary fiction":"纯文学","Young adult":"青少年",
 "Self-help & psychology":"自助与心理","Biography & memoir":"传记与回忆录","Memoir & biography":"回忆录与传记","Comics & graphic novels":"漫画与图像小说","Poetry & drama":"诗歌与戏剧","Other fiction":"其他小说","Other nonfiction":"其他非虚构","History":"历史","Science":"科学","Philosophy":"哲学","Poetry":"诗歌","Adventure":"冒险","Mystery":"悬疑","Biography":"传记","Non-fiction":"非虚构",
 // ── authors and publishers
@@ -89,7 +89,7 @@ strings:{
 "Your catalog as CSV (the books currently shown). It is being copied to your clipboard; you can also select the text below.":"你的目录 CSV（当前显示的书）。正在复制到剪贴板；你也可以选中下面的文字。","Copied to clipboard.":"已复制到剪贴板。",
 "Save as PDF":"保存为 PDF","as the printer to get a PDF instead.":"作为打印机，即可得到 PDF。","As shown in the library":"按书库中的显示","By title":"按书名","By author":"按作者","By genre":"按类型","By series":"按系列","Tick box":"勾选框",
 "Covers found":"找到的封面","Search covers…":"搜索封面…","Search the cover library":"搜索封面库","No covers stored yet.":"还没有保存封面。","Still missing a cover":"仍缺封面","your books with a cover":"你有封面的书","every book in the app":"应用中的每本书",
-"One cover per book, shared everywhere in the app — your shelf, Discover, For you, author pages and search. Covers you add to any book are saved here automatically, and new books pick them up.":"每本书一个封面，在整个应用中共享：你的书架、发现、为你推荐、作者页面和搜索。你给任何书添加的封面都会自动保存到这里，新书也会用上。",
+
 "Also look for books that already have a cover":"也为已有封面的书查找","Replace covers my books already have":"替换我的书已有的封面","Replace fields I’ve already filled":"替换我已填写的字段","Automatic downloads work in the Storytime app.":"自动下载在 Storytime 应用中可用。",
 "No duplicates found. Every book is in your library once.":"没有找到重复。每本书在书库中只出现一次。","Merge all":"全部合并","Every book already has a genre.":"每本书都已有类型。",
 "Drop ebooks to add them — EPUB and text files are ready to read right away":"拖入电子书来添加：EPUB 和文本文件可以立即阅读","EPUB · TXT · PDF · Kindle · or cover images: JPG · PNG":"EPUB · TXT · PDF · Kindle · 或封面图片：JPG · PNG",
@@ -105,7 +105,7 @@ strings:{
 "Let phones on this Wi-Fi open my library":"允许这个 Wi-Fi 上的手机打开我的书库","Only turn this on at home or on another network you trust: the connection between your phone and computer isn’t encrypted. Turning it off disconnects every phone.":"只在家里或其他你信任的网络中开启：手机和电脑之间的连接没有加密。关闭后所有手机都会断开。",
 "Install Storytime as an app":"将 Storytime 安装为应用","Install Storytime as its own app on this computer":"将 Storytime 作为独立应用安装到这台电脑","Claude didn’t offer this page any install option, which usually means one of these:":"Claude 没有为这个页面提供安装选项，通常是以下原因之一：","Desktop apps aren’t available for this account here.":"此账户在这里不能使用桌面应用。","On a Team or Enterprise plan, desktop apps may be switched off by your organization; an admin can turn them on.":"在 Team 或 Enterprise 方案中，你的组织可能关闭了桌面应用；管理员可以开启。","Your Claude desktop app is an older version — update it (Claude menu → Check for Updates) and reopen this page.":"你的 Claude 桌面应用版本较旧：请更新（Claude 菜单 → Check for Updates）后重新打开此页面。","You’re signed out, or using a web browser rather than the Claude desktop app.":"你已退出登录，或者正在使用网页浏览器而不是 Claude 桌面应用。","Check again":"再次检查","Checking…":"正在检查…",
 // ── keyboard shortcuts
-"Close whatever is open":"关闭当前打开的内容","Go to Library, Calendar, New releases, Years, Authors":"前往书库、日历、新书、年度、作者","Next and previous book in the list":"列表中的下一本和上一本","then":"然后","Shift":"Shift","Enter":"Enter","Ctrl":"Ctrl","Cmd":"Cmd","Esc":"Esc","End":"End",
+"Close whatever is open":"关闭当前打开的内容","Next and previous book in the list":"列表中的下一本和上一本","then":"然后","Shift":"Shift","Enter":"Enter","Ctrl":"Ctrl","Cmd":"Cmd","Esc":"Esc","End":"End",
 // ── series
 "Search series":"搜索系列","Search series…":"搜索系列…","Find the other books":"查找其他几本","Missing":"缺少",
 // ── small bits
@@ -120,7 +120,7 @@ strings:{
 "Couldn’t read a barcode in that photo. Try again closer, with the barcode filling most of the picture.":"那张照片中读不出条形码。请靠近一些，让条形码占满大部分画面后再试。","Couldn’t read that Kobo file. Eject the Kobo safely from your computer first (so it finishes saving), then try again.":"无法读取那个 Kobo 文件。请先从电脑上安全弹出 Kobo（让它完成保存），然后再试。",
 "Cover added. Save the book to keep it.":"已添加封面。保存图书后才会保留。","Cover found in your cover library — save the book to keep it.":"在你的封面库中找到了封面：保存图书后才会保留。","Cover removed from the cover library. Your books keep the covers they already have.":"已从封面库中移除封面。你的书仍保留已有的封面。","Cover removed. Save the book to keep this.":"已移除封面。保存图书后才会保留这项更改。","Cover storage is full.":"封面存储空间已满。",
 "Covers come from Open Library (by ISBN, then title and author) and Google Books. Untick any you want to skip.":"封面来自 Open Library（先按 ISBN，再按书名和作者）和 Google Books。取消勾选你想跳过的。","Covers need upload access, which isn’t available in this view.":"封面需要上传权限，而这个视图没有。","Done. Reloading…":"完成。正在重新加载…","Drag the button to your bookmarks bar, then click it on a book’s page.":"把按钮拖到书签栏，然后在某本书的页面上点击它。","Earlier read added. Save the book to keep it.":"已添加更早的阅读。保存图书后才会保留。",
-"File attached — you can read it now.":"文件已附加：现在就可以阅读。","Finish a book or two (and rate them) — recommendations are built from your recent reads.":"读完一两本书（并评分）：推荐会根据你最近的阅读生成。","Full screen isn’t available here.":"这里无法全屏。","Installing Storytime — it opens in its own window with its own icon.":"正在安装 Storytime：它会在独立的窗口中打开，带有自己的图标。",
+"File attached — you can read it now.":"文件已附加：现在就可以阅读。","Full screen isn’t available here.":"这里无法全屏。","Installing Storytime — it opens in its own window with its own icon.":"正在安装 Storytime：它会在独立的窗口中打开，带有自己的图标。",
 "Looking for covers…":"正在查找封面…","Looking it up online…":"正在网上查找…","Looking them up…":"正在查找…","Looking up genres needs Claude or the Parallel connector.":"查找类型需要 Claude 或 Parallel 连接器。","Lookups aren’t available here.":"这里无法查找。",
 "No book details found there. Try the Grab book info bookmark on the book’s own page.":"那里没有找到图书信息。请在这本书自己的页面上试试“获取图书信息”书签。","No books found in that text.":"那段文字里没有找到书。","No covers found online for this book.":"网上没有找到这本书的封面。","No picks yet.":"还没有推荐。",
 "Only people who can edit this library can add books.":"只有能编辑这个书库的人才能添加图书。","Only people who can edit this library can add covers.":"只有能编辑这个书库的人才能添加封面。","Opening the book…":"正在打开这本书…","Paste something first.":"请先粘贴内容。","Paste the backup, then press Restore.":"粘贴备份后按“恢复”。","Pick some books first.":"请先选几本书。","Printing isn’t available in this window.":"这个窗口无法打印。",
@@ -805,7 +805,31 @@ strings:{
 "Full screen in the reader shows only the page. Tap the middle, or move the mouse to an edge, to bring back the bars.":"阅读器全屏时只显示页面。点按中间，或将鼠标移到边缘，即可重新显示工具栏。",
 "Phones have the full screen button too.":"手机上也有全屏按钮了。",
 "Fixed: messages with an Undo button didn’t show in full screen.":"已修复：带“撤销”按钮的消息在全屏时不显示。",
-"Tap the middle of the page, or move the mouse to its top or bottom edge, to bring back the bars.":"点按页面中间，或将鼠标移到页面顶部或底部边缘，即可重新显示工具栏。"
+"Tap the middle of the page, or move the mouse to its top or bottom edge, to bring back the bars.":"点按页面中间，或将鼠标移到页面顶部或底部边缘，即可重新显示工具栏。",
+// ── 2.7.0
+"What to read next, from the series and authors in your library.":"根据你书库中的系列和作者，看看接下来读什么。",
+"Check for new books":"检查新书",
+"Finish a book or two and rate them, and suggestions appear here.":"读完一两本书并评分后，这里会出现推荐。",
+"Next in your series":"系列的下一本",
+"See all your series":"查看你的所有系列",
+"New from your authors":"你的作者的新书",
+"More by authors you love":"你喜爱的作者的更多作品",
+"Their most-read books that you don’t have yet.":"他们最受欢迎、而你还没有的书。",
+"Looking up new books needs the desktop app, or the Parallel Search connector in Claude.":"查找新书需要桌面应用，或在 Claude 中使用 Parallel Search 连接器。",
+"Rate a few books, or open an author and press Follow, and their new books show up here.":"给几本书评分，或打开作者并点击“关注”，他们的新书就会出现在这里。",
+"Out in the past year or announced, by authors you follow or have enjoyed.":"你关注或喜欢的作者在过去一年出版或已预告的书。",
+"Nothing new from your authors right now.":"你的作者目前没有新书。",
+"You follow this author":"你已关注这位作者",
+"Soon":"即将推出",
+"Refresh picks":"刷新推荐",
+"Thinking…":"思考中…",
+"Open Library isn’t answering just now. Showing what was found before.":"Open Library 暂时没有响应。显示的是之前找到的结果。",
+"One cover per book, shared everywhere in the app — your shelf, Discover, author pages and search. Covers you add to any book are saved here automatically, and new books pick them up.":"每本书一个封面，在整个应用中共享：你的书架、发现、作者页面和搜索。你给任何书添加的封面都会自动保存到这里，新书也会用上。",
+"Go to Library, Calendar, Discover, Years, Authors":"前往书库、日历、发现、年度、作者",
+// ── 2.7.0, series
+"Looking…":"正在查找…",
+// ── 2.7.0, covers
+"Some of these show a drawn cover. Real covers download by themselves in the desktop apps.":"有些书显示的是绘制的封面。桌面应用会自动下载真实封面。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",
@@ -1003,5 +1027,11 @@ patterns:{
 "Take {} off this device":"从此设备移除 {}",
 "Moved “{}” to {}.":"已将《{}》移到：{}。",
 "Moved the notes of {n} books to the description.":"已将 {} 本书的笔记移到简介。",
-"Moved the notes of {n} book to the description.":"已将 {} 本书的笔记移到简介。"
+"Moved the notes of {n} book to the description.":"已将 {} 本书的笔记移到简介。",
+// ── 2.7.0
+"Looking for new books… ({n} of {n})":"正在查找新书…（{}/{}）",
+"Open Library didn’t answer for {n} author. Try again later.":"Open Library 没有返回 {} 位作者的结果。请稍后再试。",
+"Open Library didn’t answer for {n} authors. Try again later.":"Open Library 没有返回 {} 位作者的结果。请稍后再试。",
+"You gave “{}” {n} ★":"你给《{}》打了 {} ★",
+"Following {}. Their new books appear in Discover.":"已关注 {}。他们的新书会出现在“发现”中。"
 }};

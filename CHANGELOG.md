@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.7.0 (not released yet)
+
+- **Discover is one page, built from your own library.** It shows the next book in each series you've started, new and announced books by authors you follow or have enjoyed, and the most-read books you don't have yet by authors you gave four stars or more. Each one says why it's there, and **Not for me** hides it (with Undo). Inside Claude, Claude's picks are on the same page.
+- **New editions aren't shown as new books.** Reissues, box sets, samplers and untitled placeholders are left out of the new books.
+- **Removed: the Popular lists and the genre-wide New releases.** They were the same for everyone and mostly noise. Authors you follow stay followed, and links to the old pages open Discover.
+
 ## 2.6.1 (December 22, 2026)
 
 - **Full screen in the reader shows only the page.** The bars, the page arrows and the space they took are gone, for ebooks, comics and PDFs. Tap the middle of the page, move the mouse to the top or bottom edge, or press Tab to bring the bars back: they lie over the page, so the text doesn't move, and go again after about three seconds unless you're using them. It works with the ⛶ button, F, and full screen for the whole window (F11, or the Desktop app's menu).

@@ -77,12 +77,12 @@ $('covGo').onclick=async()=>{
  if(n)toast(`Imported ${n} cover${n===1?'':'s'}.`);
 };
 
-/* ---------- For you: recommendations from recent reads ----------
-   Claude's picks are stored in meta/recs {items, at, basedOn, dismissed}; "From popular lists" is computed from Discover. */
+/* ---------- Claude's picks, on the Discover page (inside Claude only) ----------
+   Stored in meta/recs {items, at, basedOn, dismissed}; dismissed covers everything Discover suggests. */
 let recs={items:[],at:'',basedOn:[],dismissed:[]},recsRef=null,recBusy=false,recErr='';
 try{recs={...recs,...JSON.parse(localStorage.getItem(LS+'-recs')||'{}')}}catch(e){}
 const recKey=(t,a)=>normT(t)+'|'+entKey(splitAuthors(a||'')[0]||'');
-async function saveRecs(next){recs={...recs,...next};renderRecs();try{if(recsRef)await recsRef.set(recs);else localStorage.setItem(LS+'-recs',JSON.stringify(recs))}catch(e){}}
+async function saveRecs(next){recs={...recs,...next};renderDiscover();try{if(recsRef)await recsRef.set(recs);else localStorage.setItem(LS+'-recs',JSON.stringify(recs))}catch(e){}}
 // the reads that shape recommendations: newest finishes first, then what you're reading now
 function recentReads(){
  const all=[...books.entries()].map(([id,b])=>({id,...b}));
@@ -90,61 +90,17 @@ function recentReads(){
  const now=all.filter(b=>b.status==='reading');
  return {recent:[...now,...fin].slice(0,14),dnf:all.filter(b=>b.status==='dnf').slice(0,6)};
 }
-function tasteOf(recent){
- const g={},a={};recent.forEach((b,i)=>{const w=(b.rating?b.rating-2.5:1)*Math.pow(.9,i);if(b.genre)g[b.genre]=(g[b.genre]||0)+w;splitAuthors(b.author).forEach(x=>a[x]=(a[x]||0)+w)});
- return {genres:Object.entries(g).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]),authors:Object.entries(a).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1])};
-}
-function popularPicks(recent){
- const dis=new Set(recs.dismissed||[]),seen=new Set(),out=[];
- for(const l of popLists())for(const p of l.books){const k=recKey(p.t,p.a);if(seen.has(k)||dis.has(k)||inLibrary({title:p.t,author:p.a}))continue;seen.add(k);
-  let score=0,best=null,bw=0;
-  recent.forEach((b,i)=>{const w=(b.rating?Math.max(0,b.rating-2.5):1)*Math.pow(.88,i);let s2=0;
-   if(b.genre&&p.g&&b.genre===canonGenre(p.g))s2+=w; // same genre, or a narrower one of it
-   if(splitAuthors(b.author).some(x=>splitAuthors(p.a).some(y=>entKey(x)===entKey(y))))s2+=2.5*w;
-   score+=s2;if(s2>bw){bw=s2;best=b}});
-  if(score<=0)continue;score+=1/(p.r+3)+(l.group==='live'?.15:0);
-  out.push({t:p.t,a:p.a,y:p.y,g:p.g,p:p.p,d:p.d,because:best?best.title:'',sameAuthor:best&&splitAuthors(best.author).some(x=>splitAuthors(p.a).some(y=>entKey(x)===entKey(y))),score})}
- return out.sort((x,y)=>y.score-x.score).slice(0,12);
-}
-function recCard(r,i,set){
- const why=r.why||(r.sameAuthor?`More from ${splitAuthors(r.a)[0]}, whose “${r.because}” you read.`:r.d||'');
- return `<div class="dc" data-set="${set}" data-i="${i}" data-t="${esc(r.t)}" data-a="${esc(r.a)}" data-y="${r.y||''}" data-p="${r.p||''}" data-g="${esc(r.g||'')}" data-d="${esc(r.d||r.why||'')}">
-  <span class="dcv" aria-hidden="true">${coverHTML({title:r.t,author:r.a})}</span>
-  <div class="t">${esc(r.t)}</div><div class="a">${esc(r.a)}</div>
-  <div class="meta">${[r.y,canonGenre(r.g,r.d||r.why),r.p?r.p+' pages':''].filter(Boolean).map(esc).join(' · ')}</div>
-  ${r.because?`<span class="because" title="Because you read ${esc(r.because)}">Because you read ${esc(r.because)}</span>`:''}
-  ${why?`<div class="why blurb">${esc(why)}</div>`:''}
-  ${canEdit?`<select data-radd aria-label="Add ${esc(r.t)}"><option value="">+ Add…</option><option value="tbr">To be read</option><option value="interested">Interested</option><option value="wishlist">Wishlist</option><option value="read">I’ve read it</option></select>
-  <button type="button" class="nope" data-nope>Not for me</button>`:''}
- </div>`;
-}
+// Claude's picks that are still worth showing
+function recShown(){const dis=new Set(recs.dismissed||[]);return (recs.items||[]).filter(r=>!dis.has(recKey(r.t,r.a))&&!inLibrary({title:r.t,author:r.a}))}
 function renderRecs(){
- if($('recPage').hidden)return;
- const {recent,dnf}=recentReads(),taste=tasteOf(recent);
+ const {recent}=recentReads(),ai=recShown();
+ $('recSec').hidden=!ai.length&&!(sampleOK&&canEdit&&recent.length);if($('recSec').hidden)return;
  $('recGo').hidden=!sampleOK||!canEdit||!recent.length;
- $('recGo').disabled=recBusy;$('recGo').textContent=recBusy?'Thinking…':recs.items&&recs.items.length?'Refresh picks':'Get recommendations';
- if(!recent.length){$('recSub').textContent='';$('recBasis').innerHTML='<span>Finish a book or two (and rate them) — recommendations are built from your recent reads.</span>';
-  ['recAi','recPop'].forEach(k=>$(k).innerHTML='');$('recAiSub').textContent='';$('recPopSub').textContent='';return}
- $('recSub').textContent=`Based on your ${recent.length} most recent read${recent.length>1?'s':''}`;
- $('recBasis').innerHTML=`<span class="lbl">Your recent reads</span>`+recent.slice(0,8).map(b=>`<span class="rb">${coverHTML(b)}<span><b>${esc(b.title)}</b>${b.rating?fmtR(b.rating)+' ★':b.status==='reading'?'Reading now':'Not rated'}</span></span>`).join('')+
-  (taste.genres.length||taste.authors.length?`<span class="taste"><b>Your taste lately:</b> ${[taste.genres.slice(0,3).map(g=>g[0]).join(', '),taste.authors[0]?'favourite author '+taste.authors[0][0]:''].filter(Boolean).map(esc).join(' · ')}${dnf.length?` · <span class="hint">steering away from books like ${esc(dnf.slice(0,2).map(b=>b.title).join(' and '))}</span>`:''}</span>`:'');
- // Claude's picks
- $('recAiH').hidden=!sampleOK&&!(recs.items||[]).length;
- const dis=new Set(recs.dismissed||[]);
- const ai=(recs.items||[]).filter(r=>!dis.has(recKey(r.t,r.a))&&!inLibrary({title:r.t,author:r.a}));
- $('recAiSub').textContent=recErr||(recBusy?'Claude is reading your recent books…':ai.length?`Picked by Claude${recs.at?' on '+fmtD(recs.at.slice(0,10)):''} from your recent reads, ratings and thoughts. Refresh after you finish a few more.`:sampleOK?(canEdit?'Press “Get recommendations” for picks tailored to your recent reads.':''):'');
- $('recAi').innerHTML=ai.map((r,i)=>recCard(r,(recs.items||[]).indexOf(r),'ai')).join('');
- // popular-list picks
- const pop=popularPicks(recent);
- $('recPopSub').textContent=popLists().length?(pop.length?'Popular books that match the genres and authors you’ve enjoyed lately.':'Nothing in the Discover lists matches your recent reads yet.'):'Discover lists aren’t loaded yet.';
- $('recPop').innerHTML=pop.map((r,i)=>recCard(r,i,'pop')).join('');
- // real covers for the picks: downloaded into the cover library, in the desktop apps
- const shown=[...ai.map(r=>({t:r.t,a:r.a,i:r.i||''})),...pop.map(r=>({t:r.t,a:r.a,i:r.i||''}))];
- const lack=shown.filter(r=>!COVERS.has(coverKey(r.t,r.a))).length;
- $('recCv').textContent=pc.run&&pc.page==='recPage'?`Downloading covers… ${pc.left} to go`:lack&&!canDownload()?`${lack} pick${lack>1?'s':''} show a drawn cover. Real covers download automatically in the desktop apps.`:'';
- recCovers(shown);
+ $('recGo').disabled=recBusy;$('recGo').textContent=recBusy?'Thinking…':ai.length?'Refresh picks':'Get recommendations';
+ $('recAiSub').textContent=recErr||(recBusy?'Claude is reading your recent books…':ai.length?`Picked by Claude${recs.at?' on '+fmtD(recs.at.slice(0,10)):''} from your recent reads, ratings and thoughts. Refresh after you finish a few more.`:'Press “Get recommendations” for picks tailored to your recent reads.');
+ $('recAi').innerHTML=ai.map(r=>discCard({...r,g:canonGenre(r.g,r.d||r.why)},[r.y,canonGenre(r.g,r.d||r.why),r.p?r.p+' pages':''].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join(' · '),'',r.why||(r.because?`Because you read ${r.because}`:''))).join('');
 }
-// covers for books shown on For You and Discover: fetched one at a time into the cover library (desktop apps),
+// covers for books shown on Discover and Series: fetched one at a time into the cover library (desktop apps),
 // always working through whatever is on screen now
 const pcTried=new Set();const pc={run:false,list:[],page:'',status:'',sel:'',left:0};
 function pickCovers(list,page,status,sel){
@@ -172,11 +128,10 @@ async function pcLoop(){
  }finally{pc.run=false;pc.left=0;const st=$(pc.status);if(st)st.textContent='';
   if(need().length&&!$(pc.page).hidden)pcLoop()} // the list changed while finishing up
 }
-function recCovers(list){pickCovers(list,'recPage','recCv','#recAi .dc,#recPop .dc')}
 async function getRecs(){
  if(recBusy||!canEdit)return;const s=await claude.use('sample');if(!s)return;
  const {recent,dnf}=recentReads();if(!recent.length)return;
- recBusy=true;recErr='';renderRecs();
+ recBusy=true;recErr='';renderDiscover();
  const line=b=>`- ${b.title}${b.author?' by '+b.author:''}${b.genre?' ['+b.genre+']':''}${b.rating?' — rated '+fmtR(b.rating)+'/5':b.status==='reading'?' — reading now ('+pctTxt(b)+')':''}${(b.thoughts||[]).length?' — their notes: "'+b.thoughts.slice(0,2).map(t=>t.text.slice(0,140)).join(' / ')+'"':''}`;
  const owned=[...books.values()].map(b=>b.title+(b.author?' — '+b.author:'')).slice(0,400);
  const prompt=`Recommend books for a reader based on what they have read recently.
@@ -198,24 +153,17 @@ Give 12 real, published books (well-known enough to find in any bookshop) that t
   if(!items.length)recErr='Claude couldn’t come up with picks just now — try again.';
   else await saveRecs({items,at:new Date().toISOString(),basedOn:recent.map(b=>b.id)});
  }catch(e){recErr=e&&e.code==='rate_limited'?'Too many requests — try again in a minute.':e&&e.code==='not_granted'?'':'Claude couldn’t make recommendations just now.'}
- recBusy=false;renderRecs();
+ recBusy=false;renderDiscover();
 }
 $('recGo').onclick=getRecs;
-['recAi','recPop'].forEach(k=>{
- $(k).addEventListener('change',async e=>{const sel=e.target.closest('[data-radd]');if(!sel||!sel.value||!canEdit)return;const c=sel.closest('.dc'),status=sel.value;
-  const b=clean({title:c.dataset.t,author:c.dataset.a,year:c.dataset.y,pages:c.dataset.p,genre:c.dataset.g,desc:c.dataset.d,status});if(status==='tbr')b.queue=endOfQueue();
-  sel.disabled=true;try{await put(newId(),b);toast(`Added “${b.title}” — ${STATUS[status]}.`)}catch(err){sel.disabled=false;toast('Could not add it.')}});
- $(k).addEventListener('click',e=>{const n=e.target.closest('[data-nope]');if(!n)return;const c=n.closest('.dc'),key=recKey(c.dataset.t,c.dataset.a);
-  saveRecs({dismissed:[...new Set([...(recs.dismissed||[]),key])].slice(-300)});toast(`Got it — “${c.dataset.t}” won’t be suggested again.`)});
-});
 
 /* ---------- Cover library view + bulk filling ---------- */
-// every book the app knows about: your library, Discover lists, Claude's picks, author bibliographies
+// every book the app knows about: your library, what Discover found, Claude's picks, author bibliographies
 function knownBooks(scope){
  const m=new Map(),add=(t,a,isbn,where)=>{if(!t)return;const k=coverKey(t,a);if(!m.has(k))m.set(k,{key:k,title:t,author:a||'',isbn:isbn||'',where})};
  for(const b of books.values())add(b.title,b.author,b.isbn,'library');
  if(scope!=='library'){
-  for(const l of popLists())for(const p of l.books)add(p.t,p.a,p.i,'discover');
+  for(const a of discAuthors())for(const p of [...((DISC[a.key]||{}).fresh||[]),...((DISC[a.key]||{}).best||[])])add(p.t,p.a,p.i,'discover');
   for(const r of (recs.items||[]))add(r.t,r.a,'','for you');
   for(const r of ENT.authors.map.values())for(const w of (r.works||[]))add(w.t,r.name,w.i,'bibliography');
  }

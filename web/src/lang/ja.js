@@ -24,7 +24,7 @@ strings:{
 "On the shelf":"本棚にある","To be read":"積読","to be read":"積読","Reading now":"読書中","reading now":"読書中","Read":"読了","Did not finish":"中断","Didn’t finish":"読みかけでやめた","Interested":"気になる","Wishlist":"欲しい","Lent out":"貸出中","Lent":"貸出中","DNF":"中断",
 "All":"すべて","TBR":"積読","Reading":"読書中","All books":"すべての本","All genres":"すべてのジャンル","All tags":"すべてのタグ","All series":"すべてのシリーズ","All statuses":"すべての状態","Any length":"長さを問わない","Any mood":"気分を問わない","Any genre":"ジャンルを問わない",
 "Filter by genre":"ジャンルで絞り込む","Filter by status":"状態で絞り込む","Filter by tag":"タグで絞り込む","Recently added":"最近追加した順","Title A–Z":"タイトル順","Author A–Z":"著者順","Name A–Z":"名前順","Rating: highest first":"評価の高い順","Rating: lowest first":"評価の低い順",
-"Search title, author, ISBN, notes…":"タイトル、著者、ISBN、メモを検索…","Search titles and authors…":"タイトルと著者を検索…","No books match these filters.":"この条件に合う本はありません。","No books yet":"まだ本がありません",
+"Search title, author, ISBN, notes…":"タイトル、著者、ISBN、メモを検索…","No books match these filters.":"この条件に合う本はありません。","No books yet":"まだ本がありません",
 "☑ Select":"☑ 選択","☰ List":"☰ リスト","▦ Covers":"▦ 表紙","List":"リスト","Covers":"表紙","Shelf":"本棚","Bookshelf":"本棚","Cover size":"表紙の大きさ","Small covers":"小さい表紙","Medium covers":"中くらいの表紙","Large covers":"大きい表紙","Show books as":"本の表示方法",
 "books":"冊","pages":"ページ","average rating":"平均評価","reading days":"読書日数","pages read":"読んだページ","books finished":"読み終えた本","on average":"平均","pages a day":"1日あたりのページ","average length":"平均の長さ","pages per finished book":"読了本1冊あたりのページ","covers stored":"保存した表紙","timed reading":"計測した読書時間","from your logged progress":"記録した進み具合から",
 "Select books to change many at once":"本を選んでまとめて変更","Select the book (for changing many at once)":"本を選択（まとめて変更するため）","Select all shown":"表示中をすべて選択","Change the selected books":"選択した本を変更","Set status":"状態を設定","Set genre":"ジャンルを設定","Set status…":"状態を設定…","Set genre…":"ジャンルを設定…","Add tag":"タグを追加","Remove tag":"タグを外す","Remove from library":"ライブラリから削除",
@@ -43,7 +43,7 @@ strings:{
 "Read in Storytime":"Storytime で読む","Attach file":"ファイルを添付","Remove file":"ファイルを外す","Attach the EPUB or text file to read this book here.":"EPUB またはテキストファイルを添付すると、ここでこの本を読めます。","Start reading":"読み始める","Open the book":"本を開く",
 "Mark as finished":"読了にする","↻ Read it again":"↻ もう一度読む","⏱ Start timer":"⏱ タイマー開始","Start or stop the reading timer":"読書タイマーの開始・停止","Highlights":"ハイライト","Highlights & notes":"ハイライトとメモ","Highlights and notes":"ハイライトとメモ",
 "Scan the barcode on the back of the book with your camera":"本の裏のバーコードをカメラで読み取る","📷 Scan barcode":"📷 バーコードを読み取る","📷 Take a photo of the barcode":"📷 バーコードを撮影","ISBN":"ISBN","(optional)":"（任意）","Why it’s here (optional)":"ここにある理由（任意）",
-"Add as: Interested":"追加先：気になる","Add as: On the shelf":"追加先：本棚にある","Add as: Read":"追加先：読了","Add as: To be read":"追加先：積読","Add as: Wishlist":"追加先：欲しい","Add to library":"ライブラリに追加","In library":"ライブラリにあり","In my library":"マイライブラリにあり","In your library":"あなたのライブラリにあり","Not in my library":"マイライブラリにない","You don’t have this one":"この本は持っていません",
+"Add as: Interested":"追加先：気になる","Add as: On the shelf":"追加先：本棚にある","Add as: Read":"追加先：読了","Add as: To be read":"追加先：積読","Add as: Wishlist":"追加先：欲しい","Add to library":"ライブラリに追加","In library":"ライブラリにあり","In your library":"あなたのライブラリにあり","You don’t have this one":"この本は持っていません",
 "Add: title — author":"追加：タイトル — 著者","Add to TBR: title — author":"積読に追加：タイトル — 著者","Add a book to your TBR":"積読に本を追加","Add a book you're interested in":"気になる本を追加","Up next":"次に読む","Next up:":"次は：","Move up":"上へ","Move down":"下へ",
 // ── stats strip and library notices
 "Goal:":"目標：","Your reading goal — open Years":"読書目標（年別を開く）","Keep going":"その調子","Nice reading!":"よく読みました！","Showing":"表示中",
@@ -54,12 +54,12 @@ strings:{
 "Jan":"1月","Feb":"2月","Mar":"3月","Apr":"4月","May":"5月","Jun":"6月","Jul":"7月","Aug":"8月","Sep":"9月","Oct":"10月","Nov":"11月","Dec":"12月",
 // ── for you, discover, new releases
 "What should I read next?":"次は何を読もう？","🎲 What should I read next?":"🎲 次は何を読もう？","🎲 Another one":"🎲 別の本","Not for me":"興味なし","I’ve read it":"読んだことがある","Get recommendations":"おすすめをもらう","Claude’s picks for you":"Claude のおすすめ","Suggested from your ratings.":"あなたの評価から選びました。",
-"Popular books that match the genres and authors you’ve enjoyed lately.":"最近楽しんだジャンルや著者に合う人気の本。","Your taste lately:":"最近の好み：","Your recent reads":"最近読んだ本","Mood":"気分","Pace":"テンポ","Length":"長さ","Short":"短い","Medium":"ふつう","Long":"長い","Slow":"ゆっくり","Fast":"速い",
+"Mood":"気分","Pace":"テンポ","Length":"長さ","Short":"短い","Medium":"ふつう","Long":"長い","Slow":"ゆっくり","Fast":"速い",
 "challenging":"骨太","informative":"ためになる","inspiring":"励まされる","lighthearted":"気軽","relaxing":"くつろげる","sad":"悲しい","funny":"笑える","hopeful":"希望がある","dark":"ダーク","tense":"はらはら","emotional":"感動的","reflective":"考えさせられる","adventurous":"冒険","mysterious":"ミステリアス",
-"Book lists":"ブックリスト","Lists":"リスト","This list":"このリスト","From popular lists":"人気のリストから","Refresh live lists":"ライブリストを更新","Every list together. Live lists come from Open Library; the rest were compiled by Claude.":"すべてのリストをまとめて表示。ライブリストは Open Library から、それ以外は Claude がまとめました。",
-"Search popular books":"人気の本を検索","Most popular first":"人気順","Highest rated":"評価が高い順","Top rated":"高評価","Newest":"新しい順","Newest first":"新しい順","Oldest first":"古い順","Coming soon first":"発売予定を先に","Latest":"最新",
+"Book lists":"ブックリスト","Lists":"リスト","This list":"このリスト",
+"Highest rated":"評価が高い順","Top rated":"高評価","Newest":"新しい順","Latest":"最新",
 "All-time classics":"不朽の名作","Book club favourites":"読書会で人気","Children’s favourites":"子どもに人気","Modern literary fiction":"現代文学","Big ideas & history":"大きな思想と歴史","Long books":"長い本","Short books":"短い本","Written works in English":"英語で書かれた作品","Everyone":"すべての人",
-"Search new releases":"新刊を検索","Out now":"発売中","Coming soon":"発売予定","Out now and coming soon":"発売中と発売予定","★ Your authors":"★ あなたの著者","Looking up the newest books in every genre…":"全ジャンルの新しい本を探しています…","Their newest books show up under New releases → Your authors":"最新刊は 新刊 → あなたの著者 に表示されます",
+"Out now":"発売中","Coming soon":"発売予定","Their newest books show up under New releases → Your authors":"最新刊は 新刊 → あなたの著者 に表示されます",
 "Classics":"古典","Classic":"古典","Fantasy":"ファンタジー","Science fiction":"SF","Mystery & thriller":"ミステリー・スリラー","Horror":"ホラー","Romance":"ロマンス","Romantasy":"ロマンタジー","Romance & romantasy":"ロマンス・ロマンタジー","Children's":"児童書","Historical fiction":"歴史小説","Literary fiction":"純文学","Young adult":"ヤングアダルト",
 "Self-help & psychology":"自己啓発・心理学","Biography & memoir":"伝記・回想録","Memoir & biography":"回想録・伝記","Comics & graphic novels":"コミック・グラフィックノベル","Poetry & drama":"詩・戯曲","Other fiction":"その他の小説","Other nonfiction":"その他のノンフィクション","History":"歴史","Science":"科学","Philosophy":"哲学","Poetry":"詩","Adventure":"冒険","Mystery":"ミステリー","Biography":"伝記","Non-fiction":"ノンフィクション",
 // ── authors and publishers
@@ -89,7 +89,7 @@ strings:{
 "Your catalog as CSV (the books currently shown). It is being copied to your clipboard; you can also select the text below.":"CSV 形式の目録（今表示している本）。クリップボードにコピーしています。下のテキストを選択することもできます。","Copied to clipboard.":"クリップボードにコピーしました。",
 "Save as PDF":"PDF として保存","as the printer to get a PDF instead.":"をプリンターに選ぶと PDF になります。","As shown in the library":"ライブラリの表示どおり","By title":"タイトル順","By author":"著者順","By genre":"ジャンル順","By series":"シリーズ順","Tick box":"チェック欄",
 "Covers found":"見つかった表紙","Search covers…":"表紙を検索…","Search the cover library":"表紙コレクションを検索","No covers stored yet.":"まだ表紙が保存されていません。","Still missing a cover":"まだ表紙がない","your books with a cover":"表紙のあるあなたの本","every book in the app":"アプリ内のすべての本",
-"One cover per book, shared everywhere in the app — your shelf, Discover, For you, author pages and search. Covers you add to any book are saved here automatically, and new books pick them up.":"1冊に1つの表紙を、アプリ全体で共有します（本棚、見つける、おすすめ、著者ページ、検索）。本に追加した表紙は自動でここに保存され、新しい本にも使われます。",
+
 "Also look for books that already have a cover":"表紙がすでにある本も探す","Replace covers my books already have":"本にすでにある表紙を置き換える","Replace fields I’ve already filled":"入力済みの項目を置き換える","Automatic downloads work in the Storytime app.":"自動ダウンロードは Storytime アプリで使えます。",
 "No duplicates found. Every book is in your library once.":"重複は見つかりませんでした。どの本もライブラリに1冊ずつです。","Merge all":"すべてまとめる","Every book already has a genre.":"すべての本にジャンルがあります。",
 "Drop ebooks to add them — EPUB and text files are ready to read right away":"電子書籍をドロップして追加。EPUB とテキストファイルはすぐに読めます","EPUB · TXT · PDF · Kindle · or cover images: JPG · PNG":"EPUB · TXT · PDF · Kindle · または表紙画像：JPG · PNG",
@@ -105,7 +105,7 @@ strings:{
 "Let phones on this Wi-Fi open my library":"この Wi-Fi のスマホにライブラリを開くことを許可","Only turn this on at home or on another network you trust: the connection between your phone and computer isn’t encrypted. Turning it off disconnects every phone.":"自宅など信頼できるネットワークでだけオンにしてください。スマホとパソコンの間の通信は暗号化されません。オフにするとすべてのスマホが切断されます。",
 "Install Storytime as an app":"Storytime をアプリとしてインストール","Install Storytime as its own app on this computer":"このパソコンに Storytime を独立したアプリとしてインストール","Claude didn’t offer this page any install option, which usually means one of these:":"Claude がこのページにインストールの選択肢を出しませんでした。たいてい次のどれかが原因です：","Desktop apps aren’t available for this account here.":"このアカウントではここでデスクトップアプリを使えません。","On a Team or Enterprise plan, desktop apps may be switched off by your organization; an admin can turn them on.":"Team または Enterprise プランでは、組織がデスクトップアプリをオフにしていることがあります。管理者がオンにできます。","Your Claude desktop app is an older version — update it (Claude menu → Check for Updates) and reopen this page.":"Claude デスクトップアプリが古いバージョンです。アップデート（Claude メニュー → Check for Updates）してからこのページを開き直してください。","You’re signed out, or using a web browser rather than the Claude desktop app.":"サインアウトしているか、Claude デスクトップアプリではなくブラウザーを使っています。","Check again":"もう一度確認","Checking…":"確認中…",
 // ── keyboard shortcuts
-"Close whatever is open":"開いているものを閉じる","Go to Library, Calendar, New releases, Years, Authors":"ライブラリ、カレンダー、新刊、年別、著者へ移動","Next and previous book in the list":"リストの次の本・前の本","then":"続けて","Shift":"Shift","Enter":"Enter","Ctrl":"Ctrl","Cmd":"Cmd","Esc":"Esc","End":"End",
+"Close whatever is open":"開いているものを閉じる","Next and previous book in the list":"リストの次の本・前の本","then":"続けて","Shift":"Shift","Enter":"Enter","Ctrl":"Ctrl","Cmd":"Cmd","Esc":"Esc","End":"End",
 // ── series
 "Search series":"シリーズを検索","Search series…":"シリーズを検索…","Find the other books":"ほかの巻を探す","Missing":"未所持",
 // ── small bits
@@ -120,7 +120,7 @@ strings:{
 "Couldn’t read a barcode in that photo. Try again closer, with the barcode filling most of the picture.":"その写真からバーコードを読み取れませんでした。バーコードが画面の大部分を占めるよう、近づいてもう一度どうぞ。","Couldn’t read that Kobo file. Eject the Kobo safely from your computer first (so it finishes saving), then try again.":"その Kobo のファイルを読めませんでした。先に Kobo をパソコンから安全に取り外して（保存を終わらせて）から、もう一度お試しください。",
 "Cover added. Save the book to keep it.":"表紙を追加しました。本を保存すると残ります。","Cover found in your cover library — save the book to keep it.":"表紙コレクションに表紙が見つかりました。本を保存すると残ります。","Cover removed from the cover library. Your books keep the covers they already have.":"表紙コレクションから表紙を削除しました。本にすでにある表紙はそのままです。","Cover removed. Save the book to keep this.":"表紙を外しました。本を保存すると変更が残ります。","Cover storage is full.":"表紙の保存領域がいっぱいです。",
 "Covers come from Open Library (by ISBN, then title and author) and Google Books. Untick any you want to skip.":"表紙は Open Library（ISBN、次にタイトルと著者で検索）と Google Books から取得します。不要なものはチェックを外してください。","Covers need upload access, which isn’t available in this view.":"表紙にはアップロード権限が必要ですが、この表示では使えません。","Done. Reloading…":"完了。再読み込みしています…","Drag the button to your bookmarks bar, then click it on a book’s page.":"ボタンをブックマークバーにドラッグしてから、本のページでクリックしてください。","Earlier read added. Save the book to keep it.":"以前の読書を追加しました。本を保存すると残ります。",
-"File attached — you can read it now.":"ファイルを添付しました。今すぐ読めます。","Finish a book or two (and rate them) — recommendations are built from your recent reads.":"本を1、2冊読み終えて（評価もして）ください。おすすめは最近の読書から作られます。","Full screen isn’t available here.":"ここでは全画面にできません。","Installing Storytime — it opens in its own window with its own icon.":"Storytime をインストールしています。専用のウィンドウとアイコンで開きます。",
+"File attached — you can read it now.":"ファイルを添付しました。今すぐ読めます。","Full screen isn’t available here.":"ここでは全画面にできません。","Installing Storytime — it opens in its own window with its own icon.":"Storytime をインストールしています。専用のウィンドウとアイコンで開きます。",
 "Looking for covers…":"表紙を探しています…","Looking it up online…":"ネットで調べています…","Looking them up…":"調べています…","Looking up genres needs Claude or the Parallel connector.":"ジャンルを調べるには Claude か Parallel コネクタが必要です。","Lookups aren’t available here.":"ここでは検索を使えません。",
 "No book details found there. Try the Grab book info bookmark on the book’s own page.":"そこには本の詳細が見つかりませんでした。本のページ自体で「本の情報を取得」ブックマークを試してください。","No books found in that text.":"そのテキストに本は見つかりませんでした。","No covers found online for this book.":"この本の表紙はネットで見つかりませんでした。","No picks yet.":"まだおすすめはありません。",
 "Only people who can edit this library can add books.":"このライブラリを編集できる人だけが本を追加できます。","Only people who can edit this library can add covers.":"このライブラリを編集できる人だけが表紙を追加できます。","Opening the book…":"本を開いています…","Paste something first.":"先に何か貼り付けてください。","Paste the backup, then press Restore.":"バックアップを貼り付けてから「復元」を押してください。","Pick some books first.":"先に本を選んでください。","Printing isn’t available in this window.":"このウィンドウでは印刷できません。",
@@ -805,7 +805,31 @@ strings:{
 "Full screen in the reader shows only the page. Tap the middle, or move the mouse to an edge, to bring back the bars.":"リーダーの全画面表示でページだけが表示されるようになりました。中央をタップするか、マウスを端に動かすとバーが戻ります。",
 "Phones have the full screen button too.":"スマートフォンにも全画面ボタンが付きました。",
 "Fixed: messages with an Undo button didn’t show in full screen.":"修正：「元に戻す」ボタン付きのメッセージが全画面で表示されませんでした。",
-"Tap the middle of the page, or move the mouse to its top or bottom edge, to bring back the bars.":"ページの中央をタップするか、マウスを上端か下端に動かすとバーが戻ります。"
+"Tap the middle of the page, or move the mouse to its top or bottom edge, to bring back the bars.":"ページの中央をタップするか、マウスを上端か下端に動かすとバーが戻ります。",
+// ── 2.7.0
+"What to read next, from the series and authors in your library.":"ライブラリにあるシリーズと著者から、次に読む本を選びます。",
+"Check for new books":"新しい本を確認",
+"Finish a book or two and rate them, and suggestions appear here.":"1、2冊読み終えて評価すると、ここにおすすめが表示されます。",
+"Next in your series":"シリーズの次の本",
+"See all your series":"すべてのシリーズを見る",
+"New from your authors":"好きな著者の新刊",
+"More by authors you love":"好きな著者のほかの本",
+"Their most-read books that you don’t have yet.":"まだ持っていない、よく読まれている本です。",
+"Looking up new books needs the desktop app, or the Parallel Search connector in Claude.":"新しい本を調べるには、デスクトップアプリか、Claude の Parallel Search コネクタが必要です。",
+"Rate a few books, or open an author and press Follow, and their new books show up here.":"本を何冊か評価するか、著者を開いて「フォロー」を押すと、新しい本がここに表示されます。",
+"Out in the past year or announced, by authors you follow or have enjoyed.":"フォロー中の著者や気に入った著者の、この1年の本と発売予定の本です。",
+"Nothing new from your authors right now.":"今のところ、著者の新しい本はありません。",
+"You follow this author":"フォロー中の著者です",
+"Soon":"近日",
+"Refresh picks":"おすすめを更新",
+"Thinking…":"考え中…",
+"Open Library isn’t answering just now. Showing what was found before.":"Open Library が今は応答していません。前に見つかったものを表示しています。",
+"One cover per book, shared everywhere in the app — your shelf, Discover, author pages and search. Covers you add to any book are saved here automatically, and new books pick them up.":"1冊に1つの表紙を、アプリ全体で共有します（本棚、見つける、著者ページ、検索）。本に追加した表紙は自動でここに保存され、新しい本にも使われます。",
+"Go to Library, Calendar, Discover, Years, Authors":"ライブラリ、カレンダー、見つける、年別、著者へ移動",
+// ── 2.7.0, series
+"Looking…":"検索中…",
+// ── 2.7.0, covers
+"Some of these show a drawn cover. Real covers download by themselves in the desktop apps.":"一部の本は描いた表紙で表示されています。本物の表紙はデスクトップアプリで自動的にダウンロードされます。"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",
@@ -1003,5 +1027,11 @@ patterns:{
 "Take {} off this device":"{}をこの端末から削除",
 "Moved “{}” to {}.":"「{}」を移動しました：{}",
 "Moved the notes of {n} books to the description.":"{}冊のメモを説明に移しました。",
-"Moved the notes of {n} book to the description.":"{}冊のメモを説明に移しました。"
+"Moved the notes of {n} book to the description.":"{}冊のメモを説明に移しました。",
+// ── 2.7.0
+"Looking for new books… ({n} of {n})":"新しい本を調べています…（{} / {}）",
+"Open Library didn’t answer for {n} author. Try again later.":"著者 {} 人について Open Library から応答がありませんでした。あとでもう一度お試しください。",
+"Open Library didn’t answer for {n} authors. Try again later.":"著者 {} 人について Open Library から応答がありませんでした。あとでもう一度お試しください。",
+"You gave “{}” {n} ★":"「{}」に {} ★ をつけました",
+"Following {}. Their new books appear in Discover.":"{} をフォローしました。新しい本は「見つける」に表示されます。"
 }};

@@ -39,7 +39,7 @@ function deskMenu(){
   {role:'editMenu'},
   {label:'Find',submenu:[{label:'Search or Find Books…',accelerator:'CmdOrCtrl+F',click:()=>openSearch()},{label:'Search Online…',accelerator:'CmdOrCtrl+Shift+F',click:()=>{openSearch();}}]},
   {label:'View',submenu:[{label:'Library',accelerator:'CmdOrCtrl+1',click:go('#library')},{label:'Authors',accelerator:'CmdOrCtrl+2',click:go('#authors')},{label:'Publishers',accelerator:'CmdOrCtrl+3',click:go('#publishers')},
-   {label:'Years',accelerator:'CmdOrCtrl+4',click:go('#years')},{label:'Top 5',accelerator:'CmdOrCtrl+5',click:go('#top-5')},{label:'Discover',accelerator:'CmdOrCtrl+6',click:go('#discover')},{label:'For You',accelerator:'CmdOrCtrl+7',click:go('#for-you')},{type:'separator'},
+   {label:'Years',accelerator:'CmdOrCtrl+4',click:go('#years')},{label:'Top 5',accelerator:'CmdOrCtrl+5',click:go('#top-5')},{label:'Discover',accelerator:'CmdOrCtrl+6',click:go('#discover')},{type:'separator'},
    {label:'Currently Reading',click:go('#reading')},{label:'To Be Read',click:go('#tbr')},{label:'Interested',click:go('#interested')},{label:'Read',click:go('#read')}]},
   {role:'windowMenu'}
  ]).catch(()=>{});

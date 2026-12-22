@@ -26,10 +26,12 @@ If you choose a **library folder** (More → Library folder), the library is kep
 
 To fill in details and covers, Storytime asks these free public services about the book you're adding or viewing. They receive the title, author or ISBN being looked up, plus your computer's internet address, as any website does. They don't receive your library.
 
+Opening **Discover** looks things up by itself: it asks Open Library for the books of authors you follow or have enjoyed (at most once a day for new ones), and the services below for the series you've started. They receive those authors' and series' names, one at a time, and nothing about what you've read or how you rated it.
+
 | Service | Used for |
 |---|---|
-| [Open Library](https://openlibrary.org) (Internet Archive) | Book details, covers, author details and bibliographies, Discover lists |
-| [Google Books](https://books.google.com) | Book details, covers, New releases |
+| [Open Library](https://openlibrary.org) (Internet Archive) | Book details, covers, author details and bibliographies, new books by your authors in Discover |
+| [Google Books](https://books.google.com) | Book details, covers, series |
 | [Wikidata](https://www.wikidata.org) and [Wikipedia](https://en.wikipedia.org) | Series order, author details |
 | [Wiktionary](https://en.wiktionary.org) | Define in the reader, for words the offline dictionary doesn't have (the desktop apps look English words up on your computer) |
 | [PDF.js](https://cdn.jsdelivr.net) on jsDelivr | Only in builds without it bundled, the first time a PDF is opened |

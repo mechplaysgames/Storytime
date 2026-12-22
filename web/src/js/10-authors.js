@@ -115,12 +115,12 @@ function renderEntBooks(){
 }
 $('entName').addEventListener('input',()=>{drawEntHead();renderEntBooks()});
 $('entFav').onclick=()=>{if(!canEdit)return;entFavV=!entFavV;drawEntHead()};
-// following saves straight away: it's a choice about New releases, not part of the record you're editing
+// following saves straight away: it's a choice about Discover, not part of the record you're editing
 $('entFol').onclick=async()=>{if(!canEdit||!entOpen||entOpen.kind!=='authors')return;const name=($('entName').value||entOpen.origName||'').trim();if(!name)return;
  const key=entOpen.key||entKey(name),cur=ENT.authors.map.get(key)||{name},on=!cur.follow;
  $('entFol').disabled=true;
  try{await entPut('authors',key,cleanEnt('authors',{...cur,name:cur.name||name,follow:on}));if(!entOpen.key&&entOpen)entOpen.key=key;drawEntHead();
-  toast(on?`Following ${name}. Their new books appear under New releases → Your authors.`:`Stopped following ${name}.`);if(on)fetchFollowed([key])}
+  toast(on?`Following ${name}. Their new books appear in Discover.`:`Stopped following ${name}.`);if(on)discFollow({key,name})}
  catch(e){toast('Could not save that.')}finally{$('entFol').disabled=false}};
 $('entPhoto').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!assets)return;$('entMsg').textContent='Uploading…';
  try{entPhoto=(await assets.upload(await toCoverBlob(f),{type:'image/jpeg'})).id;drawEntHead();$('entMsg').textContent='Added. Save to keep it.'}catch(err){$('entMsg').textContent='The image could not be uploaded.'}});

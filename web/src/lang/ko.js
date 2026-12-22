@@ -24,7 +24,7 @@ strings:{
 "On the shelf":"책장에 있음","To be read":"읽을 책","to be read":"읽을 책","Reading now":"읽는 중","reading now":"읽는 중","Read":"읽음","Did not finish":"읽다 그만둠","Didn’t finish":"다 읽지 못함","Interested":"관심 있음","Wishlist":"위시리스트","Lent out":"빌려줌","Lent":"빌려줌","DNF":"그만둠",
 "All":"전체","TBR":"읽을 책","Reading":"읽는 중","All books":"모든 책","All genres":"모든 장르","All tags":"모든 태그","All series":"모든 시리즈","All statuses":"모든 상태","Any length":"모든 길이","Any mood":"모든 분위기","Any genre":"모든 장르",
 "Filter by genre":"장르로 거르기","Filter by status":"상태로 거르기","Filter by tag":"태그로 거르기","Recently added":"최근 추가순","Title A–Z":"제목순","Author A–Z":"작가순","Name A–Z":"이름순","Rating: highest first":"평점 높은순","Rating: lowest first":"평점 낮은순",
-"Search title, author, ISBN, notes…":"제목, 작가, ISBN, 메모 검색…","Search titles and authors…":"제목과 작가 검색…","No books match these filters.":"이 조건에 맞는 책이 없어요.","No books yet":"아직 책이 없어요",
+"Search title, author, ISBN, notes…":"제목, 작가, ISBN, 메모 검색…","No books match these filters.":"이 조건에 맞는 책이 없어요.","No books yet":"아직 책이 없어요",
 "☑ Select":"☑ 선택","☰ List":"☰ 목록","▦ Covers":"▦ 표지","List":"목록","Covers":"표지","Shelf":"책장","Bookshelf":"서가","Cover size":"표지 크기","Small covers":"작은 표지","Medium covers":"중간 표지","Large covers":"큰 표지","Show books as":"책 보기 방식",
 "books":"권","pages":"쪽","average rating":"평균 평점","reading days":"독서일","pages read":"읽은 쪽","books finished":"다 읽은 책","on average":"평균","pages a day":"하루 쪽수","average length":"평균 길이","pages per finished book":"다 읽은 책 한 권당 쪽수","covers stored":"저장된 표지","timed reading":"측정한 독서 시간","from your logged progress":"기록한 진행 상황에서",
 "Select books to change many at once":"책을 선택해 한꺼번에 바꾸기","Select the book (for changing many at once)":"책 선택 (한꺼번에 바꾸기용)","Select all shown":"보이는 책 모두 선택","Change the selected books":"선택한 책 바꾸기","Set status":"상태 설정","Set genre":"장르 설정","Set status…":"상태 설정…","Set genre…":"장르 설정…","Add tag":"태그 추가","Remove tag":"태그 빼기","Remove from library":"서재에서 빼기",
@@ -43,7 +43,7 @@ strings:{
 "Read in Storytime":"Storytime에서 읽기","Attach file":"파일 첨부","Remove file":"파일 빼기","Attach the EPUB or text file to read this book here.":"EPUB나 텍스트 파일을 첨부하면 여기서 이 책을 읽을 수 있어요.","Start reading":"읽기 시작","Open the book":"책 열기",
 "Mark as finished":"다 읽음으로 표시","↻ Read it again":"↻ 다시 읽기","⏱ Start timer":"⏱ 타이머 시작","Start or stop the reading timer":"독서 타이머 시작 또는 정지","Highlights":"하이라이트","Highlights & notes":"하이라이트와 메모","Highlights and notes":"하이라이트와 메모",
 "Scan the barcode on the back of the book with your camera":"책 뒷면의 바코드를 카메라로 스캔하세요","📷 Scan barcode":"📷 바코드 스캔","📷 Take a photo of the barcode":"📷 바코드 사진 찍기","ISBN":"ISBN","(optional)":"(선택)","Why it’s here (optional)":"여기 있는 이유 (선택)",
-"Add as: Interested":"추가: 관심 있음","Add as: On the shelf":"추가: 책장에 있음","Add as: Read":"추가: 읽음","Add as: To be read":"추가: 읽을 책","Add as: Wishlist":"추가: 위시리스트","Add to library":"서재에 추가","In library":"서재에 있음","In my library":"내 서재에 있음","In your library":"서재에 있음","Not in my library":"내 서재에 없음","You don’t have this one":"이 책은 없어요",
+"Add as: Interested":"추가: 관심 있음","Add as: On the shelf":"추가: 책장에 있음","Add as: Read":"추가: 읽음","Add as: To be read":"추가: 읽을 책","Add as: Wishlist":"추가: 위시리스트","Add to library":"서재에 추가","In library":"서재에 있음","In your library":"서재에 있음","You don’t have this one":"이 책은 없어요",
 "Add: title — author":"추가: 제목 — 작가","Add to TBR: title — author":"읽을 책에 추가: 제목 — 작가","Add a book to your TBR":"읽을 책에 책 추가","Add a book you're interested in":"관심 있는 책 추가","Up next":"다음 책","Next up:":"다음:","Move up":"위로","Move down":"아래로",
 // ── stats strip and library notices
 "Goal:":"목표:","Your reading goal — open Years":"독서 목표 (연도별 열기)","Keep going":"계속 힘내요","Nice reading!":"잘 읽고 있어요!","Showing":"표시 중",
@@ -54,12 +54,12 @@ strings:{
 "Jan":"1월","Feb":"2월","Mar":"3월","Apr":"4월","May":"5월","Jun":"6월","Jul":"7월","Aug":"8월","Sep":"9월","Oct":"10월","Nov":"11월","Dec":"12월",
 // ── for you, discover, new releases
 "What should I read next?":"다음엔 뭘 읽을까?","🎲 What should I read next?":"🎲 다음엔 뭘 읽을까?","🎲 Another one":"🎲 다른 책","Not for me":"관심 없음","I’ve read it":"이미 읽었어요","Get recommendations":"추천 받기","Claude’s picks for you":"Claude의 추천","Suggested from your ratings.":"내 평점을 바탕으로 골랐어요.",
-"Popular books that match the genres and authors you’ve enjoyed lately.":"최근에 즐긴 장르와 작가에 맞는 인기 도서예요.","Your taste lately:":"요즘 취향:","Your recent reads":"최근에 읽은 책","Mood":"분위기","Pace":"속도","Length":"길이","Short":"짧음","Medium":"보통","Long":"김","Slow":"느림","Fast":"빠름",
+"Mood":"분위기","Pace":"속도","Length":"길이","Short":"짧음","Medium":"보통","Long":"김","Slow":"느림","Fast":"빠름",
 "challenging":"도전적인","informative":"유익한","inspiring":"영감을 주는","lighthearted":"가벼운","relaxing":"편안한","sad":"슬픈","funny":"재미있는","hopeful":"희망적인","dark":"어두운","tense":"긴장감 있는","emotional":"감동적인","reflective":"생각하게 하는","adventurous":"모험적인","mysterious":"신비로운",
-"Book lists":"도서 목록","Lists":"목록","This list":"이 목록","From popular lists":"인기 목록에서","Refresh live lists":"실시간 목록 새로 고침","Every list together. Live lists come from Open Library; the rest were compiled by Claude.":"모든 목록을 함께 보여 줘요. 실시간 목록은 Open Library에서, 나머지는 Claude가 모았어요.",
-"Search popular books":"인기 도서 검색","Most popular first":"인기순","Highest rated":"평점 높은순","Top rated":"높은 평점","Newest":"최신","Newest first":"최신순","Oldest first":"오래된순","Coming soon first":"출간 예정 먼저","Latest":"최신",
+"Book lists":"도서 목록","Lists":"목록","This list":"이 목록",
+"Highest rated":"평점 높은순","Top rated":"높은 평점","Newest":"최신","Latest":"최신",
 "All-time classics":"시대를 넘는 고전","Book club favourites":"독서 모임 인기작","Children’s favourites":"아이들이 좋아하는 책","Modern literary fiction":"현대 문학","Big ideas & history":"큰 생각과 역사","Long books":"긴 책","Short books":"짧은 책","Written works in English":"영어로 쓰인 작품","Everyone":"모두",
-"Search new releases":"신간 검색","Out now":"출간됨","Coming soon":"출간 예정","Out now and coming soon":"출간됨과 출간 예정","★ Your authors":"★ 내 작가","Looking up the newest books in every genre…":"모든 장르의 최신 책을 찾는 중…","Their newest books show up under New releases → Your authors":"최신 책은 신간 → 내 작가에 나타나요",
+"Out now":"출간됨","Coming soon":"출간 예정","Their newest books show up under New releases → Your authors":"최신 책은 신간 → 내 작가에 나타나요",
 "Classics":"고전","Classic":"고전","Fantasy":"판타지","Science fiction":"SF","Mystery & thriller":"미스터리·스릴러","Horror":"호러","Romance":"로맨스","Romantasy":"로맨스 판타지","Romance & romantasy":"로맨스·로맨스 판타지","Children's":"어린이","Historical fiction":"역사 소설","Literary fiction":"순수 문학","Young adult":"청소년",
 "Self-help & psychology":"자기계발·심리","Biography & memoir":"전기·회고록","Memoir & biography":"회고록·전기","Comics & graphic novels":"만화·그래픽 노블","Poetry & drama":"시·희곡","Other fiction":"기타 소설","Other nonfiction":"기타 논픽션","History":"역사","Science":"과학","Philosophy":"철학","Poetry":"시","Adventure":"모험","Mystery":"미스터리","Biography":"전기","Non-fiction":"논픽션",
 // ── authors and publishers
@@ -89,7 +89,7 @@ strings:{
 "Your catalog as CSV (the books currently shown). It is being copied to your clipboard; you can also select the text below.":"CSV로 된 목록 (지금 보이는 책). 클립보드에 복사하고 있어요. 아래 텍스트를 선택해도 돼요.","Copied to clipboard.":"클립보드에 복사했어요.",
 "Save as PDF":"PDF로 저장","as the printer to get a PDF instead.":"을(를) 프린터로 고르면 PDF가 만들어져요.","As shown in the library":"서재에 보이는 대로","By title":"제목순","By author":"작가순","By genre":"장르순","By series":"시리즈순","Tick box":"체크 칸",
 "Covers found":"찾은 표지","Search covers…":"표지 검색…","Search the cover library":"표지 모음 검색","No covers stored yet.":"아직 저장한 표지가 없어요.","Still missing a cover":"아직 표지 없음","your books with a cover":"표지가 있는 내 책","every book in the app":"앱 안의 모든 책",
-"One cover per book, shared everywhere in the app — your shelf, Discover, For you, author pages and search. Covers you add to any book are saved here automatically, and new books pick them up.":"책 한 권에 표지 하나, 앱 전체에서 함께 써요: 책장, 둘러보기, 추천, 작가 페이지, 검색. 책에 추가한 표지는 자동으로 여기 저장되고, 새 책도 그 표지를 써요.",
+
 "Also look for books that already have a cover":"이미 표지가 있는 책도 찾기","Replace covers my books already have":"내 책에 이미 있는 표지 바꾸기","Replace fields I’ve already filled":"이미 채운 항목 바꾸기","Automatic downloads work in the Storytime app.":"자동 다운로드는 Storytime 앱에서 돼요.",
 "No duplicates found. Every book is in your library once.":"중복이 없어요. 모든 책이 서재에 한 번씩만 있어요.","Merge all":"모두 합치기","Every book already has a genre.":"모든 책에 이미 장르가 있어요.",
 "Drop ebooks to add them — EPUB and text files are ready to read right away":"전자책을 끌어다 놓아 추가하세요. EPUB와 텍스트 파일은 바로 읽을 수 있어요","EPUB · TXT · PDF · Kindle · or cover images: JPG · PNG":"EPUB · TXT · PDF · Kindle · 또는 표지 이미지: JPG · PNG",
@@ -105,7 +105,7 @@ strings:{
 "Let phones on this Wi-Fi open my library":"이 Wi-Fi의 휴대폰이 내 서재를 열도록 허용","Only turn this on at home or on another network you trust: the connection between your phone and computer isn’t encrypted. Turning it off disconnects every phone.":"집이나 믿을 수 있는 네트워크에서만 켜세요. 휴대폰과 컴퓨터 사이의 연결은 암호화되지 않아요. 끄면 모든 휴대폰의 연결이 끊어져요.",
 "Install Storytime as an app":"Storytime을 앱으로 설치","Install Storytime as its own app on this computer":"이 컴퓨터에 Storytime을 별도 앱으로 설치","Claude didn’t offer this page any install option, which usually means one of these:":"Claude가 이 페이지에 설치 옵션을 보여 주지 않았어요. 보통 다음 중 하나 때문이에요:","Desktop apps aren’t available for this account here.":"이 계정에서는 여기서 데스크톱 앱을 쓸 수 없어요.","On a Team or Enterprise plan, desktop apps may be switched off by your organization; an admin can turn them on.":"Team 또는 Enterprise 요금제에서는 조직이 데스크톱 앱을 꺼 두었을 수 있어요. 관리자가 켤 수 있어요.","Your Claude desktop app is an older version — update it (Claude menu → Check for Updates) and reopen this page.":"Claude 데스크톱 앱이 예전 버전이에요. 업데이트(Claude 메뉴 → Check for Updates)한 뒤 이 페이지를 다시 여세요.","You’re signed out, or using a web browser rather than the Claude desktop app.":"로그아웃했거나 Claude 데스크톱 앱 대신 웹 브라우저를 쓰고 있어요.","Check again":"다시 확인","Checking…":"확인 중…",
 // ── keyboard shortcuts
-"Close whatever is open":"열려 있는 것 닫기","Go to Library, Calendar, New releases, Years, Authors":"서재, 캘린더, 신간, 연도별, 작가로 이동","Next and previous book in the list":"목록의 다음 책과 이전 책","then":"그다음","Shift":"Shift","Enter":"Enter","Ctrl":"Ctrl","Cmd":"Cmd","Esc":"Esc","End":"End",
+"Close whatever is open":"열려 있는 것 닫기","Next and previous book in the list":"목록의 다음 책과 이전 책","then":"그다음","Shift":"Shift","Enter":"Enter","Ctrl":"Ctrl","Cmd":"Cmd","Esc":"Esc","End":"End",
 // ── series
 "Search series":"시리즈 검색","Search series…":"시리즈 검색…","Find the other books":"나머지 책 찾기","Missing":"없음",
 // ── small bits
@@ -120,7 +120,7 @@ strings:{
 "Couldn’t read a barcode in that photo. Try again closer, with the barcode filling most of the picture.":"그 사진에서 바코드를 읽지 못했어요. 바코드가 사진 대부분을 채우도록 더 가까이서 다시 해 보세요.","Couldn’t read that Kobo file. Eject the Kobo safely from your computer first (so it finishes saving), then try again.":"그 Kobo 파일을 읽지 못했어요. 먼저 컴퓨터에서 Kobo를 안전하게 꺼낸 다음(저장이 끝나도록) 다시 해 보세요.",
 "Cover added. Save the book to keep it.":"표지를 추가했어요. 책을 저장해야 남아요.","Cover found in your cover library — save the book to keep it.":"표지 모음에서 표지를 찾았어요. 책을 저장해야 남아요.","Cover removed from the cover library. Your books keep the covers they already have.":"표지 모음에서 표지를 뺐어요. 책에 이미 있는 표지는 그대로예요.","Cover removed. Save the book to keep this.":"표지를 뺐어요. 책을 저장해야 바뀐 내용이 남아요.","Cover storage is full.":"표지 저장 공간이 가득 찼어요.",
 "Covers come from Open Library (by ISBN, then title and author) and Google Books. Untick any you want to skip.":"표지는 Open Library(ISBN, 그다음 제목과 작가로)와 Google Books에서 가져와요. 건너뛸 것은 체크를 해제하세요.","Covers need upload access, which isn’t available in this view.":"표지에는 업로드 권한이 필요한데 이 화면에는 없어요.","Done. Reloading…":"완료. 다시 불러오는 중…","Drag the button to your bookmarks bar, then click it on a book’s page.":"버튼을 북마크바로 끌어 놓은 다음, 책 페이지에서 클릭하세요.","Earlier read added. Save the book to keep it.":"이전 독서를 추가했어요. 책을 저장해야 남아요.",
-"File attached — you can read it now.":"파일을 첨부했어요. 지금 읽을 수 있어요.","Finish a book or two (and rate them) — recommendations are built from your recent reads.":"책을 한두 권 다 읽고 (평점도 매겨) 보세요. 추천은 최근 읽은 책을 바탕으로 만들어져요.","Full screen isn’t available here.":"여기서는 전체 화면을 쓸 수 없어요.","Installing Storytime — it opens in its own window with its own icon.":"Storytime을 설치하는 중이에요. 전용 창과 아이콘으로 열려요.",
+"File attached — you can read it now.":"파일을 첨부했어요. 지금 읽을 수 있어요.","Full screen isn’t available here.":"여기서는 전체 화면을 쓸 수 없어요.","Installing Storytime — it opens in its own window with its own icon.":"Storytime을 설치하는 중이에요. 전용 창과 아이콘으로 열려요.",
 "Looking for covers…":"표지 찾는 중…","Looking it up online…":"온라인에서 찾는 중…","Looking them up…":"찾는 중…","Looking up genres needs Claude or the Parallel connector.":"장르를 찾으려면 Claude나 Parallel 커넥터가 필요해요.","Lookups aren’t available here.":"여기서는 찾기를 쓸 수 없어요.",
 "No book details found there. Try the Grab book info bookmark on the book’s own page.":"거기서 책 정보를 찾지 못했어요. 책 자체의 페이지에서 책 정보 가져오기 북마크를 써 보세요.","No books found in that text.":"그 텍스트에서 책을 찾지 못했어요.","No covers found online for this book.":"온라인에서 이 책의 표지를 찾지 못했어요.","No picks yet.":"아직 추천이 없어요.",
 "Only people who can edit this library can add books.":"이 서재를 편집할 수 있는 사람만 책을 추가할 수 있어요.","Only people who can edit this library can add covers.":"이 서재를 편집할 수 있는 사람만 표지를 추가할 수 있어요.","Opening the book…":"책을 여는 중…","Paste something first.":"먼저 무언가를 붙여 넣으세요.","Paste the backup, then press Restore.":"백업을 붙여 넣은 다음 복원을 누르세요.","Pick some books first.":"먼저 책을 몇 권 고르세요.","Printing isn’t available in this window.":"이 창에서는 인쇄할 수 없어요.",
@@ -805,7 +805,31 @@ strings:{
 "Full screen in the reader shows only the page. Tap the middle, or move the mouse to an edge, to bring back the bars.":"리더의 전체 화면에서는 페이지만 보여요. 가운데를 탭하거나 마우스를 가장자리로 옮기면 막대가 다시 나타나요.",
 "Phones have the full screen button too.":"휴대폰에도 전체 화면 버튼이 있어요.",
 "Fixed: messages with an Undo button didn’t show in full screen.":"수정: 실행 취소 버튼이 있는 메시지가 전체 화면에서 보이지 않았어요.",
-"Tap the middle of the page, or move the mouse to its top or bottom edge, to bring back the bars.":"페이지 가운데를 탭하거나 마우스를 위쪽이나 아래쪽 가장자리로 옮기면 막대가 다시 나타나요."
+"Tap the middle of the page, or move the mouse to its top or bottom edge, to bring back the bars.":"페이지 가운데를 탭하거나 마우스를 위쪽이나 아래쪽 가장자리로 옮기면 막대가 다시 나타나요.",
+// ── 2.7.0
+"What to read next, from the series and authors in your library.":"서재에 있는 시리즈와 작가를 바탕으로 다음에 읽을 책을 보여줘요.",
+"Check for new books":"새 책 확인",
+"Finish a book or two and rate them, and suggestions appear here.":"책을 한두 권 다 읽고 별점을 주면 여기에 추천이 나타나요.",
+"Next in your series":"시리즈의 다음 책",
+"See all your series":"시리즈 모두 보기",
+"New from your authors":"내 작가들의 새 책",
+"More by authors you love":"좋아하는 작가의 다른 책",
+"Their most-read books that you don’t have yet.":"아직 없는 책 중 가장 많이 읽힌 책이에요.",
+"Looking up new books needs the desktop app, or the Parallel Search connector in Claude.":"새 책을 찾으려면 데스크톱 앱이나 Claude의 Parallel Search 커넥터가 필요해요.",
+"Rate a few books, or open an author and press Follow, and their new books show up here.":"책 몇 권에 별점을 주거나, 작가를 열고 팔로우를 누르면 새 책이 여기에 나타나요.",
+"Out in the past year or announced, by authors you follow or have enjoyed.":"팔로우하거나 좋아했던 작가의 책 중 지난 1년 안에 나왔거나 출간 예정인 책이에요.",
+"Nothing new from your authors right now.":"지금은 내 작가들의 새 소식이 없어요.",
+"You follow this author":"팔로우하는 작가예요",
+"Soon":"곧 출간",
+"Refresh picks":"추천 새로 받기",
+"Thinking…":"생각하는 중…",
+"Open Library isn’t answering just now. Showing what was found before.":"지금은 Open Library가 응답하지 않아요. 전에 찾은 책을 보여드려요.",
+"One cover per book, shared everywhere in the app — your shelf, Discover, author pages and search. Covers you add to any book are saved here automatically, and new books pick them up.":"책 한 권에 표지 하나, 앱 전체에서 함께 써요: 책장, 둘러보기, 작가 페이지, 검색. 책에 추가한 표지는 자동으로 여기 저장되고, 새 책도 그 표지를 써요.",
+"Go to Library, Calendar, Discover, Years, Authors":"서재, 캘린더, 둘러보기, 연도별, 작가로 이동",
+// ── 2.7.0, series
+"Looking…":"찾는 중…",
+// ── 2.7.0, covers
+"Some of these show a drawn cover. Real covers download by themselves in the desktop apps.":"일부는 그려진 표지로 보여요. 진짜 표지는 데스크톱 앱에서 자동으로 내려받아요."
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",
@@ -1003,5 +1027,11 @@ patterns:{
 "Take {} off this device":"이 기기에서 {} 빼기",
 "Moved “{}” to {}.":"“{}”을(를) 옮겼습니다: {}.",
 "Moved the notes of {n} books to the description.":"책 {}권의 메모를 설명으로 옮겼습니다.",
-"Moved the notes of {n} book to the description.":"책 {}권의 메모를 설명으로 옮겼습니다."
+"Moved the notes of {n} book to the description.":"책 {}권의 메모를 설명으로 옮겼습니다.",
+// ── 2.7.0
+"Looking for new books… ({n} of {n})":"새 책을 찾는 중… ({}/{})",
+"Open Library didn’t answer for {n} author. Try again later.":"작가 {}명에 대해 Open Library가 응답하지 않았어요. 나중에 다시 해 보세요.",
+"Open Library didn’t answer for {n} authors. Try again later.":"작가 {}명에 대해 Open Library가 응답하지 않았어요. 나중에 다시 해 보세요.",
+"You gave “{}” {n} ★":"“{}”에 {} ★을 줬어요",
+"Following {}. Their new books appear in Discover.":"{} 팔로우 중이에요. 새 책은 둘러보기에 나타나요."
 }};

@@ -59,8 +59,7 @@
     </div></details>
   </div>
  </div>
- <nav class="tabs pagenav" id="pageNav" aria-label="Pages"><a href="#library" id="navLib"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 19V5M8 19V5M12 19l3-14 4 1-3 14"/></svg><span class="nl">Library</span></a><a href="#comics" id="navComics" hidden><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v10H10l-4 4v-4H4z"/></svg><span class="nl">Comics</span></a><a href="#audiobooks" id="navAudio" hidden><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 15v-3a8 8 0 0 1 16 0v3M4 15h3v5H4zM17 15h3v5h-3z"/></svg><span class="nl">Audiobooks</span></a><a href="#for-you" id="navDiscG"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z"/></svg><span class="nl">Discover</span></a><a href="#calendar" id="navStatsG"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 20V11M12 20V5M19 20v-6M3 20h18"/></svg><span class="nl">Stats</span></a></nav>
- <nav class="tabs gsub" id="gsubDisc" aria-label="Discover" hidden><a href="#for-you" id="navRec">For you</a><a href="#discover" id="navDisc">Popular</a><a href="#new-releases" id="navNew">New releases</a></nav>
+ <nav class="tabs pagenav" id="pageNav" aria-label="Pages"><a href="#library" id="navLib"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 19V5M8 19V5M12 19l3-14 4 1-3 14"/></svg><span class="nl">Library</span></a><a href="#comics" id="navComics" hidden><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v10H10l-4 4v-4H4z"/></svg><span class="nl">Comics</span></a><a href="#audiobooks" id="navAudio" hidden><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 15v-3a8 8 0 0 1 16 0v3M4 15h3v5H4zM17 15h3v5h-3z"/></svg><span class="nl">Audiobooks</span></a><a href="#discover" id="navDiscG"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z"/></svg><span class="nl">Discover</span></a><a href="#calendar" id="navStatsG"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 20V11M12 20V5M19 20v-6M3 20h18"/></svg><span class="nl">Stats</span></a></nav>
  <nav class="tabs gsub" id="gsubStats" aria-label="Stats" hidden><a href="#calendar" id="navCal">Calendar</a><a href="#years" id="navYears">Years</a><a href="#top-5" id="navTop">Top 5</a><a href="#authors" id="navAuth">Authors</a><a href="#publishers" id="navPub">Publishers</a></nav>
  <div class="stats lib" id="stats"></div>
 </div></header>
@@ -102,49 +101,25 @@
  <div class="serlist" id="serList"></div>
 </div></section>
 
-<section class="band recpage" id="recPage" hidden aria-labelledby="recH"><div class="wrap">
- <div class="tophead"><div><h2 class="toptitle" id="recH">For you</h2><p class="hint" id="recSub"></p></div>
-  <div class="acts"><button type="button" class="pri" id="recGo" hidden>Get recommendations</button></div></div>
- <div class="recbasis" id="recBasis"></div>
- <p class="hint" id="recCv" aria-live="polite"></p>
- <h3 class="rech" id="recAiH">Claude’s picks for you</h3>
- <p class="hint" id="recAiSub"></p>
- <div class="dgrid recgrid" id="recAi"></div>
- <h3 class="rech">From popular lists</h3>
- <p class="hint" id="recPopSub"></p>
- <div class="dgrid recgrid" id="recPop"></div>
-</div></section>
-
-<section class="band discpage" id="newPage" hidden aria-labelledby="newH"><div class="wrap">
- <div class="tophead"><div><h2 class="toptitle" id="newH">New releases</h2><p class="hint" id="nSub"></p></div>
-  <div class="acts"><button type="button" id="nRefresh">Check again</button></div></div>
- <p class="hint" id="nMsg" role="status"></p>
- <div class="stab dlists" id="nGenres" role="tablist" aria-label="Genres"></div>
- <div class="nfol hint" id="nFol" hidden></div>
- <div class="tools disctools">
-  <input class="q" id="nQ" type="search" placeholder="Search titles and authors…" aria-label="Search new releases">
-  <select id="nSort" aria-label="Sort"><option value="new">Newest first</option><option value="soon">Coming soon first</option><option value="title">Title A–Z</option><option value="genre">By genre</option></select>
-  <select id="nShow" aria-label="Show"><option value="">Out now and coming soon</option><option value="out">Out now</option><option value="soon">Coming soon</option></select>
- </div>
- <p class="hint" id="nCv" aria-live="polite"></p>
- <div class="dgrid" id="nGrid"></div>
- <nav class="dpager" id="nPager" aria-label="Pages"></nav>
-</div></section>
-
 <section class="band discpage" id="discPage" hidden aria-labelledby="discH"><div class="wrap">
- <div class="tophead"><div><h2 class="toptitle" id="discH">Discover</h2><p class="hint" id="discSub"></p></div>
-  <div class="acts"><button type="button" id="discRefresh" hidden>Refresh live lists</button></div></div>
+ <div class="tophead"><div><h2 class="toptitle" id="discH">Discover</h2><p class="hint">What to read next, from the series and authors in your library.</p></div>
+  <div class="acts"><button type="button" id="discGo" hidden>Check for new books</button></div></div>
  <p class="hint" id="discMsg" role="status"></p>
- <div class="stab dlists" id="dLists" role="tablist" aria-label="Lists"></div>
- <div class="tools disctools">
-  <input class="q" id="dQ" type="search" placeholder="Search titles and authors…" aria-label="Search popular books">
-  <select id="dSort" aria-label="Sort"><option value="rank">Most popular first</option><option value="title">Title A–Z</option><option value="new">Newest first</option><option value="old">Oldest first</option></select>
-  <select id="dShow" aria-label="Show"><option value="">All books</option><option value="new">Not in my library</option><option value="have">In my library</option></select>
- </div>
- <p class="hint" id="dSrc"></p>
- <p class="hint" id="dCv" aria-live="polite"></p>
- <div class="dgrid" id="dGrid"></div>
- <nav class="dpager" id="dPager" aria-label="Pages"></nav>
+ <div class="dempty" id="discEmpty" hidden>Finish a book or two and rate them, and suggestions appear here.</div>
+ <p class="hint" id="discCv" aria-live="polite"></p>
+ <section id="discSer" aria-labelledby="dSerH" hidden><h3 class="rech" id="dSerH">Next in your series</h3>
+  <div class="dgrid recgrid" id="dSer"></div>
+  <p class="hint" id="dSerAll" hidden><a href="#series">See all your series</a></p></section>
+ <section id="discNew" aria-labelledby="dNewH" hidden><h3 class="rech" id="dNewH">New from your authors</h3>
+  <p class="hint" id="dNewSub"></p>
+  <div class="dgrid recgrid" id="dNew"></div></section>
+ <section id="discPick" aria-labelledby="dPickH" hidden><h3 class="rech" id="dPickH">More by authors you love</h3>
+  <p class="hint">Their most-read books that you don’t have yet.</p>
+  <div class="dgrid recgrid" id="dPick"></div></section>
+ <section id="recSec" aria-labelledby="recAiH" hidden><h3 class="rech" id="recAiH">Claude’s picks for you</h3>
+  <p class="hint" id="recAiSub"></p>
+  <div class="acts"><button type="button" class="pri" id="recGo" hidden>Get recommendations</button></div>
+  <div class="dgrid recgrid" id="recAi"></div></section>
 </div></section>
 
 <section class="band entpage" id="entPage" hidden aria-labelledby="entH"><div class="wrap">
@@ -379,7 +354,7 @@
   <dt><kbd>R</kbd></dt><dd>What should I read next?</dd>
   <dt><kbd>S</kbd></dt><dd>Scan barcodes</dd>
   <dt><kbd>T</kbd></dt><dd>Start or stop the reading timer</dd>
-  <dt><kbd>G</kbd> then <kbd>L</kbd> <kbd>C</kbd> <kbd>N</kbd> <kbd>Y</kbd> <kbd>A</kbd></dt><dd>Go to Library, Calendar, New releases, Years, Authors</dd>
+  <dt><kbd>G</kbd> then <kbd>L</kbd> <kbd>C</kbd> <kbd>D</kbd> <kbd>Y</kbd> <kbd>A</kbd></dt><dd>Go to Library, Calendar, Discover, Years, Authors</dd>
   <dt><kbd>?</kbd></dt><dd>This list</dd>
   <dt><kbd>Esc</kbd></dt><dd>Close whatever is open</dd>
  </dl>
@@ -682,7 +657,7 @@
 </div></div>
 <div class="modal" id="clib" role="dialog" aria-modal="true" aria-labelledby="clibTitle" style="z-index:25"><div class="card clibcard">
  <h2 id="clibTitle">Cover library</h2>
- <p class="hint">One cover per book, shared everywhere in the app — your shelf, Discover, For you, author pages and search. Covers you add to any book are saved here automatically, and new books pick them up.</p>
+ <p class="hint">One cover per book, shared everywhere in the app — your shelf, Discover, author pages and search. Covers you add to any book are saved here automatically, and new books pick them up.</p>
  <div class="clibstats" id="clibStats"></div>
  <div class="clibfill" id="clibFill"></div>
  <div class="tools clibtools"><input class="q" id="clibQ" type="search" placeholder="Search covers…" aria-label="Search the cover library"><select id="clibShow" aria-label="Show"><option value="have">Covers stored</option><option value="miss">Still missing a cover</option></select></div>
