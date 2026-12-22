@@ -829,7 +829,11 @@ strings:{
 // ── 2.7.0, series
 "Looking…":"찾는 중…",
 // ── 2.7.0, covers
-"Some of these show a drawn cover. Real covers download by themselves in the desktop apps.":"일부는 그려진 표지로 보여요. 진짜 표지는 데스크톱 앱에서 자동으로 내려받아요."
+"Some of these show a drawn cover. Real covers download by themselves in the desktop apps.":"일부는 그려진 표지로 보여요. 진짜 표지는 데스크톱 앱에서 자동으로 내려받아요.",
+// ── 2.7.0, series look-ups
+"Look again online":"온라인에서 다시 찾기",
+"Not in library":"서재에 없음",
+"Couldn’t find more of this series online. You can add the others yourself.":"온라인에서 이 시리즈의 다른 책을 찾지 못했어요. 나머지는 직접 추가할 수 있어요."
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",
@@ -1033,5 +1037,10 @@ patterns:{
 "Open Library didn’t answer for {n} author. Try again later.":"작가 {}명에 대해 Open Library가 응답하지 않았어요. 나중에 다시 해 보세요.",
 "Open Library didn’t answer for {n} authors. Try again later.":"작가 {}명에 대해 Open Library가 응답하지 않았어요. 나중에 다시 해 보세요.",
 "You gave “{}” {n} ★":"“{}”에 {} ★을 줬어요",
-"Following {}. Their new books appear in Discover.":"{} 팔로우 중이에요. 새 책은 둘러보기에 나타나요."
+"Following {}. Their new books appear in Discover.":"{} 팔로우 중이에요. 새 책은 둘러보기에 나타나요.",
+// ── 2.7.0, series look-ups
+"{n} · Not in library":"{} · 서재에 없음",
+"Found {n} book in this series on {}.":"{2}에서 이 시리즈의 책 {1}권을 찾았어요.",
+"Found {n} books in this series on {}.":"{2}에서 이 시리즈의 책 {1}권을 찾았어요.",
+"Missing from your library: {}":"서재에 없는 책: {}"
 }};

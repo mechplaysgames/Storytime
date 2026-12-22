@@ -829,7 +829,11 @@ strings:{
 // ── 2.7.0, series
 "Looking…":"Zoeken…",
 // ── 2.7.0, covers
-"Some of these show a drawn cover. Real covers download by themselves in the desktop apps.":"Sommige tonen een getekend omslag. Echte omslagen worden in de desktop-apps vanzelf gedownload."
+"Some of these show a drawn cover. Real covers download by themselves in the desktop apps.":"Sommige tonen een getekend omslag. Echte omslagen worden in de desktop-apps vanzelf gedownload.",
+// ── 2.7.0, series look-ups
+"Look again online":"Opnieuw online zoeken",
+"Not in library":"Niet in de bibliotheek",
+"Couldn’t find more of this series online. You can add the others yourself.":"Online is niets meer van deze serie gevonden. Je kunt de andere zelf toevoegen."
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",
@@ -1033,5 +1037,10 @@ patterns:{
 "Open Library didn’t answer for {n} author. Try again later.":"Open Library antwoordde niet voor {} auteur. Probeer het later opnieuw.",
 "Open Library didn’t answer for {n} authors. Try again later.":"Open Library antwoordde niet voor {} auteurs. Probeer het later opnieuw.",
 "You gave “{}” {n} ★":"Je gaf “{}” {} ★",
-"Following {}. Their new books appear in Discover.":"Je volgt {}. Hun nieuwe boeken verschijnen in Ontdekken."
+"Following {}. Their new books appear in Discover.":"Je volgt {}. Hun nieuwe boeken verschijnen in Ontdekken.",
+// ── 2.7.0, series look-ups
+"{n} · Not in library":"{} · Niet in de bibliotheek",
+"Found {n} book in this series on {}.":"{} boek uit deze serie gevonden op {}.",
+"Found {n} books in this series on {}.":"{} boeken uit deze serie gevonden op {}.",
+"Missing from your library: {}":"Ontbreekt in je bibliotheek: {}"
 }};

@@ -829,7 +829,11 @@ strings:{
 // ── 2.7.0, series
 "Looking…":"正在查找…",
 // ── 2.7.0, covers
-"Some of these show a drawn cover. Real covers download by themselves in the desktop apps.":"有些书显示的是绘制的封面。桌面应用会自动下载真实封面。"
+"Some of these show a drawn cover. Real covers download by themselves in the desktop apps.":"有些书显示的是绘制的封面。桌面应用会自动下载真实封面。",
+// ── 2.7.0, series look-ups
+"Look again online":"再次联网查找",
+"Not in library":"不在书库中",
+"Couldn’t find more of this series online. You can add the others yourself.":"没有在网上找到这个系列的更多书。你可以自己添加其他的。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",
@@ -1033,5 +1037,10 @@ patterns:{
 "Open Library didn’t answer for {n} author. Try again later.":"Open Library 没有返回 {} 位作者的结果。请稍后再试。",
 "Open Library didn’t answer for {n} authors. Try again later.":"Open Library 没有返回 {} 位作者的结果。请稍后再试。",
 "You gave “{}” {n} ★":"你给《{}》打了 {} ★",
-"Following {}. Their new books appear in Discover.":"已关注 {}。他们的新书会出现在“发现”中。"
+"Following {}. Their new books appear in Discover.":"已关注 {}。他们的新书会出现在“发现”中。",
+// ── 2.7.0, series look-ups
+"{n} · Not in library":"{} · 不在书库中",
+"Found {n} book in this series on {}.":"在 {2} 上找到这个系列的 {1} 本书。",
+"Found {n} books in this series on {}.":"在 {2} 上找到这个系列的 {1} 本书。",
+"Missing from your library: {}":"书库中缺少：{}"
 }};

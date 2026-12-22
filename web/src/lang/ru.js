@@ -830,7 +830,11 @@ strings:{
 // ── 2.7.0, series
 "Looking…":"Поиск…",
 // ── 2.7.0, covers
-"Some of these show a drawn cover. Real covers download by themselves in the desktop apps.":"У некоторых нарисованная обложка. Настоящие обложки скачиваются сами в приложениях для компьютера."
+"Some of these show a drawn cover. Real covers download by themselves in the desktop apps.":"У некоторых нарисованная обложка. Настоящие обложки скачиваются сами в приложениях для компьютера.",
+// ── 2.7.0, series look-ups
+"Look again online":"Поискать в интернете ещё раз",
+"Not in library":"Нет в библиотеке",
+"Couldn’t find more of this series online. You can add the others yourself.":"Других книг этой серии в интернете не нашлось. Их можно добавить самостоятельно."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
@@ -1034,5 +1038,10 @@ patterns:{
 "Open Library didn’t answer for {n} author. Try again later.":"Open Library не ответила по {} автору. Попробуйте позже.",
 "Open Library didn’t answer for {n} authors. Try again later.":"Open Library не ответила по {} {1|автору|авторам|авторам}. Попробуйте позже.",
 "You gave “{}” {n} ★":"Ваша оценка «{}»: {} ★",
-"Following {}. Their new books appear in Discover.":"Вы подписаны: {}. Новые книги появятся в «Обзоре»."
+"Following {}. Their new books appear in Discover.":"Вы подписаны: {}. Новые книги появятся в «Обзоре».",
+// ── 2.7.0, series look-ups
+"{n} · Not in library":"{} · Нет в библиотеке",
+"Found {n} book in this series on {}.":"Найдена {} книга этой серии: {}.",
+"Found {n} books in this series on {}.":"Найдено в этой серии: {} {1|книга|книги|книг} ({2}).",
+"Missing from your library: {}":"Нет в вашей библиотеке: {}"
 }};

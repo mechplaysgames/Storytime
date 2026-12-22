@@ -829,7 +829,11 @@ strings:{
 // ── 2.7.0, series
 "Looking…":"検索中…",
 // ── 2.7.0, covers
-"Some of these show a drawn cover. Real covers download by themselves in the desktop apps.":"一部の本は描いた表紙で表示されています。本物の表紙はデスクトップアプリで自動的にダウンロードされます。"
+"Some of these show a drawn cover. Real covers download by themselves in the desktop apps.":"一部の本は描いた表紙で表示されています。本物の表紙はデスクトップアプリで自動的にダウンロードされます。",
+// ── 2.7.0, series look-ups
+"Look again online":"もう一度オンラインで調べる",
+"Not in library":"ライブラリにありません",
+"Couldn’t find more of this series online. You can add the others yourself.":"このシリーズのほかの本はオンラインで見つかりませんでした。残りは自分で追加できます。"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",
@@ -1033,5 +1037,10 @@ patterns:{
 "Open Library didn’t answer for {n} author. Try again later.":"著者 {} 人について Open Library から応答がありませんでした。あとでもう一度お試しください。",
 "Open Library didn’t answer for {n} authors. Try again later.":"著者 {} 人について Open Library から応答がありませんでした。あとでもう一度お試しください。",
 "You gave “{}” {n} ★":"「{}」に {} ★ をつけました",
-"Following {}. Their new books appear in Discover.":"{} をフォローしました。新しい本は「見つける」に表示されます。"
+"Following {}. Their new books appear in Discover.":"{} をフォローしました。新しい本は「見つける」に表示されます。",
+// ── 2.7.0, series look-ups
+"{n} · Not in library":"{} · ライブラリにありません",
+"Found {n} book in this series on {}.":"{2} でこのシリーズの本が {1} 冊見つかりました。",
+"Found {n} books in this series on {}.":"{2} でこのシリーズの本が {1} 冊見つかりました。",
+"Missing from your library: {}":"ライブラリにない巻: {}"
 }};

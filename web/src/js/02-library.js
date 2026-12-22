@@ -474,7 +474,7 @@ async function lookupSeries(g){
   const items=[...found.values()];
   // the books you own count as found, so they aren't listed twice under a slightly different title
   serNetVer++;SER_NET[g.key]={at:new Date().toISOString(),items,src:[...srcs].join(' + '),
-   note:items.length?`Found ${items.length} book${items.length>1?'s':''} in this series on ${[...srcs].join(' and ')}.`:'Couldn’t find more of this series online. You can add the others yourself.'};
+   note:items.length?`Found ${items.length} book${items.length>1?'s':''} in this series on ${[...srcs].join(' + ')}.`:'Couldn’t find more of this series online. You can add the others yourself.'};
   serSave();
   // fill in missing numbers on books you own when the look-up knows them
   if(canEdit)for(const b of g.books){if(b.seriesN!=null)continue;const hit=found.get(normT(b.title));if(hit&&hit.n!=null){try{await put(b.id,clean({...books.get(b.id),seriesN:hit.n}))}catch(e){}}}

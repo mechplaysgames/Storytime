@@ -834,7 +834,11 @@ strings:{
 // ── 2.7.0, series
 "Looking…":"Recherche…",
 // ── 2.7.0, covers
-"Some of these show a drawn cover. Real covers download by themselves in the desktop apps.":"Certains affichent une couverture dessinée. Les vraies couvertures se téléchargent toutes seules dans les applications de bureau."
+"Some of these show a drawn cover. Real covers download by themselves in the desktop apps.":"Certains affichent une couverture dessinée. Les vraies couvertures se téléchargent toutes seules dans les applications de bureau.",
+// ── 2.7.0, series look-ups
+"Look again online":"Chercher à nouveau en ligne",
+"Not in library":"Pas dans la bibliothèque",
+"Couldn’t find more of this series online. You can add the others yourself.":"Rien d’autre trouvé en ligne pour cette série. Vous pouvez ajouter les autres vous-même."
 },
 patterns:{
 "{n}nd read":"{}e lecture","{n}rd read":"{}e lecture","{n}th read":"{}e lecture","{n}st read":"{}e lecture","right on pace · {n} to go":"pile dans les temps · encore {}","{n} short":"il en manquait {}","Reading goal for {n}:":"Objectif de lecture pour {} :","Books to read in {n}":"Livres à lire en {}",
@@ -1038,5 +1042,10 @@ patterns:{
 "Open Library didn’t answer for {n} author. Try again later.":"Open Library n’a pas répondu pour {} auteur. Réessayez plus tard.",
 "Open Library didn’t answer for {n} authors. Try again later.":"Open Library n’a pas répondu pour {} auteurs. Réessayez plus tard.",
 "You gave “{}” {n} ★":"Vous avez donné {2} ★ à « {1} »",
-"Following {}. Their new books appear in Discover.":"Vous suivez {}. Ses nouveaux livres apparaissent dans Découvrir."
+"Following {}. Their new books appear in Discover.":"Vous suivez {}. Ses nouveaux livres apparaissent dans Découvrir.",
+// ── 2.7.0, series look-ups
+"{n} · Not in library":"{} · Pas dans la bibliothèque",
+"Found {n} book in this series on {}.":"{} livre de cette série trouvé sur {}.",
+"Found {n} books in this series on {}.":"{} livres de cette série trouvés sur {}.",
+"Missing from your library: {}":"Absents de votre bibliothèque : {}"
 }};

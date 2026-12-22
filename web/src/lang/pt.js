@@ -834,7 +834,11 @@ strings:{
 // ── 2.7.0, series
 "Looking…":"Procurando…",
 // ── 2.7.0, covers
-"Some of these show a drawn cover. Real covers download by themselves in the desktop apps.":"Alguns mostram uma capa desenhada. As capas reais são baixadas sozinhas nos apps de computador."
+"Some of these show a drawn cover. Real covers download by themselves in the desktop apps.":"Alguns mostram uma capa desenhada. As capas reais são baixadas sozinhas nos apps de computador.",
+// ── 2.7.0, series look-ups
+"Look again online":"Procurar de novo na internet",
+"Not in library":"Não está na biblioteca",
+"Couldn’t find more of this series online. You can add the others yourself.":"Não encontramos mais livros desta série na internet. Você pode adicionar os outros."
 },
 patterns:{
 "{n}nd read":"{}ª leitura","{n}rd read":"{}ª leitura","{n}th read":"{}ª leitura","{n}st read":"{}ª leitura","right on pace · {n} to go":"no ritmo certo · faltam {}","{n} short":"faltaram {}","Reading goal for {n}:":"Meta de leitura para {}:","Books to read in {n}":"Livros para ler em {}",
@@ -1038,5 +1042,10 @@ patterns:{
 "Open Library didn’t answer for {n} author. Try again later.":"O Open Library não respondeu para {} autor. Tente mais tarde.",
 "Open Library didn’t answer for {n} authors. Try again later.":"O Open Library não respondeu para {} autores. Tente mais tarde.",
 "You gave “{}” {n} ★":"Você deu {2} ★ a “{1}”",
-"Following {}. Their new books appear in Discover.":"Você segue {}. Os livros novos aparecem em Descobrir."
+"Following {}. Their new books appear in Discover.":"Você segue {}. Os livros novos aparecem em Descobrir.",
+// ── 2.7.0, series look-ups
+"{n} · Not in library":"{} · Não está na biblioteca",
+"Found {n} book in this series on {}.":"{} livro desta série encontrado em {}.",
+"Found {n} books in this series on {}.":"{} livros desta série encontrados em {}.",
+"Missing from your library: {}":"Faltam na sua biblioteca: {}"
 }};
