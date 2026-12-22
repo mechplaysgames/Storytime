@@ -870,12 +870,12 @@ async def main(url, home):
         await pg.evaluate("""(()=>{const el=document.getElementById('pplName'),d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');window.__pv=[];window.__pl=performance.timeOrigin;
           Object.defineProperty(el,'value',{get(){return d.get.call(this)},set(v){window.__pv.push([v,new Error().stack.split('\\n').slice(1,5).join(' | ')]);d.set.call(this,v)},configurable:true});
           el.form.addEventListener('reset',()=>window.__pv.push(['(form reset)','']));el.form.addEventListener('submit',()=>window.__pv.push(['(submit)',d.get.call(el)]))})()""")
-        await pg.fill("#pplMe", "Dylan")
-        # (on a busy test machine the first fill has been seen not to land, with nothing in the page touching the box:
-        # the trace above stays empty; so it's tried again, and the check below still says if it never does)
+        # the window puts the cursor in the "you" box just after it opens; on a busy test machine that can land in the
+        # middle of a fill, so "Sam" goes after "Dylan" there and not in its own box. Fill both until both are right
         for _ in range(3):
+            await pg.fill("#pplMe", "Dylan")
             await pg.fill("#pplName", "Sam")
-            if await pg.input_value("#pplName") == "Sam":
+            if await pg.input_value("#pplName") == "Sam" and await pg.input_value("#pplMe") == "Dylan":
                 break
             await pg.wait_for_timeout(500)
         await pg.fill("#pplEmoji", "🦊")
