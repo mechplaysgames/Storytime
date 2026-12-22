@@ -800,7 +800,12 @@ strings:{
 "Keep books on your phone and read them with your computer off.":"Zachowaj książki na telefonie i czytaj je przy wyłączonym komputerze.",
 "A tidier Library on phones, and a shorter More menu.":"Bardziej przejrzysta Biblioteka na telefonach i krótsze menu Więcej.",
 "Descriptions have their own place, apart from your notes, and Years compares each year with the one before.":"Opisy mają własne miejsce, osobno od notatek, a Lata porównują każdy rok z poprzednim.",
-"Fixed: recolouring, removing or editing a highlight opened Search instead.":"Naprawiono: zmiana koloru, usunięcie lub edycja zakreślenia otwierały wyszukiwanie."
+"Fixed: recolouring, removing or editing a highlight opened Search instead.":"Naprawiono: zmiana koloru, usunięcie lub edycja zakreślenia otwierały wyszukiwanie.",
+// ── 2.6.1
+"Full screen in the reader shows only the page. Tap the middle, or move the mouse to an edge, to bring back the bars.":"Pełny ekran w czytniku pokazuje tylko stronę. Stuknij środek albo przesuń mysz do krawędzi, aby przywrócić paski.",
+"Phones have the full screen button too.":"Telefony też mają przycisk pełnego ekranu.",
+"Fixed: messages with an Undo button didn’t show in full screen.":"Naprawiono: komunikaty z przyciskiem Cofnij nie pokazywały się na pełnym ekranie.",
+"Tap the middle of the page, or move the mouse to its top or bottom edge, to bring back the bars.":"Stuknij środek strony albo przesuń mysz do jej górnej lub dolnej krawędzi, aby przywrócić paski."
 },
 patterns:{
 "{n}nd read":"{}. czytanie","{n}rd read":"{}. czytanie","{n}th read":"{}. czytanie","{n}st read":"{}. czytanie","right on pace · {n} to go":"zgodnie z tempem · zostało {}","{n} short":"brakuje {}","Reading goal for {n}:":"Cel czytelniczy na {}:","Books to read in {n}":"Książki do przeczytania w {}",

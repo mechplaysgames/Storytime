@@ -8,6 +8,9 @@ body.reading{overflow:hidden}
 .reader .rdbot{border-top:1px solid var(--rd-line);flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--rd-mut)}
 .reader.bare .rdbar{opacity:0;pointer-events:none}.reader.bare .rdtop{transform:translateY(-6px)}.reader.bare .rdbot{transform:translateY(6px)}
 .reader.bare .rdbot{opacity:.0}
+/* full screen: only the page, edge to edge; the bars lie over it, so showing them never moves the text */
+.reader.full{grid-template-rows:1fr}.reader.full .rdmain{grid-area:1/1;grid-template-columns:1fr}.reader.full .rdnav{display:none}
+.reader.full .rdbar{position:absolute;left:0;right:0;background:var(--rd-bg,var(--bg))}.reader.full .rdtop{top:0}.reader.full .rdbot{bottom:0}
 .rdt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}.rdt b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rdt span{font-size:12.5px;color:var(--rd-mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rdib{border:0;background:none;color:inherit;font:inherit;font-size:18px;min-width:38px;height:38px;border-radius:10px;cursor:pointer;display:grid;place-items:center;padding:0 8px}
 .rdib:hover{background:var(--rd-line)}.rdib[aria-pressed=true]{background:color-mix(in srgb,var(--rd-acc,var(--acc)) 18%,transparent);color:var(--rd-acc,var(--acc))}
@@ -60,9 +63,9 @@ body.reading{overflow:hidden}
 .rdnote .row{display:flex;gap:6px}.rdnote button{border:0;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit;background:color-mix(in srgb,var(--rd-bg,var(--bg)) 18%,transparent);color:inherit}.rdnote .pri{background:var(--rd-acc,var(--acc));color:#fff}
 .rdend{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);z-index:6;background:var(--rd-bg,var(--bg));border:1px solid var(--rd-line);border-radius:14px;padding:14px 18px;display:grid;gap:6px;justify-items:center;box-shadow:0 14px 34px -14px rgba(0,0,0,.4)}
 .rdend span{color:var(--rd-mut)}.rdend .row{display:flex;gap:8px}
-@media(max-width:700px){.rdmain{grid-template-columns:1fr}.rdnav{display:none}.rdtop .rdib{min-width:32px;padding:0 3px;font-size:17px}#rdFull{display:none}.rdchap{max-width:50%}}
+@media(max-width:700px){.rdmain{grid-template-columns:1fr}.rdnav{display:none}.rdtop .rdib{min-width:32px;padding:0 3px;font-size:17px}.rdchap{max-width:50%}}
 /* small phones: notes and bookmarks stay one tap away as tabs in the Contents panel */
-@media(max-width:480px){.rdtop [data-panel=notes],.rdtop [data-panel=marks]{display:none}}
+@media(max-width:480px){.reader .rdtop{gap:2px;padding:8px}.rdtop [data-panel=notes],.rdtop [data-panel=marks]{display:none}}
 /* comics and PDFs: no text to search, mark or read aloud */
 .reader.pics:not(.pdftext) [data-panel=search],.reader.pics:not(.pdftext) [data-panel=notes],.reader.pics:not(.pdftext) #rdSpeak,.reader.pics:not(.pdftext) [data-tab=search],.reader.pics:not(.pdftext) [data-tab=notes]{display:none}
 button.rdpct{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:2px 4px;margin:0 -4px;border-radius:7px}button.rdpct:hover{background:var(--rd-line)}

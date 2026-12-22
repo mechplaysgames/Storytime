@@ -800,7 +800,12 @@ strings:{
 "Keep books on your phone and read them with your computer off.":"Bewaar boeken op je telefoon en lees ze met je computer uit.",
 "A tidier Library on phones, and a shorter More menu.":"Een overzichtelijkere Bibliotheek op telefoons en een korter menu Meer.",
 "Descriptions have their own place, apart from your notes, and Years compares each year with the one before.":"Beschrijvingen hebben een eigen plek, los van je notities, en Jaren vergelijkt elk jaar met het jaar ervoor.",
-"Fixed: recolouring, removing or editing a highlight opened Search instead.":"Opgelost: een markering een andere kleur geven, verwijderen of bewerken opende Zoeken."
+"Fixed: recolouring, removing or editing a highlight opened Search instead.":"Opgelost: een markering een andere kleur geven, verwijderen of bewerken opende Zoeken.",
+// ── 2.6.1
+"Full screen in the reader shows only the page. Tap the middle, or move the mouse to an edge, to bring back the bars.":"Volledig scherm in de lezer toont alleen de pagina. Tik in het midden, of beweeg de muis naar een rand, om de balken terug te halen.",
+"Phones have the full screen button too.":"Telefoons hebben nu ook de knop voor volledig scherm.",
+"Fixed: messages with an Undo button didn’t show in full screen.":"Opgelost: meldingen met een knop Ongedaan maken waren niet te zien op volledig scherm.",
+"Tap the middle of the page, or move the mouse to its top or bottom edge, to bring back the bars.":"Tik in het midden van de pagina, of beweeg de muis naar de boven- of onderrand, om de balken terug te halen."
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",

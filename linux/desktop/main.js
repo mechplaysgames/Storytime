@@ -209,6 +209,11 @@ async function openWindow() {
     log('page stopped:', d.reason, d.exitCode);
     if (d.reason !== 'clean-exit') setTimeout(() => { if (win && !win.isDestroyed()) win.loadURL(`${origin()}/?t=${server.token}`); }, 500);
   });
+  // the reader hides its bars when the window is full screen
+  const tellFull = v => { if (win) win.webContents.executeJavaScript(`window.__winFull&&window.__winFull(${v})`).catch(() => {}); };
+  win.on('enter-full-screen', () => tellFull(true));
+  win.on('leave-full-screen', () => tellFull(false));
+  win.webContents.on('did-finish-load', () => { if (win && win.isFullScreen()) tellFull(true); });
   win.on('unresponsive', () => log('window not responding'));
   win.on('responsive', () => log('window responding again'));
   win.webContents.on('console-message', (...a) => {

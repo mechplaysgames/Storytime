@@ -333,7 +333,7 @@ async function openReader(id,heard){
  rdLoadFonts();if(RS.font==='dyslexic')rdLoadOD();RD.id=id;RD.heard=null;$('rdListen').hidden=!twinOf(id);RD.open=true;RD.panel='';RD.actMs=0;RD.sess=null;RD.tickAt=Date.now();RD.lastAct=Date.now();RD.auto=false;$('rdAuto').hidden=true;$('rdKeys').hidden=true;rdWake();
  rdEl().hidden=false;document.body.classList.add('reading');
  $('rdTitle').textContent=b.title;$('rdSub').textContent=b.author||'';
- $('rdStage').innerHTML='<div class="rdload">Opening the book…</div>';rdApplyTheme();rdShowChrome(true);
+ $('rdStage').innerHTML='<div class="rdload">Opening the book…</div>';rdApplyTheme();rdShowChrome(true);rdFullSync();
  try{
   // a big comic is read page by page from the file, not loaded whole first
   let buf=null;
@@ -376,7 +376,7 @@ function closeReader(){
  if(!RD.open)return;clearTimeout(rdRelayT);rdSpeakStop();rdAutoStop();rdTick();rdLogTime();rdWakeOff();rdSavePos(true);RD.open=false;$('rdKeys').hidden=true;rdEl().classList.remove('pics','pdftext');
  rdEl().hidden=true;document.body.classList.remove('reading');$('rdStage').innerHTML='';cvClose();
  if(RD.doc&&RD.doc.close)RD.doc.close();RD.doc=null;setTimeout(()=>{if(!RD.open)rdDaySummary()},900);
- try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
+ RD.barsOff=false;rdFullSync();try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
  renderHeld=false;render();
 }
 function rdCSS(){
@@ -540,7 +540,30 @@ function rdPageStartOffset(){
 function rdPageText(){const o=rdPageStartOffset();return RD.chText.slice(o,o+400).replace(/\s+/g,' ').trim()}
 
 // ---- top and bottom bars ----
-function rdShowChrome(v){RD.chrome=v;rdEl().classList.toggle('bare',!v)}
+function rdShowChrome(v){RD.chrome=v;rdEl().classList.toggle('bare',!v);clearTimeout(rdBarsT);if(v&&RD.full)rdBarsT=setTimeout(rdBarsRest,3000)}
+// full screen: only the page. The bars lie over it when asked for, and go again once they're not being used
+let rdBarsT=0,rdMouseY=-1;
+const rdWinMq=window.matchMedia?matchMedia('(display-mode: fullscreen)'):null;
+const rdBoxOpen=()=>!!RD.panel||['rdSet','rdPop','rdKeys'].some(i=>!$(i).hidden);
+function rdBarsBusy(){return rdBoxOpen()||[...rdEl().querySelectorAll('.rdbar')].some(b=>{const r=b.getBoundingClientRect();return b.querySelector(':focus-visible')||rdMouseY>=r.top&&rdMouseY<=r.bottom})}
+function rdBarsRest(){if(!RD.open||!RD.full)return;if(rdBarsBusy())rdBarsT=setTimeout(rdBarsRest,1000);else rdShowChrome(false)}
+// full by the reader's own button, by the whole window (F11, the Desktop app's menu), or, where a browser has
+// no full screen (iPhone, inside Claude), by only clearing the bars away
+function rdFullSync(){
+ const win=!!(RD.deskFull||rdWinMq&&rdWinMq.matches);if(!win)RD.winOff=false;
+ const full=RD.open&&(!!document.fullscreenElement||!!RD.barsOff||win&&!RD.winOff);
+ if(full===!!RD.full)return;RD.full=full;rdEl().classList.toggle('full',full);$('rdFull').setAttribute('aria-pressed',String(full));
+ rdShowChrome(!full||rdBoxOpen());
+ if(full)try{if(!localStorage.getItem(LS+'-fullhint')){localStorage.setItem(LS+'-fullhint','1');toast('Tap the middle of the page, or move the mouse to its top or bottom edge, to bring back the bars.')}}catch(e){}}
+async function rdFullToggle(){
+ if(RD.full){RD.barsOff=false;RD.winOff=true;if(document.fullscreenElement)try{await document.exitFullscreen()}catch(e){}}
+ else if(RD.winOff)RD.winOff=false;
+ // the whole page goes full screen, not just the reader, so messages and dialogs still show over the book
+ else try{await document.documentElement.requestFullscreen()}catch(e){RD.barsOff=true}
+ rdFullSync()}
+document.addEventListener('fullscreenchange',rdFullSync);
+if(rdWinMq&&rdWinMq.addEventListener)rdWinMq.addEventListener('change',rdFullSync);
+window.__winFull=v=>{RD.deskFull=!!v;rdFullSync()}; // the Desktop app says when its window is full screen
 function rdChapterLabel(){if(!RD.doc)return '';let best=null;for(const t of RD.doc.toc){if(t.s<RD.s||(t.s===RD.s&&!t.frag))best=t;if(t.s>RD.s)break}
  const exact=RD.doc.toc.filter(t=>t.s===RD.s);return (exact[0]||best||{label:''}).label}
 function rdUpdateChrome(){
@@ -590,7 +613,7 @@ function rdRemotePos(){const b=rdBook();if(!RD.open||!b||!b.pos||!RD.doc)return;
 // ---- contents, bookmarks, highlights, search ----
 function rdOpenPanel(name){RD.panel=RD.panel===name?'':name;$('rdPanel').hidden=!RD.panel;
  document.querySelectorAll('#reader [data-panel]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.panel===RD.panel||(b.dataset.panel==='toc'&&RD.panel==='pages'))));
- if(RD.panel){rdRenderPanel();if(RD.panel==='search')setTimeout(()=>$('rdFind')&&$('rdFind').focus(),30)}}
+ if(RD.panel){if(RD.full)rdShowChrome(true);rdRenderPanel();if(RD.panel==='search')setTimeout(()=>$('rdFind')&&$('rdFind').focus(),30)}}
 function rdRenderPanel(){
  const p=$('rdPanelBody'),b=rdBook();if(!b||!RD.doc)return;
  $('rdPanelTabs').querySelectorAll('[data-tab]').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.tab===RD.panel)));
@@ -925,7 +948,7 @@ async function rdGotoPick(o){rdHidePop();
  if(o.toc!=null){const x=RD.doc.toc[o.toc];await rdLoadChapter(x.s,{frag:x.frag});return}
  if(o.pg!=null){if(RD.cv)cvGo(o.pg);return}
  const [s,f]=rdFromOverall(Math.max(0,Math.min(.999,o.x)));if(s!==RD.s)await rdLoadChapter(s,{f});else rdGo(Math.round(f*RD.pages),true,f)}
-function rdGoto(){if(!RD.doc)return;const b=rdBook(),pics=RD.doc.kind==='pics',pages=pics?RD.doc.pageCount:(b&&b.pages)||0;
+function rdGoto(){if(!RD.doc)return;if(RD.full)rdShowChrome(true);const b=rdBook(),pics=RD.doc.kind==='pics',pages=pics?RD.doc.pageCount:(b&&b.pages)||0;
  rdPop(`<form class="rdgoto"><b>Go to</b><input type="text" autocomplete="off" aria-label="Go to" placeholder="${pages?'A page, a percentage or a chapter':'A percentage or a chapter'}"><ul class="rdgol" role="listbox"></ul></form>`,$('rdPct').getBoundingClientRect());
  const f=$('rdPop').querySelector('form'),inp=f.querySelector('input'),ul=f.querySelector('ul');let opts=[];
  const draw=()=>{opts=rdGotoOptions(inp.value);ul.innerHTML=opts.map((o,i)=>`<li><button type="button" data-go="${i}">${esc(o.label)}</button></li>`).join('')||(inp.value.trim()?'<li class="hint">Nothing matches.</li>':'')};
@@ -1036,7 +1059,7 @@ document.querySelectorAll('#reader [data-panel]').forEach(b=>b.onclick=()=>{dele
 $('rdPanelClose').onclick=()=>rdOpenPanel('');
 $('rdSpeak').onclick=rdSpeak;
 $('rdPanels').onclick=()=>{cvSetPanel(!RS.cpanel);toast(RS.cpanel?'Panel view: one panel at a time. Tap or use the arrow keys to move on.':'Panel view off.')};
-$('rdFull').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await rdEl().requestFullscreen()}catch(e){toast('Full screen isn’t available here.')}};
+$('rdFull').onclick=rdFullToggle;
 $('rdMark').onclick=async()=>{const b=rdBook();if(!b||!canEdit)return;const m=rdMarkHere();
  const bm=m?(b.bm||[]).filter(x=>x.id!==m.id):[...(b.bm||[]),{id:newId(),s:RD.s,f:RD.f,p:Math.round(rdOverall()*1000)/10,label:RD.cv?`Page ${RD.cv.i+1}`:rdPageText().slice(0,120),at:new Date().toISOString()}];
  await put(RD.id,clean({...b,bm}));rdUpdateChrome();toast(m?'Bookmark removed.':'Page bookmarked.')};
@@ -1055,6 +1078,10 @@ document.addEventListener('pointerdown',e=>{if(!RD.open)return;if(!e.target.clos
  if(!e.target.closest('#rdSet,#rdAa')&&!$('rdSet').hidden){$('rdSet').hidden=true;$('rdAa').setAttribute('aria-pressed','false')}},true);
 // hidden bars come back when the pointer nears the top or bottom edge
 rdEl().addEventListener('mousemove',e=>{if(RD.chrome)return;const r=rdEl().getBoundingClientRect();if(e.clientY-r.top<70||r.bottom-e.clientY<70)rdShowChrome(true)});
+['pointermove','pointerdown'].forEach(t=>rdEl().addEventListener(t,e=>{rdMouseY=e.pointerType==='mouse'?e.clientY:-1},{capture:true,passive:true}));
+rdEl().addEventListener('pointerleave',()=>{rdMouseY=-1});
+// using the bars keeps them a little longer
+document.querySelectorAll('#reader .rdbar').forEach(b=>['pointerdown','input','focusin'].forEach(t=>b.addEventListener(t,()=>{if(RD.full)rdShowChrome(true)})));
 // swipes
 let rdTouch=null;
 $('rdStage').addEventListener('touchstart',e=>{if(e.touches.length===1)rdTouch={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}},{passive:true});
@@ -1065,7 +1092,8 @@ $('rdStage').addEventListener('wheel',e=>{if(RD.scroll||!RD.open||RD.cv)return;c
  const now=Date.now();if(now-rdWheelAt<380)return;rdWheelAt=now;d>0?rdNext():rdPrev()},{passive:false});
 document.addEventListener('keydown',e=>{
  if(!RD.open)return;const typing=e.target.closest&&e.target.closest('input,textarea,select');
- if(e.key==='Escape'){if(!$('rdKeys').hidden){rdKeysHide();return}if(!$('rdPop').hidden){rdHidePop();return}if(!$('rdSet').hidden){$('rdSet').hidden=true;return}if(RD.panel){rdOpenPanel('');return}if(RD.auto){rdAutoStop();return}closeReader();e.stopImmediatePropagation();return}
+ if(e.key==='Escape'){if(!$('rdKeys').hidden){rdKeysHide();return}if(!$('rdPop').hidden){rdHidePop();return}if(!$('rdSet').hidden){$('rdSet').hidden=true;return}if(RD.panel){rdOpenPanel('');return}if(RD.auto){rdAutoStop();return}if(document.fullscreenElement||RD.barsOff){rdFullToggle();return}closeReader();e.stopImmediatePropagation();return}
+ if(e.key==='Tab'&&RD.full)rdShowChrome(true);
  if(typing||e.ctrlKey||e.metaKey||e.altKey)return;
  if(!$('rdKeys').hidden){if(e.key==='?'){e.preventDefault();rdKeysHide()}return}
  const pics=RD.doc&&RD.doc.kind==='pics';

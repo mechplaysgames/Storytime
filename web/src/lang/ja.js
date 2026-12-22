@@ -800,7 +800,12 @@ strings:{
 "Keep books on your phone and read them with your computer off.":"本をスマートフォンに保存して、パソコンの電源が切れていても読めます。",
 "A tidier Library on phones, and a shorter More menu.":"スマートフォンのライブラリがすっきりし、「その他」メニューも短くなりました。",
 "Descriptions have their own place, apart from your notes, and Years compares each year with the one before.":"説明がメモとは別の欄になり、「年」では前の年と比べられます。",
-"Fixed: recolouring, removing or editing a highlight opened Search instead.":"修正：ハイライトの色の変更・削除・編集をすると検索が開いていました。"
+"Fixed: recolouring, removing or editing a highlight opened Search instead.":"修正：ハイライトの色の変更・削除・編集をすると検索が開いていました。",
+// ── 2.6.1
+"Full screen in the reader shows only the page. Tap the middle, or move the mouse to an edge, to bring back the bars.":"リーダーの全画面表示でページだけが表示されるようになりました。中央をタップするか、マウスを端に動かすとバーが戻ります。",
+"Phones have the full screen button too.":"スマートフォンにも全画面ボタンが付きました。",
+"Fixed: messages with an Undo button didn’t show in full screen.":"修正：「元に戻す」ボタン付きのメッセージが全画面で表示されませんでした。",
+"Tap the middle of the page, or move the mouse to its top or bottom edge, to bring back the bars.":"ページの中央をタップするか、マウスを上端か下端に動かすとバーが戻ります。"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",

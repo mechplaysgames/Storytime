@@ -800,7 +800,12 @@ strings:{
 "Keep books on your phone and read them with your computer off.":"Tieni i libri sul telefono e leggili con il computer spento.",
 "A tidier Library on phones, and a shorter More menu.":"Una Libreria più ordinata sul telefono e un menu Altro più corto.",
 "Descriptions have their own place, apart from your notes, and Years compares each year with the one before.":"Le descrizioni hanno un posto tutto loro, separato dalle tue note, e Anni confronta ogni anno con quello prima.",
-"Fixed: recolouring, removing or editing a highlight opened Search instead.":"Risolto: ricolorare, togliere o modificare un’evidenziazione apriva la ricerca."
+"Fixed: recolouring, removing or editing a highlight opened Search instead.":"Risolto: ricolorare, togliere o modificare un’evidenziazione apriva la ricerca.",
+// ── 2.6.1
+"Full screen in the reader shows only the page. Tap the middle, or move the mouse to an edge, to bring back the bars.":"Lo schermo intero del lettore mostra solo la pagina. Tocca il centro, o porta il mouse su un bordo, per far tornare le barre.",
+"Phones have the full screen button too.":"Anche i telefoni hanno il pulsante a schermo intero.",
+"Fixed: messages with an Undo button didn’t show in full screen.":"Corretto: i messaggi con un pulsante Annulla non comparivano a schermo intero.",
+"Tap the middle of the page, or move the mouse to its top or bottom edge, to bring back the bars.":"Tocca il centro della pagina, o porta il mouse sul bordo in alto o in basso, per far tornare le barre."
 },
 patterns:{
 "{n}nd read":"{}ª lettura","{n}rd read":"{}ª lettura","{n}th read":"{}ª lettura","{n}st read":"{}ª lettura","right on pace · {n} to go":"in pari col ritmo · ne mancano {}","{n} short":"ne mancano {}","Reading goal for {n}:":"Obiettivo di lettura per il {}:","Books to read in {n}":"Libri da leggere nel {}",

@@ -800,7 +800,12 @@ strings:{
 "Keep books on your phone and read them with your computer off.":"책을 휴대폰에 보관해 컴퓨터가 꺼져 있어도 읽을 수 있습니다.",
 "A tidier Library on phones, and a shorter More menu.":"휴대폰의 서재가 더 깔끔해지고 ‘더 보기’ 메뉴가 짧아졌습니다.",
 "Descriptions have their own place, apart from your notes, and Years compares each year with the one before.":"설명이 메모와 분리되었고, 연도 화면에서 이전 해와 비교할 수 있습니다.",
-"Fixed: recolouring, removing or editing a highlight opened Search instead.":"수정됨: 하이라이트의 색을 바꾸거나 지우거나 편집하면 검색이 열리던 문제."
+"Fixed: recolouring, removing or editing a highlight opened Search instead.":"수정됨: 하이라이트의 색을 바꾸거나 지우거나 편집하면 검색이 열리던 문제.",
+// ── 2.6.1
+"Full screen in the reader shows only the page. Tap the middle, or move the mouse to an edge, to bring back the bars.":"리더의 전체 화면에서는 페이지만 보여요. 가운데를 탭하거나 마우스를 가장자리로 옮기면 막대가 다시 나타나요.",
+"Phones have the full screen button too.":"휴대폰에도 전체 화면 버튼이 있어요.",
+"Fixed: messages with an Undo button didn’t show in full screen.":"수정: 실행 취소 버튼이 있는 메시지가 전체 화면에서 보이지 않았어요.",
+"Tap the middle of the page, or move the mouse to its top or bottom edge, to bring back the bars.":"페이지 가운데를 탭하거나 마우스를 위쪽이나 아래쪽 가장자리로 옮기면 막대가 다시 나타나요."
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",

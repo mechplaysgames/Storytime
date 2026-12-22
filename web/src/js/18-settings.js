@@ -59,7 +59,7 @@ async function restoreBackup(text){
 }
 
 /* ---------- version ---------- */
-const APP_VERSION='2.6.0';
+const APP_VERSION='2.6.1';
 $('appVer').textContent=APP_VERSION;
 const REPO='mechplaysgames/Storytime';
 const PLATFORM=(()=>{const u=navigator.userAgent;
@@ -137,13 +137,10 @@ if(window.__STORYTIME_STANDALONE){
 
 // "What's new": shown once, the first time a newer version opens (not on a first install or in the demo),
 // and any time from More → What's new. Keep only the newest version's notes here; the CHANGELOG has the rest.
-const NEWS={v:'2.6.0',items:[
- 'Change a book’s status, rating and progress right on its page.',
- 'Switch between an audiobook and its ebook, and carry on from about the same sentence.',
- 'Keep books on your phone and read them with your computer off.',
- 'A tidier Library on phones, and a shorter More menu.',
- 'Descriptions have their own place, apart from your notes, and Years compares each year with the one before.',
- 'Fixed: recolouring, removing or editing a highlight opened Search instead.'
+const NEWS={v:'2.6.1',items:[
+ 'Full screen in the reader shows only the page. Tap the middle, or move the mouse to an edge, to bring back the bars.',
+ 'Phones have the full screen button too.',
+ 'Fixed: messages with an Undo button didn’t show in full screen.'
 ]};
 function newsShow(){$('moreMenu').open=false;$('newsSubH').textContent='Storytime '+NEWS.v;
  $('newsList').innerHTML=NEWS.items.map(t=>`<li>${esc(t)}</li>`).join('');$('newsDlg').classList.add('on')}

@@ -800,7 +800,12 @@ strings:{
 "Keep books on your phone and read them with your computer off.":"把书保存到手机上，电脑关着也能读。",
 "A tidier Library on phones, and a shorter More menu.":"手机上的书库更整洁，“更多”菜单也更短。",
 "Descriptions have their own place, apart from your notes, and Years compares each year with the one before.":"简介有了自己的位置，与笔记分开；“年度”会把每一年与前一年比较。",
-"Fixed: recolouring, removing or editing a highlight opened Search instead.":"已修复：更改颜色、移除或编辑高亮时会打开搜索。"
+"Fixed: recolouring, removing or editing a highlight opened Search instead.":"已修复：更改颜色、移除或编辑高亮时会打开搜索。",
+// ── 2.6.1
+"Full screen in the reader shows only the page. Tap the middle, or move the mouse to an edge, to bring back the bars.":"阅读器全屏时只显示页面。点按中间，或将鼠标移到边缘，即可重新显示工具栏。",
+"Phones have the full screen button too.":"手机上也有全屏按钮了。",
+"Fixed: messages with an Undo button didn’t show in full screen.":"已修复：带“撤销”按钮的消息在全屏时不显示。",
+"Tap the middle of the page, or move the mouse to its top or bottom edge, to bring back the bars.":"点按页面中间，或将鼠标移到页面顶部或底部边缘，即可重新显示工具栏。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",

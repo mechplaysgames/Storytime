@@ -805,7 +805,12 @@ strings:{
 "Keep books on your phone and read them with your computer off.":"Behalte Bücher auf dem Handy und lies sie, auch wenn der Computer aus ist.",
 "A tidier Library on phones, and a shorter More menu.":"Eine aufgeräumtere Bibliothek auf dem Handy und ein kürzeres Menü „Mehr“.",
 "Descriptions have their own place, apart from your notes, and Years compares each year with the one before.":"Beschreibungen haben ihren eigenen Platz, getrennt von deinen Notizen, und „Jahre“ vergleicht jedes Jahr mit dem davor.",
-"Fixed: recolouring, removing or editing a highlight opened Search instead.":"Behoben: Beim Umfärben, Entfernen oder Bearbeiten einer Markierung öffnete sich stattdessen die Suche."
+"Fixed: recolouring, removing or editing a highlight opened Search instead.":"Behoben: Beim Umfärben, Entfernen oder Bearbeiten einer Markierung öffnete sich stattdessen die Suche.",
+// ── 2.6.1
+"Full screen in the reader shows only the page. Tap the middle, or move the mouse to an edge, to bring back the bars.":"Vollbild im Lesemodus zeigt nur die Seite. Tippe in die Mitte oder bewege die Maus an einen Rand, um die Leisten zurückzuholen.",
+"Phones have the full screen button too.":"Auf Handys gibt es jetzt auch die Vollbild-Taste.",
+"Fixed: messages with an Undo button didn’t show in full screen.":"Behoben: Meldungen mit einer Rückgängig-Taste wurden im Vollbild nicht angezeigt.",
+"Tap the middle of the page, or move the mouse to its top or bottom edge, to bring back the bars.":"Tippe in die Mitte der Seite oder bewege die Maus an den oberen oder unteren Rand, um die Leisten zurückzuholen."
 },
 patterns:{
 "{n}nd read":"{}. Lektüre","{n}rd read":"{}. Lektüre","{n}th read":"{}. Lektüre","{n}st read":"{}. Lektüre","right on pace · {n} to go":"genau im Plan · noch {}","{n} short":"{} zu wenig","Reading goal for {n}:":"Leseziel für {}:","Books to read in {n}":"Bücher, die du {} lesen willst",

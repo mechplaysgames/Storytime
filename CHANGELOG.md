@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.6.1 (December 22, 2026)
+
+- **Full screen in the reader shows only the page.** The bars, the page arrows and the space they took are gone, for ebooks, comics and PDFs. Tap the middle of the page, move the mouse to the top or bottom edge, or press Tab to bring the bars back: they lie over the page, so the text doesn't move, and go again after about three seconds unless you're using them. It works with the ⛶ button, F, and full screen for the whole window (F11, or the Desktop app's menu).
+- **Phones have the ⛶ button too.** Where the browser has no real full screen (iPhones, or inside Claude), it only clears the bars away.
+- **Esc in full screen** leaves full screen first, instead of closing the book.
+- **Fixed: messages didn't show in full screen,** such as the one with Undo, or the offer to jump to where another device had read to.
+
 ## 2.6.0 (December 21, 2026)
 
 - **Switch between an audiobook and its ebook.** When your library has both (the same title and author, as two entries), **Read from here** in the player opens the ebook at about the sentence you were hearing, marked on the page, and 🎧 in the reader (or **Listen from here** on selected text) starts the audiobook at about the place on the page. Nothing in the files says which second goes with which sentence, so Storytime lines up the chapters they share, by number or name, and estimates in between; without matching chapters it's rougher. Where it's off, select the sentence you last heard and choose **I was here** (or **Match to the page** in the player): that spot is exact from then on, and places near it get closer. For EPUB and text ebooks, in the desktop apps and phones using them.

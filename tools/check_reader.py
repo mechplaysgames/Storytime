@@ -257,6 +257,54 @@ async def main(url, files):
                 await pg.keyboard.press("Escape")
                 await pg.wait_for_timeout(200)
 
+        async def fullscreen(kind):
+            """full screen shows only the page; the bars lie over it when asked for, and go again"""
+            look = """()=>{const r=e=>document.querySelector(e).getBoundingClientRect(),st=r('#rdStage'),o=e=>+getComputedStyle(document.querySelector(e)).opacity;
+              return {el:!!document.fullscreenElement,full:reader.classList.contains('full'),bare:reader.classList.contains('bare'),w:Math.round(st.width),h:Math.round(st.height),W:innerWidth,H:innerHeight,
+                top:o('.rdtop'),bot:o('.rdbot'),nav:getComputedStyle(document.getElementById('rdNextBtn')).display}}"""
+            W, H = pg.viewport_size["width"], pg.viewport_size["height"]
+            await pg.mouse.move(W / 2, H / 2)
+            await pg.keyboard.press("f")
+            await pg.wait_for_timeout(1200)
+            a = await pg.evaluate(look)
+            check(a["el"] and a["full"] and a["bare"] and a["top"] == 0 and a["bot"] == 0 and a["nav"] == "none" and a["w"] == a["W"] and a["h"] == a["H"],
+                  "%s: full screen shows only the page (%s)" % (kind, a))
+            if SHOTS:
+                await pg.screenshot(path=os.path.join(SHOTS, "full-%s.png" % kind))
+            where = await info()
+            await pg.mouse.click(a["W"] / 2, a["H"] / 2)
+            await pg.wait_for_timeout(700)
+            b = await pg.evaluate(look)
+            check(not b["bare"] and b["top"] == 1 and b["h"] == a["h"] and await info() == where, "%s: a tap in the middle lays the bars over the page, which stays put (%s)" % (kind, b))
+            if SHOTS:
+                await pg.screenshot(path=os.path.join(SHOTS, "full-%s-bars.png" % kind))
+            await pg.wait_for_timeout(3300)
+            check((await pg.evaluate(look))["bare"], "%s: they go again by themselves" % kind)
+            await pg.mouse.move(a["W"] / 2, 10)
+            await pg.wait_for_timeout(4500)
+            check(not (await pg.evaluate(look))["bare"], "%s: the mouse at the edge brings them back, and they stay while it's on them" % kind)
+            await pg.mouse.move(a["W"] / 2, a["H"] / 2)
+            await pg.wait_for_timeout(4500)
+            check((await pg.evaluate(look))["bare"], "%s: and go once it leaves" % kind)
+            await pg.keyboard.press("Tab")
+            await pg.wait_for_timeout(400)
+            check(not (await pg.evaluate(look))["bare"], "%s: Tab brings them back too" % kind)
+            await pg.evaluate("document.activeElement.blur()")  # (Tab went to the slider, which has keys of its own)
+            await pg.keyboard.press("t")
+            await pg.wait_for_timeout(4500)
+            c = await pg.evaluate("[rdPanel.hidden,reader.classList.contains('bare')]")
+            check(c == [False, False], "%s: they stay while Contents is open (%s)" % (kind, c))
+            await pg.keyboard.press("t")
+            # a message shows over the page
+            await pg.evaluate("toast('Hello',()=>{})")
+            await pg.wait_for_timeout(200)
+            check(await pg.evaluate("(()=>{const r=toastBtn.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===toastBtn})()"), "%s: a message with Undo shows in full screen" % kind)
+            await pg.evaluate("document.getElementById('toast').classList.remove('on')")
+            await pg.keyboard.press("Escape")
+            await pg.wait_for_timeout(900)
+            d = await pg.evaluate(look)
+            check(not d["el"] and not d["full"] and not d["bare"] and d["nav"] != "none" and not await pg.is_hidden("#reader"), "%s: Esc leaves full screen and keeps the book open (%s)" % (kind, d))
+
         # ---------- EPUB ----------
         await attach("demo-cotw", files["epub"])
         check(await pg.evaluate("window.__wake") >= 1, "keeps the screen on when a book opens")
@@ -465,6 +513,36 @@ async def main(url, files):
         await pg.click('[data-font="literata"]')
         await pg.click("#rdAa")
         await close()
+
+        # ---------- full screen, where there's a book of each kind open ----------
+        await attach("demo-cotw", files["epub"])
+        await fullscreen("epub")
+        # the whole window full screen (the Desktop app says so) counts too, and the button brings the bars back for good
+        w = await pg.evaluate("""async()=>{const z=()=>reader.classList.contains('full'),o=[];__winFull(true);o.push(z());rdFull.click();await new Promise(r=>setTimeout(r,100));o.push(z());
+          rdFull.click();await new Promise(r=>setTimeout(r,100));o.push(z());__winFull(false);o.push(z());return o}""")
+        check(w == [True, False, True, False], "a full-screen window clears the bars, and the button puts them back (%s)" % w)
+        # no real full screen (an iPhone): the button still clears the bars, at a phone's size
+        await pg.set_viewport_size({"width": 360, "height": 740})
+        await pg.evaluate("window.__rf=Element.prototype.requestFullscreen;Element.prototype.requestFullscreen=undefined;0")
+        await pg.wait_for_timeout(500)
+        fits = await pg.evaluate("(()=>{const b=document.querySelector('.rdtop');return b.scrollWidth<=b.clientWidth+1&&rdFull.offsetWidth>0})()")
+        check(fits, "a phone's top bar has the full screen button, and fits")
+        if SHOTS:
+            await pg.screenshot(path=os.path.join(SHOTS, "phone-bar.png"))
+        await pg.click("#rdFull")
+        await pg.wait_for_timeout(700)
+        ph = await pg.evaluate("[!!document.fullscreenElement,reader.classList.contains('bare'),rdStage.clientHeight,innerHeight]")
+        check(ph[0] is False and ph[1] and ph[2] == ph[3], "without full screen in the browser, the bars still go (%s)" % ph)
+        await pg.keyboard.press("Escape")
+        await pg.wait_for_timeout(300)
+        check(not await pg.evaluate("reader.hidden||reader.classList.contains('full')"), "and Esc brings them back")
+        await pg.evaluate("Element.prototype.requestFullscreen=window.__rf;0")
+        await pg.set_viewport_size({"width": 1280, "height": 820})
+        await close()
+        for kind, book in (("cbz", "demo-aoa"), ("pdf", "demo-dg")):
+            await attach(book, files[kind])
+            await fullscreen(kind)
+            await close()
 
         # ---------- tidying a book's layout ----------
         await attach("demo-sg", files["messy"])

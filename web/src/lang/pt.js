@@ -805,7 +805,12 @@ strings:{
 "Keep books on your phone and read them with your computer off.":"Mantenha livros no celular e leia com o computador desligado.",
 "A tidier Library on phones, and a shorter More menu.":"Uma Biblioteca mais organizada no celular e um menu Mais mais curto.",
 "Descriptions have their own place, apart from your notes, and Years compares each year with the one before.":"As descrições têm um lugar próprio, separado das suas notas, e Anos compara cada ano com o anterior.",
-"Fixed: recolouring, removing or editing a highlight opened Search instead.":"Corrigido: mudar a cor, remover ou editar um destaque abria a busca."
+"Fixed: recolouring, removing or editing a highlight opened Search instead.":"Corrigido: mudar a cor, remover ou editar um destaque abria a busca.",
+// ── 2.6.1
+"Full screen in the reader shows only the page. Tap the middle, or move the mouse to an edge, to bring back the bars.":"A tela cheia do leitor mostra só a página. Toque no meio, ou leve o mouse até uma borda, para trazer as barras de volta.",
+"Phones have the full screen button too.":"Os celulares também têm o botão de tela cheia.",
+"Fixed: messages with an Undo button didn’t show in full screen.":"Corrigido: mensagens com um botão Desfazer não apareciam em tela cheia.",
+"Tap the middle of the page, or move the mouse to its top or bottom edge, to bring back the bars.":"Toque no meio da página, ou leve o mouse até a borda de cima ou de baixo, para trazer as barras de volta."
 },
 patterns:{
 "{n}nd read":"{}ª leitura","{n}rd read":"{}ª leitura","{n}th read":"{}ª leitura","{n}st read":"{}ª leitura","right on pace · {n} to go":"no ritmo certo · faltam {}","{n} short":"faltaram {}","Reading goal for {n}:":"Meta de leitura para {}:","Books to read in {n}":"Livros para ler em {}",

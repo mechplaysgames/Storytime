@@ -801,7 +801,12 @@ strings:{
 "Keep books on your phone and read them with your computer off.":"Сохраняйте книги на телефоне и читайте их при выключенном компьютере.",
 "A tidier Library on phones, and a shorter More menu.":"Более аккуратная Библиотека на телефоне и более короткое меню «Ещё».",
 "Descriptions have their own place, apart from your notes, and Years compares each year with the one before.":"У описаний теперь своё место, отдельно от заметок, а «Годы» сравнивают каждый год с предыдущим.",
-"Fixed: recolouring, removing or editing a highlight opened Search instead.":"Исправлено: при смене цвета, удалении или правке выделения открывался поиск."
+"Fixed: recolouring, removing or editing a highlight opened Search instead.":"Исправлено: при смене цвета, удалении или правке выделения открывался поиск.",
+// ── 2.6.1
+"Full screen in the reader shows only the page. Tap the middle, or move the mouse to an edge, to bring back the bars.":"Во весь экран читалка показывает только страницу. Нажмите в середине или подведите мышь к краю, чтобы вернуть панели.",
+"Phones have the full screen button too.":"На телефонах тоже есть кнопка «Во весь экран».",
+"Fixed: messages with an Undo button didn’t show in full screen.":"Исправлено: сообщения с кнопкой «Отменить» не показывались во весь экран.",
+"Tap the middle of the page, or move the mouse to its top or bottom edge, to bring back the bars.":"Нажмите в середине страницы или подведите мышь к её верхнему или нижнему краю, чтобы вернуть панели."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
