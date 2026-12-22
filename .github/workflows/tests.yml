@@ -75,6 +75,12 @@ jobs:
           s=0; timeout -k 30 900 python3 tools/check_desktop.py > "$RUNNER_TEMP/desk.log" 2>&1 < /dev/null || s=$?
           cat "$RUNNER_TEMP/desk.log"; [ $s -eq 0 ] || exit $s
 
+      - name: Switching between an audiobook and its ebook, and books kept on a phone
+        run: |
+          timeout 300 bash -c 'sudo apt-get install -y -qq ffmpeg espeak-ng' >/dev/null
+          s=0; timeout -k 30 600 python3 tools/check_switch.py > "$RUNNER_TEMP/switch.log" 2>&1 < /dev/null || s=$?
+          cat "$RUNNER_TEMP/switch.log"; [ $s -eq 0 ] || exit $s
+
       - name: Away from home (with a test Let's Encrypt)
         run: |
           python3 tools/fetch_pebble.py "$RUNNER_TEMP/pebble"

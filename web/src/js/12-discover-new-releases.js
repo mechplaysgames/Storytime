@@ -85,7 +85,7 @@ $('dLists').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if
 $('dPager').addEventListener('click',e=>{const b=e.target.closest('[data-dp]');if(!b||b.disabled)return;dPage=+b.dataset.dp;renderDiscover();$('dLists').scrollIntoView({block:'start',behavior:'smooth'})});
 $('dGrid').addEventListener('click',e=>{const c=e.target.closest('.dc');if(c&&e.target.closest('[data-open]')&&c.dataset.id)openBook(c.dataset.id)});
 $('dGrid').addEventListener('change',async e=>{const sel=e.target.closest('[data-dadd]');if(!sel||!sel.value||!canEdit)return;const c=sel.closest('.dc'),status=sel.value;
- const b=clean({title:c.dataset.t,author:c.dataset.a,year:c.dataset.y,pages:c.dataset.p,genre:c.dataset.g,isbn:c.dataset.i,notes:c.dataset.d,status});if(status==='tbr')b.queue=endOfQueue();
+ const b=clean({title:c.dataset.t,author:c.dataset.a,year:c.dataset.y,pages:c.dataset.p,genre:c.dataset.g,isbn:c.dataset.i,desc:c.dataset.d,status});if(status==='tbr')b.queue=endOfQueue();
  sel.disabled=true;try{await put(newId(),b);toast(`Added “${b.title}” — ${STATUS[status]}.`)}catch(err){sel.disabled=false;toast('Could not add it.')}});
 
 /* ---------- New releases: the newest books in each genre, live from Google Books ----------
@@ -264,6 +264,6 @@ $('nGenres').addEventListener('click',e=>{const b=e.target.closest('[data-ng]');
 $('nPager').addEventListener('click',e=>{const b=e.target.closest('[data-dp]');if(!b||b.disabled)return;nPage=+b.dataset.dp;renderNew();$('nGenres').scrollIntoView({block:'start',behavior:'smooth'})});
 $('nGrid').addEventListener('click',e=>{const c=e.target.closest('.dc');if(c&&e.target.closest('[data-open]')&&c.dataset.id)openBook(c.dataset.id)});
 $('nGrid').addEventListener('change',async e=>{const sel=e.target.closest('[data-nadd]');if(!sel||!sel.value||!canEdit)return;const c=sel.closest('.dc'),status=sel.value;
- const b=clean({title:c.dataset.t,author:c.dataset.a,year:c.dataset.y,pages:c.dataset.p,genre:c.dataset.g,isbn:c.dataset.i,publisher:c.dataset.pub,notes:c.dataset.d,status});if(status==='tbr')b.queue=endOfQueue();
+ const b=clean({title:c.dataset.t,author:c.dataset.a,year:c.dataset.y,pages:c.dataset.p,genre:c.dataset.g,isbn:c.dataset.i,publisher:c.dataset.pub,desc:c.dataset.d,status});if(status==='tbr')b.queue=endOfQueue();
  sel.disabled=true;try{await put(newId(),b);toast(`Added “${b.title}” — ${STATUS[status]}.`);renderNew()}catch(err){sel.disabled=false;toast('Could not add it.')}});
 

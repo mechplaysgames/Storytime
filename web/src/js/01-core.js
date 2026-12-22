@@ -85,7 +85,7 @@ async function tidySeries(){
 async function tidyGenres(){
  if(genresTidied||!canEdit)return;genresTidied=true;
  let done=false;try{done=localStorage.getItem(LS+'-genres2')==='1'}catch(e){}
- const todo=[...books.entries()].map(([id,b])=>{const g=b.genre?canonGenre(b.genre,b.notes):(done?'':genreInText(b.notes));return [id,b,g]}).filter(([,b,g])=>g!==String(b.genre||''));
+ const todo=[...books.entries()].map(([id,b])=>{const g=b.genre?canonGenre(b.genre,b.desc||b.notes):(done?'':genreInText(b.desc||b.notes));return [id,b,g]}).filter(([,b,g])=>g!==String(b.genre||''));
  let n=0;for(const [id,b,g] of todo){try{await put(id,clean({...b,genre:g}));n++}catch(e){}if(db)await new Promise(r=>setTimeout(r,60))}
  try{localStorage.setItem(LS+'-genres2','1')}catch(e){}
  if(n)quietToast(`Simplified the genres on ${n} book${n===1?'':'s'}.`);
@@ -159,15 +159,20 @@ function canonGenre(raw,text){
  return g;
 }
 const clean=b=>(b=withSeries(b),{title:String(b.title||'').trim().slice(0,300),author:tidyAuthors(b.author).slice(0,200),isbn:String(b.isbn||'').replace(/[^\dXx]/g,'').slice(0,13),
- genre:canonGenre(b.genre,b.notes),status:STATUS[b.status]?b.status:'unread',year:num(b.year),pages:num(b.pages),pagesEst:num(b.pagesEst),publisher:String(b.publisher||'').trim().slice(0,120),...(String(b.narrator||'').trim()?{narrator:String(b.narrator).trim().slice(0,200)}:{}),
+ genre:canonGenre(b.genre,b.desc||b.notes),status:STATUS[b.status]?b.status:'unread',year:num(b.year),pages:num(b.pages),pagesEst:num(b.pagesEst),publisher:String(b.publisher||'').trim().slice(0,120),...(String(b.narrator||'').trim()?{narrator:String(b.narrator).trim().slice(0,200)}:{}),
  series:String(b.series||'').trim().slice(0,120),seriesN:b.series&&b.seriesN!==''&&b.seriesN!=null&&Number.isFinite(Number(b.seriesN))&&Number(b.seriesN)>=0?Math.round(Number(b.seriesN)*10)/10:null,
  tags:cleanTags(b.tags),moods:(Array.isArray(b.moods)?b.moods:String(b.moods||'').split(/[,;]/)).map(x=>String(x).trim().toLowerCase()).filter((x,i,a)=>MOODS.includes(x)&&a.indexOf(x)===i).slice(0,5),pace:PACES.includes(String(b.pace||'').toLowerCase())?String(b.pace).toLowerCase():'',sessions:cleanSessions(b.sessions),
  lentDue:b.status==='lent'&&ISO_D.test(String(b.lentDue||''))?String(b.lentDue):'',
  location:String(b.location||'').trim().slice(0,120),format:String(b.format||'Hardcover').slice(0,20),lentTo:String(b.lentTo||'').trim().slice(0,80),
- rating:qr(b.rating),notes:String(b.notes||'').slice(0,4000),added:b.added||new Date().toISOString(),updated:new Date().toISOString(),...(b.kids?{kids:true}:{}),
+ rating:qr(b.rating),notes:String(b.notes||'').slice(0,4000),...(String(b.desc||'').trim()?{desc:String(b.desc).trim().slice(0,4000)}:{}),...(cleanSync(b.sync)?{sync:cleanSync(b.sync)}:{}),added:b.added||new Date().toISOString(),updated:new Date().toISOString(),...(b.kids?{kids:true}:{}),
  cover:/^[A-Za-z0-9_-]{8,64}$/.test(String(b.cover||''))?String(b.cover):'',thoughts:cleanThoughts(b.thoughts),queue:Number.isFinite(Number(b.queue))&&b.queue!==null&&b.queue!==''?Number(b.queue):null,mode:['percent','time'].includes(b.mode)?b.mode:'pages',mins:num(b.mins)>0&&num(b.mins)<100000?num(b.mins):null,progress:Math.max(0,Number(b.progress)||0),started:b.started||null,finished:b.finished||null,
  reads:cleanReads(b.reads),dnfWhy:b.status==='dnf'?String(b.dnfWhy||'').trim().slice(0,300):'',
  meta:['pending','done'].includes(b.meta)?b.meta:'',...(Number(b.apos)>0&&Number(b.apos)<1e6?{apos:Math.round(Number(b.apos))}:{}),...(/^[\w-]{1,24}$/.test(String(b.adev||''))?{adev:String(b.adev)}:{}),gq:b.gq?1:0,file:cleanFile(b.file),pos:cleanPos(b.pos),bm:cleanMarks(b.bm),hl:cleanHls(b.hl),log:Array.isArray(b.log)?b.log.filter(x=>x&&x.d).slice(-400).map(x=>({d:String(x.d),p:Math.max(0,Math.min(100,Math.round(Number(x.p)||0)))})):[]});
+/* places matched by hand between an audiobook and its ebook (kept on the audiobook): the ebook's file, and
+   pairs of [how far into the ebook 0-1, seconds into the audiobook] */
+const cleanSync=x=>{if(!x||!/^[A-Za-z0-9_-]{8,64}$/.test(String(x.f||''))||!Array.isArray(x.p))return null;
+ const p=x.p.filter(a=>Array.isArray(a)&&Number(a[0])>=0&&Number(a[0])<=1&&Number(a[1])>=0&&Number(a[1])<1e6).slice(-60).map(a=>[Math.round(Number(a[0])*1e7)/1e7,Math.round(Number(a[1])*10)/10]);
+ return p.length?{f:String(x.f),p}:null};
 /* moods and pace, as StoryGraph uses them */
 const MOODS=['adventurous','challenging','dark','emotional','funny','hopeful','informative','inspiring','lighthearted','mysterious','reflective','relaxing','sad','tense'];
 const PACES=['slow','medium','fast'];

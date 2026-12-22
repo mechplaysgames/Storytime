@@ -105,6 +105,18 @@
   </keywords>
 
   <releases>
+    <release version="2.6.0" date="2026-12-21">
+      <description>
+        <p>Audiobook and ebook together, and books kept on your phone.</p>
+        <ul>
+          <li>Switch between an audiobook and its ebook, and carry on from about the same sentence</li>
+          <li>Keep books on your phone and read them with your computer off</li>
+          <li>Change a book's status, rating and progress on its own page</li>
+          <li>A tidier library and a shorter menu on phones; descriptions apart from notes; more in Years</li>
+          <li>Fixed: changing or removing a highlight opened Search; Back could go to the wrong place</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.5.3" date="2026-12-16">
       <description>
         <p>A clean look for every book.</p>

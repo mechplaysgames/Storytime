@@ -38,7 +38,7 @@ function importRows(rows){
   pages:ix('number of pages','pages','page count','num pages','total pages'),publisher:ix('publisher'),
   rating:ix('my rating','star rating','rating','your rating','user rating','stars'),
   shelf:ix('exclusive shelf','read status','reading status','status','shelf'),
-  genre:ix('genre','genres'),shelves:ix('bookshelves','tags','shelves','lists'),review:ix('my review','review','notes','thoughts'),pnotes:ix('private notes'),
+  genre:ix('genre','genres'),shelves:ix('bookshelves','tags','shelves','lists'),desc:ix('description','summary','synopsis',...(source==='Calibre'?['comments']:[])),review:ix('my review','review','notes','thoughts'),pnotes:ix('private notes'),
   location:ix('location','shelf location'),added:ix('date added','added','added at','added on','created at'),
   finished:ix('date read','last date read','finished','date finished','finish date','finished at','finished on','date completed','completed','end date','read date'),
   datesRead:ix('dates read'),started:ix('started','date started','start date','started at','started on'),progress:ix('progress'),
@@ -71,7 +71,7 @@ function importRows(rows){
   const yv=g('year'),yy=/^\d{4}-\d\d/.test(yv)?yv.slice(0,4):yv;
   const rec={moods:g('moods'),pace:g('pace'),series:g('series'),seriesN:g('seriesN'),title:g('title'),author:g('author'),isbn:isbnOk(g('isbn'))||isbnOk(g('isbn10'))||isbnOk(idIsbn),year:+yy>=1000?yy:(/^\d{4}$/.test(yy)?'':yy),pages:g('pages'),publisher:g('publisher'),
    rating:g('rating'),status,genre:genre.replace(/-/g,' ').replace(/^\w/,c=>c.toUpperCase()).slice(0,60),
-   notes:[plain(g('review')),plain(g('pnotes'))].filter(Boolean).join('\n\n'),location:g('location'),
+   desc:plain(g('desc')),notes:[plain(g('review')),plain(g('pnotes'))].filter(Boolean).join('\n\n'),location:g('location'),
    tags:tagsIn,started,finished:status==='read'||status==='dnf'?finished:null,reads,progress:g('progress'),mode:g('mode'),
    format:importFormat(g('format'))||importFormat(g('formats'))||(source?'':undefined),added:added?added+'T12:00:00.000Z':undefined};
   if(!rec.format)delete rec.format;

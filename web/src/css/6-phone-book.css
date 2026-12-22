@@ -1,0 +1,43 @@
+/* ---- the book's own page: change the status, rating and progress in place ---- */
+.bpdl select{width:auto;max-width:100%;min-height:40px;padding:6px 10px}
+.bprate{display:inline-flex;flex-wrap:wrap;align-items:center;gap:10px;min-height:40px}.bprate .rstar{touch-action:pan-y}
+.bpprog{display:flex;align-items:center;gap:8px}.bpprog input{width:84px;min-height:40px;padding:6px 8px}.bpprog .hint{margin:0;white-space:nowrap}
+.bph{font-size:15px;margin:18px 0 6px}
+.bpnotes.cut{max-height:11em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+/* ---- this year beside the one before ---- */
+.yc{display:grid;grid-template-columns:3.2em minmax(0,1fr) minmax(3.5em,auto);gap:4px 10px;align-items:center;font-size:14px;margin:12px 0}
+.yc>b{grid-column:1/3}.yc .yd{text-align:right;font-weight:600;color:var(--mut)}.yc .yd.up{color:var(--acc)}
+.yc .yn{color:var(--mut);font-size:13px}.yc .v{text-align:right;font-variant-numeric:tabular-nums}
+.yc .tr{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.yc .tr i{display:block;height:100%;background:var(--acc)}.yc .tr.was i{background:var(--mut)}
+.months.spd{height:150px}
+.kept{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.kept>span{overflow-wrap:anywhere}.kept small{color:var(--mut)}
+/* ---- phones ---- */
+@media(max-width:760px){
+ /* the More menu: its headings, opened one at a time */
+ .mgrp .mgh{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 12px;font-size:15px;letter-spacing:0;text-transform:none;color:var(--ink);cursor:pointer;border-radius:8px}
+ .mgrp .mgh::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0;flex:none}
+ .mgrp .mgh[aria-expanded=true]::after{transform:rotate(225deg);margin-top:4px}
+ .mgrp+.mgrp{border-top:1px solid var(--line)}
+ .mgrp.shut .mi:not(#updAvail){display:none}
+ /* the list's toolbar: search, then everything else on one line */
+ .bookspg .tools .q{flex:1 1 100%}
+ .bookspg .tools #sort{flex:1 1 90px}
+ .bookspg .tools .vbar{flex:0 0 auto;flex-wrap:nowrap}
+ .bookspg .tools .vbar:has(#gSize:not([hidden])){flex-wrap:wrap}
+ .bookspg .tools #filtBtn,.bookspg .tools #selTog,.bookspg .tools [data-bv]{width:44px;min-height:44px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;font-size:0}
+ .bookspg .tools #filtBtn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .bookspg .tools #filtBtn,.bookspg .tools #selTog{position:relative}
+ .bookspg .tools #selTog::before{content:"☑";font-size:17px}.bookspg .tools [data-bv=list]::before{content:"☰";font-size:17px}.bookspg .tools [data-bv=grid]::before{content:"▦";font-size:17px}
+}
+ @media(max-width:640px){.bprate .rstar{--s:24px!important}}
+@media(max-width:600px){
+ .toast{width:max-content;max-width:calc(100vw - 32px)}
+ /* the list: the cover, title and author, then the status and rating on one line */
+ .bookspg .stack tr{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;padding-block:10px;padding-inline-start:62px;position:relative}
+ .bookspg .stack td{padding:0;flex:0 0 auto}.bookspg .stack td::before{content:none}
+ .bookspg .stack td:nth-child(1){flex:1 1 100%;margin-inline-start:-62px;padding-bottom:4px}
+ .bookspg .stack td:nth-child(2),.bookspg .stack td:nth-child(n+5){display:none}
+ .bookspg .stack td:nth-child(3){max-width:100%}
+ .bookspg .stack td:nth-child(3) .a{display:inline;margin-inline-start:6px}
+ .bookspg .stack .tmoods,.bookspg .stack .ttags{display:none}
+}

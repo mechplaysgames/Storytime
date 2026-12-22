@@ -28,7 +28,7 @@ if [ -f fonts/ui.css ]; then
 else
   echo "no bundled fonts" > windows/web/fonts/none.txt   # go:embed needs at least one file
 fi
-cp web/shim.js web/icon.png windows/web/
+cp web/shim.js web/sw.js web/icon.png windows/web/
 
 if [ "$target" = "desktop-update" ]; then
   # Put the newest Storytime into an existing Desktop AppImage without rebuilding Electron

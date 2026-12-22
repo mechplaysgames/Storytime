@@ -50,6 +50,10 @@ Storytime should work with only a keyboard and with a screen reader. `python3 to
 
 `python3 tools/check_reader.py` opens the demo with a test EPUB, comic and PDF it makes itself, and checks the reader: read aloud word by word and the sleep timer, word look-up, highlight export, Go to, auto-scroll, tap zones, keyboard shortcuts, reading time, and the contrast and names of the reader's own controls in every page colour. It runs on every push. Pass a folder to save screenshots: `python3 tools/check_reader.py /tmp/shots`.
 
+## Switching and phones
+
+`python3 tools/check_switch.py` makes an ebook and has espeak-ng read it out as an audiobook, so it knows which second goes with which sentence, and checks how close switching between them lands. It then keeps both on a pretend phone, stops the server, and checks they still open. It needs ffmpeg and espeak-ng.
+
 ## Speed
 
 `python3 tools/check_speed.py` fills a fresh library with 10,000 made-up books and times opening it, searching, scrolling and changing pages, in English and Japanese (`python3 tools/check_speed.py 20000 ru` for other sizes and languages). As of 1.7.0, on a typical laptop, everything takes under half a second and opening the library under a second. Run it after changes to lists, stats or the translation engine.
@@ -83,6 +87,10 @@ Releases are made by the project's owner. The steps, each time:
 4. **Wait for "Website":** it rebuilds the site and the Flatpak repository, which is when installed Flatpaks see the update.
 5. **Check the files:** download them and run `sha256sum -c SHA256SUMS.txt`; the AppImage's page should show the new version.
 6. **Hand them out:** put the AppImages where they're used, and refresh anything else that carries the page (such as the copies on Claude, made from `web/index.html` and `web/blank.html`).
+
+### Signing the Flatpak repository
+
+`tools/flatpak_key.sh`, run once by the owner, makes the key that signs it. The private half goes into the `FLATPAK_GPG_KEY` secret on GitHub, and somewhere safe offline; the public half, `flatpak/storytime.gpg`, is committed after that. Until then the repository is unsigned. Anyone who installed before it was signed can turn checking on with `flatpak remote-modify --user --gpg-import=storytime.gpg --gpg-verify storytime`.
 
 ## Privacy
 

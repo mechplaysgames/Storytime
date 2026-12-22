@@ -1335,6 +1335,49 @@ a,button,summary,label,.gc,[role=button],[data-id]{-webkit-tap-highlight-color:t
 .upddot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin:0 0 0 6px;vertical-align:middle;box-shadow:0 0 0 2px var(--bg,#fff)}
 .upddot[hidden]{display:none}
 .upddot .vh{color:#fff}
+/* ---- the book's own page: change the status, rating and progress in place ---- */
+.bpdl select{width:auto;max-width:100%;min-height:40px;padding:6px 10px}
+.bprate{display:inline-flex;flex-wrap:wrap;align-items:center;gap:10px;min-height:40px}.bprate .rstar{touch-action:pan-y}
+.bpprog{display:flex;align-items:center;gap:8px}.bpprog input{width:84px;min-height:40px;padding:6px 8px}.bpprog .hint{margin:0;white-space:nowrap}
+.bph{font-size:15px;margin:18px 0 6px}
+.bpnotes.cut{max-height:11em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+/* ---- this year beside the one before ---- */
+.yc{display:grid;grid-template-columns:3.2em minmax(0,1fr) minmax(3.5em,auto);gap:4px 10px;align-items:center;font-size:14px;margin:12px 0}
+.yc>b{grid-column:1/3}.yc .yd{text-align:right;font-weight:600;color:var(--mut)}.yc .yd.up{color:var(--acc)}
+.yc .yn{color:var(--mut);font-size:13px}.yc .v{text-align:right;font-variant-numeric:tabular-nums}
+.yc .tr{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.yc .tr i{display:block;height:100%;background:var(--acc)}.yc .tr.was i{background:var(--mut)}
+.months.spd{height:150px}
+.kept{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.kept>span{overflow-wrap:anywhere}.kept small{color:var(--mut)}
+/* ---- phones ---- */
+@media(max-width:760px){
+ /* the More menu: its headings, opened one at a time */
+ .mgrp .mgh{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 12px;font-size:15px;letter-spacing:0;text-transform:none;color:var(--ink);cursor:pointer;border-radius:8px}
+ .mgrp .mgh::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0;flex:none}
+ .mgrp .mgh[aria-expanded=true]::after{transform:rotate(225deg);margin-top:4px}
+ .mgrp+.mgrp{border-top:1px solid var(--line)}
+ .mgrp.shut .mi:not(#updAvail){display:none}
+ /* the list's toolbar: search, then everything else on one line */
+ .bookspg .tools .q{flex:1 1 100%}
+ .bookspg .tools #sort{flex:1 1 90px}
+ .bookspg .tools .vbar{flex:0 0 auto;flex-wrap:nowrap}
+ .bookspg .tools .vbar:has(#gSize:not([hidden])){flex-wrap:wrap}
+ .bookspg .tools #filtBtn,.bookspg .tools #selTog,.bookspg .tools [data-bv]{width:44px;min-height:44px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;font-size:0}
+ .bookspg .tools #filtBtn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .bookspg .tools #filtBtn,.bookspg .tools #selTog{position:relative}
+ .bookspg .tools #selTog::before{content:"☑";font-size:17px}.bookspg .tools [data-bv=list]::before{content:"☰";font-size:17px}.bookspg .tools [data-bv=grid]::before{content:"▦";font-size:17px}
+}
+ @media(max-width:640px){.bprate .rstar{--s:24px!important}}
+@media(max-width:600px){
+ .toast{width:max-content;max-width:calc(100vw - 32px)}
+ /* the list: the cover, title and author, then the status and rating on one line */
+ .bookspg .stack tr{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;padding-block:10px;padding-inline-start:62px;position:relative}
+ .bookspg .stack td{padding:0;flex:0 0 auto}.bookspg .stack td::before{content:none}
+ .bookspg .stack td:nth-child(1){flex:1 1 100%;margin-inline-start:-62px;padding-bottom:4px}
+ .bookspg .stack td:nth-child(2),.bookspg .stack td:nth-child(n+5){display:none}
+ .bookspg .stack td:nth-child(3){max-width:100%}
+ .bookspg .stack td:nth-child(3) .a{display:inline;margin-inline-start:6px}
+ .bookspg .stack .tmoods,.bookspg .stack .ttags{display:none}
+}
 </style>
 
 </head>
@@ -1375,6 +1418,7 @@ a,button,summary,label,.gc,[role=button],[data-id]{-webkit-tap-highlight-color:t
        <button type="button" class="mi" id="exportBtn" role="menuitem">Export as CSV<small>Open it in a spreadsheet</small></button>
        <button type="button" class="mi" id="printBtn" role="menuitem">Print a list<small>On paper or as a PDF</small></button>
        <button type="button" class="mi" id="phoneBtn" role="menuitem" hidden>Use on your phone<small>Open it on the same Wi-Fi</small></button>
+       <button type="button" class="mi" id="keptMenu" role="menuitem" hidden>Books on this device<small>Kept here to read offline</small></button>
        <button type="button" class="mi" id="awayBtn" role="menuitem" hidden>Use away from home<small>Your library, anywhere</small></button>
        <button type="button" class="mi" id="libBtn" role="menuitem" hidden>Library folder<small>Sharing and daily backups</small></button>
        <button type="button" class="mi" id="peopleBtn" role="menuitem" hidden>People<small>A profile for each reader</small></button>
@@ -1500,11 +1544,16 @@ a,button,summary,label,.gc,[role=button],[data-id]{-webkit-tap-highlight-color:t
  <div class="ygoal" id="yGoal"></div>
  <div class="ycard" id="yChalCard"><div class="ych"><h3>Challenges</h3><span class="hint" id="yChalSub"></span></div><div class="chal" id="yChal"></div><div class="chadd" id="yChalAdd"></div></div>
  <div class="ycard"><div class="ych"><h3>Month by month</h3><span class="hint">Pages read each month · books finished above each bar</span></div><div class="months" id="yMonths"></div></div>
+ <div class="ycard" id="yCmpCard" hidden><div class="ych"><h3>Compared with the year before</h3><span class="hint" id="yCmpSub"></span></div><div id="yCmp"></div></div>
  <div class="ygrid">
   <div class="ycard"><h3>Genres</h3><div id="yGenres"></div></div>
   <div class="ycard"><h3>Most-read authors</h3><div id="yAuthors"></div></div>
   <div class="ycard"><h3>Your ratings</h3><div id="yRatings"></div></div>
   <div class="ycard"><h3>Highlights</h3><div id="yHigh"></div></div>
+  <div class="ycard"><h3>Formats</h3><div id="yFormats"></div></div>
+  <div class="ycard"><h3>Moods</h3><div id="yMoods"></div></div>
+  <div class="ycard"><h3>Pace</h3><div id="yPace"></div></div>
+  <div class="ycard"><div class="ych"><h3>Reading speed</h3><span class="hint">Pages an hour, each month</span></div><div id="ySpeed"></div></div>
  </div>
  <div class="ycard"><div class="ych"><h3>Finished this year</h3><span class="hint" id="yShelfSub"></span></div><div class="yshelf" id="yShelf"></div></div>
  <div class="ycard"><h3>Every year</h3><div class="scroll"><table class="ytable"><thead><tr><th>Year</th><th class="n">Books</th><th class="n">Pages read</th><th class="n">Avg length</th><th class="n">Avg rating</th><th>Top genre</th></tr></thead><tbody id="yAll"></tbody></table></div></div>
@@ -1608,7 +1657,8 @@ a,button,summary,label,.gc,[role=button],[data-id]{-webkit-tap-highlight-color:t
   <div class="full moodrow"><div class="lblrow"><label>Mood <span class="hint">· up to 5</span></label><div class="seg pace" role="group" aria-label="Pace" id="paceSeg"><span class="hint">Pace</span><button type="button" data-pace="slow">Slow</button><button type="button" data-pace="medium">Medium</button><button type="button" data-pace="fast">Fast</button></div></div><div class="moods" id="moodChips" role="group" aria-label="Mood"></div></div>
   <div class="full" id="kidsRow" hidden><label class="tog"><input type="checkbox" id="kidsChk"> Show in kids’ profiles</label></div>
   <div class="full"><label for="tags">Tags <span class="hint">· your own labels, separated by commas</span></label><input id="tags" autocomplete="off" placeholder="e.g. book club, signed copy, summer 2026"><div class="tagsug" id="tagSug"></div></div>
-  <div class="full"><label for="notes">Notes</label><textarea id="notes" placeholder="Where you got it, favourite quotes, who recommended it…"></textarea></div>
+  <div class="full"><div class="lblrow"><label for="desc">Description</label><button type="button" class="lnk" id="notesToDesc" hidden>Move the notes here</button></div><textarea id="desc" placeholder="What the book is about. Filled in for you when it’s looked up."></textarea></div>
+  <div class="full"><label for="notes">Your notes</label><textarea id="notes" placeholder="Where you got it, favourite quotes, who recommended it…"></textarea></div>
   <div class="full thoughts" id="thSec">
    <div class="phead"><label for="thText" style="font-size:17px">Thoughts <span class="hint" id="thCount"></span></label>
     <div class="seg" role="group" aria-label="Order thoughts"><button type="button" data-s="place" aria-pressed="true">By place in book</button><button type="button" data-s="new" aria-pressed="false">Newest</button></div></div>
@@ -1647,6 +1697,7 @@ a,button,summary,label,.gc,[role=button],[data-id]{-webkit-tap-highlight-color:t
  <select id="bulkGenre" aria-label="Set genre"></select>
  <input id="bulkTag" placeholder="Tag" aria-label="Tag" autocomplete="off"><button type="button" class="sm" id="bulkTagAdd">Add tag</button><button type="button" class="sm" id="bulkTagRm">Remove tag</button>
  <input id="bulkLoc" placeholder="Shelf / location" aria-label="Shelf or location" autocomplete="off"><button type="button" class="sm" id="bulkLocSet">Set</button>
+ <button type="button" class="sm" id="bulkDesc" title="For descriptions that were saved in the notes">Notes to description</button>
  <span class="sep"></span><button type="button" class="sm" id="bulkDel">Remove</button><button type="button" class="sm pri" id="bulkDone">Done</button>
 </div>
 
@@ -1968,6 +2019,7 @@ a,button,summary,label,.gc,[role=button],[data-id]{-webkit-tap-highlight-color:t
   <div class="rdt"><b id="rdTitle" data-noi18n></b><span id="rdSub" data-noi18n></span></div>
   <button type="button" class="rdib" data-panel="toc" aria-pressed="false" title="Contents (T)" aria-label="Contents">☰</button>
   <button type="button" class="rdib" data-panel="search" aria-pressed="false" title="Search (/)" aria-label="Search">⌕</button>
+  <button type="button" class="rdib" id="rdListen" hidden title="Listen from here" aria-label="Listen from here">🎧</button>
   <button type="button" class="rdib" data-panel="notes" aria-pressed="false" title="Highlights &amp; notes" aria-label="Highlights and notes">✎</button>
   <button type="button" class="rdib" data-panel="marks" aria-pressed="false" title="Bookmarks" aria-label="Bookmarks">⚑</button>
   <button type="button" class="rdib" id="rdSpeak" aria-pressed="false" title="Read aloud (R)" aria-label="Read aloud">🔊</button>
@@ -2066,6 +2118,13 @@ a,button,summary,label,.gc,[role=button],[data-id]{-webkit-tap-highlight-color:t
 <div class="dropzone" id="dropzone" hidden><div>Drop ebooks, comics, audiobooks or a whole folder to add them<br><span>EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · or cover images: JPG · PNG</span></div></div>
 
 <div class="dragbar" aria-hidden="true"></div>
+<div class="modal" id="keptDlg" role="dialog" aria-modal="true" aria-labelledby="keptH"><div class="card">
+ <h2 id="keptH">Books on this device</h2>
+ <p class="hint" id="keptSum"></p>
+ <div id="keptList"></div>
+ <div class="row"><div class="acts" style="margin-left:auto"><button type="button" class="pri" id="keptClose">Done</button></div></div>
+</div></div>
+
 <div class="aud" id="aud" hidden role="dialog" aria-modal="true" aria-labelledby="audTitle">
  <div class="audbar"><button type="button" class="rdib" id="audClose" aria-label="Close the player" title="Close (Esc)">←</button><div class="audt" data-noi18n><b id="audTitle"></b><small id="audSub"></small></div>
   <button type="button" class="rdib" id="audChBtn" aria-pressed="false" aria-label="Chapters" title="Chapters">☰</button></div>
@@ -2079,6 +2138,7 @@ a,button,summary,label,.gc,[role=button],[data-id]{-webkit-tap-highlight-color:t
    <button type="button" id="audFwd" aria-label="Forward 30 seconds" title="Forward 30 seconds (→)">30 ↻</button><button type="button" id="audNextCh" aria-label="Next chapter" title="Next chapter (])">⏭</button></div>
   <div class="audopts"><label>Speed <select id="audRate"><option value="0.75">0.75×</option><option value="0.9">0.9×</option><option value="1">1×</option><option value="1.1">1.1×</option><option value="1.2">1.2×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option><option value="2.5">2.5×</option><option value="3">3×</option></select></label>
    <label>Sleep timer <select id="audSleep"><option value="">Off</option><option value="5">5 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="ch">End of chapter</option></select></label><span class="hint" id="audSleepLeft"></span></div>
+  <div class="audopts"><button type="button" id="audRead" hidden>📖 Read from here</button><button type="button" id="audMatch" hidden>Match to the page</button></div>
  </div>
  <div class="audlist" id="audList" hidden></div>
  <audio id="audEl" preload="metadata"></audio>
@@ -2972,7 +3032,53 @@ strings:{
 "Every book in the reader gets the same clean look: proper chapter titles, and one tidy ornament for every scene break.":"Todos los libros del lector tienen el mismo aspecto limpio: títulos de capítulo de verdad y un solo adorno sencillo para cada cambio de escena.",
 "Covers that aren’t book-shaped are shown whole, and Download covers can swap blurry covers for sharper ones.":"Las portadas que no tienen forma de libro se muestran enteras, y «Descargar portadas» puede cambiar las borrosas por otras más nítidas.",
 "Big comics open straight away, read page by page.":"Los cómics grandes se abren al instante y se leen página a página.",
-"A new version stays in the More menu until it’s installed.":"Una nueva versión se queda en el menú Más hasta que se instala."
+"A new version stays in the More menu until it’s installed.":"Una nueva versión se queda en el menú Más hasta que se instala.",
+// ── 2.6.0
+"books owned":"libros tuyos",
+"comics owned":"cómics tuyos",
+"audiobooks owned":"audiolibros tuyos",
+"Move the notes here":"Mover las notas aquí",
+"What the book is about. Filled in for you when it’s looked up.":"De qué trata el libro. Se rellena solo cuando se busca.",
+"Notes to description":"Notas a la descripción",
+"For descriptions that were saved in the notes":"Para las descripciones que se guardaron en las notas",
+"Compared with the year before":"Comparado con el año anterior",
+"Up to the same day last year":"Hasta el mismo día del año pasado",
+"Reading days":"Días de lectura",
+"Formats":"Formatos",
+"Moods":"Estados de ánimo",
+"Pages an hour, each month":"Páginas por hora, cada mes",
+"Pick moods for a book in its editor to see them here.":"Elige estados de ánimo al editar un libro para verlos aquí.",
+"Set a book’s pace in its editor to see it here.":"Indica el ritmo de un libro al editarlo para verlo aquí.",
+"Read in Storytime, or use the reading timer, to see your speed here.":"Lee en Storytime, o usa el temporizador de lectura, para ver aquí tu velocidad.",
+"Description":"Descripción",
+"Your notes":"Tus notas",
+"Show all":"Mostrar todo",
+"🎧 The audiobook":"🎧 El audiolibro",
+"📖 The ebook":"📖 El ebook",
+"⤓ Keep on this device":"⤓ Guardar en este dispositivo",
+"✓ On this device":"✓ En este dispositivo",
+"Taken off this device. It’s still in your library.":"Quitado de este dispositivo. Sigue en tu biblioteca.",
+"There isn’t enough space on this device for that book.":"No hay espacio suficiente en este dispositivo para ese libro.",
+"That book couldn’t be copied here. Check the connection and try again.":"No se pudo copiar ese libro aquí. Comprueba la conexión e inténtalo de nuevo.",
+"None yet. Open a book’s page and choose “Keep on this device”.":"Ninguno todavía. Abre la página de un libro y elige «Guardar en este dispositivo».",
+"Books on this device":"Libros en este dispositivo",
+"Kept here to read offline":"Guardados aquí para leer sin conexión",
+"Your computer can’t be reached, and this book isn’t kept on this device.":"No se puede acceder a tu ordenador, y este libro no está guardado en este dispositivo.",
+"Listen from here":"Escuchar desde aquí",
+"🎧 Listen from here":"🎧 Escuchar desde aquí",
+"📖 Read from here":"📖 Leer desde aquí",
+"I was here":"Estaba aquí",
+"Match to the page":"Emparejar con la página",
+"This is about where you were. If it’s off, select the sentence you last heard and choose “I was here”.":"Estabas más o menos aquí. Si no es exacto, selecciona la última frase que oíste y elige «Estaba aquí».",
+"This is about where you were. If it’s off, find the sentence and choose “Match to the page”.":"Estabas más o menos aquí. Si no es exacto, busca la frase y elige «Emparejar con la página».",
+"Matched. Switching near here will be closer from now on.":"Emparejado. A partir de ahora, los cambios cerca de aquí serán más precisos.",
+"description":"descripción",
+"Change a book’s status, rating and progress right on its page.":"Cambia el estado, la valoración y el progreso de un libro en su propia página.",
+"Switch between an audiobook and its ebook, and carry on from about the same sentence.":"Cambia entre un audiolibro y su ebook, y sigue más o menos en la misma frase.",
+"Keep books on your phone and read them with your computer off.":"Guarda libros en el móvil y léelos con el ordenador apagado.",
+"A tidier Library on phones, and a shorter More menu.":"Una Biblioteca más ordenada en el móvil y un menú Más más corto.",
+"Descriptions have their own place, apart from your notes, and Years compares each year with the one before.":"Las descripciones tienen su propio sitio, aparte de tus notas, y Años compara cada año con el anterior.",
+"Fixed: recolouring, removing or editing a highlight opened Search instead.":"Corregido: al cambiar el color, quitar o editar un subrayado se abría Buscar."
 },
 patterns:{
 "{n}nd read":"{}.ª lectura","{n}rd read":"{}.ª lectura","{n}th read":"{}.ª lectura","{n}st read":"{}.ª lectura","right on pace · {n} to go":"justo a tiempo · faltan {}","{n} short":"faltaron {}","Reading goal for {n}:":"Objetivo de lectura para {}:","Books to read in {n}":"Libros para leer en {}",
@@ -3160,7 +3266,17 @@ patterns:{
 "{n} covers look blurry: Download covers can find sharper ones.":"{} portadas se ven borrosas: «Descargar portadas» puede encontrar otras más nítidas.",
 // ── Update notices
 "Version {} is ready":"La versión {} está lista",
-"Update Storytime in Discover or GNOME Software, or with this command: {}":"Actualiza Storytime en Discover o GNOME Software, o con este comando: {}"
+"Update Storytime in Discover or GNOME Software, or with this command: {}":"Actualiza Storytime en Discover o GNOME Software, o con este comando: {}",
+// ── 2.6.0
+"Keeping… {n}%":"Guardando… {}%",
+"“{}” is on this device now.":"«{}» ya está en este dispositivo.",
+"“{}” is on this device now. Leave Storytime open before you go out, or open it from its away-from-home address to start it anywhere.":"«{}» ya está en este dispositivo. Deja Storytime abierto antes de salir, o ábrelo desde su dirección para fuera de casa para poder iniciarlo en cualquier lugar.",
+"{n} books · {}":"{} libros · {}",
+"{n} book · {}":"{} libro · {}",
+"Take {} off this device":"Quitar {} de este dispositivo",
+"Moved “{}” to {}.":"«{}» pasó a: {}.",
+"Moved the notes of {n} books to the description.":"Se movieron las notas de {} libros a la descripción.",
+"Moved the notes of {n} book to the description.":"Se movieron las notas de {} libro a la descripción."
 }};
 // Russian. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -3919,7 +4035,53 @@ strings:{
 "Every book in the reader gets the same clean look: proper chapter titles, and one tidy ornament for every scene break.":"Каждая книга в читалке выглядит одинаково аккуратно: настоящие заголовки глав и один простой орнамент на каждой смене сцены.",
 "Covers that aren’t book-shaped are shown whole, and Download covers can swap blurry covers for sharper ones.":"Обложки не книжной формы показываются целиком, а «Скачать обложки» может заменить размытые обложки более чёткими.",
 "Big comics open straight away, read page by page.":"Большие комиксы открываются сразу и читаются по страницам.",
-"A new version stays in the More menu until it’s installed.":"Новая версия остаётся в меню «Ещё», пока её не установят."
+"A new version stays in the More menu until it’s installed.":"Новая версия остаётся в меню «Ещё», пока её не установят.",
+// ── 2.6.0
+"books owned":"своих книг",
+"comics owned":"своих комиксов",
+"audiobooks owned":"своих аудиокниг",
+"Move the notes here":"Перенести заметки сюда",
+"What the book is about. Filled in for you when it’s looked up.":"О чём книга. Заполняется само при поиске сведений.",
+"Notes to description":"Заметки в описание",
+"For descriptions that were saved in the notes":"Для описаний, сохранённых в заметках",
+"Compared with the year before":"По сравнению с прошлым годом",
+"Up to the same day last year":"До того же дня прошлого года",
+"Reading days":"Дни чтения",
+"Formats":"Форматы",
+"Moods":"Настроения",
+"Pages an hour, each month":"Страниц в час, по месяцам",
+"Pick moods for a book in its editor to see them here.":"Выберите настроения при редактировании книги, чтобы увидеть их здесь.",
+"Set a book’s pace in its editor to see it here.":"Укажите темп книги при её редактировании, чтобы увидеть его здесь.",
+"Read in Storytime, or use the reading timer, to see your speed here.":"Читайте в Storytime или включайте таймер чтения, чтобы увидеть здесь свою скорость.",
+"Description":"Описание",
+"Your notes":"Ваши заметки",
+"Show all":"Показать всё",
+"🎧 The audiobook":"🎧 Аудиокнига",
+"📖 The ebook":"📖 Электронная книга",
+"⤓ Keep on this device":"⤓ Сохранить на этом устройстве",
+"✓ On this device":"✓ На этом устройстве",
+"Taken off this device. It’s still in your library.":"Удалено с этого устройства. Книга осталась в вашей библиотеке.",
+"There isn’t enough space on this device for that book.":"На этом устройстве не хватает места для этой книги.",
+"That book couldn’t be copied here. Check the connection and try again.":"Не удалось скопировать книгу. Проверьте соединение и попробуйте снова.",
+"None yet. Open a book’s page and choose “Keep on this device”.":"Пока ничего. Откройте страницу книги и выберите «Сохранить на этом устройстве».",
+"Books on this device":"Книги на этом устройстве",
+"Kept here to read offline":"Сохранены здесь для чтения без сети",
+"Your computer can’t be reached, and this book isn’t kept on this device.":"Компьютер недоступен, а эта книга не сохранена на этом устройстве.",
+"Listen from here":"Слушать отсюда",
+"🎧 Listen from here":"🎧 Слушать отсюда",
+"📖 Read from here":"📖 Читать отсюда",
+"I was here":"Я остановился здесь",
+"Match to the page":"Сопоставить со страницей",
+"This is about where you were. If it’s off, select the sentence you last heard and choose “I was here”.":"Вы были примерно здесь. Если место не то, выделите последнее услышанное предложение и выберите «Я остановился здесь».",
+"This is about where you were. If it’s off, find the sentence and choose “Match to the page”.":"Вы были примерно здесь. Если место не то, найдите предложение и выберите «Сопоставить со страницей».",
+"Matched. Switching near here will be closer from now on.":"Сопоставлено. Теперь переключение рядом с этим местом будет точнее.",
+"description":"описание",
+"Change a book’s status, rating and progress right on its page.":"Меняйте статус, оценку и прогресс книги прямо на её странице.",
+"Switch between an audiobook and its ebook, and carry on from about the same sentence.":"Переключайтесь между аудиокнигой и электронной книгой и продолжайте примерно с того же предложения.",
+"Keep books on your phone and read them with your computer off.":"Сохраняйте книги на телефоне и читайте их при выключенном компьютере.",
+"A tidier Library on phones, and a shorter More menu.":"Более аккуратная Библиотека на телефоне и более короткое меню «Ещё».",
+"Descriptions have their own place, apart from your notes, and Years compares each year with the one before.":"У описаний теперь своё место, отдельно от заметок, а «Годы» сравнивают каждый год с предыдущим.",
+"Fixed: recolouring, removing or editing a highlight opened Search instead.":"Исправлено: при смене цвета, удалении или правке выделения открывался поиск."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",
@@ -4107,7 +4269,17 @@ patterns:{
 "{n} covers look blurry: Download covers can find sharper ones.":"Размытых обложек: {}. «Скачать обложки» может найти более чёткие.",
 // ── Update notices
 "Version {} is ready":"Версия {} готова",
-"Update Storytime in Discover or GNOME Software, or with this command: {}":"Обновите Storytime в Discover или GNOME Software либо этой командой: {}"
+"Update Storytime in Discover or GNOME Software, or with this command: {}":"Обновите Storytime в Discover или GNOME Software либо этой командой: {}",
+// ── 2.6.0
+"Keeping… {n}%":"Сохранение… {}%",
+"“{}” is on this device now.":"«{}» теперь на этом устройстве.",
+"“{}” is on this device now. Leave Storytime open before you go out, or open it from its away-from-home address to start it anywhere.":"«{}» теперь на этом устройстве. Оставьте Storytime открытым перед уходом или откройте его по адресу для доступа вне дома, чтобы запускать где угодно.",
+"{n} books · {}":"{} {1|книга|книги|книг} · {}",
+"{n} book · {}":"{} книга · {}",
+"Take {} off this device":"Удалить {} с этого устройства",
+"Moved “{}” to {}.":"«{}» перенесена в: {}.",
+"Moved the notes of {n} books to the description.":"Заметки {} книг перенесены в описание.",
+"Moved the notes of {n} book to the description.":"Заметки {} книги перенесены в описание."
 }};
 // French. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -4870,7 +5042,53 @@ strings:{
 "Every book in the reader gets the same clean look: proper chapter titles, and one tidy ornament for every scene break.":"Chaque livre de la liseuse a le même aspect soigné : de vrais titres de chapitre et un seul ornement discret pour chaque changement de scène.",
 "Covers that aren’t book-shaped are shown whole, and Download covers can swap blurry covers for sharper ones.":"Les couvertures qui n’ont pas la forme d’un livre sont affichées en entier, et « Télécharger les couvertures » peut remplacer les floues par des plus nettes.",
 "Big comics open straight away, read page by page.":"Les grandes BD s’ouvrent tout de suite, lues page par page.",
-"A new version stays in the More menu until it’s installed.":"Une nouvelle version reste dans le menu Plus jusqu’à son installation."
+"A new version stays in the More menu until it’s installed.":"Une nouvelle version reste dans le menu Plus jusqu’à son installation.",
+// ── 2.6.0
+"books owned":"livres à vous",
+"comics owned":"BD à vous",
+"audiobooks owned":"livres audio à vous",
+"Move the notes here":"Déplacer les notes ici",
+"What the book is about. Filled in for you when it’s looked up.":"De quoi parle le livre. Rempli pour vous lors de la recherche.",
+"Notes to description":"Notes vers description",
+"For descriptions that were saved in the notes":"Pour les descriptions enregistrées dans les notes",
+"Compared with the year before":"Par rapport à l’année précédente",
+"Up to the same day last year":"Jusqu’au même jour l’an dernier",
+"Reading days":"Jours de lecture",
+"Formats":"Formats",
+"Moods":"Ambiances",
+"Pages an hour, each month":"Pages par heure, chaque mois",
+"Pick moods for a book in its editor to see them here.":"Choisissez des ambiances en modifiant un livre pour les voir ici.",
+"Set a book’s pace in its editor to see it here.":"Indiquez le rythme d’un livre en le modifiant pour le voir ici.",
+"Read in Storytime, or use the reading timer, to see your speed here.":"Lisez dans Storytime, ou utilisez le minuteur de lecture, pour voir votre vitesse ici.",
+"Description":"Description",
+"Your notes":"Vos notes",
+"Show all":"Tout afficher",
+"🎧 The audiobook":"🎧 Le livre audio",
+"📖 The ebook":"📖 L’ebook",
+"⤓ Keep on this device":"⤓ Garder sur cet appareil",
+"✓ On this device":"✓ Sur cet appareil",
+"Taken off this device. It’s still in your library.":"Retiré de cet appareil. Il est toujours dans votre bibliothèque.",
+"There isn’t enough space on this device for that book.":"Il n’y a pas assez de place sur cet appareil pour ce livre.",
+"That book couldn’t be copied here. Check the connection and try again.":"Ce livre n’a pas pu être copié ici. Vérifiez la connexion et réessayez.",
+"None yet. Open a book’s page and choose “Keep on this device”.":"Aucun pour l’instant. Ouvrez la page d’un livre et choisissez « Garder sur cet appareil ».",
+"Books on this device":"Livres sur cet appareil",
+"Kept here to read offline":"Gardés ici pour lire hors ligne",
+"Your computer can’t be reached, and this book isn’t kept on this device.":"Votre ordinateur est injoignable, et ce livre n’est pas gardé sur cet appareil.",
+"Listen from here":"Écouter à partir d’ici",
+"🎧 Listen from here":"🎧 Écouter à partir d’ici",
+"📖 Read from here":"📖 Lire à partir d’ici",
+"I was here":"J’étais ici",
+"Match to the page":"Associer à la page",
+"This is about where you were. If it’s off, select the sentence you last heard and choose “I was here”.":"Vous étiez à peu près ici. Si ce n’est pas exact, sélectionnez la dernière phrase entendue et choisissez « J’étais ici ».",
+"This is about where you were. If it’s off, find the sentence and choose “Match to the page”.":"Vous étiez à peu près ici. Si ce n’est pas exact, trouvez la phrase et choisissez « Associer à la page ».",
+"Matched. Switching near here will be closer from now on.":"Associé. Les prochains passages près d’ici seront plus précis.",
+"description":"description",
+"Change a book’s status, rating and progress right on its page.":"Changez le statut, la note et la progression d’un livre directement sur sa page.",
+"Switch between an audiobook and its ebook, and carry on from about the same sentence.":"Passez d’un livre audio à son ebook, et reprenez à peu près à la même phrase.",
+"Keep books on your phone and read them with your computer off.":"Gardez des livres sur votre téléphone et lisez-les ordinateur éteint.",
+"A tidier Library on phones, and a shorter More menu.":"Une Bibliothèque plus claire sur téléphone, et un menu Plus plus court.",
+"Descriptions have their own place, apart from your notes, and Years compares each year with the one before.":"Les descriptions ont leur propre place, à part de vos notes, et Années compare chaque année à la précédente.",
+"Fixed: recolouring, removing or editing a highlight opened Search instead.":"Corrigé : changer la couleur d’un surlignage, le retirer ou le modifier ouvrait la recherche."
 },
 patterns:{
 "{n}nd read":"{}e lecture","{n}rd read":"{}e lecture","{n}th read":"{}e lecture","{n}st read":"{}e lecture","right on pace · {n} to go":"pile dans les temps · encore {}","{n} short":"il en manquait {}","Reading goal for {n}:":"Objectif de lecture pour {} :","Books to read in {n}":"Livres à lire en {}",
@@ -5058,7 +5276,17 @@ patterns:{
 "{n} covers look blurry: Download covers can find sharper ones.":"{} couvertures semblent floues : « Télécharger les couvertures » peut en trouver de plus nettes.",
 // ── Update notices
 "Version {} is ready":"La version {} est prête",
-"Update Storytime in Discover or GNOME Software, or with this command: {}":"Mettez à jour Storytime dans Discover ou GNOME Logiciels, ou avec cette commande : {}"
+"Update Storytime in Discover or GNOME Software, or with this command: {}":"Mettez à jour Storytime dans Discover ou GNOME Logiciels, ou avec cette commande : {}",
+// ── 2.6.0
+"Keeping… {n}%":"Copie en cours… {} %",
+"“{}” is on this device now.":"« {} » est maintenant sur cet appareil.",
+"“{}” is on this device now. Leave Storytime open before you go out, or open it from its away-from-home address to start it anywhere.":"« {} » est maintenant sur cet appareil. Laissez Storytime ouvert avant de sortir, ou ouvrez-le depuis son adresse hors de chez soi pour pouvoir le lancer partout.",
+"{n} books · {}":"{} livres · {}",
+"{n} book · {}":"{} livre · {}",
+"Take {} off this device":"Retirer {} de cet appareil",
+"Moved “{}” to {}.":"« {} » est passé dans : {}.",
+"Moved the notes of {n} books to the description.":"Notes de {} livres déplacées dans la description.",
+"Moved the notes of {n} book to the description.":"Notes de {} livre déplacées dans la description."
 }};
 // German. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -5821,7 +6049,53 @@ strings:{
 "Every book in the reader gets the same clean look: proper chapter titles, and one tidy ornament for every scene break.":"Jedes Buch im Lesemodus bekommt dasselbe aufgeräumte Aussehen: richtige Kapitelüberschriften und ein schlichtes Ornament für jeden Szenenwechsel.",
 "Covers that aren’t book-shaped are shown whole, and Download covers can swap blurry covers for sharper ones.":"Cover, die keine Buchform haben, werden ganz gezeigt, und „Cover herunterladen“ kann unscharfe Cover gegen schärfere tauschen.",
 "Big comics open straight away, read page by page.":"Große Comics öffnen sofort und werden Seite für Seite gelesen.",
-"A new version stays in the More menu until it’s installed.":"Eine neue Version bleibt im Menü „Mehr“, bis sie installiert ist."
+"A new version stays in the More menu until it’s installed.":"Eine neue Version bleibt im Menü „Mehr“, bis sie installiert ist.",
+// ── 2.6.0
+"books owned":"eigene Bücher",
+"comics owned":"eigene Comics",
+"audiobooks owned":"eigene Hörbücher",
+"Move the notes here":"Notizen hierher verschieben",
+"What the book is about. Filled in for you when it’s looked up.":"Worum es in dem Buch geht. Wird beim Nachschlagen für dich ausgefüllt.",
+"Notes to description":"Notizen zur Beschreibung",
+"For descriptions that were saved in the notes":"Für Beschreibungen, die in den Notizen gespeichert wurden",
+"Compared with the year before":"Verglichen mit dem Vorjahr",
+"Up to the same day last year":"Bis zum selben Tag im letzten Jahr",
+"Reading days":"Lesetage",
+"Formats":"Formate",
+"Moods":"Stimmungen",
+"Pages an hour, each month":"Seiten pro Stunde, jeden Monat",
+"Pick moods for a book in its editor to see them here.":"Wähle beim Bearbeiten eines Buchs Stimmungen aus, um sie hier zu sehen.",
+"Set a book’s pace in its editor to see it here.":"Gib beim Bearbeiten eines Buchs das Tempo an, um es hier zu sehen.",
+"Read in Storytime, or use the reading timer, to see your speed here.":"Lies in Storytime oder nutze den Lesetimer, um hier dein Tempo zu sehen.",
+"Description":"Beschreibung",
+"Your notes":"Deine Notizen",
+"Show all":"Alles anzeigen",
+"🎧 The audiobook":"🎧 Das Hörbuch",
+"📖 The ebook":"📖 Das E-Book",
+"⤓ Keep on this device":"⤓ Auf diesem Gerät behalten",
+"✓ On this device":"✓ Auf diesem Gerät",
+"Taken off this device. It’s still in your library.":"Von diesem Gerät entfernt. Es ist weiterhin in deiner Bibliothek.",
+"There isn’t enough space on this device for that book.":"Auf diesem Gerät ist nicht genug Platz für dieses Buch.",
+"That book couldn’t be copied here. Check the connection and try again.":"Das Buch konnte nicht hierher kopiert werden. Prüfe die Verbindung und versuche es noch einmal.",
+"None yet. Open a book’s page and choose “Keep on this device”.":"Noch keine. Öffne die Seite eines Buchs und wähle „Auf diesem Gerät behalten“.",
+"Books on this device":"Bücher auf diesem Gerät",
+"Kept here to read offline":"Hier gespeichert, offline lesbar",
+"Your computer can’t be reached, and this book isn’t kept on this device.":"Dein Computer ist nicht erreichbar, und dieses Buch ist nicht auf diesem Gerät gespeichert.",
+"Listen from here":"Ab hier anhören",
+"🎧 Listen from here":"🎧 Ab hier anhören",
+"📖 Read from here":"📖 Ab hier lesen",
+"I was here":"Hier war ich",
+"Match to the page":"Mit der Seite abgleichen",
+"This is about where you were. If it’s off, select the sentence you last heard and choose “I was here”.":"Ungefähr hier warst du. Wenn es nicht stimmt, markiere den Satz, den du zuletzt gehört hast, und wähle „Hier war ich“.",
+"This is about where you were. If it’s off, find the sentence and choose “Match to the page”.":"Ungefähr hier warst du. Wenn es nicht stimmt, suche den Satz und wähle „Mit der Seite abgleichen“.",
+"Matched. Switching near here will be closer from now on.":"Abgeglichen. Ab jetzt ist der Wechsel in diesem Bereich genauer.",
+"description":"Beschreibung",
+"Change a book’s status, rating and progress right on its page.":"Ändere Status, Bewertung und Fortschritt eines Buchs direkt auf seiner Seite.",
+"Switch between an audiobook and its ebook, and carry on from about the same sentence.":"Wechsle zwischen Hörbuch und E-Book und mach ungefähr beim selben Satz weiter.",
+"Keep books on your phone and read them with your computer off.":"Behalte Bücher auf dem Handy und lies sie, auch wenn der Computer aus ist.",
+"A tidier Library on phones, and a shorter More menu.":"Eine aufgeräumtere Bibliothek auf dem Handy und ein kürzeres Menü „Mehr“.",
+"Descriptions have their own place, apart from your notes, and Years compares each year with the one before.":"Beschreibungen haben ihren eigenen Platz, getrennt von deinen Notizen, und „Jahre“ vergleicht jedes Jahr mit dem davor.",
+"Fixed: recolouring, removing or editing a highlight opened Search instead.":"Behoben: Beim Umfärben, Entfernen oder Bearbeiten einer Markierung öffnete sich stattdessen die Suche."
 },
 patterns:{
 "{n}nd read":"{}. Lektüre","{n}rd read":"{}. Lektüre","{n}th read":"{}. Lektüre","{n}st read":"{}. Lektüre","right on pace · {n} to go":"genau im Plan · noch {}","{n} short":"{} zu wenig","Reading goal for {n}:":"Leseziel für {}:","Books to read in {n}":"Bücher, die du {} lesen willst",
@@ -6009,7 +6283,17 @@ patterns:{
 "{n} covers look blurry: Download covers can find sharper ones.":"{} Cover sehen unscharf aus: „Cover herunterladen“ kann schärfere finden.",
 // ── Update notices
 "Version {} is ready":"Version {} ist bereit",
-"Update Storytime in Discover or GNOME Software, or with this command: {}":"Aktualisiere Storytime in Discover oder GNOME Software oder mit diesem Befehl: {}"
+"Update Storytime in Discover or GNOME Software, or with this command: {}":"Aktualisiere Storytime in Discover oder GNOME Software oder mit diesem Befehl: {}",
+// ── 2.6.0
+"Keeping… {n}%":"Wird gespeichert… {}%",
+"“{}” is on this device now.":"„{}“ ist jetzt auf diesem Gerät.",
+"“{}” is on this device now. Leave Storytime open before you go out, or open it from its away-from-home address to start it anywhere.":"„{}“ ist jetzt auf diesem Gerät. Lass Storytime geöffnet, bevor du losgehst, oder öffne es über die Adresse für unterwegs, um es überall starten zu können.",
+"{n} books · {}":"{} Bücher · {}",
+"{n} book · {}":"{} Buch · {}",
+"Take {} off this device":"{} von diesem Gerät entfernen",
+"Moved “{}” to {}.":"„{}“ verschoben nach: {}.",
+"Moved the notes of {n} books to the description.":"Notizen von {} Büchern in die Beschreibung verschoben.",
+"Moved the notes of {n} book to the description.":"Notizen von {} Buch in die Beschreibung verschoben."
 }};
 // Portuguese (Brazil). Machine-made with Claude and not yet checked by a native speaker: corrections are very
 // welcome (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -6772,7 +7056,53 @@ strings:{
 "Every book in the reader gets the same clean look: proper chapter titles, and one tidy ornament for every scene break.":"Todos os livros no leitor ficam com o mesmo visual limpo: títulos de capítulo de verdade e um só ornamento simples em cada mudança de cena.",
 "Covers that aren’t book-shaped are shown whole, and Download covers can swap blurry covers for sharper ones.":"Capas que não têm formato de livro aparecem inteiras, e Baixar capas pode trocar capas desfocadas por outras mais nítidas.",
 "Big comics open straight away, read page by page.":"Quadrinhos grandes abrem na hora, lidos página por página.",
-"A new version stays in the More menu until it’s installed.":"Uma nova versão fica no menu Mais até ser instalada."
+"A new version stays in the More menu until it’s installed.":"Uma nova versão fica no menu Mais até ser instalada.",
+// ── 2.6.0
+"books owned":"livros seus",
+"comics owned":"quadrinhos seus",
+"audiobooks owned":"audiolivros seus",
+"Move the notes here":"Mover as notas para cá",
+"What the book is about. Filled in for you when it’s looked up.":"Do que o livro trata. É preenchida para você quando ele é pesquisado.",
+"Notes to description":"Notas para a descrição",
+"For descriptions that were saved in the notes":"Para descrições que foram salvas nas notas",
+"Compared with the year before":"Comparado com o ano anterior",
+"Up to the same day last year":"Até o mesmo dia do ano passado",
+"Reading days":"Dias de leitura",
+"Formats":"Formatos",
+"Moods":"Climas",
+"Pages an hour, each month":"Páginas por hora, a cada mês",
+"Pick moods for a book in its editor to see them here.":"Escolha climas ao editar um livro para vê-los aqui.",
+"Set a book’s pace in its editor to see it here.":"Defina o ritmo de um livro ao editá-lo para vê-lo aqui.",
+"Read in Storytime, or use the reading timer, to see your speed here.":"Leia no Storytime, ou use o cronômetro de leitura, para ver sua velocidade aqui.",
+"Description":"Descrição",
+"Your notes":"Suas notas",
+"Show all":"Mostrar tudo",
+"🎧 The audiobook":"🎧 O audiolivro",
+"📖 The ebook":"📖 O ebook",
+"⤓ Keep on this device":"⤓ Manter neste aparelho",
+"✓ On this device":"✓ Neste aparelho",
+"Taken off this device. It’s still in your library.":"Removido deste aparelho. Ele continua na sua biblioteca.",
+"There isn’t enough space on this device for that book.":"Não há espaço suficiente neste aparelho para esse livro.",
+"That book couldn’t be copied here. Check the connection and try again.":"Não foi possível copiar esse livro para cá. Verifique a conexão e tente de novo.",
+"None yet. Open a book’s page and choose “Keep on this device”.":"Nenhum ainda. Abra a página de um livro e escolha “Manter neste aparelho”.",
+"Books on this device":"Livros neste aparelho",
+"Kept here to read offline":"Mantidos aqui para ler offline",
+"Your computer can’t be reached, and this book isn’t kept on this device.":"Não dá para acessar seu computador, e este livro não está neste aparelho.",
+"Listen from here":"Ouvir a partir daqui",
+"🎧 Listen from here":"🎧 Ouvir a partir daqui",
+"📖 Read from here":"📖 Ler a partir daqui",
+"I was here":"Eu estava aqui",
+"Match to the page":"Associar à página",
+"This is about where you were. If it’s off, select the sentence you last heard and choose “I was here”.":"Você estava mais ou menos aqui. Se não for exato, selecione a última frase que ouviu e escolha “Eu estava aqui”.",
+"This is about where you were. If it’s off, find the sentence and choose “Match to the page”.":"Você estava mais ou menos aqui. Se não for exato, encontre a frase e escolha “Associar à página”.",
+"Matched. Switching near here will be closer from now on.":"Associado. A partir de agora, as trocas perto daqui serão mais precisas.",
+"description":"descrição",
+"Change a book’s status, rating and progress right on its page.":"Mude o status, a nota e o progresso de um livro na própria página dele.",
+"Switch between an audiobook and its ebook, and carry on from about the same sentence.":"Alterne entre um audiolivro e o ebook dele, e continue mais ou menos na mesma frase.",
+"Keep books on your phone and read them with your computer off.":"Mantenha livros no celular e leia com o computador desligado.",
+"A tidier Library on phones, and a shorter More menu.":"Uma Biblioteca mais organizada no celular e um menu Mais mais curto.",
+"Descriptions have their own place, apart from your notes, and Years compares each year with the one before.":"As descrições têm um lugar próprio, separado das suas notas, e Anos compara cada ano com o anterior.",
+"Fixed: recolouring, removing or editing a highlight opened Search instead.":"Corrigido: mudar a cor, remover ou editar um destaque abria a busca."
 },
 patterns:{
 "{n}nd read":"{}ª leitura","{n}rd read":"{}ª leitura","{n}th read":"{}ª leitura","{n}st read":"{}ª leitura","right on pace · {n} to go":"no ritmo certo · faltam {}","{n} short":"faltaram {}","Reading goal for {n}:":"Meta de leitura para {}:","Books to read in {n}":"Livros para ler em {}",
@@ -6960,7 +7290,17 @@ patterns:{
 "{n} covers look blurry: Download covers can find sharper ones.":"{} capas parecem desfocadas: Baixar capas pode encontrar outras mais nítidas.",
 // ── Update notices
 "Version {} is ready":"A versão {} está pronta",
-"Update Storytime in Discover or GNOME Software, or with this command: {}":"Atualize o Storytime no Discover ou no GNOME Software, ou com este comando: {}"
+"Update Storytime in Discover or GNOME Software, or with this command: {}":"Atualize o Storytime no Discover ou no GNOME Software, ou com este comando: {}",
+// ── 2.6.0
+"Keeping… {n}%":"Copiando… {}%",
+"“{}” is on this device now.":"“{}” agora está neste aparelho.",
+"“{}” is on this device now. Leave Storytime open before you go out, or open it from its away-from-home address to start it anywhere.":"“{}” agora está neste aparelho. Deixe o Storytime aberto antes de sair, ou abra-o pelo endereço para fora de casa para poder iniciá-lo em qualquer lugar.",
+"{n} books · {}":"{} livros · {}",
+"{n} book · {}":"{} livro · {}",
+"Take {} off this device":"Remover {} deste aparelho",
+"Moved “{}” to {}.":"“{}” foi para: {}.",
+"Moved the notes of {n} books to the description.":"Notas de {} livros movidas para a descrição.",
+"Moved the notes of {n} book to the description.":"Notas de {} livro movidas para a descrição."
 }};
 // Italian. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -7718,7 +8058,53 @@ strings:{
 "Every book in the reader gets the same clean look: proper chapter titles, and one tidy ornament for every scene break.":"Ogni libro nel lettore ha lo stesso aspetto ordinato: veri titoli dei capitoli e un unico ornamento semplice per ogni cambio di scena.",
 "Covers that aren’t book-shaped are shown whole, and Download covers can swap blurry covers for sharper ones.":"Le copertine che non hanno forma di libro sono mostrate intere, e «Scarica copertine» può sostituire quelle sfocate con altre più nitide.",
 "Big comics open straight away, read page by page.":"I fumetti grandi si aprono subito, letti pagina per pagina.",
-"A new version stays in the More menu until it’s installed.":"Una nuova versione resta nel menu Altro finché non è installata."
+"A new version stays in the More menu until it’s installed.":"Una nuova versione resta nel menu Altro finché non è installata.",
+// ── 2.6.0
+"books owned":"libri tuoi",
+"comics owned":"fumetti tuoi",
+"audiobooks owned":"audiolibri tuoi",
+"Move the notes here":"Sposta qui le note",
+"What the book is about. Filled in for you when it’s looked up.":"Di cosa parla il libro. Viene compilata da sola quando lo si cerca.",
+"Notes to description":"Note nella descrizione",
+"For descriptions that were saved in the notes":"Per le descrizioni salvate nelle note",
+"Compared with the year before":"Rispetto all’anno prima",
+"Up to the same day last year":"Fino allo stesso giorno dell’anno scorso",
+"Reading days":"Giorni di lettura",
+"Formats":"Formati",
+"Moods":"Atmosfere",
+"Pages an hour, each month":"Pagine all’ora, ogni mese",
+"Pick moods for a book in its editor to see them here.":"Scegli le atmosfere modificando un libro per vederle qui.",
+"Set a book’s pace in its editor to see it here.":"Indica il ritmo di un libro modificandolo per vederlo qui.",
+"Read in Storytime, or use the reading timer, to see your speed here.":"Leggi in Storytime, o usa il timer di lettura, per vedere qui la tua velocità.",
+"Description":"Descrizione",
+"Your notes":"Le tue note",
+"Show all":"Mostra tutto",
+"🎧 The audiobook":"🎧 L’audiolibro",
+"📖 The ebook":"📖 L’ebook",
+"⤓ Keep on this device":"⤓ Tieni su questo dispositivo",
+"✓ On this device":"✓ Su questo dispositivo",
+"Taken off this device. It’s still in your library.":"Tolto da questo dispositivo. È ancora nella tua libreria.",
+"There isn’t enough space on this device for that book.":"Non c’è abbastanza spazio su questo dispositivo per quel libro.",
+"That book couldn’t be copied here. Check the connection and try again.":"Non è stato possibile copiare qui quel libro. Controlla la connessione e riprova.",
+"None yet. Open a book’s page and choose “Keep on this device”.":"Ancora nessuno. Apri la pagina di un libro e scegli «Tieni su questo dispositivo».",
+"Books on this device":"Libri su questo dispositivo",
+"Kept here to read offline":"Tenuti qui per leggere offline",
+"Your computer can’t be reached, and this book isn’t kept on this device.":"Il tuo computer non è raggiungibile e questo libro non è su questo dispositivo.",
+"Listen from here":"Ascolta da qui",
+"🎧 Listen from here":"🎧 Ascolta da qui",
+"📖 Read from here":"📖 Leggi da qui",
+"I was here":"Ero qui",
+"Match to the page":"Abbina alla pagina",
+"This is about where you were. If it’s off, select the sentence you last heard and choose “I was here”.":"Eri più o meno qui. Se non è esatto, seleziona l’ultima frase che hai sentito e scegli «Ero qui».",
+"This is about where you were. If it’s off, find the sentence and choose “Match to the page”.":"Eri più o meno qui. Se non è esatto, trova la frase e scegli «Abbina alla pagina».",
+"Matched. Switching near here will be closer from now on.":"Abbinato. D’ora in poi i passaggi vicino a questo punto saranno più precisi.",
+"description":"descrizione",
+"Change a book’s status, rating and progress right on its page.":"Cambia stato, voto e progressi di un libro direttamente nella sua pagina.",
+"Switch between an audiobook and its ebook, and carry on from about the same sentence.":"Passa da un audiolibro al suo ebook e riprendi più o meno dalla stessa frase.",
+"Keep books on your phone and read them with your computer off.":"Tieni i libri sul telefono e leggili con il computer spento.",
+"A tidier Library on phones, and a shorter More menu.":"Una Libreria più ordinata sul telefono e un menu Altro più corto.",
+"Descriptions have their own place, apart from your notes, and Years compares each year with the one before.":"Le descrizioni hanno un posto tutto loro, separato dalle tue note, e Anni confronta ogni anno con quello prima.",
+"Fixed: recolouring, removing or editing a highlight opened Search instead.":"Risolto: ricolorare, togliere o modificare un’evidenziazione apriva la ricerca."
 },
 patterns:{
 "{n}nd read":"{}ª lettura","{n}rd read":"{}ª lettura","{n}th read":"{}ª lettura","{n}st read":"{}ª lettura","right on pace · {n} to go":"in pari col ritmo · ne mancano {}","{n} short":"ne mancano {}","Reading goal for {n}:":"Obiettivo di lettura per il {}:","Books to read in {n}":"Libri da leggere nel {}",
@@ -7906,7 +8292,17 @@ patterns:{
 "{n} covers look blurry: Download covers can find sharper ones.":"{} copertine sembrano sfocate: «Scarica copertine» può trovarne di più nitide.",
 // ── Update notices
 "Version {} is ready":"La versione {} è pronta",
-"Update Storytime in Discover or GNOME Software, or with this command: {}":"Aggiorna Storytime in Discover o GNOME Software, oppure con questo comando: {}"
+"Update Storytime in Discover or GNOME Software, or with this command: {}":"Aggiorna Storytime in Discover o GNOME Software, oppure con questo comando: {}",
+// ── 2.6.0
+"Keeping… {n}%":"Copia in corso… {}%",
+"“{}” is on this device now.":"«{}» ora è su questo dispositivo.",
+"“{}” is on this device now. Leave Storytime open before you go out, or open it from its away-from-home address to start it anywhere.":"«{}» ora è su questo dispositivo. Lascia Storytime aperto prima di uscire, oppure aprilo dal suo indirizzo per fuori casa per avviarlo ovunque.",
+"{n} books · {}":"{} libri · {}",
+"{n} book · {}":"{} libro · {}",
+"Take {} off this device":"Togli {} da questo dispositivo",
+"Moved “{}” to {}.":"«{}» spostato in: {}.",
+"Moved the notes of {n} books to the description.":"Note di {} libri spostate nella descrizione.",
+"Moved the notes of {n} book to the description.":"Note di {} libro spostate nella descrizione."
 }};
 // Japanese. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -8664,7 +9060,53 @@ strings:{
 "Every book in the reader gets the same clean look: proper chapter titles, and one tidy ornament for every scene break.":"リーダーではどの本も同じすっきりした見た目になります。章のタイトルはきちんと見出しになり、場面の区切りはすべて同じ飾りになります。",
 "Covers that aren’t book-shaped are shown whole, and Download covers can swap blurry covers for sharper ones.":"本の形でない表紙は切り取らずに全体を表示し、「表紙をダウンロード」でぼやけた表紙をより鮮明なものに替えられます。",
 "Big comics open straight away, read page by page.":"大きなコミックもすぐに開き、1 ページずつ読み込みます。",
-"A new version stays in the More menu until it’s installed.":"新しいバージョンは、インストールするまで「その他」メニューに残ります。"
+"A new version stays in the More menu until it’s installed.":"新しいバージョンは、インストールするまで「その他」メニューに残ります。",
+// ── 2.6.0
+"books owned":"所有している本",
+"comics owned":"所有しているコミック",
+"audiobooks owned":"所有しているオーディオブック",
+"Move the notes here":"メモをここに移す",
+"What the book is about. Filled in for you when it’s looked up.":"どんな本か。情報を調べたときに自動で入ります。",
+"Notes to description":"メモを説明へ移す",
+"For descriptions that were saved in the notes":"メモに保存されていた説明のためのもの",
+"Compared with the year before":"前の年との比較",
+"Up to the same day last year":"去年の同じ日まで",
+"Reading days":"読書した日数",
+"Formats":"形式",
+"Moods":"ムード",
+"Pages an hour, each month":"月ごとの1時間あたりのページ数",
+"Pick moods for a book in its editor to see them here.":"本の編集画面でムードを選ぶと、ここに表示されます。",
+"Set a book’s pace in its editor to see it here.":"本の編集画面でペースを設定すると、ここに表示されます。",
+"Read in Storytime, or use the reading timer, to see your speed here.":"Storytime で読むか読書タイマーを使うと、ここに速さが表示されます。",
+"Description":"説明",
+"Your notes":"あなたのメモ",
+"Show all":"すべて表示",
+"🎧 The audiobook":"🎧 オーディオブック版",
+"📖 The ebook":"📖 電子書籍版",
+"⤓ Keep on this device":"⤓ この端末に保存",
+"✓ On this device":"✓ この端末にあります",
+"Taken off this device. It’s still in your library.":"この端末から削除しました。ライブラリには残っています。",
+"There isn’t enough space on this device for that book.":"この端末には、その本を保存する空き容量がありません。",
+"That book couldn’t be copied here. Check the connection and try again.":"その本をコピーできませんでした。接続を確認して、もう一度お試しください。",
+"None yet. Open a book’s page and choose “Keep on this device”.":"まだありません。本のページを開いて「この端末に保存」を選んでください。",
+"Books on this device":"この端末にある本",
+"Kept here to read offline":"オフラインで読むために保存",
+"Your computer can’t be reached, and this book isn’t kept on this device.":"パソコンに接続できず、この本はこの端末に保存されていません。",
+"Listen from here":"ここから聴く",
+"🎧 Listen from here":"🎧 ここから聴く",
+"📖 Read from here":"📖 ここから読む",
+"I was here":"ここまで聴いた",
+"Match to the page":"ページに合わせる",
+"This is about where you were. If it’s off, select the sentence you last heard and choose “I was here”.":"だいたいこのあたりです。ずれている場合は、最後に聴いた文を選択して「ここまで聴いた」を選んでください。",
+"This is about where you were. If it’s off, find the sentence and choose “Match to the page”.":"だいたいこのあたりです。ずれている場合は、その文を探して「ページに合わせる」を選んでください。",
+"Matched. Switching near here will be closer from now on.":"合わせました。これからはこの付近の切り替えがより正確になります。",
+"description":"説明",
+"Change a book’s status, rating and progress right on its page.":"本のページで、状態・評価・進み具合をそのまま変更できます。",
+"Switch between an audiobook and its ebook, and carry on from about the same sentence.":"オーディオブックと電子書籍を切り替えて、だいたい同じ文から続けられます。",
+"Keep books on your phone and read them with your computer off.":"本をスマートフォンに保存して、パソコンの電源が切れていても読めます。",
+"A tidier Library on phones, and a shorter More menu.":"スマートフォンのライブラリがすっきりし、「その他」メニューも短くなりました。",
+"Descriptions have their own place, apart from your notes, and Years compares each year with the one before.":"説明がメモとは別の欄になり、「年」では前の年と比べられます。",
+"Fixed: recolouring, removing or editing a highlight opened Search instead.":"修正：ハイライトの色の変更・削除・編集をすると検索が開いていました。"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",
@@ -8852,7 +9294,17 @@ patterns:{
 "{n} covers look blurry: Download covers can find sharper ones.":"{} 枚の表紙がぼやけています。「表紙をダウンロード」でより鮮明なものを探せます。",
 // ── Update notices
 "Version {} is ready":"バージョン {} の準備ができました",
-"Update Storytime in Discover or GNOME Software, or with this command: {}":"Discover か GNOME ソフトウェア、またはこのコマンドで Storytime を更新してください: {}"
+"Update Storytime in Discover or GNOME Software, or with this command: {}":"Discover か GNOME ソフトウェア、またはこのコマンドで Storytime を更新してください: {}",
+// ── 2.6.0
+"Keeping… {n}%":"保存中… {}%",
+"“{}” is on this device now.":"「{}」をこの端末に保存しました。",
+"“{}” is on this device now. Leave Storytime open before you go out, or open it from its away-from-home address to start it anywhere.":"「{}」をこの端末に保存しました。出かける前に Storytime を開いたままにするか、外出先用のアドレスから開くと、どこでも起動できます。",
+"{n} books · {}":"{}冊 · {}",
+"{n} book · {}":"{}冊 · {}",
+"Take {} off this device":"{}をこの端末から削除",
+"Moved “{}” to {}.":"「{}」を移動しました：{}",
+"Moved the notes of {n} books to the description.":"{}冊のメモを説明に移しました。",
+"Moved the notes of {n} book to the description.":"{}冊のメモを説明に移しました。"
 }};
 // Chinese (Simplified). Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -9610,7 +10062,53 @@ strings:{
 "Every book in the reader gets the same clean look: proper chapter titles, and one tidy ornament for every scene break.":"阅读器里的每本书都有同样整洁的样子：章节标题正常显示，每个场景分隔都换成同一个简洁的装饰。",
 "Covers that aren’t book-shaped are shown whole, and Download covers can swap blurry covers for sharper ones.":"不是书本形状的封面会完整显示，“下载封面”可以把模糊的封面换成更清晰的。",
 "Big comics open straight away, read page by page.":"大型漫画立即打开，逐页读取。",
-"A new version stays in the More menu until it’s installed.":"新版本会一直留在“更多”菜单里，直到安装为止。"
+"A new version stays in the More menu until it’s installed.":"新版本会一直留在“更多”菜单里，直到安装为止。",
+// ── 2.6.0
+"books owned":"本自有图书",
+"comics owned":"本自有漫画",
+"audiobooks owned":"本自有有声书",
+"Move the notes here":"把笔记移到这里",
+"What the book is about. Filled in for you when it’s looked up.":"这本书讲什么。查找资料时会自动填写。",
+"Notes to description":"笔记移到简介",
+"For descriptions that were saved in the notes":"适用于之前保存在笔记里的简介",
+"Compared with the year before":"与上一年相比",
+"Up to the same day last year":"截至去年同一天",
+"Reading days":"阅读天数",
+"Formats":"版本",
+"Moods":"氛围",
+"Pages an hour, each month":"每月每小时阅读页数",
+"Pick moods for a book in its editor to see them here.":"在图书编辑页选择氛围后会显示在这里。",
+"Set a book’s pace in its editor to see it here.":"在图书编辑页设置节奏后会显示在这里。",
+"Read in Storytime, or use the reading timer, to see your speed here.":"在 Storytime 中阅读或使用阅读计时器，即可在这里看到你的速度。",
+"Description":"简介",
+"Your notes":"你的笔记",
+"Show all":"显示全部",
+"🎧 The audiobook":"🎧 有声书版",
+"📖 The ebook":"📖 电子书版",
+"⤓ Keep on this device":"⤓ 保存到此设备",
+"✓ On this device":"✓ 已在此设备上",
+"Taken off this device. It’s still in your library.":"已从此设备移除，它仍在你的书库中。",
+"There isn’t enough space on this device for that book.":"此设备空间不足，放不下这本书。",
+"That book couldn’t be copied here. Check the connection and try again.":"无法把这本书复制到这里。请检查连接后重试。",
+"None yet. Open a book’s page and choose “Keep on this device”.":"还没有。打开一本书的页面，选择“保存到此设备”。",
+"Books on this device":"此设备上的书",
+"Kept here to read offline":"保存在这里以便离线阅读",
+"Your computer can’t be reached, and this book isn’t kept on this device.":"无法连接到你的电脑，而这本书没有保存在此设备上。",
+"Listen from here":"从这里开始听",
+"🎧 Listen from here":"🎧 从这里开始听",
+"📖 Read from here":"📖 从这里开始读",
+"I was here":"我听到这里",
+"Match to the page":"与页面对齐",
+"This is about where you were. If it’s off, select the sentence you last heard and choose “I was here”.":"大约就在这里。如果不准，请选中你最后听到的句子，然后选择“我听到这里”。",
+"This is about where you were. If it’s off, find the sentence and choose “Match to the page”.":"大约就在这里。如果不准，请找到那句话，然后选择“与页面对齐”。",
+"Matched. Switching near here will be closer from now on.":"已对齐。以后在这附近切换会更准确。",
+"description":"简介",
+"Change a book’s status, rating and progress right on its page.":"直接在图书页面上更改状态、评分和进度。",
+"Switch between an audiobook and its ebook, and carry on from about the same sentence.":"在有声书和电子书之间切换，大约从同一句话继续。",
+"Keep books on your phone and read them with your computer off.":"把书保存到手机上，电脑关着也能读。",
+"A tidier Library on phones, and a shorter More menu.":"手机上的书库更整洁，“更多”菜单也更短。",
+"Descriptions have their own place, apart from your notes, and Years compares each year with the one before.":"简介有了自己的位置，与笔记分开；“年度”会把每一年与前一年比较。",
+"Fixed: recolouring, removing or editing a highlight opened Search instead.":"已修复：更改颜色、移除或编辑高亮时会打开搜索。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",
@@ -9798,7 +10296,17 @@ patterns:{
 "{n} covers look blurry: Download covers can find sharper ones.":"有 {} 张封面看起来模糊：“下载封面”可以找到更清晰的。",
 // ── Update notices
 "Version {} is ready":"{} 版已就绪",
-"Update Storytime in Discover or GNOME Software, or with this command: {}":"在 Discover 或 GNOME 软件中更新 Storytime，或使用此命令：{}"
+"Update Storytime in Discover or GNOME Software, or with this command: {}":"在 Discover 或 GNOME 软件中更新 Storytime，或使用此命令：{}",
+// ── 2.6.0
+"Keeping… {n}%":"正在保存… {}%",
+"“{}” is on this device now.":"《{}》已在此设备上。",
+"“{}” is on this device now. Leave Storytime open before you go out, or open it from its away-from-home address to start it anywhere.":"《{}》已在此设备上。出门前让 Storytime 保持打开，或从外出访问地址打开，即可随处启动。",
+"{n} books · {}":"{} 本书 · {}",
+"{n} book · {}":"{} 本书 · {}",
+"Take {} off this device":"从此设备移除 {}",
+"Moved “{}” to {}.":"已将《{}》移到：{}。",
+"Moved the notes of {n} books to the description.":"已将 {} 本书的笔记移到简介。",
+"Moved the notes of {n} book to the description.":"已将 {} 本书的笔记移到简介。"
 }};
 // Korean. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -10556,7 +11064,53 @@ strings:{
 "Every book in the reader gets the same clean look: proper chapter titles, and one tidy ornament for every scene break.":"리더에서 모든 책이 똑같이 깔끔해 보입니다. 장 제목은 제대로 된 제목으로, 장면 구분은 모두 같은 장식으로 보입니다.",
 "Covers that aren’t book-shaped are shown whole, and Download covers can swap blurry covers for sharper ones.":"책 모양이 아닌 표지는 잘리지 않고 전체가 보이며, ‘표지 다운로드’로 흐릿한 표지를 더 선명한 것으로 바꿀 수 있습니다.",
 "Big comics open straight away, read page by page.":"큰 만화도 바로 열리고 한 페이지씩 읽어 옵니다.",
-"A new version stays in the More menu until it’s installed.":"새 버전은 설치할 때까지 더보기 메뉴에 남아 있습니다."
+"A new version stays in the More menu until it’s installed.":"새 버전은 설치할 때까지 더보기 메뉴에 남아 있습니다.",
+// ── 2.6.0
+"books owned":"권 소장",
+"comics owned":"권 소장 만화",
+"audiobooks owned":"권 소장 오디오북",
+"Move the notes here":"메모를 여기로 옮기기",
+"What the book is about. Filled in for you when it’s looked up.":"어떤 책인지 적는 곳입니다. 정보를 찾으면 자동으로 채워집니다.",
+"Notes to description":"메모를 설명으로",
+"For descriptions that were saved in the notes":"메모에 저장된 설명을 옮길 때 씁니다",
+"Compared with the year before":"이전 해와 비교",
+"Up to the same day last year":"작년 같은 날까지",
+"Reading days":"읽은 날",
+"Formats":"형식",
+"Moods":"분위기",
+"Pages an hour, each month":"달마다 시간당 읽은 쪽수",
+"Pick moods for a book in its editor to see them here.":"책 편집에서 분위기를 고르면 여기에 표시됩니다.",
+"Set a book’s pace in its editor to see it here.":"책 편집에서 속도감을 정하면 여기에 표시됩니다.",
+"Read in Storytime, or use the reading timer, to see your speed here.":"Storytime에서 읽거나 독서 타이머를 쓰면 여기에 읽는 속도가 표시됩니다.",
+"Description":"설명",
+"Your notes":"내 메모",
+"Show all":"모두 보기",
+"🎧 The audiobook":"🎧 오디오북",
+"📖 The ebook":"📖 전자책",
+"⤓ Keep on this device":"⤓ 이 기기에 보관",
+"✓ On this device":"✓ 이 기기에 있음",
+"Taken off this device. It’s still in your library.":"이 기기에서 뺐습니다. 서재에는 그대로 있습니다.",
+"There isn’t enough space on this device for that book.":"이 기기에 그 책을 담을 공간이 부족합니다.",
+"That book couldn’t be copied here. Check the connection and try again.":"그 책을 복사하지 못했습니다. 연결을 확인하고 다시 시도하세요.",
+"None yet. Open a book’s page and choose “Keep on this device”.":"아직 없습니다. 책 페이지를 열고 ‘이 기기에 보관’을 선택하세요.",
+"Books on this device":"이 기기의 책",
+"Kept here to read offline":"오프라인으로 읽도록 보관",
+"Your computer can’t be reached, and this book isn’t kept on this device.":"컴퓨터에 연결할 수 없고, 이 책은 이 기기에 보관되어 있지 않습니다.",
+"Listen from here":"여기부터 듣기",
+"🎧 Listen from here":"🎧 여기부터 듣기",
+"📖 Read from here":"📖 여기부터 읽기",
+"I was here":"여기까지 들었어요",
+"Match to the page":"페이지에 맞추기",
+"This is about where you were. If it’s off, select the sentence you last heard and choose “I was here”.":"대략 이쯤입니다. 맞지 않으면 마지막으로 들은 문장을 선택하고 ‘여기까지 들었어요’를 고르세요.",
+"This is about where you were. If it’s off, find the sentence and choose “Match to the page”.":"대략 이쯤입니다. 맞지 않으면 그 문장을 찾아 ‘페이지에 맞추기’를 고르세요.",
+"Matched. Switching near here will be closer from now on.":"맞췄습니다. 이제 이 근처에서는 더 정확하게 전환됩니다.",
+"description":"설명",
+"Change a book’s status, rating and progress right on its page.":"책 페이지에서 바로 상태, 평점, 진행률을 바꿀 수 있습니다.",
+"Switch between an audiobook and its ebook, and carry on from about the same sentence.":"오디오북과 전자책을 오가며 거의 같은 문장에서 이어 갈 수 있습니다.",
+"Keep books on your phone and read them with your computer off.":"책을 휴대폰에 보관해 컴퓨터가 꺼져 있어도 읽을 수 있습니다.",
+"A tidier Library on phones, and a shorter More menu.":"휴대폰의 서재가 더 깔끔해지고 ‘더 보기’ 메뉴가 짧아졌습니다.",
+"Descriptions have their own place, apart from your notes, and Years compares each year with the one before.":"설명이 메모와 분리되었고, 연도 화면에서 이전 해와 비교할 수 있습니다.",
+"Fixed: recolouring, removing or editing a highlight opened Search instead.":"수정됨: 하이라이트의 색을 바꾸거나 지우거나 편집하면 검색이 열리던 문제."
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",
@@ -10744,7 +11298,17 @@ patterns:{
 "{n} covers look blurry: Download covers can find sharper ones.":"표지 {}개가 흐릿해 보입니다. ‘표지 다운로드’로 더 선명한 표지를 찾을 수 있습니다.",
 // ── Update notices
 "Version {} is ready":"버전 {} 준비됨",
-"Update Storytime in Discover or GNOME Software, or with this command: {}":"Discover나 GNOME 소프트웨어에서, 또는 이 명령으로 Storytime을 업데이트하세요: {}"
+"Update Storytime in Discover or GNOME Software, or with this command: {}":"Discover나 GNOME 소프트웨어에서, 또는 이 명령으로 Storytime을 업데이트하세요: {}",
+// ── 2.6.0
+"Keeping… {n}%":"보관 중… {}%",
+"“{}” is on this device now.":"“{}”이(가) 이제 이 기기에 있습니다.",
+"“{}” is on this device now. Leave Storytime open before you go out, or open it from its away-from-home address to start it anywhere.":"“{}”이(가) 이제 이 기기에 있습니다. 나가기 전에 Storytime을 열어 두거나, 집 밖에서 쓰는 주소로 열면 어디서나 시작할 수 있습니다.",
+"{n} books · {}":"{}권 · {}",
+"{n} book · {}":"{}권 · {}",
+"Take {} off this device":"이 기기에서 {} 빼기",
+"Moved “{}” to {}.":"“{}”을(를) 옮겼습니다: {}.",
+"Moved the notes of {n} books to the description.":"책 {}권의 메모를 설명으로 옮겼습니다.",
+"Moved the notes of {n} book to the description.":"책 {}권의 메모를 설명으로 옮겼습니다."
 }};
 // Polish. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -11502,7 +12066,53 @@ strings:{
 "Every book in the reader gets the same clean look: proper chapter titles, and one tidy ornament for every scene break.":"Każda książka w czytniku wygląda tak samo schludnie: prawdziwe tytuły rozdziałów i jeden prosty ornament przy każdej zmianie sceny.",
 "Covers that aren’t book-shaped are shown whole, and Download covers can swap blurry covers for sharper ones.":"Okładki, które nie mają kształtu książki, są pokazywane w całości, a Pobierz okładki może zamienić rozmyte okładki na ostrzejsze.",
 "Big comics open straight away, read page by page.":"Duże komiksy otwierają się od razu i są czytane strona po stronie.",
-"A new version stays in the More menu until it’s installed.":"Nowa wersja zostaje w menu Więcej, dopóki nie zostanie zainstalowana."
+"A new version stays in the More menu until it’s installed.":"Nowa wersja zostaje w menu Więcej, dopóki nie zostanie zainstalowana.",
+// ── 2.6.0
+"books owned":"własne książki",
+"comics owned":"własne komiksy",
+"audiobooks owned":"własne audiobooki",
+"Move the notes here":"Przenieś notatki tutaj",
+"What the book is about. Filled in for you when it’s looked up.":"O czym jest książka. Uzupełniane samo przy wyszukiwaniu informacji.",
+"Notes to description":"Notatki do opisu",
+"For descriptions that were saved in the notes":"Dla opisów zapisanych w notatkach",
+"Compared with the year before":"W porównaniu z poprzednim rokiem",
+"Up to the same day last year":"Do tego samego dnia w zeszłym roku",
+"Reading days":"Dni czytania",
+"Formats":"Formaty",
+"Moods":"Nastroje",
+"Pages an hour, each month":"Strony na godzinę, każdy miesiąc",
+"Pick moods for a book in its editor to see them here.":"Wybierz nastroje podczas edycji książki, aby zobaczyć je tutaj.",
+"Set a book’s pace in its editor to see it here.":"Ustaw tempo książki podczas jej edycji, aby zobaczyć je tutaj.",
+"Read in Storytime, or use the reading timer, to see your speed here.":"Czytaj w Storytime lub użyj licznika czasu czytania, aby zobaczyć tu swoją prędkość.",
+"Description":"Opis",
+"Your notes":"Twoje notatki",
+"Show all":"Pokaż wszystko",
+"🎧 The audiobook":"🎧 Audiobook",
+"📖 The ebook":"📖 E-book",
+"⤓ Keep on this device":"⤓ Zachowaj na tym urządzeniu",
+"✓ On this device":"✓ Na tym urządzeniu",
+"Taken off this device. It’s still in your library.":"Usunięto z tego urządzenia. Książka nadal jest w Twojej bibliotece.",
+"There isn’t enough space on this device for that book.":"Na tym urządzeniu nie ma dość miejsca na tę książkę.",
+"That book couldn’t be copied here. Check the connection and try again.":"Nie udało się skopiować tej książki. Sprawdź połączenie i spróbuj ponownie.",
+"None yet. Open a book’s page and choose “Keep on this device”.":"Jeszcze żadnych. Otwórz stronę książki i wybierz „Zachowaj na tym urządzeniu”.",
+"Books on this device":"Książki na tym urządzeniu",
+"Kept here to read offline":"Zachowane tutaj do czytania offline",
+"Your computer can’t be reached, and this book isn’t kept on this device.":"Nie można połączyć się z komputerem, a tej książki nie ma na tym urządzeniu.",
+"Listen from here":"Słuchaj od tego miejsca",
+"🎧 Listen from here":"🎧 Słuchaj od tego miejsca",
+"📖 Read from here":"📖 Czytaj od tego miejsca",
+"I was here":"Tu skończyłem słuchać",
+"Match to the page":"Dopasuj do strony",
+"This is about where you were. If it’s off, select the sentence you last heard and choose “I was here”.":"To mniej więcej Twoje miejsce. Jeśli się nie zgadza, zaznacz ostatnie usłyszane zdanie i wybierz „Tu skończyłem słuchać”.",
+"This is about where you were. If it’s off, find the sentence and choose “Match to the page”.":"To mniej więcej Twoje miejsce. Jeśli się nie zgadza, znajdź zdanie i wybierz „Dopasuj do strony”.",
+"Matched. Switching near here will be closer from now on.":"Dopasowano. Od teraz przełączanie w pobliżu będzie dokładniejsze.",
+"description":"opis",
+"Change a book’s status, rating and progress right on its page.":"Zmieniaj status, ocenę i postęp książki prosto na jej stronie.",
+"Switch between an audiobook and its ebook, and carry on from about the same sentence.":"Przełączaj się między audiobookiem a e-bookiem i kontynuuj mniej więcej od tego samego zdania.",
+"Keep books on your phone and read them with your computer off.":"Zachowaj książki na telefonie i czytaj je przy wyłączonym komputerze.",
+"A tidier Library on phones, and a shorter More menu.":"Bardziej przejrzysta Biblioteka na telefonach i krótsze menu Więcej.",
+"Descriptions have their own place, apart from your notes, and Years compares each year with the one before.":"Opisy mają własne miejsce, osobno od notatek, a Lata porównują każdy rok z poprzednim.",
+"Fixed: recolouring, removing or editing a highlight opened Search instead.":"Naprawiono: zmiana koloru, usunięcie lub edycja zakreślenia otwierały wyszukiwanie."
 },
 patterns:{
 "{n}nd read":"{}. czytanie","{n}rd read":"{}. czytanie","{n}th read":"{}. czytanie","{n}st read":"{}. czytanie","right on pace · {n} to go":"zgodnie z tempem · zostało {}","{n} short":"brakuje {}","Reading goal for {n}:":"Cel czytelniczy na {}:","Books to read in {n}":"Książki do przeczytania w {}",
@@ -11690,7 +12300,17 @@ patterns:{
 "{n} covers look blurry: Download covers can find sharper ones.":"Okładki wyglądające na rozmyte: {}. Pobierz okładki może znaleźć ostrzejsze.",
 // ── Update notices
 "Version {} is ready":"Wersja {} jest gotowa",
-"Update Storytime in Discover or GNOME Software, or with this command: {}":"Zaktualizuj Storytime w Discover lub GNOME Software albo tym poleceniem: {}"
+"Update Storytime in Discover or GNOME Software, or with this command: {}":"Zaktualizuj Storytime w Discover lub GNOME Software albo tym poleceniem: {}",
+// ── 2.6.0
+"Keeping… {n}%":"Zachowywanie… {}%",
+"“{}” is on this device now.":"„{}” jest teraz na tym urządzeniu.",
+"“{}” is on this device now. Leave Storytime open before you go out, or open it from its away-from-home address to start it anywhere.":"„{}” jest teraz na tym urządzeniu. Zostaw Storytime otwarte przed wyjściem albo otwórz je z adresu do użytku poza domem, aby uruchamiać je wszędzie.",
+"{n} books · {}":"{} {1|książka|książki|książek} · {}",
+"{n} book · {}":"{} książka · {}",
+"Take {} off this device":"Usuń {} z tego urządzenia",
+"Moved “{}” to {}.":"Przeniesiono „{}” do: {}.",
+"Moved the notes of {n} books to the description.":"Przeniesiono notatki {} książek do opisu.",
+"Moved the notes of {n} book to the description.":"Przeniesiono notatki {} książki do opisu."
 }};
 // Dutch. Machine-made with Claude and not yet checked by a native speaker: corrections are very welcome
 // (see CONTRIBUTING.md, "Translations"). Book titles, authors and anything you type stay as they are.
@@ -12448,7 +13068,53 @@ strings:{
 "Every book in the reader gets the same clean look: proper chapter titles, and one tidy ornament for every scene break.":"Elk boek in de lezer krijgt dezelfde nette opmaak: echte hoofdstuktitels en één eenvoudig ornament voor elke scènewisseling.",
 "Covers that aren’t book-shaped are shown whole, and Download covers can swap blurry covers for sharper ones.":"Omslagen die geen boekvorm hebben, worden helemaal getoond, en Omslagen downloaden kan wazige omslagen vervangen door scherpere.",
 "Big comics open straight away, read page by page.":"Grote strips openen meteen en worden pagina voor pagina gelezen.",
-"A new version stays in the More menu until it’s installed.":"Een nieuwe versie blijft in het menu Meer staan tot hij is geïnstalleerd."
+"A new version stays in the More menu until it’s installed.":"Een nieuwe versie blijft in het menu Meer staan tot hij is geïnstalleerd.",
+// ── 2.6.0
+"books owned":"eigen boeken",
+"comics owned":"eigen strips",
+"audiobooks owned":"eigen luisterboeken",
+"Move the notes here":"Notities hierheen verplaatsen",
+"What the book is about. Filled in for you when it’s looked up.":"Waar het boek over gaat. Wordt voor je ingevuld bij het opzoeken.",
+"Notes to description":"Notities naar beschrijving",
+"For descriptions that were saved in the notes":"Voor beschrijvingen die in de notities zijn bewaard",
+"Compared with the year before":"Vergeleken met het jaar ervoor",
+"Up to the same day last year":"Tot dezelfde dag vorig jaar",
+"Reading days":"Leesdagen",
+"Formats":"Formaten",
+"Moods":"Sferen",
+"Pages an hour, each month":"Pagina’s per uur, elke maand",
+"Pick moods for a book in its editor to see them here.":"Kies sferen bij het bewerken van een boek om ze hier te zien.",
+"Set a book’s pace in its editor to see it here.":"Geef het tempo van een boek op bij het bewerken om het hier te zien.",
+"Read in Storytime, or use the reading timer, to see your speed here.":"Lees in Storytime, of gebruik de leestimer, om hier je snelheid te zien.",
+"Description":"Beschrijving",
+"Your notes":"Jouw notities",
+"Show all":"Alles tonen",
+"🎧 The audiobook":"🎧 Het luisterboek",
+"📖 The ebook":"📖 Het e-book",
+"⤓ Keep on this device":"⤓ Op dit apparaat bewaren",
+"✓ On this device":"✓ Op dit apparaat",
+"Taken off this device. It’s still in your library.":"Van dit apparaat gehaald. Het staat nog in je bibliotheek.",
+"There isn’t enough space on this device for that book.":"Er is niet genoeg ruimte op dit apparaat voor dat boek.",
+"That book couldn’t be copied here. Check the connection and try again.":"Dat boek kon hier niet worden gekopieerd. Controleer de verbinding en probeer het opnieuw.",
+"None yet. Open a book’s page and choose “Keep on this device”.":"Nog geen. Open de pagina van een boek en kies ‘Op dit apparaat bewaren’.",
+"Books on this device":"Boeken op dit apparaat",
+"Kept here to read offline":"Hier bewaard om offline te lezen",
+"Your computer can’t be reached, and this book isn’t kept on this device.":"Je computer is niet bereikbaar en dit boek staat niet op dit apparaat.",
+"Listen from here":"Vanaf hier luisteren",
+"🎧 Listen from here":"🎧 Vanaf hier luisteren",
+"📖 Read from here":"📖 Vanaf hier lezen",
+"I was here":"Hier was ik",
+"Match to the page":"Koppelen aan de pagina",
+"This is about where you were. If it’s off, select the sentence you last heard and choose “I was here”.":"Je was ongeveer hier. Klopt het niet, selecteer dan de zin die je het laatst hoorde en kies ‘Hier was ik’.",
+"This is about where you were. If it’s off, find the sentence and choose “Match to the page”.":"Je was ongeveer hier. Klopt het niet, zoek dan de zin en kies ‘Koppelen aan de pagina’.",
+"Matched. Switching near here will be closer from now on.":"Gekoppeld. Wisselen in de buurt van deze plek gaat voortaan nauwkeuriger.",
+"description":"beschrijving",
+"Change a book’s status, rating and progress right on its page.":"Wijzig de status, beoordeling en voortgang van een boek op zijn eigen pagina.",
+"Switch between an audiobook and its ebook, and carry on from about the same sentence.":"Wissel tussen een luisterboek en het e-book, en ga ongeveer bij dezelfde zin verder.",
+"Keep books on your phone and read them with your computer off.":"Bewaar boeken op je telefoon en lees ze met je computer uit.",
+"A tidier Library on phones, and a shorter More menu.":"Een overzichtelijkere Bibliotheek op telefoons en een korter menu Meer.",
+"Descriptions have their own place, apart from your notes, and Years compares each year with the one before.":"Beschrijvingen hebben een eigen plek, los van je notities, en Jaren vergelijkt elk jaar met het jaar ervoor.",
+"Fixed: recolouring, removing or editing a highlight opened Search instead.":"Opgelost: een markering een andere kleur geven, verwijderen of bewerken opende Zoeken."
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",
@@ -12636,7 +13302,17 @@ patterns:{
 "{n} covers look blurry: Download covers can find sharper ones.":"{} omslagen zien er wazig uit: Omslagen downloaden kan scherpere vinden.",
 // ── Update notices
 "Version {} is ready":"Versie {} staat klaar",
-"Update Storytime in Discover or GNOME Software, or with this command: {}":"Werk Storytime bij in Discover of GNOME Software, of met deze opdracht: {}"
+"Update Storytime in Discover or GNOME Software, or with this command: {}":"Werk Storytime bij in Discover of GNOME Software, of met deze opdracht: {}",
+// ── 2.6.0
+"Keeping… {n}%":"Bewaren… {}%",
+"“{}” is on this device now.":"‘{}’ staat nu op dit apparaat.",
+"“{}” is on this device now. Leave Storytime open before you go out, or open it from its away-from-home address to start it anywhere.":"‘{}’ staat nu op dit apparaat. Laat Storytime open voordat je weggaat, of open het via het adres voor buiten de deur om het overal te kunnen starten.",
+"{n} books · {}":"{} boeken · {}",
+"{n} book · {}":"{} boek · {}",
+"Take {} off this device":"{} van dit apparaat halen",
+"Moved “{}” to {}.":"‘{}’ verplaatst naar: {}.",
+"Moved the notes of {n} books to the description.":"Notities van {} boeken naar de beschrijving verplaatst.",
+"Moved the notes of {n} book to the description.":"Notities van {} boek naar de beschrijving verplaatst."
 }};
 {
 const $=id=>document.getElementById(id);
@@ -12725,7 +13401,7 @@ async function tidySeries(){
 async function tidyGenres(){
  if(genresTidied||!canEdit)return;genresTidied=true;
  let done=false;try{done=localStorage.getItem(LS+'-genres2')==='1'}catch(e){}
- const todo=[...books.entries()].map(([id,b])=>{const g=b.genre?canonGenre(b.genre,b.notes):(done?'':genreInText(b.notes));return [id,b,g]}).filter(([,b,g])=>g!==String(b.genre||''));
+ const todo=[...books.entries()].map(([id,b])=>{const g=b.genre?canonGenre(b.genre,b.desc||b.notes):(done?'':genreInText(b.desc||b.notes));return [id,b,g]}).filter(([,b,g])=>g!==String(b.genre||''));
  let n=0;for(const [id,b,g] of todo){try{await put(id,clean({...b,genre:g}));n++}catch(e){}if(db)await new Promise(r=>setTimeout(r,60))}
  try{localStorage.setItem(LS+'-genres2','1')}catch(e){}
  if(n)quietToast(`Simplified the genres on ${n} book${n===1?'':'s'}.`);
@@ -12799,15 +13475,20 @@ function canonGenre(raw,text){
  return g;
 }
 const clean=b=>(b=withSeries(b),{title:String(b.title||'').trim().slice(0,300),author:tidyAuthors(b.author).slice(0,200),isbn:String(b.isbn||'').replace(/[^\dXx]/g,'').slice(0,13),
- genre:canonGenre(b.genre,b.notes),status:STATUS[b.status]?b.status:'unread',year:num(b.year),pages:num(b.pages),pagesEst:num(b.pagesEst),publisher:String(b.publisher||'').trim().slice(0,120),...(String(b.narrator||'').trim()?{narrator:String(b.narrator).trim().slice(0,200)}:{}),
+ genre:canonGenre(b.genre,b.desc||b.notes),status:STATUS[b.status]?b.status:'unread',year:num(b.year),pages:num(b.pages),pagesEst:num(b.pagesEst),publisher:String(b.publisher||'').trim().slice(0,120),...(String(b.narrator||'').trim()?{narrator:String(b.narrator).trim().slice(0,200)}:{}),
  series:String(b.series||'').trim().slice(0,120),seriesN:b.series&&b.seriesN!==''&&b.seriesN!=null&&Number.isFinite(Number(b.seriesN))&&Number(b.seriesN)>=0?Math.round(Number(b.seriesN)*10)/10:null,
  tags:cleanTags(b.tags),moods:(Array.isArray(b.moods)?b.moods:String(b.moods||'').split(/[,;]/)).map(x=>String(x).trim().toLowerCase()).filter((x,i,a)=>MOODS.includes(x)&&a.indexOf(x)===i).slice(0,5),pace:PACES.includes(String(b.pace||'').toLowerCase())?String(b.pace).toLowerCase():'',sessions:cleanSessions(b.sessions),
  lentDue:b.status==='lent'&&ISO_D.test(String(b.lentDue||''))?String(b.lentDue):'',
  location:String(b.location||'').trim().slice(0,120),format:String(b.format||'Hardcover').slice(0,20),lentTo:String(b.lentTo||'').trim().slice(0,80),
- rating:qr(b.rating),notes:String(b.notes||'').slice(0,4000),added:b.added||new Date().toISOString(),updated:new Date().toISOString(),...(b.kids?{kids:true}:{}),
+ rating:qr(b.rating),notes:String(b.notes||'').slice(0,4000),...(String(b.desc||'').trim()?{desc:String(b.desc).trim().slice(0,4000)}:{}),...(cleanSync(b.sync)?{sync:cleanSync(b.sync)}:{}),added:b.added||new Date().toISOString(),updated:new Date().toISOString(),...(b.kids?{kids:true}:{}),
  cover:/^[A-Za-z0-9_-]{8,64}$/.test(String(b.cover||''))?String(b.cover):'',thoughts:cleanThoughts(b.thoughts),queue:Number.isFinite(Number(b.queue))&&b.queue!==null&&b.queue!==''?Number(b.queue):null,mode:['percent','time'].includes(b.mode)?b.mode:'pages',mins:num(b.mins)>0&&num(b.mins)<100000?num(b.mins):null,progress:Math.max(0,Number(b.progress)||0),started:b.started||null,finished:b.finished||null,
  reads:cleanReads(b.reads),dnfWhy:b.status==='dnf'?String(b.dnfWhy||'').trim().slice(0,300):'',
  meta:['pending','done'].includes(b.meta)?b.meta:'',...(Number(b.apos)>0&&Number(b.apos)<1e6?{apos:Math.round(Number(b.apos))}:{}),...(/^[\w-]{1,24}$/.test(String(b.adev||''))?{adev:String(b.adev)}:{}),gq:b.gq?1:0,file:cleanFile(b.file),pos:cleanPos(b.pos),bm:cleanMarks(b.bm),hl:cleanHls(b.hl),log:Array.isArray(b.log)?b.log.filter(x=>x&&x.d).slice(-400).map(x=>({d:String(x.d),p:Math.max(0,Math.min(100,Math.round(Number(x.p)||0)))})):[]});
+/* places matched by hand between an audiobook and its ebook (kept on the audiobook): the ebook's file, and
+   pairs of [how far into the ebook 0-1, seconds into the audiobook] */
+const cleanSync=x=>{if(!x||!/^[A-Za-z0-9_-]{8,64}$/.test(String(x.f||''))||!Array.isArray(x.p))return null;
+ const p=x.p.filter(a=>Array.isArray(a)&&Number(a[0])>=0&&Number(a[0])<=1&&Number(a[1])>=0&&Number(a[1])<1e6).slice(-60).map(a=>[Math.round(Number(a[0])*1e7)/1e7,Math.round(Number(a[1])*10)/10]);
+ return p.length?{f:String(x.f),p}:null};
 /* moods and pace, as StoryGraph uses them */
 const MOODS=['adventurous','challenging','dark','emotional','funny','hopeful','informative','inspiring','lighthearted','mysterious','reflective','relaxing','sad','tense'];
 const PACES=['slow','medium','fast'];
@@ -12950,7 +13631,9 @@ function stats(){
  const rated=all.filter(b=>b.rating>0),avgR=rated.length?Math.round(rated.reduce((s,b)=>s+b.rating,0)/rated.length*100)/100:0;
  const yr=String(new Date().getFullYear()),thisYear=every.reduce((n,b)=>n+finishes(b).filter(r=>r.f.startsWith(yr)).length,0);
  const goal=+goals[yr]||0;
- const items=[[own.length,kindOn&&libKind==='comic'?'comics':kindOn&&libKind==='audio'?'audiobooks':'books'],[thisYear,'read in '+yr,goal?goalRing(thisYear,goal,+yr):canEdit?'<button type="button" class="lnk sgoal" data-setgoal>Set a goal</button>':''],[all.filter(b=>b.status==='reading').length,'reading now'],[all.filter(b=>b.status==='tbr').length,'to be read'],[avgR?avgR.toFixed(2)+' ★':'—','average rating']];
+ // (wishlist and interested books are in the library but not owned: when there are some, the number says so)
+ const o=own.length!==all.length;
+ const items=[[own.length,kindOn&&libKind==='comic'?(o?'comics owned':'comics'):kindOn&&libKind==='audio'?(o?'audiobooks owned':'audiobooks'):o?'books owned':'books'],[thisYear,'read in '+yr,goal?goalRing(thisYear,goal,+yr):canEdit?'<button type="button" class="lnk sgoal" data-setgoal>Set a goal</button>':''],[all.filter(b=>b.status==='reading').length,'reading now'],[all.filter(b=>b.status==='tbr').length,'to be read'],[avgR?avgR.toFixed(2)+' ★':'—','average rating']];
  $('stats').innerHTML=items.map(([v,l,x])=>x&&x.startsWith('<svg')?`<a class="stat sgoalc" href="#years" title="Your reading goal — open Years">${x}<span class="sgt"><b>${esc(v)}<small> of ${goal}</small></b><span>${esc(goalPace(thisYear,goal,+yr))}</span></span></a>`
   :`<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span>${x||''}</div>`).join('');
 }
@@ -12968,7 +13651,7 @@ function goalPace(done,goal,Y){
 // is drawn from, the text a search looks in, and what it's sorted by
 const DERIV=new WeakMap(),COLL=new Intl.Collator(I18N.locale).compare;
 function der(id,b){let d=DERIV.get(b);if(!d||d.id!==id){d={id,row:{id,...b},hay:null,kind:null,ser:null,alast:null};DERIV.set(b,d)}return d}
-const hayOf=d=>{if(d.hay==null){const b=d.row;d.hay=[b.title,b.author,b.isbn,b.notes,b.publisher,b.location,b.genre,b.lentTo,b.series,...(b.tags||[]),...(b.moods||[]),b.pace?b.pace+' pace':''].join(' ').toLowerCase()}return d.hay};
+const hayOf=d=>{if(d.hay==null){const b=d.row;d.hay=[b.title,b.author,b.isbn,b.notes,b.desc,b.publisher,b.location,b.genre,b.lentTo,b.series,...(b.tags||[]),...(b.moods||[]),b.pace?b.pace+' pace':''].join(' ').toLowerCase()}return d.hay};
 // the books with each status, worked out once per change to the library (rows: don't change them)
 let stIdx=null,stIdxKey=null;
 function statusRows(st){if(stIdxKey!==books){stIdx=new Map();for(const [id,b] of books){const r=der(id,b).row;(stIdx.get(b.status)||stIdx.set(b.status,[]).get(b.status)).push(r)}stIdxKey=books}return stIdx.get(st)||[]}
@@ -13473,7 +14156,7 @@ $('serList').addEventListener('click',e=>{const b=e.target.closest('[data-serfin
 /* ---------- editor ---------- */
 $('status').innerHTML=Object.entries(STATUS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 $('fStatus').innerHTML+=Object.entries(STATUS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
-const F=['title','author','isbn','genre','status','year','pages','series','seriesN','narrator','publisher','location','format','lentTo','lentDue','notes'];
+const F=['title','author','isbn','genre','status','year','pages','series','seriesN','narrator','publisher','location','format','lentTo','lentDue','desc','notes'];
 // the narrator, for audiobooks (or when one is already filled in)
 function syncNarr(){$('narrWrap').hidden=$('format').value!=='Audiobook'&&!$('narrator').value.trim()}
 $('format').addEventListener('change',syncNarr);
@@ -13486,7 +14169,7 @@ function drawRate(show){
  $('rateClear').hidden=!rating||!canEdit;
 }
 // pointer position → quarter star (the far edge of a quarter counts, so a tap on a star's left edge gives .25)
-const rateAt=e=>{const r=$('rate').getBoundingClientRect(),x=Math.max(0,Math.min(r.width,e.clientX-r.left));return Math.max(.25,Math.ceil(x/r.width*20)/4)};
+const rateAt=(e,el=$('rate'))=>{const r=el.getBoundingClientRect(),x=Math.max(0,Math.min(r.width,e.clientX-r.left));return Math.max(.25,Math.ceil(x/r.width*20)/4)};
 let rDrag=false;
 $('rate').addEventListener('pointerdown',e=>{if(!canEdit)return;rDrag=true;$('rate').setPointerCapture(e.pointerId);rating=rateAt(e);drawRate()});
 $('rate').addEventListener('pointermove',e=>{if(!canEdit)return;if(rDrag){rating=rateAt(e);drawRate()}else if(e.pointerType==='mouse')drawRate(rateAt(e))});
@@ -13563,12 +14246,12 @@ $('cvPrev').addEventListener('dragover',e=>e.preventDefault());
 $('cvPrev').addEventListener('drop',e=>{e.preventDefault();const f=[...e.dataTransfer.files].find(f=>f.type.startsWith('image/'));if(f&&canEdit)uploadCover(f,$('cvMsg'))});
 // a book from the library: its own page (the cover, what's known about it, and other books below); the editor
 // for a new book, or from the page's Edit button
-function openBook(id){if(id&&books.has(id)){bookFrom=curView==='book'?bookFrom:location.hash||'#library';location.hash='#book/'+encodeURIComponent(id);return}editBook(id)}
+function openBook(id){if(id&&books.has(id)){location.hash='#book/'+encodeURIComponent(id);return}editBook(id)}
 function editBook(id){
  if(typeof drawEntLists==='function'&&(dlDrawn.q||!dlDrawn.a))drawEntLists(); // the author suggestions, if they're still waiting
  editing=id||null;const b=id?books.get(id):{status:'unread',format:'Hardcover'};
  F.forEach(k=>$(k).value=b[k]??'');if(!b.format)$('format').value='Hardcover';syncNarr();
- $('genre').value=canonGenre(b.genre,b.notes); // an older free-text genre shows as its place on the list
+ $('genre').value=canonGenre(b.genre,b.desc||b.notes); // an older free-text genre shows as its place on the list
  $('dStart').value=b.started||'';$('dFin').value=b.status==='read'||b.status==='dnf'?(b.finished||''):'';
  $('dStart').max=$('dFin').max=today();$('dHint').classList.remove('err');
  $('dHint').textContent='Set or change when you read it. Adding a finish date marks the book as read.';
@@ -13587,11 +14270,16 @@ function editBook(id){
  $('f').querySelectorAll('input,select,textarea').forEach(el=>el.disabled=!canEdit);
  whoEditor(b);cdbFormShow(b);
  $('f').style.setProperty('--c',id?CLOTH[hash(b.title+b.author)%CLOTH.length]:'');
+ descMoveShow();
  drawCoverPrev();$('webRow').hidden=!canEdit;$('aiMsg').textContent='';$('webMsg').textContent='';
  $('aiMsg').textContent='';
  thEditing=null;$('thText').value='';resetThPos();renderThoughts();
  $('m').classList.add('on');setTimeout(()=>(canEdit?$('title'):$('cancel')).focus(),30);
 }
+// descriptions used to be kept in the notes: one click moves them over
+function descMoveShow(){$('notesToDesc').hidden=!canEdit||!!$('desc').value.trim()||!$('notes').value.trim()}
+$('notesToDesc').onclick=()=>{$('desc').value=$('notes').value.trim();$('notes').value='';descMoveShow();$('desc').focus()};
+['desc','notes'].forEach(k=>$(k).addEventListener('input',descMoveShow));
 const closeBook=()=>{$('m').classList.remove('on');editing=null};
 // moods (chips) and pace in the editor
 let editMoods=[],editPace='';
@@ -13782,7 +14470,7 @@ function importRows(rows){
   pages:ix('number of pages','pages','page count','num pages','total pages'),publisher:ix('publisher'),
   rating:ix('my rating','star rating','rating','your rating','user rating','stars'),
   shelf:ix('exclusive shelf','read status','reading status','status','shelf'),
-  genre:ix('genre','genres'),shelves:ix('bookshelves','tags','shelves','lists'),review:ix('my review','review','notes','thoughts'),pnotes:ix('private notes'),
+  genre:ix('genre','genres'),shelves:ix('bookshelves','tags','shelves','lists'),desc:ix('description','summary','synopsis',...(source==='Calibre'?['comments']:[])),review:ix('my review','review','notes','thoughts'),pnotes:ix('private notes'),
   location:ix('location','shelf location'),added:ix('date added','added','added at','added on','created at'),
   finished:ix('date read','last date read','finished','date finished','finish date','finished at','finished on','date completed','completed','end date','read date'),
   datesRead:ix('dates read'),started:ix('started','date started','start date','started at','started on'),progress:ix('progress'),
@@ -13815,7 +14503,7 @@ function importRows(rows){
   const yv=g('year'),yy=/^\d{4}-\d\d/.test(yv)?yv.slice(0,4):yv;
   const rec={moods:g('moods'),pace:g('pace'),series:g('series'),seriesN:g('seriesN'),title:g('title'),author:g('author'),isbn:isbnOk(g('isbn'))||isbnOk(g('isbn10'))||isbnOk(idIsbn),year:+yy>=1000?yy:(/^\d{4}$/.test(yy)?'':yy),pages:g('pages'),publisher:g('publisher'),
    rating:g('rating'),status,genre:genre.replace(/-/g,' ').replace(/^\w/,c=>c.toUpperCase()).slice(0,60),
-   notes:[plain(g('review')),plain(g('pnotes'))].filter(Boolean).join('\n\n'),location:g('location'),
+   desc:plain(g('desc')),notes:[plain(g('review')),plain(g('pnotes'))].filter(Boolean).join('\n\n'),location:g('location'),
    tags:tagsIn,started,finished:status==='read'||status==='dnf'?finished:null,reads,progress:g('progress'),mode:g('mode'),
    format:importFormat(g('format'))||importFormat(g('formats'))||(source?'':undefined),added:added?added+'T12:00:00.000Z':undefined};
   if(!rec.format)delete rec.format;
@@ -14019,6 +14707,7 @@ $('bulkTagRm').onclick=()=>{const t=cleanTags($('bulkTag').value).map(x=>x.toLow
 $('bulkLocSet').onclick=()=>{const l=$('bulkLoc').value.trim();bulkApply(b=>({...b,location:l}),n=>l?`Moved ${n} book${n===1?'':'s'} to “${l}”.`:`Cleared the shelf on ${n} book${n===1?'':'s'}.`)};
 $('bulkTag').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('bulkTagAdd').click()}});
 $('bulkLoc').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('bulkLocSet').click()}});
+$('bulkDesc').onclick=()=>bulkApply(b=>String(b.notes||'').trim()&&!b.desc?{...b,desc:b.notes,notes:''}:null,n=>`Moved the notes of ${n} book${n===1?'':'s'} to the description.`);
 $('bulkDel').onclick=async()=>{const ids=[...selIds].filter(id=>books.has(id));if(!ids.length)return;
  const olds=ids.map(id=>[id,books.get(id)]);let n=0;for(const [id] of olds){try{await drop(id);n++}catch(e){}if(col)await new Promise(r=>setTimeout(r,80))}
  selIds.clear();render();toast(`Removed ${n} book${n===1?'':'s'}.`,async()=>{for(const [id,b] of olds)await put(id,b)})};
@@ -14040,7 +14729,7 @@ const STATUS_RANK={read:7,reading:6,dnf:5,lent:4,tbr:3,unread:2,wishlist:1,inter
 const bookScore=b=>Object.values(b).filter(v=>v!==''&&v!=null&&!(Array.isArray(v)&&!v.length)).length+(b.thoughts||[]).length+(b.log||[]).length+(b.cover?3:0)+(b.file?5:0);
 function mergeBooks(a,b){
  const o={...a};
- for(const k of ['title','author','isbn','year','pages','pagesEst','publisher','genre','series','seriesN','location','format','lentTo','lentDue','cover','file','mins','rating','pos','queue','notes'])if((o[k]==null||o[k]==='')&&b[k]!=null&&b[k]!=='')o[k]=b[k];
+ for(const k of ['title','author','isbn','year','pages','pagesEst','publisher','genre','series','seriesN','location','format','lentTo','lentDue','cover','file','mins','rating','pos','queue','notes','desc'])if((o[k]==null||o[k]==='')&&b[k]!=null&&b[k]!=='')o[k]=b[k];
  if((STATUS_RANK[b.status]??0)>(STATUS_RANK[a.status]??0)){o.status=b.status;if(b.mode===a.mode||!a.progress){o.mode=b.mode;o.progress=b.progress}}
  if(a.mode===b.mode)o.progress=Math.max(a.progress||0,b.progress||0);
  if(a.notes&&b.notes&&a.notes.trim()!==b.notes.trim())o.notes=a.notes+'\n\n'+b.notes;
@@ -14596,7 +15285,7 @@ $('scanClose').onclick=scanStop;
 $('scan').addEventListener('click',e=>{if(e.target===$('scan'))scanStop()});
 $('scanAdd').onclick=async()=>{const st=scanState;if(!st||!canEdit)return;const status=$('scanSt').value;$('scanAdd').disabled=true;let n=0;
  for(const it of st.found.filter(x=>!x.have)){const f=it.f||{};
-  const b=clean({title:f.title||('ISBN '+it.isbn),author:f.author||'',isbn:it.isbn,year:f.year,pages:f.pages,publisher:f.publisher,genre:f.genre,series:f.series,seriesN:f.seriesNumber,notes:f.description||'',status});
+  const b=clean({title:f.title||('ISBN '+it.isbn),author:f.author||'',isbn:it.isbn,year:f.year,pages:f.pages,publisher:f.publisher,genre:f.genre,series:f.series,seriesN:f.seriesNumber,desc:f.description||'',status});
   if(status==='tbr')b.queue=endOfQueue();
   try{const id=newId();await put(id,b);it.have=id;n++}catch(e){}}
  drawScanList();toast(`Added ${n} book${n===1?'':'s'} from the barcodes you scanned.`);
@@ -14722,9 +15411,9 @@ $('kinGo').onclick=async()=>{if(!kinData||!canEdit)return;$('kinGo').disabled=tr
  finally{$('kinGo').disabled=false}};
 
 $('exportBtn').onclick=async()=>{
- const cols=['title','author','series','seriesN','isbn','genre','tags','status','mode','progress','started','finished','rating','year','pages','publisher','format','location','lentTo','notes','added'];
+ const cols=['title','author','series','seriesN','isbn','genre','tags','status','mode','progress','started','finished','rating','year','pages','publisher','format','location','lentTo','notes','description','added'];
  const q=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
- const csv=[cols.join(','),...view().map(b=>cols.map(c=>q(c==='tags'?(b.tags||[]).join('; '):b[c])).join(','))].join('\n');
+ const csv=[cols.join(','),...view().map(b=>cols.map(c=>q(c==='tags'?(b.tags||[]).join('; '):c==='description'?b.desc:b[c])).join(','))].join('\n');
  $('ioTitle').textContent='Export';$('ioGo').hidden=true;$('ioFile').hidden=true;$('ioCalRow').hidden=true;$('ioText').value=csv;$('ioText').readOnly=true;
  $('ioHint').textContent='Your catalog as CSV (the books currently shown). It is being copied to your clipboard; you can also select the text below.';
  $('io').classList.add('on');
@@ -14768,7 +15457,7 @@ function renderNext(){
    ${canEdit?`<div class="ops"><button type="button" class="ic" data-up aria-label="Move up"${i?'':' disabled'}>↑</button><button type="button" class="ic" data-down aria-label="Move down"${i<tbr.length-1?'':' disabled'}>↓</button><button type="button" class="pri" data-start>Start reading</button><button type="button" data-tointerest>Not now</button></div>`:''}</li>`).join('')+(tbr.length>tbrN?`<li class="morer"><button type="button" class="lnk" data-qmore>Show ${Math.min(CHUNK,tbr.length-tbrN).toLocaleString()} more · ${(tbr.length-tbrN).toLocaleString()} to go</button></li>`:'')
   :'<li class="qempty">Nothing queued. Add a title above, or promote something from Interested.</li>';
  $('intList').innerHTML=int.length?int.map(b=>`<li class="qi" data-id="${esc(b.id)}">${coverHTML(b)}
-   <div><div class="t" data-open>${esc(b.title)}</div><div class="a">${esc(b.author)}</div>${b.notes?`<div class="why">${esc(b.notes.split('\n')[0])}</div>`:''}</div>
+   <div><div class="t" data-open>${esc(b.title)}</div><div class="a">${esc(b.author)}</div>${b.notes||b.desc?`<div class="why">${esc((b.notes||b.desc).split('\n')[0])}</div>`:''}</div>
    ${canEdit?`<div class="ops"><button type="button" class="pri" data-totbr>Add to TBR</button><button type="button" data-drop aria-label="Remove ${esc(b.title)}">Remove</button></div>`:''}</li>`).join('')
   :'<li class="qempty">Heard about a book? Drop it here so you don’t forget it.</li>';
 }
@@ -15005,7 +15694,7 @@ $('bm').setAttribute('href','javascript:'+BM);
 $('bm').addEventListener('click',e=>{e.preventDefault();$('webState').textContent='Drag the button to your bookmarks bar, then click it on a book’s page.'});
 $('bmCopy').onclick=async()=>{try{await navigator.clipboard.writeText('javascript:'+BM);$('webState').textContent='Bookmarklet code copied.'}catch(e){$('webText').value='javascript:'+BM;$('webText').select();$('webState').textContent='Select and copy the code in the box.'}};
 
-const LABEL={title:'Title',author:'Author',isbn:'ISBN',year:'Year',pages:'Pages',publisher:'Publisher',genre:'Genre',notes:'Description'};
+const LABEL={title:'Title',author:'Author',isbn:'ISBN',year:'Year',pages:'Pages',publisher:'Publisher',genre:'Genre',desc:'Description'};
 let pastedHTML='',found=null;
 $('webText').addEventListener('paste',e=>{pastedHTML=e.clipboardData?.getData('text/html')||''});
 $('webText').addEventListener('input',()=>{if(!$('webText').value)pastedHTML=''});
@@ -15032,7 +15721,7 @@ function fromLD(blocks){
  const ex=nodes.find(n=>n!==b&&/Book/.test(typ(n))&&(n.isbn||n.numberOfPages))||{};
  return {title:b.name||b.headline,author:nameOf(b.author||b.creator),isbn:isbnOK(b.isbn||ex.isbn||b.gtin13||b.gtin)||'',
   pages:b.numberOfPages||ex.numberOfPages,year:yearOf(b.datePublished||ex.datePublished||b.copyrightYear),
-  publisher:nameOf(b.publisher||ex.publisher),genre:nameOf([].concat(b.genre||[])[0]||''),notes:strip(b.description).slice(0,600)};
+  publisher:nameOf(b.publisher||ex.publisher),genre:nameOf([].concat(b.genre||[])[0]||''),desc:strip(b.description).slice(0,4000)};
 }
 // 2. meta tags (Open Graph book:*, Google Books, Open Library)
 function fromMeta(m){
@@ -15041,7 +15730,7 @@ function fromMeta(m){
  return {title:g('og:title','twitter:title','citation_title','dc.title'),author:/^https?:/.test(author)?'':author,
   isbn:isbnOK(g('books:isbn','book:isbn','isbn','citation_isbn'))||'',pages:g('books:page_count','book:page_count'),
   year:yearOf(g('book:release_date','books:release_date','citation_publication_date','dc.date')),publisher:g('citation_publisher','dc.publisher'),
-  notes:strip(g('og:description','description','twitter:description')).slice(0,600)};
+  desc:strip(g('og:description','description','twitter:description')).slice(0,4000)};
 }
 // 3. visible page text (Amazon product details, anything else)
 function fromText(t){
@@ -15093,7 +15782,7 @@ async function readWeb(){
    `Answer with JSON only: {"title":string,"author":string,"isbn":string,"year":number,"pages":number,"publisher":string,"genre":string (one or two words),"description":string (max 400 chars)}. Use "" or 0 when the page doesn't say.`;
   try{let r;if(typeof s.json==='function')r=await s.json(prompt,{modelTier:'quick'});
    else{const t=(await s(prompt,{modelTier:'quick'})).text;r=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}
-   if(r){r.notes=r.description;if(r.isbn)r.isbn=isbnOK(r.isbn)||'';
+   if(r){r.desc=r.description;if(r.isbn)r.isbn=isbnOK(r.isbn)||'';
     for(const k in LABEL){const v=r[k];if(v&&String(v)!=='0'&&!out[k]){out[k]=String(v).trim().slice(0,600);from[k]='Claude'}}}
   }catch(e){if(e&&e.code==='rate_limited')$('webState').textContent='Claude is busy; showing what the page itself gave.'}
  }
@@ -15105,7 +15794,7 @@ async function readWeb(){
  const covRow=out.cover?`<tr><td>Cover</td><td><img src="${out.cover}" alt="" style="height:96px;border-radius:3px;display:block">${editCover&&!over?'<div class="hint">Keeping your current cover</div>':''}</td><td class="src">page image</td></tr>`
   :grab.coverMissed?'<tr><td>Cover</td><td class="hint">This site wouldn’t share its cover image. Save the picture and use “Add cover image”.</td><td></td></tr>':'';
  $('webOut').innerHTML='<table>'+covRow+keys.map(k=>{const cur=$(k).value.trim(),keep=cur&&!over&&cur!==out[k];
-  return `<tr><td>${LABEL[k]}</td><td class="${keep?'keep':''}">${esc(k==='notes'?out[k].slice(0,220)+(out[k].length>220?'…':''):out[k])}${keep?`<div class="hint" style="text-decoration:none">Keeping yours: ${esc(cur.slice(0,80))}</div>`:''}</td><td class="src">${esc(from[k])}</td></tr>`}).join('')+'</table>';
+  return `<tr><td>${LABEL[k]}</td><td class="${keep?'keep':''}">${esc(k==='desc'?out[k].slice(0,220)+(out[k].length>220?'…':''):out[k])}${keep?`<div class="hint" style="text-decoration:none">Keeping yours: ${esc(cur.slice(0,80))}</div>`:''}</td><td class="src">${esc(from[k])}</td></tr>`}).join('')+'</table>';
  $('webOut').hidden=false;$('webUse').hidden=false;
  $('webState').textContent=`Found ${keys.length} detail${keys.length>1?'s':''}${src?' on '+src:''}. Check them, then use them.`;
 }
@@ -15322,7 +16011,7 @@ async function readCbz(buf){
    out.comic={series:ser,number:no?String(no).replace(/^0+(?=\d)/,''):null,volume:+g('Volume')||null,title:g('Title'),year:+g('Year')||null};
    // the page the tagger marked as the front cover
    const fc=byLocal(x,'Page').find(e=>/frontcover/i.test(e.getAttribute('Type')||''));if(fc&&pages[+fc.getAttribute('Image')])out.coverPage=pages[+fc.getAttribute('Image')];
-   out.author=g('Writer');out.publisher=g('Publisher');out.year=g('Year');out.genre=g('Genre').split(',')[0].trim();out.notes=g('Summary').slice(0,2000);
+   out.author=g('Writer');out.publisher=g('Publisher');out.year=g('Year');out.genre=g('Genre').split(',')[0].trim();out.desc=g('Summary').slice(0,2000);
    if(Number(g('PageCount'))>0)out.pages=Number(g('PageCount'));if(/^yes/i.test(g('Manga')))out.manga=true}catch(e){}}
  // otherwise the first page, unless it's a small credits or scanner page in front of the real cover
  let cp=out.coverPage;
@@ -15347,7 +16036,7 @@ async function readEpub(buf){
  out.publisher=dc('publisher')[0]||'';
  out.year=yearOf(dc('date')[0]||'')||yearOf((refines.find(m=>m.getAttribute('property')==='dcterms:modified')||{}).textContent)||null;
  out.isbn=dc('identifier').map(t=>isbnOK(t.replace(/^urn:isbn:/i,'')||'')).find(Boolean)||'';
- out.notes=strip(dc('description')[0]||'').slice(0,600);
+ out.desc=strip(dc('description')[0]||'').slice(0,4000);
  out.genre=genreFrom(dc('subject'));
  const ser=refines.find(m=>m.getAttribute('name')==='calibre:series'),si=refines.find(m=>m.getAttribute('name')==='calibre:series_index');
  if(ser){out.series=ser.getAttribute('content')+(si?' #'+(+si.getAttribute('content')||si.getAttribute('content')):'')}
@@ -15376,14 +16065,14 @@ function readPdf(buf){
  const out={kind:'PDF'},info=k=>{const m=txt.match(new RegExp('/'+k+'\\s*(\\((?:\\\\.|[^\\\\)])*\\)|<[0-9A-Fa-f\\s]+>)'));return m?pdfStr(m[1]):''};
  const xmp=(txt.match(/<x:xmpmeta[\s\S]*?<\/x:xmpmeta>/)||[''])[0],xv=tag=>{const m=xmp.match(new RegExp('<'+tag+'[^>]*>[\\s\\S]*?<rdf:li[^>]*>([\\s\\S]*?)</rdf:li>'));return m?strip(m[1]):''};
  out.title=xv('dc:title')||info('Title');out.author=xv('dc:creator')||info('Author');
- out.publisher=xv('dc:publisher');out.notes=(xv('dc:description')||info('Subject')).slice(0,600);
+ out.publisher=xv('dc:publisher');out.desc=(xv('dc:description')||info('Subject')).slice(0,4000);
  out.year=yearOf((xmp.match(/<(?:xmp:CreateDate|dc:date)[^>]*>([^<]+)/)||[])[1]||info('CreationDate'))||null;
  let pages=0;for(const m of txt.matchAll(/<<((?:(?!<<|>>)[\s\S])*?\/Type\s*\/Pages\b(?:(?!<<|>>)[\s\S])*?)>>/g)){const c=m[1].match(/\/Count\s+(\d+)/);if(c)pages=Math.max(pages,+c[1])}
  if(pages)out.pages=pages;
  const isb=[...txt.matchAll(/ISBN[-\s]?(?:1[03])?\s*:?\s*([\dXx][\d\-\s]{8,16}[\dXx])/gi)].map(x=>isbnOK(x[1])).find(Boolean);if(isb)out.isbn=isb;
  // generic producer names are not titles
  const junk=/^(untitled|unknown|anonymous|unspecified|none|null|author|microsoft word.*|document\d*|\s*)$/i;
- for(const k of ['title','author','notes','publisher'])if(junk.test(out[k]||''))out[k]='';
+ for(const k of ['title','author','desc','publisher'])if(junk.test(out[k]||''))out[k]='';
  return out;
 }
 // Kindle MOBI / AZW / AZW3: PalmDB + EXTH records
@@ -15396,7 +16085,7 @@ function readMobi(buf){
  const ex={};if(flags&0x40){let p=r0+16+hl;if(td.decode(u.subarray(p,p+4))==='EXTH'){const cnt=dv.getUint32(p+8);p+=12;
   for(let i=0;i<cnt&&p+8<=u.length;i++){const t=dv.getUint32(p),l=dv.getUint32(p+4);const d=u.subarray(p+8,p+l);(ex[t]=ex[t]||[]).push(d);p+=l}}}
  const s=t=>ex[t]?ex[t].map(d=>td.decode(d).trim()).filter(Boolean):[];
- out.title=s(503)[0]||out.title;out.author=s(100).join(', ');out.publisher=s(101)[0]||'';out.notes=strip(s(103)[0]||'').slice(0,600);
+ out.title=s(503)[0]||out.title;out.author=s(100).join(', ');out.publisher=s(101)[0]||'';out.desc=strip(s(103)[0]||'').slice(0,4000);
  out.isbn=s(104).map(isbnOK).find(Boolean)||'';out.year=yearOf(s(106)[0]||'')||null;out.genre=genreFrom(s(105));
  const cov=ex[201]&&ex[201][0]&&ex[201][0].length>=4?new DataView(ex[201][0].buffer,ex[201][0].byteOffset,4).getUint32(0):null;
  if(cov!=null&&firstImg!==0xFFFFFFFF&&firstImg+cov<n){const a=rec(firstImg+cov),b=firstImg+cov+1<n?rec(firstImg+cov+1):u.length,img=u.subarray(a,b);
@@ -15435,13 +16124,13 @@ async function readEbook(file){
   if(m.manga||/(^|\/)manga(\/|$)/i.test(relPath(file)))m.tags=['manga'];
  }
  const fn=fromFilename(stripName(file.name.replace(/\.[a-z0-9]+$/i,''))+(file.name.match(/\.[a-z0-9]+$/i)||[''])[0]);
- for(const k of ['title','author','publisher','notes','series','description'])if(typeof m[k]==='string')m[k]=stripName(m[k]);
+ for(const k of ['title','author','publisher','notes','desc','series','description'])if(typeof m[k]==='string')m[k]=stripName(m[k]);
  if(!m.title){m.title=fn.title;m.titleFromName=true}if(!m.author&&fn.author&&m.titleFromName)m.author=fn.author;
  m.title=strip(m.title).slice(0,300);m.author=strip(m.author).replace(/\s*;\s*/g,', ').slice(0,200);
  if(m.series&&!m.notes)m.notes='Series: '+m.series;else if(m.series)m.notes='Series: '+m.series+'\n'+m.notes;
  return m;
 }
-const EB_FIELDS=['title','author','isbn','year','pages','publisher','genre','notes','narrator'];
+const EB_FIELDS=['title','author','isbn','year','pages','publisher','genre','desc','notes','narrator'];
 // one file into the open book form: fills empty fields (all fields for a brand-new book)
 async function ebookIntoForm(file){
  $('webMsg').textContent='Reading '+file.name+'…';
@@ -15713,7 +16402,7 @@ const cdbSrcName=(s,x)=>s==='cv'?'Comic Vine':s==='manga'?(x&&x.srcName||'AniLis
 // what the form gets from a match
 function cdbFields(d){
  return {title:comicTitle({series:d.series,number:d.number,title:d.title}),series:d.series,seriesN:d.number!=null&&/^\d+(\.\d+)?$/.test(d.number)?+d.number:null,
-  author:d.writers.join(', '),publisher:d.publisher,year:d.year,pages:d.pages||null,notes:d.summary,genre:d.genre||''}}
+  author:d.writers.join(', '),publisher:d.publisher,year:d.year,pages:d.pages||null,desc:d.summary,genre:d.genre||''}}
 
 /* ---- new comics: filled in on their own when the match is clear ---- */
 const cdbQueue=[];let cdbRunning=false,cdbPause=0,cdbTimer=0;
@@ -15737,7 +16426,7 @@ async function cdbRun(){
   const cur=books.get(id);if(!cur)continue;
   const f=cdbFields(d),nb={...cur};
   for(const k of ['author','publisher','year','pages','genre'])if(f[k]&&!nb[k])nb[k]=f[k];
-  if(f.notes&&!String(nb.notes||'').replace(SER_NOTE,'').trim())nb.notes=f.notes;
+  if(f.desc&&!nb.desc)nb.desc=f.desc;
   if(d.title&&normT(cur.title)===normT(comicTitle({series:cur.series,number:cur.seriesN!=null?String(cur.seriesN):null})))nb.title=f.title;
   if(!nb.cover&&assets&&d.image){try{const bl=await cdbImage(d.image);if(bl){nb.cover=(await assets.upload(await toCoverBlob(bl),{type:'image/jpeg'})).id}}catch(e){}}
   try{await put(id,clean(nb));n++;t=nb.title}catch(e){break}
@@ -15765,7 +16454,7 @@ async function cdbUse(i){
  $('cdbMsg').textContent='Getting the details…';
  try{const d=await cdbDetails(x),f=cdbFields(d);let n=0;
   for(const k of ['title','series','seriesN','author','publisher','year','pages','genre']){const v=f[k];if(v==null||v==='')continue;$(k).value=String(v);n++}
-  if(f.notes&&!$('notes').value.replace(SER_NOTE,'').trim()){$('notes').value=f.notes;n++}
+  if(f.desc&&!$('desc').value.trim()){$('desc').value=f.desc;n++}
   if(!$('format').value||$('format').value==='E-book')$('format').value='Comic';
   syncProg();
   if(d.image){const b=await cdbImage(d.image).catch(()=>null);if(b){await uploadCover(b,$('cvMsg'));n++}}
@@ -16293,6 +16982,15 @@ function yearStatsNow(Y,typ){
  return {fin,pages:Math.round(pages),est,estN,months,days,avgR:rated.length?rated.reduce((s,b)=>s+b.rating,0)/rated.length:0,
   avgLen:lens.length?Math.round(lens.reduce((a,b)=>a+b,0)/lens.length):0,genres:Object.entries(g).sort((a,b)=>b[1]-a[1]),lenEst:fin.some(b=>!b.pages)};
 }
+// a year up to a day in it ("-06-30"): books finished, pages and reading days
+function yearUpTo(Y,md,typ){const s=yearStats(Y,typ),to=Y+md,act=activity();let pages=0;
+ for(const b of books.values())if((b.log||[]).length||(b.reads||[]).length||(b.status==='read'&&b.finished))pages+=pagesIn(b,`${Y-1}-12-31`,to,typ).n;
+ return {books:s.fin.filter(b=>b.finished<=to).length,pages:Math.round(pages),days:Object.keys(act).filter(d=>d.startsWith(String(Y))&&d<=to&&Object.keys(act[d]).some(id=>books.has(id))).length}}
+// pages an hour in each month of a year, from timed reading (a month needs 20 minutes of it to count)
+function speedMonths(Y){const m=MON.map(()=>({p:0,t:0}));
+ for(const b of books.values()){if(!b.pages||b.mode==='time')continue;
+  for(const x of b.sessions||[]){if(!x.d.startsWith(String(Y))||x.p0==null||x.p1==null||x.p1<=x.p0)continue;const k=m[+x.d.slice(5,7)-1];k.p+=(x.p1-x.p0)/100*b.pages;k.t+=x.m}}
+ return m.map(k=>k.t>=20?Math.round(k.p/k.t*60):0)}
 const ap=(n,est)=>`${est?'<span class="approx">≈</span>':''}${Math.round(n).toLocaleString()}`;
 function hbars(rows,max){return rows.length?rows.map(([nm,v,lbl])=>`<div class="hb"><span class="nm" title="${esc(nm)}">${esc(nm)}</span><span class="tr"><i style="width:${(v/max*100).toFixed(1)}%"></i></span><span class="v">${esc(lbl??v)}</span></div>`).join(''):'<p class="hint">Nothing yet.</p>'}
 function renderYears(){
@@ -16335,6 +17033,22 @@ function renderYears(){
  const hl=st.fin.length?[['Longest',byLen[0],`${ap(lenOf(byLen[0],typ).n,!byLen[0].pages)} pages`],['Shortest',byLen[byLen.length-1],`${ap(lenOf(byLen[byLen.length-1],typ).n,!byLen[byLen.length-1].pages)} pages`],
   ['Top rated',top,top?fmtR(top.rating)+' ★':''],['Quickest read',speed[0]?.b,speed[0]?`${speed[0].d} day${speed[0].d>1?'s':''}`:''],['First of the year',st.fin[0],fmtD(st.fin[0].finished)],['Latest',st.fin[st.fin.length-1],fmtD(st.fin[st.fin.length-1].finished)]].filter(r=>r[1]):[];
  $('yHigh').innerHTML=hl.length?hl.map(([l,b,v])=>`<div class="hl"><span>${l}</span><span><b>${esc(b.title)}</b> · ${v}</span></div>`).join(''):'<p class="hint">Finish a book this year to see highlights.</p>';
+ // the year before: up to the same day while the year is still going, whole years afterwards
+ {const upTo=isCur?today().slice(4):'-12-31',a=yearUpTo(Y,upTo,typ),b=yearUpTo(Y-1,upTo,typ);
+  $('yCmpCard').hidden=!(b.books||b.pages);
+  $('yCmpSub').textContent=isCur?'Up to the same day last year':'';
+  $('yCmp').innerHTML=[['Books',a.books,b.books],['Pages read',a.pages,b.pages],['Reading days',a.days,b.days]].map(([l,x,z])=>{const m=Math.max(1,x,z),d=x-z;
+   return `<div class="yc"><b>${l}</b><span class="yd${d>0?' up':''}">${d>0?'+':d<0?'−':''}${Math.abs(d).toLocaleString(I18N.locale)}</span>
+    <span class="yn">${Y}</span><span class="tr"><i style="width:${(x/m*100).toFixed(1)}%"></i></span><span class="v">${x.toLocaleString(I18N.locale)}</span>
+    <span class="yn">${Y-1}</span><span class="tr was"><i style="width:${(z/m*100).toFixed(1)}%"></i></span><span class="v">${z.toLocaleString(I18N.locale)}</span></div>`}).join('')}
+ const tally=f=>{const c={};st.fin.forEach(b=>[].concat(f(b)||[]).forEach(k=>{if(k)c[k]=(c[k]||0)+1}));return Object.entries(c).sort((x,y)=>y[1]-x[1])};
+ const fm=tally(b=>b.format),mo=tally(b=>b.moods).slice(0,7),pc=tally(b=>b.pace),none=t=>`<p class="hint">${t}</p>`;
+ $('yFormats').innerHTML=hbars(fm,fm[0]?.[1]||1);
+ $('yMoods').innerHTML=mo.length?hbars(mo,mo[0][1]):none('Pick moods for a book in its editor to see them here.');
+ $('yPace').innerHTML=pc.length?hbars(PACES.map(p=>[p,(pc.find(x=>x[0]===p)||[0,0])[1]]),pc[0][1]):none('Set a book’s pace in its editor to see it here.');
+ {const sp=speedMonths(Y),mx=Math.max(0,...sp);
+  $('ySpeed').innerHTML=mx?`<div class="months spd">${sp.map((v,i)=>`<div class="mo"><span class="bk">${v||''}</span><span class="col"><i style="height:${v?(v/mx*100).toFixed(1):0}%"></i></span><span class="ml">${esc(MON[i])}</span></div>`).join('')}</div>`
+   :none('Read in Storytime, or use the reading timer, to see your speed here.')}
  // shelf of the year
  $('yShelfSub').textContent=st.fin.length?`In the order you finished them`:'';
  $('yShelf').innerHTML=st.fin.length?st.fin.map(b=>`<button type="button" data-id="${esc(b.id)}" title="${esc(b.title)}">${coverHTML(b)}<span>${esc(fmtD(b.finished).replace(/,\s*\d{4}$/,''))}${b.readN>1?' · reread':''}</span></button>`).join('')
@@ -16555,7 +17269,7 @@ $('dLists').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if
 $('dPager').addEventListener('click',e=>{const b=e.target.closest('[data-dp]');if(!b||b.disabled)return;dPage=+b.dataset.dp;renderDiscover();$('dLists').scrollIntoView({block:'start',behavior:'smooth'})});
 $('dGrid').addEventListener('click',e=>{const c=e.target.closest('.dc');if(c&&e.target.closest('[data-open]')&&c.dataset.id)openBook(c.dataset.id)});
 $('dGrid').addEventListener('change',async e=>{const sel=e.target.closest('[data-dadd]');if(!sel||!sel.value||!canEdit)return;const c=sel.closest('.dc'),status=sel.value;
- const b=clean({title:c.dataset.t,author:c.dataset.a,year:c.dataset.y,pages:c.dataset.p,genre:c.dataset.g,isbn:c.dataset.i,notes:c.dataset.d,status});if(status==='tbr')b.queue=endOfQueue();
+ const b=clean({title:c.dataset.t,author:c.dataset.a,year:c.dataset.y,pages:c.dataset.p,genre:c.dataset.g,isbn:c.dataset.i,desc:c.dataset.d,status});if(status==='tbr')b.queue=endOfQueue();
  sel.disabled=true;try{await put(newId(),b);toast(`Added “${b.title}” — ${STATUS[status]}.`)}catch(err){sel.disabled=false;toast('Could not add it.')}});
 
 /* ---------- New releases: the newest books in each genre, live from Google Books ----------
@@ -16734,7 +17448,7 @@ $('nGenres').addEventListener('click',e=>{const b=e.target.closest('[data-ng]');
 $('nPager').addEventListener('click',e=>{const b=e.target.closest('[data-dp]');if(!b||b.disabled)return;nPage=+b.dataset.dp;renderNew();$('nGenres').scrollIntoView({block:'start',behavior:'smooth'})});
 $('nGrid').addEventListener('click',e=>{const c=e.target.closest('.dc');if(c&&e.target.closest('[data-open]')&&c.dataset.id)openBook(c.dataset.id)});
 $('nGrid').addEventListener('change',async e=>{const sel=e.target.closest('[data-nadd]');if(!sel||!sel.value||!canEdit)return;const c=sel.closest('.dc'),status=sel.value;
- const b=clean({title:c.dataset.t,author:c.dataset.a,year:c.dataset.y,pages:c.dataset.p,genre:c.dataset.g,isbn:c.dataset.i,publisher:c.dataset.pub,notes:c.dataset.d,status});if(status==='tbr')b.queue=endOfQueue();
+ const b=clean({title:c.dataset.t,author:c.dataset.a,year:c.dataset.y,pages:c.dataset.p,genre:c.dataset.g,isbn:c.dataset.i,publisher:c.dataset.pub,desc:c.dataset.d,status});if(status==='tbr')b.queue=endOfQueue();
  sel.disabled=true;try{await put(newId(),b);toast(`Added “${b.title}” — ${STATUS[status]}.`);renderNew()}catch(err){sel.disabled=false;toast('Could not add it.')}});
 
 /* ---------- import covers: many images or ebooks, matched to books ---------- */
@@ -16942,7 +17656,7 @@ Give 12 real, published books (well-known enough to find in any bookshop) that t
 $('recGo').onclick=getRecs;
 ['recAi','recPop'].forEach(k=>{
  $(k).addEventListener('change',async e=>{const sel=e.target.closest('[data-radd]');if(!sel||!sel.value||!canEdit)return;const c=sel.closest('.dc'),status=sel.value;
-  const b=clean({title:c.dataset.t,author:c.dataset.a,year:c.dataset.y,pages:c.dataset.p,genre:c.dataset.g,notes:c.dataset.d,status});if(status==='tbr')b.queue=endOfQueue();
+  const b=clean({title:c.dataset.t,author:c.dataset.a,year:c.dataset.y,pages:c.dataset.p,genre:c.dataset.g,desc:c.dataset.d,status});if(status==='tbr')b.queue=endOfQueue();
   sel.disabled=true;try{await put(newId(),b);toast(`Added “${b.title}” — ${STATUS[status]}.`)}catch(err){sel.disabled=false;toast('Could not add it.')}});
  $(k).addEventListener('click',e=>{const n=e.target.closest('[data-nope]');if(!n)return;const c=n.closest('.dc'),key=recKey(c.dataset.t,c.dataset.a);
   saveRecs({dismissed:[...new Set([...(recs.dismissed||[]),key])].slice(-300)});toast(`Got it — “${c.dataset.t}” won’t be suggested again.`)});
@@ -17122,7 +17836,15 @@ function libPanels(){
  document.querySelector('main.bookspg').classList.toggle('offpage',!on||t==='tbr'||t==='interested'||t==='series'||rd);
 }
 const NAV_GROUPS=[['navDiscG','gsubDisc',['rec','discover','new']],['navStatsG','gsubStats',['cal','years','top','authors','publishers']]],navLast={};
+// each page you go to remembers the one you came from (kept with the browser's own history, so it's still right
+// after Back, Forward or a reload); true when it's a page newly gone to, not one gone back to
+let lastHash=null;
+function trail(){
+ const st=history.state,fresh=!(st&&st.stFrom!==undefined),first=lastHash===null;
+ if(fresh)try{history.replaceState({...(st||{}),stFrom:lastHash},'')}catch(e){}
+ lastHash=location.hash||'#library';return fresh&&!first}
 function route(){
+ const fresh=trail(),was0=curView;
  const h=location.hash,t=h.slice(1),hk=HASH_KIND[t];
  // Books, Comics and Audiobooks: the Library page for that kind
  const kindMoved=hk?setKind(hk):t==='library'?setKind('book'):false;
@@ -17135,7 +17857,7 @@ function route(){
  libPanels();
  document.querySelectorAll('.calpg').forEach(el=>el.classList.toggle('offpage',view!=='cal'));
  // a book's own page
- {const was=!$('bookPage').hidden;$('bookPage').hidden=view!=='book';if(view==='book'){if(!was){bookTitle=document.title;scrollTo({top:0})}renderBookPage()}else if(was&&bookTitle){document.title=bookTitle;bookTitle=''}}
+ {const was=!$('bookPage').hidden;$('bookPage').hidden=view!=='book';if(view==='book'){if(!was)bookTitle=document.title;renderBookPage()}else if(was&&bookTitle){document.title=bookTitle;bookTitle=''}}
  if(view==='cal')renderCal();
  $('topPage').hidden=view!=='top';$('discPage').hidden=view!=='discover';$('newPage').hidden=view!=='new';if(view==='new')renderNew();$('recPage').hidden=view!=='rec';if(view==='rec')renderRecs();if(view==='discover')renderDiscover();$('yrPage').hidden=view!=='years';if(view==='years')renderYears();$('entPage').hidden=view!=='authors'&&view!=='publishers';
  $('navLib').setAttribute('href',!kindOn&&libTab&&libTab!=='library'?'#'+libTab:'#library');
@@ -17147,6 +17869,8 @@ function route(){
   if(on){navLast[g]=h;$(g).setAttribute('href',h)}}
  if(view==='top')renderTop();
  if(view==='authors'||view==='publishers'){if(entKind!==view){entKind=view;$('entQ').value='';$('entShow').value=''}renderEnt()}
+ // a page you go to starts at its top; one you go back to stays where the browser puts it
+ if(fresh&&(view!==was0||view==='book'))scrollTo({top:0});
 }
 addEventListener('hashchange',route);
 
@@ -17170,9 +17894,11 @@ function renderKinds(){const n=kindCounts();
  const several=Object.values(n).filter(Boolean).length>1;kindOn=several;
  $('navComics').hidden=!several||!n.comic;$('navAudio').hidden=!several||!n.audio;$('navLib').querySelector('.nl').textContent=several?'Books':'Library';
  // the place you were in has nothing left (its last comic was deleted, say): back to the books
- if(several&&!n[libKind]&&booted){setKind(n.book?'book':n.comic?'comic':'audio');if(curView==='books'&&location.hash!==KIND_HASH[libKind]&&(HASH_KIND[location.hash.slice(1)]||location.hash==='#library'))history.replaceState(null,'',KIND_HASH[libKind])}
- const cur=curView==='books';$('navLib').setAttribute('aria-current',cur&&(!several||libKind==='book')?'page':'false');
- $('navComics').setAttribute('aria-current',cur&&several&&libKind==='comic'?'page':'false');$('navAudio').setAttribute('aria-current',cur&&several&&libKind==='audio'?'page':'false')}
+ if(several&&!n[libKind]&&booted){setKind(n.book?'book':n.comic?'comic':'audio');if(curView==='books'&&location.hash!==KIND_HASH[libKind]&&(HASH_KIND[location.hash.slice(1)]||location.hash==='#library'))history.replaceState(history.state,'',KIND_HASH[libKind])}
+ // (a book's own page belongs to the place its kind of book lives)
+ const onBook=curView==='book',bk=onBook&&books.get(bookId()),at=bk?bookKind(bk):libKind;
+ const cur=curView==='books'||onBook;$('navLib').setAttribute('aria-current',cur&&(!several||at==='book')?'page':'false');
+ $('navComics').setAttribute('aria-current',cur&&several&&at==='comic'?'page':'false');$('navAudio').setAttribute('aria-current',cur&&several&&at==='audio'?'page':'false')}
 let tabsShown=null;
 function renderTabs(){
  renderKinds();
@@ -17298,7 +18024,7 @@ function parseQuery(q){
  const merged=[];for(const f of F){const same=merged.find(x=>x.k===f.k&&x.k==='Status');if(same){const t1=same.t,t2=f.t;same.t=b=>t1(b)||t2(b);same.v+=' or '+f.v;same.src+='\u0000'+f.src}else merged.push({...f})}
  return {filters:merged,terms};
 }
-const fields=[['title','Title',10],['author','Author',6],['genre','Genre',4],['publisher','Publisher',3],['series','Series',3],['notes','Notes',2],['location','Location',2],['lentTo','Lent to',2],['isbn','ISBN',5]];
+const fields=[['title','Title',10],['author','Author',6],['genre','Genre',4],['publisher','Publisher',3],['series','Series',3],['notes','Notes',2],['desc','Description',1],['location','Location',2],['lentTo','Lent to',2],['isbn','ISBN',5]];
 function snippet(text,terms){const n=nrm(text);let i=Math.min(...terms.map(t=>{const k=n.indexOf(t);return k<0?1e9:k}));if(i>=1e9)i=0;
  const a=Math.max(0,i-50),z=Math.min(text.length,i+110);let out=esc((a?'…':'')+text.slice(a,z)+(z<text.length?'…':''));
  for(const t of terms){if(t.length<2)continue;const re=new RegExp('('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');out=out.replace(re,'<mark>$1</mark>')}return out}
@@ -17373,7 +18099,7 @@ $('sRes').addEventListener('click',async e=>{
  if(e.target.id==='sFromWeb'){closeSearch();openBook();$('webBtn').click();return}
  const fo=e.target.closest('[data-fopen]');if(fo){closeSearch();openBook(fo.dataset.fopen);return}
  const fa=e.target.closest('[data-fadd]');if(fa&&canEdit){const fr=fa.closest('.fr'),src=fr.dataset.set==='net'?net.list:found2.list;const f=src&&src[+fr.dataset.f];if(!f)return;const status=fa.dataset.fadd;
-  const b=clean({title:f.title,author:f.author,year:f.year,pages:f.pages,publisher:f.publisher,isbn:f.isbn,genre:f.genre,status,notes:[f.series?`Series: ${f.series}${f.seriesNumber?' #'+f.seriesNumber:''}`:'',f.description].filter(Boolean).join('\n')});
+  const b=clean({title:f.title,author:f.author,year:f.year,pages:f.pages,publisher:f.publisher,isbn:f.isbn,genre:f.genre,status,notes:f.series?`Series: ${f.series}${f.seriesNumber?' #'+f.seriesNumber:''}`:'',desc:f.description});
   if(status==='tbr')b.queue=endOfQueue();
   fa.disabled=true;try{await put(newId(),b);toast(`Added “${b.title}” — ${STATUS[status]}.`);runSearch()}catch(err){fa.disabled=false;toast('Could not add it.')}}
 });
@@ -17420,7 +18146,7 @@ $('cserNext').onclick=e=>{const id=e.currentTarget.dataset.id;if(id)openReader(i
    rest of its series, more by the same author, and more like it from your library. Opening a book anywhere
    (the shelf, the list, the covers, search, the series...) comes here; Edit opens the editor as before.
    It's drawn with the panels (see drawPanels), so a change to the book shows here straight away. */
-let bookFrom='#library',bookTitle='';
+let bookTitle='';
 const bookId=()=>{const m=/^#book\/(.+)$/.exec(location.hash);return m?decodeURIComponent(m[1]):''};
 // a small cover with its title, for the rows below
 const bpCard=(b,cur)=>`<button type="button" class="sbk bpk${cur?' cur':''}" data-bp="${esc(b.id)}"${cur?' aria-current="true"':''} aria-label="${esc(b.title)}${b.series&&b.seriesN!=null?', '+esc(serLabel(b)):''}">${b.seriesN!=null&&b.series?`<span class="n">${esc(serNum(b.seriesN))}</span>`:''}${coverHTML(b,'cv')}<span class="t">${esc(b.title)}</span><span class="st">${esc(b.status==='read'&&b.rating?'★ '+fmtR(b.rating):STATUS[b.status]||'')}</span></button>`;
@@ -17434,20 +18160,40 @@ function likeThis(b,id){
   for(const m of r.moods||[])if(mine.has(m))s++;for(const t of r.tags||[])if(mine.has('#'+t.toLowerCase()))s++;
   if(s>=3)out.push([s+(r.rating||0)/10,r])}
  return out.sort((x,y)=>y[0]-x[0]).slice(0,14).map(x=>x[1])}
+// where this page was opened from, in this window (null: opened straight from a link)
+const bookCame=()=>{const s=history.state;return s&&typeof s.stFrom==='string'?s.stFrom:null};
+function bookBackLabel(){const f=bookCame(),m=/^#book\/(.+)$/.exec(f||''),b=m&&books.get(decodeURIComponent(m[1]));
+ if(b)return `← <span data-noi18n>${esc(b.title)}</span>`;
+ return !f||f==='#library'||HASH_KIND[f.slice(1)]||LTABS.some(x=>'#'+x[0]===f)?'← Library':'← Back'}
+// changing the status here: a finished book put back starts over, as in the editor (Undo brings it back)
+async function quickStatus(id,st){const old=books.get(id);if(!old||old.status===st||!STATUS[st])return;
+ if(st==='read')return markDone(id);
+ const again=old.status==='read'&&st!=='dnf'&&st!=='lent';let nb=again?{...notReadOf(old,st),started:null}:{...old,status:st};
+ if(st==='tbr'&&nb.queue==null)nb.queue=endOfQueue();if(st==='reading'&&!nb.started)nb.started=today();
+ try{await put(id,clean(nb));toast(`Moved “${old.title}” to ${I18N.t(STATUS[st])}.`,()=>put(id,old))}catch(e){toast('Could not save. Please try again.');renderBookPage()}}
+let bpRate=null; // a rating being chosen: {id,v}
+function bpRateDraw(v){const el=$('bpRate');if(!el)return;el.innerHTML=starRow(v);el.setAttribute('aria-valuenow',v);el.setAttribute('aria-valuetext',v?`${fmtR(v)} out of 5 stars`:'Not rated');$('bpRateV').textContent=v?fmtR(v):''}
+async function bpRateSave(){const r=bpRate;if(!r)return;clearTimeout(r.t);bpRate=null;const b=books.get(r.id);if(!b||(b.rating||0)===r.v)return;
+ try{await put(r.id,clean({...b,rating:r.v}))}catch(e){toast('Could not save. Please try again.');renderBookPage()}}
 function renderBookPage(){
  const id=bookId(),el=$('bookPage');if(!id||el.hidden)return;
  const raw=books.get(id);
  if(!raw){el.querySelector('.wrap').innerHTML=books.size||booted?`<p class="bpback"><button type="button" class="lnk" data-bpback>← Back</button></p><p class="hint">This book isn’t in the library any more.</p>`:'';return}
  const b={id,...raw},rows=[],dd=(k,v)=>v!==''&&v!=null?rows.push(`<div><dt>${k}</dt><dd>${v}</dd></div>`):0;
+ if(bpRate&&bpRate.id!==id)bpRateSave();
  const authors=splitAuthors(b.author||'');
  const authorLinks=authors.map(a=>`<button type="button" class="lnk" data-bpauthor="${esc(a)}">${esc(a)}</button>`).join(', ');
  const prog=b.status==='reading'||(pct(b)>0&&pct(b)<100&&b.status!=='read'&&b.status!=='dnf');
- dd('Status',`<span class="pill ${esc(b.status)}${loanLate(b)>0?' late':''}">${esc(STATUS[b.status]||'')}</span>${b.status==='lent'&&b.lentTo?' to '+esc(b.lentTo):''}${b.status==='lent'&&b.lentDue?` · ${esc(loanTxt(b))}`:''}`);
- if(prog)dd('Progress',`${esc(progTxt(b))}<div class="bar"><i style="width:${pct(b).toFixed(1)}%"></i></div>`);
+ if(canEdit)dd('Status',`<select id="bpStatus" aria-label="Status">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}"${k===b.status?' selected':''}>${esc(v)}</option>`).join('')}</select>${b.status==='lent'&&(b.lentTo||b.lentDue)?`<div class="hint">${esc([b.lentTo,b.lentDue?loanTxt(b):''].filter(Boolean).join(' · '))}</div>`:''}`);
+ else dd('Status',`<span class="pill ${esc(b.status)}${loanLate(b)>0?' late':''}">${esc(STATUS[b.status]||'')}</span>${b.status==='lent'&&b.lentTo?' to '+esc(b.lentTo):''}${b.status==='lent'&&b.lentDue?` · ${esc(loanTxt(b))}`:''}`);
+ if(prog&&canEdit){const T=b.mode==='time',v=T?hmc(b.progress||0):Math.round(b.progress||0);
+  dd('Progress',`<span class="bpprog"><input id="bpProg" ${T?'inputmode="numeric" placeholder="h:mm"':'type="number" inputmode="numeric" min="0"'} value="${v}" aria-label="${T?'Time listened, hours and minutes':'Progress'}"><span class="hint">${T?(b.mins?`of ${esc(hm(b.mins))}`:''):b.mode==='percent'||!b.pages?'%':`of ${b.pages.toLocaleString(I18N.locale)}`}</span><button type="button" class="sm" id="bpProgGo">Save</button></span><div class="bar"><i style="width:${pct(b).toFixed(1)}%"></i></div>`)}
+ else if(prog)dd('Progress',`${esc(progTxt(b))}<div class="bar"><i style="width:${pct(b).toFixed(1)}%"></i></div>`);
  if(b.status==='read'&&b.finished)dd('Finished',esc(fmtD(b.finished))+(finishes(b).length>1?` · read ${finishes(b).length}×`:''));
  if(b.status==='dnf')dd('Stopped',esc(progTxt(b))+(b.dnfWhy?' · '+esc(b.dnfWhy):''));
  if(b.started&&b.status!=='read')dd('Started',esc(fmtD(b.started)));
- if(b.rating)dd('Rating',`<span class="stars" role="img" aria-label="${fmtR(b.rating)} out of 5 stars"><span class="srow" style="--s:18px">${starRow(b.rating)}</span><b>${fmtR(b.rating)}</b></span>`);
+ if(canEdit){const v=bpRate&&bpRate.id===id?bpRate.v:b.rating||0;dd('Rating',`<span class="bprate"><span class="rstar srow" style="--s:26px" id="bpRate" role="slider" tabindex="0" aria-label="Your rating" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${v}" aria-valuetext="${v?`${fmtR(v)} out of 5 stars`:'Not rated'}">${starRow(v)}</span><b id="bpRateV">${v?fmtR(v):''}</b>${v?'<button type="button" class="lnk" id="bpRateX">Clear</button>':''}</span>`)}
+ else if(b.rating)dd('Rating',`<span class="stars" role="img" aria-label="${fmtR(b.rating)} out of 5 stars"><span class="srow" style="--s:18px">${starRow(b.rating)}</span><b>${fmtR(b.rating)}</b></span>`);
  dd('Genre',esc(b.genre||''));
  if(b.narrator)dd('Narrator',esc(b.narrator));
  dd('Format',esc(b.format||''));
@@ -17458,9 +18204,12 @@ function renderBookPage(){
  if((b.moods||[]).length||b.pace)dd('Mood',esc([...(b.moods||[]),b.pace?b.pace+' pace':''].filter(Boolean).join(' · ')));
  if((b.tags||[]).length)dd('Tags',b.tags.map(t=>`<button type="button" class="chip" data-bptag="${esc(t)}">${esc(t)}</button>`).join(' '));
  dd('Added',esc(b.added?fmtD(String(b.added).slice(0,10)):''));
+ const tw=twinOf(id),twb=tw&&books.get(tw);
  const th=(b.thoughts||[]).length;
  const acts=[b.file?(b.file.type==='audio'?`<button type="button" class="pri" data-bpread>🎧 ${pct(b)>0&&b.status!=='read'?'Keep listening':'Listen'}</button>`:`<button type="button" class="pri" data-bpread>📖 ${pct(b)>0&&b.status!=='read'?'Keep reading':'Read'}</button>`):'',
   canEdit?`<button type="button" data-bpedit>✎ Edit</button>`:'',
+  b.file&&KEPT_ON?keptBtn(b.file):'',
+  twb?`<button type="button" data-bp="${esc(tw)}">${twb.file.type==='audio'?'🎧 The audiobook':'📖 The ebook'}</button>`:'',
   th?`<button type="button" class="lnk" data-bpthoughts>${th} thought${th>1?'s':''}</button>`:''].filter(Boolean).join('');
  // the rows below: the series, the author's other books, then books like it
  const sk=b.series?serKey(b.series):'',ak=entKey(authors[0]||''),kind=bookKind(b);
@@ -17468,7 +18217,9 @@ function renderBookPage(){
  const byA=ak?[...books.entries()].filter(([oid,o])=>oid!==id&&!(sk&&o.series&&serKey(o.series)===sk)&&splitAuthors(o.author||'').some(a=>entKey(a)===ak)).map(([oid,o])=>der(oid,o).row).sort((x,y)=>(y.year||0)-(x.year||0)||COLL(x.title,y.title)).slice(0,24):[];
  const like=likeThis(b,id);
  const recent=!ser.length&&!byA.length&&!like.length?sortedAll('added').filter(d=>d.id!==id&&kindOf(d)===kind).slice(0,14).map(d=>d.row):[];
- el.querySelector('.wrap').innerHTML=`<p class="bpback"><button type="button" class="lnk" data-bpback>← ${esc(bookFrom==='#library'||!bookFrom?'Library':'Back')}</button></p>
+ // what you're in the middle of (a field, a half-typed page number) stays put through a redraw
+ const ae=document.activeElement,fid=el.contains(ae)&&ae.id||'',typed=fid==='bpProg'?ae.value:null;
+ el.querySelector('.wrap').innerHTML=`<p class="bpback"><button type="button" class="lnk" data-bpback>${bookBackLabel()}</button></p>
   <article class="bphero" aria-labelledby="bpTitle">
    <div class="bpcov">${coverHTML(b,'cv')}</div>
    <div class="bpinfo">
@@ -17477,21 +18228,39 @@ function renderBookPage(){
     ${authors.length?`<p class="bpby">by ${authorLinks}</p>`:''}
     <div class="bpacts">${acts}</div>
     <dl class="bpdl">${rows.join('')}</dl>
-    ${b.notes?`<div class="bpnotes">${esc(b.notes)}</div>`:''}
+    ${b.desc?`<h3 class="bph">Description</h3><div class="bpnotes${b.desc.length>700&&!bpMore.has(id)?' cut':''}" id="bpDesc" data-noi18n>${esc(b.desc)}</div>${b.desc.length>700&&!bpMore.has(id)?'<button type="button" class="lnk" id="bpDescMore">Show all</button>':''}`:''}
+    ${b.notes?`<h3 class="bph">Your notes</h3><div class="bpnotes" data-noi18n>${esc(b.notes)}</div>`:''}
    </div>
   </article>
   ${bpRow(`${esc(b.series)}${ser.length?` <span class="hint">${ser.filter(x=>x.status==='read').length} of ${ser.length} read</span>`:''}`,ser.length>1?ser:[],id)}
   ${bpRow(`More by ${esc(authors[0]||'')}`,byA,id)}
   ${bpRow('More like this',like,id)}
   ${bpRow('More in your library',recent,id)}`;
+ if(fid){const x=$(fid);if(x){if(typed!=null)x.value=typed;x.focus({preventScroll:true})}}
  document.title=`${b.title} · Storytime`;
 }
-// leaving the page: back to where you came from (or the library)
-function bookBack(){if(history.length>1&&bookFrom)history.back();else location.hash='#library'}
+const bpMore=new Set(); // descriptions opened in full
+// leaving the page: back to where you came from, or the library when it was opened straight from a link
+function bookBack(){bpRateSave();if(bookCame()!=null)history.back();else location.hash='#library'}
+$('bookPage').addEventListener('change',e=>{if(e.target.id==='bpStatus')quickStatus(bookId(),e.target.value)});
+const bpProgSave=()=>{const id=bookId(),b=books.get(id);if(b)setProgress(id,b.mode==='time'?parseHM($('bpProg').value):$('bpProg').value)};
+{let drag=false;const P=$('bookPage'),on=e=>e.target.closest&&e.target.closest('#bpRate'),pick=v=>{clearTimeout(bpRate&&bpRate.t);bpRate={id:bookId(),v};bpRateDraw(v)};
+ P.addEventListener('pointerdown',e=>{const r=on(e);if(!r)return;drag=true;try{r.setPointerCapture(e.pointerId)}catch(x){}pick(rateAt(e,r))});
+ P.addEventListener('pointermove',e=>{const r=on(e);if(r&&drag)pick(rateAt(e,r))});
+ P.addEventListener('pointerup',()=>{if(drag){drag=false;bpRateSave()}});P.addEventListener('pointercancel',()=>{if(drag){drag=false;bpRate=null;renderBookPage()}});
+ P.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='bpProg'){e.preventDefault();bpProgSave();return}
+  if(!on(e))return;const b=books.get(bookId()),step=e.shiftKey?1:.25,k=e.key;let v=bpRate?bpRate.v:(b&&b.rating)||0;
+  if(k==='ArrowRight'||k==='ArrowUp')v+=step;else if(k==='ArrowLeft'||k==='ArrowDown')v-=step;else if(k==='Home')v=0;else if(k==='End')v=5;else if(/^[0-5]$/.test(k))v=+k;else return;
+  e.preventDefault();e.stopPropagation();pick(qr(v));bpRate.t=setTimeout(bpRateSave,700)});
+ P.addEventListener('focusout',e=>{if(on(e)&&!drag)bpRateSave()})}
 $('bookPage').addEventListener('click',e=>{
  const id=bookId(),t=e.target;
  const c=t.closest('[data-bp]');if(c){if(c.dataset.bp!==id){location.hash='#book/'+encodeURIComponent(c.dataset.bp);scrollTo({top:0})}return}
  if(t.closest('[data-bpback]'))return bookBack();
+ if(t.closest('#bpProgGo'))return bpProgSave();
+ if(t.closest('#bpRateX')){bpRate={id,v:0};return bpRateSave()}
+ if(t.closest('#bpDescMore')){bpMore.add(id);return renderBookPage()}
+ if(t.closest('[data-keep]'))return keptToggle(id);
  if(t.closest('[data-bpedit]'))return editBook(id);
  if(t.closest('[data-bpread]'))return openReader(id);
  if(t.closest('[data-bpthoughts]')){editBook(id);setTimeout(()=>{$('thSec').scrollIntoView({block:'start'})},60);return}
@@ -17583,6 +18352,7 @@ async function runMeta(){
   const b=books.get(id);if(!b||b.meta!=='pending')continue;
   const nb={...b,meta:'done'},got=[];
   if(f){for(const [k,l] of [['author','author'],['isbn','ISBN'],['year','year'],['pages','pages'],['publisher','publisher'],['genre','genre'],['narrator','narrator']])if(f[k]&&!nb[k]){nb[k]=f[k];got.push(l)}
+   if(f.description&&!nb.desc){nb.desc=f.description;got.push('description')}
    if(f.series&&!nb.series){nb.series=f.series;if(f.seriesN!=null&&nb.seriesN==null)nb.seriesN=f.seriesN;got.push('series')}
    if(f.mins&&!nb.mins&&bookKind(nb)==='audio'){nb.mins=f.mins;got.push('length')}
    if((f.moods||[]).length&&!(nb.moods||[]).length){nb.moods=f.moods;got.push('moods')}}
@@ -17651,7 +18421,7 @@ async function netFind(q,kind){
  if(gb.status==='fulfilled'){const t=textOf(gb.value);texts.push(t);const j=jsonIn(t,'items');
   for(const it of (j&&j.items)||[]){const v=it.volumeInfo||{},ids=(v.industryIdentifiers||[]).map(x=>isbnOK(x.identifier)).filter(Boolean);
    mergeFound(list,{title:strip(v.title),author:(v.authors||[]).slice(0,3).join(', '),year:yearOf(v.publishedDate),pages:num(v.pageCount)||null,isbn:ids.find(x=>x.length===13)||ids[0]||'',
-    publisher:strip(v.publisher||''),genre:genreFrom(v.categories||[]),description:strip(v.description||'').slice(0,400),src:['Google Books'],links:[['Google Books',String(v.infoLink||'').replace(/^http:/,'https:')]]})}}
+    publisher:strip(v.publisher||''),genre:genreFrom(v.categories||[]),description:strip(v.description||'').slice(0,4000),src:['Google Books'],links:[['Google Books',String(v.infoLink||'').replace(/^http:/,'https:')]]})}}
  extra.forEach((x,i)=>{if(x.status==='fulfilled'&&!(audibleFirst&&i===0))for(const f of x.value)mergeFound(list,f)});
  // the fetch tool may hand back page text rather than raw JSON: let Claude read it
  if(!list.length&&texts.join('').trim()&&sampleOK){const s=await claude.use('sample');if(s){
@@ -17766,7 +18536,7 @@ async function netFillBook(){
  try{const list=await netFind(isbnOK(isbn)?'isbn:'+isbnOK(isbn):[t,a].filter(Boolean).join(' '),kind);
   const f=list.find(x=>normT(x.title)===normT(t)&&(!a||!x.author||splitAuthors(x.author).some(y=>entKey(y)===entKey(splitAuthors(a)[0]))))||(isbnOK(isbn)?list[0]:null);
   if(!f){$('webMsg').textContent='Couldn’t find a confident match online. Check the title and author.';return}
-  let n=0;for(const [k,v] of [['title',f.title],['author',f.author],['isbn',f.isbn],['year',f.year],['pages',f.pages],['publisher',f.publisher],['genre',f.genre],['notes',f.description],['series',f.series],['seriesN',f.series?f.seriesN:null],['narrator',f.narrator]])
+  let n=0;for(const [k,v] of [['title',f.title],['author',f.author],['isbn',f.isbn],['year',f.year],['pages',f.pages],['publisher',f.publisher],['genre',f.genre],['desc',f.description],['series',f.series],['seriesN',f.series?f.seriesN:null],['narrator',f.narrator]])
    if(v!=null&&v!==''&&!$(k).value.trim()){$(k).value=String(v);n++}
   syncProg();if(!editCover)drawCoverPrev();
   // and the cover, when there isn't one yet
@@ -17799,7 +18569,7 @@ function inLibrary(f){const t=normT(f.title),ak=splitAuthors(f.author).map(entKe
 function renderFound(f,i,set='ai'){
  const have=inLibrary(f),meta=[f.year,f.pages?f.pages+' pages':'',f.publisher,f.genre,f.series?f.series+((f.seriesNumber??f.seriesN)!=null?' #'+(f.seriesNumber??f.seriesN):''):'',f.isbn?'ISBN '+f.isbn:''].filter(Boolean).join(' · ');
  const ol=f.isbn?`https://openlibrary.org/isbn/${encodeURIComponent(f.isbn)}`:`https://openlibrary.org/search?q=${encodeURIComponent(f.title+' '+f.author)}`;
- return `<div class="fr" data-f="${i}" data-set="${set}">${coverHTML(f)}<div><div class="t">${esc(f.title)}</div><div class="a">${esc(f.author)}</div>${meta?`<div class="meta">${esc(meta)}</div>`:''}${f.description?`<div class="desc">${esc(f.description)}</div>`:''}
+ return `<div class="fr" data-f="${i}" data-set="${set}">${coverHTML(f)}<div><div class="t">${esc(f.title)}</div><div class="a">${esc(f.author)}</div>${meta?`<div class="meta">${esc(meta)}</div>`:''}${f.description?`<div class="desc">${esc(f.description.length>320?f.description.slice(0,320)+'…':f.description)}</div>`:''}
   <div class="meta" style="margin-top:4px">${f.src?`<span class="live">Live · ${esc(f.src.join(' + '))}</span> `:''}${(f.links||[[ 'Open Library',ol]]).filter(([,u])=>/^https:\/\//.test(u)).map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join(' ')}</div></div>
   <div class="ops">${have?`<span class="have">In your library</span><button type="button" data-fopen="${esc(have)}">Open</button>`:canEdit?'<button type="button" class="pri" data-fadd="tbr">+ TBR</button><button type="button" data-fadd="interested">+ Interested</button><button type="button" data-fadd="unread">+ On my shelf</button><button type="button" data-fadd="read">I’ve read it</button>':''}</div></div>`;
 }
@@ -17853,7 +18623,7 @@ function fromApple(j){
   // the cover's file name is often the edition's ISBN
   const isbn=isbnOK((art.match(/\b97[89]\d{10}\b/)||[''])[0])||'';
   return {title:strip(String((audio?r.collectionName:r.trackName)||'').replace(/\s*\((un)?abridged\)\s*$/i,'')),author:strip(r.artistName||''),year:yearOf(r.releaseDate),pages:null,isbn,publisher:'',
-   genre:genreFrom(audio?[r.primaryGenreName||'']:(r.genres||[]).filter(g=>g!=='Books')),description:cdbText(r.description).slice(0,400),
+   genre:genreFrom(audio?[r.primaryGenreName||'']:(r.genres||[]).filter(g=>g!=='Books')),description:cdbText(r.description).slice(0,4000),
    cover:art?[art.replace(/\/\d+x\d+bb\.(jpg|png)$/i,'/1200x1200bb.jpg')]:[],src:['Apple Books'],links:[['Apple Books',String(r.trackViewUrl||r.collectionViewUrl||'').replace(/\?uo=\d+$/,'')]]}})}
 function fromHardcover(j){
  let res=j&&j.data&&j.data.search&&j.data.search.results;
@@ -17864,7 +18634,7 @@ function fromHardcover(j){
   const pos=series?Number(fs.position??d.featured_series_position):NaN;
   const isbns=(d.isbns||[]).map(isbnOK).filter(Boolean);
   return {title:strip(d.title),author:(d.author_names||[]).slice(0,3).join(', '),year:yearOf(d.release_year),pages:num(d.pages)||null,isbn:isbns.find(x=>x.length===13)||isbns[0]||'',publisher:'',
-   genre:genreFrom(d.genres||[]),description:strip(d.description||'').slice(0,400),series,seriesN:Number.isFinite(pos)&&pos>=0?pos:null,
+   genre:genreFrom(d.genres||[]),description:strip(d.description||'').slice(0,4000),series,seriesN:Number.isFinite(pos)&&pos>=0?pos:null,
    moods:(d.moods||[]).map(m=>String(m).toLowerCase().trim()).filter((m,i,a)=>MOODS.includes(m)&&a.indexOf(m)===i).slice(0,5),
    cover:d.image&&d.image.url?[d.image.url]:[],src:['Hardcover'],links:[['Hardcover',d.slug?'https://hardcover.app/books/'+d.slug:'']]}})}
 function fromAudible(j){
@@ -17876,7 +18646,7 @@ function fromAudible(j){
   const ladders=(p.category_ladders||[]).flatMap(l=>(l.ladder||[]).map(x=>x.name)).filter(Boolean);
   return {title:strip(p.title),author:(p.authors||[]).map(a=>a.name).filter(Boolean).slice(0,3).join(', '),narrator:(p.narrators||[]).map(a=>a.name).filter(Boolean).slice(0,4).join(', '),
    year:yearOf(p.release_date||p.issue_date),mins:num(p.runtime_length_min)||null,pages:null,isbn:'',publisher:strip(p.publisher_name||''),genre:genreFrom(ladders),
-   description:cdbText(p.merchandising_summary||p.publisher_summary||'').slice(0,400),series:s?strip(s.title||''):'',seriesN:Number.isFinite(n)&&n>=0?n:null,
+   description:cdbText(p.merchandising_summary||p.publisher_summary||'').slice(0,4000),series:s?strip(s.title||''):'',seriesN:Number.isFinite(n)&&n>=0?n:null,
    cover:[img['1024'],img['500']].filter(Boolean),src:['Audible'],links:[['Audible',p.asin?'https://www.audible.com/pd/'+p.asin:'']]}})}
 const mangaWriter=r=>/story|original creator|^original|^creator|author/i.test(r)&&!/translat|letter|touch|assist|edit/i.test(r);
 const mangaArtist=r=>/art|illustrat/i.test(r)&&!/translat|letter|touch|assist|edit|cover/i.test(r);
@@ -18191,7 +18961,7 @@ $('moreMenu').addEventListener('click',e=>{if(e.target.closest('.mi')&&!e.target
 $('ebMany').addEventListener('change',()=>{$('moreMenu').open=false});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('moreMenu').open){$('moreMenu').open=false;$('moreMenu').querySelector('summary').focus()}});
 $('moreMenu').addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key)||!$('moreMenu').open)return;
- const it=[...$('moreMenu').querySelectorAll('.menu .mi')].filter(x=>x.offsetParent),i=it.indexOf(document.activeElement.closest('.mi'));if(!it.length)return;e.preventDefault();
+ const it=[...$('moreMenu').querySelectorAll('.menu .mi,.menu .mgh[tabindex]')].filter(x=>x.offsetParent),i=it.indexOf(document.activeElement.closest('.mi,.mgh'));if(!it.length)return;e.preventDefault();
  const n=e.key==='Home'?0:e.key==='End'?it.length-1:e.key==='ArrowDown'?(i+1)%it.length:(i<=0?it.length-1:i-1);it[n].tabIndex=0;it[n].focus()});
 
 // in the desktop app: if the page is ever stuck for over two seconds, a line goes into desktop.log saying
@@ -18273,8 +19043,11 @@ async function uploadBookFile(f){
 }
 // the stored bytes, unpacked if they were stored as base64 text
 async function bookFileBytes(file){
- const r=await fetch('/_blob/'+file.id);if(!r.ok)throw new Error('The book file couldn’t be loaded.');
- const buf=await r.arrayBuffer(),head=new TextDecoder().decode(new Uint8Array(buf,0,Math.min(buf.byteLength,EPUB_TAG.length)));
+ const kept=await keptBlob(file.id);let buf;
+ if(kept)buf=await kept.arrayBuffer();
+ else{let r;try{r=await fetch('/_blob/'+file.id)}catch(e){if(KEPT_ON)throw new Error('Your computer can’t be reached, and this book isn’t kept on this device.');throw e}
+  if(!r.ok)throw new Error('The book file couldn’t be loaded.');buf=await r.arrayBuffer()}
+ const head=new TextDecoder().decode(new Uint8Array(buf,0,Math.min(buf.byteLength,EPUB_TAG.length)));
  if(head!==EPUB_TAG)return buf;
  const bin=atob(new TextDecoder().decode(new Uint8Array(buf,EPUB_TAG.length)).replace(/\s+/g,''));const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer;
 }
@@ -18531,17 +19304,17 @@ const RD={open:false,id:null,doc:null,s:0,page:0,pages:1,f:0,host:null,root:null
  turnedAt:0,saveT:0,lastSaved:null,chrome:true,speaking:false,speakQ:[],busy:false,panel:''};
 function rdEl(){return $('reader')}
 function rdBook(){return RD.id&&books.get(RD.id)}
-async function openReader(id){
+async function openReader(id,heard){
  const b=books.get(id);if(!b||!b.file){toast('Attach an EPUB, PDF, comic or text file to this book to read it here.');return}
  if(b.file.type==='audio'){openAudio(id);return}
- rdLoadFonts();if(RS.font==='dyslexic')rdLoadOD();RD.id=id;RD.open=true;RD.panel='';RD.actMs=0;RD.sess=null;RD.tickAt=Date.now();RD.lastAct=Date.now();RD.auto=false;$('rdAuto').hidden=true;$('rdKeys').hidden=true;rdWake();
+ rdLoadFonts();if(RS.font==='dyslexic')rdLoadOD();RD.id=id;RD.heard=null;$('rdListen').hidden=!twinOf(id);RD.open=true;RD.panel='';RD.actMs=0;RD.sess=null;RD.tickAt=Date.now();RD.lastAct=Date.now();RD.auto=false;$('rdAuto').hidden=true;$('rdKeys').hidden=true;rdWake();
  rdEl().hidden=false;document.body.classList.add('reading');
  $('rdTitle').textContent=b.title;$('rdSub').textContent=b.author||'';
  $('rdStage').innerHTML='<div class="rdload">Opening the book…</div>';rdApplyTheme();rdShowChrome(true);
  try{
   // a big comic is read page by page from the file, not loaded whole first
   let buf=null;
-  if(b.file.type==='cbz'&&Math.max(b.file.size||0,b.file.alt||0)>(window.__cbzPieces||CBZ_PIECES))try{buf=await openZipFile(await rangeOpen('/_blob/'+b.file.id))}catch(e){buf=null}
+  if(b.file.type==='cbz'&&Math.max(b.file.size||0,b.file.alt||0)>(window.__cbzPieces||CBZ_PIECES))try{buf=await openZipFile(await keptBlob(b.file.id)||await rangeOpen('/_blob/'+b.file.id))}catch(e){buf=null}
   if(!buf)buf=await bookFileBytes(b.file);
   if(RD.doc&&RD.doc.close)RD.doc.close();cvClose();
   RD.doc=b.file.type==='epub'?await epubBook(buf):b.file.type==='cbz'?await cbzBook(buf):b.file.type==='pdf'?await pdfBook(buf):txtBook(buf);
@@ -18557,7 +19330,8 @@ async function openReader(id){
  let s=0,f=0;const p=cleanPos(b.pos);
  if(p&&p.s<RD.doc.spine.length){s=p.s;f=p.f}
  else if(pct(b)>0&&pct(b)<100){[s,f]=rdFromOverall(pct(b)/100)}
- await rdLoadChapter(s,{f});
+ if(heard)[s,f]=swPlace(heard);
+ await rdLoadChapter(s,{f});if(heard)swShow(f);
  RD.lastSaved=JSON.stringify({s:RD.s,f:Math.round(RD.f*1e4)/1e4});RD.offerKey='';RD.p0=Math.round(rdOverall()*1000)/10;
  setTimeout(()=>$('rdStage').focus(),50);
 }
@@ -18867,7 +19641,7 @@ function rdPop(html,rect){const pop=$('rdPop');pop.innerHTML=html;pop.hidden=fal
 const rdHidePop=()=>{$('rdPop').hidden=true;$('rdPop').innerHTML=''};
 function rdSelMenu(){const s=rdSelOffsets();if(!s){return}
  RD.sel=s;rdPop(`<div class="rdsw" role="group" aria-label="Highlight colour">${Object.entries(HL_COLORS).map(([k,[,,lab]])=>`<button type="button" class="sw ${k}" data-hlc="${k}" aria-label="${lab}" title="${lab}"></button>`).join('')}</div>
-  ${canEdit?`<button type="button" data-hlnote>Note</button><button type="button" data-thought>Add thought</button>`:''}${rdLookable(s.q)?'<button type="button" data-define>Define</button>':''}<button type="button" data-copy>Copy</button><button type="button" data-look>Search</button>`,s.rect)}
+  ${canEdit?`<button type="button" data-hlnote>Note</button><button type="button" data-thought>Add thought</button>`:''}${rdLookable(s.q)?'<button type="button" data-define>Define</button>':''}<button type="button" data-copy>Copy</button><button type="button" data-look>Search</button>${!RD.cv&&twinOf(RD.id)?'<button type="button" data-swlisten>🎧 Listen from here</button>':''}${RD.heard&&canEdit&&!RD.cv?'<button type="button" data-swhere>I was here</button>':''}`,s.rect)}
 async function rdAddHl(c,note){const b=rdBook(),s=RD.sel;if(!b||!s||!canEdit)return null;const pg=s.pg;
  // in a PDF a highlight belongs to a page: s is its group of pages (as places are saved), pg the page
  const h=pg!=null?{id:newId(),s:Math.floor(pg/PIC_GROUP),pg,o:s.o,l:s.l,q:s.q.slice(0,5000),c,n:note||'',p:Math.round((pg+.5)/RD.doc.pageCount*1000)/10,at:new Date().toISOString()}
@@ -18890,7 +19664,9 @@ $('rdPop').addEventListener('click',async e=>{
  if(t.closest('[data-define]')){const q=RD.sel.q,rect=RD.sel.rect;rdGetSel().removeAllRanges();rdDefine(q,rect);return}
  const dw=t.closest('[data-defword]');if(dw){rdDefine(dw.dataset.defword,$('rdPop').getBoundingClientRect());return}
  if(t.closest('[data-copy]')){try{await navigator.clipboard.writeText(RD.sel.q);toast('Copied.')}catch(e){}rdHidePop();return}
- if(t.closest('[data-look]')){const q=RD.sel.q.trim().slice(0,80);rdHidePop();RD.panel='';rdOpenPanel('search');setTimeout(()=>{$('rdFind').value=q;rdSearch(q)},40);return}
+ if(t.closest('button[data-look]')){const q=RD.sel.q.trim().slice(0,80);rdHidePop();RD.panel='';rdOpenPanel('search');setTimeout(()=>{$('rdFind').value=q;rdSearch(q)},40);return}
+ if(t.closest('[data-swlisten]')){const o=RD.sel.o;rdHidePop();swListen(o);return}
+ if(t.closest('[data-swhere]')){const h=RD.heard,x=swX(RD.sel.o);rdHidePop();rdGetSel().removeAllRanges();RD.heard=null;await swMatch(h.id,rdBook().file.id,x,h.t);return}
  // an existing highlight
  const hc=t.closest('[data-hlset]');if(hc){const b=rdBook(),id=RD.hlOpen;await put(RD.id,clean({...b,hl:(b.hl||[]).map(h=>h.id===id?{...h,c:hc.dataset.hlset}:h)}));rdUnwrapHl(id);rdPaintHighlights();rdHidePop();return}
  if(t.closest('[data-hldel]')){const b=rdBook(),id=RD.hlOpen;await put(RD.id,clean({...b,hl:(b.hl||[]).filter(h=>h.id!==id)}));rdUnwrapHl(id);rdHidePop();return}
@@ -19944,25 +20720,29 @@ async function readAudio(file){const m=await audMeta(audFileSrc(file));const u=U
 // ---- the player ----
 const audBook=()=>AU.id&&books.get(AU.id);
 const audChAt=t=>{let k=-1;for(let i=0;i<AU.ch.length;i++)if(AU.ch[i].t<=t+.25)k=i;return k};
-async function openAudio(id){const b=books.get(id);if(!b||!b.file)return;
+async function openAudio(id,sync){const b=books.get(id);if(!b||!b.file)return;
  if(!window.__STORYTIME_STANDALONE){toast('Audiobooks play in the Storytime desktop apps.');return}
  if(AU.open)closeAudio();
- Object.assign(AU,{open:true,id,ch:[],dur:(b.mins||0)*60,played:0,lastT:performance.now(),sleepAt:0,sleepCh:-1,sess:null,p0:null,offer:''});
+ const kept=await keptBlob(b.file.id);
+ Object.assign(AU,{open:true,id,ch:[],dur:(b.mins||0)*60,played:0,lastT:performance.now(),sleepAt:0,sleepCh:-1,sess:null,p0:null,offer:'',from:null,url:kept?URL.createObjectURL(kept):''});
+ $('audMatch').hidden=true;$('audRead').hidden=!twinOf(id);
  const el=audEl(),pr=audPrefs();
  $('aud').hidden=false;document.body.classList.add('listening');$('audTitle').textContent=b.title;$('audSub').textContent=b.author||'';
  $('audArt').innerHTML=coverHTML(b,'audcv');$('audList').hidden=true;$('audChBtn').setAttribute('aria-pressed','false');
  $('audRate').value=String(pr.rate);$('audSleep').value='';$('audCh').textContent='';audDrawList();
- el.src='/_blob/'+b.file.id;el.playbackRate=Number(pr.rate)||1;el.defaultPlaybackRate=el.playbackRate;
+ el.src=AU.url||'/_blob/'+b.file.id;el.playbackRate=Number(pr.rate)||1;el.defaultPlaybackRate=el.playbackRate;
  const start=Math.max(0,Number(b.apos)||0);
- el.onloadedmetadata=()=>{if(Number.isFinite(el.duration))AU.dur=el.duration;if(start&&start<AU.dur-3)el.currentTime=start;AU.p0=Math.round(start/Math.max(1,AU.dur)*1000)/10;audDraw();
+ // come from the ebook: the place is worked out once the length and the chapters are both in
+ let ready=sync?2:0;const both=()=>{if(--ready===0&&AU.open&&AU.id===id&&AU.dur)swSeek(sync)};
+ el.onloadedmetadata=()=>{if(Number.isFinite(el.duration))AU.dur=el.duration;if(start&&start<AU.dur-3)el.currentTime=start;if(sync)both();AU.p0=Math.round(start/Math.max(1,AU.dur)*1000)/10;audDraw();
   // the length in minutes, for the book's progress
   const bb=audBook();if(bb&&canEdit&&AU.dur&&Math.round(AU.dur/60)!==bb.mins)put(AU.id,clean({...bb,mins:Math.round(AU.dur/60),mode:'time'})).catch(()=>{})};
  el.play().catch(()=>{});audDraw();
- audUrlSrc(el.src).then(s=>s?audMeta(s):{chapters:[]}).then(m=>{if(AU.id!==id)return;AU.ch=(m.chapters||[]).filter((c,i,a)=>!i||c.t>a[i-1].t);audDrawList();audDraw()}).catch(()=>{});
+ (kept?Promise.resolve(audFileSrc(kept)):audUrlSrc(el.src)).then(s=>s?audMeta(s):{chapters:[]}).then(m=>{if(AU.id!==id)return;AU.ch=(m.chapters||[]).filter((c,i,a)=>!i||c.t>a[i-1].t);audDrawList();audDraw()}).catch(()=>{}).then(()=>{if(sync)both()});
  audMedia(b);setTimeout(()=>$('audPlay').focus(),50)}
 function closeAudio(){if(!AU.open)return;const el=audEl();audSave(true);
  // closed before the player stops: stopping and unloading it must not save a place of 0
- AU.open=false;el.pause();clearTimeout(AU.fadeT);clearTimeout(AU.saveT);el.volume=1;$('aud').hidden=true;document.body.classList.remove('listening');el.removeAttribute('src');try{el.load()}catch(e){}
+ AU.open=false;el.pause();clearTimeout(AU.fadeT);clearTimeout(AU.saveT);el.volume=1;$('aud').hidden=true;document.body.classList.remove('listening');el.removeAttribute('src');try{el.load()}catch(e){}if(AU.url)URL.revokeObjectURL(AU.url);AU.url='';
  try{navigator.mediaSession.metadata=null}catch(e){}render()}
 function audDraw(){if(!AU.open)return;const el=audEl(),t=el.currentTime||0,d=AU.dur||el.duration||0;
  $('audNow').textContent=audTime(t);$('audLeft').textContent='−'+audTime(Math.max(0,d-t)/(el.playbackRate||1));
@@ -20174,6 +20954,122 @@ $('koboBtn').onclick=openKobo;
 $('koboClose').onclick=closeKobo;
 $('koboDlg').addEventListener('click',e=>{if(e.target===$('koboDlg'))closeKobo()});
 $('koboBtn').hidden=!koboHere();
+/* ---------- switching between an audiobook and its ebook ----------
+   Two entries with the same title and author, one with an audiobook file and one with an EPUB or text file,
+   are the same book. The files don't say which second goes with which sentence, so it's worked out: chapters
+   with the same number or name in both are lined up, and the place in between is estimated from how far through
+   the text you are. When that lands on the wrong sentence, picking the right one matches the two there for
+   good, and everywhere near it gets closer too. Matches are kept on the audiobook ("sync"). */
+const SW_NUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+function swNumber(w){ // "12", "xii", "twelve", "twenty-one"
+ if(/^\d+$/.test(w))return +w;
+ const p=w.split('-');if(p.every(x=>SW_NUM[x]))return p.reduce((a,x)=>a+SW_NUM[x],0);
+ if(/^(?=[ivxlc])(xc|xl|l?x{0,3})(ix|iv|v?i{0,3})$/.test(w)){const V={i:1,v:5,x:10,l:50,c:100};let n=0;for(let i=0;i<w.length;i++)n+=V[w[i]]<(V[w[i+1]]||0)?-V[w[i]]:V[w[i]];return n}
+ return null}
+// the names a chapter can be matched by: its number, and its title
+function swKeys(label){
+ let s=String(label||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\s+(one|two|three|four|five|six|seven|eight|nine)\b/g,'$1-$2').replace(/[^\p{L}\p{N}-]+/gu,' ').trim();
+ const out=[];let m=/^(chapter|ch|part|book)\s+(\S+)\s*-*\s*(.*)$/.exec(s),n=m&&swNumber(m[2]);
+ if(m&&n!=null){out.push((m[1][0]==='c'?'c':m[1][0])+n);s=m[3]}
+ else{m=/^(\S+)\s*-*\s*(.*)$/.exec(s);n=m&&(/^\d+$/.test(m[1])||!m[2])?swNumber(m[1]):null;if(n!=null){out.push('c'+n);s=m[2]}}
+ s=s.replace(/^[-\s]+|[-\s]+$/g,'');if(s.length>2)out.push('t:'+s);return out}
+// points where both are known, in order: [place in the ebook 0-1, seconds]. Matches made by hand come first;
+// chapters that would run backwards against them, or against each other, are left out
+function swPoints(toc,chs,dur,hand=[]){
+ const one=(list,keys)=>{const m=new Map();list.forEach((x,i)=>keys(x).forEach(k=>m.set(k,m.has(k)?-1:i)));return m};
+ const T=one(toc,x=>swKeys(x.label)),C=one(chs,x=>swKeys(x.title)),pairs=new Map();
+ for(const [k,i] of T){const j=C.get(k);if(i>=0&&j>=0&&j!=null&&!pairs.has(i))pairs.set(i,j)}
+ const cand=[...pairs].map(([i,j])=>[toc[i].x,chs[j].t]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ // the longest run that goes forward in both
+ const len=[],prev=[];let best=-1;cand.forEach((c,i)=>{len[i]=1;prev[i]=-1;for(let j=0;j<i;j++)if(cand[j][0]<c[0]&&cand[j][1]<c[1]&&len[j]+1>len[i]){len[i]=len[j]+1;prev[i]=j}if(best<0||len[i]>len[best])best=i});
+ const run=[];for(let i=best;i>=0;i=prev[i])run.unshift(cand[i]);
+ const pts=[[0,0],[1,dur]];
+ const fit=p=>{if(!(p[0]>0&&p[0]<1&&p[1]>0&&p[1]<dur))return;let i=pts.findIndex(q=>q[0]>=p[0]);if(pts[i][0]>p[0]&&pts[i][1]>p[1]&&pts[i-1][1]<p[1])pts.splice(i,0,p)};
+ [...hand].reverse().forEach(fit);run.forEach(fit);
+ return {pts,chapters:run.length}}
+function swAcross(pts,v,from){const to=1-from;let i=pts.findIndex(p=>p[from]>=v);if(i<0)return pts[pts.length-1][to];if(!i)return pts[0][to];
+ const a=pts[i-1],b=pts[i];return a[to]+(b[to]-a[to])*(v-a[from])/((b[from]-a[from])||1)}
+// a new match: older ones it contradicts, or that are for the same spot, go
+const swAdd=(p,x,t)=>[...p.filter(q=>Math.abs(q[1]-t)>=20&&(q[0]-x)*(q[1]-t)>0),[x,t]];
+// where the sentence around a character starts and ends
+function swSentence(text,o){const re=/[.!?…]+["”’)\]]*\s+|\n\s*/g;let a=0,z=text.length,m;const from=Math.max(0,o-1500);re.lastIndex=from;a=from;
+ while((m=re.exec(text))){const e=m.index+m[0].length;if(e<=o)a=e;else{z=m.index+m[0].trimEnd().length;break}}
+ while(a<z&&/\s/.test(text[a]))a++;return [a,Math.max(a+1,z)]}
+
+// ---- the other half of a book ----
+const swTitle=t=>nrm(t).replace(/\([^)]*\)|\[[^\]]*\]/g,' ').replace(/\b(unabridged|abridged)\b/g,' ').replace(/[:,-]\s*a (novel|memoir)\s*$/,'').replace(/^(the|a|an)\s+/,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const swKind=b=>b.file?(b.file.type==='audio'?'a':b.file.type==='epub'||b.file.type==='txt'?'e':''):'';
+function twinOf(id){const b=books.get(id);if(!b||!window.__STORYTIME_STANDALONE)return null;const k=swKind(b);if(!k)return null;
+ const t=swTitle(b.title),who=splitAuthors(b.author).map(entKey);if(!t)return null;
+ for(const [oid,o] of books){if(oid===id)continue;const ok=swKind(o);if(!ok||ok===k||swTitle(o.title)!==t)continue;
+  if(b.seriesN!=null&&o.seriesN!=null&&b.seriesN!==o.seriesN)continue;
+  const w=splitAuthors(o.author).map(entKey);if(who.length&&w.length&&!w.some(x=>who.includes(x)))continue;return oid}
+ return null}
+// the open ebook's chapters, by how far into the book each starts
+function swToc(){const seen=new Set();return RD.doc.toc.filter(t=>!seen.has(t.s)&&seen.add(t.s)).map(t=>({x:RD.cum[t.s]/RD.total,label:t.label}))}
+const swHand=(ab,fid)=>ab&&ab.sync&&ab.sync.f===fid?ab.sync.p:[];
+const swX=o=>Math.min(1,(RD.cum[RD.s]+Math.min(1,o/(RD.chLen||1))*RD.doc.sizes[RD.s])/RD.total);
+
+// reading → listening, from a character in the chapter (or the first one on the page)
+function swListen(off){const id=RD.id,b=rdBook(),tw=twinOf(id);if(!tw||!RD.doc||RD.cv)return;
+ const [a]=swSentence(RD.chText,off??rdPageStartOffset()),sync={x:swX(a),toc:swToc(),fid:b.file.id};closeReader();openAudio(tw,sync)}
+// listening → reading
+function swRead(){const id=AU.id,tw=twinOf(id);if(!tw)return;const heard={id,t:audEl().currentTime||0,ch:AU.ch,dur:AU.dur};closeAudio();openReader(tw,heard)}
+// in the reader, once the book is loaded: the place that was being listened to
+function swPlace(h){const b=rdBook(),r=swPoints(swToc(),h.ch,h.dur,swHand(books.get(h.id),b.file.id));RD.heard={id:h.id,t:h.t};return rdFromOverall(swAcross(r.pts,h.t,1))}
+// (a few characters on, so a place matched to a sentence's first letter isn't rounded into the one before)
+function swShow(f){if(RD.cv||!RD.flow)return;const [a,z]=swSentence(RD.chText,Math.min(RD.chLen-1,Math.floor(f*RD.chLen)+3));rdGoOffset(a);
+ rdWrap(a,z-a,el=>{el.className='find'});const root=RD.flow;setTimeout(()=>root.querySelectorAll('mark.find').forEach(m=>{const p=m.parentNode;m.replaceWith(...m.childNodes);p.normalize()}),5000);
+ toast('This is about where you were. If it’s off, select the sentence you last heard and choose “I was here”.')}
+async function swMatch(aid,fid,x,t){const ab=books.get(aid);if(!ab||!canEdit)return;
+ try{await put(aid,clean({...ab,sync:{f:fid,p:swAdd(swHand(ab,fid),x,t)}}));toast('Matched. Switching near here will be closer from now on.')}catch(e){toast('Could not save. Please try again.')}}
+// in the player: go to the place that was being read, once the audiobook's length and chapters are known
+function swSeek(sync){const r=swPoints(sync.toc,AU.ch,AU.dur,swHand(audBook(),sync.fid)),t=Math.max(0,swAcross(r.pts,sync.x,0)-2);
+ AU.from=sync;audEl().currentTime=t;$('audMatch').hidden=!canEdit;
+ toast('This is about where you were. If it’s off, find the sentence and choose “Match to the page”.')}
+$('audRead').onclick=swRead;
+$('audMatch').onclick=()=>{const s=AU.from;if(!s)return;$('audMatch').hidden=true;swMatch(AU.id,s.fid,s.x,audEl().currentTime||0)};
+$('rdListen').onclick=()=>swListen();
+/* ---------- books kept on this phone or tablet ----------
+   A book's file is copied into this browser's own storage, so it opens with the computer off or far away.
+   The place you reach is sent when the computer can be reached again (see web/shim.js). Opening Storytime
+   itself without the computer needs its secure address (Use away from home): browsers only keep a page for
+   offline use from one of those. */
+const keptApi=window.__storytimeKept||null,KEPT_ON=!!keptApi,KEPT=new Map(),keptBusy=new Map();
+const keptReady=KEPT_ON?keptApi.list().then(l=>{for(const x of l)KEPT.set(x.id,x);if(l.length&&curView==='book')renderBookPage()}).catch(()=>{}):Promise.resolve();
+async function keptBlob(id){if(!KEPT_ON)return null;await keptReady;if(!KEPT.has(id))return null;const b=await keptApi.get(id).catch(()=>null);return b instanceof Blob?b:null}
+const keptMB=n=>n>=1073741824?(n/1073741824).toFixed(1)+' GB':Math.max(1,Math.round(n/1048576))+' MB';
+function keptBtn(f){const p=keptBusy.get(f.id);
+ return `<button type="button" data-keep id="bpKeep" aria-pressed="${KEPT.has(f.id)}">${p!=null?`Keeping… ${p}%`:KEPT.has(f.id)?'✓ On this device':'⤓ Keep on this device'}</button>`}
+async function keptToggle(id){const b=books.get(id),f=b&&b.file;if(!f||keptBusy.has(f.id))return;
+ if(KEPT.has(f.id)){await keptDrop(f.id);toast('Taken off this device. It’s still in your library.');renderBookPage();return}
+ keptBusy.set(f.id,0);renderBookPage();
+ try{
+  const r=await fetch('/_blob/'+f.id);if(!r.ok)throw new Error();
+  const size=Number(r.headers.get('Content-Length'))||f.size||0,type=r.headers.get('Content-Type')||'',rd=r.body.getReader(),parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;const p=size?Math.min(99,Math.floor(got/size*100)):0;
+   if(p!==keptBusy.get(f.id)){keptBusy.set(f.id,p);const el=$('bpKeep');if(el&&bookId()===id)el.textContent=`Keeping… ${p}%`}}
+  if(size&&got<size&&!r.headers.get('Content-Encoding'))throw new Error();
+  const rec={id:f.id,size:got,title:b.title,at:Date.now()};
+  await keptApi.put(rec,new Blob(parts,{type}));KEPT.set(f.id,rec);
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+  if(f.type==='pdf')rdLoadPdfLib().catch(()=>{});
+  toast(window.isSecureContext?`“${b.title}” is on this device now.`:`“${b.title}” is on this device now. Leave Storytime open before you go out, or open it from its away-from-home address to start it anywhere.`)
+ }catch(e){toast(e&&e.name==='QuotaExceededError'?'There isn’t enough space on this device for that book.':'That book couldn’t be copied here. Check the connection and try again.')}
+ keptBusy.delete(f.id);if(curView==='book')renderBookPage()}
+async function keptDrop(fid){KEPT.delete(fid);await keptApi.del(fid).catch(()=>{})}
+// More → Books on this device
+function keptDraw(){const by=new Map();for(const [id,b] of books)if(b.file)by.set(b.file.id,[id,b]);
+ const l=[...KEPT.values()].sort((a,b)=>b.at-a.at),n=l.reduce((a,x)=>a+x.size,0);
+ $('keptSum').textContent=l.length?`${l.length} book${l.length===1?'':'s'} · ${keptMB(n)}`:'None yet. Open a book’s page and choose “Keep on this device”.';
+ $('keptList').innerHTML=l.map(x=>{const b=by.get(x.id);return `<div class="kept"><span data-noi18n>${esc(b?b[1].title:x.title)}</span><small>${keptMB(x.size)}</small>${b?`<button type="button" class="sm" data-kopen="${esc(b[0])}">Open</button>`:'<span></span>'}<button type="button" class="sm" data-kdrop="${esc(x.id)}" aria-label="Take ${esc(x.title)} off this device">Remove</button></div>`}).join('')}
+$('keptMenu').hidden=!KEPT_ON;
+$('keptMenu').onclick=async()=>{$('moreMenu').open=false;await keptReady;keptDraw();$('keptDlg').classList.add('on');setTimeout(()=>$('keptClose').focus(),30)};
+$('keptClose').onclick=()=>$('keptDlg').classList.remove('on');
+$('keptDlg').addEventListener('click',async e=>{if(e.target===$('keptDlg'))return $('keptDlg').classList.remove('on');
+ const o=e.target.closest('[data-kopen]');if(o){$('keptDlg').classList.remove('on');openReader(o.dataset.kopen);return}
+ const d=e.target.closest('[data-kdrop]');if(d){await keptDrop(d.dataset.kdrop);keptDraw();$('keptClose').focus()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('keptDlg').classList.contains('on'))$('keptDlg').classList.remove('on')});
 /* ---------- back up / restore ---------- */
 const BLOB_RE=/^[\w-]{8,64}$/;
 async function makeBackup(withImg){
@@ -20235,7 +21131,7 @@ async function restoreBackup(text){
 }
 
 /* ---------- version ---------- */
-const APP_VERSION='2.5.3';
+const APP_VERSION='2.6.0';
 $('appVer').textContent=APP_VERSION;
 const REPO='mechplaysgames/Storytime';
 const PLATFORM=(()=>{const u=navigator.userAgent;
@@ -20313,11 +21209,13 @@ if(window.__STORYTIME_STANDALONE){
 
 // "What's new": shown once, the first time a newer version opens (not on a first install or in the demo),
 // and any time from More → What's new. Keep only the newest version's notes here; the CHANGELOG has the rest.
-const NEWS={v:'2.5.3',items:[
- 'Every book in the reader gets the same clean look: proper chapter titles, and one tidy ornament for every scene break.',
- 'Covers that aren’t book-shaped are shown whole, and Download covers can swap blurry covers for sharper ones.',
- 'Big comics open straight away, read page by page.',
- 'A new version stays in the More menu until it’s installed.'
+const NEWS={v:'2.6.0',items:[
+ 'Change a book’s status, rating and progress right on its page.',
+ 'Switch between an audiobook and its ebook, and carry on from about the same sentence.',
+ 'Keep books on your phone and read them with your computer off.',
+ 'A tidier Library on phones, and a shorter More menu.',
+ 'Descriptions have their own place, apart from your notes, and Years compares each year with the one before.',
+ 'Fixed: recolouring, removing or editing a highlight opened Search instead.'
 ]};
 function newsShow(){$('moreMenu').open=false;$('newsSubH').textContent='Storytime '+NEWS.v;
  $('newsList').innerHTML=NEWS.items.map(t=>`<li>${esc(t)}</li>`).join('');$('newsDlg').classList.add('on')}
@@ -20587,6 +21485,14 @@ function renderLooks(){const g=$('thGrid');if(!g||!$('themeDlg').classList.conta
   if(!m.contains(cur)){e.preventDefault();a.focus();return}
   if(e.shiftKey&&cur===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&cur===z){e.preventDefault();a.focus()}},true)}
 // keep the More menu on screen when the buttons sit at the left (a long tagline in some languages wraps them)
+// on a phone the menu is its four headings; tapping one opens it (an update that's ready shows either way)
+const MENU_PH=matchMedia('(max-width:760px)');
+function menuGroups(open){for(const h of $('moreMenu').querySelectorAll('.mgh')){const g=h.closest('.mgrp'),ph=MENU_PH.matches,on=!ph||h===open;
+ g.classList.toggle('shut',!on);if(ph){h.setAttribute('role','menuitem');h.tabIndex=0;h.setAttribute('aria-expanded',String(on))}else{h.removeAttribute('role');h.removeAttribute('tabindex');h.removeAttribute('aria-expanded')}}}
+MENU_PH.addEventListener('change',()=>menuGroups());menuGroups();
+$('moreMenu').addEventListener('click',e=>{const h=e.target.closest('.mgh');if(h&&MENU_PH.matches)menuGroups(h.getAttribute('aria-expanded')==='true'?null:h)});
+$('moreMenu').addEventListener('keydown',e=>{const h=e.target.closest('.mgh');if(h&&MENU_PH.matches&&(e.key==='Enter'||e.key===' ')){e.preventDefault();h.click()}});
+$('moreMenu').addEventListener('toggle',()=>{if($('moreMenu').open)menuGroups()});
 $('moreMenu').addEventListener('toggle',()=>{const m=$('moreMenu').querySelector('.menu');m.style.right='';
  if(!$('moreMenu').open||innerWidth<=760)return;const r=m.getBoundingClientRect();if(r.left<8)m.style.right=(r.left-8)+'px'});
 // language: "Automatic" follows the computer's language when Storytime has it

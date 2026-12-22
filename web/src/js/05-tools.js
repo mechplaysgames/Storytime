@@ -68,6 +68,7 @@ $('bulkTagRm').onclick=()=>{const t=cleanTags($('bulkTag').value).map(x=>x.toLow
 $('bulkLocSet').onclick=()=>{const l=$('bulkLoc').value.trim();bulkApply(b=>({...b,location:l}),n=>l?`Moved ${n} book${n===1?'':'s'} to “${l}”.`:`Cleared the shelf on ${n} book${n===1?'':'s'}.`)};
 $('bulkTag').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('bulkTagAdd').click()}});
 $('bulkLoc').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('bulkLocSet').click()}});
+$('bulkDesc').onclick=()=>bulkApply(b=>String(b.notes||'').trim()&&!b.desc?{...b,desc:b.notes,notes:''}:null,n=>`Moved the notes of ${n} book${n===1?'':'s'} to the description.`);
 $('bulkDel').onclick=async()=>{const ids=[...selIds].filter(id=>books.has(id));if(!ids.length)return;
  const olds=ids.map(id=>[id,books.get(id)]);let n=0;for(const [id] of olds){try{await drop(id);n++}catch(e){}if(col)await new Promise(r=>setTimeout(r,80))}
  selIds.clear();render();toast(`Removed ${n} book${n===1?'':'s'}.`,async()=>{for(const [id,b] of olds)await put(id,b)})};
@@ -89,7 +90,7 @@ const STATUS_RANK={read:7,reading:6,dnf:5,lent:4,tbr:3,unread:2,wishlist:1,inter
 const bookScore=b=>Object.values(b).filter(v=>v!==''&&v!=null&&!(Array.isArray(v)&&!v.length)).length+(b.thoughts||[]).length+(b.log||[]).length+(b.cover?3:0)+(b.file?5:0);
 function mergeBooks(a,b){
  const o={...a};
- for(const k of ['title','author','isbn','year','pages','pagesEst','publisher','genre','series','seriesN','location','format','lentTo','lentDue','cover','file','mins','rating','pos','queue','notes'])if((o[k]==null||o[k]==='')&&b[k]!=null&&b[k]!=='')o[k]=b[k];
+ for(const k of ['title','author','isbn','year','pages','pagesEst','publisher','genre','series','seriesN','location','format','lentTo','lentDue','cover','file','mins','rating','pos','queue','notes','desc'])if((o[k]==null||o[k]==='')&&b[k]!=null&&b[k]!=='')o[k]=b[k];
  if((STATUS_RANK[b.status]??0)>(STATUS_RANK[a.status]??0)){o.status=b.status;if(b.mode===a.mode||!a.progress){o.mode=b.mode;o.progress=b.progress}}
  if(a.mode===b.mode)o.progress=Math.max(a.progress||0,b.progress||0);
  if(a.notes&&b.notes&&a.notes.trim()!==b.notes.trim())o.notes=a.notes+'\n\n'+b.notes;

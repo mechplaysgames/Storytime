@@ -38,14 +38,30 @@ jobs:
         continue-on-error: true   # the website still goes up if this part fails
         env:
           GH_TOKEN: ${{ github.token }}
+          FLATPAK_GPG_KEY: ${{ secrets.FLATPAK_GPG_KEY }}   # made by tools/flatpak_key.sh; without it the repository is unsigned
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq flatpak ostree >/dev/null
           if gh release download --repo "$GITHUB_REPOSITORY" --pattern Storytime-x86_64.flatpak --dir "$RUNNER_TEMP"; then
             ostree init --mode=archive-z2 --repo=_site/flatpak/repo
-            flatpak build-import-bundle _site/flatpak/repo "$RUNNER_TEMP/Storytime-x86_64.flatpak"
-            flatpak build-update-repo --title=Storytime --prune _site/flatpak/repo
+            sign=""; pub=""
+            if [ -n "$FLATPAK_GPG_KEY" ]; then
+              export GNUPGHOME="$RUNNER_TEMP/gnupg"; mkdir -m 700 -p "$GNUPGHOME"
+              printf '%s\n' "$FLATPAK_GPG_KEY" | gpg --batch --quiet --import
+              key=$(gpg --batch --list-secret-keys --with-colons | awk -F: '$1=="fpr"{print $10; exit}')
+              gpg --batch --export "$key" > "$RUNNER_TEMP/storytime.gpg"
+              # the key people's computers check against must be the one in the repository
+              cmp "$RUNNER_TEMP/storytime.gpg" flatpak/storytime.gpg || { echo "::error::FLATPAK_GPG_KEY doesn't match flatpak/storytime.gpg"; exit 1; }
+              sign="--gpg-sign=$key --gpg-homedir=$GNUPGHOME"; pub=$(base64 -w0 flatpak/storytime.gpg)
+            elif [ -f flatpak/storytime.gpg ]; then
+              echo "::error::flatpak/storytime.gpg is here but the FLATPAK_GPG_KEY secret isn't, so updates can't be signed"; exit 1
+            fi
+            flatpak build-import-bundle $sign _site/flatpak/repo "$RUNNER_TEMP/Storytime-x86_64.flatpak"
+            flatpak build-update-repo $sign --title=Storytime --prune _site/flatpak/repo
             # check it works the way people will use it
-            flatpak --user remote-add --no-gpg-verify check "file://$PWD/_site/flatpak/repo"
+            repofile() { printf '[Flatpak Repo]\nTitle=Storytime\nUrl=%s\nHomepage=https://mechplaysgames.github.io/Storytime/\n' "$1"; [ -z "$pub" ] || echo "GPGKey=$pub"; }
+            repofile https://mechplaysgames.github.io/Storytime/flatpak/repo/ > _site/flatpak/storytime.flatpakrepo
+            repofile "file://$PWD/_site/flatpak/repo" > "$RUNNER_TEMP/check.flatpakrepo"
+            flatpak --user remote-add check "$RUNNER_TEMP/check.flatpakrepo"
             flatpak --user remote-ls check | grep io.github.mechplaysgames.Storytime
           else
             echo "::warning::No release has a .flatpak yet, so the site has no Flatpak repository this time."

@@ -117,7 +117,7 @@ const cdbSrcName=(s,x)=>s==='cv'?'Comic Vine':s==='manga'?(x&&x.srcName||'AniLis
 // what the form gets from a match
 function cdbFields(d){
  return {title:comicTitle({series:d.series,number:d.number,title:d.title}),series:d.series,seriesN:d.number!=null&&/^\d+(\.\d+)?$/.test(d.number)?+d.number:null,
-  author:d.writers.join(', '),publisher:d.publisher,year:d.year,pages:d.pages||null,notes:d.summary,genre:d.genre||''}}
+  author:d.writers.join(', '),publisher:d.publisher,year:d.year,pages:d.pages||null,desc:d.summary,genre:d.genre||''}}
 
 /* ---- new comics: filled in on their own when the match is clear ---- */
 const cdbQueue=[];let cdbRunning=false,cdbPause=0,cdbTimer=0;
@@ -141,7 +141,7 @@ async function cdbRun(){
   const cur=books.get(id);if(!cur)continue;
   const f=cdbFields(d),nb={...cur};
   for(const k of ['author','publisher','year','pages','genre'])if(f[k]&&!nb[k])nb[k]=f[k];
-  if(f.notes&&!String(nb.notes||'').replace(SER_NOTE,'').trim())nb.notes=f.notes;
+  if(f.desc&&!nb.desc)nb.desc=f.desc;
   if(d.title&&normT(cur.title)===normT(comicTitle({series:cur.series,number:cur.seriesN!=null?String(cur.seriesN):null})))nb.title=f.title;
   if(!nb.cover&&assets&&d.image){try{const bl=await cdbImage(d.image);if(bl){nb.cover=(await assets.upload(await toCoverBlob(bl),{type:'image/jpeg'})).id}}catch(e){}}
   try{await put(id,clean(nb));n++;t=nb.title}catch(e){break}
@@ -169,7 +169,7 @@ async function cdbUse(i){
  $('cdbMsg').textContent='Getting the details…';
  try{const d=await cdbDetails(x),f=cdbFields(d);let n=0;
   for(const k of ['title','series','seriesN','author','publisher','year','pages','genre']){const v=f[k];if(v==null||v==='')continue;$(k).value=String(v);n++}
-  if(f.notes&&!$('notes').value.replace(SER_NOTE,'').trim()){$('notes').value=f.notes;n++}
+  if(f.desc&&!$('desc').value.trim()){$('desc').value=f.desc;n++}
   if(!$('format').value||$('format').value==='E-book')$('format').value='Comic';
   syncProg();
   if(d.image){const b=await cdbImage(d.image).catch(()=>null);if(b){await uploadCover(b,$('cvMsg'));n++}}

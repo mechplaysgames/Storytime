@@ -66,8 +66,11 @@ async function uploadBookFile(f){
 }
 // the stored bytes, unpacked if they were stored as base64 text
 async function bookFileBytes(file){
- const r=await fetch('/_blob/'+file.id);if(!r.ok)throw new Error('The book file couldn’t be loaded.');
- const buf=await r.arrayBuffer(),head=new TextDecoder().decode(new Uint8Array(buf,0,Math.min(buf.byteLength,EPUB_TAG.length)));
+ const kept=await keptBlob(file.id);let buf;
+ if(kept)buf=await kept.arrayBuffer();
+ else{let r;try{r=await fetch('/_blob/'+file.id)}catch(e){if(KEPT_ON)throw new Error('Your computer can’t be reached, and this book isn’t kept on this device.');throw e}
+  if(!r.ok)throw new Error('The book file couldn’t be loaded.');buf=await r.arrayBuffer()}
+ const head=new TextDecoder().decode(new Uint8Array(buf,0,Math.min(buf.byteLength,EPUB_TAG.length)));
  if(head!==EPUB_TAG)return buf;
  const bin=atob(new TextDecoder().decode(new Uint8Array(buf,EPUB_TAG.length)).replace(/\s+/g,''));const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer;
 }
@@ -324,17 +327,17 @@ const RD={open:false,id:null,doc:null,s:0,page:0,pages:1,f:0,host:null,root:null
  turnedAt:0,saveT:0,lastSaved:null,chrome:true,speaking:false,speakQ:[],busy:false,panel:''};
 function rdEl(){return $('reader')}
 function rdBook(){return RD.id&&books.get(RD.id)}
-async function openReader(id){
+async function openReader(id,heard){
  const b=books.get(id);if(!b||!b.file){toast('Attach an EPUB, PDF, comic or text file to this book to read it here.');return}
  if(b.file.type==='audio'){openAudio(id);return}
- rdLoadFonts();if(RS.font==='dyslexic')rdLoadOD();RD.id=id;RD.open=true;RD.panel='';RD.actMs=0;RD.sess=null;RD.tickAt=Date.now();RD.lastAct=Date.now();RD.auto=false;$('rdAuto').hidden=true;$('rdKeys').hidden=true;rdWake();
+ rdLoadFonts();if(RS.font==='dyslexic')rdLoadOD();RD.id=id;RD.heard=null;$('rdListen').hidden=!twinOf(id);RD.open=true;RD.panel='';RD.actMs=0;RD.sess=null;RD.tickAt=Date.now();RD.lastAct=Date.now();RD.auto=false;$('rdAuto').hidden=true;$('rdKeys').hidden=true;rdWake();
  rdEl().hidden=false;document.body.classList.add('reading');
  $('rdTitle').textContent=b.title;$('rdSub').textContent=b.author||'';
  $('rdStage').innerHTML='<div class="rdload">Opening the book…</div>';rdApplyTheme();rdShowChrome(true);
  try{
   // a big comic is read page by page from the file, not loaded whole first
   let buf=null;
-  if(b.file.type==='cbz'&&Math.max(b.file.size||0,b.file.alt||0)>(window.__cbzPieces||CBZ_PIECES))try{buf=await openZipFile(await rangeOpen('/_blob/'+b.file.id))}catch(e){buf=null}
+  if(b.file.type==='cbz'&&Math.max(b.file.size||0,b.file.alt||0)>(window.__cbzPieces||CBZ_PIECES))try{buf=await openZipFile(await keptBlob(b.file.id)||await rangeOpen('/_blob/'+b.file.id))}catch(e){buf=null}
   if(!buf)buf=await bookFileBytes(b.file);
   if(RD.doc&&RD.doc.close)RD.doc.close();cvClose();
   RD.doc=b.file.type==='epub'?await epubBook(buf):b.file.type==='cbz'?await cbzBook(buf):b.file.type==='pdf'?await pdfBook(buf):txtBook(buf);
@@ -350,7 +353,8 @@ async function openReader(id){
  let s=0,f=0;const p=cleanPos(b.pos);
  if(p&&p.s<RD.doc.spine.length){s=p.s;f=p.f}
  else if(pct(b)>0&&pct(b)<100){[s,f]=rdFromOverall(pct(b)/100)}
- await rdLoadChapter(s,{f});
+ if(heard)[s,f]=swPlace(heard);
+ await rdLoadChapter(s,{f});if(heard)swShow(f);
  RD.lastSaved=JSON.stringify({s:RD.s,f:Math.round(RD.f*1e4)/1e4});RD.offerKey='';RD.p0=Math.round(rdOverall()*1000)/10;
  setTimeout(()=>$('rdStage').focus(),50);
 }
@@ -660,7 +664,7 @@ function rdPop(html,rect){const pop=$('rdPop');pop.innerHTML=html;pop.hidden=fal
 const rdHidePop=()=>{$('rdPop').hidden=true;$('rdPop').innerHTML=''};
 function rdSelMenu(){const s=rdSelOffsets();if(!s){return}
  RD.sel=s;rdPop(`<div class="rdsw" role="group" aria-label="Highlight colour">${Object.entries(HL_COLORS).map(([k,[,,lab]])=>`<button type="button" class="sw ${k}" data-hlc="${k}" aria-label="${lab}" title="${lab}"></button>`).join('')}</div>
-  ${canEdit?`<button type="button" data-hlnote>Note</button><button type="button" data-thought>Add thought</button>`:''}${rdLookable(s.q)?'<button type="button" data-define>Define</button>':''}<button type="button" data-copy>Copy</button><button type="button" data-look>Search</button>`,s.rect)}
+  ${canEdit?`<button type="button" data-hlnote>Note</button><button type="button" data-thought>Add thought</button>`:''}${rdLookable(s.q)?'<button type="button" data-define>Define</button>':''}<button type="button" data-copy>Copy</button><button type="button" data-look>Search</button>${!RD.cv&&twinOf(RD.id)?'<button type="button" data-swlisten>🎧 Listen from here</button>':''}${RD.heard&&canEdit&&!RD.cv?'<button type="button" data-swhere>I was here</button>':''}`,s.rect)}
 async function rdAddHl(c,note){const b=rdBook(),s=RD.sel;if(!b||!s||!canEdit)return null;const pg=s.pg;
  // in a PDF a highlight belongs to a page: s is its group of pages (as places are saved), pg the page
  const h=pg!=null?{id:newId(),s:Math.floor(pg/PIC_GROUP),pg,o:s.o,l:s.l,q:s.q.slice(0,5000),c,n:note||'',p:Math.round((pg+.5)/RD.doc.pageCount*1000)/10,at:new Date().toISOString()}
@@ -683,7 +687,9 @@ $('rdPop').addEventListener('click',async e=>{
  if(t.closest('[data-define]')){const q=RD.sel.q,rect=RD.sel.rect;rdGetSel().removeAllRanges();rdDefine(q,rect);return}
  const dw=t.closest('[data-defword]');if(dw){rdDefine(dw.dataset.defword,$('rdPop').getBoundingClientRect());return}
  if(t.closest('[data-copy]')){try{await navigator.clipboard.writeText(RD.sel.q);toast('Copied.')}catch(e){}rdHidePop();return}
- if(t.closest('[data-look]')){const q=RD.sel.q.trim().slice(0,80);rdHidePop();RD.panel='';rdOpenPanel('search');setTimeout(()=>{$('rdFind').value=q;rdSearch(q)},40);return}
+ if(t.closest('button[data-look]')){const q=RD.sel.q.trim().slice(0,80);rdHidePop();RD.panel='';rdOpenPanel('search');setTimeout(()=>{$('rdFind').value=q;rdSearch(q)},40);return}
+ if(t.closest('[data-swlisten]')){const o=RD.sel.o;rdHidePop();swListen(o);return}
+ if(t.closest('[data-swhere]')){const h=RD.heard,x=swX(RD.sel.o);rdHidePop();rdGetSel().removeAllRanges();RD.heard=null;await swMatch(h.id,rdBook().file.id,x,h.t);return}
  // an existing highlight
  const hc=t.closest('[data-hlset]');if(hc){const b=rdBook(),id=RD.hlOpen;await put(RD.id,clean({...b,hl:(b.hl||[]).map(h=>h.id===id?{...h,c:hc.dataset.hlset}:h)}));rdUnwrapHl(id);rdPaintHighlights();rdHidePop();return}
  if(t.closest('[data-hldel]')){const b=rdBook(),id=RD.hlOpen;await put(RD.id,clean({...b,hl:(b.hl||[]).filter(h=>h.id!==id)}));rdUnwrapHl(id);rdHidePop();return}

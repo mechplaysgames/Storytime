@@ -15,7 +15,7 @@ $('bm').setAttribute('href','javascript:'+BM);
 $('bm').addEventListener('click',e=>{e.preventDefault();$('webState').textContent='Drag the button to your bookmarks bar, then click it on a book’s page.'});
 $('bmCopy').onclick=async()=>{try{await navigator.clipboard.writeText('javascript:'+BM);$('webState').textContent='Bookmarklet code copied.'}catch(e){$('webText').value='javascript:'+BM;$('webText').select();$('webState').textContent='Select and copy the code in the box.'}};
 
-const LABEL={title:'Title',author:'Author',isbn:'ISBN',year:'Year',pages:'Pages',publisher:'Publisher',genre:'Genre',notes:'Description'};
+const LABEL={title:'Title',author:'Author',isbn:'ISBN',year:'Year',pages:'Pages',publisher:'Publisher',genre:'Genre',desc:'Description'};
 let pastedHTML='',found=null;
 $('webText').addEventListener('paste',e=>{pastedHTML=e.clipboardData?.getData('text/html')||''});
 $('webText').addEventListener('input',()=>{if(!$('webText').value)pastedHTML=''});
@@ -42,7 +42,7 @@ function fromLD(blocks){
  const ex=nodes.find(n=>n!==b&&/Book/.test(typ(n))&&(n.isbn||n.numberOfPages))||{};
  return {title:b.name||b.headline,author:nameOf(b.author||b.creator),isbn:isbnOK(b.isbn||ex.isbn||b.gtin13||b.gtin)||'',
   pages:b.numberOfPages||ex.numberOfPages,year:yearOf(b.datePublished||ex.datePublished||b.copyrightYear),
-  publisher:nameOf(b.publisher||ex.publisher),genre:nameOf([].concat(b.genre||[])[0]||''),notes:strip(b.description).slice(0,600)};
+  publisher:nameOf(b.publisher||ex.publisher),genre:nameOf([].concat(b.genre||[])[0]||''),desc:strip(b.description).slice(0,4000)};
 }
 // 2. meta tags (Open Graph book:*, Google Books, Open Library)
 function fromMeta(m){
@@ -51,7 +51,7 @@ function fromMeta(m){
  return {title:g('og:title','twitter:title','citation_title','dc.title'),author:/^https?:/.test(author)?'':author,
   isbn:isbnOK(g('books:isbn','book:isbn','isbn','citation_isbn'))||'',pages:g('books:page_count','book:page_count'),
   year:yearOf(g('book:release_date','books:release_date','citation_publication_date','dc.date')),publisher:g('citation_publisher','dc.publisher'),
-  notes:strip(g('og:description','description','twitter:description')).slice(0,600)};
+  desc:strip(g('og:description','description','twitter:description')).slice(0,4000)};
 }
 // 3. visible page text (Amazon product details, anything else)
 function fromText(t){
@@ -103,7 +103,7 @@ async function readWeb(){
    `Answer with JSON only: {"title":string,"author":string,"isbn":string,"year":number,"pages":number,"publisher":string,"genre":string (one or two words),"description":string (max 400 chars)}. Use "" or 0 when the page doesn't say.`;
   try{let r;if(typeof s.json==='function')r=await s.json(prompt,{modelTier:'quick'});
    else{const t=(await s(prompt,{modelTier:'quick'})).text;r=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}
-   if(r){r.notes=r.description;if(r.isbn)r.isbn=isbnOK(r.isbn)||'';
+   if(r){r.desc=r.description;if(r.isbn)r.isbn=isbnOK(r.isbn)||'';
     for(const k in LABEL){const v=r[k];if(v&&String(v)!=='0'&&!out[k]){out[k]=String(v).trim().slice(0,600);from[k]='Claude'}}}
   }catch(e){if(e&&e.code==='rate_limited')$('webState').textContent='Claude is busy; showing what the page itself gave.'}
  }
@@ -115,7 +115,7 @@ async function readWeb(){
  const covRow=out.cover?`<tr><td>Cover</td><td><img src="${out.cover}" alt="" style="height:96px;border-radius:3px;display:block">${editCover&&!over?'<div class="hint">Keeping your current cover</div>':''}</td><td class="src">page image</td></tr>`
   :grab.coverMissed?'<tr><td>Cover</td><td class="hint">This site wouldn’t share its cover image. Save the picture and use “Add cover image”.</td><td></td></tr>':'';
  $('webOut').innerHTML='<table>'+covRow+keys.map(k=>{const cur=$(k).value.trim(),keep=cur&&!over&&cur!==out[k];
-  return `<tr><td>${LABEL[k]}</td><td class="${keep?'keep':''}">${esc(k==='notes'?out[k].slice(0,220)+(out[k].length>220?'…':''):out[k])}${keep?`<div class="hint" style="text-decoration:none">Keeping yours: ${esc(cur.slice(0,80))}</div>`:''}</td><td class="src">${esc(from[k])}</td></tr>`}).join('')+'</table>';
+  return `<tr><td>${LABEL[k]}</td><td class="${keep?'keep':''}">${esc(k==='desc'?out[k].slice(0,220)+(out[k].length>220?'…':''):out[k])}${keep?`<div class="hint" style="text-decoration:none">Keeping yours: ${esc(cur.slice(0,80))}</div>`:''}</td><td class="src">${esc(from[k])}</td></tr>`}).join('')+'</table>';
  $('webOut').hidden=false;$('webUse').hidden=false;
  $('webState').textContent=`Found ${keys.length} detail${keys.length>1?'s':''}${src?' on '+src:''}. Check them, then use them.`;
 }
@@ -332,7 +332,7 @@ async function readCbz(buf){
    out.comic={series:ser,number:no?String(no).replace(/^0+(?=\d)/,''):null,volume:+g('Volume')||null,title:g('Title'),year:+g('Year')||null};
    // the page the tagger marked as the front cover
    const fc=byLocal(x,'Page').find(e=>/frontcover/i.test(e.getAttribute('Type')||''));if(fc&&pages[+fc.getAttribute('Image')])out.coverPage=pages[+fc.getAttribute('Image')];
-   out.author=g('Writer');out.publisher=g('Publisher');out.year=g('Year');out.genre=g('Genre').split(',')[0].trim();out.notes=g('Summary').slice(0,2000);
+   out.author=g('Writer');out.publisher=g('Publisher');out.year=g('Year');out.genre=g('Genre').split(',')[0].trim();out.desc=g('Summary').slice(0,2000);
    if(Number(g('PageCount'))>0)out.pages=Number(g('PageCount'));if(/^yes/i.test(g('Manga')))out.manga=true}catch(e){}}
  // otherwise the first page, unless it's a small credits or scanner page in front of the real cover
  let cp=out.coverPage;
@@ -357,7 +357,7 @@ async function readEpub(buf){
  out.publisher=dc('publisher')[0]||'';
  out.year=yearOf(dc('date')[0]||'')||yearOf((refines.find(m=>m.getAttribute('property')==='dcterms:modified')||{}).textContent)||null;
  out.isbn=dc('identifier').map(t=>isbnOK(t.replace(/^urn:isbn:/i,'')||'')).find(Boolean)||'';
- out.notes=strip(dc('description')[0]||'').slice(0,600);
+ out.desc=strip(dc('description')[0]||'').slice(0,4000);
  out.genre=genreFrom(dc('subject'));
  const ser=refines.find(m=>m.getAttribute('name')==='calibre:series'),si=refines.find(m=>m.getAttribute('name')==='calibre:series_index');
  if(ser){out.series=ser.getAttribute('content')+(si?' #'+(+si.getAttribute('content')||si.getAttribute('content')):'')}
@@ -386,14 +386,14 @@ function readPdf(buf){
  const out={kind:'PDF'},info=k=>{const m=txt.match(new RegExp('/'+k+'\\s*(\\((?:\\\\.|[^\\\\)])*\\)|<[0-9A-Fa-f\\s]+>)'));return m?pdfStr(m[1]):''};
  const xmp=(txt.match(/<x:xmpmeta[\s\S]*?<\/x:xmpmeta>/)||[''])[0],xv=tag=>{const m=xmp.match(new RegExp('<'+tag+'[^>]*>[\\s\\S]*?<rdf:li[^>]*>([\\s\\S]*?)</rdf:li>'));return m?strip(m[1]):''};
  out.title=xv('dc:title')||info('Title');out.author=xv('dc:creator')||info('Author');
- out.publisher=xv('dc:publisher');out.notes=(xv('dc:description')||info('Subject')).slice(0,600);
+ out.publisher=xv('dc:publisher');out.desc=(xv('dc:description')||info('Subject')).slice(0,4000);
  out.year=yearOf((xmp.match(/<(?:xmp:CreateDate|dc:date)[^>]*>([^<]+)/)||[])[1]||info('CreationDate'))||null;
  let pages=0;for(const m of txt.matchAll(/<<((?:(?!<<|>>)[\s\S])*?\/Type\s*\/Pages\b(?:(?!<<|>>)[\s\S])*?)>>/g)){const c=m[1].match(/\/Count\s+(\d+)/);if(c)pages=Math.max(pages,+c[1])}
  if(pages)out.pages=pages;
  const isb=[...txt.matchAll(/ISBN[-\s]?(?:1[03])?\s*:?\s*([\dXx][\d\-\s]{8,16}[\dXx])/gi)].map(x=>isbnOK(x[1])).find(Boolean);if(isb)out.isbn=isb;
  // generic producer names are not titles
  const junk=/^(untitled|unknown|anonymous|unspecified|none|null|author|microsoft word.*|document\d*|\s*)$/i;
- for(const k of ['title','author','notes','publisher'])if(junk.test(out[k]||''))out[k]='';
+ for(const k of ['title','author','desc','publisher'])if(junk.test(out[k]||''))out[k]='';
  return out;
 }
 // Kindle MOBI / AZW / AZW3: PalmDB + EXTH records
@@ -406,7 +406,7 @@ function readMobi(buf){
  const ex={};if(flags&0x40){let p=r0+16+hl;if(td.decode(u.subarray(p,p+4))==='EXTH'){const cnt=dv.getUint32(p+8);p+=12;
   for(let i=0;i<cnt&&p+8<=u.length;i++){const t=dv.getUint32(p),l=dv.getUint32(p+4);const d=u.subarray(p+8,p+l);(ex[t]=ex[t]||[]).push(d);p+=l}}}
  const s=t=>ex[t]?ex[t].map(d=>td.decode(d).trim()).filter(Boolean):[];
- out.title=s(503)[0]||out.title;out.author=s(100).join(', ');out.publisher=s(101)[0]||'';out.notes=strip(s(103)[0]||'').slice(0,600);
+ out.title=s(503)[0]||out.title;out.author=s(100).join(', ');out.publisher=s(101)[0]||'';out.desc=strip(s(103)[0]||'').slice(0,4000);
  out.isbn=s(104).map(isbnOK).find(Boolean)||'';out.year=yearOf(s(106)[0]||'')||null;out.genre=genreFrom(s(105));
  const cov=ex[201]&&ex[201][0]&&ex[201][0].length>=4?new DataView(ex[201][0].buffer,ex[201][0].byteOffset,4).getUint32(0):null;
  if(cov!=null&&firstImg!==0xFFFFFFFF&&firstImg+cov<n){const a=rec(firstImg+cov),b=firstImg+cov+1<n?rec(firstImg+cov+1):u.length,img=u.subarray(a,b);
@@ -445,13 +445,13 @@ async function readEbook(file){
   if(m.manga||/(^|\/)manga(\/|$)/i.test(relPath(file)))m.tags=['manga'];
  }
  const fn=fromFilename(stripName(file.name.replace(/\.[a-z0-9]+$/i,''))+(file.name.match(/\.[a-z0-9]+$/i)||[''])[0]);
- for(const k of ['title','author','publisher','notes','series','description'])if(typeof m[k]==='string')m[k]=stripName(m[k]);
+ for(const k of ['title','author','publisher','notes','desc','series','description'])if(typeof m[k]==='string')m[k]=stripName(m[k]);
  if(!m.title){m.title=fn.title;m.titleFromName=true}if(!m.author&&fn.author&&m.titleFromName)m.author=fn.author;
  m.title=strip(m.title).slice(0,300);m.author=strip(m.author).replace(/\s*;\s*/g,', ').slice(0,200);
  if(m.series&&!m.notes)m.notes='Series: '+m.series;else if(m.series)m.notes='Series: '+m.series+'\n'+m.notes;
  return m;
 }
-const EB_FIELDS=['title','author','isbn','year','pages','publisher','genre','notes','narrator'];
+const EB_FIELDS=['title','author','isbn','year','pages','publisher','genre','desc','notes','narrator'];
 // one file into the open book form: fills empty fields (all fields for a brand-new book)
 async function ebookIntoForm(file){
  $('webMsg').textContent='Reading '+file.name+'…';

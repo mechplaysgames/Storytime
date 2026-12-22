@@ -59,7 +59,7 @@ async function restoreBackup(text){
 }
 
 /* ---------- version ---------- */
-const APP_VERSION='2.5.3';
+const APP_VERSION='2.6.0';
 $('appVer').textContent=APP_VERSION;
 const REPO='mechplaysgames/Storytime';
 const PLATFORM=(()=>{const u=navigator.userAgent;
@@ -137,11 +137,13 @@ if(window.__STORYTIME_STANDALONE){
 
 // "What's new": shown once, the first time a newer version opens (not on a first install or in the demo),
 // and any time from More → What's new. Keep only the newest version's notes here; the CHANGELOG has the rest.
-const NEWS={v:'2.5.3',items:[
- 'Every book in the reader gets the same clean look: proper chapter titles, and one tidy ornament for every scene break.',
- 'Covers that aren’t book-shaped are shown whole, and Download covers can swap blurry covers for sharper ones.',
- 'Big comics open straight away, read page by page.',
- 'A new version stays in the More menu until it’s installed.'
+const NEWS={v:'2.6.0',items:[
+ 'Change a book’s status, rating and progress right on its page.',
+ 'Switch between an audiobook and its ebook, and carry on from about the same sentence.',
+ 'Keep books on your phone and read them with your computer off.',
+ 'A tidier Library on phones, and a shorter More menu.',
+ 'Descriptions have their own place, apart from your notes, and Years compares each year with the one before.',
+ 'Fixed: recolouring, removing or editing a highlight opened Search instead.'
 ]};
 function newsShow(){$('moreMenu').open=false;$('newsSubH').textContent='Storytime '+NEWS.v;
  $('newsList').innerHTML=NEWS.items.map(t=>`<li>${esc(t)}</li>`).join('');$('newsDlg').classList.add('on')}
@@ -411,6 +413,14 @@ function renderLooks(){const g=$('thGrid');if(!g||!$('themeDlg').classList.conta
   if(!m.contains(cur)){e.preventDefault();a.focus();return}
   if(e.shiftKey&&cur===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&cur===z){e.preventDefault();a.focus()}},true)}
 // keep the More menu on screen when the buttons sit at the left (a long tagline in some languages wraps them)
+// on a phone the menu is its four headings; tapping one opens it (an update that's ready shows either way)
+const MENU_PH=matchMedia('(max-width:760px)');
+function menuGroups(open){for(const h of $('moreMenu').querySelectorAll('.mgh')){const g=h.closest('.mgrp'),ph=MENU_PH.matches,on=!ph||h===open;
+ g.classList.toggle('shut',!on);if(ph){h.setAttribute('role','menuitem');h.tabIndex=0;h.setAttribute('aria-expanded',String(on))}else{h.removeAttribute('role');h.removeAttribute('tabindex');h.removeAttribute('aria-expanded')}}}
+MENU_PH.addEventListener('change',()=>menuGroups());menuGroups();
+$('moreMenu').addEventListener('click',e=>{const h=e.target.closest('.mgh');if(h&&MENU_PH.matches)menuGroups(h.getAttribute('aria-expanded')==='true'?null:h)});
+$('moreMenu').addEventListener('keydown',e=>{const h=e.target.closest('.mgh');if(h&&MENU_PH.matches&&(e.key==='Enter'||e.key===' ')){e.preventDefault();h.click()}});
+$('moreMenu').addEventListener('toggle',()=>{if($('moreMenu').open)menuGroups()});
 $('moreMenu').addEventListener('toggle',()=>{const m=$('moreMenu').querySelector('.menu');m.style.right='';
  if(!$('moreMenu').open||innerWidth<=760)return;const r=m.getBoundingClientRect();if(r.left<8)m.style.right=(r.left-8)+'px'});
 // language: "Automatic" follows the computer's language when Storytime has it

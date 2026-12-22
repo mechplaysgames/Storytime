@@ -92,7 +92,15 @@ function libPanels(){
  document.querySelector('main.bookspg').classList.toggle('offpage',!on||t==='tbr'||t==='interested'||t==='series'||rd);
 }
 const NAV_GROUPS=[['navDiscG','gsubDisc',['rec','discover','new']],['navStatsG','gsubStats',['cal','years','top','authors','publishers']]],navLast={};
+// each page you go to remembers the one you came from (kept with the browser's own history, so it's still right
+// after Back, Forward or a reload); true when it's a page newly gone to, not one gone back to
+let lastHash=null;
+function trail(){
+ const st=history.state,fresh=!(st&&st.stFrom!==undefined),first=lastHash===null;
+ if(fresh)try{history.replaceState({...(st||{}),stFrom:lastHash},'')}catch(e){}
+ lastHash=location.hash||'#library';return fresh&&!first}
 function route(){
+ const fresh=trail(),was0=curView;
  const h=location.hash,t=h.slice(1),hk=HASH_KIND[t];
  // Books, Comics and Audiobooks: the Library page for that kind
  const kindMoved=hk?setKind(hk):t==='library'?setKind('book'):false;
@@ -105,7 +113,7 @@ function route(){
  libPanels();
  document.querySelectorAll('.calpg').forEach(el=>el.classList.toggle('offpage',view!=='cal'));
  // a book's own page
- {const was=!$('bookPage').hidden;$('bookPage').hidden=view!=='book';if(view==='book'){if(!was){bookTitle=document.title;scrollTo({top:0})}renderBookPage()}else if(was&&bookTitle){document.title=bookTitle;bookTitle=''}}
+ {const was=!$('bookPage').hidden;$('bookPage').hidden=view!=='book';if(view==='book'){if(!was)bookTitle=document.title;renderBookPage()}else if(was&&bookTitle){document.title=bookTitle;bookTitle=''}}
  if(view==='cal')renderCal();
  $('topPage').hidden=view!=='top';$('discPage').hidden=view!=='discover';$('newPage').hidden=view!=='new';if(view==='new')renderNew();$('recPage').hidden=view!=='rec';if(view==='rec')renderRecs();if(view==='discover')renderDiscover();$('yrPage').hidden=view!=='years';if(view==='years')renderYears();$('entPage').hidden=view!=='authors'&&view!=='publishers';
  $('navLib').setAttribute('href',!kindOn&&libTab&&libTab!=='library'?'#'+libTab:'#library');
@@ -117,6 +125,8 @@ function route(){
   if(on){navLast[g]=h;$(g).setAttribute('href',h)}}
  if(view==='top')renderTop();
  if(view==='authors'||view==='publishers'){if(entKind!==view){entKind=view;$('entQ').value='';$('entShow').value=''}renderEnt()}
+ // a page you go to starts at its top; one you go back to stays where the browser puts it
+ if(fresh&&(view!==was0||view==='book'))scrollTo({top:0});
 }
 addEventListener('hashchange',route);
 
@@ -140,9 +150,11 @@ function renderKinds(){const n=kindCounts();
  const several=Object.values(n).filter(Boolean).length>1;kindOn=several;
  $('navComics').hidden=!several||!n.comic;$('navAudio').hidden=!several||!n.audio;$('navLib').querySelector('.nl').textContent=several?'Books':'Library';
  // the place you were in has nothing left (its last comic was deleted, say): back to the books
- if(several&&!n[libKind]&&booted){setKind(n.book?'book':n.comic?'comic':'audio');if(curView==='books'&&location.hash!==KIND_HASH[libKind]&&(HASH_KIND[location.hash.slice(1)]||location.hash==='#library'))history.replaceState(null,'',KIND_HASH[libKind])}
- const cur=curView==='books';$('navLib').setAttribute('aria-current',cur&&(!several||libKind==='book')?'page':'false');
- $('navComics').setAttribute('aria-current',cur&&several&&libKind==='comic'?'page':'false');$('navAudio').setAttribute('aria-current',cur&&several&&libKind==='audio'?'page':'false')}
+ if(several&&!n[libKind]&&booted){setKind(n.book?'book':n.comic?'comic':'audio');if(curView==='books'&&location.hash!==KIND_HASH[libKind]&&(HASH_KIND[location.hash.slice(1)]||location.hash==='#library'))history.replaceState(history.state,'',KIND_HASH[libKind])}
+ // (a book's own page belongs to the place its kind of book lives)
+ const onBook=curView==='book',bk=onBook&&books.get(bookId()),at=bk?bookKind(bk):libKind;
+ const cur=curView==='books'||onBook;$('navLib').setAttribute('aria-current',cur&&(!several||at==='book')?'page':'false');
+ $('navComics').setAttribute('aria-current',cur&&several&&at==='comic'?'page':'false');$('navAudio').setAttribute('aria-current',cur&&several&&at==='audio'?'page':'false')}
 let tabsShown=null;
 function renderTabs(){
  renderKinds();
@@ -268,7 +280,7 @@ function parseQuery(q){
  const merged=[];for(const f of F){const same=merged.find(x=>x.k===f.k&&x.k==='Status');if(same){const t1=same.t,t2=f.t;same.t=b=>t1(b)||t2(b);same.v+=' or '+f.v;same.src+='\u0000'+f.src}else merged.push({...f})}
  return {filters:merged,terms};
 }
-const fields=[['title','Title',10],['author','Author',6],['genre','Genre',4],['publisher','Publisher',3],['series','Series',3],['notes','Notes',2],['location','Location',2],['lentTo','Lent to',2],['isbn','ISBN',5]];
+const fields=[['title','Title',10],['author','Author',6],['genre','Genre',4],['publisher','Publisher',3],['series','Series',3],['notes','Notes',2],['desc','Description',1],['location','Location',2],['lentTo','Lent to',2],['isbn','ISBN',5]];
 function snippet(text,terms){const n=nrm(text);let i=Math.min(...terms.map(t=>{const k=n.indexOf(t);return k<0?1e9:k}));if(i>=1e9)i=0;
  const a=Math.max(0,i-50),z=Math.min(text.length,i+110);let out=esc((a?'…':'')+text.slice(a,z)+(z<text.length?'…':''));
  for(const t of terms){if(t.length<2)continue;const re=new RegExp('('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');out=out.replace(re,'<mark>$1</mark>')}return out}
@@ -343,7 +355,7 @@ $('sRes').addEventListener('click',async e=>{
  if(e.target.id==='sFromWeb'){closeSearch();openBook();$('webBtn').click();return}
  const fo=e.target.closest('[data-fopen]');if(fo){closeSearch();openBook(fo.dataset.fopen);return}
  const fa=e.target.closest('[data-fadd]');if(fa&&canEdit){const fr=fa.closest('.fr'),src=fr.dataset.set==='net'?net.list:found2.list;const f=src&&src[+fr.dataset.f];if(!f)return;const status=fa.dataset.fadd;
-  const b=clean({title:f.title,author:f.author,year:f.year,pages:f.pages,publisher:f.publisher,isbn:f.isbn,genre:f.genre,status,notes:[f.series?`Series: ${f.series}${f.seriesNumber?' #'+f.seriesNumber:''}`:'',f.description].filter(Boolean).join('\n')});
+  const b=clean({title:f.title,author:f.author,year:f.year,pages:f.pages,publisher:f.publisher,isbn:f.isbn,genre:f.genre,status,notes:f.series?`Series: ${f.series}${f.seriesNumber?' #'+f.seriesNumber:''}`:'',desc:f.description});
   if(status==='tbr')b.queue=endOfQueue();
   fa.disabled=true;try{await put(newId(),b);toast(`Added “${b.title}” — ${STATUS[status]}.`);runSearch()}catch(err){fa.disabled=false;toast('Could not add it.')}}
 });

@@ -239,7 +239,7 @@ pre.cmd{background:var(--card,#f4efe7);border:1px solid var(--line,#e6ddd0);bord
    <summary>First time opening it? Your system may ask you to confirm</summary>
    <p><b>Linux:</b> make the file executable, then double-click it, or run <code>chmod +x Storytime-Desktop-x86_64.AppImage</code>. <a href="https://flathub.org/apps/it.mijorus.gearlever">Gear Lever</a> can add it to your app menu and keep it up to date.</p>
    <p><b>Flatpak:</b> add Storytime's own Flatpak repository once, and <code>flatpak update</code> (or your software centre) keeps it up to date:</p>
-   <pre class="cmd"><code>flatpak remote-add --user --no-gpg-verify --if-not-exists storytime https://mechplaysgames.github.io/Storytime/flatpak/repo
+   <pre class="cmd"><code>flatpak remote-add --user --if-not-exists storytime https://mechplaysgames.github.io/Storytime/flatpak/storytime.flatpakrepo
 flatpak install --user storytime io.github.mechplaysgames.Storytime</code></pre>
    <p>Or download the <a href="https://github.com/mechplaysgames/Storytime/releases/latest/download/Storytime-x86_64.flatpak">.flatpak file</a> and open it: it sets up the same updates.</p>
    <p><b>Windows:</b> Storytime isn't code-signed yet, so Windows shows "Windows protected your PC" the first time. Choose <b>More info → Run anyway</b>.</p>

@@ -1,7 +1,7 @@
 /* ---------- editor ---------- */
 $('status').innerHTML=Object.entries(STATUS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 $('fStatus').innerHTML+=Object.entries(STATUS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
-const F=['title','author','isbn','genre','status','year','pages','series','seriesN','narrator','publisher','location','format','lentTo','lentDue','notes'];
+const F=['title','author','isbn','genre','status','year','pages','series','seriesN','narrator','publisher','location','format','lentTo','lentDue','desc','notes'];
 // the narrator, for audiobooks (or when one is already filled in)
 function syncNarr(){$('narrWrap').hidden=$('format').value!=='Audiobook'&&!$('narrator').value.trim()}
 $('format').addEventListener('change',syncNarr);
@@ -14,7 +14,7 @@ function drawRate(show){
  $('rateClear').hidden=!rating||!canEdit;
 }
 // pointer position → quarter star (the far edge of a quarter counts, so a tap on a star's left edge gives .25)
-const rateAt=e=>{const r=$('rate').getBoundingClientRect(),x=Math.max(0,Math.min(r.width,e.clientX-r.left));return Math.max(.25,Math.ceil(x/r.width*20)/4)};
+const rateAt=(e,el=$('rate'))=>{const r=el.getBoundingClientRect(),x=Math.max(0,Math.min(r.width,e.clientX-r.left));return Math.max(.25,Math.ceil(x/r.width*20)/4)};
 let rDrag=false;
 $('rate').addEventListener('pointerdown',e=>{if(!canEdit)return;rDrag=true;$('rate').setPointerCapture(e.pointerId);rating=rateAt(e);drawRate()});
 $('rate').addEventListener('pointermove',e=>{if(!canEdit)return;if(rDrag){rating=rateAt(e);drawRate()}else if(e.pointerType==='mouse')drawRate(rateAt(e))});
@@ -91,12 +91,12 @@ $('cvPrev').addEventListener('dragover',e=>e.preventDefault());
 $('cvPrev').addEventListener('drop',e=>{e.preventDefault();const f=[...e.dataTransfer.files].find(f=>f.type.startsWith('image/'));if(f&&canEdit)uploadCover(f,$('cvMsg'))});
 // a book from the library: its own page (the cover, what's known about it, and other books below); the editor
 // for a new book, or from the page's Edit button
-function openBook(id){if(id&&books.has(id)){bookFrom=curView==='book'?bookFrom:location.hash||'#library';location.hash='#book/'+encodeURIComponent(id);return}editBook(id)}
+function openBook(id){if(id&&books.has(id)){location.hash='#book/'+encodeURIComponent(id);return}editBook(id)}
 function editBook(id){
  if(typeof drawEntLists==='function'&&(dlDrawn.q||!dlDrawn.a))drawEntLists(); // the author suggestions, if they're still waiting
  editing=id||null;const b=id?books.get(id):{status:'unread',format:'Hardcover'};
  F.forEach(k=>$(k).value=b[k]??'');if(!b.format)$('format').value='Hardcover';syncNarr();
- $('genre').value=canonGenre(b.genre,b.notes); // an older free-text genre shows as its place on the list
+ $('genre').value=canonGenre(b.genre,b.desc||b.notes); // an older free-text genre shows as its place on the list
  $('dStart').value=b.started||'';$('dFin').value=b.status==='read'||b.status==='dnf'?(b.finished||''):'';
  $('dStart').max=$('dFin').max=today();$('dHint').classList.remove('err');
  $('dHint').textContent='Set or change when you read it. Adding a finish date marks the book as read.';
@@ -115,11 +115,16 @@ function editBook(id){
  $('f').querySelectorAll('input,select,textarea').forEach(el=>el.disabled=!canEdit);
  whoEditor(b);cdbFormShow(b);
  $('f').style.setProperty('--c',id?CLOTH[hash(b.title+b.author)%CLOTH.length]:'');
+ descMoveShow();
  drawCoverPrev();$('webRow').hidden=!canEdit;$('aiMsg').textContent='';$('webMsg').textContent='';
  $('aiMsg').textContent='';
  thEditing=null;$('thText').value='';resetThPos();renderThoughts();
  $('m').classList.add('on');setTimeout(()=>(canEdit?$('title'):$('cancel')).focus(),30);
 }
+// descriptions used to be kept in the notes: one click moves them over
+function descMoveShow(){$('notesToDesc').hidden=!canEdit||!!$('desc').value.trim()||!$('notes').value.trim()}
+$('notesToDesc').onclick=()=>{$('desc').value=$('notes').value.trim();$('notes').value='';descMoveShow();$('desc').focus()};
+['desc','notes'].forEach(k=>$(k).addEventListener('input',descMoveShow));
 const closeBook=()=>{$('m').classList.remove('on');editing=null};
 // moods (chips) and pace in the editor
 let editMoods=[],editPace='';

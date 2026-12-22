@@ -203,7 +203,7 @@ Give 12 real, published books (well-known enough to find in any bookshop) that t
 $('recGo').onclick=getRecs;
 ['recAi','recPop'].forEach(k=>{
  $(k).addEventListener('change',async e=>{const sel=e.target.closest('[data-radd]');if(!sel||!sel.value||!canEdit)return;const c=sel.closest('.dc'),status=sel.value;
-  const b=clean({title:c.dataset.t,author:c.dataset.a,year:c.dataset.y,pages:c.dataset.p,genre:c.dataset.g,notes:c.dataset.d,status});if(status==='tbr')b.queue=endOfQueue();
+  const b=clean({title:c.dataset.t,author:c.dataset.a,year:c.dataset.y,pages:c.dataset.p,genre:c.dataset.g,desc:c.dataset.d,status});if(status==='tbr')b.queue=endOfQueue();
   sel.disabled=true;try{await put(newId(),b);toast(`Added “${b.title}” — ${STATUS[status]}.`)}catch(err){sel.disabled=false;toast('Could not add it.')}});
  $(k).addEventListener('click',e=>{const n=e.target.closest('[data-nope]');if(!n)return;const c=n.closest('.dc'),key=recKey(c.dataset.t,c.dataset.a);
   saveRecs({dismissed:[...new Set([...(recs.dismissed||[]),key])].slice(-300)});toast(`Got it — “${c.dataset.t}” won’t be suggested again.`)});

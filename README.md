@@ -29,7 +29,7 @@ No installer is needed. Your library is stored on your computer, not online.
 **Linux:** make the file executable, then double-click it, or run `chmod +x Storytime-x86_64.AppImage && ./Storytime-x86_64.AppImage`. It opens in an app window if you have Chrome, Chromium, Brave, Edge or Vivaldi, including Flatpak versions, and in your default browser otherwise. To use the Flatpak instead, add Storytime's own Flatpak repository once; then `flatpak update`, or your software centre, keeps it up to date:
 
 ```
-flatpak remote-add --user --no-gpg-verify --if-not-exists storytime https://mechplaysgames.github.io/Storytime/flatpak/repo
+flatpak remote-add --user --if-not-exists storytime https://mechplaysgames.github.io/Storytime/flatpak/storytime.flatpakrepo
 flatpak install --user storytime io.github.mechplaysgames.Storytime
 ```
 
@@ -53,8 +53,8 @@ Each download's SHA-256 checksum is in `SHA256SUMS.txt` on the release page.
 - **Statuses:** reading, to be read, interested, read, on the shelf, wishlist, lent out and didn't finish.
 - **Progress** by pages or percentage, shown on every book you've started in the All tab (and a tick on the ones you've finished), with a **reading calendar** that shows the covers you read each day and how far into each book you'd got.
 - **Quarter-star ratings**, and **thoughts** that remember how far into the book you were.
-- **Top 5 lists**, all-time and per year, and **yearly stats** for books and pages read.
-- **Every book has its own page:** click a book anywhere to see its cover beside everything known about it (status and progress, rating, genre, format, pages or length, narrator, publisher and year, ISBN, where it is, moods and tags, your notes), with **Read** or **Listen** and an **Edit** button for its details. Below are the rest of its series, more by the same author, and more like it from your library. Its address (`#book/…`) works with the browser's Back button, and Esc goes back too.
+- **Top 5 lists**, all-time and per year, and **yearly stats**: books and pages read, each year beside the one before, genres, authors, formats, moods, pace and your reading speed month by month.
+- **Every book has its own page:** click a book anywhere to see its cover beside everything known about it (status and progress, rating, genre, format, pages or length, narrator, publisher and year, ISBN, where it is, moods and tags, its description, your notes), with **Read** or **Listen** and an **Edit** button for its details. Change its status, rating and progress right there. Below are the rest of its series, more by the same author, and more like it from your library. Its address (`#book/…`) works with the browser's Back button, and Esc goes back too.
 - **A list or a grid of covers**, with search, filters and sort. In Covers view, **Shelves** stands them on wooden shelves, and a book without a picture gets a cloth cover with its title set in type. Covers that aren't book-shaped (square audiobook art, wide comic covers) are shown whole on a blur of themselves instead of having their edges cut off, and **Download covers** can swap blurry covers (under 400 pixels tall) for clearly sharper ones.
 - **Books, Comics and Audiobooks:** switch between the kinds of book in your library, or see them all together.
 - **Authors and publishers.** Author pages show bibliographies and details filled in automatically. Search for any author, even one you don't own yet, to see what they've written. "King, Stephen" and "Stephen King" are understood as the same author.
@@ -69,6 +69,7 @@ Each download's SHA-256 checksum is in `SHA256SUMS.txt` on the release page.
 - **Use it on your phone:** open your library on a phone or tablet on the same Wi-Fi by scanning a QR code (desktop apps). What you change on one device shows on the others that are open within a few seconds.
 - **Profiles:** a profile for each person in the house, with their own reading, places, ratings and goals over one shared library. Kids' profiles see only the books you choose, and grown-up profiles can have a PIN (desktop apps).
 - **Comics:** their own place, sorted by series and issue, with each series stacked into one cover (and the next issue to read on top), and a **panel view** in the reader that goes one panel at a time. Series, issue and year come from ComicInfo.xml, the file name or the folder it's in, along with the real front cover, and (with a free Comic Vine key or Metron account) the title, writers, publisher, summary and cover looked up for you (desktop apps). **Manga** (marked so in ComicInfo.xml, kept in a folder called Manga, or tagged manga) is looked up on **AniList** and **MangaDex** with no account: writers, artists, genre, summary and each volume's own cover. Turning the page past the end of an issue goes straight on to the next one (and marks the one you finished), and Comics opens with **Up next in your series**: the next issue of each series you've started.
+- **Keep books on your phone:** **Keep on this device** on a book's page copies it to the phone or tablet, to read or listen with the computer off; the place you reach is sent when it's back. From the away-from-home address Storytime itself opens without the computer too; from the home Wi-Fi address, leave it open before you go out. **More → Books on this device** lists them (desktop apps).
 - **Use away from home:** read and listen on your phone anywhere, through [Tailscale](https://tailscale.com) or your own [DuckDNS](https://www.duckdns.org) address. Storytime gets and renews a free HTTPS certificate from Let's Encrypt itself (desktop apps).
 - **One library on two computers:** keep it in a Syncthing, Dropbox, Nextcloud or OneDrive folder (desktop apps). If both computers save at once, Storytime merges the sync app's conflict copy back in, keeping the later change to each book (Syncthing, Dropbox and Nextcloud).
 - **Tags:** your own labels on books, to filter and search by.
@@ -107,6 +108,8 @@ Kindle files can be added to the catalog but not read in the app. CBR (RAR) and 
 
 ### Audiobooks (desktop apps)
 Add MP3, M4B or M4A files like ebooks and press **Listen**. The player reads the file's chapters, jumps back 15 seconds or forward 30, plays at 0.75× to 3×, has a sleep timer that can stop at the end of a chapter, and works with headphone and lock-screen buttons. Your place is kept to the second, and the book's progress follows it in time.
+
+**Have the ebook too?** With an EPUB or text ebook of the same title and author in your library, **Read from here** in the player and 🎧 in the reader switch between the two at about the same sentence. Storytime lines up the chapters both have and estimates in between, so it can be a little off (more so without matching chapters). Select the sentence you last heard and choose **I was here**, or choose **Match to the page** in the player, and that spot is exact from then on.
 
 ### Getting books in
 - **Free ebook catalogs** (More → Free ebook catalogs): browse and search **Project Gutenberg**, or add any OPDS catalog, such as your own Calibre, Calibre-Web, Kavita or Komga library, including ones on your home network. One click adds a book, ready to read.

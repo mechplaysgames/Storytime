@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.6.0 (December 21, 2026)
+
+- **Switch between an audiobook and its ebook.** When your library has both (the same title and author, as two entries), **Read from here** in the player opens the ebook at about the sentence you were hearing, marked on the page, and 🎧 in the reader (or **Listen from here** on selected text) starts the audiobook at about the place on the page. Nothing in the files says which second goes with which sentence, so Storytime lines up the chapters they share, by number or name, and estimates in between; without matching chapters it's rougher. Where it's off, select the sentence you last heard and choose **I was here** (or **Match to the page** in the player): that spot is exact from then on, and places near it get closer. For EPUB and text ebooks, in the desktop apps and phones using them.
+- **Keep books on your phone.** On a phone or tablet, a book's page has **Keep on this device**: ebooks, comics, PDFs and audiobooks are copied into the browser and open with your computer off, and the place you reach is sent when it's back. From the away-from-home address Storytime itself opens without the computer too; from the home Wi-Fi address, browsers don't allow that, so leave it open before you go out. **More → Books on this device** lists them, with their sizes.
+- **Change a book on its own page.** Its status, rating (quarter stars, by touch, mouse or keyboard) and progress can be changed there without opening the editor, with Undo for the status.
+- **Descriptions have a place of their own**, apart from your notes, and are filled in when a book is looked up. They used to go into the notes, cut at 600 characters (often 400); now up to 4,000 are kept. Existing notes are left alone, as Storytime can't tell which you wrote: **Move the notes here** in a book's editor, or **Notes to description** for many selected books at once, moves them.
+- **More in Years:** each year beside the one before (up to the same day while the year is going), formats, moods, pace, and your reading speed month by month.
+- **On phones:** the More menu is four headings that open one at a time; the Library's filters, sort, Select and List/Covers share one row; and the list shows each book's cover, title, status and rating without the column names.
+- **Signed Flatpak updates** are supported: once the repository has its key (`tools/flatpak_key.sh`), installs check every update against it. The install command no longer turns checking off by itself.
+- **Fixed: changing a highlight in the reader opened Search.** Recolouring, removing or editing the note of an existing highlight did nothing but open the search panel.
+- **Fixed: Back on a book's page.** Going from one book to another, it said "← Library" but went to the first book; it now names where it goes. Opened straight from a link, it left Storytime; it now goes to the Library.
+- **Fixed: pages could open partway down** when you'd scrolled the page before. A page you go to starts at its top; one you go back to is where you left it.
+- The Library tab stays lit while a book's page is open, and the number of books says "owned" when wishlist and interested books aren't counted in it.
+
 ## 2.5.3 (December 16, 2026)
 
 - **Big comics open straight away.** A comic over 32 MB used to be loaded whole before its first page showed; the desktop apps (and phones using them) now read just its list of pages, then each page as you get to it, so a 500 MB omnibus opens as fast as a single issue and uses far less memory. Where a file can't be read in pieces, it's loaded whole as before.

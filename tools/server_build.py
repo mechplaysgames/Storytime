@@ -30,7 +30,7 @@ def build(out=None, stand_ins=False):
     os.makedirs(os.path.join(web, "fonts"))
     subprocess.run([py, os.path.join(ROOT, "tools", "make_standalone.py"), os.path.join(ROOT, "web", "index.html"),
                     os.path.join(web, "index.html"), fonts], check=True, stdout=subprocess.DEVNULL)
-    for f in ("shim.js", "icon.png"):
+    for f in ("shim.js", "sw.js", "icon.png"):
         shutil.copy(os.path.join(ROOT, "web", f), web)
     if os.path.isdir(fonts) and os.listdir(fonts):
         for f in os.listdir(fonts):

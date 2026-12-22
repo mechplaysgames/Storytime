@@ -605,3 +605,36 @@ test('comicTitle: how a comic is named on the shelf', () => {
   assert.equal(t({ series: 'Invincible', volume: 1 }), 'Invincible, Vol. 1');
   assert.equal(t({ series: 'Watchmen', title: 'Watchmen' }), 'Watchmen');
 });
+
+const sw = load(slice('const SW_NUM', '// ---- the other half of a book'), ['swKeys', 'swPoints', 'swAcross', 'swAdd', 'swSentence']);
+
+test('switching: chapters are known by number or title, however they are written', () => {
+  for (const [a, b] of [['Chapter 12', 'Chapter Twelve'], ['XII', '12'], ['Chapter Twenty-One: The Sea', 'Chapter 21'], ['1. The Boy', 'Chapter One'], ['The Boy Who Ran', 'Chapter 4 - The Boy Who Ran'], ['Prologue', 'PROLOGUE']])
+    assert.ok(sw.swKeys(a).some(k => sw.swKeys(b).includes(k)), `${a} = ${b}`);
+  for (const [a, b] of [['Chapter 1', 'Part 1'], ['Chapter 1', 'Chapter 11'], ['I Am Legend', 'Chapter 1'], ['Opening Credits', 'Cover']])
+    assert.ok(!sw.swKeys(a).some(k => sw.swKeys(b).includes(k)), `${a} is not ${b}`);
+});
+
+test('switching: places line up at chapters and at matches made by hand, both ways', () => {
+  const toc = [{ x: 0, label: 'Cover' }, { x: .1, label: 'Chapter 1' }, { x: .5, label: 'Chapter 2' }, { x: .9, label: 'About the author' }];
+  const chs = [{ t: 0, title: 'Opening credits' }, { t: 20, title: 'Chapter One' }, { t: 620, title: 'Chapter Two' }];
+  const r = sw.swPoints(toc, chs, 1220);
+  assert.equal(r.chapters, 2);
+  assert.equal(sw.swAcross(r.pts, .1, 0), 20); assert.equal(sw.swAcross(r.pts, 620, 1), .5);
+  assert.equal(Math.round(sw.swAcross(r.pts, .3, 0)), 320);
+  const h = sw.swPoints(toc, chs, 1220, [[.3, 400]]);
+  assert.equal(Math.round(sw.swAcross(h.pts, .3, 0)), 400); assert.equal(sw.swAcross(h.pts, .1, 0), 20);
+  // a chapter that contradicts a match, chapters out of order, and none at all
+  assert.ok(sw.swPoints(toc, chs, 1220, [[.6, 600]]).pts.every((p, i, a) => !i || (p[0] > a[i - 1][0] && p[1] > a[i - 1][1])));
+  assert.equal(sw.swPoints(toc, [{ t: 5, title: 'Chapter 2' }, { t: 90, title: 'Chapter 1' }], 100).chapters, 1);
+  assert.equal(sw.swAcross(sw.swPoints([], [], 100).pts, .25, 0), 25);
+  // numbers that start again in each part can't be told apart, so they aren't used
+  assert.equal(sw.swPoints([{ x: .1, label: 'Chapter 1' }, { x: .5, label: 'Chapter 1' }], [{ t: 9, title: 'Chapter 1' }], 100).chapters, 0);
+  assert.deepEqual(sw.swAdd([[.2, 100], [.5, 90], [.6, 300]], .4, 200), [[.2, 100], [.6, 300], [.4, 200]]);
+});
+
+test('switching: the sentence around a place', () => {
+  const t = 'One is here. Two is next! \u201cThree?\u201d she said.';
+  assert.equal(t.slice(...sw.swSentence(t, 15)), 'Two is next!');
+  assert.equal(t.slice(...sw.swSentence(t, 3)), 'One is here.');
+});

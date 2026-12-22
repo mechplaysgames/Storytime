@@ -44,7 +44,9 @@ function stats(){
  const rated=all.filter(b=>b.rating>0),avgR=rated.length?Math.round(rated.reduce((s,b)=>s+b.rating,0)/rated.length*100)/100:0;
  const yr=String(new Date().getFullYear()),thisYear=every.reduce((n,b)=>n+finishes(b).filter(r=>r.f.startsWith(yr)).length,0);
  const goal=+goals[yr]||0;
- const items=[[own.length,kindOn&&libKind==='comic'?'comics':kindOn&&libKind==='audio'?'audiobooks':'books'],[thisYear,'read in '+yr,goal?goalRing(thisYear,goal,+yr):canEdit?'<button type="button" class="lnk sgoal" data-setgoal>Set a goal</button>':''],[all.filter(b=>b.status==='reading').length,'reading now'],[all.filter(b=>b.status==='tbr').length,'to be read'],[avgR?avgR.toFixed(2)+' ★':'—','average rating']];
+ // (wishlist and interested books are in the library but not owned: when there are some, the number says so)
+ const o=own.length!==all.length;
+ const items=[[own.length,kindOn&&libKind==='comic'?(o?'comics owned':'comics'):kindOn&&libKind==='audio'?(o?'audiobooks owned':'audiobooks'):o?'books owned':'books'],[thisYear,'read in '+yr,goal?goalRing(thisYear,goal,+yr):canEdit?'<button type="button" class="lnk sgoal" data-setgoal>Set a goal</button>':''],[all.filter(b=>b.status==='reading').length,'reading now'],[all.filter(b=>b.status==='tbr').length,'to be read'],[avgR?avgR.toFixed(2)+' ★':'—','average rating']];
  $('stats').innerHTML=items.map(([v,l,x])=>x&&x.startsWith('<svg')?`<a class="stat sgoalc" href="#years" title="Your reading goal — open Years">${x}<span class="sgt"><b>${esc(v)}<small> of ${goal}</small></b><span>${esc(goalPace(thisYear,goal,+yr))}</span></span></a>`
   :`<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span>${x||''}</div>`).join('');
 }
@@ -62,7 +64,7 @@ function goalPace(done,goal,Y){
 // is drawn from, the text a search looks in, and what it's sorted by
 const DERIV=new WeakMap(),COLL=new Intl.Collator(I18N.locale).compare;
 function der(id,b){let d=DERIV.get(b);if(!d||d.id!==id){d={id,row:{id,...b},hay:null,kind:null,ser:null,alast:null};DERIV.set(b,d)}return d}
-const hayOf=d=>{if(d.hay==null){const b=d.row;d.hay=[b.title,b.author,b.isbn,b.notes,b.publisher,b.location,b.genre,b.lentTo,b.series,...(b.tags||[]),...(b.moods||[]),b.pace?b.pace+' pace':''].join(' ').toLowerCase()}return d.hay};
+const hayOf=d=>{if(d.hay==null){const b=d.row;d.hay=[b.title,b.author,b.isbn,b.notes,b.desc,b.publisher,b.location,b.genre,b.lentTo,b.series,...(b.tags||[]),...(b.moods||[]),b.pace?b.pace+' pace':''].join(' ').toLowerCase()}return d.hay};
 // the books with each status, worked out once per change to the library (rows: don't change them)
 let stIdx=null,stIdxKey=null;
 function statusRows(st){if(stIdxKey!==books){stIdx=new Map();for(const [id,b] of books){const r=der(id,b).row;(stIdx.get(b.status)||stIdx.set(b.status,[]).get(b.status)).push(r)}stIdxKey=books}return stIdx.get(st)||[]}

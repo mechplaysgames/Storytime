@@ -38,6 +38,7 @@
        <button type="button" class="mi" id="exportBtn" role="menuitem">Export as CSV<small>Open it in a spreadsheet</small></button>
        <button type="button" class="mi" id="printBtn" role="menuitem">Print a list<small>On paper or as a PDF</small></button>
        <button type="button" class="mi" id="phoneBtn" role="menuitem" hidden>Use on your phone<small>Open it on the same Wi-Fi</small></button>
+       <button type="button" class="mi" id="keptMenu" role="menuitem" hidden>Books on this device<small>Kept here to read offline</small></button>
        <button type="button" class="mi" id="awayBtn" role="menuitem" hidden>Use away from home<small>Your library, anywhere</small></button>
        <button type="button" class="mi" id="libBtn" role="menuitem" hidden>Library folder<small>Sharing and daily backups</small></button>
        <button type="button" class="mi" id="peopleBtn" role="menuitem" hidden>People<small>A profile for each reader</small></button>
@@ -163,11 +164,16 @@
  <div class="ygoal" id="yGoal"></div>
  <div class="ycard" id="yChalCard"><div class="ych"><h3>Challenges</h3><span class="hint" id="yChalSub"></span></div><div class="chal" id="yChal"></div><div class="chadd" id="yChalAdd"></div></div>
  <div class="ycard"><div class="ych"><h3>Month by month</h3><span class="hint">Pages read each month · books finished above each bar</span></div><div class="months" id="yMonths"></div></div>
+ <div class="ycard" id="yCmpCard" hidden><div class="ych"><h3>Compared with the year before</h3><span class="hint" id="yCmpSub"></span></div><div id="yCmp"></div></div>
  <div class="ygrid">
   <div class="ycard"><h3>Genres</h3><div id="yGenres"></div></div>
   <div class="ycard"><h3>Most-read authors</h3><div id="yAuthors"></div></div>
   <div class="ycard"><h3>Your ratings</h3><div id="yRatings"></div></div>
   <div class="ycard"><h3>Highlights</h3><div id="yHigh"></div></div>
+  <div class="ycard"><h3>Formats</h3><div id="yFormats"></div></div>
+  <div class="ycard"><h3>Moods</h3><div id="yMoods"></div></div>
+  <div class="ycard"><h3>Pace</h3><div id="yPace"></div></div>
+  <div class="ycard"><div class="ych"><h3>Reading speed</h3><span class="hint">Pages an hour, each month</span></div><div id="ySpeed"></div></div>
  </div>
  <div class="ycard"><div class="ych"><h3>Finished this year</h3><span class="hint" id="yShelfSub"></span></div><div class="yshelf" id="yShelf"></div></div>
  <div class="ycard"><h3>Every year</h3><div class="scroll"><table class="ytable"><thead><tr><th>Year</th><th class="n">Books</th><th class="n">Pages read</th><th class="n">Avg length</th><th class="n">Avg rating</th><th>Top genre</th></tr></thead><tbody id="yAll"></tbody></table></div></div>
@@ -271,7 +277,8 @@
   <div class="full moodrow"><div class="lblrow"><label>Mood <span class="hint">· up to 5</span></label><div class="seg pace" role="group" aria-label="Pace" id="paceSeg"><span class="hint">Pace</span><button type="button" data-pace="slow">Slow</button><button type="button" data-pace="medium">Medium</button><button type="button" data-pace="fast">Fast</button></div></div><div class="moods" id="moodChips" role="group" aria-label="Mood"></div></div>
   <div class="full" id="kidsRow" hidden><label class="tog"><input type="checkbox" id="kidsChk"> Show in kids’ profiles</label></div>
   <div class="full"><label for="tags">Tags <span class="hint">· your own labels, separated by commas</span></label><input id="tags" autocomplete="off" placeholder="e.g. book club, signed copy, summer 2026"><div class="tagsug" id="tagSug"></div></div>
-  <div class="full"><label for="notes">Notes</label><textarea id="notes" placeholder="Where you got it, favourite quotes, who recommended it…"></textarea></div>
+  <div class="full"><div class="lblrow"><label for="desc">Description</label><button type="button" class="lnk" id="notesToDesc" hidden>Move the notes here</button></div><textarea id="desc" placeholder="What the book is about. Filled in for you when it’s looked up."></textarea></div>
+  <div class="full"><label for="notes">Your notes</label><textarea id="notes" placeholder="Where you got it, favourite quotes, who recommended it…"></textarea></div>
   <div class="full thoughts" id="thSec">
    <div class="phead"><label for="thText" style="font-size:17px">Thoughts <span class="hint" id="thCount"></span></label>
     <div class="seg" role="group" aria-label="Order thoughts"><button type="button" data-s="place" aria-pressed="true">By place in book</button><button type="button" data-s="new" aria-pressed="false">Newest</button></div></div>
@@ -310,6 +317,7 @@
  <select id="bulkGenre" aria-label="Set genre"></select>
  <input id="bulkTag" placeholder="Tag" aria-label="Tag" autocomplete="off"><button type="button" class="sm" id="bulkTagAdd">Add tag</button><button type="button" class="sm" id="bulkTagRm">Remove tag</button>
  <input id="bulkLoc" placeholder="Shelf / location" aria-label="Shelf or location" autocomplete="off"><button type="button" class="sm" id="bulkLocSet">Set</button>
+ <button type="button" class="sm" id="bulkDesc" title="For descriptions that were saved in the notes">Notes to description</button>
  <span class="sep"></span><button type="button" class="sm" id="bulkDel">Remove</button><button type="button" class="sm pri" id="bulkDone">Done</button>
 </div>
 
@@ -631,6 +639,7 @@
   <div class="rdt"><b id="rdTitle" data-noi18n></b><span id="rdSub" data-noi18n></span></div>
   <button type="button" class="rdib" data-panel="toc" aria-pressed="false" title="Contents (T)" aria-label="Contents">☰</button>
   <button type="button" class="rdib" data-panel="search" aria-pressed="false" title="Search (/)" aria-label="Search">⌕</button>
+  <button type="button" class="rdib" id="rdListen" hidden title="Listen from here" aria-label="Listen from here">🎧</button>
   <button type="button" class="rdib" data-panel="notes" aria-pressed="false" title="Highlights &amp; notes" aria-label="Highlights and notes">✎</button>
   <button type="button" class="rdib" data-panel="marks" aria-pressed="false" title="Bookmarks" aria-label="Bookmarks">⚑</button>
   <button type="button" class="rdib" id="rdSpeak" aria-pressed="false" title="Read aloud (R)" aria-label="Read aloud">🔊</button>
@@ -729,6 +738,13 @@
 <div class="dropzone" id="dropzone" hidden><div>Drop ebooks, comics, audiobooks or a whole folder to add them<br><span>EPUB · TXT · PDF · CBZ · CBR · CB7 · Kindle · MP3 · M4B · or cover images: JPG · PNG</span></div></div>
 
 <div class="dragbar" aria-hidden="true"></div>
+<div class="modal" id="keptDlg" role="dialog" aria-modal="true" aria-labelledby="keptH"><div class="card">
+ <h2 id="keptH">Books on this device</h2>
+ <p class="hint" id="keptSum"></p>
+ <div id="keptList"></div>
+ <div class="row"><div class="acts" style="margin-left:auto"><button type="button" class="pri" id="keptClose">Done</button></div></div>
+</div></div>
+
 <div class="aud" id="aud" hidden role="dialog" aria-modal="true" aria-labelledby="audTitle">
  <div class="audbar"><button type="button" class="rdib" id="audClose" aria-label="Close the player" title="Close (Esc)">←</button><div class="audt" data-noi18n><b id="audTitle"></b><small id="audSub"></small></div>
   <button type="button" class="rdib" id="audChBtn" aria-pressed="false" aria-label="Chapters" title="Chapters">☰</button></div>
@@ -742,6 +758,7 @@
    <button type="button" id="audFwd" aria-label="Forward 30 seconds" title="Forward 30 seconds (→)">30 ↻</button><button type="button" id="audNextCh" aria-label="Next chapter" title="Next chapter (])">⏭</button></div>
   <div class="audopts"><label>Speed <select id="audRate"><option value="0.75">0.75×</option><option value="0.9">0.9×</option><option value="1">1×</option><option value="1.1">1.1×</option><option value="1.2">1.2×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option><option value="2.5">2.5×</option><option value="3">3×</option></select></label>
    <label>Sleep timer <select id="audSleep"><option value="">Off</option><option value="5">5 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="ch">End of chapter</option></select></label><span class="hint" id="audSleepLeft"></span></div>
+  <div class="audopts"><button type="button" id="audRead" hidden>📖 Read from here</button><button type="button" id="audMatch" hidden>Match to the page</button></div>
  </div>
  <div class="audlist" id="audList" hidden></div>
  <audio id="audEl" preload="metadata"></audio>

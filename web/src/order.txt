@@ -5,6 +5,7 @@ css/2-readability.css
 css/3-themes.css
 css/4-reader.css
 css/5-look.css
+css/6-phone-book.css
 page/2-body.html
 js/00-i18n.js
 lang/es.js
@@ -45,6 +46,8 @@ js/17b-comics.js
 js/17c-opds.js
 js/17d-audio.js
 js/17e-kobo.js
+js/17f-switch.js
+js/17g-kept.js
 js/18-settings.js
 js/19-start.js
 page/3-end.html

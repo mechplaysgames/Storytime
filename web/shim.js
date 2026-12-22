@@ -19,9 +19,21 @@
   const idb = (() => {
     let dbp = null;
     const open = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open('storytime-phone', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
-    const tx = (mode, f) => open().then(d => new Promise((res, rej) => { const t = d.transaction('kv', mode), st = t.objectStore('kv'), q = f(st); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }));
-    return { get: k => tx('readonly', st => st.get(k)).catch(() => undefined), set: (k, v) => tx('readwrite', st => st.put(v, k)).catch(() => { }) };
+    const tx = (mode, f) => open().then(d => new Promise((res, rej) => { const t = d.transaction('kv', mode), st = t.objectStore('kv'), q = f(st); t.oncomplete = () => res(q && q.result); t.onerror = t.onabort = () => rej(t.error); }));
+    return { get: k => tx('readonly', st => st.get(k)).catch(() => undefined), set: (k, v) => tx('readwrite', st => st.put(v, k)).catch(() => { }),
+      put: (k, v) => tx('readwrite', st => st.put(v, k)), del: k => tx('readwrite', st => st.delete(k)).catch(() => { }) };
   })();
+  // books kept on this phone to read without the computer: each file as a blob, and a list of them
+  if (PHONE) {
+    const key = (id) => 'file:' + id, list = async () => (await idb.get('files')) || [];
+    window.__storytimeKept = {
+      list, get: (id) => idb.get(key(id)),
+      put: async (rec, blob) => { await idb.put(key(rec.id), blob); await idb.put('files', (await list()).filter(x => x.id !== rec.id).concat(rec)); },
+      del: async (id) => { await idb.put('files', (await list()).filter(x => x.id !== id)); await idb.del(key(id)); }
+    };
+    // from the secure address, the page itself is kept too, so Storytime opens anywhere
+    if (window.isSecureContext && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => { });
+  }
   // each profile on this device keeps its own copy (see the People settings)
   const WHO = (() => { try { const w = localStorage.getItem('storytime-who'); return w && w !== 'main' ? ':' + w : ''; } catch (e) { return ''; } })();
   const pick = () => window.dispatchEvent(new Event('storytime-pick'));

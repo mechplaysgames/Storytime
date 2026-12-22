@@ -35,7 +35,7 @@ function renderNext(){
    ${canEdit?`<div class="ops"><button type="button" class="ic" data-up aria-label="Move up"${i?'':' disabled'}>↑</button><button type="button" class="ic" data-down aria-label="Move down"${i<tbr.length-1?'':' disabled'}>↓</button><button type="button" class="pri" data-start>Start reading</button><button type="button" data-tointerest>Not now</button></div>`:''}</li>`).join('')+(tbr.length>tbrN?`<li class="morer"><button type="button" class="lnk" data-qmore>Show ${Math.min(CHUNK,tbr.length-tbrN).toLocaleString()} more · ${(tbr.length-tbrN).toLocaleString()} to go</button></li>`:'')
   :'<li class="qempty">Nothing queued. Add a title above, or promote something from Interested.</li>';
  $('intList').innerHTML=int.length?int.map(b=>`<li class="qi" data-id="${esc(b.id)}">${coverHTML(b)}
-   <div><div class="t" data-open>${esc(b.title)}</div><div class="a">${esc(b.author)}</div>${b.notes?`<div class="why">${esc(b.notes.split('\n')[0])}</div>`:''}</div>
+   <div><div class="t" data-open>${esc(b.title)}</div><div class="a">${esc(b.author)}</div>${b.notes||b.desc?`<div class="why">${esc((b.notes||b.desc).split('\n')[0])}</div>`:''}</div>
    ${canEdit?`<div class="ops"><button type="button" class="pri" data-totbr>Add to TBR</button><button type="button" data-drop aria-label="Remove ${esc(b.title)}">Remove</button></div>`:''}</li>`).join('')
   :'<li class="qempty">Heard about a book? Drop it here so you don’t forget it.</li>';
 }

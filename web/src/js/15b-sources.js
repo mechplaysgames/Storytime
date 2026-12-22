@@ -15,7 +15,7 @@ function fromApple(j){
   // the cover's file name is often the edition's ISBN
   const isbn=isbnOK((art.match(/\b97[89]\d{10}\b/)||[''])[0])||'';
   return {title:strip(String((audio?r.collectionName:r.trackName)||'').replace(/\s*\((un)?abridged\)\s*$/i,'')),author:strip(r.artistName||''),year:yearOf(r.releaseDate),pages:null,isbn,publisher:'',
-   genre:genreFrom(audio?[r.primaryGenreName||'']:(r.genres||[]).filter(g=>g!=='Books')),description:cdbText(r.description).slice(0,400),
+   genre:genreFrom(audio?[r.primaryGenreName||'']:(r.genres||[]).filter(g=>g!=='Books')),description:cdbText(r.description).slice(0,4000),
    cover:art?[art.replace(/\/\d+x\d+bb\.(jpg|png)$/i,'/1200x1200bb.jpg')]:[],src:['Apple Books'],links:[['Apple Books',String(r.trackViewUrl||r.collectionViewUrl||'').replace(/\?uo=\d+$/,'')]]}})}
 function fromHardcover(j){
  let res=j&&j.data&&j.data.search&&j.data.search.results;
@@ -26,7 +26,7 @@ function fromHardcover(j){
   const pos=series?Number(fs.position??d.featured_series_position):NaN;
   const isbns=(d.isbns||[]).map(isbnOK).filter(Boolean);
   return {title:strip(d.title),author:(d.author_names||[]).slice(0,3).join(', '),year:yearOf(d.release_year),pages:num(d.pages)||null,isbn:isbns.find(x=>x.length===13)||isbns[0]||'',publisher:'',
-   genre:genreFrom(d.genres||[]),description:strip(d.description||'').slice(0,400),series,seriesN:Number.isFinite(pos)&&pos>=0?pos:null,
+   genre:genreFrom(d.genres||[]),description:strip(d.description||'').slice(0,4000),series,seriesN:Number.isFinite(pos)&&pos>=0?pos:null,
    moods:(d.moods||[]).map(m=>String(m).toLowerCase().trim()).filter((m,i,a)=>MOODS.includes(m)&&a.indexOf(m)===i).slice(0,5),
    cover:d.image&&d.image.url?[d.image.url]:[],src:['Hardcover'],links:[['Hardcover',d.slug?'https://hardcover.app/books/'+d.slug:'']]}})}
 function fromAudible(j){
@@ -38,7 +38,7 @@ function fromAudible(j){
   const ladders=(p.category_ladders||[]).flatMap(l=>(l.ladder||[]).map(x=>x.name)).filter(Boolean);
   return {title:strip(p.title),author:(p.authors||[]).map(a=>a.name).filter(Boolean).slice(0,3).join(', '),narrator:(p.narrators||[]).map(a=>a.name).filter(Boolean).slice(0,4).join(', '),
    year:yearOf(p.release_date||p.issue_date),mins:num(p.runtime_length_min)||null,pages:null,isbn:'',publisher:strip(p.publisher_name||''),genre:genreFrom(ladders),
-   description:cdbText(p.merchandising_summary||p.publisher_summary||'').slice(0,400),series:s?strip(s.title||''):'',seriesN:Number.isFinite(n)&&n>=0?n:null,
+   description:cdbText(p.merchandising_summary||p.publisher_summary||'').slice(0,4000),series:s?strip(s.title||''):'',seriesN:Number.isFinite(n)&&n>=0?n:null,
    cover:[img['1024'],img['500']].filter(Boolean),src:['Audible'],links:[['Audible',p.asin?'https://www.audible.com/pd/'+p.asin:'']]}})}
 const mangaWriter=r=>/story|original creator|^original|^creator|author/i.test(r)&&!/translat|letter|touch|assist|edit/i.test(r);
 const mangaArtist=r=>/art|illustrat/i.test(r)&&!/translat|letter|touch|assist|edit|cover/i.test(r);

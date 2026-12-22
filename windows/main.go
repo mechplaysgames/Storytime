@@ -31,7 +31,7 @@ import (
 	"time"
 )
 
-//go:embed web/index.html web/shim.js web/icon.png web/fonts
+//go:embed web/index.html web/shim.js web/sw.js web/icon.png web/fonts
 var web embed.FS
 
 var fontRe = regexp.MustCompile(`^[\w-]{1,40}\.(woff2|css|txt|mjs|gz)$`)
@@ -916,6 +916,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			b, _ := web.ReadFile("web/index.html")
+			w.Header().Set("X-Storytime-App", "1") // the app itself, not a sign-in page (see web/sw.js)
 			send(w, 200, "text/html; charset=utf-8", b)
 			return
 		}
@@ -934,6 +935,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		b, _ := web.ReadFile("web/index.html")
+		w.Header().Set("X-Storytime-App", "1") // the app itself, not a sign-in page (see web/sw.js)
 		send(w, 200, "text/html; charset=utf-8", b)
 		return
 	case r.Method == "GET" && p == "/shim.js":
@@ -942,6 +944,10 @@ func handler(w http.ResponseWriter, r *http.Request) {
 			// the Flatpak: Flatpak updates it (the page says how), and folders need the sandbox's permission
 			b = append([]byte("window.__STORYTIME_FLATPAK=true;\n"), b...)
 		}
+		send(w, 200, "text/javascript; charset=utf-8", b)
+		return
+	case r.Method == "GET" && p == "/sw.js":
+		b, _ := web.ReadFile("web/sw.js")
 		send(w, 200, "text/javascript; charset=utf-8", b)
 		return
 	case r.Method == "GET" && (p == "/icon.png" || p == "/favicon.ico"):

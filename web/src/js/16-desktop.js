@@ -233,7 +233,7 @@ $('moreMenu').addEventListener('click',e=>{if(e.target.closest('.mi')&&!e.target
 $('ebMany').addEventListener('change',()=>{$('moreMenu').open=false});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('moreMenu').open){$('moreMenu').open=false;$('moreMenu').querySelector('summary').focus()}});
 $('moreMenu').addEventListener('keydown',e=>{if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key)||!$('moreMenu').open)return;
- const it=[...$('moreMenu').querySelectorAll('.menu .mi')].filter(x=>x.offsetParent),i=it.indexOf(document.activeElement.closest('.mi'));if(!it.length)return;e.preventDefault();
+ const it=[...$('moreMenu').querySelectorAll('.menu .mi,.menu .mgh[tabindex]')].filter(x=>x.offsetParent),i=it.indexOf(document.activeElement.closest('.mi,.mgh'));if(!it.length)return;e.preventDefault();
  const n=e.key==='Home'?0:e.key==='End'?it.length-1:e.key==='ArrowDown'?(i+1)%it.length:(i<=0?it.length-1:i-1);it[n].tabIndex=0;it[n].focus()});
 
 // in the desktop app: if the page is ever stuck for over two seconds, a line goes into desktop.log saying

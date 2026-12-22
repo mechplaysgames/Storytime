@@ -41,6 +41,15 @@ function yearStatsNow(Y,typ){
  return {fin,pages:Math.round(pages),est,estN,months,days,avgR:rated.length?rated.reduce((s,b)=>s+b.rating,0)/rated.length:0,
   avgLen:lens.length?Math.round(lens.reduce((a,b)=>a+b,0)/lens.length):0,genres:Object.entries(g).sort((a,b)=>b[1]-a[1]),lenEst:fin.some(b=>!b.pages)};
 }
+// a year up to a day in it ("-06-30"): books finished, pages and reading days
+function yearUpTo(Y,md,typ){const s=yearStats(Y,typ),to=Y+md,act=activity();let pages=0;
+ for(const b of books.values())if((b.log||[]).length||(b.reads||[]).length||(b.status==='read'&&b.finished))pages+=pagesIn(b,`${Y-1}-12-31`,to,typ).n;
+ return {books:s.fin.filter(b=>b.finished<=to).length,pages:Math.round(pages),days:Object.keys(act).filter(d=>d.startsWith(String(Y))&&d<=to&&Object.keys(act[d]).some(id=>books.has(id))).length}}
+// pages an hour in each month of a year, from timed reading (a month needs 20 minutes of it to count)
+function speedMonths(Y){const m=MON.map(()=>({p:0,t:0}));
+ for(const b of books.values()){if(!b.pages||b.mode==='time')continue;
+  for(const x of b.sessions||[]){if(!x.d.startsWith(String(Y))||x.p0==null||x.p1==null||x.p1<=x.p0)continue;const k=m[+x.d.slice(5,7)-1];k.p+=(x.p1-x.p0)/100*b.pages;k.t+=x.m}}
+ return m.map(k=>k.t>=20?Math.round(k.p/k.t*60):0)}
 const ap=(n,est)=>`${est?'<span class="approx">≈</span>':''}${Math.round(n).toLocaleString()}`;
 function hbars(rows,max){return rows.length?rows.map(([nm,v,lbl])=>`<div class="hb"><span class="nm" title="${esc(nm)}">${esc(nm)}</span><span class="tr"><i style="width:${(v/max*100).toFixed(1)}%"></i></span><span class="v">${esc(lbl??v)}</span></div>`).join(''):'<p class="hint">Nothing yet.</p>'}
 function renderYears(){
@@ -83,6 +92,22 @@ function renderYears(){
  const hl=st.fin.length?[['Longest',byLen[0],`${ap(lenOf(byLen[0],typ).n,!byLen[0].pages)} pages`],['Shortest',byLen[byLen.length-1],`${ap(lenOf(byLen[byLen.length-1],typ).n,!byLen[byLen.length-1].pages)} pages`],
   ['Top rated',top,top?fmtR(top.rating)+' ★':''],['Quickest read',speed[0]?.b,speed[0]?`${speed[0].d} day${speed[0].d>1?'s':''}`:''],['First of the year',st.fin[0],fmtD(st.fin[0].finished)],['Latest',st.fin[st.fin.length-1],fmtD(st.fin[st.fin.length-1].finished)]].filter(r=>r[1]):[];
  $('yHigh').innerHTML=hl.length?hl.map(([l,b,v])=>`<div class="hl"><span>${l}</span><span><b>${esc(b.title)}</b> · ${v}</span></div>`).join(''):'<p class="hint">Finish a book this year to see highlights.</p>';
+ // the year before: up to the same day while the year is still going, whole years afterwards
+ {const upTo=isCur?today().slice(4):'-12-31',a=yearUpTo(Y,upTo,typ),b=yearUpTo(Y-1,upTo,typ);
+  $('yCmpCard').hidden=!(b.books||b.pages);
+  $('yCmpSub').textContent=isCur?'Up to the same day last year':'';
+  $('yCmp').innerHTML=[['Books',a.books,b.books],['Pages read',a.pages,b.pages],['Reading days',a.days,b.days]].map(([l,x,z])=>{const m=Math.max(1,x,z),d=x-z;
+   return `<div class="yc"><b>${l}</b><span class="yd${d>0?' up':''}">${d>0?'+':d<0?'−':''}${Math.abs(d).toLocaleString(I18N.locale)}</span>
+    <span class="yn">${Y}</span><span class="tr"><i style="width:${(x/m*100).toFixed(1)}%"></i></span><span class="v">${x.toLocaleString(I18N.locale)}</span>
+    <span class="yn">${Y-1}</span><span class="tr was"><i style="width:${(z/m*100).toFixed(1)}%"></i></span><span class="v">${z.toLocaleString(I18N.locale)}</span></div>`}).join('')}
+ const tally=f=>{const c={};st.fin.forEach(b=>[].concat(f(b)||[]).forEach(k=>{if(k)c[k]=(c[k]||0)+1}));return Object.entries(c).sort((x,y)=>y[1]-x[1])};
+ const fm=tally(b=>b.format),mo=tally(b=>b.moods).slice(0,7),pc=tally(b=>b.pace),none=t=>`<p class="hint">${t}</p>`;
+ $('yFormats').innerHTML=hbars(fm,fm[0]?.[1]||1);
+ $('yMoods').innerHTML=mo.length?hbars(mo,mo[0][1]):none('Pick moods for a book in its editor to see them here.');
+ $('yPace').innerHTML=pc.length?hbars(PACES.map(p=>[p,(pc.find(x=>x[0]===p)||[0,0])[1]]),pc[0][1]):none('Set a book’s pace in its editor to see it here.');
+ {const sp=speedMonths(Y),mx=Math.max(0,...sp);
+  $('ySpeed').innerHTML=mx?`<div class="months spd">${sp.map((v,i)=>`<div class="mo"><span class="bk">${v||''}</span><span class="col"><i style="height:${v?(v/mx*100).toFixed(1):0}%"></i></span><span class="ml">${esc(MON[i])}</span></div>`).join('')}</div>`
+   :none('Read in Storytime, or use the reading timer, to see your speed here.')}
  // shelf of the year
  $('yShelfSub').textContent=st.fin.length?`In the order you finished them`:'';
  $('yShelf').innerHTML=st.fin.length?st.fin.map(b=>`<button type="button" data-id="${esc(b.id)}" title="${esc(b.title)}">${coverHTML(b)}<span>${esc(fmtD(b.finished).replace(/,\s*\d{4}$/,''))}${b.readN>1?' · reread':''}</span></button>`).join('')

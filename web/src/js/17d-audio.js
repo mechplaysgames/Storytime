@@ -95,25 +95,29 @@ async function readAudio(file){const m=await audMeta(audFileSrc(file));const u=U
 // ---- the player ----
 const audBook=()=>AU.id&&books.get(AU.id);
 const audChAt=t=>{let k=-1;for(let i=0;i<AU.ch.length;i++)if(AU.ch[i].t<=t+.25)k=i;return k};
-async function openAudio(id){const b=books.get(id);if(!b||!b.file)return;
+async function openAudio(id,sync){const b=books.get(id);if(!b||!b.file)return;
  if(!window.__STORYTIME_STANDALONE){toast('Audiobooks play in the Storytime desktop apps.');return}
  if(AU.open)closeAudio();
- Object.assign(AU,{open:true,id,ch:[],dur:(b.mins||0)*60,played:0,lastT:performance.now(),sleepAt:0,sleepCh:-1,sess:null,p0:null,offer:''});
+ const kept=await keptBlob(b.file.id);
+ Object.assign(AU,{open:true,id,ch:[],dur:(b.mins||0)*60,played:0,lastT:performance.now(),sleepAt:0,sleepCh:-1,sess:null,p0:null,offer:'',from:null,url:kept?URL.createObjectURL(kept):''});
+ $('audMatch').hidden=true;$('audRead').hidden=!twinOf(id);
  const el=audEl(),pr=audPrefs();
  $('aud').hidden=false;document.body.classList.add('listening');$('audTitle').textContent=b.title;$('audSub').textContent=b.author||'';
  $('audArt').innerHTML=coverHTML(b,'audcv');$('audList').hidden=true;$('audChBtn').setAttribute('aria-pressed','false');
  $('audRate').value=String(pr.rate);$('audSleep').value='';$('audCh').textContent='';audDrawList();
- el.src='/_blob/'+b.file.id;el.playbackRate=Number(pr.rate)||1;el.defaultPlaybackRate=el.playbackRate;
+ el.src=AU.url||'/_blob/'+b.file.id;el.playbackRate=Number(pr.rate)||1;el.defaultPlaybackRate=el.playbackRate;
  const start=Math.max(0,Number(b.apos)||0);
- el.onloadedmetadata=()=>{if(Number.isFinite(el.duration))AU.dur=el.duration;if(start&&start<AU.dur-3)el.currentTime=start;AU.p0=Math.round(start/Math.max(1,AU.dur)*1000)/10;audDraw();
+ // come from the ebook: the place is worked out once the length and the chapters are both in
+ let ready=sync?2:0;const both=()=>{if(--ready===0&&AU.open&&AU.id===id&&AU.dur)swSeek(sync)};
+ el.onloadedmetadata=()=>{if(Number.isFinite(el.duration))AU.dur=el.duration;if(start&&start<AU.dur-3)el.currentTime=start;if(sync)both();AU.p0=Math.round(start/Math.max(1,AU.dur)*1000)/10;audDraw();
   // the length in minutes, for the book's progress
   const bb=audBook();if(bb&&canEdit&&AU.dur&&Math.round(AU.dur/60)!==bb.mins)put(AU.id,clean({...bb,mins:Math.round(AU.dur/60),mode:'time'})).catch(()=>{})};
  el.play().catch(()=>{});audDraw();
- audUrlSrc(el.src).then(s=>s?audMeta(s):{chapters:[]}).then(m=>{if(AU.id!==id)return;AU.ch=(m.chapters||[]).filter((c,i,a)=>!i||c.t>a[i-1].t);audDrawList();audDraw()}).catch(()=>{});
+ (kept?Promise.resolve(audFileSrc(kept)):audUrlSrc(el.src)).then(s=>s?audMeta(s):{chapters:[]}).then(m=>{if(AU.id!==id)return;AU.ch=(m.chapters||[]).filter((c,i,a)=>!i||c.t>a[i-1].t);audDrawList();audDraw()}).catch(()=>{}).then(()=>{if(sync)both()});
  audMedia(b);setTimeout(()=>$('audPlay').focus(),50)}
 function closeAudio(){if(!AU.open)return;const el=audEl();audSave(true);
  // closed before the player stops: stopping and unloading it must not save a place of 0
- AU.open=false;el.pause();clearTimeout(AU.fadeT);clearTimeout(AU.saveT);el.volume=1;$('aud').hidden=true;document.body.classList.remove('listening');el.removeAttribute('src');try{el.load()}catch(e){}
+ AU.open=false;el.pause();clearTimeout(AU.fadeT);clearTimeout(AU.saveT);el.volume=1;$('aud').hidden=true;document.body.classList.remove('listening');el.removeAttribute('src');try{el.load()}catch(e){}if(AU.url)URL.revokeObjectURL(AU.url);AU.url='';
  try{navigator.mediaSession.metadata=null}catch(e){}render()}
 function audDraw(){if(!AU.open)return;const el=audEl(),t=el.currentTime||0,d=AU.dur||el.duration||0;
  $('audNow').textContent=audTime(t);$('audLeft').textContent='−'+audTime(Math.max(0,d-t)/(el.playbackRate||1));

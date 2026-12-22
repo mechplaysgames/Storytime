@@ -124,7 +124,8 @@ jobs:
 
       - name: Point the bundle at Storytime's Flatpak repository, so installing it also sets up updates
         run: |
-          flatpak build-bundle --repo-url=https://mechplaysgames.github.io/Storytime/flatpak/repo/ \
+          keys=""; [ ! -f flatpak/storytime.gpg ] || keys="--gpg-keys=flatpak/storytime.gpg"
+          flatpak build-bundle $keys --repo-url=https://mechplaysgames.github.io/Storytime/flatpak/repo/ \
             --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
             repo Storytime-x86_64.flatpak io.github.mechplaysgames.Storytime master
 

@@ -78,6 +78,7 @@ async function runMeta(){
   const b=books.get(id);if(!b||b.meta!=='pending')continue;
   const nb={...b,meta:'done'},got=[];
   if(f){for(const [k,l] of [['author','author'],['isbn','ISBN'],['year','year'],['pages','pages'],['publisher','publisher'],['genre','genre'],['narrator','narrator']])if(f[k]&&!nb[k]){nb[k]=f[k];got.push(l)}
+   if(f.description&&!nb.desc){nb.desc=f.description;got.push('description')}
    if(f.series&&!nb.series){nb.series=f.series;if(f.seriesN!=null&&nb.seriesN==null)nb.seriesN=f.seriesN;got.push('series')}
    if(f.mins&&!nb.mins&&bookKind(nb)==='audio'){nb.mins=f.mins;got.push('length')}
    if((f.moods||[]).length&&!(nb.moods||[]).length){nb.moods=f.moods;got.push('moods')}}
@@ -146,7 +147,7 @@ async function netFind(q,kind){
  if(gb.status==='fulfilled'){const t=textOf(gb.value);texts.push(t);const j=jsonIn(t,'items');
   for(const it of (j&&j.items)||[]){const v=it.volumeInfo||{},ids=(v.industryIdentifiers||[]).map(x=>isbnOK(x.identifier)).filter(Boolean);
    mergeFound(list,{title:strip(v.title),author:(v.authors||[]).slice(0,3).join(', '),year:yearOf(v.publishedDate),pages:num(v.pageCount)||null,isbn:ids.find(x=>x.length===13)||ids[0]||'',
-    publisher:strip(v.publisher||''),genre:genreFrom(v.categories||[]),description:strip(v.description||'').slice(0,400),src:['Google Books'],links:[['Google Books',String(v.infoLink||'').replace(/^http:/,'https:')]]})}}
+    publisher:strip(v.publisher||''),genre:genreFrom(v.categories||[]),description:strip(v.description||'').slice(0,4000),src:['Google Books'],links:[['Google Books',String(v.infoLink||'').replace(/^http:/,'https:')]]})}}
  extra.forEach((x,i)=>{if(x.status==='fulfilled'&&!(audibleFirst&&i===0))for(const f of x.value)mergeFound(list,f)});
  // the fetch tool may hand back page text rather than raw JSON: let Claude read it
  if(!list.length&&texts.join('').trim()&&sampleOK){const s=await claude.use('sample');if(s){
@@ -261,7 +262,7 @@ async function netFillBook(){
  try{const list=await netFind(isbnOK(isbn)?'isbn:'+isbnOK(isbn):[t,a].filter(Boolean).join(' '),kind);
   const f=list.find(x=>normT(x.title)===normT(t)&&(!a||!x.author||splitAuthors(x.author).some(y=>entKey(y)===entKey(splitAuthors(a)[0]))))||(isbnOK(isbn)?list[0]:null);
   if(!f){$('webMsg').textContent='Couldn’t find a confident match online. Check the title and author.';return}
-  let n=0;for(const [k,v] of [['title',f.title],['author',f.author],['isbn',f.isbn],['year',f.year],['pages',f.pages],['publisher',f.publisher],['genre',f.genre],['notes',f.description],['series',f.series],['seriesN',f.series?f.seriesN:null],['narrator',f.narrator]])
+  let n=0;for(const [k,v] of [['title',f.title],['author',f.author],['isbn',f.isbn],['year',f.year],['pages',f.pages],['publisher',f.publisher],['genre',f.genre],['desc',f.description],['series',f.series],['seriesN',f.series?f.seriesN:null],['narrator',f.narrator]])
    if(v!=null&&v!==''&&!$(k).value.trim()){$(k).value=String(v);n++}
   syncProg();if(!editCover)drawCoverPrev();
   // and the cover, when there isn't one yet
@@ -294,7 +295,7 @@ function inLibrary(f){const t=normT(f.title),ak=splitAuthors(f.author).map(entKe
 function renderFound(f,i,set='ai'){
  const have=inLibrary(f),meta=[f.year,f.pages?f.pages+' pages':'',f.publisher,f.genre,f.series?f.series+((f.seriesNumber??f.seriesN)!=null?' #'+(f.seriesNumber??f.seriesN):''):'',f.isbn?'ISBN '+f.isbn:''].filter(Boolean).join(' · ');
  const ol=f.isbn?`https://openlibrary.org/isbn/${encodeURIComponent(f.isbn)}`:`https://openlibrary.org/search?q=${encodeURIComponent(f.title+' '+f.author)}`;
- return `<div class="fr" data-f="${i}" data-set="${set}">${coverHTML(f)}<div><div class="t">${esc(f.title)}</div><div class="a">${esc(f.author)}</div>${meta?`<div class="meta">${esc(meta)}</div>`:''}${f.description?`<div class="desc">${esc(f.description)}</div>`:''}
+ return `<div class="fr" data-f="${i}" data-set="${set}">${coverHTML(f)}<div><div class="t">${esc(f.title)}</div><div class="a">${esc(f.author)}</div>${meta?`<div class="meta">${esc(meta)}</div>`:''}${f.description?`<div class="desc">${esc(f.description.length>320?f.description.slice(0,320)+'…':f.description)}</div>`:''}
   <div class="meta" style="margin-top:4px">${f.src?`<span class="live">Live · ${esc(f.src.join(' + '))}</span> `:''}${(f.links||[[ 'Open Library',ol]]).filter(([,u])=>/^https:\/\//.test(u)).map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join(' ')}</div></div>
   <div class="ops">${have?`<span class="have">In your library</span><button type="button" data-fopen="${esc(have)}">Open</button>`:canEdit?'<button type="button" class="pri" data-fadd="tbr">+ TBR</button><button type="button" data-fadd="interested">+ Interested</button><button type="button" data-fadd="unread">+ On my shelf</button><button type="button" data-fadd="read">I’ve read it</button>':''}</div></div>`;
 }

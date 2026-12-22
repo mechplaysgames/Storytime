@@ -102,7 +102,7 @@ $('scanClose').onclick=scanStop;
 $('scan').addEventListener('click',e=>{if(e.target===$('scan'))scanStop()});
 $('scanAdd').onclick=async()=>{const st=scanState;if(!st||!canEdit)return;const status=$('scanSt').value;$('scanAdd').disabled=true;let n=0;
  for(const it of st.found.filter(x=>!x.have)){const f=it.f||{};
-  const b=clean({title:f.title||('ISBN '+it.isbn),author:f.author||'',isbn:it.isbn,year:f.year,pages:f.pages,publisher:f.publisher,genre:f.genre,series:f.series,seriesN:f.seriesNumber,notes:f.description||'',status});
+  const b=clean({title:f.title||('ISBN '+it.isbn),author:f.author||'',isbn:it.isbn,year:f.year,pages:f.pages,publisher:f.publisher,genre:f.genre,series:f.series,seriesN:f.seriesNumber,desc:f.description||'',status});
   if(status==='tbr')b.queue=endOfQueue();
   try{const id=newId();await put(id,b);it.have=id;n++}catch(e){}}
  drawScanList();toast(`Added ${n} book${n===1?'':'s'} from the barcodes you scanned.`);
@@ -228,9 +228,9 @@ $('kinGo').onclick=async()=>{if(!kinData||!canEdit)return;$('kinGo').disabled=tr
  finally{$('kinGo').disabled=false}};
 
 $('exportBtn').onclick=async()=>{
- const cols=['title','author','series','seriesN','isbn','genre','tags','status','mode','progress','started','finished','rating','year','pages','publisher','format','location','lentTo','notes','added'];
+ const cols=['title','author','series','seriesN','isbn','genre','tags','status','mode','progress','started','finished','rating','year','pages','publisher','format','location','lentTo','notes','description','added'];
  const q=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
- const csv=[cols.join(','),...view().map(b=>cols.map(c=>q(c==='tags'?(b.tags||[]).join('; '):b[c])).join(','))].join('\n');
+ const csv=[cols.join(','),...view().map(b=>cols.map(c=>q(c==='tags'?(b.tags||[]).join('; '):c==='description'?b.desc:b[c])).join(','))].join('\n');
  $('ioTitle').textContent='Export';$('ioGo').hidden=true;$('ioFile').hidden=true;$('ioCalRow').hidden=true;$('ioText').value=csv;$('ioText').readOnly=true;
  $('ioHint').textContent='Your catalog as CSV (the books currently shown). It is being copied to your clipboard; you can also select the text below.';
  $('io').classList.add('on');
