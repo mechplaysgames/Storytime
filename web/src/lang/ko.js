@@ -852,7 +852,11 @@ strings:{
 "Your book files are too big for one backup. Untick “Include cover images, photos and book files” to back up everything else.":"책 파일이 너무 커서 백업 하나에 담을 수 없어요. ‘표지 이미지, 사진, 책 파일 포함’을 선택 해제하면 나머지를 모두 백업할 수 있어요.",
 "Storytime couldn’t save that: the disk may be full, or the library’s drive isn’t there.":"저장하지 못했어요. 디스크가 가득 찼거나 서재 드라이브가 연결되어 있지 않을 수 있어요.",
 // ── 2.8.1
-"This part of the book is damaged and can’t be shown.":"책의 이 부분이 손상되어 표시할 수 없습니다."
+"This part of the book is damaged and can’t be shown.":"책의 이 부분이 손상되어 표시할 수 없습니다.",
+// ── 2.8.1
+"Your library is safer: a full disk or a half-written file no longer costs you books, and a save that fails is shown at the top and tried again.":"서재가 더 안전해졌습니다. 디스크가 가득 차거나 파일이 쓰다 만 상태여도 책을 잃지 않으며, 저장에 실패하면 위쪽에 표시되고 다시 시도합니다.",
+"Damaged and unusual ebooks open, the reader names the right chapter, and audiobooks keep their place.":"손상되었거나 특이한 전자책도 열리고, 리더가 올바른 장 이름을 보여 주며, 오디오북은 듣던 위치를 기억합니다.",
+"Look-ups find the right book more often, and no longer undo what you changed meanwhile.":"검색이 맞는 책을 더 자주 찾고, 그사이 바꾼 내용을 더 이상 되돌리지 않습니다."
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",

@@ -852,7 +852,11 @@ strings:{
 "Your book files are too big for one backup. Untick “Include cover images, photos and book files” to back up everything else.":"您的书籍文件太大，无法放进一个备份。取消勾选“包含封面、照片和书籍文件”即可备份其他所有内容。",
 "Storytime couldn’t save that: the disk may be full, or the library’s drive isn’t there.":"Storytime 无法保存：磁盘可能已满，或书库所在的驱动器未连接。",
 // ── 2.8.1
-"This part of the book is damaged and can’t be shown.":"本书的这一部分已损坏，无法显示。"
+"This part of the book is damaged and can’t be shown.":"本书的这一部分已损坏，无法显示。",
+// ── 2.8.1
+"Your library is safer: a full disk or a half-written file no longer costs you books, and a save that fails is shown at the top and tried again.":"书库更安全了：磁盘已满或文件只写了一半时不再丢失书籍，保存失败会在顶部提示并重试。",
+"Damaged and unusual ebooks open, the reader names the right chapter, and audiobooks keep their place.":"损坏或特殊的电子书也能打开，阅读器会显示正确的章节名，有声书会记住播放位置。",
+"Look-ups find the right book more often, and no longer undo what you changed meanwhile.":"查找更常找到正确的书，也不再撤销你在此期间所做的更改。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",

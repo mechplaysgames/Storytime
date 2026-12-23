@@ -61,6 +61,9 @@ jobs:
       - name: The library's data (importing, editing, duplicates, lending, backups, a full disk)
         run: python3 tools/check_library.py
 
+      - name: Looking books up online (slow, wrong and missing answers; nothing is asked of the real sites)
+        run: python3 tools/check_lookups.py
+
       - name: Page logic (author names, ebook limits, version check)
         run: node --test tests/*.test.mjs
 
@@ -157,6 +160,12 @@ jobs:
           grep -q "SMOKE OK" run.log
           test -f "$XDG_DATA_HOME/storytime/db.json" -o -f "$XDG_DATA_HOME/storytime/token"
           ls -la dist/Storytime-Desktop-x86_64.AppImage
+
+      - name: Restarting after an update, closing to the tray, downloads
+        run: |
+          python3 -m pip install --quiet playwright
+          (cd linux/desktop && npx install-electron)
+          timeout 300 xvfb-run -a python3 tools/check_window.py
 
       - name: On a Wayland desktop it starts itself again through XWayland
         run: |

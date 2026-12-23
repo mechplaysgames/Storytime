@@ -852,7 +852,11 @@ strings:{
 "Your book files are too big for one backup. Untick “Include cover images, photos and book files” to back up everything else.":"本のファイルが大きすぎて、1 つのバックアップに収まりません。「表紙画像、写真、本のファイルも含める」のチェックを外すと、それ以外をすべてバックアップできます。",
 "Storytime couldn’t save that: the disk may be full, or the library’s drive isn’t there.":"保存できませんでした。ディスクがいっぱいか、ライブラリのドライブが接続されていない可能性があります。",
 // ── 2.8.1
-"This part of the book is damaged and can’t be shown.":"本のこの部分は破損しているため、表示できません。"
+"This part of the book is damaged and can’t be shown.":"本のこの部分は破損しているため、表示できません。",
+// ── 2.8.1
+"Your library is safer: a full disk or a half-written file no longer costs you books, and a save that fails is shown at the top and tried again.":"ライブラリがより安全になりました。ディスクがいっぱいでも、ファイルが書きかけでも本は失われません。保存に失敗すると上部に表示され、もう一度試されます。",
+"Damaged and unusual ebooks open, the reader names the right chapter, and audiobooks keep their place.":"壊れた電子書籍や特殊な電子書籍も開け、リーダーには正しい章名が表示され、オーディオブックは再生位置を保ちます。",
+"Look-ups find the right book more often, and no longer undo what you changed meanwhile.":"検索で正しい本が見つかりやすくなり、その間に加えた変更が元に戻されることもなくなりました。"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",

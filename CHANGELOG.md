@@ -1,5 +1,40 @@
 # Changelog
 
+## 2.8.1 (December 23, 2026)
+
+Fixes from a long look for bugs in every part of Storytime.
+
+**Your library and its files**
+
+- **A full disk, a failed save or a half-written file no longer costs you books.** A library file caught while a sync app was still writing it could empty the library. A save that failed was reported as saved: now it's said at the top, kept, and tried again.
+- **Moving the library** stops if a book or cover can't be copied, instead of switching to an incomplete copy. Clearing old daily backups only removes Storytime's own.
+- **Saving a book's form** no longer loses its place in Up next, its estimated length, the audiobook places you matched or the date you stopped it, and no longer undoes changes made elsewhere while it was open. Lending a finished book from its form keeps it finished.
+- **Merging duplicates** keeps ratings, timed reading, moods, pace and both finish dates, and "Merge all" leaves an ebook and its audiobook as two.
+- **Importing:** "352.0" pages is 352, not 3520; quotes in titles don't join rows together; the first Goodreads shelf is kept as a tag. Exported lists include listening length, narrator, lending, moods and pace.
+- **Restore works inside Claude**, and says when pictures or books couldn't be put back. A book keeps up to 2,000 highlights, not 300.
+
+**Reading and listening**
+
+- **Damaged and unusual ebooks open.** One broken picture, style or chapter no longer stops the whole book, and text files and EPUBs in older encodings (UTF-16, Windows) read properly.
+- **Audiobooks keep their place.** Closing one before it had loaded put it back to the start. The sleep timer no longer stops at once after skipping a chapter, playing on after it fades works, and books with more than 255 chapters list them all.
+- **The right chapter name** shows where a book keeps several chapters in one file, in search results and exports too.
+- **Read aloud** works in books whose text isn't marked as paragraphs, and skips hidden notes.
+- **Opening another book while one is still loading** no longer mixes the two up.
+- **Comics:** zoom and pan work in Fit width and Actual size, and so do auto-scroll, Home and End.
+- **PDFs:** search and highlights work across the ends of lines, the contents show every level, and the /, N and R keys (search, notes, read aloud) work.
+- **Catalogs with a sign-in** work when their links are written out in full, and the sign-in is only ever sent to the catalog's own address.
+
+**Look-ups**
+
+- **The right book more often.** One book of a series no longer gets another's details, and the ISBN is that of the edition that fits best. More books of a series are found.
+- **Late answers don't go to the wrong book,** and no longer undo what you changed while they were on their way. Offline, a series keeps what was found before, and new books are looked up once you're back online.
+
+**The apps**
+
+- **Restart after an update** works in the Desktop app with Use away from home on; it used to keep running the old version. A full disk or dropped connection can't put a cut-short update in place.
+- **Phones** get the new styles, PDF viewer and dictionary after an update, not the old ones.
+- **Newer Electron (45) and Go (1.26),** as the ones used before no longer get security fixes. On a Mac, the version with its own window now needs macOS 13 or later, and the small one macOS 12.
+
 ## 2.8.0 (December 23, 2026)
 
 - **A way back in the reader.** After a link, a chapter, a search result, a bookmark, Go to or the slider, **↩ Back** (or Backspace) at the bottom returns to the page you were reading. Looking through several places in a row still goes back to where you started, and the button goes away once you've read on. In ebooks, comics and PDFs.

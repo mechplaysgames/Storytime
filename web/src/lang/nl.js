@@ -852,7 +852,11 @@ strings:{
 "Your book files are too big for one backup. Untick “Include cover images, photos and book files” to back up everything else.":"Je boekbestanden zijn te groot voor één back-up. Vink ‘Omslagen, foto’s en boekbestanden meenemen’ uit om al het andere te bewaren.",
 "Storytime couldn’t save that: the disk may be full, or the library’s drive isn’t there.":"Storytime kon dat niet bewaren: misschien is de schijf vol of is de schijf van de bibliotheek er niet.",
 // ── 2.8.1
-"This part of the book is damaged and can’t be shown.":"Dit deel van het boek is beschadigd en kan niet worden getoond."
+"This part of the book is damaged and can’t be shown.":"Dit deel van het boek is beschadigd en kan niet worden getoond.",
+// ── 2.8.1
+"Your library is safer: a full disk or a half-written file no longer costs you books, and a save that fails is shown at the top and tried again.":"Je bibliotheek is veiliger: een volle schijf of een half geschreven bestand kost je geen boeken meer, en als opslaan mislukt, staat dat bovenaan en wordt het opnieuw geprobeerd.",
+"Damaged and unusual ebooks open, the reader names the right chapter, and audiobooks keep their place.":"Beschadigde en ongewone e-books gaan open, de lezer noemt het juiste hoofdstuk en luisterboeken onthouden hun plek.",
+"Look-ups find the right book more often, and no longer undo what you changed meanwhile.":"Opzoeken vindt vaker het juiste boek en maakt niet meer ongedaan wat je intussen hebt veranderd."
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",

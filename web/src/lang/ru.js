@@ -853,7 +853,11 @@ strings:{
 "Your book files are too big for one backup. Untick “Include cover images, photos and book files” to back up everything else.":"Файлы книг слишком велики для одной копии. Снимите флажок «Включить обложки, фото и файлы книг», чтобы сохранить всё остальное.",
 "Storytime couldn’t save that: the disk may be full, or the library’s drive isn’t there.":"Storytime не удалось это сохранить: возможно, диск заполнен или диск библиотеки не подключён.",
 // ── 2.8.1
-"This part of the book is damaged and can’t be shown.":"Эта часть книги повреждена, и показать её нельзя."
+"This part of the book is damaged and can’t be shown.":"Эта часть книги повреждена, и показать её нельзя.",
+// ── 2.8.1
+"Your library is safer: a full disk or a half-written file no longer costs you books, and a save that fails is shown at the top and tried again.":"Библиотека защищена надёжнее: из-за заполненного диска или недописанного файла книги больше не пропадают, а о неудачном сохранении сообщается вверху, и оно повторяется.",
+"Damaged and unusual ebooks open, the reader names the right chapter, and audiobooks keep their place.":"Повреждённые и необычные электронные книги открываются, читалка показывает правильную главу, а аудиокниги помнят своё место.",
+"Look-ups find the right book more often, and no longer undo what you changed meanwhile.":"Поиск чаще находит нужную книгу и больше не отменяет то, что вы тем временем изменили."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",

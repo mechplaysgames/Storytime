@@ -105,6 +105,18 @@
   </keywords>
 
   <releases>
+    <release version="2.8.1" date="2026-12-23">
+      <description>
+        <p>Fixes from a long look for bugs in every part of Storytime.</p>
+        <ul>
+          <li>A full disk, a failed save or a half-written file no longer costs you books, and a save that fails is shown and tried again</li>
+          <li>Damaged and unusual ebooks open, and audiobooks keep their place</li>
+          <li>Editing, lending, merging and importing books keep all their details</li>
+          <li>Look-ups find the right book more often, and no longer undo changes made meanwhile</li>
+          <li>Restart after an update works with Use away from home on</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.8.0" date="2026-12-23">
       <description>
         <p>A better reader: a way back, notes in place, and nothing left out.</p>

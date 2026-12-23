@@ -54,9 +54,9 @@ Storytime should work with only a keyboard and with a screen reader. `python3 to
 
 `python3 tools/check_library.py` starts the local server with an empty library of its own and checks that nothing is lost or changed without being asked: importing and exporting, the book form, lending, Undo, duplicates, series, a full disk, and Restore in a frame that blocks pop-ups, as in Claude. It runs on every push.
 
-`python3 tools/check_lookups.py` checks looking books up online, with the websites played by the script: slow, wrong and missing answers. Run it after changing a look-up.
+`python3 tools/check_lookups.py` checks looking books up online, with the websites played by the script: slow, wrong and missing answers. It runs on every push.
 
-`xvfb-run -a python3 tools/check_window.py` opens the Desktop app's own window with a real Electron and a library of its own, and checks restarting after an update, closing the window with Use away from home on, and downloads. Run it after changing `linux/desktop/main.js` or Electron's version.
+`xvfb-run -a python3 tools/check_window.py` opens the Desktop app's own window with a real Electron and a library of its own, and checks restarting after an update, closing the window with Use away from home on, and downloads. It runs on every push.
 
 ## Switching and phones
 

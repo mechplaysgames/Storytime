@@ -857,7 +857,11 @@ strings:{
 "Your book files are too big for one backup. Untick “Include cover images, photos and book files” to back up everything else.":"Deine Buchdateien sind zu groß für eine einzige Sicherung. Entferne das Häkchen bei „Cover, Fotos und Buchdateien einschließen“, um alles andere zu sichern.",
 "Storytime couldn’t save that: the disk may be full, or the library’s drive isn’t there.":"Storytime konnte das nicht speichern: Vielleicht ist der Datenträger voll oder das Laufwerk der Bibliothek ist nicht da.",
 // ── 2.8.1
-"This part of the book is damaged and can’t be shown.":"Dieser Teil des Buches ist beschädigt und kann nicht angezeigt werden."
+"This part of the book is damaged and can’t be shown.":"Dieser Teil des Buches ist beschädigt und kann nicht angezeigt werden.",
+// ── 2.8.1
+"Your library is safer: a full disk or a half-written file no longer costs you books, and a save that fails is shown at the top and tried again.":"Deine Bibliothek ist sicherer: Eine volle Festplatte oder eine halb geschriebene Datei kostet dich keine Bücher mehr, und wenn das Speichern fehlschlägt, steht das oben und es wird erneut versucht.",
+"Damaged and unusual ebooks open, the reader names the right chapter, and audiobooks keep their place.":"Beschädigte und ungewöhnliche E-Books lassen sich öffnen, der Reader nennt das richtige Kapitel, und Hörbücher merken sich ihre Stelle.",
+"Look-ups find the right book more often, and no longer undo what you changed meanwhile.":"Die Suche nach Buchdetails findet öfter das richtige Buch und macht nicht mehr rückgängig, was du inzwischen geändert hast."
 },
 patterns:{
 "{n}nd read":"{}. Lektüre","{n}rd read":"{}. Lektüre","{n}th read":"{}. Lektüre","{n}st read":"{}. Lektüre","right on pace · {n} to go":"genau im Plan · noch {}","{n} short":"{} zu wenig","Reading goal for {n}:":"Leseziel für {}:","Books to read in {n}":"Bücher, die du {} lesen willst",
