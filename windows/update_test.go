@@ -70,3 +70,38 @@ func TestSelfUpdate(t *testing.T) {
 		t.Fatal("the new AppImage should be executable")
 	}
 }
+
+// a full disk while the update downloads: the working copy must stay, although what was downloaded was right
+func TestSelfUpdateFullDisk(t *testing.T) {
+	if _, err := os.Stat("/dev/full"); err != nil {
+		t.Skip("no /dev/full here")
+	}
+	newBin := []byte("#!/bin/sh\necho new storytime\n")
+	sum := sha256.Sum256(newBin)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if filepath.Base(r.URL.Path) == "SHA256SUMS.txt" {
+			fmt.Fprintf(w, "%s  %s\n", hex.EncodeToString(sum[:]), updAssetName())
+			return
+		}
+		w.Write(newBin)
+	}))
+	defer srv.Close()
+	old := updBase
+	updBase = srv.URL + "/"
+	defer func() { updBase = old }()
+	dir := t.TempDir()
+	app := filepath.Join(dir, "Storytime.AppImage")
+	os.WriteFile(app, []byte("old"), 0o755)
+	t.Setenv("APPIMAGE", app)
+	os.Symlink("/dev/full", filepath.Join(dir, ".storytime-update.tmp")) // every write fails: no space left
+	updRun("v1.7.0")
+	if s := updInfo(); s["state"] != "error" {
+		t.Fatalf("want an error, got %v", s)
+	}
+	if st, err := os.Lstat(app); err != nil || !st.Mode().IsRegular() {
+		t.Fatal("the old AppImage should still be a file of its own")
+	}
+	if b, _ := os.ReadFile(app); string(b) != "old" {
+		t.Fatal("the old AppImage should be untouched")
+	}
+}

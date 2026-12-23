@@ -14,6 +14,7 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"hash/fnv"
 	"io"
@@ -28,6 +29,7 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"syscall"
 	"time"
 )
 
@@ -662,11 +664,15 @@ func updRun(tag string) {
 	}
 	dl := &http.Client{Timeout: 30 * time.Minute}
 	resp, err := dl.Get(base + updAssetName())
-	if err != nil || resp.StatusCode != 200 {
+	if err != nil {
 		updFail("Couldn’t download the update.")
 		return
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode != 200 {
+		updFail("Couldn’t download the update.")
+		return
+	}
 	dst := os.Getenv("APPIMAGE")
 	tmp := filepath.Join(filepath.Dir(dst), ".storytime-update.tmp")
 	f, err := os.OpenFile(tmp, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o755)
@@ -677,12 +683,19 @@ func updRun(tag string) {
 	upd.Lock()
 	upd.Total = resp.ContentLength
 	upd.Unlock()
+	// what's checked is what was downloaded, so every write has to have worked too: on a full disk the
+	// checksum would still match, and a cut-short file would take the place of a working Storytime
 	h := sha256.New()
 	buf := make([]byte, 256<<10)
 	for {
 		n, rerr := resp.Body.Read(buf)
 		if n > 0 {
-			f.Write(buf[:n])
+			if _, werr := f.Write(buf[:n]); werr != nil {
+				f.Close()
+				os.Remove(tmp)
+				updFail("Couldn’t save the update next to Storytime.")
+				return
+			}
 			h.Write(buf[:n])
 			upd.Lock()
 			upd.Done += int64(n)
@@ -698,7 +711,15 @@ func updRun(tag string) {
 			return
 		}
 	}
-	f.Close()
+	serr := f.Sync()
+	if errors.Is(serr, syscall.EINVAL) || errors.Is(serr, syscall.ENOTSUP) {
+		serr = nil // some drives can't be asked to finish writing; that isn't a failure
+	}
+	if cerr := f.Close(); serr != nil || cerr != nil {
+		os.Remove(tmp)
+		updFail("Couldn’t save the update next to Storytime.")
+		return
+	}
 	if hex.EncodeToString(h.Sum(nil)) != want {
 		os.Remove(tmp)
 		updFail("The download didn’t match its checksum, so it wasn’t used.")
@@ -1208,6 +1229,11 @@ func handler(w http.ResponseWriter, r *http.Request) {
 				send(w, 400, "application/json", []byte(`{"error":"not ready"}`))
 				return
 			}
+			// the Desktop app reads this when its window closes: it ends for good even with Use away from home
+			// on, instead of staying in the tray and keeping the new copy from starting
+			if !plainAppImage() {
+				os.WriteFile(filepath.Join(dataDir, "restarting"), []byte(strconv.FormatInt(time.Now().Unix(), 10)), 0o600)
+			}
 			send(w, 200, "application/json", []byte(`{}`))
 			return
 		}
@@ -1357,7 +1383,11 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		}
 		defer resp.Body.Close()
 		const fetchMax = 200 << 20 // ebooks from catalogs can be big (comics, illustrated books)
-		b, _ := io.ReadAll(io.LimitReader(resp.Body, fetchMax+1))
+		b, rerr := io.ReadAll(io.LimitReader(resp.Body, fetchMax+1))
+		if rerr != nil { // the connection dropped part way: half a book mustn't pass for a whole one
+			send(w, 502, "text/plain", []byte(rerr.Error()))
+			return
+		}
 		if len(b) > fetchMax {
 			send(w, 413, "text/plain", []byte("too big"))
 			return
