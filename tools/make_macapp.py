@@ -53,7 +53,7 @@ def main():
         "CFBundleShortVersionString": version,
         "CFBundleVersion": version,
         "CFBundleInfoDictionaryVersion": "6.0",
-        "LSMinimumSystemVersion": "11.0",
+        "LSMinimumSystemVersion": "12.0",
         # the app is a small background server that opens a browser window; it has
         # no windows of its own, so it stays out of the Dock and quits when idle
         "LSUIElement": True,
