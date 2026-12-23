@@ -41,8 +41,46 @@ const netErr=e=>{const c=e&&e.code;
   :c==='tool_error'?'The web search reported a problem: '+String(e.message||'').slice(0,160):'The web search didn’t work this time.'};
 // live book data: Open Library + Google Books, merged
 async function webGet(url,objective){
+ // (Storytime's own desktop apps have one way out, their own server: asked once, and it says what went wrong)
+ // A connection that drops (Open Library does that at times) is tried once more after a moment; a refusal isn't
+ if(window.__STORYTIME_STANDALONE)for(let i=0;;i++)try{return await netCall('web_fetch',{url,objective})}
+  catch(e){const m=String(e&&e.message||'');if(!i&&/HTTP 50[234]/.test(m)){await sleep(1200);continue}throw /HTTP 429/.test(m)?{code:'rate_limited',message:m}:e}
  if(desk){try{const r=await curl([url],20000);if(r.code===0&&r.out)return {payload:r.out}}catch(e){}}
  return await netCall('web_fetch',{url,objective});
+}
+// an Open Library book has every edition's ISBN in one long list, in no order, so its first one is often a
+// Polish or large-print edition. Asked for with these fields it also names the one edition that fits best (without the key it names none)
+const OL_ED='key,editions,editions.key,editions.title,editions.isbn,editions.language,editions.publisher';
+const olEdition=d=>((d&&d.editions&&d.editions.docs)||[])[0]||{};
+const olISBNs=d=>(olEdition(d).isbn||d.isbn||[]).map(isbnOK).filter(Boolean);
+/* is a find the book that was asked for? Sites write one title in many ways: "Sapiens" with "A Brief History of
+   Humankind" as a subtitle, "The Final Empire" for "Mistborn: The Final Empire". 3: the same title; 2: the same without
+   its series name or a note such as "(Hierarchy #1)"; 1: the same up to a subtitle only one of them has; 0: another
+   book ("Mistborn: The Well of Ascension" isn't "Mistborn: The Final Empire", though both start the same) */
+const titleWords=t=>nrm(String(t||'').replace(/[‘’'´`]/g,'')).replace(/&/g,' and ').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/^(the|a|an) (?=.)/,'');
+const titleParts=t=>{const m=/^(.+?)\s*(?:[:;]\s+|\s[–—-]\s+|\s*[([])(.+?)[)\]]?$/.exec(String(t||'').trim());return m?[titleWords(m[1]),titleWords(m[2])]:[titleWords(t),'']};
+const TITLE_NOTE=/\d+$|^((?!graphic)\w+ ){0,3}(novel|novella|memoir|edition|unabridged)$|\b(book|volume|vol|part) (one|two|three|four|five|six|seven|eight|nine|ten)$/;
+const fullTitle=f=>f.title+(f.subtitle?': '+f.subtitle:'');
+function titleFit(f,title){
+ const t=titleWords(title),ft=titleWords(f.title);if(!t||!ft)return 0;
+ if(t===ft||t===titleWords(fullTitle(f)))return 3;
+ const [h,x]=titleParts(title),[fh,fx]=titleParts(fullTitle(f)),note=s=>!s||TITLE_NOTE.test(s);
+ if((x.length>3&&x===ft)||(fx.length>3&&fx===t))return 2;
+ if(h!==fh)return 0;
+ return note(x)&&note(fx)?2:!x||!fx||note(x)||note(fx)?1:0;
+}
+// the title without its subtitle, series or note, to ask again when the whole of it finds nothing
+const titleHead=t=>{const m=/^(.+?)\s*(?:[:;]\s|[([])/.exec(String(t||'').trim());return m&&titleWords(m[1]).length>2?m[1]:''};
+// the best match online for a book: by its ISBN, then its title and author
+async function bestFind({title,author,isbn},kind){
+ const a=splitAuthors(author||'')[0]||'',by=x=>!a||!x.author||splitAuthors(x.author).some(y=>entKey(y)===entKey(a));
+ const pick=list=>{let best=null,top=0;for(const x of list){const k=by(x)?titleFit(x,title):0;if(k>top){top=k;best=x}}return best};
+ if(isbn){let list=[];try{list=await netFind('isbn:'+isbn,kind)}catch(e){if(!title)throw e}
+  const f=list.find(x=>x.isbn===isbn)||(title?pick(list):null);if(f)return f}
+ if(!title)return null;
+ for(const t of [title,titleHead(title)]){if(!t)continue;
+  const f=pick(await netFind([t.replace(/[:;()[\]]/g,' '),a].filter(Boolean).join(' '),kind));if(f)return f}
+ return null;
 }
 /* ---------- new books: details filled in automatically ----------
    Open Library + Google Books (directly in the desktop app, else through Parallel), else Claude's knowledge.
@@ -52,10 +90,9 @@ const metaTried=new Set();let metaRun=false,metaTimer=0,metaLog=[];
 const notWhileReading=async()=>{while(typeof RD!=='undefined'&&RD.open)await new Promise(r=>setTimeout(r,3000))};
 function autoMeta(){clearTimeout(metaTimer);metaTimer=setTimeout(runMeta,700)}
 async function lookupMeta(b){
- const isbn=isbnOK(b.isbn||''),a=splitAuthors(b.author)[0]||'';
+ const isbn=isbnOK(b.isbn||'');
  if(desk||mcpNS){
-  let list=[];try{list=await netFind(isbn?'isbn:'+isbn:[b.title,a].filter(Boolean).join(' '),bookKind(b))}catch(e){if(e&&e.code==='rate_limited'&&!sampleOK)throw e}
-  const f=list.find(x=>normT(x.title)===normT(b.title)&&(!a||!x.author||splitAuthors(x.author).some(y=>entKey(y)===entKey(a))))||(isbn?list[0]:null);
+  let f=null;try{f=await bestFind({title:b.title,author:b.author,isbn},bookKind(b))}catch(e){if(!sampleOK)throw e}
   if(f)return {...f,src:f.src.join(' + ')};
  }
  if(sampleOK){const s=await claude.use('sample');if(!s)return null;
@@ -64,6 +101,15 @@ async function lookupMeta(b){
   if(r&&r.known!==false)return {author:strip(r.author||''),year:yr(r.year),pages:num(r.pages)||null,publisher:strip(r.publisher||''),isbn:isbnOK(r.isbn||'')||'',genre:strip(r.genre||'').slice(0,60),src:'Claude'};
  }
  return null;
+}
+// the open book card picks new details up in its blank fields, so saving it doesn't put the blanks back
+function formPickUp(id,b){
+ if(editing!==id||!$('m').classList.contains('on'))return;
+ for(const k of ['author','isbn','year','pages','publisher','genre','series','seriesN','narrator','desc'])if(!$(k).value.trim()&&b[k]!=null&&b[k]!=='')$(k).value=b[k];
+ if(!editMoods.length&&(b.moods||[]).length){editMoods=[...b.moods];drawMoods()}
+ if(!$('mins').value.trim()&&b.mins)$('mins').value=hmc(b.mins);
+ if(!editCover&&b.cover){editCover=b.cover;drawCoverPrev()}
+ syncProg();descMoveShow();
 }
 async function runMeta(){
  if(metaRun||!canEdit||!booted)return;
@@ -75,17 +121,20 @@ async function runMeta(){
   const [id]=next;metaTried.add(id);
   let f=null;
   try{f=await lookupMeta(books.get(id))}catch(e){if(e&&e.code==='rate_limited'){metaTried.delete(id);setTimeout(autoMeta,90e3);break}continue} // other failures: try again next visit
-  const b=books.get(id);if(!b||b.meta!=='pending')continue;
+  // the cover first: it can take a while, and the book may be changed meanwhile (marked as reading, rated),
+  // so what's saved starts from the book as it is after that
+  let b=books.get(id),cover='';if(!b||b.meta!=='pending')continue;
+  if(desk&&assets&&!coverOf(b)){try{const c=await foundCover(f)||await findCover({...b,author:b.author||f&&f.author||'',isbn:b.isbn||f&&f.isbn||''});if(c)cover=(await assets.upload(await toCoverBlob(c.blob),{type:'image/jpeg'})).id}catch(e){}
+   b=books.get(id);if(!b||b.meta!=='pending')continue}
   const nb={...b,meta:'done'},got=[];
   if(f){for(const [k,l] of [['author','author'],['isbn','ISBN'],['year','year'],['pages','pages'],['publisher','publisher'],['genre','genre'],['narrator','narrator']])if(f[k]&&!nb[k]){nb[k]=f[k];got.push(l)}
    if(f.description&&!nb.desc){nb.desc=f.description;got.push('description')}
    if(f.series&&!nb.series){nb.series=f.series;if(f.seriesN!=null&&nb.seriesN==null)nb.seriesN=f.seriesN;got.push('series')}
    if(f.mins&&!nb.mins&&bookKind(nb)==='audio'){nb.mins=f.mins;got.push('length')}
    if((f.moods||[]).length&&!(nb.moods||[]).length){nb.moods=f.moods;got.push('moods')}}
-  if(desk&&assets&&!nb.cover&&!coverOf(nb)){try{const c=await foundCover(f)||await findCover(nb);if(c){nb.cover=(await assets.upload(await toCoverBlob(c.blob),{type:'image/jpeg'})).id;got.push('cover')}}catch(e){}}
+  if(cover&&!coverOf(nb)){nb.cover=cover;got.push('cover')}
   try{await put(id,clean(nb))}catch(e){break}
-  // the open book card picks the details up in its blank fields
-  if(editing===id&&$('m').classList.contains('on')){for(const k of ['author','isbn','year','pages','publisher','genre','series','seriesN','narrator'])if(!$(k).value.trim()&&nb[k])$(k).value=nb[k];syncProg()}
+  formPickUp(id,nb);
   metaLog.push({t:b.title,n:got.length,src:f&&f.src||''});
   await new Promise(r=>setTimeout(r,db?500:150));
  }}finally{
@@ -129,8 +178,8 @@ Answer with JSON only: {"genres":[{"i":number,"genre":string}]}`;
 }
 $('genreBtn').onclick=()=>fillGenres(true);
 async function netFind(q,kind){
- const enc=encodeURIComponent(q);
- const olURL=`https://openlibrary.org/search.json?q=${enc}&limit=8&fields=key,title,subtitle,author_name,first_publish_year,number_of_pages_median,isbn,publisher,subject,language`;
+ const enc=encodeURIComponent(q),asked=/^isbn:/i.test(q)?isbnOK(q.slice(5)):null; // asked for by ISBN: that's the edition it is
+ const olURL=`https://openlibrary.org/search.json?q=${enc}&limit=8&fields=title,subtitle,author_name,first_publish_year,number_of_pages_median,subject,${OL_ED}`;
  const gbURL=`https://www.googleapis.com/books/v1/volumes?q=${enc}&maxResults=8&printType=books&fields=items(volumeInfo(title,subtitle,authors,publishedDate,pageCount,publisher,categories,description,industryIdentifiers,infoLink))`;
  const obj=`Return the raw JSON response for this book search: ${q}`;
  // Apple Books, Hardcover and (for audiobooks, asked first) Audible, alongside: see 15b-sources.js
@@ -140,13 +189,13 @@ async function netFind(q,kind){
  const list=[],texts=[];
  if(audibleFirst&&extra[0].status==='fulfilled')for(const f of extra[0].value)mergeFound(list,f);
  if(ol.status==='fulfilled'){const t=textOf(ol.value);texts.push(t);const j=jsonIn(t,'docs');
-  for(const d of (j&&j.docs)||[]){const isbns=(d.isbn||[]).map(isbnOK).filter(Boolean);
-   mergeFound(list,{title:strip(d.title),author:(d.author_name||[]).slice(0,3).join(', '),year:yr(d.first_publish_year),pages:num(d.number_of_pages_median)||null,
-    isbn:isbns.find(x=>x.length===13)||isbns[0]||'',publisher:strip((d.publisher||[])[0]||''),genre:genreFrom((d.subject||[]).slice(0,6)),description:'',
+  for(const d of (j&&j.docs)||[]){const isbns=asked?[asked]:olISBNs(d);
+   mergeFound(list,{title:strip(d.title),subtitle:strip(d.subtitle||''),author:(d.author_name||[]).slice(0,3).join(', '),year:yr(d.first_publish_year),pages:num(d.number_of_pages_median)||null,
+    isbn:isbns.find(x=>x.length===13)||isbns[0]||'',publisher:strip((olEdition(d).publisher||d.publisher||[])[0]||''),genre:genreFrom((d.subject||[]).slice(0,6)),description:'',
     src:['Open Library'],links:[['Open Library',d.key?'https://openlibrary.org'+d.key:'']]})}}
  if(gb.status==='fulfilled'){const t=textOf(gb.value);texts.push(t);const j=jsonIn(t,'items');
-  for(const it of (j&&j.items)||[]){const v=it.volumeInfo||{},ids=(v.industryIdentifiers||[]).map(x=>isbnOK(x.identifier)).filter(Boolean);
-   mergeFound(list,{title:strip(v.title),author:(v.authors||[]).slice(0,3).join(', '),year:yearOf(v.publishedDate),pages:num(v.pageCount)||null,isbn:ids.find(x=>x.length===13)||ids[0]||'',
+  for(const it of (j&&j.items)||[]){const v=it.volumeInfo||{},ids=asked?[asked]:(v.industryIdentifiers||[]).map(x=>isbnOK(x.identifier)).filter(Boolean);
+   mergeFound(list,{title:strip(v.title),subtitle:strip(v.subtitle||''),author:(v.authors||[]).slice(0,3).join(', '),year:yearOf(v.publishedDate),pages:num(v.pageCount)||null,isbn:ids.find(x=>x.length===13)||ids[0]||'',
     publisher:strip(v.publisher||''),genre:genreFrom(v.categories||[]),description:strip(v.description||'').slice(0,4000),src:['Google Books'],links:[['Google Books',String(v.infoLink||'').replace(/^http:/,'https:')]]})}}
  extra.forEach((x,i)=>{if(x.status==='fulfilled'&&!(audibleFirst&&i===0))for(const f of x.value)mergeFound(list,f)});
  // the fetch tool may hand back page text rather than raw JSON: let Claude read it
@@ -258,17 +307,17 @@ function openAuthorFromSearch(name,a){
 async function netFillBook(){
  const t=$('title').value.trim(),a=$('author').value.trim(),isbn=$('isbn').value.trim(),kind=$('format').value==='Audiobook'?'audio':$('format').value==='Comic'?'comic':'book';
  if(!t&&!isbnOK(isbn)){$('webMsg').textContent='Type a title or ISBN first.';return}
- $('webMsg').textContent='Looking it up online…';$('netFill').disabled=true;
- try{const list=await netFind(isbnOK(isbn)?'isbn:'+isbnOK(isbn):[t,a].filter(Boolean).join(' '),kind);
-  const f=list.find(x=>normT(x.title)===normT(t)&&(!a||!x.author||splitAuthors(x.author).some(y=>entKey(y)===entKey(splitAuthors(a)[0]))))||(isbnOK(isbn)?list[0]:null);
+ $('webMsg').textContent='Looking it up online…';$('netFill').disabled=true;const no=editNo; // (closed, or another book opened, before the answer came: it's not for that one)
+ try{const f=await bestFind({title:t,author:a,isbn:isbnOK(isbn)},kind);if(no!==editNo)return;
   if(!f){$('webMsg').textContent='Couldn’t find a confident match online. Check the title and author.';return}
   let n=0;for(const [k,v] of [['title',f.title],['author',f.author],['isbn',f.isbn],['year',f.year],['pages',f.pages],['publisher',f.publisher],['genre',f.genre],['desc',f.description],['series',f.series],['seriesN',f.series?f.seriesN:null],['narrator',f.narrator]])
    if(v!=null&&v!==''&&!$(k).value.trim()){$(k).value=String(v);n++}
   syncProg();if(!editCover)drawCoverPrev();
   // and the cover, when there isn't one yet
-  if(desk&&assets&&!editCover){const c=await foundCover(f).catch(()=>null);if(c&&await uploadCover(c.blob,$('cvMsg')))n++}
+  if(desk&&assets&&!editCover){const c=await foundCover(f).catch(()=>null);if(c&&no===editNo&&await uploadCover(c.blob,$('cvMsg')))n++}
+  if(no!==editNo)return;
   $('webMsg').textContent=n?`Filled ${n} detail${n>1?'s':''} from ${f.src.join(' + ')}. Check them before saving.`:`Found it on ${f.src.join(' + ')} — nothing missing to fill.`;
- }catch(e){$('webMsg').textContent=netErr(e)}
+ }catch(e){if(no===editNo)$('webMsg').textContent=netErr(e)}
  finally{$('netFill').disabled=false}
 }
 

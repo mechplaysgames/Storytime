@@ -64,11 +64,11 @@ function mangaDexCover(j,id,vol){
  return c?`https://uploads.mangadex.org/covers/${id}/${c.attributes.fileName}`:''}
 
 // two finds of the same book become one, the first answer for each detail kept
-const sameFound=(x,f)=>normT(x.title)===normT(f.title)&&(!x.author||!f.author||entKey(splitAuthors(x.author)[0])===entKey(splitAuthors(f.author)[0]));
+const sameFound=(x,f)=>(normT(x.title)===normT(f.title)||titleFit(x,fullTitle(f))>1)&&titleFit(x,fullTitle(f))>0&&(!x.author||!f.author||entKey(splitAuthors(x.author)[0])===entKey(splitAuthors(f.author)[0]));
 function mergeFound(list,f){
  const same=list.find(x=>sameFound(x,f));
  if(!same){list.push({...f,src:[...f.src],links:[...(f.links||[])],cover:[...(f.cover||[])]});return}
- for(const k of ['author','year','pages','isbn','publisher','genre','description','series','seriesN','narrator','mins'])if((same[k]==null||same[k]==='')&&f[k]!=null&&f[k]!=='')same[k]=f[k];
+ for(const k of ['author','year','pages','isbn','publisher','genre','description','subtitle','series','seriesN','narrator','mins'])if((same[k]==null||same[k]==='')&&f[k]!=null&&f[k]!=='')same[k]=f[k];
  if(f.year&&same.year&&f.year<same.year&&!f.narrator)same.year=f.year; // the first edition's year
  if(!(same.moods||[]).length&&(f.moods||[]).length)same.moods=f.moods;
  same.cover=[...(same.cover||[]),...(f.cover||[])];if(!same.src.includes(f.src[0]))same.src.push(...f.src);same.links=[...(same.links||[]),...(f.links||[])]}
@@ -78,7 +78,7 @@ const hcOK=()=>!!(window.__STORYTIME_STANDALONE&&CDB&&CDB.hardcover);
 async function srcJSON(url){const t=textOf(await webGet(url,'Return the raw JSON response.'));try{return JSON.parse(t)}catch(e){return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}}
 async function bookSourceGet(src,q){
  const r=await fetch(`/api/books/${src}?q=${encodeURIComponent(q)}`,{headers:{'X-Storytime':'1'}});
- if(r.status===401||r.status===403)throw Object.assign(new Error('Hardcover didn’t accept the API token. Get a new one at hardcover.app/account/api.'),{code:'auth'});
+ if(src==='hardcover'&&(r.status===401||r.status===403))throw Object.assign(new Error('Hardcover didn’t accept the API token. Get a new one at hardcover.app/account/api.'),{code:'auth'});
  if(r.status===429)throw Object.assign(new Error('Too many lookups for now. Try again in a minute.'),{code:'rate'});
  if(!r.ok)throw new Error('The book database didn’t answer.');
  return r.json()}

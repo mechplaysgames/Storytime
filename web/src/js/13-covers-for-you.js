@@ -117,7 +117,7 @@ async function pcLoop(){
    const r=todo[0],ck=coverKey(r.t,r.a);pcTried.add(ck);pc.left=todo.length;
    const st=$(pc.status);if(st)st.textContent=`Downloading covers… ${pc.left} to go`;
    try{let f=null;
-    if(r.img){const img=await grabImage(r.img.replace(/([?&])zoom=\d/,'$1zoom=1'));if(img)f={blob:img,src:'Google Books'}}
+    if(r.img){const img=await grabImage(r.img.replace(/([?&])zoom=\d/,'$1zoom=1'));if(img)f={blob:img,src:/openlibrary\.org/.test(r.img)?'Open Library':'Google Books'}}
     if(!f)f=await findCover({title:r.t,author:r.a,isbn:r.i});
     if(f){const up=await assets.upload(await toCoverBlob(f.blob),{type:'image/jpeg'});
      await coverPut(ck,{t:r.t,a:r.a,isbn:isbnOK(r.i)||'',asset:up.id,src:f.src.replace(/ \(ISBN\)/,''),at:new Date().toISOString()});

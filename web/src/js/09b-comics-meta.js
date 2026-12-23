@@ -138,13 +138,16 @@ async function cdbRun(){
   // only a clear match: the same series and issue, and no second one just as likely
   if(!top||top.score<8||(next&&next.score>=top.score&&(next.year!==top.year))){await wait(top&&top.src);continue}
   let d;try{d=await cdbDetails(top)}catch(e){if(e&&e.code){stop(id,e);break}await wait(top.src);continue}
+  // the cover first: it can take a while, and the book may be changed meanwhile, so it's read again after it
+  let cover='';{const b=books.get(id);if(b&&!b.cover&&assets&&d.image){try{const bl=await cdbImage(d.image);if(bl)cover=(await assets.upload(await toCoverBlob(bl),{type:'image/jpeg'})).id}catch(e){}}}
   const cur=books.get(id);if(!cur)continue;
   const f=cdbFields(d),nb={...cur};
   for(const k of ['author','publisher','year','pages','genre'])if(f[k]&&!nb[k])nb[k]=f[k];
   if(f.desc&&!nb.desc)nb.desc=f.desc;
   if(d.title&&normT(cur.title)===normT(comicTitle({series:cur.series,number:cur.seriesN!=null?String(cur.seriesN):null})))nb.title=f.title;
-  if(!nb.cover&&assets&&d.image){try{const bl=await cdbImage(d.image);if(bl){nb.cover=(await assets.upload(await toCoverBlob(bl),{type:'image/jpeg'})).id}}catch(e){}}
+  if(cover&&!nb.cover)nb.cover=cover;
   try{await put(id,clean(nb));n++;t=nb.title}catch(e){break}
+  formPickUp(id,nb);
   await wait(d.src);
  }}finally{cdbRunning=false}
  if(n)quietToast(n===1?`Filled in details for “${t}” from the comic database.`:`Filled in details for ${n} comics from the comic databases.`)}
@@ -156,26 +159,28 @@ async function cdbLookForm(){
  const c=cdbFormComic();
  if(!c.series){const p=parseComicName($('title').value);Object.assign(c,{series:p.series||'',number:c.number||p.number||null,year:c.year||p.year||null})}
  if(!c.series){$('cdbMsg').textContent='Fill in the series (and issue number) first.';$('series').focus();return}
- $('cdbMsg').textContent='Looking it up…';$('cdbList').innerHTML='';$('cdbBtn').disabled=true;
- try{cdbPicks=(await cdbSearch(c)).slice(0,6);
+ $('cdbMsg').textContent='Looking it up…';$('cdbList').innerHTML='';$('cdbBtn').disabled=true;const no=editNo;
+ try{const got=(await cdbSearch(c)).slice(0,6);if(no!==editNo)return; // the form shows another book now
+  cdbPicks=got;
   if(!cdbPicks.length){$('cdbMsg').textContent=c.number==null?'No match. Add the issue number and try again.':'No match in the comic databases. Check the series name and issue number.';return}
   $('cdbMsg').textContent=cdbPicks.length===1?'Is this the one?':'Which one is it?';
   $('cdbList').innerHTML=cdbPicks.map((x,i)=>`<button type="button" class="cdbpick" data-i="${i}"><span class="cdbthumb" data-src="${esc(x.thumb||'')}"></span><span><b>${esc(x.label||comicTitle({series:x.series,number:x.number,title:x.title}))}</b><small>${[x.year,x.publisher,cdbSrcName(x.src)].filter(Boolean).map(esc).join(' · ')}</small></span></button>`).join('');
   for(const el of $('cdbList').querySelectorAll('.cdbthumb')){const u=el.dataset.src;if(u)cdbImage(u).then(b=>{if(b){const im=new Image();im.alt='';im.src=URL.createObjectURL(b);el.appendChild(im)}}).catch(()=>{})}
- }catch(e){$('cdbMsg').textContent=e&&e.message||'The comic database didn’t answer.'}
+ }catch(e){if(no===editNo)$('cdbMsg').textContent=e&&e.message||'The comic database didn’t answer.'}
  finally{$('cdbBtn').disabled=false}}
 async function cdbUse(i){
  const x=cdbPicks[i];if(!x)return;
- $('cdbMsg').textContent='Getting the details…';
- try{const d=await cdbDetails(x),f=cdbFields(d);let n=0;
+ $('cdbMsg').textContent='Getting the details…';const no=editNo;
+ try{const d=await cdbDetails(x),f=cdbFields(d);let n=0;if(no!==editNo)return;
   for(const k of ['title','series','seriesN','author','publisher','year','pages','genre']){const v=f[k];if(v==null||v==='')continue;$(k).value=String(v);n++}
   if(f.desc&&!$('desc').value.trim()){$('desc').value=f.desc;n++}
   if(!$('format').value||$('format').value==='E-book')$('format').value='Comic';
   syncProg();
-  if(d.image){const b=await cdbImage(d.image).catch(()=>null);if(b){await uploadCover(b,$('cvMsg'));n++}}
+  if(d.image){const b=await cdbImage(d.image).catch(()=>null);if(b&&no===editNo&&await uploadCover(b,$('cvMsg')))n++}
+  if(no!==editNo)return;
   $('cdbList').innerHTML='';
   $('cdbMsg').innerHTML=`Filled in ${n} detail${n===1?'':'s'}. Check them, then save. <a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Details from ${cdbSrcName(x.src,x)}</a>`;
- }catch(e){$('cdbMsg').textContent=e&&e.message||'The comic database didn’t answer.'}}
+ }catch(e){if(no===editNo)$('cdbMsg').textContent=e&&e.message||'The comic database didn’t answer.'}}
 $('cdbBtn').onclick=cdbLookForm;
 $('cdbList').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)cdbUse(+b.dataset.i)});
 function cdbFormShow(b){

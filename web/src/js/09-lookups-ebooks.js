@@ -69,13 +69,15 @@ function fromText(t){
 // 4. a bare link
 function fromURL(u){
  const o={};let url;try{url=new URL(u.trim())}catch(e){return o}
- const p=decodeURIComponent(url.pathname);
+ let p=url.pathname;try{p=decodeURIComponent(p)}catch(e){} // a stray % in the address: read as it stands
  const i=p.match(/\/(?:isbn|dp|gp\/product|ISBN)\/([\dXx-]{10,17})/i)||p.match(/\b(97[89]\d{10})\b/);if(i&&isbnOK(i[1]))o.isbn=isbnOK(i[1]);
  const gr=p.match(/\/book\/show\/\d+[-.]([^/?]+)/);if(gr)o.title=gr[1].replace(/[_-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
  const slug=!o.title&&p.match(/\/([a-z0-9]+(?:-[a-z0-9]+){1,})\/?(?:dp\/|$)/i);if(slug)o.title=slug[1].replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
  return o;
 }
+let webNo=0; // counts openings of this box, so an answer for the last book isn't offered for this one
 async function readWeb(){
+ const no=webNo;
  const raw=$('webText').value.trim();if(!raw&&!pastedHTML){$('webState').textContent='Paste something first.';return}
  $('webGo').disabled=true;$('webUse').hidden=true;$('webOut').hidden=true;$('webState').textContent='Reading…';
  let grab=null,src='',out={},from={};
@@ -107,7 +109,7 @@ async function readWeb(){
     for(const k in LABEL){const v=r[k];if(v&&String(v)!=='0'&&!out[k]){out[k]=String(v).trim().slice(0,600);from[k]='Claude'}}}
   }catch(e){if(e&&e.code==='rate_limited')$('webState').textContent='Claude is busy; showing what the page itself gave.'}
  }
- $('webGo').disabled=false;
+ $('webGo').disabled=false;if(no!==webNo)return;
  const keys=Object.keys(LABEL).filter(k=>out[k]);
  if(!keys.length&&!grab.cover){$('webState').textContent='No book details found there. Try the Grab book info bookmark on the book’s own page.';return}
  if(grab.cover&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(grab.cover)&&grab.cover.length<3e6){out.cover=grab.cover}
@@ -121,7 +123,7 @@ async function readWeb(){
 }
 $('webGo').onclick=readWeb;
 $('webOver').addEventListener('change',()=>{if(found)readWeb()});
-$('webBtn').onclick=()=>{$('webText').value='';pastedHTML='';found=null;$('webOut').hidden=true;$('webUse').hidden=true;$('webState').textContent='';$('web').classList.add('on');setTimeout(()=>$('webText').focus(),30)};
+$('webBtn').onclick=()=>{webNo++;$('webText').value='';pastedHTML='';found=null;$('webOut').hidden=true;$('webUse').hidden=true;$('webState').textContent='';$('web').classList.add('on');setTimeout(()=>$('webText').focus(),30)};
 $('webClose').onclick=()=>$('web').classList.remove('on');
 $('web').addEventListener('click',e=>{if(e.target===$('web'))$('web').classList.remove('on')});
 $('webUse').onclick=()=>{
@@ -463,17 +465,19 @@ async function readEbook(file){
 const EB_FIELDS=['title','author','isbn','year','pages','publisher','genre','desc','notes','narrator'];
 // one file into the open book form: fills empty fields (all fields for a brand-new book)
 async function ebookIntoForm(file){
- $('webMsg').textContent='Reading '+file.name+'…';
- let m;try{m=await readEbook(file)}catch(e){$('webMsg').textContent=e.message&&!/zip|opf|container|mobi/.test(e.message)?e.message:'Couldn’t read that file — it may be damaged or protected (DRM).';return}
- const fresh=!editing;let n=0;
+ $('webMsg').textContent='Reading '+file.name+'…';const no=editNo,id=editing;
+ let m;try{m=await readEbook(file)}catch(e){if(no===editNo)$('webMsg').textContent=e.message&&!/zip|opf|container|mobi/.test(e.message)?e.message:'Couldn’t read that file — it may be damaged or protected (DRM).';return}
+ if(no!==editNo)return; // the form was closed, or shows another book now
+ const fresh=!id;let n=0;
  for(const k of EB_FIELDS){const v=m[k];if(!v)continue;if($(k).value.trim()&&!fresh)continue;$(k).value=k==='year'||k==='pages'?(num(v)??''):String(v);n++}
- if(m.kind==='audio')$('format').value='Audiobook';else if(!editing||$('format').value!=='E-book'){$('format').value='E-book'}
+ if(m.kind==='audio')$('format').value='Audiobook';else if(!id||$('format').value!=='E-book'){$('format').value='E-book'}
  syncProg();if(!editCover)drawCoverPrev();
  $('webMsg').textContent=n?`Read ${n} detail${n>1?'s':''} from the ${m.kind} file${m.pagesEstimated&&$('pages').value?' (page count estimated from its length)':''}. Check them before saving.`:'That file had no details the form was missing.';
  if(m.cover&&(!editCover||fresh))await uploadCover(m.cover,$('cvMsg'));
  // keep EPUB and text files with the book so they can be read here
- if(fileKind(file)&&canEdit){try{const rec=await uploadBookFile(file);if(rec){if(editing&&books.get(editing)&&!books.get(editing).file){const bb=books.get(editing);await put(editing,clean({...bb,file:rec}))}else if(!editing)pendingFile=rec;rdDrawRow()}}catch(e){$('webMsg').textContent+=' '+(e&&e.message||'The file couldn’t be kept for reading.')}}
- if(!fresh)return;$('title').focus();
+ // (a big file takes a while: it goes to the book it was chosen for, whatever the form shows by then)
+ if(no===editNo&&fileKind(file)&&canEdit){try{const rec=await uploadBookFile(file);if(rec){if(id&&books.get(id)&&!books.get(id).file){const bb=books.get(id);await put(id,clean({...bb,file:rec}))}else if(!id&&no===editNo)pendingFile=rec;if(no===editNo)rdDrawRow()}}catch(e){if(no===editNo)$('webMsg').textContent+=' '+(e&&e.message||'The file couldn’t be kept for reading.')}}
+ if(!fresh||no!==editNo)return;$('title').focus();
 }
 $('netFill').onclick=netFillBook;
 $('ebFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)await ebookIntoForm(f)});

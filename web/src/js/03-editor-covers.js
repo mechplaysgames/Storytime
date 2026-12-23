@@ -63,6 +63,9 @@ $('format').addEventListener('change',()=>{if($('format').value==='Audiobook'&&p
 
 /* ---------- covers ---------- */
 let assets=null,editCover='';
+// counts each time the book form is opened or closed, so a look-up, cover or file that arrives late can tell
+// that the form now shows another book, and leaves it alone
+let editNo=0;
 function drawCoverPrev(){
  $('cvPrev').innerHTML=coverHTML({title:$('title').value||'Untitled',author:$('author').value,cover:editCover},'',false);
  $('cvRemove').hidden=!editCover||!canEdit;
@@ -80,9 +83,9 @@ async function toCoverBlob(blob){
 }
 async function uploadCover(blob,msgEl){
  if(!assets){msgEl.textContent='Only people who can edit this library can add covers.';return false}
- msgEl.textContent='Uploading cover…';
- try{const up=await assets.upload(await toCoverBlob(blob),{type:'image/jpeg'});editCover=up.id;drawCoverPrev();msgEl.textContent='Cover added. Save the book to keep it.';return true}
- catch(e){msgEl.textContent=e&&e.code==='bad_image'?'That file isn’t an image this browser can read.':e&&e.code==='quota_or_state'?'Cover storage is full.':e&&e.code==='rate_limited'?'Too many uploads — try again in a minute.':'The cover could not be uploaded.';return false}
+ msgEl.textContent='Uploading cover…';const no=editNo;
+ try{const up=await assets.upload(await toCoverBlob(blob),{type:'image/jpeg'});if(no!==editNo)return false;editCover=up.id;drawCoverPrev();msgEl.textContent='Cover added. Save the book to keep it.';return true}
+ catch(e){if(no!==editNo)return false;msgEl.textContent=e&&e.code==='bad_image'?'That file isn’t an image this browser can read.':e&&e.code==='quota_or_state'?'Cover storage is full.':e&&e.code==='rate_limited'?'Too many uploads — try again in a minute.':'The cover could not be uploaded.';return false}
 }
 $('cvFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)await uploadCover(f,$('cvMsg'))});
 $('cvRemove').onclick=()=>{editCover='';drawCoverPrev();$('cvMsg').textContent='Cover removed. Save the book to keep this.'};
@@ -93,6 +96,7 @@ $('cvPrev').addEventListener('drop',e=>{e.preventDefault();const f=[...e.dataTra
 // for a new book, or from the page's Edit button
 function openBook(id){if(id&&books.has(id)){location.hash='#book/'+encodeURIComponent(id);return}editBook(id)}
 function editBook(id){
+ editNo++;
  if(typeof drawEntLists==='function'&&(dlDrawn.q||!dlDrawn.a))drawEntLists(); // the author suggestions, if they're still waiting
  editing=id||null;const b=id?books.get(id):{status:'unread',format:'Hardcover'};
  F.forEach(k=>$(k).value=b[k]??'');if(!b.format)$('format').value='Hardcover';syncNarr();
@@ -130,7 +134,7 @@ $('notesToDesc').onclick=()=>{$('desc').value=$('notes').value.trim();$('notes')
 // online), saving keeps those changes in everything you didn't touch
 let editWas=null;
 const formNow=()=>({...Object.fromEntries([...F,'dStart','dFin'].map(k=>[k,$(k).value])),prog:[pmode,progVal(),$('mins').value].join('|'),rating,cover:editCover});
-const closeBook=()=>{$('m').classList.remove('on');editing=null};
+const closeBook=()=>{$('m').classList.remove('on');editing=null;editNo++};
 // moods (chips) and pace in the editor
 let editMoods=[],editPace='';
 function drawMoods(){

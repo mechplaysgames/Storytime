@@ -8,7 +8,7 @@ const DISC_DAY=864e5,DISC_NEW=DISC_DAY,DISC_OLD=14*DISC_DAY;
 let DISC={};try{DISC=JSON.parse(localStorage.getItem(LS+'-disc1')||'{}')||{}}catch(e){}
 const discSave=()=>{try{localStorage.setItem(LS+'-disc1',JSON.stringify(DISC))}catch(e){}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-let discBusy=false,discNote='';const discQueue=[],discTried=new Set();
+let discBusy=false,discNote='';const discQueue=[],discTried=new Set();let discDay='';
 
 // a fantasy book that's really a love story, or a romance in a fantasy world, is Romantasy
 const RT_LOVE=/\bromance\b|romantasy|love stor|enemies[- ]to[- ]lovers|lovers?\b|fated mates?|\bmate\b|slow[- ]burn|forbidden love|spicy|steamy|swoon|falls? (head over heels |madly )?in love|irresistible|seduc|desire|heart\b.*\b(fae|prince|king)/i;
@@ -47,7 +47,7 @@ function discDocs(docs,name){
  return (docs||[]).filter(d=>d&&d.title&&(d.author_name||[]).some(x=>entKey(x)===me)&&!JUNK.test(d.title)&&!/ \/ /.test(d.title)&&!DISC_JUNK.test(d.title+' '+(d.subtitle||''))); // (“A / B / C” is several books in one)
 }
 function discBook(d,date){
- const isbns=(d.isbn||[]).map(isbnOK).filter(Boolean),subj=(d.subject||[]).slice(0,20).join(' / '),t=strip(d.title).slice(0,300);
+ const isbns=olISBNs(d),subj=(d.subject||[]).slice(0,20).join(' / '),t=strip(d.title).slice(0,300);
  return {t,a:(d.author_name||[]).slice(0,2).map(x=>strip(x)).join(', '),y:yr(date?date.slice(0,4):d.first_publish_year),g:newGenre(canonGenre(subj,'')||'',subj,t)||'',p:num(d.number_of_pages_median)||null,
   i:isbns.find(x=>x.length===13)||isbns[0]||'',img:d.cover_i?`https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg?default=false`:'',...(date?{d:date}:{})};
 }
@@ -103,7 +103,7 @@ const discParts=t=>[t,...String(t).split(/\s*[:(–—]\s*|\)\s*/)].map(normT).f
 function discHave(a){const e=entIndex('authors').get(a.key),own=new Set(((e&&e.books)||[]).flatMap(id=>books.has(id)?discParts(books.get(id).title):[]));
  return t=>own.has(normT(t))||own.has(discBase(t))||!!inLibrary({title:t,author:a.name})}
 const discAge=x=>x?Date.now()-new Date(x):Infinity;
-const discURL=(name,sort,n)=>`https://openlibrary.org/search.json?author=${encodeURIComponent(name)}&sort=${sort}&limit=${n}&language=eng&fields=title,subtitle,author_name,first_publish_year,publish_date,cover_i,isbn,number_of_pages_median,subject`;
+const discURL=(name,sort,n)=>`https://openlibrary.org/search.json?author=${encodeURIComponent(name)}&sort=${sort}&limit=${n}&language=eng&fields=title,subtitle,author_name,first_publish_year,publish_date,cover_i,number_of_pages_median,subject,${OL_ED}`;
 async function discAuthor(a){
  const cur={...(DISC[a.key]||{}),name:a.name};
  const get=async(sort,n)=>{const j=jsonIn(textOf(await patientGet(discURL(a.name,sort,n),`Return the raw JSON list of books by ${a.name}`)),'docs');if(!j||!Array.isArray(j.docs))throw new Error('no answer');return j.docs};
@@ -120,7 +120,7 @@ const discDue=()=>discAuthors().filter(a=>!discTried.has(a.key)&&(discAge(DISC[a
 // look things up one at a time while the page is showing, drawing each answer as it comes
 async function discCheck(force){
  if(discBusy||!booted||!(desk||mcpNS))return;
- if(force){discTried.clear()}
+ if(force||discDay!==today()){discTried.clear();discDay=today()} // left open for days: a new day looks again
  const as=force?discAuthors().map(a=>({...a,force:true})):discDue(),ss=canEdit?discSeriesDue().slice(0,6):[];
  if(!as.length&&!ss.length)return;
  discBusy=true;discNote='';let fail=0,run=0,n=0;const total=as.length+ss.length;

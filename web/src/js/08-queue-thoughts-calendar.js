@@ -3,19 +3,20 @@ $('aiBtn').onclick=async()=>{
  const s=await claude.use('sample');if(!s){$('aiBtn').hidden=true;return}
  const title=$('title').value.trim(),author=$('author').value.trim(),isbn=$('isbn').value.trim();
  if(!title&&!isbn){$('aiMsg').textContent='Type a title or ISBN first.';return}
- $('aiBtn').disabled=true;$('aiMsg').textContent='Looking it up…';
+ $('aiBtn').disabled=true;$('aiMsg').textContent='Looking it up…';const no=editNo;
  const prompt=`You are a librarian. Identify this book and give its catalog details.\nTitle: ${title||'(unknown)'}\nAuthor: ${author||'(unknown)'}\nISBN: ${isbn||'(unknown)'}\n`+
   `Answer with JSON only: {"title":string,"author":string,"isbn":string (ISBN-13 of a common edition, or ""),"year":number (first published),"pages":number (typical edition),"publisher":string,"genre":string (one or two words, e.g. "Science fiction"),"known":boolean}. Use "" or 0 for anything you are not confident about. Set known to false if you cannot identify the book.`;
  try{
   let r;
   if(typeof s.json==='function')r=await s.json(prompt,{modelTier:'quick'});
   else{const t=(await s(prompt,{modelTier:'quick'})).text;r=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}
+  if(no!==editNo)return; // the form shows another book now
   if(!r||r.known===false){$('aiMsg').textContent='Claude could not identify that book. Try adding the author.';return}
   let n=0;for(const k of ['title','author','isbn','year','pages','publisher','genre']){const v=r[k];if(v&&!$(k).value.trim()){$(k).value=String(v).slice(0,300);n++}}
   $('aiMsg').textContent=n?`Filled ${n} field${n>1?'s':''}. Check them before saving.`:'Nothing new to fill in.';
  }catch(e){
   if(e&&e.code==='not_granted'){$('aiBtn').hidden=true}
-  $('aiMsg').textContent=e&&e.code==='rate_limited'?'Too many lookups — wait a minute.':'The lookup did not work this time.';
+  if(no===editNo)$('aiMsg').textContent=e&&e.code==='rate_limited'?'Too many lookups — wait a minute.':'The lookup did not work this time.';
  }finally{$('aiBtn').disabled=false}
 };
 

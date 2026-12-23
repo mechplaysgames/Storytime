@@ -141,7 +141,7 @@ test('openZip rejects something that is not a zip', () => {
 });
 
 // ---- Discover: reading Open Library's answer ----
-const disc = load(slice('const RT_LOVE=', 'async function patientGet(') + slice('const DISC_MON=', '/* ---- who and what to look up'),
+const disc = load(slice('const RT_LOVE=', 'async function patientGet(') + slice('const OL_ED=', '/* is a find the book') + slice('const DISC_MON=', '/* ---- who and what to look up'),
   ['olDate', 'discBase', 'discNew', 'discBest', 'discSoon'],
   `const DISC_DAY=864e5,JUNK=/\\b(study guide|summary of)\\b/i,strip=s=>String(s||'').trim(),yr=v=>parseInt(v,10)||null,num=v=>Number(v)||0,isbnOK=x=>x,canonGenre=()=>'',
    entKey=s=>String(s).toLowerCase(),normT=s=>String(s||'').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu,' ').trim(),
@@ -173,6 +173,48 @@ test('Discover: new books only, without reissues, sets, placeholders or other pe
 test('Discover: best-known books keep their order, each once', () => {
   const d = title => ({ title, author_name: ['Ann Lee'], first_publish_year: 2001 });
   assert.deepEqual(disc.discBest([d('Two'), d('One'), d('Two (Anniversary)'), d('Ann Lee Box Set'), d('One / Two / Three'), d('Saga #3'), { ...d('A Story'), number_of_pages_median: 12 }], 'Ann Lee').map(b => b.t), ['Two', 'One']);
+});
+
+// ---- matching what a site found with the book asked for ----
+const fit = load(slice('const titleWords=', '// the best match online for a book'), ['titleFit', 'titleHead'],
+  'const nrm=s=>String(s||"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();');
+test('look-ups: the same book under a longer or shorter title', () => {
+  const f = (title, subtitle) => ({ title, subtitle });
+  const same = [
+    ['Sapiens: A Brief History of Humankind', f('Sapiens', 'A Brief History of Humankind'), 3], ['The Hobbit', f('Hobbit'), 3], ['Pride & Prejudice', f('Pride and Prejudice'), 3],
+    ['Mistborn: The Final Empire', f('The Final Empire'), 2], ['The Final Empire', f('Mistborn: The Final Empire'), 2], ['The Will of the Many (Hierarchy #1)', f('The Will of the Many'), 2],
+    ['The Will of the Many: Hierarchy 1', f('The Will of the Many'), 2], ['Circe', f('Circe: A Novel'), 2], ['Sapiens', f('Sapiens', 'A Brief History of Humankind'), 3], ['Sapiens', f('Sapiens: A Brief History of Humankind'), 1],
+  ];
+  for (const [t, x, want] of same) assert.equal(fit.titleFit(x, t), want, `${t} / ${x.title}`);
+  const other = [
+    ['Mistborn: The Well of Ascension', f('Mistborn: The Final Empire')], ['Mistborn: The Well of Ascension', f('Mistborn', 'The Final Empire')], ['Dune', f('Dune Messiah')],
+    ['Star Wars: Thrawn', f('Star Wars: Bloodline')], ['', f('Dune')], ['Dune', f('')],
+  ];
+  for (const [t, x] of other) assert.equal(fit.titleFit(x, t), 0, `${t} / ${x.title}`);
+  assert.ok(fit.titleFit(f('Dune'), 'Dune') > fit.titleFit(f('Dune: The Graphic Novel'), 'Dune'));
+});
+test('look-ups: a title without its subtitle, to ask again', () => {
+  assert.equal(fit.titleHead('The Will of the Many: Hierarchy 1'), 'The Will of the Many');
+  assert.equal(fit.titleHead('Dune (Dune Chronicles #1)'), 'Dune');
+  assert.equal(fit.titleHead('Dune'), '');
+  assert.equal(fit.titleHead('12:01'), '');
+});
+
+test('look-ups: one edition is named, not whichever ISBN is listed first', () => {
+  const { olISBNs } = load(slice('const OL_ED=', '/* is a find the book'), ['olISBNs'], 'const isbnOK=x=>x;');
+  assert.deepEqual([...olISBNs({ isbn: ['polish', 'english'], editions: { docs: [{ isbn: ['english'] }] } })], ['english']);
+  assert.deepEqual([...olISBNs({ isbn: ['only'] })], ['only']);
+  assert.deepEqual([...olISBNs({})], []);
+});
+
+test('series: what Open Library says about a book\'s place', () => {
+  const { olSeries } = load(slice('const serKey=', '\n') + slice('function olSeries(', '// the whole series online'), ['olSeries'], 'const nrm=s=>String(s||"").toLowerCase();');
+  const o = (d, k) => { const r = olSeries(d, k); return r && [r.n, r.set]; };
+  assert.deepEqual(o({ series_name: ['The Expanse'], series_position: ['4'] }, 'expanse'), [4, false]);
+  assert.deepEqual(o({ series_name: ['Harry Potter'], series_position: ['1-7'] }, 'harry potter'), [null, true]);
+  assert.deepEqual(o({ subject: ['Fantasy', 'series:The Mistborn Saga'] }, 'mistborn'), [null, false]);
+  assert.deepEqual(o({ subject: ['series:Harry_Potter'] }, 'harry potter'), [null, false]);
+  assert.equal(o({ series_name: ['Other'], subject: ['Fantasy'] }, 'mistborn'), null);
 });
 
 // ---- importing Goodreads and StoryGraph exports ----

@@ -445,19 +445,28 @@ $('serList').addEventListener('change',async e=>{const sel=e.target.closest('[da
  const b=clean({title:c.dataset.t,author:g.author,series:g.name,seriesN:c.dataset.n,year:c.dataset.y,status});if(status==='tbr')b.queue=endOfQueue();
  sel.disabled=true;try{await put(newId(),b);toast(`Added “${b.title}” — ${STATUS[status]}.`)}catch(err){sel.disabled=false;toast('Could not add it.')}});
 const WORDN={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,first:1,second:2,third:3,fourth:4,fifth:5,sixth:6,seventh:7,eighth:8,ninth:9,tenth:10};
+// what Open Library says about a book's place in a series: null when it isn't listed in it, else {n, set}; n is null
+// when only the series is given, and set is true for several books in one ("1-7")
+function olSeries(d,key){
+ const names=[].concat(d.series_name||[]),i=names.findIndex(x=>serKey(x)===key);
+ if(i>=0){const p=String([].concat(d.series_position||[])[i]??'').trim(),one=/^\d+(\.\d+)?$/.test(p);return {n:one?+p:null,set:!one&&/\d\s*[-–,&]\s*\d/.test(p)}}
+ return (d.subject||[]).some(s=>/^series:/i.test(s)&&serKey(s.slice(7).replace(/_/g,' '))===key)?{n:null,set:false}:null;
+}
 // the whole series online: Wikidata knows the order of well-known series; Google Books and Open Library fill in the rest
 async function lookupSeries(g){
  if(serBusy.has(g.key))return;serBusy.add(g.key);renderSeries();
  const found=new Map(),srcs=new Set(),last=nrm(g.author).split(/\s+/).pop()||'';
- const add=(t,n,y,src)=>{t=strip(t).replace(SER_TITLE,'$1').replace(/\s*[:(]\s*(a novel|book \w+|volume \w+|the \w+ (series|saga|trilogy))\)?\s*$/i,'').trim();if(!t||t.length>150)return;
-  if(serKey(t)===g.key||/\b(box(ed)? ?set|collection|books? \d+\s*[-–&]\s*\d+|omnibus|bundle|trilogy|series)\b/i.test(t))return;
+ const add=(t,n,y,src,sure)=>{t=strip(t).replace(SER_TITLE,'$1').replace(/\s*[:(]\s*(a novel|book \w+|volume \w+|the \w+ (series|saga|trilogy))\)?\s*$/i,'').trim();if(!t||t.length>150)return;
+  if(!sure&&serKey(t)===g.key||/\b(box(ed)? ?set|collection|books? \d+\s*[-–&]\s*\d+|omnibus|bundle|trilogy|series)\b/i.test(t))return;
   const k=normT(t),cur=found.get(k);if(!cur){found.set(k,{t,n:n??null,y:y||null});srcs.add(src)}else{if(cur.n==null&&n!=null)cur.n=n;if(!cur.y&&y)cur.y=y}};
  const numIn=(txt)=>{const sk=g.key.split(' ').filter(w=>w.length>2);const T=nrm(txt);if(!sk.length||!sk.every(w=>T.includes(w)))return undefined;
   const m=T.match(new RegExp(`(?:book|volume|vol\\.?|part|#)\\s*(\\d{1,2}(?:\\.5)?|${Object.keys(WORDN).join('|')})\\b`))||T.match(new RegExp(`\\b(${Object.keys(WORDN).filter(w=>/st$|nd$|rd$|th$/.test(w)).join('|')}) (?:book|novel|volume|installment|instalment)`));
   return m?(WORDN[m[1]]??Number(m[1])):null};
+ // a site that couldn't be reached says nothing about the series, unlike one that found nothing
+ let asked=0,failed=0;const ask=async f=>{asked++;try{await f()}catch(e){failed++}};
  try{
   // 1. Wikidata: the series item, then every work that's part of it with its number
-  try{const sr=jsonIn(textOf(await webGet(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(g.name)}&language=en&type=item&limit=10&format=json`,`Return the raw JSON search results for ${g.name}`)),'search');
+  await ask(async()=>{const sr=jsonIn(textOf(await webGet(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(g.name)}&language=en&type=item&limit=10&format=json`,`Return the raw JSON search results for ${g.name}`)),'search');
    const cands=((sr&&sr.search)||[]).filter(x=>/series|saga|trilogy|sequence|cycle|novels/i.test(x.description||'')&&(!last||nrm(x.description||'').includes(last)||serKey(x.label||'')===g.key));
    const pick=cands.find(x=>!last||nrm(x.description||'').includes(last))||cands[0];
    if(pick&&/^Q\d+$/.test(pick.id)){
@@ -465,18 +474,26 @@ async function lookupSeries(g){
     const r=jsonIn(textOf(await webGet(`https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(q)}`,`Return the raw JSON results of this Wikidata query`)),'results');
     for(const x of (r&&r.results&&r.results.bindings)||[]){const t=x.itemLabel&&x.itemLabel.value;if(!t||/^Q\d+$/.test(t))continue;
      const n=x.ord&&Number(x.ord.value);add(t,Number.isFinite(n)&&n>=0?n:null,x.d?yr(String(x.d.value).slice(0,4)):null,'Wikidata')}}
-  }catch(e){}
+  });
   // 2. Google Books: the author's books that call themselves part of the series
-  try{const j=jsonIn(textOf(await webGet(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent('"'+g.name.replace(/^the\s+/i,'')+'"'+(g.author?' inauthor:"'+g.author+'"':''))}&maxResults=40&printType=books&langRestrict=en&fields=items(volumeInfo(title,subtitle,authors,publishedDate,description,seriesInfo))`,`Return the raw JSON book search results for the ${g.name} series`)),'items');
+  await ask(async()=>{const j=jsonIn(textOf(await webGet(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent('"'+g.name.replace(/^the\s+/i,'')+'"'+(g.author?' inauthor:"'+g.author+'"':''))}&maxResults=40&printType=books&langRestrict=en&fields=items(volumeInfo(title,subtitle,authors,publishedDate,description,seriesInfo))`,`Return the raw JSON book search results for the ${g.name} series`)),'items');
    for(const it of (j&&j.items)||[]){const v=it.volumeInfo||{};if(g.author&&!(v.authors||[]).some(a=>entKey(a)===entKey(g.author)||nrm(a).includes(last)))continue;
     const n=numIn([v.title,v.subtitle].filter(Boolean).join(' '))??numIn(String(v.description||'').slice(0,400));
     const si=v.seriesInfo&&v.seriesInfo.bookDisplayNumber;
     if(n===undefined&&!si)continue;add(v.title,si?Number(si):n,yr(String(v.publishedDate||'').slice(0,4)),'Google Books')}
-  }catch(e){}
-  // 3. Open Library: titles shaped like "Name (Series #2)"
-  try{const j=jsonIn(textOf(await webGet(`https://openlibrary.org/search.json?q=${encodeURIComponent(g.name.replace(/^the\s+/i,''))}${g.author?'&author='+encodeURIComponent(g.author):''}&limit=40&fields=title,subtitle,first_publish_year`,`Return the raw JSON search results for the ${g.name} series`)),'docs');
-   for(const d of (j&&j.docs)||[]){const n=numIn([d.title,d.subtitle].filter(Boolean).join(' '));if(n===undefined)continue;add(d.title,n,d.first_publish_year,'Open Library')}
-  }catch(e){}
+  });
+  // 3. Open Library: books it lists in the series (some with their place in it), and titles shaped like "Name (Series #2)"
+  await ask(async()=>{const j=jsonIn(textOf(await webGet(`https://openlibrary.org/search.json?q=${encodeURIComponent(g.name.replace(/^the\s+/i,''))}${g.author?'&author='+encodeURIComponent(g.author):''}&limit=40&fields=title,subtitle,first_publish_year,series_name,series_position,subject,language`,`Return the raw JSON search results for the ${g.name} series`)),'docs');
+   const docs=((j&&j.docs)||[]).filter(d=>d&&d.title).map(d=>({d,s:olSeries(d,g.key)})),taken=new Set(docs.filter(x=>x.s&&x.s.n!=null).map(x=>x.s.n));
+   for(const {d,s} of docs){const n=s&&s.n!=null?s.n:numIn([d.title,d.subtitle].filter(Boolean).join(' '));if(s?s.set:n===undefined)continue;
+    // one that only mentions the series: not a translation, a set, or another version of a book that has its place
+    if(!s&&(taken.has(n)||(d.language&&!d.language.includes('eng'))||DISC_JUNK.test(d.title)||/ \/ /.test(d.title)))continue;
+    add(d.title,n,d.first_publish_year,'Open Library',!!s&&s.n!=null)}
+  });
+  const old=SER_NET[g.key];
+  if(failed===asked){ // offline: what was found before stays, and it's asked again next time
+   serNetVer++;SER_NET[g.key]={at:'',items:[],src:'',...old,note:'The web search didn’t work this time.'};serSave();return}
+  if(failed)for(const x of (old&&old.items)||[])if(!found.has(normT(x.t))){found.set(normT(x.t),x);if(old.src)for(const s of old.src.split(' + '))srcs.add(s)}
   const items=[...found.values()];
   // the books you own count as found, so they aren't listed twice under a slightly different title
   serNetVer++;SER_NET[g.key]={at:new Date().toISOString(),items,src:[...srcs].join(' + '),

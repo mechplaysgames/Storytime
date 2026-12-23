@@ -91,18 +91,19 @@ async function grabImage(url){
  return new Blob([u],{type});
 }
 async function findCover(b){
- const tried=[];const isbn=isbnOK(b.isbn||'');
- if(isbn){const img=await grabImage(`https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false`);if(img)return {blob:img,src:'Open Library (ISBN)'};tried.push('isbn')}
- if(b.title){
-  const q=`title=${encodeURIComponent(b.title)}${b.author?'&author='+encodeURIComponent(splitAuthors(b.author)[0]||b.author):''}&limit=5&fields=title,author_name,cover_i`;
-  const r=await curl([`https://openlibrary.org/search.json?${q}`]);
-  if(r.code===0){try{const j=JSON.parse(r.out);const t=normT(b.title);
-   const docs=(j.docs||[]).filter(d=>d.cover_i);const d=docs.find(d=>normT(d.title)===t)||docs[0];
+ const isbn=isbnOK(b.isbn||'');
+ if(isbn){const img=await grabImage(`https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false`);if(img)return {blob:img,src:'Open Library (ISBN)'}}
+ // by title: the whole of it, then without its subtitle, which finds nothing when the site keeps it apart. Only
+ // this book's cover will do: the first book found can be another one in the series
+ const au=splitAuthors(b.author||'')[0]||b.author||'',best=(list,t)=>{let x=null,top=0;for(const d of list){const k=titleFit(d,t);if(k>top){top=k;x=d}}return x};
+ for(const t of [b.title,titleHead(b.title)]){if(!t)continue;
+  const r=await curl([`https://openlibrary.org/search.json?title=${encodeURIComponent(t)}${au?'&author='+encodeURIComponent(au):''}&limit=8&fields=title,subtitle,author_name,cover_i`]);
+  if(r.code===0){try{const d=best((JSON.parse(r.out).docs||[]).filter(d=>d.cover_i&&d.title),b.title);
    if(d){const img=await grabImage(`https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg?default=false`);if(img)return {blob:img,src:'Open Library'}}}catch(e){}}
-  const gq=`intitle:${b.title}${b.author?' inauthor:'+(splitAuthors(b.author)[0]||''):''}`;
-  const g=await curl([`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(gq)}&maxResults=5&printType=books&fields=items(volumeInfo(title,imageLinks))`]);
-  if(g.code===0){try{const j=JSON.parse(g.out);const t=normT(b.title);const items=(j.items||[]).map(x=>x.volumeInfo||{}).filter(v=>v.imageLinks);
-   const v=items.find(v=>normT(v.title)===t)||items[0];
+ }
+ if(b.title){
+  const g=await curl([`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(`intitle:${titleHead(b.title)||b.title}${au?' inauthor:'+au:''}`)}&maxResults=10&printType=books&fields=items(volumeInfo(title,subtitle,imageLinks))`]);
+  if(g.code===0){try{const v=best((JSON.parse(g.out).items||[]).map(x=>x.volumeInfo||{}).filter(v=>v.imageLinks&&v.title),b.title);
    if(v){const L=v.imageLinks;for(const u of [L.extraLarge,L.large,L.medium,L.thumbnail].filter(Boolean)){const img=await grabImage(String(u).replace(/^http:/,'https:').replace('&edge=curl',''));if(img)return {blob:img,src:'Google Books'}}}}catch(e){}}
  }
  return null;
@@ -170,20 +171,21 @@ $('dlGo').onclick=async()=>{
 // every cover we can find for a book: its ISBN, the covers of its other editions, and Google Books
 async function coverChoices(b){
  const out=[],seen=new Set(),add=(url,src,note)=>{if(url&&!seen.has(url)&&out.length<18){seen.add(url);out.push({url,src,note})}};
- const isbn=isbnOK(b.isbn||''),t=normT(b.title),au=splitAuthors(b.author)[0]||b.author||'';
+ const isbn=isbnOK(b.isbn||''),t=titleWords(b.title),like=x=>titleFit(x,b.title)||titleWords(x.title).startsWith(t+' '),au=splitAuthors(b.author)[0]||b.author||'';
  if(isbn)add(`https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false`,'Open Library','this ISBN');
  const jget=async u=>{try{const r=await curl([u]);return r.code===0?JSON.parse(r.out):null}catch(e){return null}};
  if(b.title){
+  const head=titleHead(b.title),olAsk=t=>jget(`https://openlibrary.org/search.json?title=${encodeURIComponent(t)}${au?'&author='+encodeURIComponent(au):''}&limit=10&fields=key,title,subtitle,cover_i,edition_count`);
   const [ol,gb]=await Promise.all([
-   jget(`https://openlibrary.org/search.json?title=${encodeURIComponent(b.title)}${au?'&author='+encodeURIComponent(au):''}&limit=10&fields=key,title,cover_i,edition_count`),
-   jget(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent('intitle:"'+b.title+'"'+(au?' inauthor:"'+au+'"':''))}&maxResults=20&printType=books&fields=items(volumeInfo(title,publishedDate,publisher,imageLinks))`)]);
-  const docs=((ol&&ol.docs)||[]).filter(d=>normT(d.title)===t||normT(d.title).startsWith(t));
+   olAsk(b.title).then(j=>head&&!((j&&j.docs)||[]).length?olAsk(head):j),
+   jget(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent('intitle:"'+(head||b.title)+'"'+(au?' inauthor:"'+au+'"':''))}&maxResults=20&printType=books&fields=items(volumeInfo(title,subtitle,publishedDate,publisher,imageLinks))`)]);
+  const docs=((ol&&ol.docs)||[]).filter(d=>d.title&&like(d)).sort((x,y)=>titleFit(y,b.title)-titleFit(x,b.title));
   for(const d of docs)if(d.cover_i)add(`https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg?default=false`,'Open Library','');
   // the work's other editions often have their own covers (paperback, hardcover, other countries)
   const work=docs[0];
   if(work&&work.key){const ed=await jget(`https://openlibrary.org${work.key}/editions.json?limit=60`);
    for(const e of (ed&&ed.entries)||[]){const c=(e.covers||[]).find(x=>x>0);if(c)add(`https://covers.openlibrary.org/b/id/${c}-L.jpg?default=false`,'Open Library',[e.physical_format,e.publish_date].filter(Boolean).join(', '))}}
-  for(const it of (gb&&gb.items)||[]){const v=it.volumeInfo||{};if(normT(v.title)!==t&&!normT(v.title).startsWith(t))continue;const L=v.imageLinks||{};
+  for(const it of (gb&&gb.items)||[]){const v=it.volumeInfo||{};if(!v.title||!like(v))continue;const L=v.imageLinks||{};
    const u=String(L.extraLarge||L.large||L.medium||L.thumbnail||'').replace(/^http:/,'https:').replace('&edge=curl','').replace(/([?&])zoom=\d/,'$1zoom=1');
    add(u,'Google Books',[v.publisher,String(v.publishedDate||'').slice(0,4)].filter(Boolean).join(', '))}
  }
