@@ -3,7 +3,7 @@
 // library lives in the same place as the other versions': ~/.local/share/storytime on Linux,
 // ~/Library/Application Support/Storytime on a Mac.
 'use strict';
-const { app, BrowserWindow, Menu, Tray, shell, powerMonitor } = require('electron');
+const { app, BrowserWindow, Menu, Tray, shell, screen, powerMonitor } = require('electron');
 const { spawn } = require('child_process');
 const fs = require('fs');
 const http = require('http');
@@ -27,7 +27,7 @@ try {
 // page with it, after the window has been in the background (alt-tabbed away from): Storytime then looked
 // frozen until it was restarted. It runs through XWayland instead, which every Wayland desktop has and where
 // this doesn't happen. STORYTIME_WAYLAND=1 runs it on Wayland itself (sharper with fractional scaling).
-// Electron 38 picks Wayland before this file runs, so setting it from here is too late: Storytime starts itself
+// Electron (since 38) picks Wayland before this file runs, so setting it from here is too late: Storytime starts itself
 // again at once with --ozone-platform=x11 on its command line, where it counts (before taking the
 // one-copy-only lock, so the new copy can take it). A second start never happens twice.
 const wantX11 = process.platform === 'linux' && !mac && process.env.STORYTIME_WAYLAND !== '1' && (!process.env.STORYTIME_SMOKE || !!process.env.STORYTIME_SMOKE_RESTART) &&
@@ -61,6 +61,9 @@ if (restartingForX11) {
 } else {
   app.on('second-instance', () => { if (win && !win.isDestroyed()) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } else openWindow(); });
   app.whenReady().then(start);
+  // a Mac keeps an app in the Dock with its window closed (Use away from home): a click there opens it again
+  // (once it has started: a Mac also sends this at launch, and starting at login opens no window)
+  app.on('activate', () => { if (server) openWindow(); });
 }
 
 const read = f => { try { return fs.readFileSync(path.join(dataDir, f), 'utf8').trim(); } catch (e) { return ''; } };
@@ -74,7 +77,7 @@ function log(...a) {
     fs.appendFileSync(logFile, new Date().toISOString() + ' ' + a.join(' ') + '\n');
   } catch (e) { }
 }
-app.on('child-process-gone', (e, d) => log('helper process stopped:', d.type, d.reason, d.exitCode));
+app.on('child-process-gone', (e, d) => log('helper process stopped:', d.type, d.reason, d.exitCode, d.name || ''));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function ping(port, token) {
@@ -104,7 +107,13 @@ async function waitForServer() {
 }
 
 function bounds() {
-  try { return JSON.parse(fs.readFileSync(path.join(app.getPath('userData'), 'window.json'), 'utf8')); } catch (e) { return {}; }
+  let b;
+  try { b = JSON.parse(fs.readFileSync(path.join(app.getPath('userData'), 'window.json'), 'utf8')) || {}; } catch (e) { return {}; }
+  // left on a screen that isn't there any more (a monitor unplugged): the same size, where it can be seen
+  const seen = Number.isFinite(b.x) && Number.isFinite(b.y) && screen.getAllDisplays().some(({ workArea: a }) =>
+    b.x + b.width > a.x + 80 && b.x < a.x + a.width - 80 && b.y > a.y - 40 && b.y < a.y + a.height - 40);
+  if (!seen) { delete b.x; delete b.y; }
+  return b;
 }
 
 // the window's own words (menu, loading and error screens) in the page's language: its More → Language
@@ -152,7 +161,7 @@ async function start() {
   if (background && !smoke) {
     startServer();
     server = await waitForServer();
-    if (!awayOn()) { app.quit(); return; }  // turned off since: nothing to keep running for
+    if (!awayOn()) { if (!win) app.quit(); return; }  // turned off since: nothing to keep running for (unless it was opened meanwhile)
     showTray();
     watchServer();
     log('started in the background', app.getVersion());
@@ -164,7 +173,7 @@ async function start() {
 async function openWindow() {
   if (win && !win.isDestroyed()) { win.show(); win.focus(); return; }
   const b = bounds();
-  win = new BrowserWindow({
+  const w = win = new BrowserWindow({
     width: b.width || 1280, height: b.height || 860, x: b.x, y: b.y, minWidth: 420, minHeight: 500,
     title: 'Storytime', icon: path.join(__dirname, 'icon.png'), backgroundColor: '#f7f4ee', autoHideMenuBar: true, show: false,
     // (backgroundThrottling off: in the background the page keeps its timers, so saving, syncing and the
@@ -172,30 +181,33 @@ async function openWindow() {
     webPreferences: { contextIsolation: true, sandbox: true, spellcheck: true, backgroundThrottling: false },
   });
   if (b.maximized) win.maximize();
-  win.once('ready-to-show', () => { if (!smoke) win.show(); });
-  win.on('closed', () => { win = null; });
+  win.once('ready-to-show', () => { if (!smoke) w.show(); });
+  win.on('closed', () => { if (win === w) win = null; });
   win.on('close', () => {
     try { fs.writeFileSync(path.join(app.getPath('userData'), 'window.json'), JSON.stringify({ ...win.getNormalBounds(), maximized: win.isMaximized() })); } catch (e) { }
   });
   win.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent('<!doctype html><title>Storytime</title><body style="font:16px system-ui;background:#f7f4ee;color:#5a5348;display:grid;place-items:center;height:100vh;margin:0">' + tx('opening') + '</body>'));
 
   if (!server) { startServer(); server = await waitForServer(); }
+  if (w.isDestroyed()) return; // closed while the library was still starting
   if (!server) {
     win.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent('<!doctype html><title>Storytime</title><body style="font:16px system-ui;margin:3em">' + tx('failed') + '</body>'));
     if (smoke) { console.log('SMOKE FAIL: server did not start'); app.exit(1); }
     return;
   }
   const origin = () => `http://127.0.0.1:${server.port}`;
+  // (the whole address compared: http://127.0.0.1:47321@example.com only starts like ours)
+  const ours = url => { try { return new URL(url).origin === origin(); } catch (e) { return false; } };
   // links to websites open in your normal browser, not in this window
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('did-finish-load', () => {
-    if (!win.webContents.getURL().startsWith(origin())) return;
+    if (!ours(win.webContents.getURL())) return;
     win.webContents.executeJavaScript("typeof I18N==='object'?I18N.lang:''").then(l => { if (l && l !== lang) setMenu(l); }).catch(() => {});
   });
-  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith(origin())) { e.preventDefault(); if (/^https?:/.test(url)) shell.openExternal(url); } });
+  win.webContents.on('will-navigate', (e, url) => { if (!ours(url)) { e.preventDefault(); if (/^https?:/.test(url)) shell.openExternal(url); } });
   if (smoke) {
     win.webContents.on('did-finish-load', async () => {
-      if (!win.webContents.getURL().startsWith(origin())) return;
+      if (!ours(win.webContents.getURL())) return;
       await sleep(3000);
       const ok = await win.webContents.executeJavaScript("document.title==='Storytime'&&!!document.getElementById('navLib')&&!!window.__STORYTIME_STANDALONE").catch(() => false);
       console.log(ok ? 'SMOKE OK' : 'SMOKE FAIL: page did not load');
@@ -220,10 +232,22 @@ async function openWindow() {
     const ev = a[0], level = ev && ev.level !== undefined ? ev.level : a[1], msg = ev && ev.message !== undefined ? ev.message : a[2];
     if (level === 'error' || level === 3) log('page error:', String(msg).slice(0, 500));
   });
-  // downloads (backups, exports, Share my year) go straight to Downloads instead of a Save window,
-  // which on some desktops opens behind Storytime and leaves it ignoring clicks
-  const saving = new Set();
-  win.webContents.session.on('will-download', (e, item) => {
+  saveDownloads(win.webContents.session);
+  win.loadURL(`${origin()}/?t=${server.token}`);
+
+  watchServer();
+  watchPage();
+}
+
+// downloads (backups, exports, Share my year) go straight to Downloads instead of a Save window,
+// which on some desktops opens behind Storytime and leaves it ignoring clicks. Every window shares one
+// session, so this is set up once, however often the window is closed and opened again.
+const saving = new Set();
+let savingOn = false;
+function saveDownloads(session) {
+  if (savingOn) return;
+  savingOn = true;
+  session.on('will-download', (e, item) => {
     const dir = app.getPath('downloads'), name = item.getFilename() || 'storytime-download';
     const ext = path.extname(name), base = name.slice(0, name.length - ext.length);
     let p = path.join(dir, name);
@@ -231,23 +255,23 @@ async function openWindow() {
     saving.add(p); item.setSavePath(p);
     item.once('done', (ev, state) => log('download', state, p));
   });
-  win.loadURL(`${origin()}/?t=${server.token}`);
-
-  watchServer();
-  watchPage();
 }
 
 // what the window was doing when Storytime seemed stuck, written to desktop.log: the page or the server slow
 // to answer (and for how long), and the computer going idle, locking or sleeping, so the next time it
 // happens there's something to go on
+let watchingPage = false;
 function watchPage() {
+  watchWindow();
+  if (watchingPage) return; // opened again from the tray: the checks below are already running
+  watchingPage = true;
   let busySince = 0, asking = false;
   setInterval(async () => {
     if (asking || !win || win.isDestroyed() || !win.webContents.getURL().startsWith('http')) return;
     asking = true;
     const t = Date.now();
     const answered = await Promise.race([win.webContents.executeJavaScript('1').then(() => true, () => true), sleep(5000).then(() => false)]);
-    if (!answered) { if (!busySince) { busySince = t; log('page busy (no answer for 5 s)'); } await win.webContents.executeJavaScript('1').catch(() => { }); }
+    if (!answered && win && !win.isDestroyed()) { if (!busySince) { busySince = t; log('page busy (no answer for 5 s)'); } const w = win; await Promise.race([w.webContents.executeJavaScript('1').catch(() => { }), new Promise(done => w.once('closed', done))]); }
     const took = Date.now() - t;
     if (busySince) { log('page answering again after', Math.round((Date.now() - busySince) / 1000), 's'); busySince = 0; }
     else if (took > 1500) log('page slow to answer:', took, 'ms');
@@ -261,6 +285,10 @@ function watchPage() {
   }, 30000);
   for (const ev of ['suspend', 'resume', 'lock-screen', 'unlock-screen'])
     try { powerMonitor.on(ev, () => log('computer:', ev)); } catch (e) { }
+}
+
+// and for each window as it's opened
+function watchWindow() {
   win && win.on('hide', () => log('window hidden'));
   win && win.on('minimize', () => log('window minimised'));
   // coming back to the window (alt-tab, a click): the page should answer straight away. If it doesn't
@@ -278,8 +306,6 @@ function watchPage() {
     log('page stuck after the window came back (away', gone, 's): starting it again');
     try { win.webContents.forcefullyCrashRenderer(); } catch (e) { win.webContents.reload(); }
   });
-  // and anything else that stops: the graphics or another helper process
-  app.on('child-process-gone', (e, d) => log('helper stopped:', d.type, d.reason, d.exitCode, d.name || ''));
 }
 
 // if the server stops (another copy of Storytime took over, or it crashed), bring one back
@@ -307,6 +333,13 @@ function watchServer() {
   }
 }
 
-app.on('window-all-closed', () => { if (!quitting && !smoke && awayOn()) { showTray(); return; } app.quit(); });
+// an update was put in place and the page asked for a restart (the server leaves a note with the time): this
+// copy ends even with Use away from home on, or the new one would find it still running and give way to it
+function restarting() {
+  const t = +read('restarting');
+  if (t) try { fs.unlinkSync(path.join(dataDir, 'restarting')); } catch (e) { }
+  return t > 0 && Math.abs(Date.now() / 1000 - t) < 60;
+}
+app.on('window-all-closed', () => { if (!quitting && !smoke && !restarting() && awayOn()) { showTray(); return; } app.quit(); });
 app.on('before-quit', () => { quitting = true; });
 app.on('quit', () => { if (child) child.kill(); });
