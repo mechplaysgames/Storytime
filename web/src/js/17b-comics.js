@@ -150,8 +150,8 @@ async function cvDraw(dir,keep){
  else{cv.el.querySelectorAll('.cvp').forEach(o=>o.remove());cv.el.append(box)}
  cv.box=box;cv.el.scrollTop=0;cv.el.scrollLeft=0;
  for(const im of ims)if(im.complete&&im.naturalWidth){cvAddLayer(im)}cvPlaceAll();
- if(keep&&keep.z>1){cv.z=keep.z;const W=cv.el.clientWidth,H=cv.el.clientHeight,mx=(cv.z-1)*W/2,my=(cv.z-1)*H/2,first=(keep.at!=='end')!==cvRTL();
-  cv.tx=first?mx:-mx;cv.ty=keep.at!=='end'?my:-my;cv.zAnim=false;cvApply()}
+ if(keep&&keep.z>1){cv.z=keep.z;const {x,y}=cvLimits(),first=(keep.at!=='end')!==cvRTL();
+  cv.tx=first?x.hi:x.lo;cv.ty=keep.at!=='end'?y.hi:y.lo;cv.zAnim=false;cvApply()}
  await ready;if(seq!==cv.seq)return;
  // the next spreads (and the one before) get ready while you read
  for(const k of [cv.v+1,cv.v+2,cv.v+3,cv.v-1])for(const i of (cv.views[k]||[]))cvPreload(i);
@@ -161,12 +161,12 @@ async function cvDraw(dir,keep){
 // zoomed in: Next looks along the page in reading order (across, then down), and only then turns it,
 // staying zoomed in on the next page's first corner. Prev goes back the same way.
 function cvZoomStep(d){const cv=RD.cv;if(!cv||cv.z<=1||cv.pi!=null||cv.mode==='strip')return false;
- const W=cv.el.clientWidth,H=cv.el.clientHeight,mx=(cv.z-1)*W/2,my=(cv.z-1)*H/2,sx=W*.9,sy=H*.9,e=1;
+ const W=cv.el.clientWidth,H=cv.el.clientHeight,{x,y}=cvLimits(),sx=W*.9,sy=H*.9,e=1;
  // in reading order, "along" is towards the left edge for manga
- const dirX=cvRTL()?1:-1,startX=-dirX*mx,endX=dirX*mx;
- const atXEnd=d>0?Math.abs(cv.tx-endX)<=e:Math.abs(cv.tx-startX)<=e,atYEnd=d>0?cv.ty<=-my+e:cv.ty>=my-e;
+ const dirX=cvRTL()?1:-1,startX=dirX<0?x.hi:x.lo,endX=dirX<0?x.lo:x.hi;
+ const atXEnd=d>0?Math.abs(cv.tx-endX)<=e:Math.abs(cv.tx-startX)<=e,atYEnd=d>0?cv.ty<=y.lo+e:cv.ty>=y.hi-e;
  if(!atXEnd){cv.tx=d>0?(dirX<0?Math.max(endX,cv.tx-sx):Math.min(endX,cv.tx+sx)):(dirX<0?Math.min(startX,cv.tx+sx):Math.max(startX,cv.tx-sx))}
- else if(!atYEnd){cv.tx=d>0?startX:endX;cv.ty=d>0?Math.max(-my,cv.ty-sy):Math.min(my,cv.ty+sy)}
+ else if(!atYEnd){cv.tx=d>0?startX:endX;cv.ty=d>0?Math.max(y.lo,cv.ty-sy):Math.min(y.hi,cv.ty+sy)}
  else return false;
  cv.zAnim=!matchMedia('(prefers-reduced-motion: reduce)').matches;cvApply();return true}
 function cvGo(i,dir=0){const cv=RD.cv;if(!cv)return;i=Math.max(0,Math.min(RD.doc.pageCount-1,i));
@@ -212,18 +212,21 @@ function cvStrip(){const cv=RD.cv,el=cv.el;el.innerHTML='';const col=document.cr
    // far away pictures are let go, keeping their space so nothing jumps
    else if(im.getAttribute('src')&&Math.abs(i-cv.i)>20){const r=im.getBoundingClientRect();im.style.aspectRatio=`${r.width} / ${r.height}`;im.removeAttribute('src');const L=cvLayerOf(i);if(L)L.remove()}}},{root:el,rootMargin:'150% 0px'});
  col.querySelectorAll('img').forEach(im=>cv.io.observe(im));
- const target=col.querySelector(`[data-i="${cv.i}"]`);requestAnimationFrame(()=>{if(target)el.scrollTop=target.offsetTop;cvSetPos(cv.i);rdAfterMove(false)});
- let raf=0;el.onscroll=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const y=el.scrollTop+el.clientHeight*.3;
+ const target=col.querySelector(`[data-i="${cv.i}"]`);requestAnimationFrame(()=>{if(RD.cv!==cv)return;if(target)el.scrollTop=target.offsetTop;cvSetPos(cv.i);rdAfterMove(false)});
+ let raf=0;el.onscroll=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(RD.cv!==cv||cv.mode!=='strip')return;const y=el.scrollTop+el.clientHeight*.3;
   const ims=cv.ims||(cv.ims=[...col.querySelectorAll('img')]);let lo=0,hi=ims.length-1;while(lo<hi){const mid=(lo+hi+1)>>1;if(ims[mid].offsetTop<=y)lo=mid;else hi=mid-1}
   if(lo!==cv.i){cv.i=lo;cvSetPos(lo);rdAfterMove(true)}else rdUpdateChrome();if(cvAtEnd())rdEndReached();else $('rdEnd').hidden=true})}}
 
 // ---- zoom and pan ----
 function cvApply(){const cv=RD.cv;if(!cv||!cv.box||cv.mode==='strip')return;cv.box.style.transition=cv.zAnim?'transform .18s ease':'none';
  cv.box.style.transform=cv.z===1&&!cv.tx&&!cv.ty?'':`translate(${cv.tx}px,${cv.ty}px) scale(${cv.z})`;cv.el.classList.toggle('zoomed',cv.z>1)}
-function cvClamp(){const cv=RD.cv,W=cv.el.clientWidth,H=cv.el.clientHeight;const mx=(cv.z-1)*W/2,my=(cv.z-1)*H/2;
- cv.tx=Math.max(-mx,Math.min(mx,cv.tx));cv.ty=Math.max(-my,Math.min(my,cv.ty))}
+// how far the page can be moved at this zoom, each way. A page can be bigger than the window before it's zoomed (Fit
+// width, Actual size), so it goes by where the page itself is: m is its middle in the window, x and y the two ends
+function cvLimits(){const cv=RD.cv,b=cv.box,e=cv.el,one=(size,at,view)=>{const m=at+size/2,h=cv.z*size/2,a=h-m,c=view-m-h;return {m,lo:Math.min(a,c),hi:Math.max(a,c)}};
+ return {x:one(b.offsetWidth,b.offsetLeft-e.scrollLeft,e.clientWidth),y:one(b.offsetHeight,b.offsetTop-e.scrollTop,e.clientHeight)}}
+function cvClamp(){const cv=RD.cv,{x,y}=cvLimits();cv.tx=Math.max(x.lo,Math.min(x.hi,cv.tx));cv.ty=Math.max(y.lo,Math.min(y.hi,cv.ty))}
 function cvZoomAt(nz,cx,cy,anim){const cv=RD.cv;if(!cv||cv.mode==='strip')return;nz=Math.max(1,Math.min(5,nz));
- const r=cv.el.getBoundingClientRect(),px=cx-(r.left+r.width/2),py=cy-(r.top+r.height/2);
+ if(!cv.box)return;const r=cv.el.getBoundingClientRect(),L=cvLimits(),px=cx-r.left-L.x.m,py=cy-r.top-L.y.m;
  cv.tx=px-(px-cv.tx)*(nz/cv.z);cv.ty=py-(py-cv.ty)*(nz/cv.z);cv.z=nz;if(nz===1){cv.tx=cv.ty=0}cvClamp();cv.zAnim=!!anim;cvApply()}
 function cvResetZoom(quiet){const cv=RD.cv;if(!cv)return;cv.z=1;cv.tx=cv.ty=0;cv.zAnim=!quiet;cvApply()}
 function cvZoomBy(f){const cv=RD.cv;if(!cv)return;const r=cv.el.getBoundingClientRect();cvZoomAt(cv.z*f,r.left+r.width/2,r.top+r.height/2,true)}
@@ -324,7 +327,9 @@ async function cvWaitLayer(i){for(let k=0;k<80&&RD.cv;k++){const im=RD.cv.el.que
 function cvPaintHl(L){const b=rdBook();if(!L||!b||L._painting)return;const i=+L.dataset.li;
  L.querySelectorAll('mark.hl').forEach(m=>{const p=m.parentNode;m.replaceWith(...m.childNodes);p.normalize()});
  const t=L.textContent;
- for(const h of (b.hl||[]).filter(h=>h.pg===i)){let o=h.o;if(t.substr(o,Math.min(h.l,40))!==h.q.slice(0,40)){const k=t.indexOf(h.q.slice(0,Math.min(h.q.length,200)));if(k<0)continue;o=k}
+ // (compared without spaces: what was picked has one where a line ends, the words over the picture don't)
+ const sq=s=>s.replace(/\s+/g,'');
+ for(const h of (b.hl||[]).filter(h=>h.pg===i)){let o=h.o;const q=sq(h.q);if(!sq(t.substr(o,h.l)).startsWith(q.slice(0,40))){const at=[];let s='';for(let k=0;k<t.length;k++)if(!/\s/.test(t[k])){s+=t[k];at.push(k)}const k=s.indexOf(q.slice(0,200));if(k<0)continue;o=at[k]}
   rdWrap(o,h.l,m=>{m.className='hl '+h.c+(h.n?' note':'');m.dataset.hl=h.id},L)}}
 function cvPaintAll(){const cv=RD.cv;if(cv)cv.el.querySelectorAll('.textLayer').forEach(cvPaintHl)}
 // the words picked on a page: where they start in its text (a pick running onto the next page stops at the end of this one)
@@ -332,7 +337,8 @@ function cvSelOffsets(){const sel=document.getSelection();if(!sel||sel.isCollaps
  const st=r.startContainer.nodeType===1?r.startContainer:r.startContainer.parentElement,L=st&&st.closest('.textLayer');if(!L||!RD.cv.el.contains(L))return null;
  let rr=r;if(!L.contains(r.endContainer)){rr=r.cloneRange();rr.setEnd(L,L.childNodes.length)}
  const pre=document.createRange();pre.setStart(L,0);pre.setEnd(rr.startContainer,rr.startOffset);
- const q=rr.toString();if(!q.trim())return null;return {o:pre.toString().length,l:q.length,q,rect:rr.getBoundingClientRect(),pg:+L.dataset.li}}
+ const raw=rr.toString(),c=rr.cloneContents();for(const br of [...c.querySelectorAll('br')])br.replaceWith(' ');const q=c.textContent;
+ if(!q.trim())return null;return {o:pre.toString().length,l:raw.length,q,rect:rr.getBoundingClientRect(),pg:+L.dataset.li}}
 // go to a page and show where a search hit or highlight is
 async function cvGoFlash(i,o,l){if(!RD.cv)return;cvGo(i);const L=await cvWaitLayer(i);if(!L||!L.isConnected)return;
  try{rdWrap(o,l,m=>{m.className='find'},L);const m=L.querySelector('mark.find');if(m&&RD.cv&&(RD.cv.mode==='strip'||cvFit()!=='page')&&RD.cv.z===1)m.scrollIntoView({block:'center'})}catch(e){}

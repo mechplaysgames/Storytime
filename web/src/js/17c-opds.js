@@ -14,7 +14,8 @@ async function opdsGet(url,bin){const r=await fetch('/api/fetch?'+(bin?'bin=1&':
  if(r.status===413)throw new Error('That file is too big to download here.');
  if(!r.ok)throw new Error(r.status===502?'Couldn’t reach the catalog. Check the link and your internet connection.':`The catalog answered with an error (${r.status}).`);
  return bin?r.blob():r.text()}
-const opdsAbs=(href,base)=>{try{return new URL(href,base).href}catch(e){return ''}};
+// (a full link back to the same catalog keeps its user name and password; one to anywhere else never gets them)
+const opdsAbs=(href,base)=>{try{const u=new URL(href,base),b=new URL(base);if(b.username&&!u.username&&u.origin===b.origin){u.username=b.username;u.password=b.password}return u.href}catch(e){return ''}};
 // one page of a catalog: its title, links (next page, search) and entries (more catalogs, or books)
 function opdsParse(xml,base){
  const d=new DOMParser().parseFromString(xml,'application/xml');

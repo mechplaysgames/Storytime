@@ -846,7 +846,9 @@ strings:{
 "Go to the note":"Перейти к примечанию",
 "The reader has a way back: after a link, a search result, a chapter or the slider, press Back (or Backspace) to return to your page.":"В читалке можно вернуться назад: после ссылки, результата поиска, главы или ползунка нажмите «Назад» (или Backspace), чтобы вернуться на свою страницу.",
 "Notes open over the page, even when the book keeps them all at the back.":"Примечания открываются поверх страницы, даже если в книге они собраны в конце.",
-"Equations, drawings and wide tables show properly, search ignores accents and curly quotes, and the scroll layout moves smoothly between chapters.":"Формулы, рисунки и широкие таблицы показываются правильно, поиск не различает диакритические знаки и виды кавычек, а режим прокрутки плавно переходит от главы к главе."
+"Equations, drawings and wide tables show properly, search ignores accents and curly quotes, and the scroll layout moves smoothly between chapters.":"Формулы, рисунки и широкие таблицы показываются правильно, поиск не различает диакритические знаки и виды кавычек, а режим прокрутки плавно переходит от главы к главе.",
+// ── 2.8.1
+"This part of the book is damaged and can’t be shown.":"Эта часть книги повреждена, и показать её нельзя."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",

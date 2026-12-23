@@ -845,7 +845,9 @@ strings:{
 "Go to the note":"Vai alla nota",
 "The reader has a way back: after a link, a search result, a chapter or the slider, press Back (or Backspace) to return to your page.":"Il lettore ha una via del ritorno: dopo un link, un risultato di ricerca, un capitolo o il cursore, premi Indietro (o Backspace) per tornare alla tua pagina.",
 "Notes open over the page, even when the book keeps them all at the back.":"Le note si aprono sopra la pagina, anche quando il libro le tiene tutte in fondo.",
-"Equations, drawings and wide tables show properly, search ignores accents and curly quotes, and the scroll layout moves smoothly between chapters.":"Equazioni, disegni e tabelle larghe si vedono bene, la ricerca ignora accenti e virgolette curve, e il layout a scorrimento passa in modo fluido da un capitolo all’altro."
+"Equations, drawings and wide tables show properly, search ignores accents and curly quotes, and the scroll layout moves smoothly between chapters.":"Equazioni, disegni e tabelle larghe si vedono bene, la ricerca ignora accenti e virgolette curve, e il layout a scorrimento passa in modo fluido da un capitolo all’altro.",
+// ── 2.8.1
+"This part of the book is damaged and can’t be shown.":"Questa parte del libro è danneggiata e non può essere mostrata."
 },
 patterns:{
 "{n}nd read":"{}ª lettura","{n}rd read":"{}ª lettura","{n}th read":"{}ª lettura","{n}st read":"{}ª lettura","right on pace · {n} to go":"in pari col ritmo · ne mancano {}","{n} short":"ne mancano {}","Reading goal for {n}:":"Obiettivo di lettura per il {}:","Books to read in {n}":"Libri da leggere nel {}",

@@ -845,7 +845,9 @@ strings:{
 "Go to the note":"주석으로 이동",
 "The reader has a way back: after a link, a search result, a chapter or the slider, press Back (or Backspace) to return to your page.":"리더에서 되돌아갈 수 있어요. 링크, 검색 결과, 장, 슬라이더로 이동한 뒤 뒤로(또는 Backspace)를 누르면 읽던 페이지로 돌아가요.",
 "Notes open over the page, even when the book keeps them all at the back.":"주석이 책 끝에 모여 있어도 페이지 위에서 바로 열려요.",
-"Equations, drawings and wide tables show properly, search ignores accents and curly quotes, and the scroll layout moves smoothly between chapters.":"수식, 그림, 넓은 표가 제대로 보이고, 검색은 악센트와 둥근따옴표를 구분하지 않으며, 스크롤 보기에서 장과 장 사이를 부드럽게 넘어가요."
+"Equations, drawings and wide tables show properly, search ignores accents and curly quotes, and the scroll layout moves smoothly between chapters.":"수식, 그림, 넓은 표가 제대로 보이고, 검색은 악센트와 둥근따옴표를 구분하지 않으며, 스크롤 보기에서 장과 장 사이를 부드럽게 넘어가요.",
+// ── 2.8.1
+"This part of the book is damaged and can’t be shown.":"책의 이 부분이 손상되어 표시할 수 없습니다."
 },
 patterns:{
 "{n}nd read":"{}번째 독서","{n}rd read":"{}번째 독서","{n}th read":"{}번째 독서","{n}st read":"{}번째 독서","right on pace · {n} to go":"목표 속도대로 · {} 남음","{n} short":"{} 부족","Reading goal for {n}:":"{}년 독서 목표:","Books to read in {n}":"{}년에 읽을 책",

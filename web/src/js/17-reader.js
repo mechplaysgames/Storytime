@@ -36,6 +36,14 @@ const FILE_KIND_NAME={epub:'EPUB',txt:'Text',cbz:'Comic',pdf:'PDF',audio:'Audiob
 // behind a short header, and unpacked again when the book is opened.
 const EPUB_TAG='STORYTIME-EPUB-BASE64\n';
 const b64of=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+// a text file's words, whichever way it was saved: UTF-8, UTF-16 (Notepad's "Unicode") or the older Windows letters
+function plainText(buf){const u=new Uint8Array(buf);
+ let enc=u[0]===0xFF&&u[1]===0xFE?'utf-16le':u[0]===0xFE&&u[1]===0xFF?'utf-16be':'';
+ if(!enc){const n=Math.min(u.length,4000)&~1;let ev=0,od=0;for(let i=0;i<n;i+=2){if(!u[i])ev++;if(!u[i+1])od++}if(n>8&&od>n*.2&&!ev)enc='utf-16le';else if(n>8&&ev>n*.2&&!od)enc='utf-16be'}
+ if(enc)return new TextDecoder(enc).decode(u);
+ const t=new TextDecoder().decode(u),bad=(t.match(/\uFFFD/g)||[]).length;if(!bad)return t;
+ // a few broken letters in a file with plenty of good ones is a damaged UTF-8 file; otherwise it never was UTF-8
+ return bad>(t.match(/[\u0080-\uFFFC]/g)||[]).length?new TextDecoder('windows-1252').decode(u):t}
 async function uploadBookFile(f){
  const t=fileKind(f);if(!t||!assets)return null;
  let blob,type='text/plain',retry=null;
@@ -54,8 +62,7 @@ async function uploadBookFile(f){
   blob=new Blob([EPUB_TAG,b64of(new Uint8Array(await f.arrayBuffer()))],{type:'text/plain'})}
  else{if(f.size>19*1024*1024)throw new Error('That text file is over 19 MB — too big to keep here.');
   // stored as UTF-8 whatever its original encoding
-  const buf=await f.arrayBuffer();let txt=new TextDecoder('utf-8').decode(buf);if((txt.match(/\uFFFD/g)||[]).length>20)txt=new TextDecoder('windows-1252').decode(buf);
-  blob=new Blob([txt],{type:'text/plain'})}
+  blob=new Blob([plainText(await f.arrayBuffer())],{type:'text/plain'})}
  let up;try{try{up=await assets.upload(blob,{type})}catch(e){if(!retry)throw e;up=await assets.upload(await retry(),{type})}}
  catch(e){const err=new Error(e&&e.code==='too_large'?'That file is too big to keep here.':e&&e.code==='quota_or_state'?'Storage for this library is full.':'Couldn’t keep that file here'+(e&&e.code?` (${e.code})`:'')+'.');err.cause=e;throw err}
  // a CBR or CB7 made into a CBZ is remembered by its own name and size, so adding it again finds it
@@ -86,11 +93,19 @@ const cleanHls=a=>Array.isArray(a)?a.filter(x=>x&&x.id&&x.q).slice(0,2000).map(x
 const RD_KEEP=new Set('a abbr address article aside b bdi bdo big blockquote br caption center cite code col colgroup dd del dfn div dl dt em figcaption figure footer h1 h2 h3 h4 h5 h6 header hgroup hr i img ins kbd li main mark nav ol p pre q rp rt ruby s samp section small span strong sub sup table tbody td tfoot th thead time tr tt u ul var wbr svg image'.split(' '));
 const RD_DROP=new Set('script style link meta iframe object embed form input button select textarea video audio canvas noscript template base frame frameset applet head title math'.split(' '));
 const MIME={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',avif:'image/avif',bmp:'image/bmp'};
+// a chapter file as a document: strict first, as EPUBs should be, and forgiving when it isn't quite right
+function epubDoc(b){const t=markupText(b),p=new DOMParser(),d=p.parseFromString(t,'application/xhtml+xml');if(!d.getElementsByTagName('parsererror').length)return d;
+ // <title/> and <a id="x"/> are complete in an EPUB, but left open in a web page (an open title swallows the whole chapter)
+ return p.parseFromString(t.replace(/<([a-z][\w:-]*)((?:\s+[\w:.-]+(?:\s*=\s*(?:"[^"]*"|'[^']*'))?)*)\s*\/>/gi,(m,n,a)=>/^(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/i.test(n)?m:`<${n}${a}></${n}>`),'text/html')}
+// a language as browsers know it: "eng" is "en", and "unknown" is nothing
+const LANG3={eng:'en',ger:'de',deu:'de',fre:'fr',fra:'fr',spa:'es',ita:'it',por:'pt',dut:'nl',nld:'nl',rus:'ru',pol:'pl',jpn:'ja',kor:'ko',chi:'zh',zho:'zh',swe:'sv',dan:'da',nor:'no',nob:'nb',fin:'fi',cze:'cs',ces:'cs',gre:'el',ell:'el',tur:'tr',hun:'hu',ara:'ar',heb:'he',per:'fa',fas:'fa',urd:'ur',ukr:'uk',lat:'la'};
+function rdLangCode(l){l=String(l||'').trim().replace(/_/g,'-');if(!/^[a-z]{2,3}(-[a-z0-9]{1,8})*$/i.test(l)||/^(und|mul|zxx|mis)\b/i.test(l))return '';const [a,...r]=l.split('-');return [LANG3[a.toLowerCase()]||a,...r].join('-')}
 async function epubBook(buf){
  const z=openZip(buf,2048*1024*1024);
  const cont=await z.read('META-INF/container.xml');if(!cont)throw new Error('This EPUB is missing its table of contents file.');
  const opfPath=(byLocal(xmlOf(cont),'rootfile')[0]||{getAttribute:()=>null}).getAttribute('full-path');
  const opfBytes=opfPath&&await z.read(opfPath);if(!opfBytes)throw new Error('This EPUB is damaged.');
+ const tryRead=p=>z.read(p).catch(()=>null); // a damaged picture or style sheet is left out, not the whole chapter
  const opf=xmlOf(opfBytes),base=opfPath.includes('/')?opfPath.slice(0,opfPath.lastIndexOf('/')):'';
  const man=new Map();for(const it of byLocal(opf,'item'))man.set(it.getAttribute('id'),{path:joinPath(base,it.getAttribute('href')||''),type:it.getAttribute('media-type')||'',props:it.getAttribute('properties')||''});
  const spineEl=byLocal(opf,'spine')[0];
@@ -103,45 +118,47 @@ async function epubBook(buf){
  // table of contents: EPUB 3 nav, else EPUB 2 NCX
  let toc=[];
  const navItem=[...man.values()].find(x=>/\bnav\b/.test(x.props));
- if(navItem){const b=await z.read(navItem.path);if(b){const d=new DOMParser().parseFromString(new TextDecoder().decode(b),'application/xhtml+xml');
+ if(navItem){const b=await tryRead(navItem.path);if(b){const d=epubDoc(b);
    const navs=[...d.getElementsByTagName('nav')];const nav=navs.find(n=>/toc/.test(n.getAttribute('epub:type')||n.getAttributeNS('http://www.idpf.org/2007/ops','type')||''))||navs[0];
    const nb=navItem.path.includes('/')?navItem.path.slice(0,navItem.path.lastIndexOf('/')):'';
    const walk=(ol,depth)=>{for(const li of ol.children){if(li.localName!=='li')continue;const a=[...li.children].find(c=>c.localName==='a'||c.localName==='span');
-     if(a&&a.getAttribute('href')){const h=a.getAttribute('href');toc.push({label:a.textContent.replace(/\s+/g,' ').trim(),path:joinPath(nb,h),frag:h.includes('#')?decodeURIComponent(h.split('#')[1]):'',depth})}
+     if(a&&a.getAttribute('href')){const h=a.getAttribute('href');toc.push({label:a.textContent.replace(/\s+/g,' ').trim(),path:joinPath(nb,h),frag:h.includes('#')?pctDec(h.split('#')[1]):'',depth})}
      const sub=[...li.children].find(c=>c.localName==='ol');if(sub)walk(sub,depth+1)}};
    const ol=nav&&[...nav.getElementsByTagName('ol')][0];if(ol)walk(ol,0)}}
  if(!toc.length){const ncxId=spineEl&&spineEl.getAttribute('toc');const ncx=ncxId&&man.get(ncxId)||[...man.values()].find(x=>/ncx/.test(x.type));
-  if(ncx){const b=await z.read(ncx.path);if(b){const d=xmlOf(b),nb=ncx.path.includes('/')?ncx.path.slice(0,ncx.path.lastIndexOf('/')):'';
+  if(ncx){const b=await tryRead(ncx.path);if(b){const d=xmlOf(b),nb=ncx.path.includes('/')?ncx.path.slice(0,ncx.path.lastIndexOf('/')):'';
    const walk=(el,depth)=>{for(const np of el.children){if(np.localName!=='navPoint')continue;const lab=byLocal(np,'text')[0],c=byLocal(np,'content')[0];
-     if(c){const h=c.getAttribute('src')||'';toc.push({label:(lab?lab.textContent:'').replace(/\s+/g,' ').trim(),path:joinPath(nb,h),frag:h.includes('#')?decodeURIComponent(h.split('#')[1]):'',depth})}walk(np,depth+1)}};
+     if(c){const h=c.getAttribute('src')||'';toc.push({label:(lab?lab.textContent:'').replace(/\s+/g,' ').trim(),path:joinPath(nb,h),frag:h.includes('#')?pctDec(h.split('#')[1]):'',depth})}walk(np,depth+1)}};
    const nm=byLocal(d,'navMap')[0];if(nm)walk(nm,0)}}}
  toc=toc.map(t=>({...t,label:stripName(t.label)})).filter(t=>t.label).map(t=>({...t,s:spine.indexOf(t.path)})).filter(t=>t.s>=0);
  const urls=new Map();
- const res=async path=>{if(urls.has(path))return urls.get(path);const b=await z.read(path);if(!b){urls.set(path,'');return ''}
+ const res=async path=>{if(urls.has(path))return urls.get(path);const b=await tryRead(path);if(!b){urls.set(path,'');return ''}
   const ext=(path.split('.').pop()||'').toLowerCase();const u=URL.createObjectURL(new Blob([b],{type:MIME[ext]||'application/octet-stream'}));urls.set(path,u);return u};
- res.strip=true;res.bytes=path=>z.read(path);
+ res.strip=true;res.bytes=tryRead;
  res.made=(key,make)=>{if(!urls.has(key))urls.set(key,URL.createObjectURL(make()));return urls.get(key)};
  // the book's style sheets as they are: only for its drawings, which may be coloured by them
- let cssP=null;res.css=()=>cssP||(cssP=(async()=>{let o='';for(const x of man.values())if(/css/.test(x.type)&&o.length<3e5){const b=await z.read(x.path);if(b)o+=new TextDecoder().decode(b)+'\n'}return o})());
+ let cssP=null;res.css=()=>cssP||(cssP=(async()=>{let o='';for(const x of man.values())if(/css/.test(x.type)&&o.length<3e5){const b=await tryRead(x.path);if(b)o+=new TextDecoder().decode(b)+'\n'}return o})());
  // the book's own styles, read once for what they mean (a centred line, a big bold title), never for how they look
  let stylesP=null;
  res.styles=()=>stylesP||(stylesP=(async()=>{const m=new Map();let total=0;
-  for(const x of man.values()){if(!/css/.test(x.type)||total>3e6)continue;const b=await z.read(x.path);if(!b)continue;total+=b.length;rdCssMeaning(new TextDecoder().decode(b),m)}
+  for(const x of man.values()){if(!/css/.test(x.type)||total>3e6)continue;const b=await tryRead(x.path);if(!b)continue;total+=b.length;rdCssMeaning(new TextDecoder().decode(b),m)}
   return m})());
  const lang=((byLocal(opf,'language')[0]||{}).textContent||'').trim().slice(0,20);
  return {kind:'epub',lang,spine,sizes,toc,
   async chapter(i){const path=spine[i],b=await z.read(path);if(!b)return {html:document.createElement('div'),path};
-   let txt=new TextDecoder().decode(b),d=new DOMParser().parseFromString(txt,'application/xhtml+xml');
-   if(d.getElementsByTagName('parsererror').length)d=new DOMParser().parseFromString(txt,'text/html');
-   const body=d.getElementsByTagName('body')[0]||d.documentElement;
+   const d=epubDoc(b),body=d.getElementsByTagName('body')[0]||d.documentElement;
    let cls=null;if(RS.tidy){cls=new Map(await res.styles());for(const st of d.getElementsByTagName('style'))rdCssMeaning(st.textContent||'',cls)}
-   return {html:await rdSanitize(body,path,res,cls),path}},
-  async text(i){const b=await z.read(spine[i]);if(!b)return '';const d=new DOMParser().parseFromString(new TextDecoder().decode(b),'text/html');return (d.body&&d.body.textContent||'').replace(/\s+/g,' ')},
+   const html=await rdSanitize(body,path,res,cls);
+   // its language (for hyphens, and the shapes of letters) and which way it reads
+   const at=(e,k)=>e&&(e.getAttribute(k)||k==='lang'&&e.getAttribute('xml:lang'))||'',l=rdLangCode(at(body,'lang')||at(d.documentElement,'lang')||lang),dir=(at(body,'dir')||at(d.documentElement,'dir')).toLowerCase();
+   if(l)html.lang=l;if(dir==='rtl'||dir!=='ltr'&&/^(ar|he|fa|ur|yi|ps|sd|ug|dv)\b/i.test(l))html.dir='rtl';
+   return {html,path}},
+  async text(i){const b=await z.read(spine[i]);if(!b)return '';const d=epubDoc(b),bd=d.getElementsByTagName('body')[0];return (bd&&bd.textContent||'').replace(/\s+/g,' ')},
   // when a book's own contents list is missing or thin, name each section from its opening line
   async guessToc(){const out=[];
-   for(let i=0;i<spine.length;i++){const b=await z.read(spine[i]);if(!b)continue;const d=new DOMParser().parseFromString(new TextDecoder().decode(b),'text/html');if(!d.body)continue;
-    const all=stripText(d.body.textContent||'').replace(/\s+/g,' ').trim();if(all.length<200&&i>0)continue;
-    const first=[...d.body.querySelectorAll('h1,h2,h3,h4,p,div')].map(e=>stripName(e.textContent.replace(/\s+/g,' ').trim())).find(t=>t);
+   for(let i=0;i<spine.length;i++){const b=await tryRead(spine[i]);if(!b)continue;const bd=epubDoc(b).getElementsByTagName('body')[0];if(!bd)continue;
+    const all=stripText(bd.textContent||'').replace(/\s+/g,' ').trim();if(all.length<200&&i>0)continue;
+    const first=[...bd.querySelectorAll('h1,h2,h3,h4,p,div')].map(e=>stripName(e.textContent.replace(/\s+/g,' ').trim())).find(t=>t);
     const label=first&&first.length<=70?first:(all.length<200?(first||'Start').slice(0,70):'Section '+(out.length+1));
     out.push({label,s:i,frag:'',depth:0})}
    return out},
@@ -255,10 +272,11 @@ async function rdSanitize(src,path,res,bcs){
     const id=n.getAttribute('id');if(id)el.id=id;
     const et=n.getAttribute('epub:type')||n.getAttributeNS('http://www.idpf.org/2007/ops','type')||n.getAttribute('role')||'';if(et)el.dataset.et=et;
     for(const a of ['lang','dir','colspan','rowspan','title','alt','start','reversed'])if(n.getAttribute(a)!=null)el.setAttribute(a,n.getAttribute(a));
-    if(tag==='img'){const s=n.getAttribute('src');if(s&&!/^[a-z]+:/i.test(s))waits.push(res(joinPath(dir,s)).then(u=>{if(u)el.src=u}));el.alt=n.getAttribute('alt')||'';el.loading='eager'}
+    if(!el.lang&&n.getAttribute('xml:lang'))el.lang=n.getAttribute('xml:lang');
+    if(tag==='img'){const s=n.getAttribute('src');if(/^data:image\/(png|jpe?g|gif|webp|avif|bmp|svg\+xml)[;,]/i.test(s||''))el.src=s;else if(s&&!/^[a-z]+:/i.test(s))waits.push(res(joinPath(dir,s)).then(u=>{if(u)el.src=u}));el.alt=n.getAttribute('alt')||'';el.loading='eager'}
     if(tag==='a'){const h=n.getAttribute('href');if(h&&res.strip&&stripText(h)!==h){copy(n,into);continue}
      if(h){if(/^https:\/\//i.test(h)){el.href=h;el.target='_blank';el.rel='noopener noreferrer'}
-      else if(!/^[a-z]+:/i.test(h)){const [p,f]=h.split('#');el.dataset.link=(p?joinPath(dir,p):path)+'#'+(f?decodeURIComponent(f):'')}}}
+      else if(!/^[a-z]+:/i.test(h)){const [p,f]=h.split('#');el.dataset.link=(p?joinPath(dir,p):path)+'#'+(f?pctDec(f):'')}}}
     const cls=(n.getAttribute('class')||'').toLowerCase();
     if(/\b(center|centered|centre)\b/.test(cls))el.classList.add('c');if(/\b(right)\b/.test(cls))el.classList.add('r');
     if(/\b(smallcaps|small-caps|sc)\b/.test(cls))el.classList.add('sc');if(/\b(italic|ital)\b/.test(cls))el.classList.add('it');if(/\b(bold)\b/.test(cls))el.classList.add('bd');}
@@ -274,7 +292,7 @@ async function rdSanitize(src,path,res,bcs){
  return out;
 }
 function txtBook(buf){
- let t=new TextDecoder('utf-8').decode(buf);if((t.match(/\uFFFD/g)||[]).length>20)t=new TextDecoder('windows-1252').decode(buf);
+ let t=plainText(buf);
  t=t.replace(/\r\n?/g,'\n').replace(/^\uFEFF/,'');
  // Project Gutenberg wrappers
  const sm=t.match(/\*\*\* ?START OF (?:THE|THIS) PROJECT GUTENBERG[^\n]*\n/i),em=t.match(/\*\*\* ?END OF (?:THE|THIS) PROJECT GUTENBERG/i);
@@ -288,7 +306,8 @@ function txtBook(buf){
  const blankLines=/\n\s*\n/.test(t);
  return {kind:'txt',spine:parts.map((_,i)=>'t'+i),sizes:parts.map(p=>p.text.length),toc:parts.map((p,i)=>({label:p.title,s:i,frag:'',depth:0})),
   async chapter(i){const p=parts[i],div=document.createElement('div');
-   const paras=blankLines?p.text.split(/\n\s*\n/):p.text.split('\n');
+   // (long lines are paragraphs of their own, even when there's a blank line here and there)
+   const paras=blankLines?p.text.split(/\n\s*\n/).flatMap(x=>{const L=x.split('\n').filter(l=>l.trim());return L.length>1&&L.filter(l=>l.length>100).length*2>=L.length?L:[x]}):p.text.split('\n');
    paras.forEach((x,k)=>{const s=stripText(x).replace(/\s*\n\s*/g,' ').trim();if(!s)return;const el=document.createElement(k===0&&/^(chapter|book|part|prologue|epilogue|preface|introduction|letter|[IVXLC]{1,7}\.?)\b/i.test(s)&&s.length<90?'h2':'p');el.textContent=s;div.append(el)});
    return {html:div,path:'t'+i}},
   async text(i){return parts[i].text.replace(/\s+/g,' ')},close(){}};
@@ -340,15 +359,19 @@ async function pdfBook(buf){
  const n=pdf.numPages,g=picGroups(n),cache=picCache(80),thumbs=picCache(160),sizes=new Map();
  // the book's own outline, where it has one
  try{const out=await pdf.getOutline();if(out&&out.length){const t=[];
-   for(const o of out.slice(0,300)){try{const d=typeof o.dest==='string'?await pdf.getDestination(o.dest):o.dest;if(!d)continue;const idx=await pdf.getPageIndex(d[0]);
-     t.push({label:String(o.title||'').replace(/\s+/g,' ').trim().slice(0,160),s:Math.floor(idx/PIC_GROUP),frag:'p'+idx,depth:0})}catch(e){}}
+   // (parts within parts too: many PDFs keep every chapter under the book's title)
+   const walk=async(list,depth)=>{for(const o of list){if(t.length>=1000)return;
+    try{const d=typeof o.dest==='string'?await pdf.getDestination(o.dest):o.dest;if(d){const idx=typeof d[0]==='number'?d[0]:await pdf.getPageIndex(d[0]);
+     t.push({label:String(o.title||'').replace(/\s+/g,' ').trim().slice(0,160),s:Math.floor(idx/PIC_GROUP),frag:'p'+idx,depth})}}catch(e){}
+    if(o.items&&o.items.length&&depth<6)await walk(o.items,depth+1)}};
+   await walk(out,0);
    if(t.filter(x=>x.label).length>=2)g.toc=t.filter(x=>x.label)}}catch(e){}
  const render=async(i,height)=>{const pg=await pdf.getPage(i+1);const v1=pg.getViewport({scale:1});sizes.set(i,{w:v1.width*96/72,h:v1.height*96/72});
   const vp=pg.getViewport({scale:Math.max(.2,Math.min(5,height/v1.height))});
   const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);
   await pg.render({canvas:c,canvasContext:c.getContext('2d'),viewport:vp}).promise;pg.cleanup();
   const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));c.width=c.height=0;return URL.createObjectURL(b)};
- const busy=new Map(),tcs=new Map(),texts=new Map();
+ const busy=new Map(),tcs=new Map(),texts=new Map(),ends=new Map();
  const once=(key,f)=>{if(busy.has(key))return busy.get(key);const p=f().finally(()=>busy.delete(key));busy.set(key,p);return p};
  return {kind:'pics',fmt:'pdf',pageCount:n,...g,
   // sharp enough to zoom into: about twice the screen's height
@@ -357,11 +380,14 @@ async function pdfBook(buf){
   async size(i){if(sizes.has(i))return sizes.get(i);const pg=await pdf.getPage(i+1);const v=pg.getViewport({scale:1});const s={w:v.width*96/72,h:v.height*96/72};sizes.set(i,s);return s},
   // the words on each page: kept for a few pages (to lay over the pictures) and as plain text for all (to search)
   async tc(i){if(tcs.has(i))return tcs.get(i);return once('x'+i,async()=>{const pg=await pdf.getPage(i+1);const tc=await pg.getTextContent();const vp=pg.getViewport({scale:1});
-   const r={tc,vp,w:vp.width,h:vp.height};tcs.set(i,r);if(tcs.size>40)tcs.delete(tcs.keys().next().value);if(!texts.has(i))texts.set(i,tc.items.filter(x=>x.str!==undefined).map(x=>x.str).join(''));return r})},
+   const r={tc,vp,w:vp.width,h:vp.height};tcs.set(i,r);if(tcs.size>40)tcs.delete(tcs.keys().next().value);if(!texts.has(i)){const its=tc.items.filter(x=>x.str!==undefined);texts.set(i,its.map(x=>x.str).join(''));
+    // where its lines end: the words either side aren't one word
+    const at=[];let n=0;for(const x of its){n+=x.str.length;if(x.hasEOL)at.push(n)}ends.set(i,at)}return r})},
+  lineEnds:i=>ends.get(i)||[],
   async pageText(i){if(texts.has(i))return texts.get(i);await this.tc(i);return texts.get(i)||''},
   // scanned pages are only pictures: no words to select, search or read aloud
   async hasText(){for(let i=0;i<Math.min(n,8);i++){try{if((await this.pageText(i)).replace(/\s+/g,'').length>=10)return true}catch(e){}}return false},
-  async text(){return ''},close(){cache.clear();thumbs.clear();tcs.clear();texts.clear();try{pdf.destroy()}catch(e){}}};
+  async text(){return ''},close(){cache.clear();thumbs.clear();tcs.clear();texts.clear();ends.clear();try{pdf.destroy()}catch(e){}}};
 }
 
 // ---- the reader window ----
@@ -376,27 +402,39 @@ async function openReader(id,heard){
  rdEl().hidden=false;document.body.classList.add('reading');
  $('rdTitle').textContent=b.title;$('rdSub').textContent=b.author||'';
  $('rdStage').innerHTML='<div class="rdload">Opening the book…</div>';rdApplyTheme();rdShowChrome(true);rdFullSync();
+ // nothing of the last book is left to be saved as this one's, and a book closed (or changed for another) while it
+ // was still loading goes no further
+ if(RD.doc&&RD.doc.close)RD.doc.close();cvClose();RD.doc=RD.flow=RD.root=RD.view=null;RD.busy=false;RD.pendF=null;RD.chText='';RD.chLen=0;RD.total=0;
+ const tok=RD.openTok=(RD.openTok||0)+1,gone=()=>RD.openTok!==tok||!RD.open;let doc=null;
+ const left=()=>{if(!gone())return false;if(doc&&doc.close)doc.close();return true};
  try{
   // a big comic is read page by page from the file, not loaded whole first
   let buf=null;
   if(b.file.type==='cbz'&&Math.max(b.file.size||0,b.file.alt||0)>(window.__cbzPieces||CBZ_PIECES))try{buf=await openZipFile(await keptBlob(b.file.id)||await rangeOpen('/_blob/'+b.file.id))}catch(e){buf=null}
   if(!buf)buf=await bookFileBytes(b.file);
-  if(RD.doc&&RD.doc.close)RD.doc.close();cvClose();
-  RD.doc=b.file.type==='epub'?await epubBook(buf):b.file.type==='cbz'?await cbzBook(buf):b.file.type==='pdf'?await pdfBook(buf):txtBook(buf);
- }catch(e){$('rdStage').innerHTML=`<div class="rdload"><div>${esc(e&&e.message||'This book couldn’t be opened.')}<br><button type="button" class="lnk" id="rdErrCopy">Copy details</button></div></div>`;
+  if(gone())return;
+  doc=b.file.type==='epub'?await epubBook(buf):b.file.type==='cbz'?await cbzBook(buf):b.file.type==='pdf'?await pdfBook(buf):txtBook(buf);
+ }catch(e){if(gone())return;$('rdStage').innerHTML=`<div class="rdload"><div>${esc(e&&e.message||'This book couldn’t be opened.')}<br><button type="button" class="lnk" id="rdErrCopy">Copy details</button></div></div>`;
   const rep=errReport('Opening a book in the reader',[`${b.file.name} (${b.file.type}, ${(b.file.size/1048576).toFixed(2)} MB)`,errText(e)]);
-  $('rdErrCopy').onclick=async()=>{try{await navigator.clipboard.writeText(rep);toast('Details copied. Paste them into More → Report a problem.')}catch(err){prompt('Copy these details for your report:',rep)}};return}
- if(RD.doc.guessToc&&RD.doc.toc.length<Math.min(4,Math.ceil(RD.doc.spine.length/2))){try{const g=await RD.doc.guessToc();if(g.length>RD.doc.toc.length)RD.doc.toc=g}catch(e){}}
+  $('rdErrCopy').onclick=async()=>{try{await navigator.clipboard.writeText(rep);toast('Details copied. Paste them into More → Report a problem.')}catch(err){
+   // copying isn't allowed here: the details themselves, ready to copy by hand (a browser's own box doesn't open inside Claude)
+   const t=document.createElement('textarea');t.readOnly=true;t.rows=6;t.style.cssText='display:block;width:min(90vw,460px);margin:10px auto 0';t.value=rep;t.setAttribute('aria-label',I18N.t('Copy details'));$('rdErrCopy').replaceWith(t);t.focus();t.select()}};return}
+ if(left())return;
+ if(doc.guessToc&&doc.toc.length<Math.min(4,Math.ceil(doc.spine.length/2))){try{const g=await doc.guessToc();if(g.length>doc.toc.length)doc.toc=g}catch(e){}}
+ if(doc.fmt==='pdf')try{doc.textOK=await doc.hasText()}catch(e){}
+ if(left())return;RD.doc=doc;
  rdEl().classList.toggle('pics',RD.doc.kind==='pics');rdEl().classList.remove('pdftext');
  // a PDF with words: known before the first page is drawn (its pages aren't trimmed, so the words stay on them)
- if(RD.doc.fmt==='pdf'){try{RD.doc.textOK=await RD.doc.hasText()}catch(e){}rdEl().classList.toggle('pdftext',!!RD.doc.textOK)}
+ if(doc.fmt==='pdf')rdEl().classList.toggle('pdftext',!!doc.textOK);
  RD.total=RD.doc.sizes.reduce((a,c)=>a+c,0);RD.cum=[];let c=0;for(const x of RD.doc.sizes){RD.cum.push(c);c+=x}
  // start where you left off: saved place, else the progress you'd logged
  let s=0,f=0;const p=cleanPos(b.pos);
  if(p&&p.s<RD.doc.spine.length){s=p.s;f=p.f}
  else if(pct(b)>0&&pct(b)<100){[s,f]=rdFromOverall(pct(b)/100)}
  if(heard)[s,f]=swPlace(heard);
- await rdLoadChapter(s,{f});if(heard)swShow(f);
+ // (until its chapter is on the screen, the place is the one it was opened at)
+ RD.s=s;RD.f=f;RD.page=0;RD.pages=1;RD.lastSaved=JSON.stringify({s,f:Math.round(f*1e4)/1e4});
+ await rdLoadChapter(s,{f});if(gone())return;if(heard)swShow(f);
  RD.lastSaved=JSON.stringify({s:RD.s,f:Math.round(RD.f*1e4)/1e4});RD.offerKey='';RD.p0=Math.round(rdOverall()*1000)/10;
  setTimeout(()=>$('rdStage').focus(),50);
 }
@@ -415,7 +453,7 @@ function rdDaySummary(){if(!RS.log)return;const r=readingToday();if(r.mins<1&&!r
  const parts=[r.mins>=1?I18N.t(`${hm(r.mins)} of reading`):'',r.pages?I18N.t(r.pages===1?'1 page':`${r.pages} pages`):'',r.streak>1?I18N.t(`a ${r.streak}-day streak`):''].filter(Boolean);
  toast(I18N.t(`Today: ${parts.join(' · ')}.`))}
 function closeReader(){
- if(!RD.open)return;clearTimeout(rdRelayT);rdSpeakStop();rdAutoStop();rdTick();rdLogTime();rdWakeOff();rdSavePos(true);RD.open=false;$('rdKeys').hidden=true;rdEl().classList.remove('pics','pdftext');
+ if(!RD.open)return;clearTimeout(rdRelayT);rdSpeakStop();rdAutoStop();rdTick();rdLogTime();rdWakeOff();rdSavePos(true);RD.open=false;RD.openTok=(RD.openTok||0)+1;$('rdKeys').hidden=true;rdEl().classList.remove('pics','pdftext');
  rdEl().hidden=true;document.body.classList.remove('reading');$('rdStage').innerHTML='';cvClose();
  if(RD.doc&&RD.doc.close)RD.doc.close();RD.doc=null;setTimeout(()=>{if(!RD.open)rdDaySummary()},900);
  RD.barsOff=false;rdFullSync();try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
@@ -426,7 +464,7 @@ function rdCSS(){
  const font=RD_FONTS[RS.font]?RD_FONTS[RS.font][1]:RD_FONTS.literata[1];
  return `:host{all:initial;display:block;position:absolute;inset:0;overflow:hidden;contain:strict}
  .view{position:absolute;inset:0;overflow:hidden}
- .flow{box-sizing:border-box;font-family:${font};${RS.font==='dyslexic'?'word-spacing:.08em;':''}font-size:${RS.size}px;line-height:${RS.lh};color:var(--rd-ink);text-align:${RS.align};
+ .flow{box-sizing:border-box;font-family:${font};${RS.font==='dyslexic'?'word-spacing:.08em;':''}font-size:${RS.size}px;line-height:${RS.lh};color:var(--rd-ink);text-align:${RS.align==='left'?'start':RS.align};
   hyphens:${RS.hyph?'auto':'manual'};-webkit-hyphens:${RS.hyph?'auto':'manual'};overflow-wrap:break-word;widows:2;orphans:2;font-kerning:normal;font-variant-ligatures:common-ligatures;text-rendering:optimizeLegibility}
  .paged .flow{position:absolute;top:var(--pt);left:var(--px);height:var(--ph);width:var(--pw);column-width:var(--cw);column-gap:var(--gap);column-fill:auto;transition:transform .28s ease}
  .scroll{overflow-y:auto;scroll-behavior:smooth}.scroll .flow{max-width:min(42em,calc(100% - 2*var(--px)));margin:0 auto;padding:var(--pt) 0 1em}
@@ -434,11 +472,11 @@ function rdCSS(){
  .chnav button{font:600 15px "Inter Tight",system-ui,sans-serif;color:var(--rd-ink);background:none;border:1px solid var(--rd-line);border-radius:10px;padding:12px 20px;cursor:pointer}.chnav button:hover{background:var(--rd-line)}.chnav button:focus-visible{outline:2px solid var(--rd-acc);outline-offset:2px}
  @media(prefers-reduced-motion:reduce){.paged .flow{transition:none}.scroll{scroll-behavior:auto}}
  p{margin:0}${RS.indent?'p+p{text-indent:1.5em}':'p{margin:0 0 .85em}'}
- h1,h2,h3,h4,h5,h6{line-height:1.25;text-align:left;hyphens:manual;break-after:avoid;font-weight:600;margin:1.2em 0 .7em;text-indent:0}
+ h1,h2,h3,h4,h5,h6{line-height:1.25;text-align:start;hyphens:manual;break-after:avoid;font-weight:600;margin:1.2em 0 .7em;text-indent:0}
  h1{font-size:1.6em}h2{font-size:1.35em}h3{font-size:1.15em}h4,h5,h6{font-size:1em}
  h1+p,h2+p,h3+p,h4+p,hr+p,.c+p,blockquote+p,figure+p{text-indent:0}
  blockquote{margin:1em 1.4em;font-style:italic}pre{white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85em}
- ul,ol{padding-left:1.4em;margin:.6em 0}li{margin:.2em 0}
+ ul,ol{padding-inline-start:1.4em;margin:.6em 0}li{margin:.2em 0}
  img,svg{max-width:100%;max-height:calc(var(--ph) - 2em);height:auto;width:auto;object-fit:contain;display:block;margin:.8em auto;break-inside:avoid}
  figure{margin:1em 0;break-inside:avoid}figcaption{font-size:.85em;text-align:center;color:var(--rd-mut)}
  table{border-collapse:collapse;font-size:.9em;margin:1em 0}td,th{border:1px solid var(--rd-line);padding:.3em .5em}
@@ -452,7 +490,7 @@ function rdCSS(){
  h2.ph{font-size:1.35em;margin:1.4em 0 1em}h2.ph:first-child{margin-top:.4em}
  a{color:var(--rd-acc);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px;cursor:pointer}
  sup,sub{line-height:0}.c{text-align:center;text-indent:0}.r{text-align:right}.sc{font-variant:small-caps}.it{font-style:italic}.bd{font-weight:600}
- aside[data-et*=note],aside[data-et*=footnote],aside[data-et*=endnote],aside[data-et*=rearnote]{display:none}[data-et*=footnotes],[data-et*=endnotes],[data-et*=rearnotes]{font-size:.85em;color:var(--rd-mut)}
+ aside.fnh{display:none}[data-et*=footnotes],[data-et*=endnotes],[data-et*=rearnotes]{font-size:.85em;color:var(--rd-mut)}
  mark{background:none;color:inherit}mark.hl{border-radius:2px;cursor:pointer;padding:0 .04em}
  ${Object.entries(HL_COLORS).map(([k,[,c]])=>`mark.hl.${k}{background:${c}}`).join('')}
  mark.hl.note{text-decoration:underline dotted var(--rd-mut) 1.5px;text-underline-offset:3px}
@@ -478,6 +516,8 @@ function rdApplyTheme(){
 function rdLayoutMode(){const w=$('rdStage').clientWidth,h=$('rdStage').clientHeight;
  if(RS.layout==='scroll')return 'scroll';if(RS.layout==='double')return w>=640?'double':'single';if(RS.layout==='single')return 'single';
  return w>=1000&&w/h>1.2?'double':'single'}
+// a chapter, or a line saying it's damaged: one broken file doesn't stop the rest of the book
+async function rdChapter(doc,s){try{return await doc.chapter(s)}catch(e){const html=document.createElement('div'),p=document.createElement('p');p.textContent=I18N.t('This part of the book is damaged and can’t be shown.');html.append(p);return {html,path:doc.spine[s],bad:true}}}
 async function rdLoadChapter(s,{f=0,last=false,frag='',off=null}={}){
  if(!RD.doc)return;s=Math.max(0,Math.min(RD.doc.spine.length-1,s));
  // comics and PDFs: their own viewer, at the page this place points to
@@ -486,13 +526,16 @@ async function rdLoadChapter(s,{f=0,last=false,frag='',off=null}={}){
  RD.busy=true;RD.relayLater=false;
  // a newer load, or the reader closing, makes this one stop where it is
  const doc=RD.doc,tok=RD.loadTok=(RD.loadTok||0)+1,stale=()=>RD.doc!==doc||RD.loadTok!==tok||!RD.open;
- const ch=await doc.chapter(s);if(stale())return void(RD.loadTok===tok&&(RD.busy=false));RD.s=s;RD.path=ch.path;
+ const ch=await rdChapter(doc,s);if(stale())return void(RD.loadTok===tok&&(RD.busy=false));RD.s=s;RD.path=ch.path;
  const stage=$('rdStage');stage.innerHTML='';
  const host=document.createElement('div');host.className='rdhost';stage.append(host);
  const root=host.attachShadow({mode:'open'});
  const st=document.createElement('style');st.textContent=rdCSS();root.append(st);
  const view=document.createElement('div');view.className='view';root.append(view);
- const flow=document.createElement('div');flow.className='flow';flow.append(ch.html);view.append(flow);
+ const flow=document.createElement('div');flow.className='flow';flow.append(ch.html);view.append(flow);rdTocOffsets(s,ch.html);
+ // footnotes kept beside the text open from their number, so they're not shown there; a page of notes shows them all
+ {const to=new Set([...flow.querySelectorAll('a[data-link]')].filter(a=>!a.closest('aside')).map(a=>a.dataset.link));
+  for(const el of flow.querySelectorAll('aside[data-et*=note]'))if([el,...el.querySelectorAll('[id]')].some(x=>x.id&&to.has(ch.path+'#'+x.id)))el.classList.add('fnh')}
  // scroll layout: on to the next chapter from the end of this one
  const nav=document.createElement('div');nav.className='chnav';if(s<doc.spine.length-1){const nb=document.createElement('button');nb.type='button';nb.textContent=I18N.t('Next chapter');nb.onclick=e=>{e.stopPropagation();rdMoved();rdLoadChapter(RD.s+1)};nav.append(nb)}view.append(nav);
  RD.host=host;RD.root=root;RD.view=view;RD.flow=flow;
@@ -525,6 +568,7 @@ async function rdLayout(){
  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
  for(const t of RD.flow.querySelectorAll('.tw,.mth.blk')){const w=t.classList.contains('tw')?t.firstElementChild.offsetWidth>t.clientWidth+1:t.scrollWidth>t.clientWidth+1;
   t.classList.toggle('wide',w);if(w)t.tabIndex=0;else t.removeAttribute('tabindex')}
+ RD.tocPg=null; // (where each part begins is worked out again)
  if(RD.scroll){RD.pages=1;return}
  const end=document.createElement('span');RD.flow.append(end);
  const fr=RD.flow.getBoundingClientRect(),er=end.getBoundingClientRect();end.remove();
@@ -626,8 +670,20 @@ async function rdFullToggle(){
 document.addEventListener('fullscreenchange',rdFullSync);
 if(rdWinMq&&rdWinMq.addEventListener)rdWinMq.addEventListener('change',rdFullSync);
 window.__winFull=v=>{RD.deskFull=!!v;rdFullSync()}; // the Desktop app says when its window is full screen
-function rdChapterLabel(){if(!RD.doc)return '';let best=null;for(const t of RD.doc.toc){if(t.s<RD.s||(t.s===RD.s&&!t.frag))best=t;if(t.s>RD.s)break}
- const exact=RD.doc.toc.filter(t=>t.s===RD.s);return (exact[0]||best||{label:''}).label}
+// the part of the contents a place is in: the last one that begins at or before it. Many books keep several chapters
+// in one file, so where each begins inside its file counts too (o: how many letters in)
+function rdTocOffsets(s,html){const ts=RD.doc?RD.doc.toc.filter(t=>t.s===s&&t.frag&&t.o==null):[];if(!ts.length)return;const r=document.createRange();
+ for(const t of ts){let el=null;try{el=html.querySelector('#'+CSS.escape(t.frag))}catch(e){}t.o=0;if(el){r.setStart(html,0);r.setEndBefore(el);t.o=r.toString().length}}}
+const rdPicOf=t=>/^p\d+$/.test(t.frag)?+t.frag.slice(1):t.s*PIC_GROUP;
+function rdTocLast(before){let k=-1,ks=-1,ko=-1;RD.doc.toc.forEach((t,i)=>{const [s,o]=before(t,i)||[-1,0];if(s<0)return;if(s>ks||s===ks&&o>=ko){k=i;ks=s;ko=o}});return k}
+const rdTocAt=(s,o,pg)=>pg!=null?rdTocLast(t=>rdPicOf(t)<=pg?[rdPicOf(t),0]:null):rdTocLast(t=>t.s<s||t.s===s&&(t.o||0)<=o?[t.s,t.o||0]:null);
+function rdTocNow(){if(!RD.doc)return -1;if(RD.cv)return rdTocAt(0,0,RD.cv.i);
+ if(!RD.tocPg&&RD.flow){RD.tocPg=new Map();const base=RD.scroll?RD.view.getBoundingClientRect().top-RD.view.scrollTop:0;
+  RD.doc.toc.forEach((t,i)=>{if(t.s!==RD.s||!t.frag)return;let el=null;try{el=RD.root.getElementById(t.frag)}catch(e){}if(el){const r=el.getBoundingClientRect();if(r.width||r.height)RD.tocPg.set(i,RD.scroll?r.top-base:rdPageOfRect(r))}})}
+ const here=RD.scroll?RD.view?RD.view.scrollTop+RD.view.clientHeight*.35:0:RD.page,at=i=>RD.tocPg&&RD.tocPg.get(i)||0;
+ const k=rdTocLast((t,i)=>t.s<RD.s||t.s===RD.s&&at(i)<=here?[t.s,at(i)]:null);
+ return k>=0?k:RD.doc.toc.findIndex(t=>t.s===RD.s)}
+function rdChapterLabel(){const k=rdTocNow();return k>=0?RD.doc.toc[k].label:''}
 function rdUpdateChrome(){
  if(!RD.doc)return;const b=rdBook();const ov=rdOverall();
  $('rdChap').textContent=RD.cv&&RD.doc.fmt==='cbz'?'':rdChapterLabel();
@@ -658,17 +714,20 @@ async function rdSavePos(final){
  const pos={s:RD.s,f:Math.round(RD.f*1e4)/1e4,p:Math.round(rdOverall()*1000)/10};const key=JSON.stringify({s:pos.s,f:pos.f});
  // the place is only written when you've moved: another device may have read further meanwhile
  const moved=key!==RD.lastSaved;if(!moved&&!final)return;RD.lastSaved=key;
+ rdSessKept();
  let nb=clean({...b,...(moved?{pos:{...pos,dev:RD_DEV}}:{}),...(RD.sess?{sessions:RD.sess}:{})});
  const ov=pos.p;
  // (a look at a linked page, such as a note at the back, isn't reading that far)
  if(!RD.peek&&b.status!=='read'&&ov>pct(b)+.05&&ov<100){const md=b.mode==='time'?(b.mins?'time':'percent'):b.mode==='percent'||!b.pages?'percent':'pages';nb=withProgress(clean({...nb,mode:md}),md==='percent'?Math.round(ov):md==='time'?Math.round(ov/100*b.mins):Math.round(ov/100*b.pages),b)}
- try{await put(RD.id,nb)}catch(e){}
+ try{await put(RD.id,nb)}catch(e){if(RD.lastSaved===key)RD.lastSaved=null}
 }
 
 // this browser or app, so a place saved by another device can be told apart
 const RD_DEV=(()=>{try{let d=localStorage.getItem(LS+'-dev');if(!d){d=newId().slice(0,12);localStorage.setItem(LS+'-dev',d)}return d}catch(e){return 'x'+Math.random().toString(36).slice(2,10)}})();
 // another device read further while the book is open here: offer to catch up (once for each place)
-function rdRemotePos(){const b=rdBook();if(!RD.open||!b||!b.pos||!RD.doc)return;const p=b.pos;
+// time that has reached the library isn't written again: another device, or the timer, may add more after it
+function rdSessKept(){const b=rdBook();if(RD.sess&&b&&JSON.stringify(cleanSessions(RD.sess))===JSON.stringify(cleanSessions(b.sessions)))RD.sess=null}
+function rdRemotePos(){rdSessKept();const b=rdBook();if(!RD.open||!b||!b.pos||!RD.doc)return;const p=b.pos;
  if(!p.dev||p.dev===RD_DEV||RD.offerKey===p.dev+':'+p.p)return;
  if(p.p<=rdOverall()*100+.5)return;RD.offerKey=p.dev+':'+p.p;
  const id=RD.id;toastAct(`You’ve read further on another device (${Math.round(p.p)}%).`,'Go there',()=>{if(RD.open&&RD.id===id)rdJump(()=>rdLoadChapter(Math.min(p.s,RD.doc.spine.length-1),{f:p.f}))})}
@@ -703,7 +762,7 @@ function rdRenderPanel(){
   // page pictures: drawn once, then only the current page moves
   if(!p.querySelector('.cvthumbs'))cvThumbs(p);else{const c=p.querySelector('[aria-current]'),n=p.querySelector(`[data-pg="${RD.cv.i}"]`);if(c!==n){if(c)c.removeAttribute('aria-current');if(n)n.setAttribute('aria-current','true')}}return}
  if(RD.panel==='toc'){
-  const cur=RD.doc.toc.reduce((a,t,i)=>t.s<=RD.s?i:a,-1);
+  const cur=rdTocNow();
   p.innerHTML=RD.doc.toc.length?`<ol class="rdtoc">${RD.doc.toc.map((t,i)=>`<li style="--d:${t.depth}"${i===cur?' aria-current="true"':''}><button type="button" data-toc="${i}">${esc(t.label)}</button></li>`).join('')}</ol>`:'<p class="hint">This book has no table of contents.</p>';
   const c=p.querySelector('[aria-current]');if(c&&!p.dataset.scrolled){c.scrollIntoView({block:'center'});p.dataset.scrolled=1}
  }else if(RD.panel==='marks'){
@@ -738,13 +797,15 @@ async function rdSearch(q){q=q.trim();const out=$('rdFindRes');if(q.length<2){ou
   res.push({...at,o,l:z-o,pre:t.slice(Math.max(0,o-50),o),hit:t.slice(o,z),post:t.slice(z,z+70)})}};
  // a PDF: the words of each page, the same text that lies over its picture
  if(RD.cv&&RD.doc.pageText){const n=RD.doc.pageCount;
-  for(let i=0;i<n&&res.length<300;i++){let t='';try{t=await RD.doc.pageText(i)}catch(e){}if(tok!==rdFindToken)return;hits(t,{pg:i});
+  for(let i=0;i<n&&res.length<300;i++){let t='',at=[];try{t=await RD.doc.pageText(i);at=RD.doc.lineEnds(i)}catch(e){}if(tok!==rdFindToken||!RD.doc)return;
+   // read with a space where each line ends, then counted without them, as the words over the picture are
+   let s='',p=0;for(const x of at){s+=t.slice(p,x)+'\n';p=x}s+=t.slice(p);const from=res.length;hits(s,{pg:i});
+   for(const r of res.slice(from)){const back=o=>o-at.filter((x,k)=>x+k<o).length,z=back(r.o+r.l);r.o=back(r.o);r.l=z-r.o}
    if(i%25===24)out.innerHTML=`<p class="hint">${esc(I18N.t('Searching…'))} ${i+1} / ${n}</p>`}}
  else for(let s=0;s<RD.doc.spine.length&&res.length<300;s++){
   // search the text exactly as the reader shows it, so the hits line up
-  const ch=await RD.doc.chapter(s);hits(ch.html.textContent,{s});
-  if(tok!==rdFindToken)return}
- out.innerHTML=res.length?`<p class="hint">${res.length>=300?'300+':res.length} result${res.length===1?'':'s'}</p><ul class="rdlist">${res.map((r,k)=>`<li><button type="button" class="rdjump" data-find="${k}"><small>${r.pg!=null?esc(I18N.t(`Page ${r.pg+1}`)):esc((RD.doc.toc.filter(t=>t.s<=r.s).pop()||{label:''}).label)}</small><span>…${esc(r.pre.replace(/\s+/g,' '))}<mark>${esc(r.hit)}</mark>${esc(r.post.replace(/\s+/g,' '))}…</span></button></li>`).join('')}</ul>`:'<p class="hint">No matches.</p>';
+  const doc=RD.doc,ch=await rdChapter(doc,s);if(tok!==rdFindToken||RD.doc!==doc)return;if(ch.bad)continue;rdTocOffsets(s,ch.html);hits(ch.html.textContent,{s})}
+ out.innerHTML=res.length?`<p class="hint">${res.length>=300?'300+':res.length} result${res.length===1?'':'s'}</p><ul class="rdlist">${res.map((r,k)=>`<li><button type="button" class="rdjump" data-find="${k}"><small>${r.pg!=null?esc(I18N.t(`Page ${r.pg+1}`)):esc((RD.doc.toc[rdTocAt(r.s,r.o)]||{label:''}).label)}</small><span>…${esc(r.pre.replace(/\s+/g,' '))}<mark>${esc(r.hit)}</mark>${esc(r.post.replace(/\s+/g,' '))}…</span></button></li>`).join('')}</ul>`:'<p class="hint">No matches.</p>';
  RD.found=res;
 }
 $('rdPanelBody').addEventListener('click',async e=>{
@@ -839,7 +900,7 @@ function rdNoteAt(a,el,local){
  const sure=ref||/note/.test(et+(el.dataset.et||'')+(box.dataset.et||''))||box.localName==='aside'||a.closest('sup')||a.querySelector('sup')||
   num&&t.replace(/^[[({\s]+/,'').startsWith(num)&&!/^[\p{L}\p{N}]/u.test(t.replace(/^[[({\s]+/,'').slice(num.length))||
   [...box.querySelectorAll('a')].some(x=>ids.includes(x.dataset.link))||local&&num.length<=4&&t.length<1500;
- return sure?{t,hid:!!el.closest('aside[data-et*=note]')}:null}
+ return sure?{t,hid:!!el.closest('aside.fnh')}:null}
 // a link in the book: a note opens over the page, wherever in the book it's kept; anything else is gone to
 async function rdFollow(a){
  const [p,frag]=a.dataset.link.split('#'),s=RD.doc.spine.indexOf(p);if(s<0)return;
@@ -872,8 +933,19 @@ function rdSpeakStop(why){const was=RD.speaking;RD.speaking=false;RD.sleepStarte
  RD.flow&&RD.flow.querySelectorAll('.speaking').forEach(x=>x.classList.remove('speaking'));$('rdSpeak').setAttribute('aria-pressed','false');$('rdSpeak').title='Read aloud (R)';
  if(was&&why==='sleep')toast('Sleep timer: stopped reading aloud.')}
 // the text of a paragraph as it is spoken (spaces squeezed), and where each spoken character sits in the page
-function rdSpokenMap(el){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);const map=[];let text='',sp=true,n;
- while((n=w.nextNode())){if(n.nodeType===1){if(n.localName==='br'&&!sp){text+=' ';map.push(map[map.length-1]);sp=true}continue}const v=n.nodeValue;for(let i=0;i<v.length;i++){if(/\s/.test(v[i])){if(!sp){text+=' ';map.push([n,i]);sp=true}}else{text+=v[i];map.push([n,i]);sp=false}}}
+const rdTextIn=el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT),out=[];let n;while((n=w.nextNode()))if(n.nodeType===3||n.localName==='br')out.push(n);return out};
+// a chapter as stretches of text to speak, in order: a paragraph, a heading, a line of a list, or words straight in a
+// div (some books have no paragraphs at all). Footnotes that aren't shown, and scene-break marks, are passed over
+const RD_BLOCK='p,h1,h2,h3,h4,h5,h6,li,blockquote,dd,dt,figcaption,pre,div,td,th,caption,section,article,aside,header,footer,main,nav,figure,address,center';
+function rdStretches(from){const out=[];let cur=null,acc=0;
+ for(const n of rdTextIn(RD.flow)){const el=n.parentElement.closest(RD_BLOCK)||RD.flow;
+  if(!cur||cur.el!==el){cur={el,nodes:[],end:0};out.push(cur)}
+  if(n.nodeType===3){acc+=n.nodeValue.length;cur.end=acc;if(n.parentElement.closest('rt,rp'))continue}
+  cur.nodes.push(n)}
+ return out.filter(x=>x.end>from&&x.nodes.some(n=>n.nodeType===3&&n.nodeValue.trim())&&!x.el.closest('.sb')&&x.el.getClientRects().length)}
+const rdSpokenMap=el=>rdSpoken(rdTextIn(el));
+function rdSpoken(nodes){const map=[];let text='',sp=true;
+ for(const n of nodes){if(n.nodeType===1){if(n.localName==='br'&&!sp){text+=' ';map.push(map[map.length-1]);sp=true}continue}const v=n.nodeValue;for(let i=0;i<v.length;i++){if(/\s/.test(v[i])){if(!sp){text+=' ';map.push([n,i]);sp=true}}else{text+=v[i];map.push([n,i]);sp=false}}}
  if(text.endsWith(' ')){text=text.slice(0,-1);map.pop()}return {text,map}}
 function rdWordAt(sm,ci,cl){
  if(!(cl>0)){const m=sm.text.slice(ci).match(/^[\p{L}\p{N}\p{M}'’\-]+/u)||sm.text.slice(ci).match(/^\S+/);cl=m?m[0].length:0}
@@ -910,9 +982,7 @@ function rdSpeak(){
  $('rdSpeak').title=RD.sleepAt?`Stop reading aloud (sleep timer: ${rdSleepLeft()} min left)`:'Stop reading aloud (R)';
  RD.speakErrs=0;if(RD.cv){cvSpeak();return}
  const start=rdPageStartOffset();
- const blocks=[...RD.flow.querySelectorAll('p,h1,h2,h3,h4,h5,h6,li,blockquote,dd,dt,figcaption,pre')].filter(el=>!el.querySelector('p,li'));
- const pre=document.createRange();pre.setStart(RD.flow,0);
- const list=blocks.filter(el=>{pre.setEndBefore(el);return pre.toString().length+el.textContent.length>start&&el.textContent.trim()});
+ const list=rdStretches(start);
  let i=0;
  const next=()=>{if(!RD.speaking)return;RD.flow.querySelectorAll('.speaking').forEach(x=>x.classList.remove('speaking'));rdWordClear();
   if(RD.sleepAt&&Date.now()>=RD.sleepAt){rdSpeakStop('sleep');return}
@@ -920,9 +990,10 @@ function rdSpeak(){
   if(i>=list.length){
    if(RS.sleep==='ch'){rdSpeakStop('sleep');return}
    if(RD.s<RD.doc.spine.length-1)rdLoadChapter(RD.s+1).then(()=>{if(!RD.speaking)return;RD.speaking=false;rdSpeak()});else rdSpeakStop();return}
-  const el=list[i++];el.classList.add('speaking');
-  if(!RD.scroll){const p=rdPageOfRect(el.getBoundingClientRect());if(p!==RD.page&&p>=0)rdGo(p)}else el.scrollIntoView({block:'center'});
-  const sm=rdSpokenMap(el);
+  const {el,nodes}=list[i++];if(el!==RD.flow)el.classList.add('speaking');
+  const first=document.createRange();first.selectNodeContents(nodes.find(n=>n.nodeType===3&&n.nodeValue.trim()));
+  if(!RD.scroll){const p=rdPageOfRect(first.getClientRects()[0]||el.getBoundingClientRect());if(p!==RD.page&&p>=0)rdGo(p)}else el.scrollIntoView({block:'center'});
+  const sm=rdSpoken(nodes);
   rdUtter(sm.text,next,(ci,cl)=>{const r=rdWordAt(sm,ci,cl);if(r)rdShowWord(r)})};
  RD.speakErrs=0;
  next();
@@ -986,17 +1057,19 @@ async function rdSaveFile(name,text,type){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60e3);
  toast(`Saved ${name} to your downloads.`)}
 function rdExportText(md){const b=rdBook();if(!b)return '';
- const chap=s=>((RD.doc&&RD.doc.toc.filter(t=>t.s<=s).pop())||{label:''}).label;
- const hl=[...(b.hl||[])].sort((x,y)=>x.s-y.s||x.o-y.o),bm=[...(b.bm||[])].sort((x,y)=>x.p-y.p);
+ const chap=h=>((RD.doc&&RD.doc.toc[rdTocAt(h.s,h.o,h.pg)])||{label:''}).label;
+ const hl=[...(b.hl||[])].sort((x,y)=>x.s-y.s||(x.pg||0)-(y.pg||0)||x.o-y.o),bm=[...(b.bm||[])].sort((x,y)=>x.p-y.p);
  const L=[];const q=t=>t.replace(/\s+/g,' ').trim();
  L.push(md?`# ${b.title}`:b.title);if(b.author)L.push(md?`*${b.author}*`:b.author);
  L.push('',`Highlights and notes · ${today()} · Storytime`,'');
  let last=null;
- for(const h of hl){const c=chap(h.s);if(c!==last){L.push(md?`## ${c||'—'}`:`== ${c||'—'} ==`,'');last=c}
+ for(const h of hl){const c=chap(h);if(c!==last){L.push(md?`## ${c||'—'}`:`== ${c||'—'} ==`,'');last=c}
   L.push(md?`> ${q(h.q)}`:`“${q(h.q)}”`);if(h.n)L.push('',md?`**Note:** ${h.n}`:`Note: ${h.n}`);L.push(md?`<sub>${Math.round(h.p)}%</sub>`:`(${Math.round(h.p)}%)`,'')}
  if(bm.length){L.push(md?'## Bookmarks':'== Bookmarks ==','');for(const m of bm)L.push(`${md?'- ':''}${Math.round(m.p)}% ${q(m.label||'')}`);L.push('')}
  return L.join('\n')}
 async function rdExport(md){const b=rdBook();if(!b)return;
+ // which chapter each highlight is in, where a file holds several
+ const doc=RD.doc;if(doc&&!RD.cv)for(const s of new Set((b.hl||[]).map(h=>h.s)))if(doc.toc.some(t=>t.s===s&&t.frag&&t.o==null)){const ch=await rdChapter(doc,s);if(RD.doc!==doc)return;rdTocOffsets(s,ch.html)}
  const base=(stripName(b.title)||'book').replace(/[\\/:*?"<>|]+/g,'').slice(0,80).trim()||'book';
  await rdSaveFile(`${base} - highlights.${md?'md':'txt'}`,rdExportText(md),md?'text/markdown':'text/plain')}
 
@@ -1043,7 +1116,7 @@ function rdAutoStop(){if(!RD.auto)return;RD.auto=false;RD.autoPaused=false;RD.au
 function rdAutoDraw(){$('rdAutoSpd').textContent=rdAutoRate();$('rdAutoPause').textContent=RD.autoPaused?'▶':'❚❚';$('rdAutoPause').setAttribute('aria-label',RD.autoPaused?'Resume':'Pause');$('rdAutoPause').title=RD.autoPaused?'Resume':'Pause'}
 function rdAutoStep(t){
  if(!RD.auto||!RD.open)return;RD.autoRaf=requestAnimationFrame(rdAutoStep);
- const dt=Math.min(.25,(t-(RD.autoLast||t))/1000);RD.autoLast=t;if(RD.autoPaused||RD.busy||document.hidden||!RD.flow)return;
+ const dt=Math.min(.25,(t-(RD.autoLast||t))/1000);RD.autoLast=t;if(RD.autoPaused||RD.busy||document.hidden||!RD.flow&&!RD.cv)return;
  if(RD.scroll){const v=RD.view;RD.autoAcc=(RD.autoAcc||0)+rdAutoRate()*7*dt;const px=Math.floor(RD.autoAcc);if(px<1)return;RD.autoAcc-=px;
   v.style.scrollBehavior='auto';const before=v.scrollTop;v.scrollTop+=px;
   if(v.scrollTop===before&&v.scrollTop+v.clientHeight>=v.scrollHeight-2){if(!RD.cv&&RD.s<RD.doc.spine.length-1)rdLoadChapter(RD.s+1);else{rdAutoStop();rdEndReached()}}return}
@@ -1063,9 +1136,11 @@ function rdGotoOptions(q){
  if(num){const n=Number(num[1].replace(',','.'));
   if(num[2]==='%'||!pages){if(n>=0&&n<=100)out.push({label:`${n}%`,x:n/100})}
   else{if(n>=1&&n<=pages)out.push({label:`Page ${Math.round(n)} of ${pages}`,x:pics?null:(n-1)/pages,pg:pics?Math.round(n)-1:null});if(n<=100)out.push({label:`${n}%`,x:n/100})}}
- const f=rdFold(q);
- if(f.length>=2)RD.doc.toc.forEach((t,i)=>{if(out.length<9&&rdFold(t.label).includes(f))out.push({label:t.label,toc:i})});
- return out}
+ const f=rdFold(q),named=[];
+ if(f.length>=2)RD.doc.toc.forEach((t,i)=>{if(out.length+named.length<9&&rdFold(t.label).includes(f))named.push({label:t.label,toc:i})});
+ // "chapter 12" is a chapter before it's a page, and Chapter 1 comes before Chapter 10
+ const whole=x=>rdFold(x.label)===f||new RegExp(f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{N}])','u').test(rdFold(x.label));
+ named.sort((x,y)=>whole(y)-whole(x));return /^\D*\p{L}/u.test(q)?[...named,...out]:[...out,...named]}
 async function rdGotoPick(o){rdHidePop();
  if(o.toc!=null){const x=RD.doc.toc[o.toc];await rdJump(()=>rdLoadChapter(x.s,{frag:x.frag}));return}
  if(o.pg!=null){if(RD.cv)await rdJump(()=>cvGo(o.pg));return}
@@ -1183,7 +1258,7 @@ $('rdPanelClose').onclick=()=>rdOpenPanel('');
 $('rdSpeak').onclick=rdSpeak;
 $('rdPanels').onclick=()=>{cvSetPanel(!RS.cpanel);toast(RS.cpanel?'Panel view: one panel at a time. Tap or use the arrow keys to move on.':'Panel view off.')};
 $('rdFull').onclick=rdFullToggle;
-$('rdMark').onclick=async()=>{const b=rdBook();if(!b||!canEdit)return;const m=rdMarkHere();
+$('rdMark').onclick=async()=>{const b=rdBook();if(!b||!canEdit||!RD.doc)return;const m=rdMarkHere();
  const bm=m?(b.bm||[]).filter(x=>x.id!==m.id):[...(b.bm||[]),{id:newId(),s:RD.s,f:RD.f,p:Math.round(rdOverall()*1000)/10,label:RD.cv?`Page ${RD.cv.i+1}`:rdPageText().slice(0,120),at:new Date().toISOString()}];
  await put(RD.id,clean({...b,bm}));rdUpdateChrome();toast(m?'Bookmark removed.':'Page bookmarked.')};
 $('rdSlider').addEventListener('change',async e=>{const [s,f]=rdFromOverall(Number(e.target.value)/1000);await rdJump(()=>s!==RD.s?rdLoadChapter(s,{f}):rdGo(Math.round(f*RD.pages),true,f))});
@@ -1236,7 +1311,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Tab'&&RD.full)rdShowChrome(true);
  if(typing||e.ctrlKey||e.metaKey||e.altKey)return;
  if(!$('rdKeys').hidden){if(e.key==='?'){e.preventDefault();rdKeysHide()}return}
- const pics=RD.doc&&RD.doc.kind==='pics';
+ const words=!RD.cv||cvHasText(); // (a PDF with words has these too)
  // a wide table or equation that has the focus moves sideways with the arrow keys
  if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&RD.root&&RD.root.activeElement&&RD.root.activeElement.classList.contains('wide'))return;
  // manga: the arrow keys follow the pages, so ← goes forward
@@ -1245,14 +1320,15 @@ document.addEventListener('keydown',e=>{
  else if(['ArrowLeft','PageUp'].includes(key)||(key===' '&&e.shiftKey)){e.preventDefault();rdPrev()}
  else if(RD.cv&&(e.key==='+'||e.key==='=')){e.preventDefault();cvZoomBy(1.25)}else if(RD.cv&&e.key==='-'){e.preventDefault();cvZoomBy(.8)}else if(RD.cv&&e.key==='0'){cvResetZoom()}
  else if(e.key==='Backspace'){e.preventDefault();rdBack()}
+ else if(RD.cv&&(e.key==='Home'||e.key==='End')){e.preventDefault();rdJump(()=>cvGo(e.key==='Home'?0:RD.doc.pageCount-1))}
  else if(e.key==='Home'){e.preventDefault();rdGo(0)}else if(e.key==='End'){e.preventDefault();rdGoEnd()}
  else if(e.key==='+'||e.key==='='){rdSet('size',Math.min(36,RS.size+1),true)}else if(e.key==='-'){rdSet('size',Math.max(12,RS.size-1),true)}
- else if(e.key==='b'||e.key==='B')$('rdMark').click();else if(e.key==='t'||e.key==='T')rdOpenPanel(rdTocTab());else if(e.key==='/'&&!pics){e.preventDefault();rdOpenPanel('search')}
+ else if(e.key==='b'||e.key==='B')$('rdMark').click();else if(e.key==='t'||e.key==='T')rdOpenPanel(rdTocTab());else if(e.key==='/'&&words){e.preventDefault();rdOpenPanel('search')}
  else if(e.key==='f'||e.key==='F')$('rdFull').click();
  else if(RD.cv&&(e.key==='v'||e.key==='V')&&!$('rdPanels').hidden)$('rdPanels').click();
  else if(e.key===']'){e.preventDefault();if(RD.doc&&RD.s<RD.doc.spine.length-1)rdLoadChapter(RD.s+1)}else if(e.key==='['){e.preventDefault();if(RD.s>0)rdLoadChapter(RD.s-1)}
- else if(e.key==='n'||e.key==='N'){if(!pics)rdOpenPanel('notes')}else if(e.key==='m'||e.key==='M')rdOpenPanel('marks')
- else if(e.key==='r'||e.key==='R'){if(!pics)rdSpeak()}else if(e.key==='a'||e.key==='A')rdAutoToggle()
+ else if(e.key==='n'||e.key==='N'){if(words)rdOpenPanel('notes')}else if(e.key==='m'||e.key==='M')rdOpenPanel('marks')
+ else if(e.key==='r'||e.key==='R'){if(words)rdSpeak()}else if(e.key==='a'||e.key==='A')rdAutoToggle()
  else if(e.key==='g'||e.key==='G'){e.preventDefault();rdGoto()}else if(e.key==='?'){e.preventDefault();rdKeysShow()}
 },true);
 new ResizeObserver(()=>{if(RD.open&&RD.cv){clearTimeout(rdRelayT);rdRelayT=setTimeout(()=>{if(RD.cv)cvBuild(true)},150);return}if(RD.open&&RD.flow){clearTimeout(rdRelayT);rdRelayT=setTimeout(()=>rdRelayout(),150)}}).observe($('rdStage'));

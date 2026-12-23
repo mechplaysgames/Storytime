@@ -845,7 +845,9 @@ strings:{
 "Go to the note":"前往注释",
 "The reader has a way back: after a link, a search result, a chapter or the slider, press Back (or Backspace) to return to your page.":"阅读器现在可以返回：点了链接、搜索结果、章节或拖动滑块之后，按“返回”（或 Backspace）即可回到原来的页面。",
 "Notes open over the page, even when the book keeps them all at the back.":"注释会直接在页面上打开，即使书把注释都放在最后。",
-"Equations, drawings and wide tables show properly, search ignores accents and curly quotes, and the scroll layout moves smoothly between chapters.":"公式、图形和宽表格都能正确显示，搜索不再区分重音符号和弯引号，滚动布局可以顺畅地在章节之间切换。"
+"Equations, drawings and wide tables show properly, search ignores accents and curly quotes, and the scroll layout moves smoothly between chapters.":"公式、图形和宽表格都能正确显示，搜索不再区分重音符号和弯引号，滚动布局可以顺畅地在章节之间切换。",
+// ── 2.8.1
+"This part of the book is damaged and can’t be shown.":"本书的这一部分已损坏，无法显示。"
 },
 patterns:{
 "{n}nd read":"第{}次阅读","{n}rd read":"第{}次阅读","{n}th read":"第{}次阅读","{n}st read":"第{}次阅读","right on pace · {n} to go":"进度正好 · 还差 {}","{n} short":"差 {}","Reading goal for {n}:":"{}年阅读目标：","Books to read in {n}":"{}年要读的书",

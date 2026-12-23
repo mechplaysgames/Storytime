@@ -679,3 +679,43 @@ test('a search match points at the text as printed', () => {
     assert.equal(text.slice(m.at[k], m.end[k + f.length - 1]), want);
   }
 });
+
+test('links in a book: a stray percent sign is only a percent sign', () => {
+  const { joinPath, pctDec } = load(slice('const pctDec=', 'const titleCase'), ['joinPath', 'pctDec']);
+  assert.equal(joinPath('OPS/text', '../img/a%20b.png#x'), 'OPS/img/a b.png');
+  assert.equal(joinPath('O', '100%.xhtml'), 'O/100%.xhtml');
+  assert.equal(pctDec('caf%C3%A9 %E9 50%'), 'café %E9 50%');
+});
+
+test('text files are read whichever way they were saved', () => {
+  const { plainText } = load(slice('function plainText', 'async function uploadBookFile'), ['plainText']);
+  const buf = (s, enc) => { const b = Buffer.from(s, enc); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
+  const t = 'It’s a café, she said.';
+  assert.equal(plainText(buf(t, 'utf8')), t);
+  assert.equal(plainText(buf('\ufeff' + t, 'utf16le')), t);
+  assert.equal(plainText(buf(t, 'utf16le')), t);
+  assert.equal(plainText(buf('It\x92s a caf\xe9, she said.', 'latin1')), t); // Windows letters, only two of them
+  assert.equal(plainText(buf(t, 'utf8').slice(0, 13)).includes('’'), true); // cut off in the middle of a letter
+});
+
+test('a chapter is read in the encoding it declares', () => {
+  const { markupText } = load(slice('function markupText', 'const xmlOf='), ['markupText']);
+  assert.match(markupText(Buffer.from('<?xml version="1.0" encoding="iso-8859-1"?><p>caf\xe9</p>', 'latin1')), /café/);
+  assert.match(markupText(Buffer.from('<?xml version="1.0" encoding="utf-16"?><p>café</p>', 'utf16le')), /café/);
+  assert.match(markupText(Buffer.from('<?xml version="1.0" encoding="utf-16"?><p>café</p>')), /café/); // says so, but isn't
+  assert.match(markupText(Buffer.from('<p>café</p>')), /café/);
+});
+
+test('a book’s language, as browsers know it', () => {
+  const { rdLangCode } = load(slice('const LANG3=', 'async function epubBook'), ['rdLangCode']);
+  assert.deepEqual(['eng', 'en_US', 'DE', 'und', 'English', ''].map(rdLangCode), ['en', 'en-US', 'DE', '', '', '']);
+});
+
+test('a catalog’s password goes only to that catalog', () => {
+  const { opdsAbs } = load(slice('const opdsAbs=', '// one page of a catalog'), ['opdsAbs']);
+  const b = 'https://me:secret@books.example/opds';
+  assert.equal(opdsAbs('new.xml', b), 'https://me:secret@books.example/new.xml');
+  assert.equal(opdsAbs('https://books.example/f/1.epub', b), 'https://me:secret@books.example/f/1.epub');
+  assert.equal(opdsAbs('https://other.example/f/1.epub', b), 'https://other.example/f/1.epub');
+  assert.equal(opdsAbs('http://books.example/f/1.epub', b), 'http://books.example/f/1.epub');
+});

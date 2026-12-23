@@ -309,9 +309,18 @@ async function openZipEntry(raw,f){
   if(got>ZIP_MAX_FILE){rd.cancel().catch(()=>{});throw new Error('a file in this ebook is too big')}
   parts.push(value)}
  const out=new Uint8Array(got);let o=0;for(const x of parts){out.set(x,o);o+=x.length}return out}
-const xmlOf=bytes=>new DOMParser().parseFromString(new TextDecoder().decode(bytes),'application/xml');
+// the text of an XML or HTML file, in the encoding it says it's in (UTF-8 unless it starts or declares otherwise)
+function markupText(bytes){const u=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes);
+ let enc=u[0]===0xFF&&u[1]===0xFE||u[0]===0x3C&&u[1]===0?'utf-16le':u[0]===0xFE&&u[1]===0xFF||u[0]===0&&u[1]===0x3C?'utf-16be':'';
+ if(!enc&&!(u[0]===0xEF&&u[1]===0xBB)){const h=new TextDecoder('latin1').decode(u.subarray(0,1024)),m=/^\s*<\?xml[^>]*?encoding\s*=\s*["']([\w.:-]+)/i.exec(h)||/<meta[^>]+charset\s*=\s*["']?([\w.:-]+)/i.exec(h);
+  // (a file that got this far isn't UTF-16, whatever it says)
+  if(m&&!/^utf-?(8|16)/i.test(m[1]))enc=m[1]}
+ try{return new TextDecoder(enc||'utf-8').decode(u)}catch(e){return new TextDecoder().decode(u)}}
+const xmlOf=bytes=>new DOMParser().parseFromString(markupText(bytes),'application/xml');
 const byLocal=(root,name)=>[...root.getElementsByTagName('*')].filter(e=>e.localName===name);
-const joinPath=(base,href)=>{const parts=(base?base.split('/'):[]).concat(decodeURIComponent(href.split('#')[0]).split('/')),out=[];for(const p of parts){if(p==='..')out.pop();else if(p&&p!=='.')out.push(p)}return out.join('/')};
+// %20 and the like in a link; a % that isn't one of those ("100%.xhtml") stays as it is
+const pctDec=s=>String(s).replace(/(?:%[0-9a-f]{2})+/gi,x=>{try{return decodeURIComponent(x)}catch(e){return x}});
+const joinPath=(base,href)=>{const parts=(base?base.split('/'):[]).concat(pctDec(href.split('#')[0]).split('/')),out=[];for(const p of parts){if(p==='..')out.pop();else if(p&&p!=='.')out.push(p)}return out.join('/')};
 const titleCase=t=>t.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
 function genreFrom(subjects){
  for(const sub of subjects){let g=String(sub).trim();if(!g)continue;

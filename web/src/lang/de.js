@@ -850,7 +850,9 @@ strings:{
 "Go to the note":"Zur Anmerkung",
 "The reader has a way back: after a link, a search result, a chapter or the slider, press Back (or Backspace) to return to your page.":"Im Lesemodus gibt es einen Weg zurück: Nach einem Link, einem Suchtreffer, einem Kapitel oder dem Schieberegler bringt dich Zurück (oder die Rücktaste) wieder auf deine Seite.",
 "Notes open over the page, even when the book keeps them all at the back.":"Anmerkungen öffnen sich über der Seite, auch wenn das Buch sie alle am Ende sammelt.",
-"Equations, drawings and wide tables show properly, search ignores accents and curly quotes, and the scroll layout moves smoothly between chapters.":"Formeln, Zeichnungen und breite Tabellen werden richtig angezeigt, die Suche ignoriert Akzente und typografische Anführungszeichen, und das Scroll-Layout wechselt fließend zwischen Kapiteln."
+"Equations, drawings and wide tables show properly, search ignores accents and curly quotes, and the scroll layout moves smoothly between chapters.":"Formeln, Zeichnungen und breite Tabellen werden richtig angezeigt, die Suche ignoriert Akzente und typografische Anführungszeichen, und das Scroll-Layout wechselt fließend zwischen Kapiteln.",
+// ── 2.8.1
+"This part of the book is damaged and can’t be shown.":"Dieser Teil des Buches ist beschädigt und kann nicht angezeigt werden."
 },
 patterns:{
 "{n}nd read":"{}. Lektüre","{n}rd read":"{}. Lektüre","{n}th read":"{}. Lektüre","{n}st read":"{}. Lektüre","right on pace · {n} to go":"genau im Plan · noch {}","{n} short":"{} zu wenig","Reading goal for {n}:":"Leseziel für {}:","Books to read in {n}":"Bücher, die du {} lesen willst",

@@ -845,7 +845,9 @@ strings:{
 "Go to the note":"Naar de noot",
 "The reader has a way back: after a link, a search result, a chapter or the slider, press Back (or Backspace) to return to your page.":"De lezer heeft een weg terug: na een link, een zoekresultaat, een hoofdstuk of de schuifbalk brengt Terug (of Backspace) je weer naar je pagina.",
 "Notes open over the page, even when the book keeps them all at the back.":"Noten openen boven op de pagina, ook als het boek ze allemaal achterin zet.",
-"Equations, drawings and wide tables show properly, search ignores accents and curly quotes, and the scroll layout moves smoothly between chapters.":"Formules, tekeningen en brede tabellen worden goed getoond, zoeken let niet op accenten en gekrulde aanhalingstekens, en de scrollweergave gaat soepel van hoofdstuk naar hoofdstuk."
+"Equations, drawings and wide tables show properly, search ignores accents and curly quotes, and the scroll layout moves smoothly between chapters.":"Formules, tekeningen en brede tabellen worden goed getoond, zoeken let niet op accenten en gekrulde aanhalingstekens, en de scrollweergave gaat soepel van hoofdstuk naar hoofdstuk.",
+// ── 2.8.1
+"This part of the book is damaged and can’t be shown.":"Dit deel van het boek is beschadigd en kan niet worden getoond."
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",

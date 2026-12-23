@@ -1015,5 +1015,8 @@ if __name__ == "__main__":
         proc.terminate()
         proc.wait(5)
         shutil.rmtree(tmp, ignore_errors=True)
+    # opening books that are damaged, oddly made or slow to load: a run of its own
+    if subprocess.run([sys.executable, os.path.join(ROOT, "tools", "check_opening.py")]).returncode:
+        problems.append("check_opening.py")
     print("\n%d problem%s" % (len(problems), "" if len(problems) == 1 else "s"))
     sys.exit(1 if problems else 0)

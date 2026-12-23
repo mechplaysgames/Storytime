@@ -45,11 +45,14 @@ async function audMP4(src){const out={chapters:[]};let pos=0,moov=null;
   if(chpl){let p=chpl.s;const ver=moov[p];p+=4;if(ver)p+=4;let n=moov[p++];
    for(let i=0;i<n&&p+9<=chpl.e;i++){const t=Number(dv.getBigUint64(p))/1e7,l=moov[p+8];const title=new TextDecoder().decode(moov.subarray(p+9,p+9+l));p+=9+l;out.chapters.push({t,title})}}}
  // a QuickTime chapter track (what ffmpeg and most M4B tools write)
- if(!out.chapters.length){const traks=top.filter(x=>x.t==='trak').map(tk=>{const c=kids(tk.s,tk.e);const tkhd=one(c,'tkhd');
+ // (a Nero list stops at 255 chapters, so a longer book's comes from here too)
+ if(!out.chapters.length||out.chapters.length>=255){const traks=top.filter(x=>x.t==='trak').map(tk=>{const c=kids(tk.s,tk.e);const tkhd=one(c,'tkhd');
    const id=tkhd?(moov[tkhd.s]?dv.getUint32(tkhd.s+20):dv.getUint32(tkhd.s+12)):0;const tref=one(c,'tref'),chap=tref&&one(kids(tref.s,tref.e),'chap');
    return {id,c,chap:chap?Array.from({length:(chap.e-chap.s)/4},(_,i)=>dv.getUint32(chap.s+i*4)):[]}});
-  const want=new Set(traks.flatMap(t=>t.chap));const tr=traks.find(t=>want.has(t.id));
-  if(tr){const mdia=one(tr.c,'mdia'),m=kids(mdia.s,mdia.e),mdhd=one(m,'mdhd'),ts=moov[mdhd.s]?dv.getUint32(mdhd.s+20):dv.getUint32(mdhd.s+12);
+  const want=new Set(traks.flatMap(t=>t.chap));const said=traks.filter(t=>want.has(t.id)),words=t=>{const m=one(t.c,'mdia'),h=m&&one(kids(m.s,m.e),'hdlr');return !!h&&/^(text|sbtl)$/.test(audStr(moov,h.s+8,4))};
+  // chapter pictures are listed the same way as chapter names: the names are the ones wanted
+  const tr=said.find(words)||said[0],nero=out.chapters;
+  if(tr){out.chapters=[];const mdia=one(tr.c,'mdia'),m=kids(mdia.s,mdia.e),mdhd=one(m,'mdhd'),ts=moov[mdhd.s]?dv.getUint32(mdhd.s+20):dv.getUint32(mdhd.s+12);
    const minf=one(m,'minf'),stbl=one(kids(minf.s,minf.e),'stbl'),st=kids(stbl.s,stbl.e);
    const stts=one(st,'stts'),stsz=one(st,'stsz'),stsc=one(st,'stsc'),stco=one(st,'stco')||one(st,'co64'),big=stco&&stco.t==='co64';
    const times=[];let t=0;for(let i=0,n=dv.getUint32(stts.s+4);i<n;i++){const c=dv.getUint32(stts.s+8+i*8),d=dv.getUint32(stts.s+12+i*8);for(let j=0;j<c;j++){times.push(t/ts);t+=d}}
@@ -61,7 +64,8 @@ async function audMP4(src){const out={chapters:[]};let pos=0,moov=null;
     const blob=hi-lo<4e6?await src.read(lo,hi-lo):null;
     for(let i=0;i<offs.length;i++){const b=blob?blob.subarray(offs[i]-lo,offs[i]-lo+sizes[i]):await src.read(offs[i],sizes[i]);if(b.length<2)continue;
      const l=(b[0]<<8)|b[1],raw=b.subarray(2,2+l);const title=raw[0]===0xfe&&raw[1]===0xff?new TextDecoder('utf-16be').decode(raw.subarray(2)):raw[0]===0xff&&raw[1]===0xfe?new TextDecoder('utf-16le').decode(raw.subarray(2)):new TextDecoder().decode(raw);
-     out.chapters.push({t:times[i]||0,title})}}}}
+     out.chapters.push({t:times[i]||0,title})}}
+   if(out.chapters.length<nero.length)out.chapters=nero}}
  out.chapters=out.chapters.filter(c=>Number.isFinite(c.t)).sort((a,b)=>a.t-b.t);return out}
 // MP3: an ID3v2 tag at the start, with chapter frames (CHAP) where the file has them
 async function audID3(src){const out={chapters:[]};const h=await src.read(0,10),ver=h[3],flags=h[5];
@@ -99,7 +103,7 @@ async function openAudio(id,sync){const b=books.get(id);if(!b||!b.file)return;
  if(!window.__STORYTIME_STANDALONE){toast('Audiobooks play in the Storytime desktop apps.');return}
  if(AU.open)closeAudio();
  const kept=await keptBlob(b.file.id);
- Object.assign(AU,{open:true,id,ch:[],dur:(b.mins||0)*60,played:0,lastT:performance.now(),sleepAt:0,sleepCh:-1,sess:null,p0:null,offer:'',from:null,url:kept?URL.createObjectURL(kept):''});
+ Object.assign(AU,{open:true,loaded:false,id,ch:[],dur:(b.mins||0)*60,played:0,lastT:performance.now(),sleepAt:0,sleepCh:-1,sess:null,p0:null,offer:'',from:null,url:kept?URL.createObjectURL(kept):''});
  $('audMatch').hidden=true;$('audRead').hidden=!twinOf(id);
  const el=audEl(),pr=audPrefs();
  $('aud').hidden=false;document.body.classList.add('listening');$('audTitle').textContent=b.title;$('audSub').textContent=b.author||'';
@@ -109,7 +113,7 @@ async function openAudio(id,sync){const b=books.get(id);if(!b||!b.file)return;
  const start=Math.max(0,Number(b.apos)||0);
  // come from the ebook: the place is worked out once the length and the chapters are both in
  let ready=sync?2:0;const both=()=>{if(--ready===0&&AU.open&&AU.id===id&&AU.dur)swSeek(sync)};
- el.onloadedmetadata=()=>{if(Number.isFinite(el.duration))AU.dur=el.duration;if(start&&start<AU.dur-3)el.currentTime=start;if(sync)both();AU.p0=Math.round(start/Math.max(1,AU.dur)*1000)/10;audDraw();
+ el.onloadedmetadata=()=>{if(Number.isFinite(el.duration))AU.dur=el.duration;if(start&&start<AU.dur-3)el.currentTime=start;AU.loaded=true;if(sync)both();AU.p0=Math.round(start/Math.max(1,AU.dur)*1000)/10;audDraw();
   // the length in minutes, for the book's progress
   const bb=audBook();if(bb&&canEdit&&AU.dur&&Math.round(AU.dur/60)!==bb.mins)put(AU.id,clean({...bb,mins:Math.round(AU.dur/60),mode:'time'})).catch(()=>{})};
  el.play().catch(()=>{});audDraw();
@@ -130,13 +134,16 @@ function audDraw(){if(!AU.open)return;const el=audEl(),t=el.currentTime||0,d=AU.
  try{if(d&&navigator.mediaSession.setPositionState)navigator.mediaSession.setPositionState({duration:d,position:Math.min(t,d),playbackRate:el.playbackRate||1})}catch(e){}}
 function audDrawList(){const L=$('audList');
  L.innerHTML=AU.ch.length?`<ol>${AU.ch.map((c,i)=>`<li><button type="button" data-ach="${i}"><span data-noi18n>${esc(c.title||I18N.t(`Chapter ${i+1}`))}</span><small>${audTime(c.t)}</small></button></li>`).join('')}</ol>`:`<p class="hint">${esc(I18N.t('This audiobook has no chapter list.'))}</p>`}
-function audSeekTo(t){const el=audEl();el.currentTime=Math.max(0,Math.min((AU.dur||el.duration||0)-.5,t));audDraw();clearTimeout(AU.saveT);AU.saveT=setTimeout(()=>audSave(false),1500)}
+function audSeekTo(t){const el=audEl();t=Math.max(0,Math.min((AU.dur||el.duration||0)-.5,t));el.currentTime=t;
+ // set to stop at the end of the chapter: that's now the end of the one gone to
+ if(AU.sleepCh>=0)AU.sleepCh=Math.max(0,audChAt(t));audDraw();clearTimeout(AU.saveT);AU.saveT=setTimeout(()=>audSave(false),1500)}
 function audChapter(dir){const el=audEl(),t=el.currentTime,k=audChAt(t);if(!AU.ch.length){audSeekTo(t+dir*300);return}
  // back: the start of this chapter, or the one before if you're just past its start
  if(dir<0)audSeekTo(k>0&&t-AU.ch[k].t<4?AU.ch[k-1].t:k>=0?AU.ch[k].t:0);else if(k+1<AU.ch.length)audSeekTo(AU.ch[k+1].t)}
 function audToggle(){const el=audEl();if(el.paused){el.volume=1;el.play().catch(()=>{})}else el.pause()}
 // listening counts as reading: progress in time, and today's time logged like the reader's
-async function audSave(final){const b=audBook(),el=audEl();if(!AU.open||!b||!canEdit||!AU.dur||!el.getAttribute('src'))return;const t=el.currentTime||0;
+async function audSave(final){const b=audBook(),el=audEl();// (until the file has loaded and gone to your place, the player is at 0, which isn't where you are)
+ if(!AU.open||!AU.loaded||!b||!canEdit||!AU.dur||!el.getAttribute('src'))return;const t=el.currentTime||0;
  const mins=Math.floor(AU.played/60);
  if(!final&&Math.abs(t-(Number(b.apos)||0))<2&&mins<1)return;
  const p=Math.round(t/AU.dur*1000)/10;let nb={...b,apos:Math.round(t),adev:RD_DEV,pos:{s:0,f:Math.round(t/AU.dur*1e4)/1e4,p,dev:RD_DEV}};
@@ -166,7 +173,8 @@ function audSleepCheck(){if(!AU.open)return;const el=audEl();if(el.paused)return
 (()=>{const el=audEl();
  el.addEventListener('timeupdate',()=>{const now=performance.now();if(!el.paused){AU.played+=Math.min(2,(now-AU.lastT)/1000)}AU.lastT=now;audDraw();audSleepCheck()});
  el.addEventListener('play',()=>{AU.lastT=performance.now();audDraw()});
- el.addEventListener('pause',()=>{audDraw();audSave(false)});
+ // (paused while the sleep timer was fading it out: playing on starts at full volume, with no fade left running)
+ el.addEventListener('pause',()=>{clearTimeout(AU.fadeT);el.volume=1;audDraw();audSave(false)});
  el.addEventListener('ended',async()=>{audDraw();await audSave(true);const b=audBook();if(b&&canEdit&&b.status!=='read')toastAct(`Finished “${b.title}”.`,'Mark as read',()=>markDone(AU.id||b.id))});
  el.addEventListener('error',()=>{if(AU.open&&el.getAttribute('src'))toast('This audiobook file couldn’t be played.')});
  setInterval(()=>{if(AU.open&&!el.paused)audSave(false)},20000);
@@ -175,7 +183,7 @@ function audSleepCheck(){if(!AU.open)return;const el=audEl();if(el.paused)return
  $('audSeek').addEventListener('input',()=>{AU.seeking=true;const d=AU.dur||el.duration||0;$('audNow').textContent=audTime($('audSeek').value/1000*d)});
  $('audSeek').addEventListener('change',()=>{AU.seeking=false;audSeekTo($('audSeek').value/1000*(AU.dur||el.duration||0))});
  $('audRate').onchange=()=>{const r=Number($('audRate').value)||1;el.playbackRate=el.defaultPlaybackRate=r;audSetPref('rate',r);audDraw()};
- $('audSleep').onchange=()=>{const v=$('audSleep').value;AU.sleepAt=/^\d+$/.test(v)?Date.now()+Number(v)*60000:0;AU.sleepCh=v==='ch'?audChAt(el.currentTime):-1;
+ $('audSleep').onchange=()=>{const v=$('audSleep').value;clearTimeout(AU.fadeT);el.volume=1;AU.sleepAt=/^\d+$/.test(v)?Date.now()+Number(v)*60000:0;AU.sleepCh=v==='ch'?audChAt(el.currentTime):-1;
   if(v==='ch'&&AU.sleepCh<0&&!AU.ch.length){AU.sleepAt=Date.now()+30*60000;toast('This audiobook has no chapters: the timer is set for 30 minutes.')}audDraw()};
  $('audChBtn').onclick=()=>{const L=$('audList');L.hidden=!L.hidden;$('audChBtn').setAttribute('aria-pressed',String(!L.hidden));if(!L.hidden){const c=L.querySelector('[aria-current]');if(c)c.scrollIntoView({block:'center'})}};
  $('audList').addEventListener('click',e=>{const c=e.target.closest('[data-ach]');if(c){audSeekTo(AU.ch[+c.dataset.ach].t);if(el.paused)el.play().catch(()=>{})}});
