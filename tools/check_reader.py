@@ -1007,6 +1007,8 @@ if __name__ == "__main__":
     srv, url = serve(site)
     try:
         asyncio.run(main(url if url.endswith("demo/") else url + "demo/", files))
+        import check_places  # getting around: chapter ends, search, notes, and the way back after a jump
+        check_places.run(url, check, SHOTS)
     finally:
         srv.shutdown()
     print("\n%d problem%s" % (len(fails), "" if len(fails) == 1 else "s"))

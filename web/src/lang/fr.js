@@ -842,7 +842,15 @@ strings:{
 // ── 2.7.0, what's new
 "Discover is now one page built from your own library: the next book in your series, new books by your authors, and more by the ones you love.":"Découvrir est maintenant une seule page, tirée de votre bibliothèque : la suite de vos séries, les nouveaux livres de vos auteurs et d’autres livres de ceux que vous aimez.",
 "Each suggestion says why it’s there, and “Not for me” hides it.":"Chaque suggestion dit pourquoi elle est là, et « Pas pour moi » la masque.",
-"The Popular lists and the New releases page are gone. The authors you follow stay followed.":"Les listes Populaires et la page Nouveautés ont disparu. Vous suivez toujours vos auteurs."
+"The Popular lists and the New releases page are gone. The authors you follow stay followed.":"Les listes Populaires et la page Nouveautés ont disparu. Vous suivez toujours vos auteurs.",
+// ── 2.8.0
+"Back to where you were":"Revenir où vous étiez",
+"Back to where you were (Backspace)":"Revenir où vous étiez (Retour arrière)",
+"Back to where you were, after a jump":"Revenir où vous étiez, après un saut",
+"Go to the note":"Aller à la note",
+"The reader has a way back: after a link, a search result, a chapter or the slider, press Back (or Backspace) to return to your page.":"La liseuse sait revenir en arrière : après un lien, un résultat de recherche, un chapitre ou le curseur, appuyez sur Retour (ou Retour arrière) pour retrouver votre page.",
+"Notes open over the page, even when the book keeps them all at the back.":"Les notes s’ouvrent par-dessus la page, même quand le livre les regroupe toutes à la fin.",
+"Equations, drawings and wide tables show properly, search ignores accents and curly quotes, and the scroll layout moves smoothly between chapters.":"Les équations, les dessins et les tableaux larges s’affichent correctement, la recherche ignore les accents et les guillemets courbes, et le défilement passe en douceur d’un chapitre à l’autre."
 },
 patterns:{
 "{n}nd read":"{}e lecture","{n}rd read":"{}e lecture","{n}th read":"{}e lecture","{n}st read":"{}e lecture","right on pace · {n} to go":"pile dans les temps · encore {}","{n} short":"il en manquait {}","Reading goal for {n}:":"Objectif de lecture pour {} :","Books to read in {n}":"Livres à lire en {}",

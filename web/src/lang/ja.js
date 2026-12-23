@@ -837,7 +837,15 @@ strings:{
 // ── 2.7.0, what's new
 "Discover is now one page built from your own library: the next book in your series, new books by your authors, and more by the ones you love.":"「見つける」が、あなたのライブラリから作る1ページになりました。シリーズの次の本、著者の新しい本、好きな著者のほかの本が並びます。",
 "Each suggestion says why it’s there, and “Not for me” hides it.":"おすすめには理由が表示され、「興味なし」で非表示にできます。",
-"The Popular lists and the New releases page are gone. The authors you follow stay followed.":"人気リストと新刊ページはなくなりました。フォロー中の著者はそのままです。"
+"The Popular lists and the New releases page are gone. The authors you follow stay followed.":"人気リストと新刊ページはなくなりました。フォロー中の著者はそのままです。",
+// ── 2.8.0
+"Back to where you were":"元の場所に戻る",
+"Back to where you were (Backspace)":"元の場所に戻る（Backspace）",
+"Back to where you were, after a jump":"移動したあと、元の場所に戻る",
+"Go to the note":"注へ移動",
+"The reader has a way back: after a link, a search result, a chapter or the slider, press Back (or Backspace) to return to your page.":"リーダーに戻る手段ができました。リンク、検索結果、章、スライダーで移動したあと、「戻る」（または Backspace）で読んでいたページに戻れます。",
+"Notes open over the page, even when the book keeps them all at the back.":"注が巻末にまとめられている本でも、注はページの上に開きます。",
+"Equations, drawings and wide tables show properly, search ignores accents and curly quotes, and the scroll layout moves smoothly between chapters.":"数式、図、幅の広い表が正しく表示され、検索はアクセント記号や引用符の形を区別せず、スクロール表示では章から章へスムーズに進めます。"
 },
 patterns:{
 "{n}nd read":"{}回目の読書","{n}rd read":"{}回目の読書","{n}th read":"{}回目の読書","{n}st read":"{}回目の読書","right on pace · {n} to go":"ペースどおり · あと {}","{n} short":"{} 不足","Reading goal for {n}:":"{}年の読書目標：","Books to read in {n}":"{}年に読む本",

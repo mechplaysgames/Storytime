@@ -119,7 +119,10 @@ async function epubBook(buf){
  const urls=new Map();
  const res=async path=>{if(urls.has(path))return urls.get(path);const b=await z.read(path);if(!b){urls.set(path,'');return ''}
   const ext=(path.split('.').pop()||'').toLowerCase();const u=URL.createObjectURL(new Blob([b],{type:MIME[ext]||'application/octet-stream'}));urls.set(path,u);return u};
- res.strip=true;
+ res.strip=true;res.bytes=path=>z.read(path);
+ res.made=(key,make)=>{if(!urls.has(key))urls.set(key,URL.createObjectURL(make()));return urls.get(key)};
+ // the book's style sheets as they are: only for its drawings, which may be coloured by them
+ let cssP=null;res.css=()=>cssP||(cssP=(async()=>{let o='';for(const x of man.values())if(/css/.test(x.type)&&o.length<3e5){const b=await z.read(x.path);if(b)o+=new TextDecoder().decode(b)+'\n'}return o})());
  // the book's own styles, read once for what they mean (a centred line, a big bold title), never for how they look
  let stylesP=null;
  res.styles=()=>stylesP||(stylesP=(async()=>{const m=new Map();let total=0;
@@ -173,7 +176,7 @@ const rdIsMarks=t=>{const x=t.replace(/[\s ]+/g,'');return x.length>0&&x.length
 function rdTidy(out){
  // blank paragraphs: between two paragraphs of text, a scene break; anywhere else, just space. A book that puts
  // a blank line between every paragraph only meant spacing.
- const blocks=[...out.querySelectorAll('p,div')].filter(el=>!el.querySelector('p,div,img,svg,table,hr,ul,ol,h1,h2,h3,h4,h5,h6'));
+ const blocks=[...out.querySelectorAll('p,div')].filter(el=>!el.querySelector('p,div,img,svg,.mth,table,hr,ul,ol,h1,h2,h3,h4,h5,h6'));
  const blank=blocks.filter(el=>!el.textContent.replace(/[\s ]+/g,''));
  const texty=blocks.length-blank.length;
  const isText=el=>el&&/^(P|DIV)$/.test(el.tagName)&&!el.classList.contains('sb')&&el.textContent.replace(/[\s ]+/g,'').length>0;
@@ -183,7 +186,38 @@ function rdTidy(out){
  // paragraphs that start with spaces to fake an indent
  for(const el of blocks)if(/^[    ]{2,}|^ /.test(el.textContent))el.classList.add('ni');
 }
+// an equation (MathML), rebuilt from the parts that only draw. It goes in a box of its own, so its letters aren't
+// counted in the chapter's text: places and highlights saved before equations were shown still line up.
+const MML='http://www.w3.org/1998/Math/MathML';
+const MML_KEEP=new Set('math mi mn mo ms mtext mspace mrow mfrac msqrt mroot mstyle merror mpadded mphantom msub msup msubsup munder mover munderover mmultiscripts mprescripts none mtable mtr mtd'.split(' '));
+const MML_ATTR='display displaystyle scriptlevel mathvariant dir stretchy fence separator form lspace rspace minsize maxsize symmetric largeop movablelimits accent accentunder linethickness width height depth voffset rowspan columnspan'.split(' ');
+function rdMath(n){
+ const mk=t=>document.createElementNS(MML,t),op=t=>{const o=mk('mo');o.textContent=t;return o};
+ const add=(c,into)=>{
+  if(c.nodeType===3){into.append(document.createTextNode(c.nodeValue));return}
+  if(c.nodeType!==1)return;const t=c.localName.toLowerCase();
+  if(t==='semantics'){const k=[...c.children].find(x=>!/^annotation/i.test(x.localName));if(k)add(k,into);return}
+  if(/^(annotation|annotation-xml|script|style)$/.test(t))return;
+  // browsers don't draw the brackets of <mfenced>
+  if(t==='mfenced'){const row=mk('mrow'),at=(k,d)=>c.hasAttribute(k)?c.getAttribute(k).trim():d,seps=[...at('separators',',').replace(/\s+/g,'')];
+   row.append(op(at('open','(')));[...c.children].forEach((k,i)=>{if(i&&seps.length)row.append(op(seps[Math.min(i-1,seps.length-1)]));add(k,row)});row.append(op(at('close',')')));into.append(row);return}
+  if(!MML_KEEP.has(t)){const row=/^(mi|mn|mo|ms|mtext)$/.test(into.localName)?into:mk('mrow');for(const k of c.childNodes)add(k,row);if(row!==into)into.append(row);return}
+  const e=mk(t);for(const a of MML_ATTR)if(c.hasAttribute(a))e.setAttribute(a,c.getAttribute(a));
+  for(const k of c.childNodes)add(k,e);into.append(e)};
+ const box=document.createElement('span');box.className='mth'+(n.getAttribute('display')==='block'?' blk':'');
+ box.setAttribute('role','math');box.setAttribute('aria-label',(n.getAttribute('alttext')||n.textContent).replace(/\s+/g,' ').trim().slice(0,500));
+ add(n,box.attachShadow({mode:'open'}));return box}
+// a drawing (SVG shapes, not only a picture in a frame) is shown as a picture: nothing inside one can run or load
+const rdDrawn=n=>[...n.getElementsByTagName('*')].some(x=>!/^(svg|g|image|title|desc|defs|metadata)$/i.test(x.localName));
+async function rdDrawing(n,dir,res,key){
+ const c=n.cloneNode(true),SV='http://www.w3.org/2000/svg',XL='http://www.w3.org/1999/xlink';
+ for(const im of c.querySelectorAll('image')){const h=im.getAttribute('href')||im.getAttributeNS(XL,'href')||im.getAttribute('xlink:href');if(!h||/^[a-z]+:/i.test(h))continue;
+  const pth=joinPath(dir,h),b=await res.bytes(pth);if(b)im.setAttribute('href','data:'+(MIME[(pth.split('.').pop()||'').toLowerCase()]||'image/png')+';base64,'+b64of(b))}
+ if(c.hasAttribute('class')||c.querySelector('[class]')){const st=document.createElementNS(SV,'style');
+  st.textContent=await res.css()+[...n.ownerDocument.getElementsByTagName('style')].filter(x=>!n.contains(x)).map(x=>x.textContent).join('\n');c.prepend(st)}
+ return res.made(key,()=>new Blob([new XMLSerializer().serializeToString(c)],{type:'image/svg+xml'}))}
 async function rdSanitize(src,path,res,bcs){
+ let drawn=0;
  const dir=path.includes('/')?path.slice(0,path.lastIndexOf('/')):'';
  const out=document.createElement('div'),waits=[];
  const copy=(node,into)=>{
@@ -191,6 +225,12 @@ async function rdSanitize(src,path,res,bcs){
    if(n.nodeType===3){const t=res.strip?stripText(n.nodeValue):n.nodeValue;if(t)into.append(document.createTextNode(t));continue}
    if(n.nodeType!==1)continue;
    const tag=n.localName.toLowerCase();
+   if(tag==='math'){into.append(rdMath(n));continue}
+   // an equation with a stand-in for readers that can't show it: the stand-in, as before
+   if(tag==='switch'){const d=[...n.children].find(x=>x.localName==='default'),k=d&&(d.textContent.trim()||d.querySelector('img,svg'))?d:n;copy(k,into);continue}
+   if(tag==='svg'&&res.bytes&&rdDrawn(n)){const im=document.createElement('img'),t=[...n.children].find(x=>/^(title|desc)$/i.test(x.localName));
+    im.className='drawn';im.alt=(n.getAttribute('aria-label')||(t&&t.textContent)||'').replace(/\s+/g,' ').trim();if(n.id)im.id=n.id;into.append(im);
+    waits.push(rdDrawing(n,dir,res,path+'#svg'+drawn++).then(u=>{im.src=u}).catch(()=>{}));continue}
    if(RD_DROP.has(tag))continue;
    if(!RD_KEEP.has(tag)){copy(n,into);continue} // unknown wrapper: keep its contents
    let el;
@@ -203,7 +243,7 @@ async function rdSanitize(src,path,res,bcs){
     let fl=null,mk='';
     if(bcs){fl={};const cn=(n.getAttribute('class')||'').toLowerCase();for(const c of cn.split(/\s+/))if(c&&bcs.has(c))Object.assign(fl,bcs.get(c));
      const inl=n.getAttribute('style');if(inl){const tmp=document.createElement('i');tmp.setAttribute('style',inl);Object.assign(fl,rdCssFlags(tmp.style))}
-     if(/^(p|div|center|h[1-6])$/.test(tag)){const txt=(n.textContent||'').replace(/[\s\u00a0]+/g,' ').trim();
+     if(/^(p|div|center|h[1-6])$/.test(tag)&&!n.getElementsByTagNameNS('*','math').length){const txt=(n.textContent||'').replace(/[\s\u00a0]+/g,' ').trim();
       const pics=n.getElementsByTagName('img'),solo=pics.length===1&&!txt;
       if(txt&&rdIsMarks(txt)||RD_SB_CLASS.test(cn)&&(!txt||rdIsMarks(txt))&&!pics.length||solo&&RD_SB_PIC.test(pics[0].getAttribute('src')||''))mk='sb';
       else if(/^(p|div)$/.test(tag)&&txt&&txt.length<=100&&!n.querySelector('p,div,table,ul,ol,img,blockquote')&&
@@ -222,13 +262,15 @@ async function rdSanitize(src,path,res,bcs){
     const cls=(n.getAttribute('class')||'').toLowerCase();
     if(/\b(center|centered|centre)\b/.test(cls))el.classList.add('c');if(/\b(right)\b/.test(cls))el.classList.add('r');
     if(/\b(smallcaps|small-caps|sc)\b/.test(cls))el.classList.add('sc');if(/\b(italic|ital)\b/.test(cls))el.classList.add('it');if(/\b(bold)\b/.test(cls))el.classList.add('bd');}
-   into.append(el);if(tag!=='image')copy(n,el);
+   // a table in a frame of its own, so one wider than the page can be moved sideways
+   if(tag==='table'&&!into.closest('table')){const tw=document.createElement('div');tw.className='tw';tw.append(el);into.append(tw)}else into.append(el);
+   if(tag!=='image')copy(n,el);
   }};
  if(bcs)bcs.blockN=0;
  copy(src,out);await Promise.all(waits);
  if(bcs)rdTidy(out);
  // paragraphs left empty once a phrase is removed go too
- if(res.strip)for(const el of [...out.querySelectorAll('p,div,span,a,h1,h2,h3,h4,h5,h6,li,center')].reverse())if(!el.textContent.trim()&&!el.classList.contains('sb')&&!el.querySelector('img,svg,br,hr,table'))el.remove();
+ if(res.strip)for(const el of [...out.querySelectorAll('p,div,span,a,h1,h2,h3,h4,h5,h6,li,center')].reverse())if(!el.textContent.trim()&&!el.matches('.sb,.mth')&&!el.querySelector('img,svg,.mth,br,hr,table'))el.remove();
  return out;
 }
 function txtBook(buf){
@@ -324,13 +366,13 @@ async function pdfBook(buf){
 
 // ---- the reader window ----
 const RD={open:false,id:null,doc:null,s:0,page:0,pages:1,f:0,host:null,root:null,flow:null,cw:0,gap:0,step:0,dbl:false,scroll:false,chText:'',chLen:0,
- turnedAt:0,saveT:0,lastSaved:null,chrome:true,speaking:false,speakQ:[],busy:false,panel:''};
+ turnedAt:0,saveT:0,lastSaved:null,chrome:true,speaking:false,speakQ:[],busy:false,panel:'',trail:[],anchor:null,landed:null,peek:false,turns:0};
 function rdEl(){return $('reader')}
 function rdBook(){return RD.id&&books.get(RD.id)}
 async function openReader(id,heard){
  const b=books.get(id);if(!b||!b.file){toast('Attach an EPUB, PDF, comic or text file to this book to read it here.');return}
  if(b.file.type==='audio'){openAudio(id);return}
- rdLoadFonts();if(RS.font==='dyslexic')rdLoadOD();RD.id=id;RD.heard=null;$('rdListen').hidden=!twinOf(id);RD.open=true;RD.panel='';RD.actMs=0;RD.sess=null;RD.tickAt=Date.now();RD.lastAct=Date.now();RD.auto=false;$('rdAuto').hidden=true;$('rdKeys').hidden=true;rdWake();
+ rdLoadFonts();if(RS.font==='dyslexic')rdLoadOD();RD.id=id;RD.heard=null;$('rdListen').hidden=!twinOf(id);RD.open=true;RD.panel='';RD.trail=[];RD.landed=null;RD.peek=false;RD.turns=0;rdBackDraw();RD.actMs=0;RD.sess=null;RD.tickAt=Date.now();RD.lastAct=Date.now();RD.auto=false;$('rdAuto').hidden=true;$('rdKeys').hidden=true;rdWake();
  rdEl().hidden=false;document.body.classList.add('reading');
  $('rdTitle').textContent=b.title;$('rdSub').textContent=b.author||'';
  $('rdStage').innerHTML='<div class="rdload">Opening the book…</div>';rdApplyTheme();rdShowChrome(true);rdFullSync();
@@ -387,7 +429,9 @@ function rdCSS(){
  .flow{box-sizing:border-box;font-family:${font};${RS.font==='dyslexic'?'word-spacing:.08em;':''}font-size:${RS.size}px;line-height:${RS.lh};color:var(--rd-ink);text-align:${RS.align};
   hyphens:${RS.hyph?'auto':'manual'};-webkit-hyphens:${RS.hyph?'auto':'manual'};overflow-wrap:break-word;widows:2;orphans:2;font-kerning:normal;font-variant-ligatures:common-ligatures;text-rendering:optimizeLegibility}
  .paged .flow{position:absolute;top:var(--pt);left:var(--px);height:var(--ph);width:var(--pw);column-width:var(--cw);column-gap:var(--gap);column-fill:auto;transition:transform .28s ease}
- .scroll{overflow-y:auto;scroll-behavior:smooth}.scroll .flow{max-width:min(42em,calc(100% - 2*var(--px)));margin:0 auto;padding:var(--pt) 0 40vh}
+ .scroll{overflow-y:auto;scroll-behavior:smooth}.scroll .flow{max-width:min(42em,calc(100% - 2*var(--px)));margin:0 auto;padding:var(--pt) 0 1em}
+ .paged .chnav{display:none}.chnav{text-align:center;padding-bottom:1em;margin-bottom:32vh}
+ .chnav button{font:600 15px "Inter Tight",system-ui,sans-serif;color:var(--rd-ink);background:none;border:1px solid var(--rd-line);border-radius:10px;padding:12px 20px;cursor:pointer}.chnav button:hover{background:var(--rd-line)}.chnav button:focus-visible{outline:2px solid var(--rd-acc);outline-offset:2px}
  @media(prefers-reduced-motion:reduce){.paged .flow{transition:none}.scroll{scroll-behavior:auto}}
  p{margin:0}${RS.indent?'p+p{text-indent:1.5em}':'p{margin:0 0 .85em}'}
  h1,h2,h3,h4,h5,h6{line-height:1.25;text-align:left;hyphens:manual;break-after:avoid;font-weight:600;margin:1.2em 0 .7em;text-indent:0}
@@ -398,6 +442,10 @@ function rdCSS(){
  img,svg{max-width:100%;max-height:calc(var(--ph) - 2em);height:auto;width:auto;object-fit:contain;display:block;margin:.8em auto;break-inside:avoid}
  figure{margin:1em 0;break-inside:avoid}figcaption{font-size:.85em;text-align:center;color:var(--rd-mut)}
  table{border-collapse:collapse;font-size:.9em;margin:1em 0}td,th{border:1px solid var(--rd-line);padding:.3em .5em}
+ .tw.wide{overflow:auto;max-height:calc(var(--ph) - 2em);overscroll-behavior-x:contain;break-inside:avoid;margin:1em 0}.tw.wide table{margin:0}
+ .tw:focus-visible,.mth:focus-visible{outline:2px solid var(--rd-acc);outline-offset:2px}
+ .mth{text-indent:0;hyphens:manual;-webkit-hyphens:manual}.mth.blk{display:block;text-align:center;margin:.8em 0;padding:.1em 0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;break-inside:avoid}
+ img.drawn{background:var(--rd-draw,none);border-radius:4px}
  hr{border:0;text-align:center;margin:1.4em 0;break-after:avoid}hr::after{content:"⁂";color:var(--rd-mut)}
  .sb{font-size:0;line-height:0;text-align:center;text-indent:0;margin:1.4em 0;break-after:avoid;color:transparent}.sb *{display:none}.sb::after{content:"⁂";font-size:${RS.size}px;line-height:1.6;color:var(--rd-mut);display:inline-block}
  .sb+p,.sb+div,.ph+p,.ph+div,.ni{text-indent:0}.gap{display:none}
@@ -423,6 +471,9 @@ function rdApplyTheme(){
  if(RS.theme==='match'){for(const k of ['bg','ink','mut','acc'])el.style.removeProperty('--rd-'+k);el.dataset.rdt='match'}
  else{el.style.setProperty('--rd-bg',th[1]);el.style.setProperty('--rd-ink',th[2]);el.style.setProperty('--rd-mut',th[3]);el.style.setProperty('--rd-acc',th[4]);el.dataset.rdt=RS.theme}
  el.style.setProperty('--rd-dim',String(1-(RS.bright||100)/100));
+ // drawings are mostly black lines: on a dark page they get white paper of their own
+ const bg=getComputedStyle(el).backgroundColor,c=(bg.match(/[\d.]+/g)||[255,255,255]).slice(0,3).map(x=>Number(x)*(/^color\(/.test(bg)?255:1));
+ el.style.setProperty('--rd-draw',(c[0]*3+c[1]*6+c[2])/10<128?'#fff':'none');
 }
 function rdLayoutMode(){const w=$('rdStage').clientWidth,h=$('rdStage').clientHeight;
  if(RS.layout==='scroll')return 'scroll';if(RS.layout==='double')return w>=640?'double':'single';if(RS.layout==='single')return 'single';
@@ -442,6 +493,8 @@ async function rdLoadChapter(s,{f=0,last=false,frag='',off=null}={}){
  const st=document.createElement('style');st.textContent=rdCSS();root.append(st);
  const view=document.createElement('div');view.className='view';root.append(view);
  const flow=document.createElement('div');flow.className='flow';flow.append(ch.html);view.append(flow);
+ // scroll layout: on to the next chapter from the end of this one
+ const nav=document.createElement('div');nav.className='chnav';if(s<doc.spine.length-1){const nb=document.createElement('button');nb.type='button';nb.textContent=I18N.t('Next chapter');nb.onclick=e=>{e.stopPropagation();rdMoved();rdLoadChapter(RD.s+1)};nav.append(nb)}view.append(nav);
  RD.host=host;RD.root=root;RD.view=view;RD.flow=flow;
  RD.chText=flow.textContent;RD.chLen=RD.chText.length;
  rdPaintHighlights();
@@ -451,7 +504,7 @@ async function rdLoadChapter(s,{f=0,last=false,frag='',off=null}={}){
  // wait for images so pages are measured right
  const imgs=[...flow.querySelectorAll('img')];if(imgs.length)await Promise.race([Promise.all(imgs.map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r}))),new Promise(r=>setTimeout(r,2500))]);
  if(stale())return void(RD.loadTok===tok&&(RD.busy=false));await rdLayout();if(stale())return void(RD.loadTok===tok&&(RD.busy=false));
- if(off!=null)rdGoOffset(off);else if(frag)rdGoFrag(frag);else if(last)rdGo(RD.pages-1,true);else rdGo(Math.round(f*RD.pages),true,f);
+ if(off!=null)rdGoOffset(off);else if(frag)rdGoFrag(frag);else if(last)rdGoEnd(true);else rdGo(Math.round(f*RD.pages),true,f);
  RD.busy=false;rdUpdateChrome();
  if(RD.relayLater){RD.relayLater=false;rdRelayout()}
 }
@@ -470,6 +523,8 @@ async function rdLayout(){
  const hs=RD.host.style;hs.setProperty('--px',px+'px');hs.setProperty('--pt',pt+'px');hs.setProperty('--pw',pw+'px');hs.setProperty('--ph',ph+'px');hs.setProperty('--cw',cw+'px');hs.setProperty('--gap',gap+'px');
  $('rdSpine').hidden=!RD.dbl;
  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+ for(const t of RD.flow.querySelectorAll('.tw,.mth.blk')){const w=t.classList.contains('tw')?t.firstElementChild.offsetWidth>t.clientWidth+1:t.scrollWidth>t.clientWidth+1;
+  t.classList.toggle('wide',w);if(w)t.tabIndex=0;else t.removeAttribute('tabindex')}
  if(RD.scroll){RD.pages=1;return}
  const end=document.createElement('span');RD.flow.append(end);
  const fr=RD.flow.getBoundingClientRect(),er=end.getBoundingClientRect();end.remove();
@@ -490,6 +545,11 @@ function rdGo(page,instant,f){
  if(instant)requestAnimationFrame(()=>{if(RD.flow)RD.flow.style.transition=''});
  RD.f=RD.pages>1?RD.page/RD.pages:0;rdAfterMove(!instant);
 }
+// scroll layout: the end of the chapter is where its last line and the button after it can be seen
+const rdScrollMax=()=>{const v=RD.view,n=v.querySelector('.chnav');return Math.max(0,Math.min(v.scrollHeight-v.clientHeight,n.offsetTop+n.offsetHeight-v.clientHeight))};
+function rdGoEnd(instant){if(RD.cv||!RD.scroll||!RD.view){rdGo(RD.pages-1,instant);return}
+ const v=RD.view;if(instant)v.style.scrollBehavior='auto';v.scrollTop=rdScrollMax();v.style.scrollBehavior='';
+ if(instant){RD.f=Math.min(.999,v.scrollTop/(v.scrollHeight-v.clientHeight+1));rdAfterMove(true)}}
 function rdAfterMove(user){
  if(!RD.doc||!RD.open)return;
  // reading speed: learn it from how long each page stays open
@@ -498,13 +558,13 @@ function rdAfterMove(user){
   if(dt>4&&dt<240&&words>40){const w=words/(dt/60);if(w>60&&w<1200){RS.wpm=Math.round(RS.wpm*.85+w*.15);try{localStorage.setItem(LS+'-reader',JSON.stringify(RS))}catch(e){}}}}
  RD.turnedAt=now;if(user&&RD.auto)RD.autoPageAt=performance.now();rdUpdateChrome();clearTimeout(RD.saveT);RD.saveT=setTimeout(()=>rdSavePos(),2500);
  if(RD.cv){if(cvAtEnd()&&!RD.scroll)rdEndReached();else if(!RD.scroll)$('rdEnd').hidden=true}
- else if(RD.page>=RD.pages-1&&RD.s>=RD.doc.spine.length-1&&!RD.scroll)rdEndReached();else $('rdEnd').hidden=true;
+ else if(RD.page>=RD.pages-1&&RD.s>=RD.doc.spine.length-1&&!RD.scroll&&!RD.peek)rdEndReached();else $('rdEnd').hidden=true;
 }
-async function rdNext(){if(RD.cv){cvNext();return}if(RD.busy||!RD.doc)return;
- if(RD.scroll){const v=RD.view;if(v.scrollTop+v.clientHeight>=v.scrollHeight-4){if(RD.s<RD.doc.spine.length-1)await rdLoadChapter(RD.s+1);else rdEndReached()}else v.scrollTop+=v.clientHeight*.9;return}
+async function rdNext(){rdMoved();if(RD.cv){cvNext();return}if(RD.busy||!RD.doc)return;
+ if(RD.scroll){const v=RD.view;if(v.scrollTop>=rdScrollMax()-4){if(RD.s<RD.doc.spine.length-1)await rdLoadChapter(RD.s+1);else rdEndReached()}else v.scrollTop+=v.clientHeight*.9;return}
  if(RD.page<RD.pages-1)rdGo(RD.page+1);else if(RD.s<RD.doc.spine.length-1)await rdLoadChapter(RD.s+1);else rdEndReached()}
-async function rdPrev(){if(RD.cv){cvPrev();return}if(RD.busy||!RD.doc)return;
- if(RD.scroll){const v=RD.view;if(v.scrollTop<=2){if(RD.s>0)await rdLoadChapter(RD.s-1,{last:true,f:.999})}else v.scrollTop-=v.clientHeight*.9;return}
+async function rdPrev(){rdMoved();if(RD.cv){cvPrev();return}if(RD.busy||!RD.doc)return;
+ if(RD.scroll){const v=RD.view;if(v.scrollTop<=2){if(RD.s>0)await rdLoadChapter(RD.s-1,{last:true})}else v.scrollTop-=v.clientHeight*.9;return}
  if(RD.page>0)rdGo(RD.page-1);else if(RD.s>0)await rdLoadChapter(RD.s-1,{last:true})}
 function rdEndReached(){const b=rdBook();$('rdEnd').hidden=false;$('rdEndDone').hidden=!canEdit||!b||b.status==='read';
  // the next book in the series, ready to open when you have its file
@@ -515,9 +575,11 @@ function rdEndReached(){const b=rdBook();$('rdEnd').hidden=false;$('rdEndDone').
 // comics without their own contents list open on the page pictures
 const rdTocTab=()=>RD.doc&&RD.doc.kind==='pics'&&RD.doc.fmt==='cbz'?'pages':'toc';
 // where the place in the chapter is, as a character offset (for search, highlights, read aloud)
-function rdRangeAt(off,len=0){const w=document.createTreeWalker(RD.flow,NodeFilter.SHOW_TEXT);let n,acc=0,r=document.createRange(),started=false;
- while((n=w.nextNode())){const L=n.nodeValue.length;if(!started&&acc+L>=off){r.setStart(n,Math.max(0,off-acc));started=true;if(!len){r.collapse(true);return r}}
+function rdRangeAt(off,len=0){const w=document.createTreeWalker(RD.flow,NodeFilter.SHOW_TEXT);let n,last=null,acc=0,r=document.createRange(),started=false;
+ while((n=w.nextNode())){const L=n.nodeValue.length;last=n;if(!started&&acc+L>off){r.setStart(n,Math.max(0,off-acc));started=true;if(!len){r.collapse(true);return r}}
   if(started&&acc+L>=off+len){r.setEnd(n,Math.max(0,off+len-acc));return r}acc+=L}
+ // (the very end of the chapter)
+ if(!started&&last&&off<=acc){r.setStart(last,last.nodeValue.length);r.collapse(true);return r}
  return started?r:null}
 function rdPageOfRect(rect){const fr=RD.flow.getBoundingClientRect();const col=Math.floor((rect.left-fr.left+2)/(RD.cw+RD.gap));return RD.dbl?Math.floor(col/2):col}
 function rdGoOffset(off){const r=rdRangeAt(off);if(!r){rdGo(0,true);return}
@@ -598,7 +660,8 @@ async function rdSavePos(final){
  const moved=key!==RD.lastSaved;if(!moved&&!final)return;RD.lastSaved=key;
  let nb=clean({...b,...(moved?{pos:{...pos,dev:RD_DEV}}:{}),...(RD.sess?{sessions:RD.sess}:{})});
  const ov=pos.p;
- if(b.status!=='read'&&ov>pct(b)+.05&&ov<100){const md=b.mode==='time'?(b.mins?'time':'percent'):b.mode==='percent'||!b.pages?'percent':'pages';nb=withProgress(clean({...nb,mode:md}),md==='percent'?Math.round(ov):md==='time'?Math.round(ov/100*b.mins):Math.round(ov/100*b.pages),b)}
+ // (a look at a linked page, such as a note at the back, isn't reading that far)
+ if(!RD.peek&&b.status!=='read'&&ov>pct(b)+.05&&ov<100){const md=b.mode==='time'?(b.mins?'time':'percent'):b.mode==='percent'||!b.pages?'percent':'pages';nb=withProgress(clean({...nb,mode:md}),md==='percent'?Math.round(ov):md==='time'?Math.round(ov/100*b.mins):Math.round(ov/100*b.pages),b)}
  try{await put(RD.id,nb)}catch(e){}
 }
 
@@ -608,7 +671,26 @@ const RD_DEV=(()=>{try{let d=localStorage.getItem(LS+'-dev');if(!d){d=newId().sl
 function rdRemotePos(){const b=rdBook();if(!RD.open||!b||!b.pos||!RD.doc)return;const p=b.pos;
  if(!p.dev||p.dev===RD_DEV||RD.offerKey===p.dev+':'+p.p)return;
  if(p.p<=rdOverall()*100+.5)return;RD.offerKey=p.dev+':'+p.p;
- const id=RD.id;toastAct(`You’ve read further on another device (${Math.round(p.p)}%).`,'Go there',()=>{if(RD.open&&RD.id===id)rdLoadChapter(Math.min(p.s,RD.doc.spine.length-1),{f:p.f})})}
+ const id=RD.id;toastAct(`You’ve read further on another device (${Math.round(p.p)}%).`,'Go there',()=>{if(RD.open&&RD.id===id)rdJump(()=>rdLoadChapter(Math.min(p.s,RD.doc.spine.length-1),{f:p.f}))})}
+
+// ---- jumps, and the way back ----
+// a link, a chapter, a search result or the slider takes you away from your page: Back (or Backspace) returns to it.
+// Looking through several places in a row still goes back to the page you were reading.
+function rdPlace(){return RD.cv?{pg:RD.cv.i}:{s:RD.s,f:RD.f,off:RD.scroll?null:rdPageStartOffset()}}
+const rdPlaceKey=()=>RD.cv?'p'+RD.cv.i:RD.s+':'+(RD.scroll?Math.round(RD.f*1e4):RD.page);
+async function rdJump(go,link){
+ if(!RD.doc)return;const doc=RD.doc,was=rdPlaceKey(),stay=!link&&RD.trail.length&&RD.landed!=null&&(!RD.cv||RD.landed===RD.cv.i);
+ const from=stay?null:rdPlace();RD.peek=!!link;await go();if(RD.doc!==doc||!RD.open)return;
+ if(from&&rdPlaceKey()!==was){RD.trail.push(from);if(RD.trail.length>30)RD.trail.shift()}
+ RD.landed=RD.cv?RD.cv.i:0;RD.turns=0;rdBackDraw();if(RD.full&&RD.trail.length)rdShowChrome(true)}
+function rdBackDraw(){$('rdBack').hidden=!RD.trail.length}
+// reading on from where a jump landed: after a while there's nothing to go back to
+function rdMoved(){RD.landed=null;RD.peek=false;if(RD.trail.length&&++RD.turns>=20){RD.trail=[];rdBackDraw()}}
+async function rdBack(){const p=RD.trail.pop();if(!p||!RD.doc)return;RD.peek=false;RD.landed=null;RD.turns=0;
+ if(document.activeElement===$('rdBack')&&!RD.trail.length)$('rdStage').focus();rdBackDraw();
+ if(p.pg!=null){if(RD.cv)cvGo(p.pg);return}
+ const off=RD.scroll?null:p.off;
+ if(p.s!==RD.s)await rdLoadChapter(p.s,{f:p.f,off});else if(off!=null)rdGoOffset(off);else rdGo(Math.round(p.f*RD.pages),true,p.f)}
 
 // ---- contents, bookmarks, highlights, search ----
 function rdOpenPanel(name){RD.panel=RD.panel===name?'':name;$('rdPanel').hidden=!RD.panel;
@@ -638,37 +720,52 @@ function rdRenderPanel(){
  }
 }
 let rdFindToken=0;
+// text as search compares it: capitals, accents (é = e), curly quotes, dashes and line breaks make no difference.
+// at/end say where each letter came from, so a match can be shown in the text as printed.
+const FOLD_CH={'‘':"'",'’':"'",'‚':"'",'‛':"'",'ʼ':"'",'′':"'",'“':'"','”':'"','„':'"','‟':'"','″':'"','«':'"','»':'"','‐':'-','‑':'-','‒':'-','–':'-','—':'-','―':'-','−':'-','…':'...','ё':'е','Ё':'е'};
+function rdFoldMap(src){let t='';const at=[],end=[];let i=0;
+ for(const ch of String(src||'')){const a=i;i+=ch.length;let o;
+  if(ch>='a'&&ch<='z')o=ch;
+  else if(/\s/.test(ch)){if(t.endsWith(' ')){end[end.length-1]=i;continue}o=' '}
+  else if(ch<'\x80')o=ch.toLowerCase();
+  else if(/[\u00ad\u200b-\u200d\u2060\ufeff\u0300-\u036f]/.test(ch)){if(end.length&&ch>='\u0300'&&ch<='\u036f')end[end.length-1]=i;continue}
+  else o=FOLD_CH[ch]||(/[\p{Script=Latin}\p{Script=Greek}]/u.test(ch)?ch.normalize('NFKD').replace(/\p{M}/gu,''):ch).toLowerCase();
+  for(let k=0;k<o.length;k++){at.push(a);end.push(i)}t+=o}
+ return {t,at,end}}
 async function rdSearch(q){q=q.trim();const out=$('rdFindRes');if(q.length<2){out.innerHTML='<p class="hint">Type at least two letters.</p>';return}
- const tok=++rdFindToken;out.innerHTML='<p class="hint">Searching…</p>';const res=[];const ql=q.toLowerCase();
+ const tok=++rdFindToken;out.innerHTML='<p class="hint">Searching…</p>';const res=[];const ql=rdFoldMap(q).t.trim();if(ql.length<2){out.innerHTML='<p class="hint">Type at least two letters.</p>';return}
+ const hits=(t,at)=>{const m=rdFoldMap(t);for(let k=m.t.indexOf(ql);k>=0&&res.length<300;k=m.t.indexOf(ql,k+ql.length)){const o=m.at[k],z=m.end[k+ql.length-1];
+  res.push({...at,o,l:z-o,pre:t.slice(Math.max(0,o-50),o),hit:t.slice(o,z),post:t.slice(z,z+70)})}};
  // a PDF: the words of each page, the same text that lies over its picture
  if(RD.cv&&RD.doc.pageText){const n=RD.doc.pageCount;
-  for(let i=0;i<n&&res.length<300;i++){let t='';try{t=await RD.doc.pageText(i)}catch(e){}if(tok!==rdFindToken)return;const tl=t.toLowerCase();let k=tl.indexOf(ql);
-   while(k>=0&&res.length<300){res.push({pg:i,o:k,pre:t.slice(Math.max(0,k-50),k),hit:t.slice(k,k+q.length),post:t.slice(k+q.length,k+q.length+70)});k=tl.indexOf(ql,k+q.length)}
+  for(let i=0;i<n&&res.length<300;i++){let t='';try{t=await RD.doc.pageText(i)}catch(e){}if(tok!==rdFindToken)return;hits(t,{pg:i});
    if(i%25===24)out.innerHTML=`<p class="hint">${esc(I18N.t('Searching…'))} ${i+1} / ${n}</p>`}}
  else for(let s=0;s<RD.doc.spine.length&&res.length<300;s++){
   // search the text exactly as the reader shows it, so the hits line up
-  const ch=await RD.doc.chapter(s);const t=ch.html.textContent,tl=t.toLowerCase();let i=tl.indexOf(ql);
-  while(i>=0&&res.length<300){res.push({s,o:i,pre:t.slice(Math.max(0,i-50),i),hit:t.slice(i,i+q.length),post:t.slice(i+q.length,i+q.length+70)});i=tl.indexOf(ql,i+q.length)}
+  const ch=await RD.doc.chapter(s);hits(ch.html.textContent,{s});
   if(tok!==rdFindToken)return}
  out.innerHTML=res.length?`<p class="hint">${res.length>=300?'300+':res.length} result${res.length===1?'':'s'}</p><ul class="rdlist">${res.map((r,k)=>`<li><button type="button" class="rdjump" data-find="${k}"><small>${r.pg!=null?esc(I18N.t(`Page ${r.pg+1}`)):esc((RD.doc.toc.filter(t=>t.s<=r.s).pop()||{label:''}).label)}</small><span>…${esc(r.pre.replace(/\s+/g,' '))}<mark>${esc(r.hit)}</mark>${esc(r.post.replace(/\s+/g,' '))}…</span></button></li>`).join('')}</ul>`:'<p class="hint">No matches.</p>';
- RD.found=res;RD.findLen=q.length;
+ RD.found=res;
 }
 $('rdPanelBody').addEventListener('click',async e=>{
  const ex=e.target.closest('[data-exp]');if(ex){rdExport(ex.dataset.exp==='md');return}
- const pg=e.target.closest('[data-pg]');if(pg&&RD.cv){cvGo(+pg.dataset.pg);if(innerWidth<700)rdOpenPanel('');return}
- const t=e.target.closest('[data-toc]');if(t){const x=RD.doc.toc[+t.dataset.toc];await rdLoadChapter(x.s,{frag:x.frag});if(innerWidth<700)rdOpenPanel('');return}
+ const pg=e.target.closest('[data-pg]');if(pg&&RD.cv){rdJump(()=>cvGo(+pg.dataset.pg));if(innerWidth<700)rdOpenPanel('');return}
+ const t=e.target.closest('[data-toc]');if(t){const x=RD.doc.toc[+t.dataset.toc];await rdJump(()=>rdLoadChapter(x.s,{frag:x.frag}));if(innerWidth<700)rdOpenPanel('');return}
  const bmd=e.target.closest('[data-bmdel]');if(bmd){const b=rdBook();await put(RD.id,clean({...b,bm:(b.bm||[]).filter(m=>m.id!==bmd.dataset.bmdel)}));rdRenderPanel();rdUpdateChrome();return}
- const bm=e.target.closest('[data-bm]');if(bm){const m=(rdBook().bm||[]).find(x=>x.id===bm.dataset.bm);if(m)await rdLoadChapter(m.s,{f:m.f});return}
- const hl=e.target.closest('[data-hl]');if(hl){const h=(rdBook().hl||[]).find(x=>x.id===hl.dataset.hl);if(h){if(h.pg!=null&&RD.cv){cvGoFlash(h.pg,h.o,h.l);return}await rdLoadChapter(h.s,{off:h.o});rdFlash(h.o,h.l)}return}
- const fd=e.target.closest('[data-find]');if(fd){const r=RD.found[+fd.dataset.find];if(r.pg!=null){if(RD.cv)cvGoFlash(r.pg,r.o,RD.findLen);if(innerWidth<700)rdOpenPanel('');return}await rdLoadChapter(r.s,{off:r.o});rdFlash(r.o,RD.findLen);return}
+ const bm=e.target.closest('[data-bm]');if(bm){const m=(rdBook().bm||[]).find(x=>x.id===bm.dataset.bm);if(m)await rdJump(()=>rdLoadChapter(m.s,{f:m.f}));return}
+ const hl=e.target.closest('[data-hl]');if(hl){const h=(rdBook().hl||[]).find(x=>x.id===hl.dataset.hl);if(h){if(h.pg!=null&&RD.cv){rdJump(()=>{cvGoFlash(h.pg,h.o,h.l)});return}await rdJump(async()=>{await rdLoadChapter(h.s,{off:h.o});const o=rdHlAt(h);if(o>=0&&o!==h.o)rdGoOffset(o);rdFlash(o<0?h.o:o,h.l)})}return}
+ const fd=e.target.closest('[data-find]');if(fd){const r=RD.found[+fd.dataset.find];if(r.pg!=null){if(RD.cv)rdJump(()=>{cvGoFlash(r.pg,r.o,r.l)});if(innerWidth<700)rdOpenPanel('');return}await rdJump(async()=>{await rdLoadChapter(r.s,{off:r.o});rdFlash(r.o,r.l)});return}
 });
 $('rdPanelTabs').addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t&&t.dataset.tab!==RD.panel){RD.panel='';delete $('rdPanelBody').dataset.scrolled;$('rdPanelBody').innerHTML='';rdOpenPanel(t.dataset.tab)}});
-function rdFlash(o,l){const r=rdRangeAt(o,l);if(!r)return;try{const m=document.createElement('mark');m.className='find';r.surroundContents(m);setTimeout(()=>{if(m.parentNode){m.replaceWith(...m.childNodes)}},2200)}catch(e){}}
+function rdFlash(o,l){if(!RD.flow)return;const ms=[];rdWrap(o,l,m=>{m.className='find';ms.push(m)});setTimeout(()=>{for(const m of ms)if(m.parentNode)m.replaceWith(...m.childNodes)},2200)}
 
 // highlights: kept as character offsets in the chapter, re-drawn whenever the chapter opens
+// where a highlight's words are now: where they were saved, else the nearest place with the same words
+function rdHlAt(h){if(RD.chText.substr(h.o,Math.min(h.l,40))===h.q.slice(0,40))return h.o;
+ const q=h.q.slice(0,200);let best=-1;for(let k=RD.chText.indexOf(q);k>=0;k=RD.chText.indexOf(q,k+1)){if(best<0||Math.abs(k-h.o)<Math.abs(best-h.o))best=k;if(k>h.o)break}return best}
 function rdPaintHighlights(){if(RD.cv){cvPaintAll();return}const b=rdBook();if(!b||!RD.flow)return;
  for(const h of (b.hl||[]).filter(h=>h.s===RD.s)){
-  let o=h.o;if(RD.chText.substr(o,Math.min(h.l,40))!==h.q.slice(0,40)){const k=RD.chText.indexOf(h.q.slice(0,Math.min(h.q.length,200)));if(k<0)continue;o=k}
+  const o=rdHlAt(h);if(o<0)continue;
   rdWrap(o,h.l,el=>{el.className='hl '+h.c+(h.n?' note':'');el.dataset.hl=h.id})}}
 function rdWrap(off,len,decorate,root=RD.flow){
  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n,acc=0;const parts=[];
@@ -702,6 +799,7 @@ function rdNoteBox(title,val,onSave,rect,extra=''){
 $('rdPop').addEventListener('click',async e=>{
  const t=e.target;
  if(t.closest('[data-cancelpop]')){rdHidePop();return}
+ if(t.closest('[data-notego]')){const go=RD.noteGo;rdHidePop();if(go)await go();return}
  const c=t.closest('[data-hlc]');if(c){await rdAddHl(c.dataset.hlc);rdHidePop();return}
  if(t.closest('[data-hlnote]')){const rect=RD.sel.rect;rdNoteBox('Note on this passage','',async n=>{await rdAddHl('y',n)},rect);return}
  if(t.closest('[data-thought]')){const s=RD.sel,rect=s.rect;rdNoteBox('Add a thought here','',async n=>{const b=rdBook();const ov=Math.round(rdOverall()*1000)/10;
@@ -722,18 +820,42 @@ $('rdPop').addEventListener('click',async e=>{
 // clicks inside the book: links, footnotes, highlights, page turns
 function rdHlPop(mk){const h=(rdBook().hl||[]).find(x=>x.id===mk.dataset.hl);if(!h)return;RD.hlOpen=h.id;
   rdPop(`${h.n?`<p class="rdpn">${esc(h.n)}</p>`:''}${canEdit?`<div class="rdsw">${Object.entries(HL_COLORS).map(([k,[n]])=>`<button type="button" class="sw ${k}${k===h.c?' on':''}" data-hlset="${k}" aria-label="${n}" title="${n}"></button>`).join('')}</div><button type="button" data-hledit>${h.n?'Edit note':'Add note'}</button><button type="button" data-hldel>Remove</button>`:''}`,mk.getBoundingClientRect())}
+// what a note says, its paragraphs apart
+const rdNoteText=el=>{const ps=[...el.querySelectorAll('p')].filter(p=>p.textContent.trim());
+ return (ps.length>1?ps:[el]).map(p=>p.textContent.replace(/\s+/g,' ').trim()).join('\n\n').replace(/\s*[↩↵⏎^]\ufe0e?$/,'')};
+// is this link the number a note starts with (which leads back to the text), rather than the mark in the text?
+function rdLeadsBack(a){const bl=a.closest('li,p,dd,td,div');if(!bl||/^[↩↵⏎^]/.test(a.textContent.trim()))return true;
+ const w=document.createTreeWalker(bl,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(n.nodeValue.trim())return a.contains(n);return true}
+// the note a link points to, or null when it's a link to somewhere to go
+function rdNoteAt(a,el,local){
+ const et=a.dataset.et||'',ref=/noteref/.test(et);
+ if(/backlink/.test(et)||!ref&&rdLeadsBack(a))return null;
+ let box=el.localName==='dt'?el.nextElementSibling:el.closest('aside,li')||el.closest('tr,dd,p')||el;if(!box)return null;
+ if(!box.textContent.trim())box=box.nextElementSibling;
+ if(!box||/^(h[1-6]|section|article)$/.test(box.localName)||box.querySelector('h1,h2,h3'))return null;
+ let t=rdNoteText(box);if(/^\W*\w{0,4}\W*$/.test(t)&&box.nextElementSibling)t=(t+' '+rdNoteText(box.nextElementSibling)).trim();
+ if(!t||t.length>3000)return null;
+ const num=a.textContent.replace(/[\s[\](){}.:]+/g,''),ids=[a.id,a.parentElement&&a.parentElement.id].filter(Boolean).map(i=>RD.path+'#'+i);
+ const sure=ref||/note/.test(et+(el.dataset.et||'')+(box.dataset.et||''))||box.localName==='aside'||a.closest('sup')||a.querySelector('sup')||
+  num&&t.replace(/^[[({\s]+/,'').startsWith(num)&&!/^[\p{L}\p{N}]/u.test(t.replace(/^[[({\s]+/,'').slice(num.length))||
+  [...box.querySelectorAll('a')].some(x=>ids.includes(x.dataset.link))||local&&num.length<=4&&t.length<1500;
+ return sure?{t,hid:!!el.closest('aside[data-et*=note]')}:null}
+// a link in the book: a note opens over the page, wherever in the book it's kept; anything else is gone to
+async function rdFollow(a){
+ const [p,frag]=a.dataset.link.split('#'),s=RD.doc.spine.indexOf(p);if(s<0)return;
+ const doc=RD.doc,tok=RD.loadTok,rect=a.getBoundingClientRect(),go=()=>rdJump(()=>rdLoadChapter(s,{frag}),true);
+ if(frag&&(/noteref/.test(a.dataset.et||'')||a.textContent.trim().length<=6||a.closest('sup')||s===RD.s)){
+  let root=RD.flow;if(s!==RD.s)try{root=(await doc.chapter(s)).html}catch(e){root=null}
+  if(RD.doc!==doc||RD.loadTok!==tok||!RD.open)return;
+  const el=root&&root.querySelector('#'+CSS.escape(frag)),note=el&&rdNoteAt(a,el,s===RD.s);
+  if(note){rdPop(`<div class="rdfn">${esc(note.t)}</div>${note.hid?'':'<button type="button" data-notego>Go to the note</button>'}`,rect);RD.noteGo=go;return}}
+ await go()}
 function rdClickInBook(e){
  const sel=rdGetSel();if(sel&&!sel.isCollapsed)return;
  const mk=e.target.closest&&e.target.closest('mark.hl');
  if(mk){e.stopPropagation();rdHlPop(mk);return}
  const a=e.target.closest&&e.target.closest('a');
- if(a){if(a.dataset.link){e.preventDefault();e.stopPropagation();const [p,frag]=a.dataset.link.split('#');
-   const s=RD.doc.spine.indexOf(p);
-   // footnotes open in a bubble instead of jumping away
-   const local=s===RD.s&&frag?RD.root.getElementById(frag):null;
-   if(local&&(/note/.test(a.dataset.et||'')||/note/.test(local.dataset.et||'')||/^(aside)$/i.test(local.localName)||(a.textContent.trim().length<=4&&local.textContent.length<1500))){
-    const box=local.closest('aside,li,p,div')||local;rdPop(`<div class="rdfn">${esc(box.textContent.trim().slice(0,1400))}</div>`,a.getBoundingClientRect());return}
-   if(s>=0)rdLoadChapter(s,{frag})}
+ if(a){if(a.dataset.link){e.preventDefault();e.stopPropagation();rdFollow(a)}
   return}
  // taps: left side back, right side forward, middle shows or hides the bars
  if(RD.scroll||RS.tap==='off'){rdShowChrome(!RD.chrome);return}
@@ -781,7 +903,7 @@ function rdSpeak(){
  if(RD.speaking){rdSpeakStop();return}
  if(!RD.doc||(RD.doc.kind==='pics'&&!cvHasText()))return;
  if(!('speechSynthesis' in window)||!rdVoices().length){toast('Read aloud needs a text-to-speech voice on this computer.');return}
- rdAutoStop();RD.speaking=true;$('rdSpeak').setAttribute('aria-pressed','true');
+ rdAutoStop();RD.peek=false;RD.speaking=true;$('rdSpeak').setAttribute('aria-pressed','true');
  // sleep timer: stop at the end of the paragraph once the time is up, or at the end of the chapter
  if(!RD.sleepStarted){RD.sleepStarted=true;RD.sleepAt=Number(RS.sleep)>0?Date.now()+Number(RS.sleep)*60000:0;
   if(RD.sleepAt)toast(`Reading aloud. The sleep timer stops it in ${Number(RS.sleep)} min.`);else if(RS.sleep==='ch')toast('Reading aloud until the end of this chapter.')}
@@ -945,9 +1067,9 @@ function rdGotoOptions(q){
  if(f.length>=2)RD.doc.toc.forEach((t,i)=>{if(out.length<9&&rdFold(t.label).includes(f))out.push({label:t.label,toc:i})});
  return out}
 async function rdGotoPick(o){rdHidePop();
- if(o.toc!=null){const x=RD.doc.toc[o.toc];await rdLoadChapter(x.s,{frag:x.frag});return}
- if(o.pg!=null){if(RD.cv)cvGo(o.pg);return}
- const [s,f]=rdFromOverall(Math.max(0,Math.min(.999,o.x)));if(s!==RD.s)await rdLoadChapter(s,{f});else rdGo(Math.round(f*RD.pages),true,f)}
+ if(o.toc!=null){const x=RD.doc.toc[o.toc];await rdJump(()=>rdLoadChapter(x.s,{frag:x.frag}));return}
+ if(o.pg!=null){if(RD.cv)await rdJump(()=>cvGo(o.pg));return}
+ const [s,f]=rdFromOverall(Math.max(0,Math.min(.999,o.x)));await rdJump(()=>s!==RD.s?rdLoadChapter(s,{f}):rdGo(Math.round(f*RD.pages),true,f))}
 function rdGoto(){if(!RD.doc)return;if(RD.full)rdShowChrome(true);const b=rdBook(),pics=RD.doc.kind==='pics',pages=pics?RD.doc.pageCount:(b&&b.pages)||0;
  rdPop(`<form class="rdgoto"><b>Go to</b><input type="text" autocomplete="off" aria-label="Go to" placeholder="${pages?'A page, a percentage or a chapter':'A percentage or a chapter'}"><ul class="rdgol" role="listbox"></ul></form>`,$('rdPct').getBoundingClientRect());
  const f=$('rdPop').querySelector('form'),inp=f.querySelector('input'),ul=f.querySelector('ul');let opts=[];
@@ -956,7 +1078,7 @@ function rdGoto(){if(!RD.doc)return;if(RD.full)rdShowChrome(true);const b=rdBook
  f.onsubmit=e=>{e.preventDefault();if(opts[0])rdGotoPick(opts[0])};setTimeout(()=>inp.focus(),20)}
 
 // ---- keyboard shortcuts ----
-const RD_KEYS=[['→ ← · Space','Next and previous page'],['] [','Next and previous chapter'],['Home End','Start and end of the chapter'],['G','Go to a page, percentage or chapter'],
+const RD_KEYS=[['→ ← · Space','Next and previous page'],['] [','Next and previous chapter'],['Home End','Start and end of the chapter'],['G','Go to a page, percentage or chapter'],['Backspace','Back to where you were, after a jump'],
  ['T','Contents'],['/','Search'],['N','Highlights and notes'],['M','Bookmarks'],['B','Bookmark this page'],['R','Read aloud'],['A','Auto-scroll'],['+ −','Text size, or zoom in comics'],['0','Whole page (comics)'],['V','Panel view (comics)'],['F','Full screen'],['?','These shortcuts'],['Esc','Close']];
 function rdKeysShow(){const d=$('rdKeys');d.hidden=false;
  d.querySelector('tbody').innerHTML=RD_KEYS.map(([k,t])=>`<tr><td>${k.split(' ').map(x=>x==='·'?' ':`<kbd>${esc(x)}</kbd>`).join(' ')}</td><td>${esc(t)}</td></tr>`).join('');
@@ -1007,10 +1129,11 @@ async function rdRelayout(keep=true){
  // a chapter still loading lays itself out at the end; laying out now would note where the half-loaded page is
  // and go back there after the load had gone to your place (it opened at the chapter's start)
  if(RD.busy){RD.relayLater=true;return}
- const tok=RD.loadTok,pend=RD.pendF,off=keep&&pend==null?rdPageStartOffset():0;
+ // laid out again before you've moved: still from the words you were at, so going back and forth between sizes doesn't creep
+ const tok=RD.loadTok,pend=RD.pendF,anc=RD.anchor,off=keep&&pend==null?(anc&&anc.tok===tok&&anc.key===rdPlaceKey()?anc.off:rdPageStartOffset()):0;
  RD.root.querySelector('style').textContent=rdCSS();await rdLayout();
  if(!RD.open||!RD.doc||RD.loadTok!==tok||RD.busy)return; // closed, or another chapter asked for, while laying out
- if(pend!=null)rdGo(Math.round(pend*RD.pages),true,pend);else if(keep)rdGoOffset(off);rdUpdateChrome()}
+ if(pend!=null)rdGo(Math.round(pend*RD.pages),true,pend);else if(keep){rdGoOffset(off);RD.anchor=RD.scroll?null:{tok,key:rdPlaceKey(),off}}rdUpdateChrome()}
 function rdSet(k,v,instant){RS[k]=v;rdSaveSettings();
  if(k==='theme'||k==='bright'){rdApplyTheme();if(k==='theme')rdRenderSettings();return}
  if(['rate','voice','words','sleep','wake','log','tap','auto'].includes(k)){if(k==='wake'){v?rdWake():rdWakeOff()}
@@ -1063,7 +1186,8 @@ $('rdFull').onclick=rdFullToggle;
 $('rdMark').onclick=async()=>{const b=rdBook();if(!b||!canEdit)return;const m=rdMarkHere();
  const bm=m?(b.bm||[]).filter(x=>x.id!==m.id):[...(b.bm||[]),{id:newId(),s:RD.s,f:RD.f,p:Math.round(rdOverall()*1000)/10,label:RD.cv?`Page ${RD.cv.i+1}`:rdPageText().slice(0,120),at:new Date().toISOString()}];
  await put(RD.id,clean({...b,bm}));rdUpdateChrome();toast(m?'Bookmark removed.':'Page bookmarked.')};
-$('rdSlider').addEventListener('change',async e=>{const [s,f]=rdFromOverall(Number(e.target.value)/1000);if(s!==RD.s)await rdLoadChapter(s,{f});else rdGo(Math.round(f*RD.pages),true,f)});
+$('rdSlider').addEventListener('change',async e=>{const [s,f]=rdFromOverall(Number(e.target.value)/1000);await rdJump(()=>s!==RD.s?rdLoadChapter(s,{f}):rdGo(Math.round(f*RD.pages),true,f))});
+$('rdBack').onclick=()=>rdBack();
 $('rdSlider').addEventListener('input',e=>{$('rdPct').textContent=Math.round(Number(e.target.value)/10)+'%';
  // comics and PDFs: a look at the page you'd land on
  if(RD.cv&&RD.doc&&RD.doc.thumb){const v=Number(e.target.value)/1000,[s,f]=rdFromOverall(v),i=Math.max(0,Math.min(RD.doc.pageCount-1,s*PIC_GROUP+Math.round(f*(RD.doc.sizes[s]||1))));
@@ -1084,11 +1208,27 @@ rdEl().addEventListener('pointerleave',()=>{rdMouseY=-1});
 document.querySelectorAll('#reader .rdbar').forEach(b=>['pointerdown','input','focusin'].forEach(t=>b.addEventListener(t,()=>{if(RD.full)rdShowChrome(true)})));
 // swipes
 let rdTouch=null;
-$('rdStage').addEventListener('touchstart',e=>{if(e.touches.length===1)rdTouch={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}},{passive:true});
-$('rdStage').addEventListener('touchend',e=>{if(!rdTouch||RD.scroll||RD.cv)return;const t=e.changedTouches[0],dx=t.clientX-rdTouch.x,dy=t.clientY-rdTouch.y;
+// a wide table or equation under the finger or the wheel, which moves sideways itself
+const rdWideAt=e=>(e.composedPath?e.composedPath():[]).find(x=>x.classList&&x.classList.contains('wide'))||null;
+const rdAtTop=()=>RD.view.scrollTop<=2,rdAtBottom=()=>RD.view.scrollTop+RD.view.clientHeight>=RD.view.scrollHeight-4;
+$('rdStage').addEventListener('touchstart',e=>{if(e.touches.length===1)rdTouch={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),wide:rdWideAt(e),top:RD.scroll&&RD.flow&&rdAtTop(),bot:RD.scroll&&RD.flow&&rdAtBottom()};else rdTouch=null},{passive:true});
+$('rdStage').addEventListener('touchend',e=>{if(!rdTouch||RD.cv)return;const t=e.changedTouches[0],dx=t.clientX-rdTouch.x,dy=t.clientY-rdTouch.y;
+ // scroll layout: pulling on past the end (or the start) goes to the next chapter (or the one before)
+ if(RD.scroll){const w=rdTouch,sel=rdGetSel();rdTouch=null;if(w.wide||RD.busy||Math.abs(dy)<80||Math.abs(dy)<Math.abs(dx)*1.5||sel&&!sel.isCollapsed)return;
+  if(dy<0&&w.bot)rdNext();else if(dy>0&&w.top)rdPrev();else rdMoved();return}
+ if(rdTouch.wide){rdTouch=null;return}
  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-rdTouch.t<700){dx<0?rdNext():rdPrev();e.preventDefault()}rdTouch=null});
 let rdWheelAt=0;
-$('rdStage').addEventListener('wheel',e=>{if(RD.scroll||!RD.open||RD.cv)return;const d=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX;if(Math.abs(d)<8)return;e.preventDefault();
+// scroll layout: rolling on at the end of a chapter goes to the next one, at its start to the one before. It takes a new
+// roll of the wheel (or a long push), so a fast scroll stops at the end instead of flying past it.
+const rdRoll={at:0,dn:false,sum:0,edge:false,used:false};
+function rdWheelEdge(e,d){if(e.ctrlKey||!RD.flow||!d)return;const w=rdRoll,now=performance.now(),dn=d>0,edge=dn?rdAtBottom():rdAtTop();
+ if(now-w.at>180||w.dn!==dn)Object.assign(w,{sum:0,edge,used:false});w.at=now;w.dn=dn;
+ if(!edge){RD.landed=null;RD.peek=false;return}
+ if(w.used||RD.busy)return;w.sum+=Math.abs(d);if(w.edge||w.sum>1500){w.used=true;dn?rdNext():rdPrev()}}
+$('rdStage').addEventListener('wheel',e=>{if(!RD.open||RD.cv)return;const side=Math.abs(e.deltaX)>=Math.abs(e.deltaY)||e.shiftKey,d=side?e.deltaX||e.deltaY:e.deltaY,wide=rdWideAt(e);
+ if(wide&&(side||(d>0?wide.scrollTop+wide.clientHeight<wide.scrollHeight-1:wide.scrollTop>0)))return;
+ if(RD.scroll){if(!side)rdWheelEdge(e,d);return}if(Math.abs(d)<8)return;e.preventDefault();
  const now=Date.now();if(now-rdWheelAt<380)return;rdWheelAt=now;d>0?rdNext():rdPrev()},{passive:false});
 document.addEventListener('keydown',e=>{
  if(!RD.open)return;const typing=e.target.closest&&e.target.closest('input,textarea,select');
@@ -1097,12 +1237,15 @@ document.addEventListener('keydown',e=>{
  if(typing||e.ctrlKey||e.metaKey||e.altKey)return;
  if(!$('rdKeys').hidden){if(e.key==='?'){e.preventDefault();rdKeysHide()}return}
  const pics=RD.doc&&RD.doc.kind==='pics';
+ // a wide table or equation that has the focus moves sideways with the arrow keys
+ if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&RD.root&&RD.root.activeElement&&RD.root.activeElement.classList.contains('wide'))return;
  // manga: the arrow keys follow the pages, so ← goes forward
  const key=RD.cv&&cvRTL()&&(e.key==='ArrowLeft'||e.key==='ArrowRight')?(e.key==='ArrowLeft'?'ArrowRight':'ArrowLeft'):e.key;
  if(['ArrowRight','PageDown',' '].includes(key)&&!(key===' '&&e.shiftKey)){e.preventDefault();rdNext()}
  else if(['ArrowLeft','PageUp'].includes(key)||(key===' '&&e.shiftKey)){e.preventDefault();rdPrev()}
  else if(RD.cv&&(e.key==='+'||e.key==='=')){e.preventDefault();cvZoomBy(1.25)}else if(RD.cv&&e.key==='-'){e.preventDefault();cvZoomBy(.8)}else if(RD.cv&&e.key==='0'){cvResetZoom()}
- else if(e.key==='Home'){e.preventDefault();rdGo(0)}else if(e.key==='End'){e.preventDefault();rdGo(RD.pages-1)}
+ else if(e.key==='Backspace'){e.preventDefault();rdBack()}
+ else if(e.key==='Home'){e.preventDefault();rdGo(0)}else if(e.key==='End'){e.preventDefault();rdGoEnd()}
  else if(e.key==='+'||e.key==='='){rdSet('size',Math.min(36,RS.size+1),true)}else if(e.key==='-'){rdSet('size',Math.max(12,RS.size-1),true)}
  else if(e.key==='b'||e.key==='B')$('rdMark').click();else if(e.key==='t'||e.key==='T')rdOpenPanel(rdTocTab());else if(e.key==='/'&&!pics){e.preventDefault();rdOpenPanel('search')}
  else if(e.key==='f'||e.key==='F')$('rdFull').click();

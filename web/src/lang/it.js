@@ -837,7 +837,15 @@ strings:{
 // ── 2.7.0, what's new
 "Discover is now one page built from your own library: the next book in your series, new books by your authors, and more by the ones you love.":"Scopri ora è una sola pagina creata dalla tua libreria: il prossimo libro delle tue serie, i libri nuovi dei tuoi autori e altro di quelli che ami.",
 "Each suggestion says why it’s there, and “Not for me” hides it.":"Ogni suggerimento dice perché è lì, e “Non fa per me” lo nasconde.",
-"The Popular lists and the New releases page are gone. The authors you follow stay followed.":"Le liste Popolari e la pagina Novità non ci sono più. Continui a seguire i tuoi autori."
+"The Popular lists and the New releases page are gone. The authors you follow stay followed.":"Le liste Popolari e la pagina Novità non ci sono più. Continui a seguire i tuoi autori.",
+// ── 2.8.0
+"Back to where you were":"Torna dove eri",
+"Back to where you were (Backspace)":"Torna dove eri (Backspace)",
+"Back to where you were, after a jump":"Torna dove eri, dopo un salto",
+"Go to the note":"Vai alla nota",
+"The reader has a way back: after a link, a search result, a chapter or the slider, press Back (or Backspace) to return to your page.":"Il lettore ha una via del ritorno: dopo un link, un risultato di ricerca, un capitolo o il cursore, premi Indietro (o Backspace) per tornare alla tua pagina.",
+"Notes open over the page, even when the book keeps them all at the back.":"Le note si aprono sopra la pagina, anche quando il libro le tiene tutte in fondo.",
+"Equations, drawings and wide tables show properly, search ignores accents and curly quotes, and the scroll layout moves smoothly between chapters.":"Equazioni, disegni e tabelle larghe si vedono bene, la ricerca ignora accenti e virgolette curve, e il layout a scorrimento passa in modo fluido da un capitolo all’altro."
 },
 patterns:{
 "{n}nd read":"{}ª lettura","{n}rd read":"{}ª lettura","{n}th read":"{}ª lettura","{n}st read":"{}ª lettura","right on pace · {n} to go":"in pari col ritmo · ne mancano {}","{n} short":"ne mancano {}","Reading goal for {n}:":"Obiettivo di lettura per il {}:","Books to read in {n}":"Libri da leggere nel {}",

@@ -835,7 +835,15 @@ strings:{
 // ── 2.7.0, what's new
 "Discover is now one page built from your own library: the next book in your series, new books by your authors, and more by the ones you love.":"Descubrir es ahora una sola página hecha con tu biblioteca: el siguiente libro de tus series, libros nuevos de tus autores y más de los que te encantan.",
 "Each suggestion says why it’s there, and “Not for me” hides it.":"Cada sugerencia dice por qué está ahí, y «No es para mí» la oculta.",
-"The Popular lists and the New releases page are gone. The authors you follow stay followed.":"Las listas de Populares y la página Novedades ya no están. Sigues siguiendo a tus autores."
+"The Popular lists and the New releases page are gone. The authors you follow stay followed.":"Las listas de Populares y la página Novedades ya no están. Sigues siguiendo a tus autores.",
+// ── 2.8.0
+"Back to where you were":"Volver a donde estabas",
+"Back to where you were (Backspace)":"Volver a donde estabas (Retroceso)",
+"Back to where you were, after a jump":"Volver a donde estabas, después de un salto",
+"Go to the note":"Ir a la nota",
+"The reader has a way back: after a link, a search result, a chapter or the slider, press Back (or Backspace) to return to your page.":"El lector tiene camino de vuelta: después de un enlace, un resultado de búsqueda, un capítulo o la barra, pulsa Atrás (o Retroceso) para volver a tu página.",
+"Notes open over the page, even when the book keeps them all at the back.":"Las notas se abren sobre la página, aunque el libro las guarde todas al final.",
+"Equations, drawings and wide tables show properly, search ignores accents and curly quotes, and the scroll layout moves smoothly between chapters.":"Las ecuaciones, los dibujos y las tablas anchas se ven bien, la búsqueda no distingue acentos ni comillas curvas, y el modo de desplazamiento pasa con suavidad de un capítulo a otro."
 },
 patterns:{
 "{n}nd read":"{}.ª lectura","{n}rd read":"{}.ª lectura","{n}th read":"{}.ª lectura","{n}st read":"{}.ª lectura","right on pace · {n} to go":"justo a tiempo · faltan {}","{n} short":"faltaron {}","Reading goal for {n}:":"Objetivo de lectura para {}:","Books to read in {n}":"Libros para leer en {}",

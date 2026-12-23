@@ -837,7 +837,15 @@ strings:{
 // ── 2.7.0, what's new
 "Discover is now one page built from your own library: the next book in your series, new books by your authors, and more by the ones you love.":"Ontdekken is nu één pagina uit je eigen bibliotheek: het volgende boek in je series, nieuwe boeken van jouw auteurs en meer van je favorieten.",
 "Each suggestion says why it’s there, and “Not for me” hides it.":"Elke suggestie zegt waarom die er staat, en “Niets voor mij” verbergt hem.",
-"The Popular lists and the New releases page are gone. The authors you follow stay followed.":"De lijsten onder Populair en de pagina Nieuw verschenen zijn weg. De auteurs die je volgt, blijf je volgen."
+"The Popular lists and the New releases page are gone. The authors you follow stay followed.":"De lijsten onder Populair en de pagina Nieuw verschenen zijn weg. De auteurs die je volgt, blijf je volgen.",
+// ── 2.8.0
+"Back to where you were":"Terug naar waar je was",
+"Back to where you were (Backspace)":"Terug naar waar je was (Backspace)",
+"Back to where you were, after a jump":"Terug naar waar je was, na een sprong",
+"Go to the note":"Naar de noot",
+"The reader has a way back: after a link, a search result, a chapter or the slider, press Back (or Backspace) to return to your page.":"De lezer heeft een weg terug: na een link, een zoekresultaat, een hoofdstuk of de schuifbalk brengt Terug (of Backspace) je weer naar je pagina.",
+"Notes open over the page, even when the book keeps them all at the back.":"Noten openen boven op de pagina, ook als het boek ze allemaal achterin zet.",
+"Equations, drawings and wide tables show properly, search ignores accents and curly quotes, and the scroll layout moves smoothly between chapters.":"Formules, tekeningen en brede tabellen worden goed getoond, zoeken let niet op accenten en gekrulde aanhalingstekens, en de scrollweergave gaat soepel van hoofdstuk naar hoofdstuk."
 },
 patterns:{
 "{n}nd read":"{}e leesbeurt","{n}rd read":"{}e leesbeurt","{n}th read":"{}e leesbeurt","{n}st read":"{}e leesbeurt","right on pace · {n} to go":"precies op schema · nog {}","{n} short":"{} te weinig","Reading goal for {n}:":"Leesdoel voor {}:","Books to read in {n}":"Te lezen boeken in {}",

@@ -842,7 +842,15 @@ strings:{
 // ── 2.7.0, what's new
 "Discover is now one page built from your own library: the next book in your series, new books by your authors, and more by the ones you love.":"Entdecken ist jetzt eine Seite aus deiner eigenen Bibliothek: das nächste Buch deiner Reihen, neue Bücher deiner Autoren und mehr von denen, die du liebst.",
 "Each suggestion says why it’s there, and “Not for me” hides it.":"Jeder Vorschlag sagt, warum er da ist, und „Nichts für mich“ blendet ihn aus.",
-"The Popular lists and the New releases page are gone. The authors you follow stay followed.":"Die Listen unter Beliebt und die Seite Neuerscheinungen gibt es nicht mehr. Autoren, denen du folgst, bleiben gemerkt."
+"The Popular lists and the New releases page are gone. The authors you follow stay followed.":"Die Listen unter Beliebt und die Seite Neuerscheinungen gibt es nicht mehr. Autoren, denen du folgst, bleiben gemerkt.",
+// ── 2.8.0
+"Back to where you were":"Zurück zu deiner Stelle",
+"Back to where you were (Backspace)":"Zurück zu deiner Stelle (Rücktaste)",
+"Back to where you were, after a jump":"Zurück zu deiner Stelle, nach einem Sprung",
+"Go to the note":"Zur Anmerkung",
+"The reader has a way back: after a link, a search result, a chapter or the slider, press Back (or Backspace) to return to your page.":"Im Lesemodus gibt es einen Weg zurück: Nach einem Link, einem Suchtreffer, einem Kapitel oder dem Schieberegler bringt dich Zurück (oder die Rücktaste) wieder auf deine Seite.",
+"Notes open over the page, even when the book keeps them all at the back.":"Anmerkungen öffnen sich über der Seite, auch wenn das Buch sie alle am Ende sammelt.",
+"Equations, drawings and wide tables show properly, search ignores accents and curly quotes, and the scroll layout moves smoothly between chapters.":"Formeln, Zeichnungen und breite Tabellen werden richtig angezeigt, die Suche ignoriert Akzente und typografische Anführungszeichen, und das Scroll-Layout wechselt fließend zwischen Kapiteln."
 },
 patterns:{
 "{n}nd read":"{}. Lektüre","{n}rd read":"{}. Lektüre","{n}th read":"{}. Lektüre","{n}st read":"{}. Lektüre","right on pace · {n} to go":"genau im Plan · noch {}","{n} short":"{} zu wenig","Reading goal for {n}:":"Leseziel für {}:","Books to read in {n}":"Bücher, die du {} lesen willst",

@@ -105,6 +105,17 @@
   </keywords>
 
   <releases>
+    <release version="2.8.0" date="2026-12-23">
+      <description>
+        <p>A better reader: a way back, notes in place, and nothing left out.</p>
+        <ul>
+          <li>Back returns to your page after a link, a search result, a chapter or the slider</li>
+          <li>Notes open over the page, even when they're kept at the back of the book</li>
+          <li>Equations, drawings and wide tables are shown, and search ignores accents and curly quotes</li>
+          <li>Fixed: the scroll layout went to the wrong place between chapters</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.7.0" date="2026-12-22">
       <description>
         <p>Discover, built from your own library.</p>

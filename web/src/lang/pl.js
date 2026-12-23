@@ -837,7 +837,15 @@ strings:{
 // ── 2.7.0, what's new
 "Discover is now one page built from your own library: the next book in your series, new books by your authors, and more by the ones you love.":"Odkrywaj to teraz jedna strona oparta na twojej bibliotece: następna książka w twoich seriach, nowości od twoich autorów i więcej od ulubionych.",
 "Each suggestion says why it’s there, and “Not for me” hides it.":"Każda propozycja mówi, skąd się wzięła, a „Nie dla mnie” ją ukrywa.",
-"The Popular lists and the New releases page are gone. The authors you follow stay followed.":"Nie ma już list popularnych książek ani strony Nowości. Nadal obserwujesz swoich autorów."
+"The Popular lists and the New releases page are gone. The authors you follow stay followed.":"Nie ma już list popularnych książek ani strony Nowości. Nadal obserwujesz swoich autorów.",
+// ── 2.8.0
+"Back to where you were":"Wróć tam, gdzie byłeś",
+"Back to where you were (Backspace)":"Wróć tam, gdzie byłeś (Backspace)",
+"Back to where you were, after a jump":"Powrót tam, gdzie byłeś, po przeskoku",
+"Go to the note":"Przejdź do przypisu",
+"The reader has a way back: after a link, a search result, a chapter or the slider, press Back (or Backspace) to return to your page.":"W czytniku można wrócić: po kliknięciu linku, wyniku wyszukiwania, rozdziału lub suwaka naciśnij Wstecz (albo Backspace), aby wrócić na swoją stronę.",
+"Notes open over the page, even when the book keeps them all at the back.":"Przypisy otwierają się nad stroną, nawet gdy książka trzyma je wszystkie na końcu.",
+"Equations, drawings and wide tables show properly, search ignores accents and curly quotes, and the scroll layout moves smoothly between chapters.":"Równania, rysunki i szerokie tabele wyświetlają się poprawnie, wyszukiwanie pomija akcenty i rodzaj cudzysłowów, a układ przewijany płynnie przechodzi między rozdziałami."
 },
 patterns:{
 "{n}nd read":"{}. czytanie","{n}rd read":"{}. czytanie","{n}th read":"{}. czytanie","{n}st read":"{}. czytanie","right on pace · {n} to go":"zgodnie z tempem · zostało {}","{n} short":"brakuje {}","Reading goal for {n}:":"Cel czytelniczy na {}:","Books to read in {n}":"Książki do przeczytania w {}",

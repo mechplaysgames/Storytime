@@ -48,7 +48,7 @@ Storytime should work with only a keyboard and with a screen reader. `python3 to
 
 ## The reader
 
-`python3 tools/check_reader.py` opens the demo with a test EPUB, comic and PDF it makes itself, and checks the reader: read aloud word by word and the sleep timer, word look-up, highlight export, Go to, auto-scroll, tap zones, keyboard shortcuts, reading time, and the contrast and names of the reader's own controls in every page colour. It runs on every push. Pass a folder to save screenshots: `python3 tools/check_reader.py /tmp/shots`.
+`python3 tools/check_reader.py` opens the demo with a test EPUB, comic and PDF it makes itself, and checks the reader: read aloud word by word and the sleep timer, word look-up, highlight export, Go to, auto-scroll, tap zones, keyboard shortcuts, reading time, and the contrast and names of the reader's own controls in every page colour. It runs on every push. Pass a folder to save screenshots: `python3 tools/check_reader.py /tmp/shots`. `tools/check_places.py`, which it runs at the end and which also runs alone, checks getting around: chapter ends, search, notes, equations and tables, and Back after a jump.
 
 ## Switching and phones
 

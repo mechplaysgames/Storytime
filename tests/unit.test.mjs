@@ -661,3 +661,21 @@ test('switching: the sentence around a place', () => {
   assert.equal(t.slice(...sw.swSentence(t, 15)), 'Two is next!');
   assert.equal(t.slice(...sw.swSentence(t, 3)), 'One is here.');
 });
+
+const fold = load(slice('const FOLD_CH=', 'async function rdSearch'), ['rdFoldMap']).rdFoldMap;
+
+test('search ignores capitals, accents, curly quotes and line breaks', () => {
+  assert.equal(fold('“Don’t”').t, '"don\'t"');
+  assert.equal(fold('Café — Zoë').t, 'cafe - zoe');
+  assert.equal(fold('last\n   ferry').t, 'last ferry');
+  assert.equal(fold('ﬁne co\u00adoperate').t, 'fine cooperate');
+  assert.equal(fold('ガ 각 й').t, 'ガ 각 й'); // not accents: other letters
+});
+
+test('a search match points at the text as printed', () => {
+  for (const [text, q, want] of [['It was a cafe\u0301, once', 'café', 'cafe\u0301'], ['the last\n  ferry left', 'last ferry', 'last\n  ferry'], ['wait… no', '...', '…']]) {
+    const m = fold(text), f = fold(q).t, k = m.t.indexOf(f);
+    assert.ok(k >= 0, q);
+    assert.equal(text.slice(m.at[k], m.end[k + f.length - 1]), want);
+  }
+});

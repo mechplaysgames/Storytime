@@ -94,7 +94,8 @@ In the desktop apps, EPUBs from download sites that stamp their name on every ch
 - **Every book tidied to one clean look** (on unless you turn it off): the reader never uses a publisher's fonts or spacing, but it reads their styles to see what things *are*, so a line that's only big bold text is drawn as a chapter title, centred, right-aligned, italic and small-caps lines stay that way, and scene breaks (`* * *`, a little picture, a classed or blank line) all become one ornament with no indent after it. Nothing is taken out of the text, so highlights and places stay put.
 - **Layout:** one page, two pages side by side, or continuous scroll, with paper, sepia, gray or night page colours and a brightness control.
 - **Full screen** (⛶ or F) shows only the page. Tap the middle, or move the mouse to the top or bottom edge, to bring the bars back for a moment.
-- **Navigation:** contents, full-text search, bookmarks, footnotes that open in place, and **Go to** (G) a page, percentage or chapter.
+- **Navigation:** contents, full-text search, bookmarks, footnotes and endnotes that open in place, and **Go to** (G) a page, percentage or chapter. **Back** (or Backspace) returns to your page after a jump. Search ignores accents and curly quotes.
+- **Equations, drawings and tables** are shown as the book has them; a table wider than the page moves sideways.
 - **Highlights** in four colours, with notes, and an export of them all as Markdown or text.
 - **Look up a word** by selecting it: offline in the desktop apps (an English dictionary of 126,000 words from Open English WordNet), and on Wiktionary for other languages.
 - **Read aloud**, using your computer's voices, with each word highlighted as it's spoken and a sleep timer.

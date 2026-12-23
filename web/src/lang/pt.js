@@ -842,7 +842,15 @@ strings:{
 // ── 2.7.0, what's new
 "Discover is now one page built from your own library: the next book in your series, new books by your authors, and more by the ones you love.":"Descobrir agora é uma página só, feita com a sua biblioteca: o próximo livro das suas séries, livros novos dos seus autores e mais dos que você adora.",
 "Each suggestion says why it’s there, and “Not for me” hides it.":"Cada sugestão diz por que está ali, e “Não é pra mim” a esconde.",
-"The Popular lists and the New releases page are gone. The authors you follow stay followed.":"As listas de Populares e a página Lançamentos saíram. Você continua seguindo seus autores."
+"The Popular lists and the New releases page are gone. The authors you follow stay followed.":"As listas de Populares e a página Lançamentos saíram. Você continua seguindo seus autores.",
+// ── 2.8.0
+"Back to where you were":"Voltar para onde você estava",
+"Back to where you were (Backspace)":"Voltar para onde você estava (Backspace)",
+"Back to where you were, after a jump":"Voltar para onde você estava, depois de um salto",
+"Go to the note":"Ir para a nota",
+"The reader has a way back: after a link, a search result, a chapter or the slider, press Back (or Backspace) to return to your page.":"O leitor tem um caminho de volta: depois de um link, um resultado de busca, um capítulo ou o controle deslizante, toque em Voltar (ou Backspace) para retornar à sua página.",
+"Notes open over the page, even when the book keeps them all at the back.":"As notas abrem sobre a página, mesmo quando o livro guarda todas no final.",
+"Equations, drawings and wide tables show properly, search ignores accents and curly quotes, and the scroll layout moves smoothly between chapters.":"Equações, desenhos e tabelas largas aparecem direito, a busca ignora acentos e aspas curvas, e o modo de rolagem passa suavemente de um capítulo a outro."
 },
 patterns:{
 "{n}nd read":"{}ª leitura","{n}rd read":"{}ª leitura","{n}th read":"{}ª leitura","{n}st read":"{}ª leitura","right on pace · {n} to go":"no ritmo certo · faltam {}","{n} short":"faltaram {}","Reading goal for {n}:":"Meta de leitura para {}:","Books to read in {n}":"Livros para ler em {}",

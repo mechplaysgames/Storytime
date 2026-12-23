@@ -838,7 +838,15 @@ strings:{
 // ── 2.7.0, what's new
 "Discover is now one page built from your own library: the next book in your series, new books by your authors, and more by the ones you love.":"«Обзор» теперь одна страница на основе вашей библиотеки: следующая книга в ваших сериях, новое у ваших авторов и ещё у любимых.",
 "Each suggestion says why it’s there, and “Not for me” hides it.":"У каждого совета указана причина, а «Не для меня» его скрывает.",
-"The Popular lists and the New releases page are gone. The authors you follow stay followed.":"Списков популярного и страницы «Новинки» больше нет. Подписки на авторов сохранились."
+"The Popular lists and the New releases page are gone. The authors you follow stay followed.":"Списков популярного и страницы «Новинки» больше нет. Подписки на авторов сохранились.",
+// ── 2.8.0
+"Back to where you were":"Вернуться туда, где вы были",
+"Back to where you were (Backspace)":"Вернуться туда, где вы были (Backspace)",
+"Back to where you were, after a jump":"Вернуться туда, где вы были, после перехода",
+"Go to the note":"Перейти к примечанию",
+"The reader has a way back: after a link, a search result, a chapter or the slider, press Back (or Backspace) to return to your page.":"В читалке можно вернуться назад: после ссылки, результата поиска, главы или ползунка нажмите «Назад» (или Backspace), чтобы вернуться на свою страницу.",
+"Notes open over the page, even when the book keeps them all at the back.":"Примечания открываются поверх страницы, даже если в книге они собраны в конце.",
+"Equations, drawings and wide tables show properly, search ignores accents and curly quotes, and the scroll layout moves smoothly between chapters.":"Формулы, рисунки и широкие таблицы показываются правильно, поиск не различает диакритические знаки и виды кавычек, а режим прокрутки плавно переходит от главы к главе."
 },
 patterns:{
 "{n}nd read":"{}-е прочтение","{n}rd read":"{}-е прочтение","{n}th read":"{}-е прочтение","{n}st read":"{}-е прочтение","right on pace · {n} to go":"точно по плану · осталось {}","{n} short":"не хватило {}","Reading goal for {n}:":"Цель по чтению на {}:","Books to read in {n}":"Сколько книг прочитать в {}",

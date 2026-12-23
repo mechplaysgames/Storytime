@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.8.0 (December 23, 2026)
+
+- **A way back in the reader.** After a link, a chapter, a search result, a bookmark, Go to or the slider, **↩ Back** (or Backspace) at the bottom returns to the page you were reading. Looking through several places in a row still goes back to where you started, and the button goes away once you've read on. In ebooks, comics and PDFs.
+- **Notes open in place wherever the book keeps them.** Many books put all their notes in a chapter at the back; those now open over the page like footnotes do, with **Go to the note** to see it there. Looking at the notes no longer counts as having read that far.
+- **Equations and drawings are shown.** Equations (MathML) and drawings made of shapes (SVG) used to be left out without a word. Highlights and places from before stay where they were.
+- **Wide tables can be moved sideways** with a finger, the wheel or the arrow keys, instead of being cut off at the edge of the page.
+- **Search finds words however they're typed:** `don't` finds “don’t”, `cafe` finds “café”, and a phrase is found when the book breaks its line in the middle. The same goes for PDFs.
+- **Scroll layout:** going back a chapter lands at its end, and End goes to the end; both went to the start. At the end of a chapter, roll the wheel again, pull on with a finger or press **Next chapter** to go on.
+- **Fixed: the page could slip back** when the window or text changed size, if it began with a new paragraph. A search result that's partly italic is now lit up too.
+
 ## 2.7.0 (December 22, 2026)
 
 - **Discover is one page, built from your own library.** It shows the next book in each series you've started, new and announced books by authors you follow or have enjoyed, and the most-read books you don't have yet by authors you gave four stars or more. Each one says why it's there, and **Not for me** hides it (with Undo). Inside Claude, Claude's picks are on the same page.

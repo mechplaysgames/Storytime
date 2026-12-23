@@ -25,6 +25,7 @@ body.reading{overflow:hidden}
 .rdspine{position:absolute;top:6%;bottom:6%;left:50%;width:40px;transform:translateX(-50%);pointer-events:none;background:linear-gradient(90deg,transparent,rgba(0,0,0,.05) 45%,rgba(0,0,0,.09) 50%,rgba(0,0,0,.05) 55%,transparent)}
 .rddim{position:absolute;inset:0;background:#000;opacity:var(--rd-dim,0);pointer-events:none}
 #rdSlider{flex:1;min-width:120px;accent-color:var(--rd-acc,var(--acc))}
+.rdback{display:flex;gap:5px;align-items:center;border:1px solid var(--rd-line);background:none;color:var(--rd-ink);border-radius:999px;padding:3px 12px;min-height:26px;font:inherit;font-weight:600;cursor:pointer}.rdback[hidden]{display:none}.rdback:hover{background:var(--rd-line)}
 .rdchap{max-width:30%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:var(--rd-ink)}
 .rdpct{font-variant-numeric:tabular-nums;min-width:3ch;text-align:right}
 .rdinfo{flex-basis:100%;display:flex;justify-content:space-between;gap:12px}
@@ -63,7 +64,7 @@ body.reading{overflow:hidden}
 .rdnote .row{display:flex;gap:6px}.rdnote button{border:0;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit;background:color-mix(in srgb,var(--rd-bg,var(--bg)) 18%,transparent);color:inherit}.rdnote .pri{background:var(--rd-acc,var(--acc));color:#fff}
 .rdend{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);z-index:6;background:var(--rd-bg,var(--bg));border:1px solid var(--rd-line);border-radius:14px;padding:14px 18px;display:grid;gap:6px;justify-items:center;box-shadow:0 14px 34px -14px rgba(0,0,0,.4)}
 .rdend span{color:var(--rd-mut)}.rdend .row{display:flex;gap:8px}
-@media(max-width:700px){.rdmain{grid-template-columns:1fr}.rdnav{display:none}.rdtop .rdib{min-width:32px;padding:0 3px;font-size:17px}.rdchap{max-width:50%}}
+@media(max-width:700px){.rdmain{grid-template-columns:1fr}.rdnav{display:none}.rdtop .rdib{min-width:32px;padding:0 3px;font-size:17px}.rdchap{max-width:50%}.rdback:not([hidden])~.rdchap{display:none}}
 /* small phones: notes and bookmarks stay one tap away as tabs in the Contents panel */
 @media(max-width:480px){.reader .rdtop{gap:2px;padding:8px}.rdtop [data-panel=notes],.rdtop [data-panel=marks]{display:none}}
 /* comics and PDFs: no text to search, mark or read aloud */
