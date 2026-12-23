@@ -18,7 +18,9 @@ self.addEventListener('fetch', (e) => {
   const q = e.request, u = new URL(q.url), p = u.pathname;
   if (q.method !== 'GET' || u.origin !== location.origin) return;
   const page = p === '/' && !u.search;
-  if (page || p === '/shim.js' || p === '/icon.png') {
+  // (in /fonts/ there are also parts of the app: its styles, the PDF viewer, the dictionary. After an update an old
+  // one kept here wouldn't fit the new page, so only the fonts themselves are taken from what's kept)
+  if (page || p === '/shim.js' || p === '/icon.png' || (p.startsWith('/fonts/') && !p.endsWith('.woff2'))) {
     // the newest from the computer; the kept one when it can't be reached (or takes too long to answer)
     e.respondWith((async () => {
       const c = await caches.open(C), key = page ? '/' : p, kept = await c.match(key);
