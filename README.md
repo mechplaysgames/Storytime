@@ -21,7 +21,7 @@ Get the latest version from **[Releases](https://github.com/mechplaysgames/Story
 | **Linux** (Flatpak) | `Storytime-x86_64.flatpak` | Flatpak, with Flathub added (it fetches the shared runtime the first time). Bazzite and SteamOS have both already. |
 | **Debian, Ubuntu, Chromebook** (opens in your browser, ~9 MB) | `Storytime-amd64.deb` (Intel/AMD) or `Storytime-arm64.deb` (ARM Chromebooks) | Nothing. On a Chromebook, turn on Linux first (Settings → About ChromeOS → Developers). |
 | **Windows 10/11** | `Storytime.exe` | Nothing. It opens in Microsoft Edge, which comes with Windows. |
-| **macOS 12 or later** (its own window, ~200 MB) | `Storytime-Desktop-macOS.dmg` | Nothing. Runs on Apple Silicon and Intel Macs, with its own window and Dock icon. |
+| **macOS 13 or later** (its own window, ~200 MB) | `Storytime-Desktop-macOS.dmg` | Nothing. Runs on Apple Silicon and Intel Macs, with its own window and Dock icon. |
 | **macOS 12 or later** (small, ~10 MB) | `Storytime-macOS.dmg` | Nothing. It opens in its own window with Chrome, Edge or Brave, or in Safari. |
 
 No installer is needed. Your library is stored on your computer, not online.

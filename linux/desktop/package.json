@@ -14,7 +14,7 @@
     "dist:mac": "electron-builder --mac dmg --universal --publish never"
   },
   "devDependencies": {
-    "electron": "^38.0.0",
+    "electron": "^45.8.2",
     "electron-builder": "^26.0.0"
   },
   "build": {
@@ -68,7 +68,7 @@
       "hardenedRuntime": false,
       "x64ArchFiles": "Contents/Resources/storytime-server",
       "artifactName": "Storytime-Desktop-macOS.dmg",
-      "minimumSystemVersion": "11.0"
+      "minimumSystemVersion": "13.0"
     },
     "dmg": {
       "title": "Storytime"
