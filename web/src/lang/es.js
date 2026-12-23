@@ -844,6 +844,11 @@ strings:{
 "The reader has a way back: after a link, a search result, a chapter or the slider, press Back (or Backspace) to return to your page.":"El lector tiene camino de vuelta: después de un enlace, un resultado de búsqueda, un capítulo o la barra, pulsa Atrás (o Retroceso) para volver a tu página.",
 "Notes open over the page, even when the book keeps them all at the back.":"Las notas se abren sobre la página, aunque el libro las guarde todas al final.",
 "Equations, drawings and wide tables show properly, search ignores accents and curly quotes, and the scroll layout moves smoothly between chapters.":"Las ecuaciones, los dibujos y las tablas anchas se ven bien, la búsqueda no distingue acentos ni comillas curvas, y el modo de desplazamiento pasa con suavidad de un capítulo a otro.",
+// ── backups, restoring and saving
+"Your latest changes aren’t saved yet: the disk may be full, or the library’s drive isn’t there. Keep Storytime open and it will keep trying.":"Tus últimos cambios aún no se han guardado: puede que el disco esté lleno o que la unidad de la biblioteca no esté conectada. Deja Storytime abierto y seguirá intentándolo.",
+"That file is too big to open here.":"Ese archivo es demasiado grande para abrirlo aquí.",
+"Your book files are too big for one backup. Untick “Include cover images, photos and book files” to back up everything else.":"Tus archivos de libros son demasiado grandes para una sola copia. Desmarca «Incluir portadas, fotos y archivos de libros» para guardar todo lo demás.",
+"Storytime couldn’t save that: the disk may be full, or the library’s drive isn’t there.":"Storytime no pudo guardar eso: puede que el disco esté lleno o que la unidad de la biblioteca no esté conectada.",
 // ── 2.8.1
 "This part of the book is damaged and can’t be shown.":"Esta parte del libro está dañada y no se puede mostrar."
 },
@@ -1054,5 +1059,18 @@ patterns:{
 "{n} · Not in library":"{} · No está en la biblioteca",
 "Found {n} book in this series on {}.":"{} libro de esta serie encontrado en {}.",
 "Found {n} books in this series on {}.":"{} libros de esta serie encontrados en {}.",
-"Missing from your library: {}":"Faltan en tu biblioteca: {}"
+"Missing from your library: {}":"Faltan en tu biblioteca: {}",
+// ── backups, restoring and saving
+"Restored {n} of {n} books: the library is full.":"Restaurados {} de {} libros: la biblioteca está llena.",
+"Restored {n} of {n} books. The others couldn’t be saved; try again.":"Restaurados {} de {} libros. Los demás no se pudieron guardar; inténtalo de nuevo.",
+"Restored {n} book, but {n} of {n} images and book files couldn’t be saved.":"{} {1|libro restaurado|libros restaurados}, pero no se pudieron guardar {} de {} imágenes y archivos de libros.",
+"Restored {n} books, but {n} of {n} images and book files couldn’t be saved.":"{} {1|libro restaurado|libros restaurados}, pero no se pudieron guardar {} de {} imágenes y archivos de libros.",
+"Saved {}, but {n} images or book files couldn’t be read, so they aren’t in it.":"Se guardó {}, pero no se pudieron leer {} imágenes o archivos de libros, así que no están incluidos.",
+// ── backups: what was restored
+"Restored {n} books.":"{} {1|libro restaurado|libros restaurados}.",
+"Restored {n} book.":"{} {1|libro restaurado|libros restaurados}.",
+"Restored {n} books and {n} images.":"Restaurados: {} {1|libro|libros} y {} {2|imagen|imágenes}.",
+"Restored {n} book and {n} image.":"Restaurados: {} {1|libro|libros} y {} {2|imagen|imágenes}.",
+"Restored {n} books and {n} image.":"Restaurados: {} {1|libro|libros} y {} {2|imagen|imágenes}.",
+"Restored {n} book and {n} images.":"Restaurados: {} {1|libro|libros} y {} {2|imagen|imágenes}."
 }};

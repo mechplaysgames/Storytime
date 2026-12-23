@@ -97,7 +97,7 @@ function editBook(id){
  editing=id||null;const b=id?books.get(id):{status:'unread',format:'Hardcover'};
  F.forEach(k=>$(k).value=b[k]??'');if(!b.format)$('format').value='Hardcover';syncNarr();
  $('genre').value=canonGenre(b.genre,b.desc||b.notes); // an older free-text genre shows as its place on the list
- $('dStart').value=b.started||'';$('dFin').value=b.status==='read'||b.status==='dnf'?(b.finished||''):'';
+ $('dStart').value=b.started||'';$('dFin').value=hasRead(b)||b.status==='dnf'?(b.finished||''):'';
  $('dStart').max=$('dFin').max=today();$('dHint').classList.remove('err');
  $('dHint').textContent='Set or change when you read it. Adding a finish date marks the book as read.';
  rating=qr(b.rating);drawRate();toggleLent();pendingFile=null;rdDrawRow();
@@ -119,12 +119,17 @@ function editBook(id){
  drawCoverPrev();$('webRow').hidden=!canEdit;$('aiMsg').textContent='';$('webMsg').textContent='';
  $('aiMsg').textContent='';
  thEditing=null;$('thText').value='';resetThPos();renderThoughts();
+ editWas=id?{b,v:formNow()}:null;
  $('m').classList.add('on');setTimeout(()=>(canEdit?$('title'):$('cancel')).focus(),30);
 }
 // descriptions used to be kept in the notes: one click moves them over
 function descMoveShow(){$('notesToDesc').hidden=!canEdit||!!$('desc').value.trim()||!$('notes').value.trim()}
 $('notesToDesc').onclick=()=>{$('desc').value=$('notes').value.trim();$('notes').value='';descMoveShow();$('desc').focus()};
 ['desc','notes'].forEach(k=>$(k).addEventListener('input',descMoveShow));
+// the form as it was when it opened: if the book changes elsewhere meanwhile (read on a phone, details found
+// online), saving keeps those changes in everything you didn't touch
+let editWas=null;
+const formNow=()=>({...Object.fromEntries([...F,'dStart','dFin'].map(k=>[k,$(k).value])),prog:[pmode,progVal(),$('mins').value].join('|'),rating,cover:editCover});
 const closeBook=()=>{$('m').classList.remove('on');editing=null};
 // moods (chips) and pace in the editor
 let editMoods=[],editPace='';
@@ -143,7 +148,7 @@ $('tagSug').addEventListener('click',e=>{const b=e.target.closest('[data-tadd]')
 // reading history in the editor: earlier reads, with their dates, and a way to start again
 let editReads=[],rhAdding=false;
 function drawHist(){
- const st=$('status').value,b=editing&&books.get(editing),cur=b&&b.status==='read'&&b.finished?{s:b.started,f:b.finished}:null;
+ const st=$('status').value,b=editing&&books.get(editing),cur=b&&hasRead(b)&&b.finished?{s:b.started,f:b.finished}:null;
  $('dnfRow').hidden=st!=='dnf';
  const span=r=>r.s&&r.s!==r.f?`${fmtD(r.s)} – ${fmtD(r.f)}`:`Finished ${fmtD(r.f)}`;
  const all=[...editReads.map((r,i)=>({...r,i})),...(cur?[{...cur,cur:true}]:[])];
@@ -153,7 +158,9 @@ function drawHist(){
 }
 $('status').addEventListener('change',()=>{const st=$('status').value;
  // a finish date only belongs to read and did-not-finish books; left in place, saving would mark the book read again
- if(st!=='read'&&st!=='dnf'){$('dFin').value='';const b=editing&&books.get(editing);if(b&&b.status==='read'&&pct(b)>=100){setProgVal(0);syncProg()}}
+ // (a book you've read and lend out keeps it)
+ if(st==='lent'&&editing&&(books.get(editing)||{}).status==='dnf')$('dFin').value='';
+ if(st!=='read'&&st!=='dnf'&&st!=='lent'){$('dFin').value='';const b=editing&&books.get(editing);if(b&&hasRead(b)){setProgVal(0);syncProg()}}
  drawHist()});
 $('rHist').addEventListener('click',async e=>{
  const t=e.target;
@@ -172,7 +179,7 @@ $('rHist').addEventListener('click',async e=>{
 $('cancel').onclick=closeBook;
 $('m').addEventListener('click',e=>{if(e.target===$("m"))closeBook()});
 // Escape closes the window on top: checked in this order, with the book editor and import last
-const ESC_CLOSE=[['cdbDlg'],['koboDlg',()=>closeKobo()],['kidsDlg'],['who',()=>{if($('who').dataset.required!=='1')$('who').classList.remove('on')}],['people'],['away',()=>{clearTimeout(awayPoll);$('away').classList.remove('on')}],['phone'],['dup'],['prt'],['keys'],['@select'],['libf'],['bak'],['scan',()=>scanStop()],['share'],['kin'],['pick'],
+const ESC_CLOSE=[['cdbDlg'],['koboDlg',()=>closeKobo()],['kidsDlg'],['who',()=>{if($('who').dataset.required!=='1')$('who').classList.remove('on')}],['people'],['away',()=>{clearTimeout(awayPoll);$('away').classList.remove('on')}],['phone'],['dup'],['prt'],['keys'],['@select'],['libf'],['bak',()=>bakShut()],['scan',()=>scanStop()],['share'],['kin'],['pick'],
  ['cvPick',()=>closeCvPick()],['clib'],['inst'],['dl'],['cov'],['srch',()=>closeSearch()],['ent',()=>closeEnt()],['web'],
  ['day',()=>{$('day').classList.remove('on');dayOpen=null}]];
 document.addEventListener('keydown',e=>{
@@ -185,22 +192,30 @@ document.addEventListener('keydown',e=>{
 });
 $('f').addEventListener('submit',async e=>{
  e.preventDefault();if(!canEdit)return;
- const raw={};F.forEach(k=>raw[k]=$(k).value);raw.rating=rating;
- const old=editing&&books.get(editing);if(old){raw.added=old.added;raw.started=old.started;raw.finished=old.finished;raw.log=old.log;raw.thoughts=old.thoughts;raw.reads=old.reads;raw.dnfWhy=old.dnfWhy;raw.meta=old.meta;raw.gq=old.gq;raw.file=old.file;raw.pos=old.pos;raw.bm=old.bm;raw.hl=old.hl;raw.apos=old.apos;raw.adev=old.adev;raw.kids=old.kids}
+ // everything the book has, with the form laid over it: what the form doesn't show is kept
+ const raw={...(editing&&books.get(editing))};F.forEach(k=>raw[k]=$(k).value);raw.rating=rating;
+ const old=editing&&books.get(editing);
  if(!$('kidsRow').hidden)raw.kids=$('kidsChk').checked;
  if(!raw.file&&pendingFile)raw.file=pendingFile;
  raw.tags=cleanTags($('tags').value);raw.moods=editMoods;raw.pace=editPace;
- if(old)raw.sessions=old.sessions;
  raw.mode=pmode;raw.progress=progVal();raw.mins=parseHM($('mins').value)||null;raw.cover=editCover;
+ let ds=$('dStart').value||'',df=$('dFin').value||'';
+ if(old&&editWas&&editWas.b!==old){const was=editWas.v,now=formNow(),b0=editWas.b;
+  for(const k of [...F,'rating','cover'])if(now[k]===was[k]&&b0[k]!==old[k])raw[k]=old[k];
+  if(now.prog===was.prog){raw.mode=old.mode;raw.progress=old.progress;raw.mins=old.mins}
+  if(now.dStart===was.dStart)ds=old.started||'';
+  if(now.dFin===was.dFin&&now.status===was.status)df=hasRead(old)||old.status==='dnf'?old.finished||'':''}
  // moving a finished book back to "reading" or "on the shelf" starts it over
  const pv=Number(raw.progress)||0,pg=num(raw.pages);
- const mn=raw.mins;if(old&&old.status==='read'&&raw.status!=='read'&&(pmode==='percent'?pv>=100:pmode==='time'?(mn&&pv>=mn):(pg&&pv>=pg))){raw.progress=0;raw.finished=null;if(raw.status==='reading')raw.started=today()}
+ const mn=raw.mins,lentBack=old&&old.status==='lent'&&hasRead(old)&&!['read','lent','dnf'].includes(raw.status);
+ // (one you'd read before lending it keeps that read in its history)
+ if(lentBack){editReads=cleanReads([...editReads,{s:old.started,f:old.finished}]);raw.progress=0;raw.finished=null;raw.started=null;if(ds===(old.started||''))ds=''}
+ if(old&&old.status==='read'&&raw.status!=='read'&&raw.status!=='lent'&&(raw.mode==='percent'?pv>=100:raw.mode==='time'?(mn&&pv>=mn):(pg&&pv>=pg))){raw.progress=0;raw.finished=null;if(raw.status==='reading')raw.started=today()}
  // reading dates typed in the editor
- const ds=$('dStart').value||'',df=$('dFin').value||'';
  if(ds&&df&&df<ds){$('dHint').textContent='The finish date is before the start date.';$('dHint').classList.add('err');$('dFin').focus();return}
  if(ds>today()||df>today()){$('dHint').textContent='Those dates are in the future.';$('dHint').classList.add('err');return}
  raw.started=ds||null;
- if(df){raw.finished=df;if(raw.status!=='dnf')raw.status='read'}
+ if(df){raw.finished=df;if(raw.status!=='dnf'&&raw.status!=='lent')raw.status='read'}else if(raw.status==='dnf'||raw.status==='lent')raw.finished=null;
  const id=editing||newId();let b=withProgress(clean(raw),raw.progress,old||null);
  if(df&&b.status==='read'){
   b.finished=df;

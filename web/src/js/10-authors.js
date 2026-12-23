@@ -32,8 +32,8 @@ function entIndex(kind){
  for(const [k,r] of ENT[kind].map){if(idx.has(k)||AUTH_ALIAS.has(k))continue;if(kind==='authors'&&r&&r.infoAt&&!r.fav&&!r.follow&&!r.notes&&!r.photo&&!(r.works&&r.works.length))continue;idx.set(k,{key:k,spell:{},books:[]})}
  for(const e of idx.values()){const r=ENT[kind].map.get(e.key);e.rec=r||null;e.name=r&&r.name||Object.entries(e.spell).sort((a,b)=>b[1]-a[1])[0]?.[0]||e.key;
   const bs=e.books.map(id=>books.get(id)).filter(Boolean),rated=bs.filter(b=>b.rating>0);
-  e.read=bs.filter(b=>b.status==='read').length;e.avg=rated.length?rated.reduce((s,b)=>s+b.rating,0)/rated.length:0;
-  e.pagesRead=bs.filter(b=>b.status==='read').reduce((s,b)=>s+(b.pages||0),0);e.tbr=bs.filter(b=>b.status==='tbr').length}
+  e.read=bs.filter(hasRead).length;e.avg=rated.length?rated.reduce((s,b)=>s+b.rating,0)/rated.length:0;
+  e.pagesRead=bs.filter(hasRead).reduce((s,b)=>s+(b.pages||0),0);e.tbr=bs.filter(b=>b.status==='tbr').length}
  entMemo[kind]={books,recs:ENT[kind].map,idx};
  return idx;
 }

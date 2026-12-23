@@ -847,6 +847,11 @@ strings:{
 "The reader has a way back: after a link, a search result, a chapter or the slider, press Back (or Backspace) to return to your page.":"В читалке можно вернуться назад: после ссылки, результата поиска, главы или ползунка нажмите «Назад» (или Backspace), чтобы вернуться на свою страницу.",
 "Notes open over the page, even when the book keeps them all at the back.":"Примечания открываются поверх страницы, даже если в книге они собраны в конце.",
 "Equations, drawings and wide tables show properly, search ignores accents and curly quotes, and the scroll layout moves smoothly between chapters.":"Формулы, рисунки и широкие таблицы показываются правильно, поиск не различает диакритические знаки и виды кавычек, а режим прокрутки плавно переходит от главы к главе.",
+// ── backups, restoring and saving
+"Your latest changes aren’t saved yet: the disk may be full, or the library’s drive isn’t there. Keep Storytime open and it will keep trying.":"Последние изменения ещё не сохранены: возможно, диск заполнен или диск библиотеки не подключён. Не закрывайте Storytime, попытки продолжатся.",
+"That file is too big to open here.":"Этот файл слишком велик, чтобы открыть его здесь.",
+"Your book files are too big for one backup. Untick “Include cover images, photos and book files” to back up everything else.":"Файлы книг слишком велики для одной копии. Снимите флажок «Включить обложки, фото и файлы книг», чтобы сохранить всё остальное.",
+"Storytime couldn’t save that: the disk may be full, or the library’s drive isn’t there.":"Storytime не удалось это сохранить: возможно, диск заполнен или диск библиотеки не подключён.",
 // ── 2.8.1
 "This part of the book is damaged and can’t be shown.":"Эта часть книги повреждена, и показать её нельзя."
 },
@@ -1057,5 +1062,18 @@ patterns:{
 "{n} · Not in library":"{} · Нет в библиотеке",
 "Found {n} book in this series on {}.":"Найдена {} книга этой серии: {}.",
 "Found {n} books in this series on {}.":"Найдено в этой серии: {} {1|книга|книги|книг} ({2}).",
-"Missing from your library: {}":"Нет в вашей библиотеке: {}"
+"Missing from your library: {}":"Нет в вашей библиотеке: {}",
+// ── backups, restoring and saving
+"Restored {n} of {n} books: the library is full.":"Восстановлено книг: {} из {}. Библиотека заполнена.",
+"Restored {n} of {n} books. The others couldn’t be saved; try again.":"Восстановлено книг: {} из {}. Остальные не удалось сохранить; попробуйте ещё раз.",
+"Restored {n} book, but {n} of {n} images and book files couldn’t be saved.":"Восстановлено: {} {1|книга|книги|книг}, но часть изображений и файлов книг не удалось сохранить: {} из {}.",
+"Restored {n} books, but {n} of {n} images and book files couldn’t be saved.":"Восстановлено: {} {1|книга|книги|книг}, но часть изображений и файлов книг не удалось сохранить: {} из {}.",
+"Saved {}, but {n} images or book files couldn’t be read, so they aren’t in it.":"Файл {} сохранён, но часть изображений или файлов книг не удалось прочитать, и в копии их нет: {}.",
+// ── backups: what was restored
+"Restored {n} books.":"Восстановлено: {} {1|книга|книги|книг}.",
+"Restored {n} book.":"Восстановлено: {} {1|книга|книги|книг}.",
+"Restored {n} books and {n} images.":"Восстановлено: {} {1|книга|книги|книг} и {} {2|изображение|изображения|изображений}.",
+"Restored {n} book and {n} image.":"Восстановлено: {} {1|книга|книги|книг} и {} {2|изображение|изображения|изображений}.",
+"Restored {n} books and {n} image.":"Восстановлено: {} {1|книга|книги|книг} и {} {2|изображение|изображения|изображений}.",
+"Restored {n} book and {n} images.":"Восстановлено: {} {1|книга|книги|книг} и {} {2|изображение|изображения|изображений}."
 }};

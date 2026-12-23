@@ -58,6 +58,9 @@ jobs:
           python3 -m pip install --quiet reportlab pillow
           python3 tools/check_reader.py
 
+      - name: The library's data (importing, editing, duplicates, lending, backups, a full disk)
+        run: python3 tools/check_library.py
+
       - name: Page logic (author names, ebook limits, version check)
         run: node --test tests/*.test.mjs
 

@@ -846,6 +846,11 @@ strings:{
 "The reader has a way back: after a link, a search result, a chapter or the slider, press Back (or Backspace) to return to your page.":"リーダーに戻る手段ができました。リンク、検索結果、章、スライダーで移動したあと、「戻る」（または Backspace）で読んでいたページに戻れます。",
 "Notes open over the page, even when the book keeps them all at the back.":"注が巻末にまとめられている本でも、注はページの上に開きます。",
 "Equations, drawings and wide tables show properly, search ignores accents and curly quotes, and the scroll layout moves smoothly between chapters.":"数式、図、幅の広い表が正しく表示され、検索はアクセント記号や引用符の形を区別せず、スクロール表示では章から章へスムーズに進めます。",
+// ── backups, restoring and saving
+"Your latest changes aren’t saved yet: the disk may be full, or the library’s drive isn’t there. Keep Storytime open and it will keep trying.":"最新の変更はまだ保存されていません。ディスクがいっぱいか、ライブラリのドライブが接続されていない可能性があります。Storytime を開いたままにしておくと、保存を試み続けます。",
+"That file is too big to open here.":"そのファイルは大きすぎてここでは開けません。",
+"Your book files are too big for one backup. Untick “Include cover images, photos and book files” to back up everything else.":"本のファイルが大きすぎて、1 つのバックアップに収まりません。「表紙画像、写真、本のファイルも含める」のチェックを外すと、それ以外をすべてバックアップできます。",
+"Storytime couldn’t save that: the disk may be full, or the library’s drive isn’t there.":"保存できませんでした。ディスクがいっぱいか、ライブラリのドライブが接続されていない可能性があります。",
 // ── 2.8.1
 "This part of the book is damaged and can’t be shown.":"本のこの部分は破損しているため、表示できません。"
 },
@@ -1056,5 +1061,18 @@ patterns:{
 "{n} · Not in library":"{} · ライブラリにありません",
 "Found {n} book in this series on {}.":"{2} でこのシリーズの本が {1} 冊見つかりました。",
 "Found {n} books in this series on {}.":"{2} でこのシリーズの本が {1} 冊見つかりました。",
-"Missing from your library: {}":"ライブラリにない巻: {}"
+"Missing from your library: {}":"ライブラリにない巻: {}",
+// ── backups, restoring and saving
+"Restored {n} of {n} books: the library is full.":"{2} 冊中 {1} 冊を復元しました：ライブラリがいっぱいです。",
+"Restored {n} of {n} books. The others couldn’t be saved; try again.":"{2} 冊中 {1} 冊を復元しました。残りは保存できませんでした。もう一度お試しください。",
+"Restored {n} book, but {n} of {n} images and book files couldn’t be saved.":"{1} 冊を復元しましたが、画像と本のファイル {3} 件中 {2} 件を保存できませんでした。",
+"Restored {n} books, but {n} of {n} images and book files couldn’t be saved.":"{1} 冊を復元しましたが、画像と本のファイル {3} 件中 {2} 件を保存できませんでした。",
+"Saved {}, but {n} images or book files couldn’t be read, so they aren’t in it.":"{1} を保存しましたが、画像または本のファイル {2} 件を読み込めなかったため、含まれていません。",
+// ── backups: what was restored
+"Restored {n} books.":"{} 冊を復元しました。",
+"Restored {n} book.":"{} 冊を復元しました。",
+"Restored {n} books and {n} images.":"{} 冊と画像 {} 枚を復元しました。",
+"Restored {n} book and {n} image.":"{} 冊と画像 {} 枚を復元しました。",
+"Restored {n} books and {n} image.":"{} 冊と画像 {} 枚を復元しました。",
+"Restored {n} book and {n} images.":"{} 冊と画像 {} 枚を復元しました。"
 }};

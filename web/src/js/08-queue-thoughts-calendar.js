@@ -42,7 +42,7 @@ function renderNext(){
 const endOfQueue=()=>{const q=tbrSorted().map(b=>b.queue).filter(v=>v!=null);return q.length?Math.max(...q)+1000:1000};
 async function quickAdd(input,status){
  const raw=input.value.trim();if(!raw||!canEdit)return;
- const [title,author]=raw.split(/\s+(?:—|–|-|by)\s+/i);
+ const [title,author]=titleBy(raw);
  const dup=[...books.values()].find(b=>b.title.toLowerCase()===title.trim().toLowerCase()&&(!author||b.author.toLowerCase()===author.trim().toLowerCase()));
  if(dup){toast(`“${dup.title}” is already in your library — use its card to move it.`);return}
  const b=clean({title,author,status});if(status==='tbr')b.queue=endOfQueue();
@@ -65,7 +65,7 @@ async function setStatus(id,status,extra={},msg){
  const old=books.get(id);if(!old)return;
  let nb=clean({...old,status,...extra});
  if(status==='reading'&&!nb.started)nb.started=today();
- try{await put(id,nb);if(msg)toast(msg,()=>put(id,old))}catch(e){toast('Could not save. Please try again.')}
+ try{await put(id,nb);if(msg)toast(msg,undoOf(id,old,nb))}catch(e){toast('Could not save. Please try again.')}
 }
 ['tbrList','intList'].forEach(lid=>$(lid).addEventListener('click',e=>{
  const li=e.target.closest('.qi');if(!li)return;const id=li.dataset.id,b=books.get(id);if(!b)return;
@@ -168,7 +168,7 @@ function memoB(f){var k1,k2,v;return function(){if(k1!==books||k2!==booksVer){k1
 function activity(){return activityM()}
 var activityM=memoB(function(){
  const a={};const add=(d,id,k,v)=>{if(!d)return;(a[d]=a[d]||{});(a[d][id]=a[d][id]||{})[k]=v};
- for(const [id,b] of books){(b.log||[]).forEach(x=>add(x.d,id,'p',x.p));add(b.finished,id,'done',true);add(b.started,id,'start',true);(b.reads||[]).forEach(r=>{add(r.f,id,'done',true);add(r.s,id,'start',true)})}
+ for(const [id,b] of books){(b.log||[]).forEach(x=>add(x.d,id,'p',x.p));if(hasRead(b))add(b.finished,id,'done',true);add(b.started,id,'start',true);(b.reads||[]).forEach(r=>{add(r.f,id,'done',true);add(r.s,id,'start',true)})}
  return a;
 });
 // percent of a book read by the end of a day, and how much that day added

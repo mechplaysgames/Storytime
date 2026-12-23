@@ -103,10 +103,12 @@ func fresh() {
 			mergeConflicts(false)
 			return
 		}
-		db = map[string]json.RawMessage{}
-		loadDB()
-		ext++
-		noteChange(true)
+		// can't be read, or not whole yet (a sync app part-way through writing it): keep the library we have,
+		// and look again next time
+		if loadDB() {
+			ext++
+			noteChange(true)
+		}
 	}
 	mergeConflicts(false)
 }
@@ -246,18 +248,35 @@ func switchLibrary(path string) {
 		os.WriteFile(libPtr(), []byte(path), 0o600)
 	}
 	libMissing = ""
-	db = map[string]json.RawMessage{}
+	db, dbSig = map[string]json.RawMessage{}, ""
 	loadDB()
 	ext++
 	noteChange(true)
 }
 
+// copied beside dst first, so a copy that stops part-way never looks like the finished file
 func copyFile(src, dst string) error {
-	b, err := os.ReadFile(src)
+	in, err := os.Open(src)
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(dst, b, 0o600)
+	defer in.Close()
+	part := dst + ".part"
+	out, err := os.OpenFile(part, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
+	if err != nil {
+		return err
+	}
+	_, err = io.Copy(out, in)
+	if e := out.Close(); err == nil {
+		err = e
+	}
+	if err == nil {
+		err = os.Rename(part, dst)
+	}
+	if err != nil {
+		os.Remove(part)
+	}
+	return err
 }
 
 // POST /api/library {path, mode}: "check" looks, "move" copies this library there, "use" opens the one there, "default" goes back
@@ -317,18 +336,27 @@ func setLibrary(mode, raw string) (int, map[string]any) {
 			return 409, map[string]any{"error": "exists", "books": count}
 		}
 		// copy, don't move: the old folder keeps its copy until you delete it yourself
-		saveDB()
-		if err := copyFile(dbFile, filepath.Join(path, "db.json")); err != nil {
-			return 500, map[string]any{"error": "Couldn't copy the library: " + err.Error()}
+		if !saveDB() {
+			return 500, map[string]any{"error": "Couldn't copy the library: it can't be saved where it is now."}
 		}
 		ents, _ := os.ReadDir(blobDir)
 		for _, e := range ents {
 			dst := filepath.Join(path, "blobs", e.Name())
 			if _, err := os.Stat(dst); os.IsNotExist(err) {
-				copyFile(filepath.Join(blobDir, e.Name()), dst)
+				// (the same files are picked up where they left off if you try again)
+				if err := copyFile(filepath.Join(blobDir, e.Name()), dst); err != nil {
+					return 500, map[string]any{"error": "Couldn't copy the library: " + err.Error()}
+				}
 			}
 		}
+		// the library itself goes last: until it's there, the folder doesn't count as having one
+		if err := copyFile(dbFile, filepath.Join(path, "db.json")); err != nil {
+			return 500, map[string]any{"error": "Couldn't copy the library: " + err.Error()}
+		}
 	case "use":
+		if count < 0 {
+			return 400, map[string]any{"error": "The library in that folder can't be read. If it's still syncing, try again in a minute."}
+		}
 	default:
 		return 400, map[string]any{"error": "Unknown choice."}
 	}
@@ -488,17 +516,45 @@ func basePort() int {
 
 const ua = "Storytime/1.0 (personal book catalog)"
 
-func loadDB() {
-	dbSig = fileSig(dbFile)
+// read db.json into db; false, leaving db and the file as they are, if it's there but can't be read or isn't whole
+func loadDB() bool {
+	sig := fileSig(dbFile)
 	b, err := os.ReadFile(dbFile)
 	if err != nil {
-		return
+		return os.IsNotExist(err)
 	}
-	dbHash = sha256.Sum256(b)
-	if json.Unmarshal(b, &db) != nil {
-		// keep a damaged file aside rather than losing it
-		os.WriteFile(dbFile+".damaged-"+strconv.FormatInt(time.Now().Unix(), 10), b, 0o600)
-		db = map[string]json.RawMessage{}
+	d := map[string]json.RawMessage{}
+	if json.Unmarshal(b, &d) != nil || d == nil {
+		return false
+	}
+	db, dbSig, dbHash = d, sig, sha256.Sum256(b)
+	return true
+}
+
+// before writing over a db.json we couldn't read: put it aside rather than lose it. False if it can't be.
+func keepUnread() bool {
+	s := fileSig(dbFile)
+	if s == "" || s == dbSig {
+		return true
+	}
+	now := strconv.FormatInt(time.Now().UnixNano(), 10)
+	if b, err := os.ReadFile(dbFile); err == nil && !json.Valid(b) {
+		return os.Rename(dbFile, dbFile+".damaged-"+now) == nil
+	}
+	// whole, or it couldn't be read just now: named so that its changes are merged in once it can be
+	return os.Rename(dbFile, filepath.Join(libDir, "db.conflict-unread-"+now+".json")) == nil
+}
+
+// db.json is there but damaged as Storytime starts: show the newest daily copy instead of an empty library
+func loadBackup() {
+	ms, _ := filepath.Glob(filepath.Join(backupDir(), "db-*.json"))
+	sort.Sort(sort.Reverse(sort.StringSlice(ms)))
+	for _, f := range ms {
+		d := map[string]json.RawMessage{}
+		if b, err := os.ReadFile(f); err == nil && dailyRe.MatchString(filepath.Base(f)) && json.Unmarshal(b, &d) == nil && len(d) > 0 {
+			db = d
+			return
+		}
 	}
 }
 
@@ -760,6 +816,10 @@ func dbPost(w http.ResponseWriter, r *http.Request) {
 		send(w, 409, "application/json", []byte(`{"pick":true}`))
 		return
 	}
+	before := make(map[string]json.RawMessage, len(db))
+	for k, v := range db {
+		before[k] = v
+	}
 	marks, now := syncMarks(db), time.Now().UnixMilli() // when each entry changed here, for merging conflict copies
 	page := r.Header.Get("X-Storytime-Page")
 	if len(page) > 40 {
@@ -791,19 +851,34 @@ func dbPost(w http.ResponseWriter, r *http.Request) {
 	}
 	if len(edits) > 0 {
 		db[syncKey], _ = json.Marshal(marks)
-		saveDB()
+		if !saveDB() {
+			// not written (the disk is full, the drive is gone): say so, and the page keeps the change and tries again
+			db = before
+			mu.Unlock()
+			send(w, 507, "application/json", []byte(`{"error":"not saved"}`))
+			return
+		}
 	}
 	mu.Unlock()
 	send(w, 200, "application/json", []byte("{}"))
 }
 
-func saveDB() {
-	noteChange(false)
-	b, _ := json.Marshal(db)
-	tmp := dbFile + ".tmp"
-	if os.WriteFile(tmp, b, 0o600) == nil && os.Rename(tmp, dbFile) == nil {
-		dbHash = sha256.Sum256(b)
+// what Storytime calls its daily copies: only these are ever cleared out
+var dailyRe = regexp.MustCompile(`^db-\d{4}-\d\d-\d\d\.json$`)
+
+// write the library; false if it couldn't be
+func saveDB() bool {
+	b, err := json.Marshal(db)
+	if err != nil {
+		return false
 	}
+	tmp := dbFile + ".tmp"
+	if os.WriteFile(tmp, b, 0o600) != nil || !keepUnread() || os.Rename(tmp, dbFile) != nil {
+		os.Remove(tmp)
+		return false
+	}
+	noteChange(false)
+	dbHash = sha256.Sum256(b)
 	dbSig = fileSig(dbFile)
 	// one dated copy per day, last 7 kept, in the backup folder chosen under More → Library folder
 	bdir := backupDir()
@@ -815,7 +890,7 @@ func saveDB() {
 		names := []string{}
 		for _, e := range ents {
 			// only Storytime's own copies: the folder may be one the user keeps other things in
-			if n := e.Name(); strings.HasPrefix(n, "db-") && strings.HasSuffix(n, ".json") && !e.IsDir() {
+			if n := e.Name(); dailyRe.MatchString(n) && !e.IsDir() {
 				names = append(names, n)
 			}
 		}
@@ -825,6 +900,7 @@ func saveDB() {
 			names = names[1:]
 		}
 	}
+	return true
 }
 
 func okHost(r *http.Request) bool {
@@ -1451,7 +1527,9 @@ func main() {
 	}
 	os.WriteFile(portFile, []byte(strconv.Itoa(port)), 0o600)
 	url := link()
-	loadDB()
+	if !loadDB() {
+		loadBackup()
+	}
 	go http.Serve(ln, http.HandlerFunc(handler))
 	if b, err := os.ReadFile(phoneFile()); err == nil {
 		json.Unmarshal(b, &phone)

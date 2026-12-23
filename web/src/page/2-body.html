@@ -560,6 +560,7 @@
   <span style="flex:1"></span><button type="button" id="bakOpen">Restore from a file…</button><button type="button" id="bakPaste">Restore from pasted text…</button></div>
  <input type="file" id="bakFile" accept=".json,application/json" hidden>
  <textarea id="bakText" hidden placeholder="Paste a backup here" style="min-height:140px;margin-top:12px;font-size:13px"></textarea>
+ <div id="bakAsk" hidden role="group" aria-labelledby="bakAskT"><p id="bakAskT" style="white-space:pre-line"></p><div class="acts"><button type="button" class="pri" id="bakYes">Restore</button> <button type="button" id="bakNo">Cancel</button></div></div>
  <div class="row"><span class="hint" id="bakMsg" aria-live="polite"></span><div class="acts" style="margin-left:auto"><button type="button" id="bakGo" class="pri" hidden>Restore</button><button type="button" id="bakClose">Close</button></div></div>
 </div></div>
 <div class="modal" id="ent" role="dialog" aria-modal="true" aria-labelledby="entName" style="z-index:26"><form class="card entcard" id="entForm">

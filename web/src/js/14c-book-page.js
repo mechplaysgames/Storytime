@@ -25,9 +25,9 @@ function bookBackLabel(){const f=bookCame(),m=/^#book\/(.+)$/.exec(f||''),b=m&&b
 // changing the status here: a finished book put back starts over, as in the editor (Undo brings it back)
 async function quickStatus(id,st){const old=books.get(id);if(!old||old.status===st||!STATUS[st])return;
  if(st==='read')return markDone(id);
- const again=old.status==='read'&&st!=='dnf'&&st!=='lent';let nb=again?{...notReadOf(old,st),started:null}:{...old,status:st};
+ let nb=moveOn(old,st);
  if(st==='tbr'&&nb.queue==null)nb.queue=endOfQueue();if(st==='reading'&&!nb.started)nb.started=today();
- try{await put(id,clean(nb));toast(`Moved “${old.title}” to ${I18N.t(STATUS[st])}.`,()=>put(id,old))}catch(e){toast('Could not save. Please try again.');renderBookPage()}}
+ nb=clean(nb);try{await put(id,nb);toast(`Moved “${old.title}” to ${I18N.t(STATUS[st])}.`,undoOf(id,old,nb))}catch(e){toast('Could not save. Please try again.');renderBookPage()}}
 let bpRate=null; // a rating being chosen: {id,v}
 function bpRateDraw(v){const el=$('bpRate');if(!el)return;el.innerHTML=starRow(v);el.setAttribute('aria-valuenow',v);el.setAttribute('aria-valuetext',v?`${fmtR(v)} out of 5 stars`:'Not rated');$('bpRateV').textContent=v?fmtR(v):''}
 async function bpRateSave(){const r=bpRate;if(!r)return;clearTimeout(r.t);bpRate=null;const b=books.get(r.id);if(!b||(b.rating||0)===r.v)return;
@@ -46,7 +46,7 @@ function renderBookPage(){
  if(prog&&canEdit){const T=b.mode==='time',v=T?hmc(b.progress||0):Math.round(b.progress||0);
   dd('Progress',`<span class="bpprog"><input id="bpProg" ${T?'inputmode="numeric" placeholder="h:mm"':'type="number" inputmode="numeric" min="0"'} value="${v}" aria-label="${T?'Time listened, hours and minutes':'Progress'}"><span class="hint">${T?(b.mins?`of ${esc(hm(b.mins))}`:''):b.mode==='percent'||!b.pages?'%':`of ${b.pages.toLocaleString(I18N.locale)}`}</span><button type="button" class="sm" id="bpProgGo">Save</button></span><div class="bar"><i style="width:${pct(b).toFixed(1)}%"></i></div>`)}
  else if(prog)dd('Progress',`${esc(progTxt(b))}<div class="bar"><i style="width:${pct(b).toFixed(1)}%"></i></div>`);
- if(b.status==='read'&&b.finished)dd('Finished',esc(fmtD(b.finished))+(finishes(b).length>1?` · read ${finishes(b).length}×`:''));
+ if(hasRead(b)&&b.finished)dd('Finished',esc(fmtD(b.finished))+(finishes(b).length>1?` · read ${finishes(b).length}×`:''));
  if(b.status==='dnf')dd('Stopped',esc(progTxt(b))+(b.dnfWhy?' · '+esc(b.dnfWhy):''));
  if(b.started&&b.status!=='read')dd('Started',esc(fmtD(b.started)));
  if(canEdit){const v=bpRate&&bpRate.id===id?bpRate.v:b.rating||0;dd('Rating',`<span class="bprate"><span class="rstar srow" style="--s:26px" id="bpRate" role="slider" tabindex="0" aria-label="Your rating" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${v}" aria-valuetext="${v?`${fmtR(v)} out of 5 stars`:'Not rated'}">${starRow(v)}</span><b id="bpRateV">${v?fmtR(v):''}</b>${v?'<button type="button" class="lnk" id="bpRateX">Clear</button>':''}</span>`)}

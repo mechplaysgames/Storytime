@@ -61,7 +61,7 @@ $('selTog').onclick=()=>{selMode=!selMode;if(!selMode)selIds.clear();render()};
 $('bulkDone').onclick=()=>{selMode=false;selIds.clear();render()};
 $('bulkAll').onclick=()=>{const all=view().map(b=>b.id),every=all.every(id=>selIds.has(id));all.forEach(id=>every?selIds.delete(id):selIds.add(id));render()};
 $('bulkSt').onchange=()=>{const st=$('bulkSt').value;if(!st)return;bulkApply(b=>{let x={...b,status:st};if(st==='read'&&!b.finished)x.finished=today();
-  if(b.status==='read'&&st!=='read'&&st!=='dnf'&&st!=='lent')x=notReadOf(b,st);if(st==='tbr'&&b.queue==null)x.queue=endOfQueue();return x},n=>`Moved ${n} book${n===1?'':'s'} to ${STATUS[st]}.`)};
+  if(st!=='read')x=moveOn(b,st);if(st==='reading'&&!x.started)x.started=today();if(st==='tbr'&&b.queue==null)x.queue=endOfQueue();return x},n=>`Moved ${n} book${n===1?'':'s'} to ${STATUS[st]}.`)};
 $('bulkGenre').onchange=()=>{const g=$('bulkGenre').value;if(!g)return;bulkApply(b=>({...b,genre:g}),n=>`Set the genre of ${n} book${n===1?'':'s'} to ${g}.`)};
 $('bulkTagAdd').onclick=()=>{const t=cleanTags($('bulkTag').value);if(!t.length){$('bulkTag').focus();return}bulkApply(b=>({...b,tags:cleanTags([...(b.tags||[]),...t])}),n=>`Tagged ${n} book${n===1?'':'s'} “${t.join(', ')}”.`)};
 $('bulkTagRm').onclick=()=>{const t=cleanTags($('bulkTag').value).map(x=>x.toLowerCase());if(!t.length){$('bulkTag').focus();return}bulkApply(b=>(b.tags||[]).some(x=>t.includes(x.toLowerCase()))?{...b,tags:(b.tags||[]).filter(x=>!t.includes(x.toLowerCase()))}:null,n=>`Removed the tag from ${n} book${n===1?'':'s'}.`)};
@@ -80,8 +80,9 @@ function dupGroups(){
  const all=[...books.entries()],parent=new Map(all.map(([id])=>[id,id])),find=x=>{while(parent.get(x)!==x)x=parent.get(x);return x},join=(a,b)=>parent.set(find(a),find(b));
  const why=new Map(),seen=new Map();
  const link=(key,id,w)=>{if(!key)return;const o=seen.get(key);if(o){join(o,id);why.set(find(id),w)}else seen.set(key,id)};
- for(const [id,b] of all){const ib=isbnOK(b.isbn||'');if(ib)link('i:'+ib,id,'Same ISBN');
-  const t=normT(b.title);if(t.length>1)link('t:'+t+'|'+entKey(splitAuthors(b.author)[0]||''),id,'Same title and author')}
+ // an ebook and its audiobook are a pair, each with its own file and place, not the same book twice
+ for(const [id,b] of all){const ib=isbnOK(b.isbn||''),au=bookKind(b)==='audio'?'a:':'';if(ib)link(au+'i:'+ib,id,'Same ISBN');
+  const t=normT(b.title);if(t.length>1)link(au+'t:'+t+'|'+entKey(splitAuthors(b.author)[0]||''),id,'Same title and author')}
  const g=new Map();for(const [id] of all){const r=find(id);(g.get(r)||g.set(r,[]).get(r)).push(id)}
  const ok=dupKeep();
  return [...g.entries()].filter(([,ids])=>ids.length>1&&!ok.has([...ids].sort().join('|'))).map(([r,ids])=>({ids,why:why.get(r)||'Same title and author'}));
@@ -90,18 +91,26 @@ const STATUS_RANK={read:7,reading:6,dnf:5,lent:4,tbr:3,unread:2,wishlist:1,inter
 const bookScore=b=>Object.values(b).filter(v=>v!==''&&v!=null&&!(Array.isArray(v)&&!v.length)).length+(b.thoughts||[]).length+(b.log||[]).length+(b.cover?3:0)+(b.file?5:0);
 function mergeBooks(a,b){
  const o={...a};
- for(const k of ['title','author','isbn','year','pages','pagesEst','publisher','genre','series','seriesN','location','format','lentTo','lentDue','cover','file','mins','rating','pos','queue','notes','desc'])if((o[k]==null||o[k]==='')&&b[k]!=null&&b[k]!=='')o[k]=b[k];
+ for(const k of ['title','author','isbn','year','pages','pagesEst','publisher','genre','series','seriesN','location','format','lentTo','lentDue','cover','mins','narrator','pace','queue','notes','desc'])if((o[k]==null||o[k]==='')&&b[k]!=null&&b[k]!=='')o[k]=b[k];
+ if(!o.rating&&b.rating)o.rating=b.rating;if(b.kids)o.kids=true;
+ o.moods=[...new Set([...(a.moods||[]),...(b.moods||[])])];
+ // a place belongs to its file: it comes along only with it (or when both copies have the same one)
+ if(b.file&&(!a.file||a.file.id===b.file.id))for(const k of ['file','pos','apos','adev','sync'])if(o[k]==null&&b[k]!=null)o[k]=b[k];
  if((STATUS_RANK[b.status]??0)>(STATUS_RANK[a.status]??0)){o.status=b.status;if(b.mode===a.mode||!a.progress){o.mode=b.mode;o.progress=b.progress}}
  if(a.mode===b.mode)o.progress=Math.max(a.progress||0,b.progress||0);
  if(a.notes&&b.notes&&a.notes.trim()!==b.notes.trim())o.notes=a.notes+'\n\n'+b.notes;
  const uniq=(arr,key)=>{const s=new Set();return arr.filter(x=>{const k=key(x);if(s.has(k))return false;s.add(k);return true})};
  o.thoughts=uniq([...(a.thoughts||[]),...(b.thoughts||[])],t=>t.text.trim());
  o.tags=cleanTags([...(a.tags||[]),...(b.tags||[])]);
- o.reads=uniq([...(a.reads||[]),...(b.reads||[])],r=>r.f);
+ // both finished, on different days: the earlier one is an earlier read
+ const ends=[a,b].filter(x=>hasRead(x)&&x.finished).sort((x,y)=>x.finished<y.finished?-1:1);
+ o.reads=cleanReads(uniq([...(a.reads||[]),...(b.reads||[]),...(ends.length>1&&ends[0].finished!==ends[1].finished?[{s:ends[0].started,f:ends[0].finished}]:[])],r=>r.f));
+ o.sessions=uniq([...(a.sessions||[]),...(b.sessions||[])],x=>[x.d,x.m,x.p0,x.p1].join('|')).sort((x,y)=>x.d.localeCompare(y.d));
  o.bm=uniq([...(a.bm||[]),...(b.bm||[])],x=>x.id);o.hl=uniq([...(a.hl||[]),...(b.hl||[])],x=>x.id);
  const lg=new Map();for(const x of [...(a.log||[]),...(b.log||[])])lg.set(x.d,Math.max(lg.get(x.d)||0,x.p));o.log=[...lg].map(([d,p])=>({d,p})).sort((x,y)=>x.d.localeCompare(y.d));
  const mn=(x,y)=>x&&y?(x<y?x:y):x||y,mx=(x,y)=>x&&y?(x>y?x:y):x||y;
- o.started=mn(a.started,b.started);o.finished=o.status==='read'||o.status==='dnf'?mx(a.finished,b.finished):null;o.added=mn(a.added,b.added);
+ const last=ends[ends.length-1];
+ o.started=ends.length>1&&ends[0].finished!==last.finished?last.started:mn(a.started,b.started);o.finished=hasRead({...o,finished:1})&&last?last.finished:o.status==='dnf'?mx(a.finished,b.finished):null;o.added=mn(a.added,b.added);
  return o;
 }
 async function mergeGroup(ids){

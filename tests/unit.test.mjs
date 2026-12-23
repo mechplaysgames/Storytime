@@ -177,8 +177,8 @@ test('Discover: best-known books keep their order, each once', () => {
 
 // ---- importing Goodreads and StoryGraph exports ----
 const imp = load(slice('function parseCSV(', "$('importBtn').onclick="), ['parseCSV', 'importRows'],
-  // importRows only needs these from the rest of the page: the genre list, so shelves that are only a genre aren't kept as tags
-  "const GENRE_SET=new Set(['Mystery & thriller','Science fiction','Fantasy']);const canonGenre=g=>({mystery:'Mystery & thriller','sci fi':'Science fiction',fantasy:'Fantasy'})[String(g).toLowerCase()]||'';");
+  // with the page's own genre list, so shelves that are only a genre aren't kept as tags
+  slice('const GENRES=', 'const clean='));
 const rowsOf = csv => imp.parseCSV(csv);
 
 test('Goodreads export: a book read more than once is tagged as a reread', () => {

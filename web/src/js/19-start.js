@@ -1,6 +1,8 @@
 /* ---------- start ---------- */
 let booted=false;
 render();route();
+// the desktop app reached its computer, but the change couldn't be written there: said at the top until it is
+window.addEventListener('storytime-unsaved',e=>setNotice(e.detail?'Your latest changes aren’t saved yet: the disk may be full, or the library’s drive isn’t there. Keep Storytime open and it will keep trying.':canEdit?'Saved automatically and kept in sync across your devices.':''));
 (async()=>{
  if(!window.claude||!claude.use){useLocal('Saved in this browser only.');return}
  await whoStart();

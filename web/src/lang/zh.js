@@ -846,6 +846,11 @@ strings:{
 "The reader has a way back: after a link, a search result, a chapter or the slider, press Back (or Backspace) to return to your page.":"阅读器现在可以返回：点了链接、搜索结果、章节或拖动滑块之后，按“返回”（或 Backspace）即可回到原来的页面。",
 "Notes open over the page, even when the book keeps them all at the back.":"注释会直接在页面上打开，即使书把注释都放在最后。",
 "Equations, drawings and wide tables show properly, search ignores accents and curly quotes, and the scroll layout moves smoothly between chapters.":"公式、图形和宽表格都能正确显示，搜索不再区分重音符号和弯引号，滚动布局可以顺畅地在章节之间切换。",
+// ── backups, restoring and saving
+"Your latest changes aren’t saved yet: the disk may be full, or the library’s drive isn’t there. Keep Storytime open and it will keep trying.":"最近的更改尚未保存：磁盘可能已满，或书库所在的驱动器未连接。请保持 Storytime 打开，它会继续尝试。",
+"That file is too big to open here.":"这个文件太大，无法在这里打开。",
+"Your book files are too big for one backup. Untick “Include cover images, photos and book files” to back up everything else.":"您的书籍文件太大，无法放进一个备份。取消勾选“包含封面、照片和书籍文件”即可备份其他所有内容。",
+"Storytime couldn’t save that: the disk may be full, or the library’s drive isn’t there.":"Storytime 无法保存：磁盘可能已满，或书库所在的驱动器未连接。",
 // ── 2.8.1
 "This part of the book is damaged and can’t be shown.":"本书的这一部分已损坏，无法显示。"
 },
@@ -1056,5 +1061,18 @@ patterns:{
 "{n} · Not in library":"{} · 不在书库中",
 "Found {n} book in this series on {}.":"在 {2} 上找到这个系列的 {1} 本书。",
 "Found {n} books in this series on {}.":"在 {2} 上找到这个系列的 {1} 本书。",
-"Missing from your library: {}":"书库中缺少：{}"
+"Missing from your library: {}":"书库中缺少：{}",
+// ── backups, restoring and saving
+"Restored {n} of {n} books: the library is full.":"已恢复 {} / {} 本书：书库已满。",
+"Restored {n} of {n} books. The others couldn’t be saved; try again.":"已恢复 {} / {} 本书。其余的无法保存，请重试。",
+"Restored {n} book, but {n} of {n} images and book files couldn’t be saved.":"已恢复 {1} 本书，但 {3} 个图片和书籍文件中有 {2} 个无法保存。",
+"Restored {n} books, but {n} of {n} images and book files couldn’t be saved.":"已恢复 {1} 本书，但 {3} 个图片和书籍文件中有 {2} 个无法保存。",
+"Saved {}, but {n} images or book files couldn’t be read, so they aren’t in it.":"已保存 {1}，但有 {2} 个图片或书籍文件无法读取，因此未包含在内。",
+// ── backups: what was restored
+"Restored {n} books.":"已恢复 {} 本书。",
+"Restored {n} book.":"已恢复 {} 本书。",
+"Restored {n} books and {n} images.":"已恢复 {} 本书和 {} 张图片。",
+"Restored {n} book and {n} image.":"已恢复 {} 本书和 {} 张图片。",
+"Restored {n} books and {n} image.":"已恢复 {} 本书和 {} 张图片。",
+"Restored {n} book and {n} images.":"已恢复 {} 本书和 {} 张图片。"
 }};

@@ -846,6 +846,11 @@ strings:{
 "The reader has a way back: after a link, a search result, a chapter or the slider, press Back (or Backspace) to return to your page.":"De lezer heeft een weg terug: na een link, een zoekresultaat, een hoofdstuk of de schuifbalk brengt Terug (of Backspace) je weer naar je pagina.",
 "Notes open over the page, even when the book keeps them all at the back.":"Noten openen boven op de pagina, ook als het boek ze allemaal achterin zet.",
 "Equations, drawings and wide tables show properly, search ignores accents and curly quotes, and the scroll layout moves smoothly between chapters.":"Formules, tekeningen en brede tabellen worden goed getoond, zoeken let niet op accenten en gekrulde aanhalingstekens, en de scrollweergave gaat soepel van hoofdstuk naar hoofdstuk.",
+// ── backups, restoring and saving
+"Your latest changes aren’t saved yet: the disk may be full, or the library’s drive isn’t there. Keep Storytime open and it will keep trying.":"Je laatste wijzigingen zijn nog niet bewaard: misschien is de schijf vol of is de schijf van de bibliotheek er niet. Laat Storytime open, dan blijft het proberen.",
+"That file is too big to open here.":"Dat bestand is te groot om hier te openen.",
+"Your book files are too big for one backup. Untick “Include cover images, photos and book files” to back up everything else.":"Je boekbestanden zijn te groot voor één back-up. Vink ‘Omslagen, foto’s en boekbestanden meenemen’ uit om al het andere te bewaren.",
+"Storytime couldn’t save that: the disk may be full, or the library’s drive isn’t there.":"Storytime kon dat niet bewaren: misschien is de schijf vol of is de schijf van de bibliotheek er niet.",
 // ── 2.8.1
 "This part of the book is damaged and can’t be shown.":"Dit deel van het boek is beschadigd en kan niet worden getoond."
 },
@@ -1056,5 +1061,18 @@ patterns:{
 "{n} · Not in library":"{} · Niet in de bibliotheek",
 "Found {n} book in this series on {}.":"{} boek uit deze serie gevonden op {}.",
 "Found {n} books in this series on {}.":"{} boeken uit deze serie gevonden op {}.",
-"Missing from your library: {}":"Ontbreekt in je bibliotheek: {}"
+"Missing from your library: {}":"Ontbreekt in je bibliotheek: {}",
+// ── backups, restoring and saving
+"Restored {n} of {n} books: the library is full.":"{} van {} boeken teruggezet: de bibliotheek is vol.",
+"Restored {n} of {n} books. The others couldn’t be saved; try again.":"{} van {} boeken teruggezet. De andere konden niet worden bewaard; probeer het opnieuw.",
+"Restored {n} book, but {n} of {n} images and book files couldn’t be saved.":"{} {1|boek|boeken} teruggezet, maar {} van {} afbeeldingen en boekbestanden konden niet worden bewaard.",
+"Restored {n} books, but {n} of {n} images and book files couldn’t be saved.":"{} {1|boek|boeken} teruggezet, maar {} van {} afbeeldingen en boekbestanden konden niet worden bewaard.",
+"Saved {}, but {n} images or book files couldn’t be read, so they aren’t in it.":"{} bewaard, maar {} afbeeldingen of boekbestanden konden niet worden gelezen en zitten er niet in.",
+// ── backups: what was restored
+"Restored {n} books.":"{} {1|boek|boeken} teruggezet.",
+"Restored {n} book.":"{} {1|boek|boeken} teruggezet.",
+"Restored {n} books and {n} images.":"{} {1|boek|boeken} en {} {2|afbeelding|afbeeldingen} teruggezet.",
+"Restored {n} book and {n} image.":"{} {1|boek|boeken} en {} {2|afbeelding|afbeeldingen} teruggezet.",
+"Restored {n} books and {n} image.":"{} {1|boek|boeken} en {} {2|afbeelding|afbeeldingen} teruggezet.",
+"Restored {n} book and {n} images.":"{} {1|boek|boeken} en {} {2|afbeelding|afbeeldingen} teruggezet."
 }};

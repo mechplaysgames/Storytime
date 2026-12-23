@@ -39,6 +39,9 @@
   const pick = () => window.dispatchEvent(new Event('storytime-pick'));
   let offline = false, snapT = 0;
   const setOffline = (v) => { if (v !== offline) { offline = v; window.dispatchEvent(new Event(v ? 'storytime-offline' : 'storytime-online')); } };
+  let unsaved = false;
+  const setUnsaved = (v) => { if (v !== unsaved) { unsaved = v; window.dispatchEvent(new CustomEvent('storytime-unsaved', { detail: v })); } };
+  addEventListener('beforeunload', (e) => { if (unsaved) e.preventDefault(); });
   const saveSnap = () => { if (!PHONE) return; clearTimeout(snapT); snapT = setTimeout(() => idb.set('snap' + WHO, Object.fromEntries(store)), 1500); };
   const saveQueue = () => { if (PHONE) idb.set('queue' + WHO, pending.slice()); };
   const apply = (op) => { if (op.op === 'delete') store.delete(op.path); else if (op.op === 'set') store.set(op.path, op.data); };
@@ -59,7 +62,10 @@
     clearTimeout(flushT); if (!pending.length) return;
     const ops = pending; pending = [];
     return api('/api/db', { method: 'POST', body: JSON.stringify(ops), headers: { 'Content-Type': 'application/json' }, keepalive: !!keepalive })
-      .then(r => { if (r.status === 409) { pending = ops.concat(pending); saveQueue(); pick(); return; } if (!r.ok) throw 0; setOffline(false); saveQueue(); })
+      .then(r => { if (r.status === 409) { pending = ops.concat(pending); saveQueue(); pick(); return; } 
+        // reached, but the computer couldn't write it down (its disk is full, the library's drive is gone): say so and keep trying
+        if (r.status === 507) { pending = ops.concat(pending); saveQueue(); setUnsaved(true); flushT = setTimeout(flush, 5000); return; }
+        if (!r.ok) throw 0; setOffline(false); setUnsaved(false); saveQueue(); })
       .catch(() => { pending = ops.concat(pending); saveQueue(); if (PHONE) setOffline(true); flushT = setTimeout(flush, PHONE ? 5000 : 2000); });
   };
   const queue = (op) => { op.t = Date.now(); pending.push(op); saveQueue(); saveSnap(); clearTimeout(flushT); flushT = setTimeout(flush, 150); };

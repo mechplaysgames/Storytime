@@ -13,14 +13,16 @@ let books=new Map(), db=null, col=null, canEdit=true, editing=null, rating=0, to
 
 const hash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
 const newId=()=>'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const num=v=>{const n=parseInt(String(v).replace(/[^\d]/g,''),10);return Number.isFinite(n)?n:null};
+// (a decimal part is dropped, not read as more digits: spreadsheets write 352 pages as "352.0")
+const num=v=>{if(typeof v==='number')return Number.isFinite(v)?Math.abs(Math.round(v)):null;if(/^\s*\d[\d,\s]*\.\d{1,2}\s*$/.test(String(v)))v=String(v).split('.')[0];
+ const n=parseInt(String(v).replace(/[^\d]/g,''),10);return Number.isFinite(n)?n:null};
 // ratings are kept in quarter stars: 0 = unrated, 0.25 … 5
 const qr=v=>{const n=parseFloat(String(v??'').replace(',','.'));return Number.isFinite(n)?Math.max(0,Math.min(5,Math.round(n*4)/4)):0};
 const fmtR=r=>r?(Number.isInteger(r)?r.toFixed(0):String(r)):'';
 // a row of five stars: faint base, accent fill clipped to the rating (quarter stars show as quarter fills)
 const starRow=r=>`<span class="sb"></span><span class="sf" style="width:${(r/5*100).toFixed(2)}%"></span>`;
 const clampP=v=>{const n=Number(v);return Number.isFinite(n)?Math.max(0,Math.min(100,Math.round(n*10)/10)):null};
-const cleanThoughts=t=>Array.isArray(t)?t.filter(x=>x&&String(x.text||'').trim()).slice(-300).map(x=>({id:String(x.id||newId()).replace(/[^\w-]/g,'').slice(0,40)||newId(),
+const cleanThoughts=t=>Array.isArray(t)?t.filter(x=>x&&String(x.text||'').trim()).slice(-2000).map(x=>({id:String(x.id||newId()).replace(/[^\w-]/g,'').slice(0,40)||newId(),
  text:String(x.text).slice(0,4000),at:String(x.at||new Date().toISOString()).slice(0,40),p:x.p==null||x.p===''?null:clampP(x.p),page:num(x.page),edited:x.edited?String(x.edited).slice(0,40):undefined})):[];
 const rawKey=name=>{const s=String(name||'').normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,90);return s||('n'+hash(String(name)).toString(36))};
 // the same author written different ways ("Ursula Le Guin" / "Ursula K. Le Guin") shares one key
@@ -190,7 +192,9 @@ const loanTxt=b=>{const d=loanLate(b);return d>0?`Overdue by ${d} day${d>1?'s':'
 const ISO_D=/^\d{4}-\d{2}-\d{2}$/;
 const cleanReads=a=>Array.isArray(a)?a.filter(r=>r&&ISO_D.test(String(r.f||''))).slice(-100).map(r=>({s:ISO_D.test(String(r.s||''))&&String(r.s)<=String(r.f)?String(r.s):null,f:String(r.f)})).sort((x,y)=>x.f.localeCompare(y.f)):[];
 // every finished read of a book, oldest first: n is 1 for the first read, 2 for the first reread…
-function finishes(b){const r=(b.reads||[]).map((x,i)=>({s:x.s,f:x.f,n:i+1}));if(b.status==='read'&&b.finished)r.push({s:b.started||null,f:b.finished,n:r.length+1});return r}
+// a book lent out keeps its finish date when you'd read it: you still have
+function hasRead(b){return b.status==='read'||(b.status==='lent'&&!!b.finished)}
+function finishes(b){const r=(b.reads||[]).map((x,i)=>({s:x.s,f:x.f,n:i+1}));if(hasRead(b)&&b.finished)r.push({s:b.started||null,f:b.finished,n:r.length+1});return r}
 const nth=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');
 /* series: "Empire of Silence (The Sun Eater, #1)" and a "Series: The Sun Eater #1" line in the notes both become series fields */
 const SER_TITLE=/^(.+?)\s*\(([^()]+?),?\s+#\s*(\d+(?:\.\d+)?)\)\s*$/;
@@ -200,7 +204,8 @@ function withSeries(b){
  const t=String(b.title||'').match(SER_TITLE);
  if(t&&t[1].trim()){o={...o,title:t[1].trim()};if(!String(o.series||'').trim())o.series=t[2].trim().replace(/^(.*), The$/,'The $1'),o.seriesN=t[3]}
  const n=String(b.notes||'').match(SER_NOTE);
- if(n){o={...o,notes:String(b.notes).replace(SER_NOTE,'').replace(/^\s*\n/,'').trim()};if(!String(o.series||'').trim())o.series=n[1].replace(/[,;:]\s*$/,'').trim(),o.seriesN=n[2]??o.seriesN}
+ // (a line about something else, on a book that has its series, is just a note)
+ if(n&&(!String(o.series||'').trim()||n[1].toLowerCase().includes(String(o.series).trim().toLowerCase()))){o={...o,notes:String(b.notes).replace(SER_NOTE,'').replace(/^\s*\n/,'').trim()};if(!String(o.series||'').trim())o.series=n[1].replace(/[,;:]\s*$/,'').trim(),o.seriesN=n[2]??o.seriesN}
  return o}
 const serKey=s=>nrm(s).replace(/^the\s+/,'').replace(/\s+(series|saga|trilogy|cycle|sequence|chronicles?)$/,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const serNum=n=>n==null?'':'#'+(Number.isInteger(n)?n:n.toFixed(1).replace(/\.0$/,''));
@@ -252,6 +257,15 @@ const fmtD=d=>{if(!d)return '';let r=fmtDC.get(d);if(r!==undefined)return r;cons
 // and the day it hit 100% taken out of the log so it doesn't count as pages read. Earlier reads are kept.
 function notReadOf(b,status='unread'){const log=[...(b.log||[])].sort((x,y)=>x.d.localeCompare(y.d));while(log.length&&log[log.length-1].p>=100)log.pop();
  return {...b,status,progress:0,finished:null,started:null,log}}
+// a finished book given another status starts over. One that was lent out keeps that read in its history.
+function moveOn(b,st){if(st==='read'||st==='dnf'||st==='lent')return {...b,status:st,finished:b.status==='dnf'&&st==='lent'?null:b.finished};
+ if(!hasRead(b))return {...b,status:st};
+ return b.status==='lent'?{...b,status:st,reads:cleanReads([...(b.reads||[]),{s:b.started,f:b.finished}]),progress:0,started:null,finished:null}:notReadOf(b,st)}
+// Undo for a change to one book: puts back what that change changed, and keeps anything saved since
+// (a highlight, the place you've reached)
+function undoOf(id,old,nb){return ()=>{const cur=books.get(id);if(!cur)return put(id,old);const b={...cur};
+ for(const k of new Set([...Object.keys(old),...Object.keys(nb)]))if(JSON.stringify(old[k])!==JSON.stringify(nb[k])){if(old[k]===undefined)delete b[k];else b[k]=old[k]}
+ return put(id,b)}}
 function withProgress(b,value,prev){
  const n={...b};const cap=capOf(n);
  n.progress=Math.max(0,Math.min(cap,Math.round(Number(value)||0)));
@@ -261,7 +275,7 @@ function withProgress(b,value,prev){
  if(n.progress>0&&raw<100&&NOT_STARTED.includes(n.status))n.status='reading';
  if(raw>=100&&n.status!=='lent')n.status='read';
  if(n.status==='read'){n.progress=fullOf(n);if(!n.finished)n.finished=today()}
- else n.finished=null;
+ else if(n.status!=='dnf'&&n.status!=='lent')n.finished=null; // (the day you stopped, or finished it before lending it)
  if(n.status==='reading'&&!n.started)n.started=today();
  const log=(n.log||[]).filter(x=>x.d!==today()).sort((a,b)=>a.d.localeCompare(b.d));const pr=Math.round(pct(n));
  const last=log.length?log[log.length-1].p:0;

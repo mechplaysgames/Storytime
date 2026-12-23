@@ -846,6 +846,11 @@ strings:{
 "The reader has a way back: after a link, a search result, a chapter or the slider, press Back (or Backspace) to return to your page.":"리더에서 되돌아갈 수 있어요. 링크, 검색 결과, 장, 슬라이더로 이동한 뒤 뒤로(또는 Backspace)를 누르면 읽던 페이지로 돌아가요.",
 "Notes open over the page, even when the book keeps them all at the back.":"주석이 책 끝에 모여 있어도 페이지 위에서 바로 열려요.",
 "Equations, drawings and wide tables show properly, search ignores accents and curly quotes, and the scroll layout moves smoothly between chapters.":"수식, 그림, 넓은 표가 제대로 보이고, 검색은 악센트와 둥근따옴표를 구분하지 않으며, 스크롤 보기에서 장과 장 사이를 부드럽게 넘어가요.",
+// ── backups, restoring and saving
+"Your latest changes aren’t saved yet: the disk may be full, or the library’s drive isn’t there. Keep Storytime open and it will keep trying.":"최근 변경 사항이 아직 저장되지 않았어요. 디스크가 가득 찼거나 서재 드라이브가 연결되어 있지 않을 수 있어요. Storytime을 열어 두면 계속 저장을 시도해요.",
+"That file is too big to open here.":"그 파일은 너무 커서 여기서 열 수 없어요.",
+"Your book files are too big for one backup. Untick “Include cover images, photos and book files” to back up everything else.":"책 파일이 너무 커서 백업 하나에 담을 수 없어요. ‘표지 이미지, 사진, 책 파일 포함’을 선택 해제하면 나머지를 모두 백업할 수 있어요.",
+"Storytime couldn’t save that: the disk may be full, or the library’s drive isn’t there.":"저장하지 못했어요. 디스크가 가득 찼거나 서재 드라이브가 연결되어 있지 않을 수 있어요.",
 // ── 2.8.1
 "This part of the book is damaged and can’t be shown.":"책의 이 부분이 손상되어 표시할 수 없습니다."
 },
@@ -1056,5 +1061,18 @@ patterns:{
 "{n} · Not in library":"{} · 서재에 없음",
 "Found {n} book in this series on {}.":"{2}에서 이 시리즈의 책 {1}권을 찾았어요.",
 "Found {n} books in this series on {}.":"{2}에서 이 시리즈의 책 {1}권을 찾았어요.",
-"Missing from your library: {}":"서재에 없는 책: {}"
+"Missing from your library: {}":"서재에 없는 책: {}",
+// ── backups, restoring and saving
+"Restored {n} of {n} books: the library is full.":"{2}권 중 {1}권을 복원했어요: 서재가 가득 찼어요.",
+"Restored {n} of {n} books. The others couldn’t be saved; try again.":"{2}권 중 {1}권을 복원했어요. 나머지는 저장하지 못했어요. 다시 시도해 주세요.",
+"Restored {n} book, but {n} of {n} images and book files couldn’t be saved.":"{1}권을 복원했지만 이미지와 책 파일 {3}개 중 {2}개를 저장하지 못했어요.",
+"Restored {n} books, but {n} of {n} images and book files couldn’t be saved.":"{1}권을 복원했지만 이미지와 책 파일 {3}개 중 {2}개를 저장하지 못했어요.",
+"Saved {}, but {n} images or book files couldn’t be read, so they aren’t in it.":"{1} 파일을 저장했지만 이미지나 책 파일 {2}개를 읽지 못해 포함하지 못했어요.",
+// ── backups: what was restored
+"Restored {n} books.":"{}권을 복원했어요.",
+"Restored {n} book.":"{}권을 복원했어요.",
+"Restored {n} books and {n} images.":"책 {}권과 이미지 {}개를 복원했어요.",
+"Restored {n} book and {n} image.":"책 {}권과 이미지 {}개를 복원했어요.",
+"Restored {n} books and {n} image.":"책 {}권과 이미지 {}개를 복원했어요.",
+"Restored {n} book and {n} images.":"책 {}권과 이미지 {}개를 복원했어요."
 }};

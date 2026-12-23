@@ -1,13 +1,14 @@
 /* ---------- storage: shared db when available, else this browser ---------- */
 const local={load(){try{return JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){return {}}},
- save(){try{localStorage.setItem(LS,JSON.stringify(Object.fromEntries(books)))}catch(e){}}};
+ // (a browser that keeps nothing still works until it's closed; one that's full has to say so)
+ save(){try{localStorage.setItem(LS,JSON.stringify(Object.fromEntries(books)))}catch(e){if(e&&(e.name==='QuotaExceededError'||e.name==='NS_ERROR_DOM_QUOTA_REACHED'))throw {code:'quota_exceeded'}}}};
 async function put(id,b){
  // a new book picks up its cover from the cover library
  const isNew=!books.has(id);
  if(!b.cover&&isNew){const c=COVERS.get(coverKey(b.title,b.author));if(c&&c.asset)b={...b,cover:c.asset}}
  // a new book gets its missing details looked up in the background
  if(isNew&&canEdit&&b.title&&!b.meta&&!(isbnOK(b.isbn||'')&&b.year&&b.pages&&b.publisher&&b.genre&&(b.cover||!desk)))b={...b,meta:'pending'};
- if(col){await col.doc(id).set(b)} else {books=new Map(books).set(id,b);local.save();render()}
+ if(col){await col.doc(id).set(b)} else {const was=books;books=new Map(books).set(id,b);try{local.save()}catch(e){books=was;throw e}render()}
  if(b.meta==='pending')autoMeta();
  if(b.cover)registerCover(b,'library').catch(()=>{});
 }
@@ -389,15 +390,20 @@ function seriesGroups1(){
   for(const w of (rec&&rec.works)||[])if(w.s&&serKey(w.s)===e.key)addMiss(w.t,w.n,w.y,'works');
   e.missing=[...miss.values()].sort((x,y)=>(x.n??999)-(y.n??999)||(x.y||9999)-(y.y||9999));
   // numbered gaps nobody has told us about yet (you own 1 and 3: 2 is missing)
-  const nums=[...ownN,...e.missing.map(m=>m.n).filter(n=>n!=null)].filter(n=>Number.isInteger(n)&&n>0),max=nums.length?Math.max(...nums):0;
-  for(let n=1;n<max;n++)if(!nums.includes(n))e.missing.push({t:'',n,y:null,src:'gap'});
+  const nums=[...ownN,...e.missing.map(m=>m.n).filter(n=>n!=null)].filter(n=>Number.isInteger(n)&&n>0),max=nums.length?Math.max(...nums):0,
+   far=max-new Set(nums).size>100; // (issue 1000 of a comic, or a year typed as the number: not a thousand missing books)
+  if(!far)for(let n=1;n<max;n++)if(!nums.includes(n))e.missing.push({t:'',n,y:null,src:'gap'});
   e.missing.sort((x,y)=>(x.n??999)-(y.n??999));
-  e.read=e.books.filter(b=>b.status==='read').length;
-  e.total=Math.max(e.books.length+e.missing.length,max);
+  // the ebook and the audiobook of one book are one book here: finish either and it's read
+  const eds=new Map();for(const b of e.books){const k=(b.seriesN??'')+'|'+normT(b.title);(eds.get(k)||eds.set(k,[]).get(k)).push(b)}
+  const heard=new Set();let twice=0;e.read=0;
+  for(const l of eds.values()){const au=l.filter(b=>bookKind(b)==='audio').length,other=l.length-au,done=l.filter(hasRead).length;
+   if(au===1&&other===1){twice++;if(done){e.read++;l.forEach(b=>heard.add(b.id))}}else e.read+=done}
+  e.total=Math.max(e.books.length-twice+e.missing.length,far?0:max);
   // what to read next: the first one in order you haven't finished, owned or not
   const all=[...e.books.map(b=>({own:b,n:b.seriesN})),...e.missing.map(m=>({miss:m,n:m.n}))].sort((x,y)=>(x.n??999)-(y.n??999));
-  e.started=e.books.some(b=>b.status==='read'||b.status==='reading'||pct(b)>0);
-  e.next=all.find(x=>x.own?!['read','dnf'].includes(x.own.status):x.miss.t)||null;
+  e.started=e.books.some(b=>hasRead(b)||b.status==='reading'||pct(b)>0);
+  e.next=all.find(x=>x.own?!(heard.has(x.own.id)||hasRead(x.own)||x.own.status==='dnf'):x.miss.t)||null;
   e.done=e.read>0&&!e.next;
  }
  return [...g.values()];
@@ -533,7 +539,7 @@ async function setProgress(id,value,mode){
  if(mode==='time'&&!old.mins){toast('Add the audiobook’s length first — tap the title to edit the book.');return}
  const nb=withProgress(base,value,old);
  try{await put(id,nb);
-  if(nb.status==='read'&&old.status!=='read')toast(`Finished “${nb.title}” — nicely done.`,()=>put(id,old));
+  if(nb.status==='read'&&old.status!=='read')toast(`Finished “${nb.title}” — nicely done.`,undoOf(id,old,nb));
  }catch(e){toast('Could not save progress. Please try again.')}
 }
 $('rlist').addEventListener('click',e=>{
@@ -551,12 +557,12 @@ $('rlist').addEventListener('click',e=>{
 });
 async function markNotRead(id){
  const old=books.get(id);if(!old)return false;
- try{await put(id,clean(notReadOf(old)));toast(`“${old.title}” is back on the shelf, not read.`,()=>put(id,old));return true}catch(e){toast('Could not save. Please try again.');return false}
+ try{const nb=clean(notReadOf(old));await put(id,nb);toast(`“${old.title}” is back on the shelf, not read.`,undoOf(id,old,nb));return true}catch(e){toast('Could not save. Please try again.');return false}
 }
 async function markDone(id){
  const old=books.get(id);if(!old)return;
  const nb=withProgress(clean({...old,status:'read'}),fullOf(old),old);
- try{await put(id,nb);toast(`Finished “${nb.title}” — nicely done.`,()=>put(id,old))}catch(e){toast('Could not save. Please try again.')}
+ try{await put(id,nb);toast(`Finished “${nb.title}” — nicely done.`,undoOf(id,old,nb))}catch(e){toast('Could not save. Please try again.')}
 }
 $('rlist').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-v]')){const id=e.target.closest('.rc').dataset.id,b=books.get(id);setProgress(id,b&&b.mode==='time'?parseHM(e.target.value):e.target.value)}});
 

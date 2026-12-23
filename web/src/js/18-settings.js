@@ -1,5 +1,8 @@
 /* ---------- back up / restore ---------- */
 const BLOB_RE=/^[\w-]{8,64}$/;
+// one piece of text can hold about 500 MB in a browser, and files grow by a third on the way in
+const BAK_MAX=360*1048576,BAK_BIG='Your book files are too big for one backup. Untick “Include cover images, photos and book files” to back up everything else.';
+let bakMissed=0;
 async function makeBackup(withImg){
  const o={app:'storytime',v:1,at:new Date().toISOString(),books:Object.fromEntries(books),authors:Object.fromEntries(ENT.authors.map),publishers:Object.fromEntries(ENT.publishers.map),
   covers:Object.fromEntries(COVERS),meta:{top5:top,goals,recs,look:{look,mode},reader:RS,name:appName},blobs:{}};
@@ -7,54 +10,71 @@ async function makeBackup(withImg){
   for(const c of COVERS.values())if(c.asset&&BLOB_RE.test(c.asset))ids.add(c.asset);
   for(const k of ['authors','publishers'])for(const r of ENT[k].map.values())if(r.photo&&BLOB_RE.test(r.photo))ids.add(r.photo);
   for(const b of books.values())if(b.file&&BLOB_RE.test(b.file.id))ids.add(b.file.id);
-  let i=0;for(const id of ids){i++;$('bakMsg').textContent=`Packing images… ${i} of ${ids.size}`;
-   try{const r=await fetch('/_blob/'+id);if(!r.ok)continue;const b=await r.blob();o.blobs[id]=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)})}catch(e){}}}
+  let i=0,size=0;bakMissed=0;for(const id of ids){i++;$('bakMsg').textContent=`Packing images… ${i} of ${ids.size}`;
+   try{const r=await fetch('/_blob/'+id);if(!r.ok){bakMissed++;continue}const b=await r.blob();size+=b.size;if(size>BAK_MAX)throw {code:'too_big'};o.blobs[id]=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)})}catch(e){if(e&&e.code==='too_big')throw e;bakMissed++}}}
  return JSON.stringify(o);
 }
 const bakName=()=>`storytime-backup-${today()}.json`;
 $('bakBtn').onclick=()=>{$('moreMenu').open=false;$('bakMsg').textContent='';$('bakText').hidden=true;$('bakGo').hidden=true;
  for(const id of ['bakOpen','bakPaste'])$(id).hidden=!canEdit;$('bak').classList.add('on')};
-$('bakClose').onclick=()=>$('bak').classList.remove('on');
+const bakShut=()=>{if(bakAnswer)bakAnswer(false);$('bak').classList.remove('on')};
+$('bakClose').onclick=bakShut;
 $('bakSave').onclick=async()=>{$('bakSave').disabled=true;try{const j=await makeBackup($('bakImg').checked);
   const dl=window.claude&&claude.use&&!window.__STORYTIME_STANDALONE?await claude.use('downloads').catch(()=>null):null;
-  if(dl){try{await dl.save({filename:bakName(),data:j});$('bakMsg').textContent=`Saved ${bakName()} (${(j.length/1048576).toFixed(1)} MB).`}catch(e){$('bakMsg').textContent='The file wasn’t saved. You can use Copy backup instead.'}return}
+  if(dl){try{await dl.save({filename:bakName(),data:j});$('bakMsg').textContent=bakMissed?`Saved ${bakName()}, but ${bakMissed} images or book files couldn’t be read, so they aren’t in it.`:`Saved ${bakName()} (${(j.length/1048576).toFixed(1)} MB).`}catch(e){$('bakMsg').textContent='The file wasn’t saved. You can use Copy backup instead.'}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j],{type:'application/json'}));a.download=bakName();document.body.append(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href),60e3);$('bakMsg').textContent=`Saved ${bakName()} (${(j.length/1048576).toFixed(1)} MB) to your downloads.`}
- catch(e){$('bakMsg').textContent='Couldn’t make the backup.'}finally{$('bakSave').disabled=false}};
+  setTimeout(()=>URL.revokeObjectURL(a.href),60e3);$('bakMsg').textContent=bakMissed?`Saved ${bakName()}, but ${bakMissed} images or book files couldn’t be read, so they aren’t in it.`:`Saved ${bakName()} (${(j.length/1048576).toFixed(1)} MB) to your downloads.`}
+ catch(e){$('bakMsg').textContent=e&&e.code==='too_big'?BAK_BIG:'Couldn’t make the backup.'}finally{$('bakSave').disabled=false}};
 $('bakCopy').onclick=async()=>{$('bakCopy').disabled=true;try{const j=await makeBackup($('bakImg').checked);
   try{await navigator.clipboard.writeText(j);$('bakMsg').textContent=`Copied (${(j.length/1048576).toFixed(1)} MB). Paste it into a text file, or straight into “Restore from pasted text” in the other copy.`}
   catch(e){$('bakText').hidden=false;$('bakText').value=j;$('bakText').select();$('bakMsg').textContent='Select all the text above and copy it.'}}
+ catch(e){$('bakMsg').textContent=e&&e.code==='too_big'?BAK_BIG:'Couldn’t make the backup.'}
  finally{$('bakCopy').disabled=false}};
 $('bakOpen').onclick=()=>$('bakFile').click();
-$('bakFile').onchange=async()=>{const f=$('bakFile').files[0];$('bakFile').value='';if(f)restoreBackup(await f.text())};
+$('bakFile').onchange=async()=>{const f=$('bakFile').files[0];$('bakFile').value='';if(!f)return;
+ let t;try{t=await f.text()}catch(e){$('bakMsg').textContent='That file is too big to open here.';return}restoreBackup(t)};
 $('bakPaste').onclick=()=>{$('bakText').hidden=false;$('bakText').value='';$('bakText').focus();$('bakGo').hidden=false;$('bakMsg').textContent='Paste the backup, then press Restore.'};
 $('bakGo').onclick=()=>restoreBackup($('bakText').value);
+// asked in the page, not with confirm(): inside Claude the page is in a frame where pop-ups do nothing
+let bakAnswer=null;
+const bakAsk=text=>new Promise(r=>{if(bakAnswer)bakAnswer(false);
+ bakAnswer=ok=>{bakAnswer=null;$('bakAsk').hidden=true;r(ok)};
+ $('bakAskT').textContent=_t(text);$('bakAsk').hidden=false;$('bakMsg').textContent='';$('bakYes').focus()});
+$('bakYes').onclick=()=>{if(bakAnswer)bakAnswer(true)};$('bakNo').onclick=()=>{if(bakAnswer)bakAnswer(false)};
+let bakBusy=false;
 async function restoreBackup(text){
+ if(bakBusy)return;
  let o;try{o=JSON.parse(text)}catch(e){$('bakMsg').textContent='That isn’t a Storytime backup.';return}
- if(!o||(o.app!=='storytime'&&o.app!=='home-library')||!o.books){$('bakMsg').textContent='That isn’t a Storytime backup.';return}
+ if(!o||(o.app!=='storytime'&&o.app!=='home-library')||!o.books||typeof o.books!=='object'){$('bakMsg').textContent='That isn’t a Storytime backup.';return}
  const nb=Object.keys(o.books).length;
- if(!confirm(_t(`Restore ${nb} book${nb===1?'':'s'} from this backup (made ${String(o.at||'').slice(0,10)})?\n\nBooks, authors and publishers from the backup are added to this library; any with the same entry are replaced.`)))return;
- $('bakGo').disabled=true;
+ if(!await bakAsk(`Restore ${nb} book${nb===1?'':'s'} from this backup (made ${String(o.at||'').slice(0,10)})?\n\nBooks, authors and publishers from the backup are added to this library; any with the same entry are replaced.`))return;
+ bakBusy=true;$('bakGo').disabled=true;
  try{
   // images first, so records can point at their new copies
-  const map={};const ids=Object.keys(o.blobs||{});let i=0;
+  const map=new Map(),ids=Object.keys(o.blobs||{});let i=0;
   if(ids.length&&assets)for(const id of ids){i++;$('bakMsg').textContent=`Restoring images… ${i} of ${ids.length}`;
-   try{const r=await fetch(o.blobs[id]);const b=await r.blob();const up=await assets.upload(b,{type:b.type||'image/jpeg'});map[id]=up.id}catch(e){}}
-  const fix=v=>{let t=JSON.stringify(v);for(const [a,b] of Object.entries(map))t=t.split('"'+a+'"').join('"'+b+'"');return JSON.parse(t)};
-  const jobs=[];
-  for(const [id,b] of Object.entries(o.books))jobs.push(()=>put(id,clean({...fix(b),meta:b.meta||'done',gq:b.gq||(b.genre?0:1)})));
+   try{const r=await fetch(o.blobs[id]);const b=await r.blob();const up=await assets.upload(b,{type:b.type||'image/jpeg'});map.set(id,up.id)}catch(e){}}
+  const fix=v=>JSON.parse(JSON.stringify(v).replace(/"([\w-]{8,64})"/g,(m,id)=>map.has(id)?`"${map.get(id)}"`:m));
+  const jobs=[];let saved=0;
+  for(const [id,b] of Object.entries(o.books))jobs.push(async()=>{await put(id,clean({...fix(b),meta:b.meta||'done',gq:b.gq||(b.genre?0:1)}));saved++});
   for(const k of ['authors','publishers'])for(const [id,r] of Object.entries(o[k]||{}))jobs.push(()=>entPut(k,id,cleanEnt(k,fix(r))));
   for(const [id,c] of Object.entries(o.covers||{}))jobs.push(()=>coverPut(id,fix(c)));
   const m=o.meta||{};
-  if(m.top5)jobs.push(async()=>{setTop(m.top5);if(topRef)await topRef.set(top);else{try{localStorage.setItem(TOPKEY,JSON.stringify(top))}catch(e){}}});
-  if(m.goals)jobs.push(async()=>{goals=m.goals;if(goalsRef)await goalsRef.set(goals)});
+  if(m.top5)jobs.push(async()=>{setTop(fix(m.top5));if(topRef)await topRef.set(top);else{try{localStorage.setItem(TOPKEY,JSON.stringify(top))}catch(e){}}});
+  if(m.goals)jobs.push(()=>saveGoals(m.goals));
+  if(m.recs)jobs.push(()=>saveRecs(m.recs));
   if(m.name)jobs.push(async()=>saveName(m.name));
   if(m.reader)jobs.push(async()=>{RS={...RD_DEF,...m.reader};rdSaveSettings()});
   if(m.look&&m.look.mode)jobs.push(async()=>applyMode(m.look.mode,true));
   if(m.look&&m.look.look)jobs.push(async()=>applyLook(m.look.look,true));
-  let n=0;for(const j of jobs){n++;if(n%5===0||n===jobs.length)$('bakMsg').textContent=`Restoring… ${n} of ${jobs.length}`;try{await j()}catch(e){}if(db&&n%20===0)await new Promise(r=>setTimeout(r,50))}
-  $('bakMsg').textContent=`Restored ${nb} book${nb===1?'':'s'}${ids.length?` and ${Object.keys(map).length} image${Object.keys(map).length===1?'':'s'}`:''}.`;$('bakText').hidden=true;$('bakGo').hidden=true;render();
- }finally{$('bakGo').disabled=false}
+  let n=0,full=false;for(const j of jobs){n++;if(n%5===0||n===jobs.length)$('bakMsg').textContent=`Restoring… ${n} of ${jobs.length}`;try{await j()}catch(e){if(e&&e.code==='quota_exceeded')full=true}if(db&&n%20===0)await new Promise(r=>setTimeout(r,50))}
+  // what came back, and what didn't
+  const lost=assets?ids.length-map.size:0;
+  $('bakMsg').textContent=saved<nb?(full?`Restored ${saved} of ${nb} books: the library is full.`:`Restored ${saved} of ${nb} books. The others couldn’t be saved; try again.`)
+   :lost?`Restored ${nb} book${nb===1?'':'s'}, but ${lost} of ${ids.length} images and book files couldn’t be saved.`
+   :`Restored ${nb} book${nb===1?'':'s'}${map.size?` and ${map.size} image${map.size===1?'':'s'}`:''}.`;
+  if(saved===nb){$('bakText').hidden=true;$('bakGo').hidden=true}render();
+ }finally{bakBusy=false;$('bakGo').disabled=false}
 }
 
 /* ---------- version ---------- */

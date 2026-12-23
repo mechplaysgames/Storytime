@@ -3,7 +3,8 @@ function parseCSV(t){
  const rows=[];let row=[],cell='',q=false;
  for(let i=0;i<t.length;i++){const c=t[i];
   if(q){if(c==='"'){if(t[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}
-  else if(c==='"')q=true;else if(c===','){row.push(cell);cell=''}
+  // (a quote only starts a quoted cell at its beginning: 12" Records is just a title)
+  else if(c==='"'&&!cell.trim()){q=true;cell=''}else if(c===','){row.push(cell);cell=''}
   else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(cell);rows.push(row);row=[];cell=''}
   else cell+=c}
  if(cell||row.length){row.push(cell);rows.push(row)}
@@ -42,7 +43,8 @@ function importRows(rows){
   location:ix('location','shelf location'),added:ix('date added','added','added at','added on','created at'),
   finished:ix('date read','last date read','finished','date finished','finish date','finished at','finished on','date completed','completed','end date','read date'),
   datesRead:ix('dates read'),started:ix('started','date started','start date','started at','started on'),progress:ix('progress'),
-  mode:ix('mode'),format:ix('format','binding','edition format','reading format','read format'),series:ix('series','series name'),moods:ix('moods','mood'),pace:ix('pace'),seriesN:ix('seriesn','series number','series index','series #','number in series','book number'),readCount:ix('read count')};
+  mode:ix('mode'),format:ix('format','binding','edition format','reading format','read format'),series:ix('series','series name'),moods:ix('moods','mood'),pace:ix('pace'),seriesN:ix('seriesn','series number','series index','series #','number in series','book number'),readCount:ix('read count'),
+  mins:ix('mins'),narrator:ix('narrator'),lentTo:ix('lentto','lent to'),lentDue:ix('lentdue','due back')};
  // dates as written: "2024/03/14", "2024-3-4", "2024-03-14T00:00:00+00:00" keep their day in every time zone
  const dt=v=>{const t=String(v||'').trim();if(!t)return null;const m=t.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
   if(m){const y=+m[1],mo=+m[2],da=+m[3];return mo>=1&&mo<=12&&da>=1&&da<=31?`${m[1]}-${String(mo).padStart(2,'0')}-${String(da).padStart(2,'0')}`:null}
@@ -50,14 +52,14 @@ function importRows(rows){
  const isbnOk=v=>{const d=String(v||'').replace(/[^\dXx]/g,'');return /^(\d{9}[\dXx]|\d{13})$/.test(d)?d:''};
  const plain=h=>String(h||'').replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').trim();
  const books=rows.slice(1).map(r=>{
-  const g=k=>m[k]>=0?String(r[m[k]]||'').replace(/^="?|"$/g,'').trim():'';
+  const g=k=>m[k]>=0?String(r[m[k]]||'').trim().replace(/^="?(.*?)"?$/s,'$1').trim():'';
   // StoryGraph keeps every reading as "start-end", newest last
   let started=dt(g('started')),finished=dt(g('finished'));
   const spans=g('datesRead').split(/,\s*/).filter(Boolean);
   if(spans.length){const [s1,e1]=spans[spans.length-1].split(/\s*-\s*(?=\d{4})/);started=started||dt(s1);finished=finished||dt(e1)}
   const reads=spans.slice(0,-1).map(sp=>{const [a,z]=sp.split(/\s*-\s*(?=\d{4})/);return {s:dt(a),f:dt(z)}}).filter(r=>r.f);
   const shelvesAll=g('shelves').split(/[,;]/).map(x=>x.trim()).filter(Boolean),shelves=shelvesAll.filter(x=>!SHELF_SKIP.test(x));
-  const genre=g('genre')||shelves[0]||'';
+  const genre=g('genre')||shelves.find(x=>canonGenre(x,'')||canonGenre(x.replace(/-/g,' '),''))||'';
   // shelves (Goodreads), tags (StoryGraph, Calibre) become your tags; ones that are just the genre are left out
   // a favourites shelf is never the genre, but it is worth keeping as a tag
   const tagsIn=shelvesAll.filter(x=>x!==genre&&(!SHELF_SKIP.test(x)||/^favou?rites?$/i.test(x))).map(x=>x.replace(/-/g,' ')).filter(x=>!(GENRE_SET.has(canonGenre(x,''))&&canonGenre(x,'').toLowerCase()===x.toLowerCase()));
@@ -72,7 +74,7 @@ function importRows(rows){
   const rec={moods:g('moods'),pace:g('pace'),series:g('series'),seriesN:g('seriesN'),title:g('title'),author:g('author'),isbn:isbnOk(g('isbn'))||isbnOk(g('isbn10'))||isbnOk(idIsbn),year:+yy>=1000?yy:(/^\d{4}$/.test(yy)?'':yy),pages:g('pages'),publisher:g('publisher'),
    rating:g('rating'),status,genre:genre.replace(/-/g,' ').replace(/^\w/,c=>c.toUpperCase()).slice(0,60),
    desc:plain(g('desc')),notes:[plain(g('review')),plain(g('pnotes'))].filter(Boolean).join('\n\n'),location:g('location'),
-   tags:tagsIn,started,finished:status==='read'||status==='dnf'?finished:null,reads,progress:g('progress'),mode:g('mode'),
+   tags:tagsIn,started,finished:status==='read'||status==='dnf'?finished:null,reads,progress:g('progress'),mode:g('mode'),mins:g('mins'),narrator:g('narrator'),lentTo:g('lentTo'),lentDue:g('lentDue'),
    format:importFormat(g('format'))||importFormat(g('formats'))||(source?'':undefined),added:added?added+'T12:00:00.000Z':undefined};
   if(!rec.format)delete rec.format;
   return rec}).filter(b=>b.title);
@@ -80,14 +82,16 @@ function importRows(rows){
  if(source==='Calibre'&&books.some(b=>Number(b.rating)>5))books.forEach(b=>{if(b.rating)b.rating=Number(b.rating)/2});
  return {source,books};
 }
+// "Title — Author" or "Title by Author": the last dash, or else the last "by" ("Stand by Me by …")
+function titleBy(l){const m=/^(.+)\s+(?:—|–|-)\s+(.+)$/.exec(l)||/^(.+)\s+by\s+(.+)$/i.exec(l);return m?[m[1],m[2]]:[l]}
 function toBooks(text){
  const t=text.trim();if(!t)return {source:'',books:[]};
  const rows=parseCSV(t);
  if(rows.length>1&&rows[0].some(h=>['title','book title'].includes(importHead(h)))){const r=importRows(rows);return {source:r.source,books:r.books.map(clean)}}
- return {source:'',books:t.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const [title,author]=l.split(/\s+(?:—|–|-|by)\s+/i);return clean({title,author})}).filter(b=>b.title)};
+ return {source:'',books:t.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const [title,author]=titleBy(l);return clean({title,author})}).filter(b=>b.title)};
 }
 $('importBtn').onclick=()=>{
- $('ioTitle').textContent='Import books';$('ioGo').hidden=false;$('ioFile').hidden=false;$('ioCalRow').hidden=false;$('ioText').value='';$('ioText').readOnly=false;$('ioMsg').textContent='';
+ $('ioTitle').textContent='Import books';$('ioGo').hidden=false;$('ioFile').hidden=false;$('ioCalRow').hidden=false;$('ioFile').value='';$('ioText').value='';$('ioText').readOnly=false;$('ioMsg').textContent='';
  $('ioHint').textContent='Choose a Goodreads export (My Books → Import and export → Export library), a StoryGraph export (Manage account → Export StoryGraph library) or a Calibre catalog (Convert books → Create a catalog → CSV), and your shelves, ratings, reviews and dates come across. You can also paste any CSV with a Title column, or one book per line (“Title — Author”).';
  $('io').classList.add('on');$('ioText').focus();
 };

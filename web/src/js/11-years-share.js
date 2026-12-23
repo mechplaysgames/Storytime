@@ -9,11 +9,11 @@ function lenOf(b,typ){return b.pages?{n:b.pages,est:false}:b.pagesEst?{n:b.pages
 // one period per read: [s, e) with its finish day f
 function periods(b){
  const past=b.reads||[];
- if(!past.length)return [{s:'0000',e:'9999',f:b.status==='read'?b.finished:null}];
+ if(!past.length)return [{s:'0000',e:'9999',f:hasRead(b)?b.finished:null}];
  const out=[];let prevF='0000';
  for(const r of past){const s=r.s&&r.s>prevF?r.s:(prevF==='0000'?'0000':nextDay(prevF));out.push({s,f:r.f});prevF=r.f}
  const cs=b.started&&b.started>prevF?b.started:nextDay(prevF);
- out.push({s:cs,f:b.status==='read'?b.finished:null});
+ out.push({s:cs,f:hasRead(b)?b.finished:null});
  for(let i=0;i<out.length;i++)out[i].e=i+1<out.length?out[i+1].s:'9999';
  return out}
 const nextDay=d=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+1);return ymd(x)};
@@ -28,7 +28,7 @@ function yearStats(Y,typ){
 function yearStatsNow(Y,typ){
  const from=`${Y-1}-12-31`,to=`${Y}-12-31`,fin=[],all=[];
  // only books with some reading history can count towards a year
- for(const [id,b] of books){if(!(b.log||[]).length&&!(b.reads||[]).length&&!(b.status==='read'&&b.finished))continue;
+ for(const [id,b] of books){if(!(b.log||[]).length&&!(b.reads||[]).length&&!(hasRead(b)&&b.finished))continue;
   all.push(b);for(const r of finishes(b))if(r.f.startsWith(Y))fin.push({id,...b,started:r.s,finished:r.f,readN:r.n})}
  fin.sort((a,b)=>a.finished.localeCompare(b.finished));
  let pages=0,est=false,estN=0;const months=MON.map(()=>({pages:0,books:0}));
@@ -43,7 +43,7 @@ function yearStatsNow(Y,typ){
 }
 // a year up to a day in it ("-06-30"): books finished, pages and reading days
 function yearUpTo(Y,md,typ){const s=yearStats(Y,typ),to=Y+md,act=activity();let pages=0;
- for(const b of books.values())if((b.log||[]).length||(b.reads||[]).length||(b.status==='read'&&b.finished))pages+=pagesIn(b,`${Y-1}-12-31`,to,typ).n;
+ for(const b of books.values())if((b.log||[]).length||(b.reads||[]).length||(hasRead(b)&&b.finished))pages+=pagesIn(b,`${Y-1}-12-31`,to,typ).n;
  return {books:s.fin.filter(b=>b.finished<=to).length,pages:Math.round(pages),days:Object.keys(act).filter(d=>d.startsWith(String(Y))&&d<=to&&Object.keys(act[d]).some(id=>books.has(id))).length}}
 // pages an hour in each month of a year, from timed reading (a month needs 20 minutes of it to count)
 function speedMonths(Y){const m=MON.map(()=>({p:0,t:0}));

@@ -39,6 +39,8 @@ var (
 	pinFails      = map[string][2]float64{} // person -> failures, locked until (unix seconds)
 )
 
+const notSaved = "Storytime couldn’t save that: the disk may be full, or the library’s drive isn’t there."
+
 type sessRec struct {
 	P string `json:"p"`
 	T int64  `json:"t"`
@@ -747,7 +749,10 @@ func peoplePost(w http.ResponseWriter, r *http.Request, p string) {
 				delete(db, "people/main")
 				stampOne("people/main", true)
 			}
-			saveDB()
+			if !saveDB() {
+				jsonOut(w, 507, map[string]any{"error": notSaved})
+				return
+			}
 			jsonOut(w, 200, map[string]any{"people": publicPeople(), "on": peopleOn()})
 			return
 		}
@@ -756,6 +761,9 @@ func peoplePost(w http.ResponseWriter, r *http.Request, p string) {
 		jsonOut(w, 400, map[string]any{})
 		return
 	}
-	saveDB()
+	if !saveDB() {
+		jsonOut(w, 507, map[string]any{"error": notSaved})
+		return
+	}
 	jsonOut(w, 200, map[string]any{"people": publicPeople(), "on": peopleOn(), "id": pid})
 }
