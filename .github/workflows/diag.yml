@@ -3,9 +3,20 @@ on: { push: { branches: [diag-voices] } }
 permissions: { contents: read }
 jobs:
   d:
-    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-26.04, ubuntu-24.04] } }
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with: { go-version-file: windows/go.mod, cache: false }
       - run: |
-          sudo apt-get update -qq; sudo apt-get install -y -qq xvfb speech-dispatcher speech-dispatcher-espeak-ng >/dev/null
-          bash probe.sh 2>&1
+          sudo apt-get update -qq; sudo apt-get install -y -qq xvfb strace speech-dispatcher speech-dispatcher-espeak-ng >/dev/null
+          python3 -m pip install -q playwright --break-system-packages 2>/dev/null || python3 -m pip install -q playwright
+          sudo ln -s $PWD /w; (cd linux/desktop && npm i --silent >/dev/null 2>&1; npx install-electron | tail -1)
+          python3 tools/server_build.py /tmp/st >/dev/null; export STORYTIME_TEST_SERVER=/tmp/st
+          E=/w/linux/desktop/node_modules/electron/dist/electron
+          echo "=== plain"; timeout 60 xvfb-run -a python3 voices.py $E 2>&1 | tail -6 | cut -c1-1500
+          echo "=== with speech running first"; spd-say -L | wc -l; timeout 60 xvfb-run -a python3 voices.py $E 2>&1 | tail -6 | cut -c1-1500
+          echo "=== traced"; pkill speech-disp; printf '#!/bin/sh\nexec strace -f -o /tmp/tr -e trace=openat,connect,execve,exit_group '$E' "$@"\n' > /tmp/el; chmod +x /tmp/el
+          timeout 100 xvfb-run -a python3 voices.py /tmp/el 2>&1 | tail -4 | cut -c1-800
+          grep -a "speech" /tmp/tr | head -60 | cut -c1-220
