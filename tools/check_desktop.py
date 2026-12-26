@@ -509,8 +509,13 @@ async def main(url, home):
         await pg.fill("#cdbCv", "0123456789abcdef0123456789abcdef01234567")
         await pg.fill("#cdbMu", "reader")
         await pg.fill("#cdbMp", "pa ss:word")
+        from tests.test_comicdb import Fake
         await pg.click("#cdbSave")
-        await pg.wait_for_function("/Comic Vine works/.test(document.getElementById('cdbDlgMsg').textContent)&&/Metron works/.test(document.getElementById('cdbDlgMsg').textContent)", timeout=30000)   # both sites checked one after the other: slow on a busy runner
+        try:
+            await pg.wait_for_function("/Comic Vine works/.test(document.getElementById('cdbDlgMsg').textContent)&&/Metron works/.test(document.getElementById('cdbDlgMsg').textContent)", timeout=30000)   # both sites checked one after the other: slow on a busy runner
+        except Exception:   # say what it was doing: this has been slow on GitHub's machines before
+            print("the window says: %r; asked of the sites: %s" % (await pg.text_content("#cdbDlgMsg"), Fake.seen[-3:]))
+            raise
         check(True, "a Comic Vine key and a Metron account can be saved and tried")
         await pg.click("#cdbClose")
         from tests.test_comicdb import png
