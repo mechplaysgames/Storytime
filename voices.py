@@ -1,7 +1,7 @@
 # opens the app window and prints how many voices, over time
 import sys,os,time,subprocess
 sys.argv=['x',sys.argv[1]]
-src=open('/w/tools/check_window.py').read().rsplit('\nmain()',1)[0]
+src=open('/w/tools/shared_window.py').read().rsplit('\nmain()',1)[0]
 src=src.replace('os.path.abspath(__file__)',"'/w/tools/x'")
 sys.path.insert(0,'/w/tools')
 exec(src)

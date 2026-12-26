@@ -66,7 +66,10 @@ class App:
             with open(os.path.join(self.data, "away.json"), "w") as f:
                 json.dump({"on": True}, f)
         self.cdp = free_port()
-        self.env = dict(os.environ, HOME=self.home, XDG_DATA_HOME=os.path.join(self.home, "data"), XDG_CONFIG_HOME=os.path.join(self.home, "config"),
+        # (a speech service of its own: stopping this copy also ends the voices of one it started, which another would share)
+        run = os.path.join(self.home, "run")
+        os.mkdir(run, 0o700)
+        self.env = dict(os.environ, HOME=self.home, XDG_DATA_HOME=os.path.join(self.home, "data"), XDG_CONFIG_HOME=os.path.join(self.home, "config"), XDG_RUNTIME_DIR=run,
                         STORYTIME_PORT=str(free_port()), STORYTIME_WAYLAND="1", **(env or {}))
         self.out = open(os.path.join(self.home, "out.txt"), "w+")
         self.p = self.start("--remote-debugging-port=%d" % self.cdp)
