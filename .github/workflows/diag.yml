@@ -14,6 +14,4 @@ jobs:
           sudo ln -s $PWD /w; (cd linux/desktop && npm i --silent >/dev/null 2>&1; npx install-electron | tail -1)
           mkdir w2; python3 tools/server_build.py $PWD/w2/st >/dev/null; export STORYTIME_TEST_SERVER=$PWD/w2/st
           E=/w/linux/desktop/node_modules/electron/dist/electron
-          docker run --rm --shm-size=1g -v $PWD:/w -v $PWD/w2:/w2 -w /w fedora:43 bash fed.sh > /tmp/fed.log 2>&1 &
-          echo "=== healthy one running"; spd-say -L | wc -l; timeout 60 xvfb-run -a python3 voices.py $E 2>&1 | grep "over time"
-          echo "=== window check"; timeout 200 xvfb-run -a python3 tools/check_window.py | grep -v "^ok" ; wait; cat /tmp/fed.log
+          docker run --rm --shm-size=1g -v $PWD:/w -v $PWD/w2:/w2 -w /w fedora:43 bash fed.sh 2>&1
