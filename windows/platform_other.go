@@ -113,12 +113,18 @@ func contains(list []string, s string) bool {
 	return false
 }
 
+// a Chrome-like browser showing Storytime as an app. Without the last one, Chrome on Linux doesn't look for the
+// computer's voices (Speech Dispatcher), and read aloud has none
+func appArgs(url string) []string {
+	return []string{"--app=" + url, "--class=Storytime", "--enable-speech-dispatcher"}
+}
+
 // open url in the browser the user picked; false if it can't be found
 func openChosen(choice, url string) bool {
 	if b, ok := knownBrowsers[strings.ToLower(choice)]; ok {
 		extra := []string{"--new-window", url}
 		if b.app {
-			extra = []string{"--app=" + url, "--class=Storytime"}
+			extra = appArgs(url)
 		}
 		for _, p := range b.progs {
 			if has(p) && launch(p, extra...) {
@@ -144,14 +150,14 @@ func openWindow(url string) {
 	}
 	for _, c := range []string{"google-chrome-stable", "google-chrome", "chromium", "chromium-browser", "brave-browser", "brave",
 		"microsoft-edge", "microsoft-edge-stable", "vivaldi-stable", "vivaldi"} {
-		if has(c) && launch(c, "--app="+url, "--class=Storytime") {
+		if has(c) && launch(c, appArgs(url)...) {
 			return
 		}
 	}
 	apps := flatpakApps()
 	for _, a := range []string{"com.google.Chrome", "org.chromium.Chromium", "com.brave.Browser", "com.microsoft.Edge",
 		"io.github.ungoogled_software.ungoogled_chromium", "com.vivaldi.Vivaldi"} {
-		if contains(apps, a) && launch("flatpak", "run", a, "--app="+url, "--class=Storytime") {
+		if contains(apps, a) && launch("flatpak", append([]string{"run", a}, appArgs(url)...)...) {
 			return
 		}
 	}

@@ -4,22 +4,65 @@ const BLOB_RE=/^[\w-]{8,64}$/;
 const BAK_MAX=360*1048576,BAK_BIG='Your book files are too big for one backup. Untick “Include cover images, photos and book files” to back up everything else.';
 let bakMissed=0;
 async function makeBackup(withImg){
+ bakMissed=0;
  const o={app:'storytime',v:1,at:new Date().toISOString(),books:Object.fromEntries(books),authors:Object.fromEntries(ENT.authors.map),publishers:Object.fromEntries(ENT.publishers.map),
   covers:Object.fromEntries(COVERS),meta:{top5:top,goals,recs,look:{look,mode},reader:RS,name:appName},blobs:{}};
  if(withImg){const ids=new Set();for(const b of books.values())if(b.cover&&BLOB_RE.test(b.cover))ids.add(b.cover);
   for(const c of COVERS.values())if(c.asset&&BLOB_RE.test(c.asset))ids.add(c.asset);
   for(const k of ['authors','publishers'])for(const r of ENT[k].map.values())if(r.photo&&BLOB_RE.test(r.photo))ids.add(r.photo);
-  for(const b of books.values())if(b.file&&BLOB_RE.test(b.file.id))ids.add(b.file.id);
-  let i=0,size=0;bakMissed=0;for(const id of ids){i++;$('bakMsg').textContent=`Packing images… ${i} of ${ids.size}`;
+  for(const b of books.values())if(b.file)for(const f of [b.file,...(b.file.parts||[])])if(BLOB_RE.test(f.id))ids.add(f.id);
+  let i=0,size=0;for(const id of ids){i++;$('bakMsg').textContent=`Packing images… ${i} of ${ids.size}`;
    try{const r=await fetch('/_blob/'+id);if(!r.ok){bakMissed++;continue}const b=await r.blob();size+=b.size;if(size>BAK_MAX)throw {code:'too_big'};o.blobs[id]=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)})}catch(e){if(e&&e.code==='too_big')throw e;bakMissed++}}}
  return JSON.stringify(o);
 }
 const bakName=()=>`storytime-backup-${today()}.json`;
 $('bakBtn').onclick=()=>{$('moreMenu').open=false;$('bakMsg').textContent='';$('bakText').hidden=true;$('bakGo').hidden=true;
- for(const id of ['bakOpen','bakPaste'])$(id).hidden=!canEdit;$('bak').classList.add('on')};
+ for(const id of ['bakOpen','bakPaste'])$(id).hidden=!canEdit;
+ // with profiles, text to copy (and a backup made on a phone) can only hold the open profile's reading
+ $('bakCopy').hidden=bakHere()&&WHO.on;$('bakWho').hidden=!WHO.on;
+ $('bakWho').textContent=bakHere()?'The backup file holds every profile’s reading.':'This backup holds only your own reading. To back up every profile, use Storytime on the computer.';
+ $('bakDays').hidden=true;if(bakHere())bakDays();$('bak').classList.add('on')};
+// the desktop apps, on the computer itself: the server makes one file with every profile and every book file in it,
+// however big, and keeps the daily copies
+const bakHere=()=>!!window.__STORYTIME_STANDALONE&&!REMOTE&&!whoKid();
+async function bakDays(){
+ let days=[];try{const r=await fetch('/api/backups/days',{headers:{'X-Storytime':'1'}});if(r.ok)days=(await r.json()).days||[]}catch(e){}
+ $('bakDays').hidden=!days.length;
+ $('bakDay').innerHTML=days.map(d=>{const bk=`${d.books.toLocaleString()} book${d.books===1?'':'s'}`,on=fmtD(d.day);
+  // (a copy made as a restore began carries its time: there can be several in a day)
+  return `<option value="${esc(d.name)}">${esc(d.at?`Before a restore: ${on}, ${new Date(d.at).toLocaleTimeString(I18N.locale,{hour:'numeric',minute:'2-digit'})} · ${bk}`:`${on} · ${bk}`)}</option>`}).join('')}
+$('bakDayGo').onclick=async()=>{
+ const o=$('bakDay').selectedOptions[0];if(!o||bakBusy)return;
+ if(!await bakAsk('Go back to this copy?\n\nEverything changed since then is undone, for every profile and on your other devices. The library as it is now is kept in the list, so you can come back to it.'))return;
+ bakBusy=true;$('bakDayGo').disabled=true;$('bakMsg').textContent='Going back…';
+ try{if(window.__storytimeFlush)await window.__storytimeFlush();
+  const {ok,j}=await bakApi('POST',{mode:'day',name:o.value});
+  if(ok){$('bakMsg').textContent='Done. Reloading…';setTimeout(()=>location.reload(),600);return}
+  $('bakMsg').textContent=j.error||'That didn’t work.'}
+ catch(e){$('bakMsg').textContent='Couldn’t reach the Storytime app.'}
+ bakBusy=false;$('bakDayGo').disabled=false};
+const bakSize=n=>n<1048576?'1 MB':n<1073741824?Math.round(n/1048576)+' MB':(n/1073741824).toFixed(1)+' GB';
+async function bakPack(){
+ $('bakMsg').textContent='Getting the backup ready…';if(window.__storytimeFlush)await window.__storytimeFlush();
+ const {ok,j}=await bakApi('POST',{mode:'pack',files:$('bakImg').checked});if(!ok)throw 0;
+ const a=document.createElement('a');a.href='/backup.zip?key='+encodeURIComponent(j.key);a.download=bakName().replace('.json','.zip');document.body.append(a);a.click();a.remove();
+ $('bakMsg').textContent=`Saving ${a.download} (about ${bakSize(j.size)}) to your downloads. Keep Storytime open until it’s finished.`}
+async function restoreZip(f){
+ if(bakBusy)return;bakBusy=true;let key='';$('bakOpen').disabled=true;
+ try{$('bakMsg').textContent='Reading the backup…';
+  const r=await fetch('/api/backups/open',{method:'POST',headers:{'X-Storytime':'1','Content-Type':'application/zip'},body:f}),j=await r.json().catch(()=>({}));
+  if(!r.ok){$('bakMsg').textContent=j.error||'That didn’t work.';return}
+  key=j.key;
+  if(!await bakAsk(`Restore ${j.books} book${j.books===1?'':'s'} from this backup (made ${String(j.at||'').slice(0,10)})?\n\nEverything in the backup is added to this library, for every profile; any with the same entry are replaced.`))return;
+  $('bakMsg').textContent='Restoring…';if(window.__storytimeFlush)await window.__storytimeFlush();
+  const k=key;key='';const x=await bakApi('POST',{mode:'restore',key:k});
+  if(!x.ok){$('bakMsg').textContent=x.j.error||'That didn’t work.';return}
+  $('bakMsg').textContent='Done. Reloading…';setTimeout(()=>location.reload(),600)}
+ catch(e){$('bakMsg').textContent='Couldn’t reach the Storytime app.'}
+ finally{bakBusy=false;$('bakOpen').disabled=false;if(key)bakApi('POST',{mode:'forget',key}).catch(()=>{})}}
 const bakShut=()=>{if(bakAnswer)bakAnswer(false);$('bak').classList.remove('on')};
 $('bakClose').onclick=bakShut;
-$('bakSave').onclick=async()=>{$('bakSave').disabled=true;try{const j=await makeBackup($('bakImg').checked);
+$('bakSave').onclick=async()=>{$('bakSave').disabled=true;try{if(bakHere()){await bakPack();return}const j=await makeBackup($('bakImg').checked);
   const dl=window.claude&&claude.use&&!window.__STORYTIME_STANDALONE?await claude.use('downloads').catch(()=>null):null;
   if(dl){try{await dl.save({filename:bakName(),data:j});$('bakMsg').textContent=bakMissed?`Saved ${bakName()}, but ${bakMissed} images or book files couldn’t be read, so they aren’t in it.`:`Saved ${bakName()} (${(j.length/1048576).toFixed(1)} MB).`}catch(e){$('bakMsg').textContent='The file wasn’t saved. You can use Copy backup instead.'}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j],{type:'application/json'}));a.download=bakName();document.body.append(a);a.click();a.remove();
@@ -32,6 +75,7 @@ $('bakCopy').onclick=async()=>{$('bakCopy').disabled=true;try{const j=await make
  finally{$('bakCopy').disabled=false}};
 $('bakOpen').onclick=()=>$('bakFile').click();
 $('bakFile').onchange=async()=>{const f=$('bakFile').files[0];$('bakFile').value='';if(!f)return;
+ if(/\.zip$/i.test(f.name)){if(bakHere())restoreZip(f);else $('bakMsg').textContent='Restore this backup in Storytime on the computer.';return}
  let t;try{t=await f.text()}catch(e){$('bakMsg').textContent='That file is too big to open here.';return}restoreBackup(t)};
 $('bakPaste').onclick=()=>{$('bakText').hidden=false;$('bakText').value='';$('bakText').focus();$('bakGo').hidden=false;$('bakMsg').textContent='Paste the backup, then press Restore.'};
 $('bakGo').onclick=()=>restoreBackup($('bakText').value);
@@ -78,7 +122,7 @@ async function restoreBackup(text){
 }
 
 /* ---------- version ---------- */
-const APP_VERSION='2.8.1';
+const APP_VERSION='2.9.0';
 $('appVer').textContent=APP_VERSION;
 const REPO='mechplaysgames/Storytime';
 const PLATFORM=(()=>{const u=navigator.userAgent;
@@ -156,10 +200,12 @@ if(window.__STORYTIME_STANDALONE){
 
 // "What's new": shown once, the first time a newer version opens (not on a first install or in the demo),
 // and any time from More → What's new. Keep only the newest version's notes here; the CHANGELOG has the rest.
-const NEWS={v:'2.8.1',items:[
- 'Your library is safer: a full disk or a half-written file no longer costs you books, and a save that fails is shown at the top and tried again.',
- 'Damaged and unusual ebooks open, the reader names the right chapter, and audiobooks keep their place.',
- 'Look-ups find the right book more often, and no longer undo what you changed meanwhile.'
+const NEWS={v:'2.9.0',items:[
+ 'Audiobooks in several files play as one. They keep playing in a small bar while you look around, and have bookmarks with notes.',
+ 'Closing Storytime right after turning a page keeps your place, and changes made to the same book on two devices are both kept.',
+ 'Back up or restore can take you back to an earlier day, and the backup file holds every profile’s reading.',
+ 'A newer Goodreads or StoryGraph export can update books you already have. Discover no longer mixes up authors who share a name.',
+ 'On Linux, Read aloud now works in the Desktop app.'
 ]};
 function newsShow(){$('moreMenu').open=false;$('newsSubH').textContent='Storytime '+NEWS.v;
  $('newsList').innerHTML=NEWS.items.map(t=>`<li>${esc(t)}</li>`).join('');$('newsDlg').classList.add('on')}

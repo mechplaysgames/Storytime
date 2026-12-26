@@ -27,7 +27,7 @@ func TestLateChangeFromPhone(t *testing.T) {
 	if !strings.Contains(string(db["books/a"]), "newer") {
 		t.Errorf("books/a = %s", db["books/a"])
 	}
-	if !strings.Contains(string(db["books/b"]), "new from the phone") || syncMarks(db)["books/b"][0] != now-60000 {
+	if !strings.Contains(string(db["books/b"]), "new from the phone") || syncMarks(db)["books/b"].T != now-60000 {
 		t.Errorf("books/b = %s, %v", db["books/b"], syncMarks(db)["books/b"])
 	}
 	_ = http.StatusOK

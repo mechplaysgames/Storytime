@@ -42,11 +42,13 @@ FEW = {"title": "The Strength of the Few", "author_name": ["James Islington"], "
 EXPANSE = [{"title": t, "first_publish_year": y, "series_name": ["The Expanse"], "series_position": [n]} for t, y, n in
            (("Leviathan Wakes", 2011, "1"), ("Caliban's War", 2012, "2"), ("The Expanse", 2019, "1-3"))]
 
+THIS = time.localtime().tm_year
+
 
 class Sites:
     """Open Library, Google Books and the rest."""
     def __init__(self):
-        self.asked, self.slow, self.down = [], {}, False
+        self.asked, self.slow, self.down, self.silent = [], {}, False, ""   # (silent: a site the server gave up waiting for)
 
     async def answer(self, route):
         url = parse_qs(urlparse(route.request.url).query)["url"][0]
@@ -54,6 +56,8 @@ class Sites:
         for part, secs in self.slow.items():
             if part in url:
                 await asyncio.sleep(secs)
+        if self.silent and self.silent in url:
+            return await route.fulfill(status=504, body="no answer")
         if self.down:
             return await route.fulfill(status=502, body="no connection")
         if "covers.openlibrary.org/b/id/" in url:
@@ -62,7 +66,16 @@ class Sites:
             q = parse_qs(urlparse(url).query)
             s = unquote((q.get("q") or q.get("title") or [""])[0]).lower()
             docs = []
-            if "9780441172719" in s or s.startswith("dune"):
+            if "david mitchell" in (s + (q.get("author") or [""])[0]).lower():
+                # three people of that name; the one you have a book by is known by a second question about it
+                p = lambda t, k, y, d: {"title": t, "author_name": ["David Mitchell"], "author_key": [k], "first_publish_year": y, "publish_date": [d]}
+                if "title:" in s:
+                    docs = [p("Cloud Atlas", "OL1A", 2004, "2004")]
+                elif q.get("sort") == ["new"]:
+                    docs = [p("Mushroom Year", "OL2A", THIS, "Jan 3, %d" % THIS), p("Harbour Lights", "OL1A", THIS, "Jan 2, %d" % THIS), p("Panel Shows", "OL3A", THIS, "Jan 1, %d" % THIS)]
+                else:
+                    docs = [p("Unruly", "OL3A", 2023, "2023"), p("Utopia Avenue", "OL1A", 2020, "2020"), p("Brush with Fungi", "OL2A", 2010, "2010")]
+            elif "9780441172719" in s or s.startswith("dune"):
                 docs = [MESSIAH, DUNE] if "isbn" not in s else [DUNE]
             elif "mistborn" in s:
                 docs = [FINAL, WELL]
@@ -179,6 +192,23 @@ async def main(url):
         web.asked = []
         v = await js("webGet('https://www.googleapis.com/books/v1/volumes?q=x','').catch(e=>e.code)")
         check(len(web.asked) == 1 and v == "rate_limited", "a site that says it's busy is asked once (%d, %s)" % (len(web.asked), v))
+
+        # ---------- a site that says nothing ----------
+        web.asked, web.silent = [], "googleapis.com"
+        for _ in range(3):
+            await js("webGet('https://www.googleapis.com/books/v1/volumes?q=x','').catch(()=>0)")
+        check(len(web.asked) == 2, "a silent site is asked once each time, and left out after two (%d)" % len(web.asked))
+        await js("netQuiet.clear()")
+        web.silent, web.slow = "", {"googleapis.com": 8}
+        t = time.time()
+        n = await js("netFind('Dune',null,NET_GRACE).then(r=>r.length)")
+        check(n and time.time() - t < 6, "a slow site doesn't hold up what the others found (%s in %.1f s)" % (n, time.time() - t))
+        web.slow = {}
+
+        # ---------- Discover: three authors called David Mitchell ----------
+        await js("put('d1',clean({title:'Cloud Atlas',author:'David Mitchell',status:'read',rating:5}))")
+        got = await js("(async()=>{const a=discAuthors().find(x=>x.name==='David Mitchell');await discAuthor(a);const c=DISC[a.key];return {who:c.who,fresh:c.fresh.map(x=>x.t),best:c.best.map(x=>x.t)}})()")
+        check(got == {"who": ["OL1A"], "fresh": ["Harbour Lights"], "best": ["Utopia Avenue"]}, "Discover keeps to the author whose book you have (%s)" % got)
 
         # ---------- the book databases ----------
         await pg.route("**/api/books/anilist?**", lambda r: r.fulfill(status=403, body=""))

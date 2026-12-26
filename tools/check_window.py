@@ -170,6 +170,18 @@ def main():
         finally:
             a.stop()
 
+        # read aloud: the computer's voices reach the page
+        if shutil.which("speech-dispatcher"):
+            a = App(server)
+            try:
+                until(a.library, 40)
+                n = js(pw, a, "async()=>{for(let i=0;i<50;i++){const n=speechSynthesis.getVoices().length;if(n)return n;await new Promise(r=>setTimeout(r,200))}return 0}")
+                check(n > 0, "read aloud finds the computer's voices (%d)" % n)
+            finally:
+                a.stop()
+        else:
+            print("skip read aloud's voices (needs speech-dispatcher)")
+
         # closed again before the library has started
         a = App(server, away=True, slow=4)
         try:

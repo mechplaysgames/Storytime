@@ -6,7 +6,7 @@ usage: check_library.py
 Starts the local server with an empty library of its own (never yours) and drives the page in Chrome.
 Each check is a way books or reading history were once lost or changed without being asked.
 """
-import asyncio, json, os, shutil, subprocess, sys, tempfile, time
+import asyncio, json, os, re, shutil, subprocess, sys, tempfile, time
 if any(a in ('-h', '--help') for a in sys.argv[1:]):
     sys.exit(print(__doc__))
 
@@ -201,6 +201,71 @@ async def desktop(br, url):
         got.append(len(await pg.input_value("#ioText")))
         await pg.evaluate("document.getElementById('ioClose').click()")
     print("     (same file chosen twice: %s)" % got)
+    # a list saved by Excel where the comma is the decimal sign: its own separator, and the older Windows letters
+    with open(f, "wb") as h:
+        h.write("Title;Author;Rating\r\nDer Vorleser für Ähren;Jörg Müller;4,5\r\n".encode("cp1252"))
+    await put(pg, {})
+    await pg.evaluate("document.getElementById('importBtn').click()")
+    await pg.set_input_files("#ioFile", f)
+    await pg.wait_for_timeout(200)
+    await pg.click("#ioGo")
+    await pg.wait_for_function("!document.getElementById('io').classList.contains('on')", timeout=6000)
+    m = list((await lib(pg)).values())
+    check([(x["title"], x["author"], x["rating"]) for x in m] == [("Der Vorleser für Ähren", "Jörg Müller", 4.5)], "a list from Excel with semicolons keeps its letters and half stars (%s)" % [(x["title"], x["author"], x["rating"]) for x in m])
+    # dates that could be read two ways are asked about
+    await put(pg, {})
+    await pg.evaluate("document.getElementById('importBtn').click()")
+    await pg.fill("#ioText", "Title,Author,Status,Date Read\nA,B,read,03/04/2024\n")
+    await pg.click("#ioGo")
+    asked_first = await pg.is_visible("#ioDates") and await pg.input_value("#ioOrder") == "month" and not await lib(pg)
+    await pg.select_option("#ioOrder", "day")
+    await pg.click("#ioGo")
+    await pg.wait_for_function("!document.getElementById('io').classList.contains('on')", timeout=6000)
+    m = list((await lib(pg)).values())
+    check(asked_first and m[0]["finished"] == "2024-04-03", "a file with 03/04/2024 asks which comes first (%s, %s)" % (asked_first, m[0]["finished"]))
+    long = "Word " * 3000
+    m = await import_text(pg, 'Title,Author,Review\nA,B,"%s"\n' % long)
+    check(len(m[0]["notes"]) == len(long.strip()), "a long review comes across whole (%d)" % len(m[0]["notes"]))
+    # a newer export of books you already have
+    gr = "Book Id,Title,Author,My Rating,Date Read,Exclusive Shelf,My Review,Read Count\n"
+    mine = {"b1": book(title="Circe", author="Madeline Miller", status="reading", started="2026-01-02", pages=300, progress=120, location="Hall"),
+            "b2": book(title="Emma", author="Jane Austen", status="read", started="2024-01-01", finished="2024-01-20", rating=3, notes="My own words"),
+            "b3": book(title="Quiet", author="Susan Cain", status="read", finished="2025-01-20", rating=2)}
+    await put(pg, mine)
+    text = gr + "1,Circe: A Novel,Madeline Miller,5,2026/02/01,read,Lovely.,1\n2,Emma,Jane Austen,3,2026/03/01,read,Other words,2\n3,Quiet,Susan Cain,4,2025/01/20,read,,1\n4,New One,Ann Lee,0,,to-read,,0\n"
+
+    async def again():
+        await pg.evaluate("document.getElementById('importBtn').click()")
+        await pg.fill("#ioText", text)
+        await pg.click("#ioGo")
+        await pg.wait_for_function("!document.getElementById('ioUp').hidden||!document.getElementById('io').classList.contains('on')", timeout=6000)
+        return await pg.is_visible("#ioUp")
+    shown = await again()
+    now = await lib(pg)
+    check(shown and len(now) == 4 and all(now[k]["status"] == mine[k]["status"] for k in mine), "a newer export adds the new book and asks before changing the others (%s, %d)" % (shown, len(now)))
+    t = await pg.inner_text("#ioUp")
+    check("2 books" in t and "Quiet" not in t and "(1)" in t, "and says what it would change (%s)" % t.replace("\n", " | ")[:300])
+    await pg.check("#ioRate")
+    check("Quiet" in await pg.inner_text("#ioUpList"), "ratings that differ are only taken when asked")
+    if os.environ.get("SHOT"):
+        await pg.screenshot(path=os.environ["SHOT"])
+    await pg.click("#ioUpGo")
+    await pg.wait_for_function("!document.getElementById('io').classList.contains('on')", timeout=6000)
+    await pg.wait_for_timeout(300)
+    now = await lib(pg)
+    a, b, c = now["b1"], now["b2"], now["b3"]
+    check((a["status"], a["started"], a["finished"], a["rating"], a["notes"], a["location"], a["title"]) == ("read", "2026-01-02", "2026-02-01", 5, "Lovely.", "Hall", "Circe"), "a book finished since is marked read, and keeps what you wrote (%s, %s)" % (a["status"], a["finished"]))
+    check(b["finished"] == "2026-03-01" and [r["f"] for r in b["reads"]] == ["2024-01-20"] and b["notes"] == "My own words" and c["rating"] == 4, "a reread keeps the earlier dates (%s, %s)" % (b["finished"], b["reads"]))
+    await pg.click("#toastBtn")
+    await pg.wait_for_timeout(600)
+    now = await lib(pg)
+    check(all((now[k].get(f) or None) == (mine[k].get(f) or None) for k in mine for f in ("status", "rating", "notes", "reads")) and now["b1"]["progress"] == 120, "Undo puts them all back")
+    await again()
+    await pg.click("#ioUpGo")
+    await pg.wait_for_function("!document.getElementById('io').classList.contains('on')", timeout=6000)
+    await pg.wait_for_timeout(300)
+    text = text.replace("Susan Cain,4", "Susan Cain,2")
+    check(not await again(), "the same export a second time has nothing to add")
 
     # ---------- series ----------
     await put(pg, {"b1": dict(read, title="One", series="Lamp", seriesN=1), "b2": book(title="One", format="Audiobook", mode="time", mins=600, series="Lamp", seriesN=1)})
@@ -300,11 +365,130 @@ async def framed(br):
     srv.shutdown()
 
 
+async def devices(br, url):
+    """the same library in two windows, closing one mid-page, and the backups the desktop app makes"""
+    async def window():
+        ctx = await br.new_context(viewport={"width": 1300, "height": 900}, locale="en-US", accept_downloads=True)
+        pg = await ctx.new_page()
+        await pg.route("https://**", lambda r: r.abort())
+        await pg.route("**/api/fetch**", lambda r: r.fulfill(status=502, body=""))
+        await pg.add_init_script("localStorage.setItem('storytime-lang','en')")
+        await pg.goto(url)
+        await pg.wait_for_function("window.claude&&!document.getElementById('libBtn').hidden", timeout=20000)
+        await pg.wait_for_timeout(700)
+        return pg
+
+    def saved():
+        with open(os.path.join(os.environ["LIB_DATA"], "db.json")) as f:
+            return json.load(f)
+
+    CHANGE = "async([id,v])=>{const d=(await claude.use('db')).collection('books').doc(id);await d.set({...(await d.get()).data(),...v})}"
+    a = await window()
+    await put(a, {"b1": book(status="reading", pages=300, progress=10, started="2026-02-01")})
+    b = await window()
+    # b hears nothing for a while (a phone without Wi-Fi), and both change the same book
+    await b.context.set_offline(True)
+    await b.evaluate(CHANGE, ["b1", {"progress": 120, "thoughts": [{"id": "t1", "text": "On the train", "at": "2026-03-01T10:00:00.000Z", "p": 40}]}])
+    await a.evaluate(CHANGE, ["b1", {"rating": 4, "thoughts": [{"id": "t2", "text": "At the desk", "at": "2026-03-01T11:00:00.000Z", "p": 3}]}])
+    await a.wait_for_timeout(400)
+    await b.context.set_offline(False)
+    for _ in range(24):
+        await b.wait_for_timeout(500)
+        got = [(await lib(p))["b1"] for p in (a, b)] + [saved()["books/b1"]]
+        if all((x["progress"], x["rating"], sorted(t["id"] for t in x["thoughts"])) == (120, 4, ["t1", "t2"]) for x in got):
+            break
+    check(all((x["progress"], x["rating"], sorted(t["id"] for t in x["thoughts"])) == (120, 4, ["t1", "t2"]) for x in got),
+          "two devices changing one book keep both changes, and both show them (%s)" % [(x["progress"], x["rating"], len(x["thoughts"])) for x in got])
+    await b.close()
+
+    # the window closed straight after turning pages, in a book with more highlights than a closing page can send whole
+    text = "Chapter 1\n\n" + "\n\n".join(("This is paragraph number %d of a long story about a lamp and the sea. " % i) * 6 for i in range(400))
+    fid = await a.evaluate("t=>claude.use('assets').then(a=>a.upload(new Blob([t]),{type:'text/plain'})).then(x=>x.id)", text)
+    hl = [{"id": "h%d" % i, "s": 0, "o": i * 10, "l": 5, "c": "y", "q": "q" * 150, "n": "", "p": 1, "at": "2026-01-01T00:00:00Z"} for i in range(500)]
+    await put(a, {"b1": book(status="reading", pages=300, hl=hl, file={"id": fid, "name": "x.txt", "size": len(text), "type": "txt"})})
+    c = await window()
+    await c.evaluate("location.hash='#book/b1'")
+    await c.get_by_role("button", name=re.compile("Read")).first.click()
+    await c.wait_for_timeout(1500)
+    for _ in range(5):
+        await c.keyboard.press("ArrowRight")
+        await c.wait_for_timeout(60)
+    here = await c.inner_text("#rdPct")
+    await c.close(run_before_unload=True)
+    await a.wait_for_timeout(1200)
+    s = saved()["books/b1"]
+    check(here != "0%" and round((s.get("pos") or {}).get("p", -1)) in (int(here[:-1]), int(here[:-1]) + 1) and len(s["hl"]) == 500, "closing straight after a page turn keeps the page (%s, saved %s)" % (here, s.get("pos")))
+
+    # the same, with more changed at once than a closing page may send
+    c = await window()
+    await c.evaluate("""async()=>{const d=(await claude.use('db')).collection('books').doc('b1'),b=(await d.get()).data();
+      addEventListener('pagehide',()=>{d.set({...b,rating:5,hl:b.hl.map(h=>({...h,n:'changed'}))})})}""")
+    await c.close(run_before_unload=True)
+    await a.wait_for_timeout(1200)
+    check(saved()["books/b1"]["rating"] == 5, "a closing window with a lot to send still sends the book's own fields")
+
+    # a change noted as the window closed, which never arrived, is sent the next time
+    d = await window()
+    op = {"op": "patch", "path": "books/b1", "data": {"rating": 3}, "gone": [], "lists": {}, "st": "reading", "t": int(time.time() * 1000)}
+    await d.evaluate("o=>localStorage.setItem('storytime-unsent.gone',JSON.stringify([o]))", op)
+    await d.reload()
+    await d.wait_for_timeout(2500)
+    check(saved()["books/b1"]["rating"] == 3 and not await d.evaluate("Object.keys(localStorage).some(k=>k.startsWith('storytime-unsent'))"), "a change that didn't get out before closing is sent the next time")
+
+    # …but one that did arrive, or is older than what's there now, doesn't hide the newer one
+    old = {**op, "data": {"progress": 50}, "t": int(time.time() * 1000) - 5000}
+    await a.evaluate(CHANGE, ["b1", {"progress": 200}])
+    await a.wait_for_timeout(400)
+    await d.evaluate("o=>localStorage.setItem('storytime-unsent.gone',JSON.stringify([o]))", old)
+    await d.reload()
+    await d.wait_for_timeout(1500)
+    check((await lib(d))["b1"]["progress"] == 200 == saved()["books/b1"]["progress"], "an older change left from before doesn't show over a newer one")
+
+    # one file with everything, and back from it
+    await d.evaluate("document.getElementById('bakBtn').click()")
+    async with d.expect_download() as dl:
+        await d.evaluate("document.getElementById('bakSave').click()")
+    got = await dl.value
+    zf = os.path.join(os.environ["LIB_DATA"], got.suggested_filename)
+    await got.save_as(zf)
+    import zipfile
+    with zipfile.ZipFile(zf) as z:
+        names = z.namelist()
+    check(got.suggested_filename.endswith(".zip") and "library.json" in names and "files/" + fid in names, "the backup file has the library and the book's file (%s)" % names)
+    await put(a, {"b9": book(title="Added after")})
+    os.remove(os.path.join(os.environ["LIB_DATA"], "blobs", fid))
+    await d.set_input_files("#bakFile", zf)
+    await d.wait_for_selector("#bakAsk:not([hidden])", timeout=5000)
+    async with d.expect_navigation():
+        await d.evaluate("document.getElementById('bakYes').click()")
+    s = saved()
+    check("books/b1" in s and "books/b9" in s and os.path.exists(os.path.join(os.environ["LIB_DATA"], "blobs", fid)), "restoring it brings back the book and its file, and keeps what's new")
+
+    # an earlier day
+    old = os.path.join(os.environ["LIB_DATA"], "daily-backups", "db-2026-01-05.json")
+    with open(old, "w") as f:
+        json.dump({"books/o1": book(title="From January")}, f)
+    await d.wait_for_timeout(1200)
+    await d.evaluate("document.getElementById('bakBtn').click()")
+    await d.wait_for_selector("#bakDays:not([hidden])", timeout=5000)
+    opts = await d.eval_on_selector_all("#bakDay option", "o=>o.map(x=>x.textContent)")
+    await d.select_option("#bakDay", "db-2026-01-05.json")
+    await d.evaluate("document.getElementById('bakDayGo').click()")
+    await d.wait_for_selector("#bakAsk:not([hidden])", timeout=5000)
+    async with d.expect_navigation():
+        await d.evaluate("document.getElementById('bakYes').click()")
+    await d.wait_for_timeout(5500)
+    s = [k for k in saved() if k.startswith("books/")]
+    check(s == ["books/o1"] and list(await lib(d)) == ["o1"] and list(await lib(a)) == ["o1"], "going back to a day shows that day's library, in every window (%s; %s)" % (s, opts))
+    await a.context.close()
+    await d.context.close()
+
+
 async def main(url):
     from playwright.async_api import async_playwright
     async with async_playwright() as pw:
         br = await pw.chromium.launch(executable_path=shutil.which("google-chrome") or shutil.which("chromium") or None)
-        for part in (lambda: desktop(br, url), lambda: framed(br)):
+        for part in (lambda: desktop(br, url), lambda: devices(br, url), lambda: framed(br)):
             try:
                 await part()
             except Exception as e:

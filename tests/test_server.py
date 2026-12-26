@@ -311,8 +311,9 @@ class BackupFolderTest(LibraryFolderTest):
         os.makedirs(usb)
         for i in range(9):
             open(os.path.join(usb, "holiday-%d.jpg" % i), "w").close()   # someone else's files
-        for d in range(1, 10):
-            with open(os.path.join(usb, "db-2026-01-%02d.json" % d), "w") as f:
+        month = time.strftime("%Y-%m", time.localtime(time.time() - 60 * 86400))
+        for d in range(1, 21):
+            with open(os.path.join(usb, "db-%s-%02d.json" % (month, d)), "w") as f:
                 f.write("{}")
         st, out = self.call("POST", "/api/backups", {"path": usb})
         self.assertEqual((st, out["path"], out["isDefault"]), (200, usb, False))
@@ -322,7 +323,8 @@ class BackupFolderTest(LibraryFolderTest):
         self.call("POST", "/api/db", [{"op": "set", "path": "books/z", "data": {"title": "Saved"}}])
         names = os.listdir(usb)
         self.assertEqual(sum(n.startswith("holiday-") for n in names), 9)        # never touched
-        self.assertEqual(sum(n.startswith("db-") for n in names), 7)             # last 7 kept
+        # the last 14 are kept, and the first of the month
+        self.assertEqual(sorted(n for n in names if n.startswith("db-")), ["db-%s-%02d.json" % (month, d) for d in [1, *range(8, 21)]] + [today])
         st, out = self.call("POST", "/api/backups", {"mode": "default"})
         self.assertEqual((st, out["isDefault"]), (200, True))
 

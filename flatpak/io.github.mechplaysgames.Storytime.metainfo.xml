@@ -105,6 +105,18 @@
   </keywords>
 
   <releases>
+    <release version="2.9.0" date="2026-12-26">
+      <description>
+        <p>Better audiobooks, and a library that's harder to lose.</p>
+        <ul>
+          <li>Audiobooks in several files play as one, keep playing in a small bar while you look around, and have bookmarks</li>
+          <li>Closing right after a page turn keeps your place, and changes to one book on two devices are both kept</li>
+          <li>Go back to an earlier day, and one backup file for every profile</li>
+          <li>Import a newer export to update books you already have</li>
+          <li>Read aloud finds the computer's voices on Linux</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.8.1" date="2026-12-23">
       <description>
         <p>Fixes from a long look for bugs in every part of Storytime.</p>

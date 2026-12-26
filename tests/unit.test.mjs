@@ -142,7 +142,7 @@ test('openZip rejects something that is not a zip', () => {
 
 // ---- Discover: reading Open Library's answer ----
 const disc = load(slice('const RT_LOVE=', 'async function patientGet(') + slice('const OL_ED=', '/* is a find the book') + slice('const DISC_MON=', '/* ---- who and what to look up'),
-  ['olDate', 'discBase', 'discNew', 'discBest', 'discSoon'],
+  ['olDate', 'discBase', 'discNew', 'discBest', 'discSoon', 'authorKeys', 'byAuthor'],
   `const DISC_DAY=864e5,JUNK=/\\b(study guide|summary of)\\b/i,strip=s=>String(s||'').trim(),yr=v=>parseInt(v,10)||null,num=v=>Number(v)||0,isbnOK=x=>x,canonGenre=()=>'',
    entKey=s=>String(s).toLowerCase(),normT=s=>String(s||'').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu,' ').trim(),
    ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');`);
@@ -168,6 +168,38 @@ test('Discover: new books only, without reissues, sets, placeholders or other pe
     d('Not Hers', 2026, ['Nov 1, 2026'], ['Bo Ray']), d('Far Off', 2031, ['Jan 1, 2031']),
   ], 'Ann Lee', now, new Map([['known old', 2001]]));
   assert.deepEqual(got.map(b => [b.t, b.d]), [['Announced', '2027-03-02'], ['Some Day', '2027'], ['Fresh Book', '2026-10-06']]);
+});
+
+test('Discover: two authors who share a name are told apart by the books you have', () => {
+  const d = (title, key, extra = {}) => ({ title, author_name: ['David Mitchell'], ...(key ? { author_key: [key] } : {}), ...extra });
+  const docs = [d('Cloud Atlas', 'OL1A'), d('Utopia Avenue', 'OL1A'), d('Brush with Fungi', 'OL2A'), d('Unruly', 'OL3A'), d('Utopia Avenue: A Novel', 'OL4A'), d('Slade House', 'OL4A'), d('No Key')];
+  const titles = (own) => disc.byAuthor(docs, 'David Mitchell', new Set(own), disc.authorKeys(docs, 'David Mitchell', new Set(own))).map(b => b.title);
+  // the novelist, with a second record of the same person that shares a book; a record without a key stays
+  assert.deepEqual(titles(['cloud atlas']), ['Cloud Atlas', 'Utopia Avenue', 'Utopia Avenue: A Novel', 'Slade House', 'No Key']);
+  assert.deepEqual(titles(['unruly']), ['Unruly', 'No Key']);
+  // nothing to go by: the first one listed
+  assert.equal(disc.authorKeys(docs, 'David Mitchell', new Set()), null);
+  assert.deepEqual(titles([]), ['Cloud Atlas', 'Utopia Avenue', 'No Key']);
+  // one person only: nothing is left out, and a co-author's key isn't taken for theirs
+  const two = [{ title: 'Both', author_name: ['Ann Lee', 'Bo Ray'], author_key: ['OL8A', 'OL9A'] }];
+  assert.deepEqual([...disc.authorKeys(two, 'Bo Ray', new Set())], ['OL9A']);
+});
+
+// ---- several websites asked at once ----
+const { settleSoon } = load(slice('function settleSoon(', '// live book data'), ['settleSoon'], '');
+const later = (ms, v) => new Promise(r => setTimeout(r, ms, v));
+
+test('look-ups: once one of the main sites has books, a slow one is not waited for', async () => {
+  const has = v => v.length > 0, at = Date.now();
+  let got = await settleSoon([later(10, ['a']), later(3000, ['b']), later(20, ['c'])], 100, 2, has);
+  assert.deepEqual(got.map(x => x.status), ['fulfilled', 'rejected', 'fulfilled']);
+  assert.ok(Date.now() - at < 1500);
+  // an empty answer, or one from a lesser site, doesn't end the wait
+  got = await settleSoon([later(10, []), later(300, ['b']), later(10, ['c'])], 50, 2, has);
+  assert.deepEqual([...got[1].value], ['b']);
+  // nobody waiting (no grace): every answer is waited for, and a failure is only a failure
+  got = await settleSoon([later(10, ['a']), later(300, ['b']), Promise.reject(new Error('no'))], 0, 2, has);
+  assert.deepEqual(got.map(x => x.status), ['fulfilled', 'fulfilled', 'rejected']);
 });
 
 test('Discover: best-known books keep their order, each once', () => {
@@ -218,9 +250,10 @@ test('series: what Open Library says about a book\'s place', () => {
 });
 
 // ---- importing Goodreads and StoryGraph exports ----
-const imp = load(slice('function parseCSV(', "$('importBtn').onclick="), ['parseCSV', 'importRows'],
+const imp = load(slice('function parseCSV(', '/* ---- the import window ---- */') + slice('const nrm=', '\n') + slice('const titleWords=', '// the title without its subtitle'),
+  ['parseCSV', 'importRows', 'tableRows', 'dateOrder', 'importMatcher', 'importUpdate'],
   // with the page's own genre list, so shelves that are only a genre aren't kept as tags
-  slice('const GENRES=', 'const clean='));
+  slice('const GENRES=', 'const clean=') + slice('const ISO_D=', 'const nth=') + `const clean=b=>({...b,reads:cleanReads(b.reads)}),fullOf=b=>b.pages||b.progress,entKey=s=>String(s).toLowerCase(),splitAuthors=s=>String(s||'').split(', ').filter(Boolean);`);
 const rowsOf = csv => imp.parseCSV(csv);
 
 test('Goodreads export: a book read more than once is tagged as a reread', () => {
@@ -300,6 +333,82 @@ test('StoryGraph export: read status, star rating, dates read and review come ac
   assert.equal(c.status, 'tbr');
   assert.equal(c.author, 'Eve One, Fay Two');
   assert.equal(c.format, 'Audiobook');
+});
+
+test('importing: a list from a spreadsheet that separates with ; or tabs', () => {
+  const { importRows, tableRows } = imp;
+  const [a] = importRows(tableRows('sep=;\r\nTitle;Author;Rating;Pages;Series;Series Number;Year\r\nLampe; "Ada; T.";4,5;352,0;Leuchten;2,5;1815,0')).books;
+  assert.deepEqual([a.title, a.author, a.rating, a.pages, a.seriesN, a.year], ['Lampe', 'Ada; T.', '4.5', '352.0', '2.5', '1815.0']);
+  assert.equal(importRows(tableRows('Author\tTitle\nAda\tLamp, the First')).books[0].title, 'Lamp, the First');
+  assert.equal(importRows(tableRows('Title,Author\nA; B,Ada')).books[0].title, 'A; B');
+  assert.equal(tableRows('Emma by Jane Austen\nDune — Frank Herbert'), null);
+});
+
+test('importing: day or month first is taken from the file, or said to be a guess', () => {
+  const o = (cells, lang = 'en-US') => { const r = imp.dateOrder(cells, lang); return [r.day, r.sure]; };
+  assert.deepEqual(o(['03/04/2024', '25/04/2024']), [true, true]);
+  assert.deepEqual(o(['03/04/2024', '04/25/2024'], 'de'), [false, true]);
+  assert.deepEqual(o(['03.04.2024']), [true, true]);
+  assert.deepEqual(o(['03/04/2024']), [false, false]);
+  assert.deepEqual(o(['03/04/2024'], 'en-GB'), [true, false]);
+  assert.deepEqual(o(['2024/03/04', '', 'March 4, 2024', '04/04/2024']), [false, true]);
+  const read = (d, day) => imp.importRows([['Title', 'Status', 'Date Read'], ['A', 'read', d]], day).books[0].finished;
+  assert.equal(read('03/04/2024', true), '2024-04-03');
+  assert.equal(read('03/04/2024', false), '2024-03-04');
+  assert.equal(read('3.4.24'), '2024-04-03');
+  assert.equal(read('3/14/98'), '1998-03-14');
+});
+
+test('importing: which of your books one in the file is', () => {
+  const b = (title, author = 'Ann Lee', more = {}) => ({ title, author, format: 'Paperback', isbn: '', seriesN: null, ...more });
+  const have = imp.importMatcher(new Map([['1', b('Circe')], ['2', b('Saga: Volume 1')], ['3', b('Dune', 'Frank Herbert', { isbn: '9780441172719' })],
+    ['4', b('Lamp')], ['5', b('Lamp', 'Ann Lee', { format: 'Audiobook' })], ['6', b('Dune: Part One', 'Bo Ray')]]));
+  assert.equal(have(b('Circe: A Novel')), '1');
+  assert.equal(have(b('Circe: A Novel', 'Ann Lee, Bo Ray')), '1');
+  assert.equal(have(b('Circe: A Novel', 'Bo Ray')), null);
+  assert.equal(have(b('Saga: Volume 2')), null);
+  assert.equal(have(b('Dune: Part Two', 'Bo Ray')), null);
+  assert.equal(have(b('Der Wüstenplanet', 'Frank Herbert', { isbn: '9780441172719' })), '3');
+  assert.equal(have(b('lamp', 'Ann Lee', { format: 'Audiobook' })), '5');
+  assert.equal(have(b('Lamp')), '4');
+});
+
+test('importing: what a newer export adds to a book you have', () => {
+  const b = more => ({ title: 'Lamp', author: 'Ann Lee', status: 'unread', rating: 0, notes: '', tags: [], reads: [], pages: 300, progress: 0, started: null, finished: null, added: '2024', ...more });
+  const up = (have, file, tick) => { const r = imp.importUpdate(b(have), b(file), tick); return r.b && JSON.parse(JSON.stringify({ status: r.b.status, started: r.b.started, finished: r.b.finished, reads: r.b.reads, rating: r.b.rating, notes: r.b.notes, progress: r.b.progress, what: r.what })); };
+  const has = (got, want) => { for (const k of Object.keys(want)) assert.deepEqual(got[k], want[k], k); };
+  // nothing new, or older news than yours
+  assert.equal(up({}, {}), null);
+  assert.equal(up({ status: 'read', finished: '2024-03-02' }, { status: 'reading' }), null);
+  assert.equal(up({ status: 'read', finished: '2024-03-02' }, { status: 'read', finished: '2024-03-08' }), null);
+  assert.equal(up({ status: 'interested' }, { status: 'tbr' }), null);
+  // finished since
+  has(up({ status: 'reading', started: '2024-02-20', progress: 90 }, { status: 'read', finished: '2024-03-02', rating: 4 }),
+    { status: 'read', started: '2024-02-20', finished: '2024-03-02', rating: 4, progress: 300, what: ['status', 'rating'] });
+  // read again: the earlier read is kept, and a second import adds nothing more
+  const again = { status: 'read', finished: '2026-01-05', started: '2025-12-20', times: 2 };
+  const r1 = imp.importUpdate(b({ status: 'read', started: '2024-02-20', finished: '2024-03-02' }), b(again));
+  has(r1.b, { finished: '2026-01-05', started: '2025-12-20' });
+  assert.deepEqual(JSON.parse(JSON.stringify(r1.b.reads)), [{ s: '2024-02-20', f: '2024-03-02' }]);
+  assert.equal(imp.importUpdate(r1.b, b(again)).b, null);
+  // a date you corrected here isn't a second reading when the file only knows of one
+  assert.equal(up({ status: 'read', finished: '2019-08-01' }, { status: 'read', finished: '2020-05-01', times: 1 }), null);
+  // reading it again now: the file's finish was before that
+  has(up({ status: 'reading', started: '2026-02-01' }, { status: 'read', finished: '2024-03-02' }), { status: 'reading', started: '2026-02-01', finished: null, reads: [{ s: null, f: '2024-03-02' }] });
+  assert.equal(up({ status: 'tbr', reads: [{ s: null, f: '2024-03-02' }] }, { status: 'read' }), null);
+  // lent out, it stays lent out
+  has(up({ status: 'lent' }, { status: 'read', finished: '2024-03-02' }), { status: 'lent', finished: '2024-03-02' });
+  // ratings: yours stay unless you ask, and whole stars don't argue with your quarters
+  assert.equal(up({ rating: 2 }, { rating: 5 }), null);
+  has(up({ rating: 2 }, { rating: 5 }, true), { rating: 5, what: ['rating'] });
+  assert.equal(up({ rating: 4.25 }, { rating: 4 }, true), null);
+  // a review: when you have none, or the start of the same one
+  has(up({}, { notes: 'Lovely.' }), { notes: 'Lovely.', what: ['review'] });
+  has(up({ notes: 'It began' }, { notes: 'It began well and ended better.' }), { notes: 'It began well and ended better.' });
+  assert.equal(up({ notes: 'Mine' }, { notes: 'Theirs' }), null);
+  // blanks only
+  const d = imp.importUpdate(b({ pages: null, publisher: 'Mine' }), b({ pages: 320, publisher: 'Theirs' }));
+  assert.deepEqual([d.b.pages, d.b.publisher, [...d.what]], [320, 'Mine', ['details']]);
 });
 
 test('a plain list with only a Title column still imports', () => {
@@ -458,7 +567,7 @@ test('import dates keep their day in any time zone', () => {
   for (const tz of ['America/New_York', 'Europe/Berlin', 'Asia/Tokyo', 'Pacific/Kiritimati', 'Pacific/Pago_Pago']) {
     const out = execFileSync(process.execPath, ['-e', `
       process.env.TZ=${JSON.stringify(tz)};
-      const m=${JSON.stringify(dtSrc())};const ymd=d=>\`\${d.getFullYear()}-\${String(d.getMonth()+1).padStart(2,'0')}-\${String(d.getDate()).padStart(2,'0')}\`;
+      ${slice('const DATE_DMY=', '\n').replace(/\\/g, '\\')}const order={day:true};const m=${JSON.stringify(dtSrc())};const ymd=d=>\`\${d.getFullYear()}-\${String(d.getMonth()+1).padStart(2,'0')}-\${String(d.getDate()).padStart(2,'0')}\`;
       const dt=eval('('+m+')');
       console.log(JSON.stringify(['2024/03/14','2024-3-4','2024-03-14T00:00:00+00:00','March 4, 2024','2024/13/40',''].map(dt)))`], { env: { ...process.env, TZ: tz } }).toString().trim();
     assert.deepEqual(JSON.parse(out), ['2024-03-14', '2024-03-04', '2024-03-14', '2024-03-04', null, null], tz);
@@ -760,4 +869,50 @@ test('a catalog’s password goes only to that catalog', () => {
   assert.equal(opdsAbs('https://books.example/f/1.epub', b), 'https://me:secret@books.example/f/1.epub');
   assert.equal(opdsAbs('https://other.example/f/1.epub', b), 'https://other.example/f/1.epub');
   assert.equal(opdsAbs('http://books.example/f/1.epub', b), 'http://books.example/f/1.epub');
+});
+
+// ---- audiobooks in several files, and the voices for read aloud ----
+const aud = load(`const relPath=f=>f.rel||'',fileKind=f=>/\\.(mp3|m4a|m4b)$/i.test(f.name)?'audio':null,audMeta=async f=>({album:f.album,no:f.no}),audFileSrc=f=>f;` +
+  slice('const audIsPart=', 'const audGroupSize='), ['audGroups', 'audPartNames', 'audAlbum']);
+const f = (rel, album, size = 1e6) => ({ name: rel.split('/').pop(), rel, album, size });
+const grouped = async files => { const { groups, rest } = await aud.audGroups(files); return [groups.map(g => [g.name, ...g.files.map(x => x.name)]), rest.map(x => x.name)]; };
+
+test('a folder of numbered files is one audiobook, in counting order', async () => {
+  assert.deepEqual(await grouped([f('Lamp/10.mp3'), f('Lamp/2.mp3'), f('Lamp/1.mp3')]), [[['Lamp', '1.mp3', '2.mp3', '10.mp3']], []]);
+});
+test('a folder for each disc is one audiobook, even when each disc has an album name', async () => {
+  assert.deepEqual(await grouped([f('Lamp/CD 2/01.mp3', 'Lamp (Disc 2)'), f('Lamp/CD 1/01.mp3', 'Lamp (Disc 1)'), f('Lamp/CD 1/02.mp3', 'Lamp (Disc 1)')]),
+    [[['Lamp', '01.mp3', '02.mp3', '01.mp3']], []]);
+});
+test('a folder of whole books stays separate', async () => {
+  const names = ['1 - Dune.mp3', '2 - Messiah.mp3', '3 - Children.mp3'];
+  assert.deepEqual(await grouped(names.map((n, i) => f('Herbert/' + n, ['Dune', 'Messiah', 'Children'][i]))), [[], names]);
+  assert.deepEqual(await grouped(names.map(n => f('Herbert/' + n, '', 3e8))), [[], names]);
+});
+test('names without numbers are one book when every file gives its place in it', async () => {
+  const l = [['Epilogue.mp3', 3], ['Prologue.mp3', 1], ['The Storm.mp3', 2]].map(([n, no]) => ({ ...f('Lamp/' + n, 'Lamp'), no }));
+  assert.deepEqual(await grouped(l), [[['Lamp', 'Prologue.mp3', 'The Storm.mp3', 'Epilogue.mp3']], []]);
+  const l2 = l.map(x => ({ ...x, no: 0 }));
+  assert.deepEqual((await grouped(l2))[0], []);
+});
+test('files picked one by one join only when they say they are the same book', async () => {
+  assert.deepEqual(await grouped([f('Kite 2.mp3', 'Kite'), f('Solo.mp3', 'Solo'), f('Kite 1.mp3', 'Kite'), f('Book.m4b', 'Kite')].map(x => ({ ...x, rel: '' }))),
+    [[['', 'Kite 1.mp3', 'Kite 2.mp3']], ['Solo.mp3', 'Book.m4b']]);
+});
+test('a part goes by its own title, unless that is only a number', () => {
+  assert.deepEqual(aud.audPartNames([{ track: 'A' }, { track: 'B' }], [f('1.mp3'), f('2.mp3')]), ['A', 'B']);
+  assert.deepEqual(aud.audPartNames([{ track: 'Lamp' }, { track: 'Lamp' }], [f('Track 01.mp3'), f('02 The Storm.mp3')]), ['', '02 The Storm']);
+});
+test('an audiobook with a broken list of parts is not half a book', () => {
+  const { cleanParts } = load(slice('const cleanParts=', 'const cleanPos='), ['cleanParts']);
+  const a = { id: 'aaaaaaaa1', name: 'x', size: 1, dur: 5 }, b = { id: 'bbbbbbbb1', name: 'y', size: 1, dur: 6.12345, ch: [[0, 'q'], [3, 'r']] };
+  assert.deepEqual(cleanParts([a, b]), [a, { ...b, dur: 6.123 }]);
+  assert.equal(cleanParts([a, { ...b, dur: 0 }]), null);
+  assert.equal(cleanParts([a]), null);
+});
+test('thousands of voices are cut to the ones for these languages', () => {
+  const { rdVoiceList } = load(slice('function rdVoiceList', 'const rdHasWordHl'), ['rdVoiceList']);
+  const all = []; for (const l of ['en-US', 'de-DE', 'fr']) for (let i = 0; i < 50; i++) all.push({ name: l + (i ? '+v' + i : ''), lang: l, voiceURI: l + i });
+  assert.deepEqual(rdVoiceList(all, ['de', 'en-GB'], 'fr7').map(v => v.voiceURI), ['en-US0', 'de-DE0', 'fr7']);
+  assert.equal(rdVoiceList(all.slice(0, 60), ['ja'], '').length, 60);
 });

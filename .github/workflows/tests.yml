@@ -81,6 +81,11 @@ jobs:
           s=0; timeout -k 30 900 python3 tools/check_desktop.py > "$RUNNER_TEMP/desk.log" 2>&1 < /dev/null || s=$?
           cat "$RUNNER_TEMP/desk.log"; [ $s -eq 0 ] || exit $s
 
+      - name: Audiobooks in several files, the small player, bookmarks
+        run: |
+          s=0; timeout -k 30 300 python3 tools/check_audiobooks.py > "$RUNNER_TEMP/audio.log" 2>&1 < /dev/null || s=$?
+          cat "$RUNNER_TEMP/audio.log"; [ $s -eq 0 ] || exit $s
+
       - name: Switching between an audiobook and its ebook, and books kept on a phone
         run: |
           timeout 300 bash -c 'sudo apt-get install -y -qq ffmpeg espeak-ng' >/dev/null
@@ -164,6 +169,7 @@ jobs:
       - name: Restarting after an update, closing to the tray, downloads
         run: |
           python3 -m pip install --quiet playwright
+          sudo apt-get install -y -qq speech-dispatcher speech-dispatcher-espeak-ng >/dev/null || echo "no speech service: the voices check is skipped"
           (cd linux/desktop && npx install-electron)
           timeout 300 xvfb-run -a python3 tools/check_window.py
 

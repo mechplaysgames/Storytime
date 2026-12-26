@@ -520,10 +520,13 @@ async function addReadable(files){
  if(errs.length)setTimeout(()=>toastErr(done.length?bad.trim():bad.trim()||'Nothing to add.','Adding ebook files',why),done.length?10500:0);
  return {ok:new Set(done.map(d=>d.name)),ids:new Map(done.map(d=>[d.name,d.id]))};
 }
-async function addEbooks(files){
+async function addEbooks(files,sorted){
  files=[...files].filter(f=>EB_RE.test(f.name)||/epub|pdf|mobipocket|text\/plain|^audio\//.test(f.type));
  if(!files.length){toast('Those aren’t EPUB, PDF, Kindle, comic, text or audiobook files.');return}
  if(!canEdit){toast('Only people who can edit this library can add books.');return}
+ // the files of one audiobook, picked or dropped together
+ if(!sorted&&assets&&window.__STORYTIME_STANDALONE&&files.filter(audIsPart).length>1){const {groups,rest}=await audGroups(files);
+  if(groups.length){if(rest.length)await addEbooks(rest,true);await addAudioGroups(groups);return}}
  // readable files are added and ready to open; the rest (PDF, Kindle) work as before
  const readable=assets?files.filter(f=>fileKind(f)):[],rest=files.filter(f=>!readable.includes(f));
  if(readable.length){await addReadable(readable);if(!rest.length)return}
@@ -569,30 +572,28 @@ async function addFolder(files,more){
  // a readme or notes file beside the comics isn't a book
  const note=f=>/\.txt$/i.test(f.name)&&(/^(read[ _-]?me|license|licence|notes?|info|changelog|credits|comicinfo|scanner|release)\b/i.test(f.name)||f.size<1500);
  const fs=files.filter(f=>(EB_RE.test(f.name)||/^audio\//.test(f.type))&&!note(f)&&!/(^|\/)(\.|__MACOSX\/)/.test(relPath(f))).sort((a,b)=>relPath(a).localeCompare(relPath(b),undefined,{numeric:true,sensitivity:'base'}));
- // an audiobook in parts (a folder of numbered MP3s) would come in as dozens of books: Storytime plays
- // audiobooks that are one file, so those folders are left out and named
- const dirOf=f=>relPath(f).split('/').slice(0,-1).join('/'),byDir=new Map();
- for(const f of fs)if(fileKind(f)==='audio'&&!/\.m4b$/i.test(f.name)){const d=dirOf(f);(byDir.get(d)||byDir.set(d,[]).get(d)).push(f)}
- const parted=[...byDir].filter(([,g])=>g.length>=2&&g.filter(f=>/\d/.test(f.name.replace(/\.[^.]+$/,''))).length>=g.length*0.6);
- const partSet=new Set(parted.flatMap(([,g])=>g));
- if(partSet.size){for(let i=fs.length-1;i>=0;i--)if(partSet.has(fs[i]))fs.splice(i,1)}
- const partMsg=parted.length?(parted.length===1?`Left out the audiobook in “${parted[0][0].split('/').pop()||name}”: it’s in ${parted[0][1].length} parts, and Storytime plays audiobooks that are one file (like M4B). Join the parts into one file to add it.`:`Left out ${parted.length} audiobooks that are in parts: Storytime plays audiobooks that are one file (like M4B). Join each one’s parts into one file to add it.`):'';
- if(!fs.length){toast(partMsg||(name?`No books, comics or audiobooks in “${name}”.`:'No books, comics or audiobooks in that folder.'));return}
+ // an audiobook in parts (a folder of numbered MP3s) is one book, not dozens
+ const {groups}=await audGroups(fs),dirOf=f=>relPath(f).split('/').slice(0,-1).join('/');
+ if(groups.length){const inG=new Set(groups.flatMap(g=>g.files));for(let i=fs.length-1;i>=0;i--)if(inG.has(fs[i]))fs.splice(i,1);
+  // a picture beside the files is the cover, for files without one inside
+  for(const g of groups){const d=dirOf(g.files[0]),ps=files.filter(f=>/\.(jpe?g|png|webp)$/i.test(f.name)&&(dirOf(f)===d||d.startsWith(dirOf(f)+'/')));g.pic=ps.find(f=>/cover|folder|front/i.test(f.name))||ps[0]||null}}
+ if(!fs.length&&!groups.length){toast(name?`No books, comics or audiobooks in “${name}”.`:'No books, comics or audiobooks in that folder.');return}
  // the same folder again: what's already in the library isn't opened again: the same file name and size, or
  // a renamed file of the same size whose name still names the same book
  const kept=new Set(),bySize=new Map();
  for(const b of books.values())if(b.file&&b.file.size)for(const sz of [b.file.size,b.file.alt].filter(Boolean)){kept.add(b.file.name+'|'+sz);(bySize.get(sz)||bySize.set(sz,[]).get(sz)).push(b)}
  const isKept=f=>kept.has(keptName(f.name)+'|'+f.size)||(bySize.get(f.size)||[]).some(b=>sameBookFile(f.name,b));
  const total=fs.length;for(let i=fs.length-1;i>=0;i--)if(isKept(fs[i]))fs.splice(i,1);
- const had=total-fs.length;
- if(!fs.length){toast(name?`Everything in “${name}” is already in your library.`:'Everything in that folder is already in your library.');return}
+ const had=total-fs.length,skipped=files.length-total-groups.reduce((a,g)=>a+g.files.length,0);
+ for(let i=groups.length-1;i>=0;i--)if(kept.has((stripName(groups[i].name)||'book')+'|'+audGroupSize(groups[i])))groups.splice(i,1);
+ if(!fs.length&&!groups.length){toast(name?`Everything in “${name}” is already in your library.`:'Everything in that folder is already in your library.');return}
+ if(!fs.length){await addAudioGroups(groups);return}
  toast(had?(name?`Adding ${fs.length} new from “${name}” (${had} already in your library)…`:`Adding ${fs.length} new from the folder (${had} already in your library)…`)
   :name?`Adding ${fs.length} from “${name}”…`:`Adding ${fs.length} from the folder…`);
  await new Promise(r=>setTimeout(r,600));
- await addEbooks(fs);
- const skipped=files.length-total-partSet.size;
+ await addEbooks(fs,true);
+ if(groups.length)await addAudioGroups(groups);
  const later=[];
- if(partMsg)later.push(partMsg);
  if(more)later.push(`Only the first ${FOLDER_MAX} files in the folder were looked at.`);
  if(skipped>0)later.push(skipped===1?'Left out 1 other file (a picture, a note or the like).':`Left out ${skipped} other files (pictures, notes and the like).`);
  later.forEach((m,i)=>setTimeout(()=>toast(m),11000+i*6000))}

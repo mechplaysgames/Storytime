@@ -95,7 +95,7 @@ function mergeBooks(a,b){
  if(!o.rating&&b.rating)o.rating=b.rating;if(b.kids)o.kids=true;
  o.moods=[...new Set([...(a.moods||[]),...(b.moods||[])])];
  // a place belongs to its file: it comes along only with it (or when both copies have the same one)
- if(b.file&&(!a.file||a.file.id===b.file.id))for(const k of ['file','pos','apos','adev','sync'])if(o[k]==null&&b[k]!=null)o[k]=b[k];
+ if(b.file&&(!a.file||a.file.id===b.file.id))for(const k of ['file','pos','apos','adev','sync','abm'])if(o[k]==null&&b[k]!=null)o[k]=b[k];
  if((STATUS_RANK[b.status]??0)>(STATUS_RANK[a.status]??0)){o.status=b.status;if(b.mode===a.mode||!a.progress){o.mode=b.mode;o.progress=b.progress}}
  if(a.mode===b.mode)o.progress=Math.max(a.progress||0,b.progress||0);
  if(a.notes&&b.notes&&a.notes.trim()!==b.notes.trim())o.notes=a.notes+'\n\n'+b.notes;

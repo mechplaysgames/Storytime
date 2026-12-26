@@ -19,7 +19,7 @@ async function whoStart(){
  if(!r.ok)return;
  WHO={...WHO,...r.j};
  if(WHO.on&&!WHO.me){showWho(true);return new Promise(()=>{})} // choosing reloads the page
- const me=WHO.on?WHO.me:'main';
+ const me=WHO.on?WHO.me:'main';if(window.__storytimeWho)window.__storytimeWho(me);
  // (only when the choice could be kept: with this browser's storage blocked, reloading would never end)
  if(me!==whoStored()){whoStore(me);if(whoStored()===me){location.reload();return new Promise(()=>{})}}
  applyWho();

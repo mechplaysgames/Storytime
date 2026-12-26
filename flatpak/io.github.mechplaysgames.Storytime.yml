@@ -18,6 +18,8 @@ finish-args:
   - --socket=fallback-x11
   # sound: audiobooks (and read aloud)
   - --socket=pulseaudio
+  # the computer's own voices, for read aloud (its Speech Dispatcher)
+  - --filesystem=xdg-run/speech-dispatcher:ro
   # book details and covers from Open Library, Google Books and Wikidata; phone access on the home network
   - --share=network
   # the GPU, and the camera for scanning barcodes

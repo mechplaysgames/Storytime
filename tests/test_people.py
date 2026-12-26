@@ -45,11 +45,13 @@ class PeopleTest(unittest.TestCase):
         cls.proc.wait(5)
         shutil.rmtree(cls.home, ignore_errors=True)
 
-    def call(self, method, path, body=None, who=None, api=True):
+    def call(self, method, path, body=None, who=None, api=True, page=None):
         c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
         h = {"Cookie": self.dev + ("; " + who if who else "")}
         if api:
             h["X-Storytime"] = "1"
+        if page:
+            h["X-Storytime-Who"] = page
         if body is not None:
             body = json.dumps(body)
             h["Content-Type"] = "application/json"
@@ -116,6 +118,12 @@ class PeopleTest(unittest.TestCase):
         self.assertEqual(db["meta/goals"], {"2026": 40})
         self.assertEqual(db["people/main"]["name"], "Dylan")
         self.assertFalse(any(k.startswith("pf/") for k in db))
+
+        # a page left open from before the switch still has something to save: it isn't Sam's
+        late = [{"op": "patch", "path": "books/a", "data": {"rating": 1}}]
+        self.assertEqual(self.call("POST", "/api/db", late, who=s, page="main")[0], 409)
+        self.assertEqual(self.call("GET", "/api/db", who=s)[1]["books/a"]["rating"], 3)
+        self.assertEqual(self.call("POST", "/api/db", [], who=s, page=sam)[0], 200)
 
         # a book Sam adds is on everyone's shelf, with Sam's own status kept for Sam
         self.call("POST", "/api/db", [{"op": "set", "path": "books/n", "data": {"title": "New", "status": "read", "rating": 4}}], who=s)

@@ -88,7 +88,7 @@ async function scanHit(code){
  const have=[...books.entries()].find(([,b])=>isbnOK(b.isbn||'')===code);
  const it={isbn:code,title:'',author:'',have:have&&have[0],f:null,busy:!have&&(desk||mcpNS)};st.found.push(it);
  $('scanMsg').textContent=have?`“${have[1].title}” is already in your library.`:`Scanned ISBN ${code}.`;drawScanList();
- if(it.busy){try{const list=await netFind('isbn:'+code);it.f=list.find(x=>isbnOK(x.isbn||'')===code)||list[0]||null}catch(e){}it.busy=false;drawScanList()}
+ if(it.busy){try{const list=await netFind('isbn:'+code,'',NET_GRACE);it.f=list.find(x=>isbnOK(x.isbn||'')===code)||list[0]||null}catch(e){}it.busy=false;drawScanList()}
 }
 function drawScanList(){
  const st=scanState;if(!st)return;
@@ -227,7 +227,7 @@ $('kinGo').onclick=async()=>{if(!kinData||!canEdit)return;$('kinGo').disabled=tr
  catch(err){$('kinMsg').textContent='Stopped: '+(err&&err.code==='quota_exceeded'?'the library is full.':'please try again.')}
  finally{$('kinGo').disabled=false}};
 
-$('exportBtn').onclick=async()=>{
+$('exportBtn').onclick=async()=>{ioReset();
  const cols=['title','author','series','seriesN','isbn','genre','tags','status','mode','progress','started','finished','rating','year','pages','publisher','format','location','lentTo','lentDue','narrator','mins','moods','pace','notes','description','added'];
  const q=v=>{const s=String(v??'');return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
  const csv=[cols.join(','),...view().map(b=>cols.map(c=>q(c==='tags'||c==='moods'?(b[c]||[]).join('; '):c==='description'?b.desc:b[c])).join(','))].join('\n');

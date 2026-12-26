@@ -1,5 +1,42 @@
 # Changelog
 
+## 2.9.0 (December 26, 2026)
+
+Ten improvements from a review of the whole app.
+
+**Your library**
+
+- **Your place is kept when Storytime closes.** Closing it right after turning a page could lose the last few pages. A change that couldn't be sent as the window closed is saved the next time you open it.
+- **Two devices, one book:** when both change it, both changes are kept. Notes, highlights, bookmarks and reading time from each are put together, instead of the later one replacing the other.
+- **Go back to an earlier day:** Back up or restore lists the daily copies, so you can pick one. Storytime keeps the last 14, and one from each month for a year, and saves the library as it was just before.
+- **One backup file for everything:** on the computer it's now a zip with every profile's reading and, if you like, the covers and book files, however big they are.
+- With profiles, a page left open from before a switch no longer saves its place into the next person's reading.
+
+**Audiobooks and Read aloud**
+
+- **Audiobooks in several files.** A folder of numbered MP3s, or one folder per disc, is added as one audiobook that plays straight through, with a chapter for each file. Files named without numbers are joined when their tags give their place in the book.
+- **Keep listening while you look around.** The player shrinks to a small bar at the bottom of the library.
+- **Bookmarks in audiobooks,** with a note if you like.
+- **Read aloud works in the Desktop app on Linux.** It never found the computer's voices there. The settings list only the voices for the book's language and yours, not thousands.
+- An audiobook stopped in its last half minute no longer counts as read by itself.
+
+**Importing**
+
+- **Import a newer export to update books you already have.** Storytime first adds the new ones, then lists what the file knows about the rest: finished since, read again, a rating or review where you had none. Those books only change if you say so, your notes stay, your own ratings change only if you tick the box, and there's Undo.
+- "Circe" and "Circe: A Novel" by the same author are seen as the same book, so importing doesn't add it twice.
+- **More kinds of lists come across:** Excel's semicolons and tabs, half stars written 4,5, older Windows letters, and dates such as 25/12/2024. When a file doesn't show whether the day or the month comes first, Storytime asks.
+- Reviews can be up to 20,000 characters long, instead of being cut at 4,000.
+
+**Looking things up**
+
+- **Discover no longer mixes up authors who share a name.** It keeps to the one whose books you have, and so do author pages.
+- **Faster look-ups.** One slow website no longer holds up what the others found, and one that doesn't answer is left alone for two minutes.
+- **Quicker on your phone.** The page and your library are sent packed, at about a third of their size, and the page isn't sent again when nothing changed.
+
+**Privacy page**
+
+- It now lists every service the app contacts. Apple Books, Audible, AniList, MangaDex and Hardcover (only with your own token) were missing.
+
 ## 2.8.1 (December 23, 2026)
 
 Fixes from a long look for bugs in every part of Storytime.

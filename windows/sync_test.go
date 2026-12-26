@@ -25,14 +25,14 @@ func TestMergeKeepsTheLaterChange(t *testing.T) {
 		"books/a": raw(map[string]string{"title": "Mine"}),
 		"books/c": raw(map[string]string{"title": "Also mine"}),
 		"books/e": raw(map[string]string{"title": "Changed here later"}),
-		syncKey:   raw(map[string]syncMark{"books/a": {100, 0}, "books/c": {100, 0}, "books/e": {500, 0}}),
+		syncKey:   raw(map[string]syncMark{"books/a": {T: 100, Del: 0}, "books/c": {T: 100, Del: 0}, "books/e": {T: 500, Del: 0}}),
 	}
 	theirs := map[string]json.RawMessage{
 		"books/a": raw(map[string]string{"title": "Theirs"}),
 		"books/d": raw(map[string]string{"title": "New there"}),
 		"books/e": raw(map[string]string{"title": "Older"}),
 		"books/f": raw(map[string]string{"title": "No date on either side"}),
-		syncKey:   raw(map[string]syncMark{"books/a": {200, 0}, "books/c": {300, 1}, "books/d": {200, 0}, "books/e": {400, 0}}),
+		syncKey:   raw(map[string]syncMark{"books/a": {T: 200, Del: 0}, "books/c": {T: 300, Del: 1}, "books/d": {T: 200, Del: 0}, "books/e": {T: 400, Del: 0}}),
 	}
 	if n := mergeDB(ours, theirs); n != 4 {
 		t.Errorf("changed %d entries, want 4", n)
@@ -46,7 +46,7 @@ func TestMergeKeepsTheLaterChange(t *testing.T) {
 	if _, ok := ours["books/c"]; ok {
 		t.Error("books/c was deleted there later, so it should be gone")
 	}
-	if m := syncMarks(ours); m["books/c"] != (syncMark{300, 1}) || m["books/a"][0] != 200 {
+	if m := syncMarks(ours); m["books/c"].T != 300 || m["books/c"].Del != 1 || m["books/a"].T != 200 {
 		t.Errorf("the merged change times are wrong: %v", m)
 	}
 }

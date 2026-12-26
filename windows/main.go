@@ -126,8 +126,6 @@ var (
 	lastMerge  time.Time
 )
 
-type syncMark [2]int64 // when (ms), and 1 if it was deleted
-
 func syncMarks(d map[string]json.RawMessage) map[string]syncMark {
 	m := map[string]syncMark{}
 	if raw, ok := d[syncKey]; ok {
@@ -153,11 +151,21 @@ func mergeDB(ours, theirs map[string]json.RawMessage) int {
 	delete(paths, syncKey)
 	changed := 0
 	for p := range paths {
-		ta, tb := so[p][0], st[p][0]
+		ta, tb := so[p].T, st[p].T
 		tv, inTheirs := theirs[p]
 		ov, inOurs := ours[p]
+		if inOurs && inTheirs && so[p].Del == 0 && st[p].Del == 0 && ta+tb > 0 && isBook(p) {
+			// a book both have: field by field, so what each device changed in it is kept
+			v, m := mergeBook(ov, tv, so[p], st[p])
+			if !sameJSON(v, ov) {
+				ours[p] = v
+				changed++
+			}
+			so[p] = m
+			continue
+		}
 		if tb > ta {
-			if inTheirs && st[p][1] == 0 {
+			if inTheirs && st[p].Del == 0 {
 				if !inOurs || string(ov) != string(tv) {
 					ours[p] = tv
 					changed++
@@ -469,7 +477,7 @@ func lanStart() bool { // call with phoneMu held
 		}
 		lanPort, phone.Port = pt, pt
 		lanSrv = &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			handler(w, r.WithContext(context.WithValue(r.Context(), lanKey{}, true)))
+			packedHandler(w, r.WithContext(context.WithValue(r.Context(), lanKey{}, true)))
 		})}
 		go lanSrv.Serve(ln)
 		return true
@@ -823,6 +831,10 @@ func dbPost(w http.ResponseWriter, r *http.Request) {
 		Path string          `json:"path"`
 		Data json.RawMessage `json:"data"`
 		T    int64           `json:"t"` // when it was made, for a change that waited on a phone without Wi-Fi
+		// op "patch": what changed in a book (see merge.go)
+		Gone  []string             `json:"gone"`
+		Lists map[string]listPatch `json:"lists"`
+		St    string               `json:"st"`
 	}
 	body, _ := io.ReadAll(io.LimitReader(r.Body, 64<<20))
 	if json.Unmarshal(body, &ops) != nil {
@@ -832,6 +844,9 @@ func dbPost(w http.ResponseWriter, r *http.Request) {
 	mu.Lock()
 	fresh() // changes synced in from another computer come first; ours go on top
 	me := whoOf(r)
+	if who := r.Header.Get("X-Storytime-Who"); who != "" && who != me && peopleOn() {
+		me = "" // the page was opened by someone else, before a switch of profile: this isn't the new person's reading
+	}
 	if me == "" {
 		mu.Unlock()
 		send(w, 409, "application/json", []byte(`{"pick":true}`))
@@ -841,7 +856,7 @@ func dbPost(w http.ResponseWriter, r *http.Request) {
 	for k, v := range db {
 		before[k] = v
 	}
-	marks, now := syncMarks(db), time.Now().UnixMilli() // when each entry changed here, for merging conflict copies
+	marks, now := takeMarks(), time.Now().UnixMilli() // when each entry changed here, for merging conflict copies
 	page := r.Header.Get("X-Storytime-Page")
 	if len(page) > 40 {
 		page = page[:40]
@@ -853,17 +868,29 @@ func dbPost(w http.ResponseWriter, r *http.Request) {
 		if op.T > 0 && op.T < now {
 			ts = op.T
 		}
+		if op.Op == "patch" {
+			p := patch{Data: asObj(op.Data), Gone: op.Gone, Lists: op.Lists, St: op.St}
+			for path, q := range routePatch(me, op.Path, p) {
+				from := page
+				if !patchDB(path, q, marks, ts) {
+					from = "" // something newer was here: the page that sent this is told too
+				}
+				edits = append(edits, changeNote{0, viewKey(path), from})
+			}
+			continue
+		}
 		for _, x := range route(me, op.Op, op.Path, op.Data) {
 			// a change made earlier (offline) than the one already here doesn't overwrite it
-			if m, ok := marks[x.Path]; ok && m[0] > ts {
+			if m, ok := marks[x.Path]; ok && m.T > ts {
+				edits = append(edits, changeNote{0, viewKey(x.Path), ""}) // (so the page that sent it hears what's here)
 				continue
 			}
 			if x.Op == "delete" {
 				delete(db, x.Path)
-				marks[x.Path] = syncMark{ts, 1}
+				marks[x.Path] = syncMark{T: ts, Del: 1}
 			} else if x.Op == "set" {
 				db[x.Path] = x.Data
-				marks[x.Path] = syncMark{ts, 0}
+				marks[x.Path] = syncMark{T: ts}
 			} else {
 				continue
 			}
@@ -879,6 +906,7 @@ func dbPost(w http.ResponseWriter, r *http.Request) {
 			send(w, 507, "application/json", []byte(`{"error":"not saved"}`))
 			return
 		}
+		keepMarks(marks)
 	}
 	mu.Unlock()
 	send(w, 200, "application/json", []byte("{}"))
@@ -901,25 +929,13 @@ func saveDB() bool {
 	noteChange(false)
 	dbHash = sha256.Sum256(b)
 	dbSig = fileSig(dbFile)
-	// one dated copy per day, last 7 kept, in the backup folder chosen under More → Library folder
+	// one dated copy per day (backup.go says how many are kept), in the backup folder chosen under More → Library folder
 	bdir := backupDir()
 	os.MkdirAll(bdir, 0o700)
 	dst := filepath.Join(bdir, "db-"+time.Now().Format("2006-01-02")+".json")
 	if _, err := os.Stat(dst); os.IsNotExist(err) {
 		os.WriteFile(dst, b, 0o600)
-		ents, _ := os.ReadDir(bdir)
-		names := []string{}
-		for _, e := range ents {
-			// only Storytime's own copies: the folder may be one the user keeps other things in
-			if n := e.Name(); dailyRe.MatchString(n) && !e.IsDir() {
-				names = append(names, n)
-			}
-		}
-		sort.Strings(names)
-		for len(names) > 7 {
-			os.Remove(filepath.Join(bdir, names[0]))
-			names = names[1:]
-		}
+		pruneDaily(bdir)
 	}
 	return true
 }
@@ -1003,7 +1019,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 			send(w, 403, "text/html; charset=utf-8", []byte(page+pageText(r, 0)+`</body>`))
 			return
 		}
-		if p == "/api/library" || p == "/api/backups" || p == "/api/abs" || p == "/api/update" || p == "/api/phone" || p == "/api/quit" || p == "/api/away" || strings.HasPrefix(p, "/api/inbox") {
+		if p == "/api/library" || strings.HasPrefix(p, "/api/backups") || p == "/backup.zip" || p == "/api/abs" || p == "/api/update" || p == "/api/phone" || p == "/api/quit" || p == "/api/away" || strings.HasPrefix(p, "/api/inbox") {
 			send(w, 403, "text/plain", nil)
 			return
 		}
@@ -1014,7 +1030,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 			}
 			b, _ := web.ReadFile("web/index.html")
 			w.Header().Set("X-Storytime-App", "1") // the app itself, not a sign-in page (see web/sw.js)
-			send(w, 200, "text/html; charset=utf-8", b)
+			sendApp(w, r, "page", "text/html; charset=utf-8", b)
 			return
 		}
 	}
@@ -1041,7 +1057,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 			// the Flatpak: Flatpak updates it (the page says how), and folders need the sandbox's permission
 			b = append([]byte("window.__STORYTIME_FLATPAK=true;\n"), b...)
 		}
-		send(w, 200, "text/javascript; charset=utf-8", b)
+		sendApp(w, r, "shim", "text/javascript; charset=utf-8", b)
 		return
 	case r.Method == "GET" && p == "/sw.js":
 		b, _ := web.ReadFile("web/sw.js")
@@ -1119,6 +1135,10 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "max-age=31536000, immutable")
 		// streamed from disk: comics and PDFs can be hundreds of megabytes
 		http.ServeContent(w, r, "", st.ModTime(), f)
+		return
+	}
+	if r.Method == "GET" && p == "/backup.zip" && !isLAN(r) && !isAway(r) && authed(r) {
+		sendPack(w, r)
 		return
 	}
 	if !apiOK(r) {
@@ -1248,20 +1268,8 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		json.Unmarshal(body, &req)
 		code, ct, out := absGet(req.Server, req.Key, req.Path)
 		send(w, code, ct, out)
-	case p == "/api/backups" && r.Method == "GET":
-		mu.Lock()
-		b, _ := json.Marshal(backupInfo())
-		mu.Unlock()
-		send(w, 200, "application/json", b)
-	case p == "/api/backups" && r.Method == "POST":
-		var req struct{ Path, Mode string }
-		body, _ := io.ReadAll(io.LimitReader(r.Body, 1<<16))
-		json.Unmarshal(body, &req)
-		mu.Lock()
-		code, out := setBackups(req.Mode, req.Path)
-		mu.Unlock()
-		b, _ := json.Marshal(out)
-		send(w, code, "application/json", b)
+	case strings.HasPrefix(p, "/api/backups"):
+		backupRoute(w, r, p)
 	case p == "/api/library" && r.Method == "GET":
 		mu.Lock()
 		b, _ := json.Marshal(libInfo())
@@ -1362,7 +1370,14 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		}
 		user := pu.User
 		pu.User = nil
-		req, err := http.NewRequest("GET", pu.String(), nil)
+		// wait=10: give up after so many seconds, for a look-up that has other sites to ask
+		ctx := r.Context()
+		if n, err := strconv.Atoi(r.URL.Query().Get("wait")); err == nil && n > 0 && n < 600 {
+			var stop context.CancelFunc
+			ctx, stop = context.WithTimeout(ctx, time.Duration(n)*time.Second)
+			defer stop()
+		}
+		req, err := http.NewRequestWithContext(ctx, "GET", pu.String(), nil)
 		if err != nil {
 			send(w, 400, "text/plain", nil)
 			return
@@ -1378,14 +1393,22 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		}
 		resp, err := c.Do(req)
 		if err != nil {
-			send(w, 502, "text/plain", []byte(err.Error()))
+			code := 502
+			if te, ok := err.(net.Error); ok && te.Timeout() {
+				code = 504 // no answer in time: asking again at once would only wait as long again
+			}
+			send(w, code, "text/plain", []byte(err.Error()))
 			return
 		}
 		defer resp.Body.Close()
 		const fetchMax = 200 << 20 // ebooks from catalogs can be big (comics, illustrated books)
 		b, rerr := io.ReadAll(io.LimitReader(resp.Body, fetchMax+1))
 		if rerr != nil { // the connection dropped part way: half a book mustn't pass for a whole one
-			send(w, 502, "text/plain", []byte(rerr.Error()))
+			code := 502
+			if te, ok := rerr.(net.Error); ok && te.Timeout() {
+				code = 504
+			}
+			send(w, code, "text/plain", []byte(rerr.Error()))
 			return
 		}
 		if len(b) > fetchMax {

@@ -10,7 +10,8 @@
   window.__STORYTIME_STANDALONE = true;
 
   // ---- storage: every document lives at a path; the server writes them to db.json ----
-  let store = null, ready = null, pending = [], flushT = 0, rev = -1;
+  // pending: changes not sent yet; sending: on their way; acked: arrived while an answer from the server was on its way
+  let store = null, ready = null, pending = [], sending = [], acked = [], flushT = 0, rev = -1;
   const listeners = new Set();
   // On a phone (opened over the Wi-Fi), the library and any unsent changes are also kept on the phone,
   // so it keeps working when the Wi-Fi drops while Storytime is open: changes wait there and go to the
@@ -36,42 +37,126 @@
   }
   // each profile on this device keeps its own copy (see the People settings)
   const WHO = (() => { try { const w = localStorage.getItem('storytime-who'); return w && w !== 'main' ? ':' + w : ''; } catch (e) { return ''; } })();
+  // a save says whose it is: after a switch of profile (here, or in another window of this browser), what this page
+  // still has to send isn't the new person's. It waits, noted below, for the one who made it
+  window.__storytimeWho = (id) => { H['X-Storytime-Who'] = id; };
+  try { window.__storytimeWho(localStorage.getItem('storytime-who') || 'main'); } catch (e) { }
   const pick = () => window.dispatchEvent(new Event('storytime-pick'));
   let offline = false, snapT = 0;
   const setOffline = (v) => { if (v !== offline) { offline = v; window.dispatchEvent(new Event(v ? 'storytime-offline' : 'storytime-online')); } };
   let unsaved = false;
   const setUnsaved = (v) => { if (v !== unsaved) { unsaved = v; window.dispatchEvent(new CustomEvent('storytime-unsaved', { detail: v })); } };
   addEventListener('beforeunload', (e) => { if (unsaved) e.preventDefault(); });
+  // The window is closing, or going out of sight (a phone may stop the page there): what's saved now goes at once,
+  // and is also noted in this browser, in case it doesn't arrive. The next page opened here sends what's noted;
+  // sending a change twice does no harm, as each carries its time.
+  const NOTE = 'storytime-unsent' + WHO + '.'; let closing = false, noted = false;
+  const note = () => { const ops = sending.concat(pending); if (ops.length) try { localStorage.setItem(NOTE + PAGE, JSON.stringify(ops)); noted = true; } catch (e) { } };
+  const unnote = () => { if (noted && !pending.length && !sending.length) try { localStorage.removeItem(NOTE + PAGE); noted = false; } catch (e) { } };
+  const notedBefore = () => {
+    const ops = [];
+    try {
+      for (const k of Object.keys(localStorage)) if (k.startsWith(NOTE)) {
+        try { ops.push(...JSON.parse(localStorage.getItem(k)).filter(o => o && o.path && o.t)); } catch (e) { }
+        localStorage.removeItem(k);
+      }
+    } catch (e) { }
+    return ops;
+  };
+
+  // ---- a change to a book is sent as just what changed in it, so what another device changed meanwhile is kept ----
+  // lists are sent entry by entry; this is what tells one entry from another (windows/merge.go has the same list)
+  const LISTS = { hl: 'id', bm: 'id', thoughts: 'id', abm: 'id', log: 'd', reads: 'f', sessions: '' };
+  const js = (v) => JSON.stringify(v === undefined ? null : v);
+  // (the same values in another order are no change)
+  const flat = (v) => JSON.stringify(v === undefined ? null : v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort((a, b) => a[0] < b[0] ? -1 : 1)) : x);
+  const same = (a, b) => js(a) === js(b) || (!!a && typeof a === 'object' && flat(a) === flat(b));
+  const itemKey = (l, x) => LISTS[l] ? (x && typeof x[LISTS[l]] === 'string' ? x[LISTS[l]] : '') : !x ? '' : 'r' in x ? x.d + '|r' : [x.d, js(x.m), js(x.p0), js(x.p1)].join('|');
+  const byKey = (l, a) => { const m = new Map(); for (const x of a) { const k = itemKey(l, x); if (!k || m.has(k)) return null; m.set(k, x); } return m; };
+  const diff = (a, b) => {
+    const data = {}, gone = [], lists = {}; let any = false;
+    for (const k of Object.keys(b)) {
+      if (k in a && same(a[k], b[k])) continue;
+      const x = k in LISTS && Array.isArray(b[k]) && (a[k] == null || Array.isArray(a[k])) ? byKey(k, a[k] || []) : null, y = x && byKey(k, b[k]);
+      if (y) {
+        const set = [], del = [];
+        for (const [i, v] of y) if (!x.has(i) || !same(x.get(i), v)) set.push(v);
+        for (const i of x.keys()) if (!y.has(i)) del.push(i);
+        if (set.length || del.length || a[k] == null) { lists[k] = { set, del }; any = true; }
+      } else { data[k] = b[k]; any = true; }
+    }
+    for (const k of Object.keys(a)) if (!(k in b)) { gone.push(k); any = true; }
+    if ('progress' in data && 'mode' in b) data.mode = b.mode;   // pages, percent or minutes: one means nothing without the other
+    return any ? { data, gone, lists, st: a.status } : null;
+  };
+  const patched = (doc, op) => {
+    const n = { ...doc, ...op.data };
+    for (const k of op.gone || []) delete n[k];
+    for (const [l, p] of Object.entries(op.lists || {})) {
+      const m = new Map((Array.isArray(n[l]) ? n[l] : []).map((x, i) => [itemKey(l, x) || '#' + i, x]));
+      for (const k of p.del || []) m.delete(k);
+      for (const x of p.set || []) m.set(itemKey(l, x), x);
+      n[l] = [...m.values()]; const by = l === 'reads' ? 'f' : l === 'log' || l === 'sessions' ? 'd' : '';
+      if (by) n[l].sort((x, y) => String(x[by]) < String(y[by]) ? -1 : String(x[by]) > String(y[by]) ? 1 : 0);
+    }
+    return n;
+  };
   const saveSnap = () => { if (!PHONE) return; clearTimeout(snapT); snapT = setTimeout(() => idb.set('snap' + WHO, Object.fromEntries(store)), 1500); };
-  const saveQueue = () => { if (PHONE) idb.set('queue' + WHO, pending.slice()); };
-  const apply = (op) => { if (op.op === 'delete') store.delete(op.path); else if (op.op === 'set') store.set(op.path, op.data); };
+  const saveQueue = () => { if (PHONE) idb.set('queue' + WHO, sending.concat(pending)); };
+  const apply = (op) => { if (op.op === 'delete') store.delete(op.path); else if (op.op === 'set') store.set(op.path, op.data); else if (op.op === 'patch' && store.has(op.path)) store.set(op.path, patched(store.get(op.path), op)); };
   const load = () => ready || (ready = (async () => {
+    // changes from before that the computer may not have had go first, so the library that comes back has them in
+    // their place: one that did arrive, or is older than what's there now, mustn't show on top
+    const waiting = notedBefore(), had = new Set(waiting.map(js));
+    for (const o of PHONE ? (await idb.get('queue' + WHO)) || [] : []) if (!had.has(js(o))) waiting.push(o);
+    waiting.sort((a, b) => a.t - b.t);
+    if (waiting.length) { pending = waiting.concat(pending); note(); await Promise.race([flush(), new Promise(r => setTimeout(r, 8000))]); }
     let j = null;
     let who = false;
     try { const r = await api('/api/db'); if (r.status === 409) who = true; if (!r.ok) throw 0; j = await r.json(); rev = +(r.headers.get('X-Storytime-Rev') ?? -1); } catch (e) { j = null; }
     if (who) { store = new Map(); pick(); return; }   // this device has to choose who's reading again
-    const waiting = PHONE ? (await idb.get('queue' + WHO)) || [] : [];
     if (j) store = new Map(Object.entries(j || {}));
     else if (PHONE) { const snap = await idb.get('snap' + WHO); store = new Map(Object.entries(snap || {})); setOffline(true); }
     else store = new Map();
-    // changes made on this phone that the computer hasn't had yet
-    if (waiting.length) { waiting.forEach(apply); pending = waiting.concat(pending); flushT = setTimeout(flush, 500); }
+    // the ones that still couldn't be sent
+    sending.concat(pending).forEach(apply);
     saveSnap();
   })());
+  // (a browser sends at most 64 KB from a page that's closing, and refuses more outright)
+  const FITS = 20000;
+  // the page is closing with more than fits: what fits goes by itself, a book's own fields (the page you're on)
+  // before its lists. The rest is tried too, and is noted for next time
+  const leaving = () => {
+    if (js(pending).length < FITS) return flush(true);
+    const parts = pending.flatMap(o => o.op === 'patch' && js(o.lists).length > 2000 ? [{ ...o, lists: {} }, { ...o, data: {}, gone: [] }] : [o]), small = [], rest = [];
+    let n = 2; for (const o of parts) { const l = js(o).length + 1; if (n + l < FITS && !rest.some(x => x.path === o.path && x.op !== 'patch')) { small.push(o); n += l; } else rest.push(o); }
+    for (const some of [small, rest]) { pending = some; flush(true); }
+  };
   const flush = (keepalive) => {
     clearTimeout(flushT); if (!pending.length) return;
-    const ops = pending; pending = [];
-    return api('/api/db', { method: 'POST', body: JSON.stringify(ops), headers: { 'Content-Type': 'application/json' }, keepalive: !!keepalive })
-      .then(r => { if (r.status === 409) { pending = ops.concat(pending); saveQueue(); pick(); return; } 
+    const ops = pending; pending = []; sending = sending.concat(ops);
+    const back = () => { sending = sending.filter(o => !ops.includes(o)); };
+    const again = () => { back(); pending = ops.concat(pending); saveQueue(); if (closing) note(); };
+    const body = JSON.stringify(ops);
+    return api('/api/db', { method: 'POST', body, headers: { 'Content-Type': 'application/json' }, keepalive: keepalive === true && body.length < FITS })
+      .then(r => { if (r.status === 409) { again(); pick(); return; } 
         // reached, but the computer couldn't write it down (its disk is full, the library's drive is gone): say so and keep trying
-        if (r.status === 507) { pending = ops.concat(pending); saveQueue(); setUnsaved(true); flushT = setTimeout(flush, 5000); return; }
-        if (!r.ok) throw 0; setOffline(false); setUnsaved(false); saveQueue(); })
-      .catch(() => { pending = ops.concat(pending); saveQueue(); if (PHONE) setOffline(true); flushT = setTimeout(flush, PHONE ? 5000 : 2000); });
+        if (r.status === 507) { again(); setUnsaved(true); flushT = setTimeout(flush, 5000); return; }
+        if (!r.ok) throw 0; back(); if (liveBusy) acked.push(...ops); setOffline(false); setUnsaved(false); saveQueue(); unnote(); })
+      .catch(() => { again(); if (PHONE) setOffline(true); flushT = setTimeout(flush, PHONE ? 5000 : 2000); });
   };
-  const queue = (op) => { op.t = Date.now(); pending.push(op); saveQueue(); saveSnap(); clearTimeout(flushT); flushT = setTimeout(flush, 150); };
+  const queue = (op) => {
+    op.t = Date.now(); pending.push(op); saveQueue(); saveSnap(); clearTimeout(flushT);
+    // (the page is on its way out: a timer wouldn't get its turn)
+    if (closing) { note(); leaving(); } else flushT = setTimeout(flush, 150);
+  };
   addEventListener('online', () => { if (pending.length) flush(); });
   window.__storytimeFlush = () => Promise.resolve(flush()).catch(() => { });
-  addEventListener('pagehide', () => flush(true));
+  // (the reader and the player save the place from the same events, after this: queue sends those)
+  const leave = () => { closing = true; note(); leaving(); };
+  addEventListener('pagehide', leave);
+  addEventListener('pageshow', () => { closing = false; });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); else closing = false; });
   // a change counter per collection, so listeners don't compare the whole library on every save
   // and one per entry, so a listener can be told just which entries changed since it last heard (a big library
   // then isn't copied over again when one book changes)
@@ -83,8 +168,13 @@
   const docRef = (p) => ({
     id: p.split('/').pop(), path: p,
     async get() { await load(); return docSnap(p); },
-    async set(v) { await load(); store.set(p, clone(v)); bump(p); queue({ op: 'set', path: p, data: clone(v) }); notify(); },
-    async update(v) { await load(); const n = { ...(store.get(p) || {}), ...clone(v) }; store.set(p, n); bump(p); queue({ op: 'set', path: p, data: n }); notify(); },
+    async set(v) {
+      await load(); const cur = store.get(p), n = clone(v), d = cur && p.startsWith('books/') ? diff(cur, n) : null;
+      store.set(p, n); bump(p);
+      if (d) queue({ op: 'patch', path: p, ...d }); else if (!cur || !p.startsWith('books/')) queue({ op: 'set', path: p, data: clone(v) });
+      notify();
+    },
+    async update(v) { await load(); await docRef(p).set({ ...(store.get(p) || {}), ...clone(v) }); },
     async delete() { await load(); store.delete(p); bump(p); queue({ op: 'delete', path: p }); notify(); },
     onSnapshot(cb, err) {
       let last; const f = () => { const s = JSON.stringify(store.get(p) ?? null); if (s !== last) { last = s; cb(docSnap(p)); } };
@@ -127,13 +217,14 @@
   };
 
   // ---- web lookups (the page's "web_fetch") ----
-  const web = (url, bin) => api('/api/fetch?' + (bin ? 'bin=1&' : '') + 'url=' + encodeURIComponent(url));
+  // (wait: give up after so many seconds; the server says 504 then)
+  const web = (url, bin, wait) => api('/api/fetch?' + (bin ? 'bin=1&' : '') + (wait > 0 ? 'wait=' + Math.ceil(wait) + '&' : '') + 'url=' + encodeURIComponent(url));
   const mcp = {
-    async describeTool(server, tool) { return { inputSchema: { type: 'object', properties: { url: { type: 'string' }, objective: { type: 'string' } }, required: ['url'] } }; },
+    async describeTool(server, tool) { return { inputSchema: { type: 'object', properties: { url: { type: 'string' }, objective: { type: 'string' }, wait: { type: 'number' } }, required: ['url'] } }; },
     async callTool(server, tool, input) {
       if (tool !== 'web_fetch') throw { code: 'tool_error', message: 'not available in the Linux app' };
       const url = input.url || (input.urls || [])[0];
-      const r = await web(url); if (!r.ok) throw { code: 'tool_error', message: 'HTTP ' + r.status };
+      const r = await web(url, false, input.wait); if (!r.ok) throw { code: 'tool_error', message: 'HTTP ' + r.status };
       return { payload: await r.text() };
     }
   };
@@ -146,8 +237,8 @@
       let code = 0;
       try {
         if (cmd !== 'curl') throw 0;
-        const url = args[args.length - 1], o = args.indexOf('-o');
-        const r = await web(url, o >= 0);
+        const url = args[args.length - 1], o = args.indexOf('-o'), m = args.indexOf('--max-time');
+        const r = await web(url, o >= 0, m >= 0 ? +args[m + 1] : 0);
         if (!r.ok) code = 22;
         else if (o >= 0) files.set(args[o + 1], new Uint8Array(await r.arrayBuffer()));
         else { const t = await r.text(); ev.data && ev.data(t); }
@@ -176,24 +267,32 @@
   const user = { id: async () => 'local', canEdit: async () => true, name: async () => '' };
   // ---- live: what other devices and windows change shows up here within a few seconds ----
   // Every 4 seconds, while this page is on screen, ask the server what changed since we last looked; it sends
-  // just those entries, as this profile sees them. An entry this page has changed but not sent yet stays as it is
-  // (it goes to the server next, and the newer change wins there). After something bigger than an edit (another
-  // computer's copy arriving through a sync folder, a restored backup, profiles changing) the whole library comes.
+  // just those entries, as this profile sees them. What this page has changed and the server may not have had yet is
+  // put on top of what comes, so neither hides the other. True if there was any: then the same is asked for again,
+  // once those changes have arrived. After something bigger than an edit (another computer's copy arriving through a
+  // sync folder, a restored backup, profiles changing) the whole library comes.
   const take = (docs) => {
-    const mine = new Set(pending.map(o => o.path)); let any = false;
-    for (const [k, v] of Object.entries(docs)) {
-      if (mine.has(k)) continue;
+    const mine = new Map(); for (const o of acked.concat(sending, pending)) mine.set(o.path, (mine.get(o.path) || []).concat(o));
+    let any = false, over = false;
+    for (let [k, v] of Object.entries(docs)) {
+      const own = mine.get(k);
+      if (own) {
+        over = true;
+        for (const o of own) v = o.op === 'set' ? o.data : o.op === 'delete' ? null : v == null ? null : patched(v, o);
+        if (v == null) pending = pending.filter(o => o.path !== k || o.op !== 'patch');   // taken out elsewhere
+      }
       const cur = store.has(k) ? JSON.stringify(store.get(k)) : 'null', nv = v == null ? 'null' : JSON.stringify(v);
       if (cur === nv) continue;
       if (v == null) store.delete(k); else store.set(k, v);
       bump(k); any = true;
     }
     if (any) { saveSnap(); notify(); }
+    return over;
   };
   let liveBusy = false;
   const live = async () => {
     if (liveBusy || !store || offline || document.hidden) return;   // (rev -1: opened without the server, so all of it)
-    liveBusy = true;
+    liveBusy = true; acked = [];
     try {
       const r = await quick('/api/changes?since=' + rev + '&page=' + PAGE, 20000);
       if (!r.ok) return;
@@ -203,8 +302,8 @@
         const all = await r2.json(), docs = { ...all };
         for (const k of store.keys()) if (!(k in all)) docs[k] = null;
         take(docs); rev = +(r2.headers.get('X-Storytime-Rev') ?? j.rev);
-      } else { if (j.docs) take(j.docs); rev = j.rev; }
-    } catch (e) { } finally { liveBusy = false; }
+      } else if (!(j.docs && take(j.docs))) rev = j.rev;
+    } catch (e) { } finally { liveBusy = false; acked = []; }
   };
   setInterval(live, 4000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) live(); });
@@ -222,7 +321,7 @@
     const b = (j && j.build) || '';
     if (build === null) build = b; else if (b && b !== build) location.reload();
     const x = j && j.ext;
-    if (ext === null || x === undefined) ext = x; else if (x !== ext && !pending.length) { ext = x; if (!liveBusy) rev = -1; live(); window.dispatchEvent(new Event('storytime-library-changed')); }
+    if (ext === null || x === undefined) ext = x; else if (x !== ext && !pending.length && !sending.length) { ext = x; if (!liveBusy) rev = -1; live(); window.dispatchEvent(new Event('storytime-library-changed')); }
     if (offline) { setOffline(false); if (pending.length) flush(); }
   }).catch(() => { if (PHONE) setOffline(true); });
   ping(); setInterval(ping, 15000);

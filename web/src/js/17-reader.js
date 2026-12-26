@@ -83,7 +83,10 @@ async function bookFileBytes(file){
 }
 // the name a kept file goes by (and, with its size, how a file already in the library is recognised)
 function keptName(n){return (stripName(String(n).replace(/\.[a-z0-9]+$/i,''))||'book')+(String(n).match(/\.[a-z0-9]+$/i)||[''])[0]}
-const cleanFile=f=>f&&/^[A-Za-z0-9_-]{8,64}$/.test(String(f.id||''))&&['epub','txt','cbz','pdf','audio'].includes(f.type)?{id:String(f.id),type:f.type,name:String(f.name||'').slice(0,200),size:Number(f.size)||0,...(Number(f.alt)>0?{alt:Number(f.alt)}:{})}:null;
+const cleanFile=f=>f&&/^[A-Za-z0-9_-]{8,64}$/.test(String(f.id||''))&&['epub','txt','cbz','pdf','audio'].includes(f.type)?{id:String(f.id),type:f.type,name:String(f.name||'').slice(0,200),size:Number(f.size)||0,...(Number(f.alt)>0?{alt:Number(f.alt)}:{}),...(f.type==='audio'&&cleanParts(f.parts)?{parts:cleanParts(f.parts)}:{})}:null;
+// an audiobook in several files: each one's file, name and length, and its own chapters where it has them
+const cleanParts=a=>{if(!Array.isArray(a))return null;const l=a.filter(x=>x&&/^[A-Za-z0-9_-]{8,64}$/.test(String(x.id||''))&&Number(x.dur)>0).slice(0,2000).map(x=>({id:String(x.id),name:String(x.name||'').slice(0,200),size:Number(x.size)||0,dur:Math.round(Number(x.dur)*1000)/1000,
+ ...(Array.isArray(x.ch)&&x.ch.length>1?{ch:x.ch.slice(0,500).map(c=>[Math.max(0,Math.round(Number(c&&c[0])*1000)/1000||0),String(c&&c[1]||'').slice(0,200)])}:{})}));return l.length>1&&l.length===Math.min(a.length,2000)?l:null};
 const cleanPos=p=>p&&Number.isFinite(Number(p.s))?{s:Math.max(0,Math.floor(Number(p.s))),f:Math.max(0,Math.min(1,Number(p.f)||0)),p:Math.max(0,Math.min(100,Number(p.p)||0)),...(/^[\w-]{1,24}$/.test(String(p.dev||''))?{dev:String(p.dev)}:{})}:null;
 const cleanMarks=a=>Array.isArray(a)?a.filter(x=>x&&x.id).slice(0,500).map(x=>({id:String(x.id).slice(0,40),s:Math.max(0,Math.floor(Number(x.s)||0)),f:Math.max(0,Math.min(1,Number(x.f)||0)),p:Math.max(0,Math.min(100,Number(x.p)||0)),label:String(x.label||'').slice(0,160),at:String(x.at||'')})):[];
 const cleanHls=a=>Array.isArray(a)?a.filter(x=>x&&x.id&&x.q).slice(0,2000).map(x=>({id:String(x.id).slice(0,40),s:Math.max(0,Math.floor(Number(x.s)||0)),...(Number.isFinite(Number(x.pg))&&x.pg!==null&&x.pg!==''?{pg:Math.max(0,Math.floor(Number(x.pg)))}:{}),o:Math.max(0,Math.floor(Number(x.o)||0)),l:Math.max(1,Math.min(5000,Math.floor(Number(x.l)||1))),
@@ -398,7 +401,8 @@ function rdBook(){return RD.id&&books.get(RD.id)}
 async function openReader(id,heard){
  const b=books.get(id);if(!b||!b.file){toast('Attach an EPUB, PDF, comic or text file to this book to read it here.');return}
  if(b.file.type==='audio'){openAudio(id);return}
- rdLoadFonts();if(RS.font==='dyslexic')rdLoadOD();RD.id=id;RD.heard=null;$('rdListen').hidden=!twinOf(id);RD.open=true;RD.panel='';RD.trail=[];RD.landed=null;RD.peek=false;RD.turns=0;rdBackDraw();RD.actMs=0;RD.sess=null;RD.tickAt=Date.now();RD.lastAct=Date.now();RD.auto=false;$('rdAuto').hidden=true;$('rdKeys').hidden=true;rdWake();
+ if(AU.open&&!audEl().paused)audEl().pause(); // (the audiobook in the bar waits while you read)
+ rdLoadFonts();rdVoices();if(RS.font==='dyslexic')rdLoadOD();RD.id=id;RD.heard=null;$('rdListen').hidden=!twinOf(id);RD.open=true;RD.panel='';RD.trail=[];RD.landed=null;RD.peek=false;RD.turns=0;rdBackDraw();RD.actMs=0;RD.sess=null;RD.tickAt=Date.now();RD.lastAct=Date.now();RD.auto=false;$('rdAuto').hidden=true;$('rdKeys').hidden=true;rdWake();
  rdEl().hidden=false;document.body.classList.add('reading');
  $('rdTitle').textContent=b.title;$('rdSub').textContent=b.author||'';
  $('rdStage').innerHTML='<div class="rdload">Opening the book…</div>';rdApplyTheme();rdShowChrome(true);rdFullSync();
@@ -927,6 +931,14 @@ function rdClickInBook(e){
 
 // ---- read aloud ----
 function rdVoices(){try{return speechSynthesis.getVoices()}catch(e){return []}}
+// browsers fill the list of voices a moment after it's first asked for (sooner or later: on Linux it can be thousands long)
+function rdVoicesReady(ms=4000){return new Promise(res=>{const t0=Date.now(),look=()=>{if(rdVoices().length||Date.now()-t0>ms)res(rdVoices());else setTimeout(look,150)};look()})}
+// the voices offered in the settings. A computer with a few has them all; Linux lists every voice in every
+// language, each with dozens of variants ("English+Adam"), so there it's the ones for the book's language and the app's
+function rdVoiceList(all,langs,chosen){
+ if(all.length<=80)return all;
+ const base=l=>String(l||'').toLowerCase().split(/[-_]/)[0],want=new Set(langs.map(base)),plain=all.filter(v=>!/\+/.test(v.name)||v.voiceURI===chosen);
+ const mine=plain.filter(v=>want.has(base(v.lang))||v.voiceURI===chosen);return (mine.length?mine:plain).slice(0,200)}
 const rdHasWordHl=()=>!!(window.Highlight&&window.CSS&&CSS.highlights);
 function rdWordClear(){try{if(rdHasWordHl())CSS.highlights.delete('rd-word')}catch(e){}}
 function rdSpeakStop(why){const was=RD.speaking;RD.speaking=false;RD.sleepStarted=false;clearTimeout(RD.sleepT);RD.sleepAt=0;try{speechSynthesis.cancel()}catch(e){}rdWordClear();
@@ -974,7 +986,10 @@ function rdUtter(text,next,onWord){
 function rdSpeak(){
  if(RD.speaking){rdSpeakStop();return}
  if(!RD.doc||(RD.doc.kind==='pics'&&!cvHasText()))return;
- if(!('speechSynthesis' in window)||!rdVoices().length){toast('Read aloud needs a text-to-speech voice on this computer.');return}
+ if(!('speechSynthesis' in window)){toast('Read aloud needs a text-to-speech voice on this computer.');return}
+ // no voices yet: wait a moment for them, once
+ if(!rdVoices().length){if(RD.voiceWait)return;RD.voiceWait=true;const doc=RD.doc;
+  rdVoicesReady().then(v=>{RD.voiceWait=false;if(RD.doc!==doc||!RD.open||RD.speaking)return;if(v.length)rdSpeak();else toast('Read aloud needs a text-to-speech voice on this computer.')});return}
  rdAutoStop();RD.peek=false;RD.speaking=true;$('rdSpeak').setAttribute('aria-pressed','true');
  // sleep timer: stop at the end of the paragraph once the time is up, or at the end of the chapter
  if(!RD.sleepStarted){RD.sleepStarted=true;RD.sleepAt=Number(RS.sleep)>0?Date.now()+Number(RS.sleep)*60000:0;
@@ -1162,7 +1177,7 @@ function rdKeysHide(){$('rdKeys').hidden=true;$('rdStage').focus()}
 
 // ---- reading settings ----
 function rdRenderSettings(){
- const v=rdVoices();rdLoadOD();
+ const v=rdVoiceList(rdVoices(),[rdSpeechLang(),document.documentElement.lang||'en'],RS.voice);rdLoadOD();
  $('rdSet').innerHTML=`<div class="rdsetg" data-text><span class="lab">Font</span><div class="chips">${Object.entries(RD_FONTS).map(([k,[n,f]])=>`<button type="button" data-font="${k}" aria-pressed="${RS.font===k}" style="font-family:${esc(f)}">${esc(n)}</button>`).join('')}</div></div>
  <div class="rdsetg" data-text><span class="lab">Size</span><div class="rng"><button type="button" data-step="size:-1" aria-label="Smaller text">A−</button><input type="range" min="12" max="36" step="1" value="${RS.size}" data-r="size" aria-label="Text size"><button type="button" data-step="size:1" aria-label="Larger text">A+</button><output>${RS.size}px</output></div></div>
  <div class="rdsetg" data-text><span class="lab">Line spacing</span><div class="rng"><input type="range" min="1.1" max="2.4" step="0.05" value="${RS.lh}" data-r="lh" aria-label="Line spacing"><output>${RS.lh.toFixed(2)}</output></div></div>

@@ -97,12 +97,12 @@ async function findCover(b){
  // this book's cover will do: the first book found can be another one in the series
  const au=splitAuthors(b.author||'')[0]||b.author||'',best=(list,t)=>{let x=null,top=0;for(const d of list){const k=titleFit(d,t);if(k>top){top=k;x=d}}return x};
  for(const t of [b.title,titleHead(b.title)]){if(!t)continue;
-  const r=await curl([`https://openlibrary.org/search.json?title=${encodeURIComponent(t)}${au?'&author='+encodeURIComponent(au):''}&limit=8&fields=title,subtitle,author_name,cover_i`]);
+  const r=await curl([`https://openlibrary.org/search.json?title=${encodeURIComponent(t)}${au?'&author='+encodeURIComponent(au):''}&limit=8&fields=title,subtitle,author_name,cover_i`],NET_WAIT*1e3);
   if(r.code===0){try{const d=best((JSON.parse(r.out).docs||[]).filter(d=>d.cover_i&&d.title),b.title);
    if(d){const img=await grabImage(`https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg?default=false`);if(img)return {blob:img,src:'Open Library'}}}catch(e){}}
  }
  if(b.title){
-  const g=await curl([`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(`intitle:${titleHead(b.title)||b.title}${au?' inauthor:'+au:''}`)}&maxResults=10&printType=books&fields=items(volumeInfo(title,subtitle,imageLinks))`]);
+  const g=await curl([`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(`intitle:${titleHead(b.title)||b.title}${au?' inauthor:'+au:''}`)}&maxResults=10&printType=books&fields=items(volumeInfo(title,subtitle,imageLinks))`],NET_WAIT*1e3);
   if(g.code===0){try{const v=best((JSON.parse(g.out).items||[]).map(x=>x.volumeInfo||{}).filter(v=>v.imageLinks&&v.title),b.title);
    if(v){const L=v.imageLinks;for(const u of [L.extraLarge,L.large,L.medium,L.thumbnail].filter(Boolean)){const img=await grabImage(String(u).replace(/^http:/,'https:').replace('&edge=curl',''));if(img)return {blob:img,src:'Google Books'}}}}catch(e){}}
  }
@@ -173,7 +173,7 @@ async function coverChoices(b){
  const out=[],seen=new Set(),add=(url,src,note)=>{if(url&&!seen.has(url)&&out.length<18){seen.add(url);out.push({url,src,note})}};
  const isbn=isbnOK(b.isbn||''),t=titleWords(b.title),like=x=>titleFit(x,b.title)||titleWords(x.title).startsWith(t+' '),au=splitAuthors(b.author)[0]||b.author||'';
  if(isbn)add(`https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false`,'Open Library','this ISBN');
- const jget=async u=>{try{const r=await curl([u]);return r.code===0?JSON.parse(r.out):null}catch(e){return null}};
+ const jget=async u=>{try{const r=await curl([u],NET_WAIT*1e3);return r.code===0?JSON.parse(r.out):null}catch(e){return null}};
  if(b.title){
   const head=titleHead(b.title),olAsk=t=>jget(`https://openlibrary.org/search.json?title=${encodeURIComponent(t)}${au?'&author='+encodeURIComponent(au):''}&limit=10&fields=key,title,subtitle,cover_i,edition_count`);
   const [ol,gb]=await Promise.all([

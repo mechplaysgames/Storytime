@@ -815,7 +815,7 @@ func awayHandler(w http.ResponseWriter, r *http.Request) {
 		send(w, 200, "text/html; charset=utf-8", signinPage(r, ""))
 		return
 	}
-	handler(w, r)
+	packedHandler(w, r)
 }
 
 var signinText = map[string][5]string{

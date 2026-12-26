@@ -7,7 +7,7 @@ function netInput(tool,schema,intent){
  if(!schema)return tool==='web_fetch'?{urls:[intent.url],objective:intent.objective}:{objective:intent.objective||intent.query,search_queries:[intent.query]};
  const props=schema.properties||{},req=new Set(schema.required||[]),out={};
  for(const [k,p] of Object.entries(props)){const t=Array.isArray(p.type)?p.type[0]:(p.type||(p.items?'array':'string'));let v;
-  if(/url/i.test(k))v=intent.url;else if(/quer|search|keyword|^q$|term/i.test(k))v=intent.query||intent.objective;else if(/objective|task|question|prompt|goal|instruction|purpose/i.test(k))v=intent.objective||intent.query;
+  if(/url/i.test(k))v=intent.url;else if(k==='wait')v=intent.wait;else if(/quer|search|keyword|^q$|term/i.test(k))v=intent.query||intent.objective;else if(/objective|task|question|prompt|goal|instruction|purpose/i.test(k))v=intent.objective||intent.query;
   else if(req.has(k)&&/max|limit|num|count/i.test(k)&&(t==='integer'||t==='number'))v=5;
   if(v==null)continue;out[k]=t==='array'?[v]:v}
  return out;
@@ -39,12 +39,27 @@ const netErr=e=>{const c=e&&e.code;
   :c==='server_unavailable'||c==='rate_limited'?'The web search service is busy — try again in a moment.'
   :c==='not_granted'||c==='capability_disabled'||c==='capability_removed'?'Internet access isn’t available in this view.'
   :c==='tool_error'?'The web search reported a problem: '+String(e.message||'').slice(0,160):'The web search didn’t work this time.'};
+// sites that aren't answering: how many times in a row, and until when they're left out
+const NET_WAIT=10,NET_REST=12e4,netQuiet=new Map();
+/* the answers of several sites, as Promise.allSettled gives them. With someone waiting for them (grace, in ms), once
+   one of the first few (main) has books, the others get only that much longer: a slow one is left out */
+function settleSoon(jobs,grace,main,has){
+ if(!grace)return Promise.allSettled(jobs);
+ const out=jobs.map(()=>({status:'rejected',reason:{code:'server_unavailable'}}));
+ return new Promise(done=>{let left=jobs.length,t=0;const end=()=>{clearTimeout(t);done(out.slice())};
+  jobs.forEach((p,i)=>Promise.resolve(p).then(value=>{out[i]={status:'fulfilled',value};if(!t&&i<main&&has(value))t=setTimeout(end,grace)},
+   reason=>{out[i]={status:'rejected',reason}}).then(()=>{if(!--left)end()}))})}
 // live book data: Open Library + Google Books, merged
-async function webGet(url,objective){
+async function webGet(url,objective,wait=NET_WAIT){
  // (Storytime's own desktop apps have one way out, their own server: asked once, and it says what went wrong)
  // A connection that drops (Open Library does that at times) is tried once more after a moment; a refusal isn't
- if(window.__STORYTIME_STANDALONE)for(let i=0;;i++)try{return await netCall('web_fetch',{url,objective})}
-  catch(e){const m=String(e&&e.message||'');if(!i&&/HTTP 50[234]/.test(m)){await sleep(1200);continue}throw /HTTP 429/.test(m)?{code:'rate_limited',message:m}:e}
+ // A site that says nothing is given NET_WAIT seconds, not asked again at once, and after two of those in a row left out for two minutes
+ if(window.__STORYTIME_STANDALONE){let host='';try{host=new URL(url).host}catch(e){}
+  const q=netQuiet.get(host);if(q&&q.until>Date.now())throw {code:'server_unavailable',message:'HTTP 504'};
+  for(let i=0;;i++)try{const r=await netCall('web_fetch',{url,objective,wait});netQuiet.delete(host);return r}
+  catch(e){const m=String(e&&e.message||'');
+   if(/HTTP 504/.test(m)){const n=(q?q.n:0)+1;netQuiet.set(host,{n,until:n>1?Date.now()+NET_REST:0});throw {code:'server_unavailable',message:m}}
+   if(!i&&/HTTP 50[23]/.test(m)){await sleep(1200);continue}throw /HTTP 429/.test(m)?{code:'rate_limited',message:m}:e}}
  if(desk){try{const r=await curl([url],20000);if(r.code===0&&r.out)return {payload:r.out}}catch(e){}}
  return await netCall('web_fetch',{url,objective});
 }
@@ -72,14 +87,14 @@ function titleFit(f,title){
 // the title without its subtitle, series or note, to ask again when the whole of it finds nothing
 const titleHead=t=>{const m=/^(.+?)\s*(?:[:;]\s|[([])/.exec(String(t||'').trim());return m&&titleWords(m[1]).length>2?m[1]:''};
 // the best match online for a book: by its ISBN, then its title and author
-async function bestFind({title,author,isbn},kind){
+async function bestFind({title,author,isbn},kind,grace){
  const a=splitAuthors(author||'')[0]||'',by=x=>!a||!x.author||splitAuthors(x.author).some(y=>entKey(y)===entKey(a));
  const pick=list=>{let best=null,top=0;for(const x of list){const k=by(x)?titleFit(x,title):0;if(k>top){top=k;best=x}}return best};
- if(isbn){let list=[];try{list=await netFind('isbn:'+isbn,kind)}catch(e){if(!title)throw e}
+ if(isbn){let list=[];try{list=await netFind('isbn:'+isbn,kind,grace)}catch(e){if(!title)throw e}
   const f=list.find(x=>x.isbn===isbn)||(title?pick(list):null);if(f)return f}
  if(!title)return null;
  for(const t of [title,titleHead(title)]){if(!t)continue;
-  const f=pick(await netFind([t.replace(/[:;()[\]]/g,' '),a].filter(Boolean).join(' '),kind));if(f)return f}
+  const f=pick(await netFind([t.replace(/[:;()[\]]/g,' '),a].filter(Boolean).join(' '),kind,grace));if(f)return f}
  return null;
 }
 /* ---------- new books: details filled in automatically ----------
@@ -117,6 +132,8 @@ async function runMeta(){
  metaRun=true;
  try{for(let i=0;i<200;i++){
   await notWhileReading();
+  // Open Library knows the most: while it isn't answering, new books wait for it rather than go without
+  if((netQuiet.get('openlibrary.org')||{}).until>Date.now()){setTimeout(autoMeta,NET_REST);break}
   const next=[...books.entries()].find(([id,b])=>b.meta==='pending'&&!metaTried.has(id));if(!next)break;
   const [id]=next;metaTried.add(id);
   let f=null;
@@ -177,14 +194,15 @@ Answer with JSON only: {"genres":[{"i":number,"genre":string}]}`;
  if(manual||todo.length>2||n)(manual?toast:quietToast)(stop||(n?`Added a genre to ${n} of ${todo.length} book${todo.length>1?'s':''}.`+(done>n?` ${done-n} couldn’t be placed.`:''):'Couldn’t find genres for those books.'));
 }
 $('genreBtn').onclick=()=>fillGenres(true);
-async function netFind(q,kind){
+const NET_GRACE=2500; // someone is watching: what the first site found, and what the others add soon after
+async function netFind(q,kind,grace){
  const enc=encodeURIComponent(q),asked=/^isbn:/i.test(q)?isbnOK(q.slice(5)):null; // asked for by ISBN: that's the edition it is
  const olURL=`https://openlibrary.org/search.json?q=${enc}&limit=8&fields=title,subtitle,author_name,first_publish_year,number_of_pages_median,subject,${OL_ED}`;
  const gbURL=`https://www.googleapis.com/books/v1/volumes?q=${enc}&maxResults=8&printType=books&fields=items(volumeInfo(title,subtitle,authors,publishedDate,pageCount,publisher,categories,description,industryIdentifiers,infoLink))`;
  const obj=`Return the raw JSON response for this book search: ${q}`;
  // Apple Books, Hardcover and (for audiobooks, asked first) Audible, alongside: see 15b-sources.js
  const more=moreSources(q,kind),audibleFirst=kind==='audio'&&more.length>0;
- const [ol,gb,...extra]=await Promise.allSettled([webGet(olURL,obj),webGet(gbURL,obj),...more]);
+ const [ol,gb,...extra]=await settleSoon([webGet(olURL,obj),webGet(gbURL,obj),...more],grace,2,r=>/"(title|volumeInfo)"/.test(textOf(r)));
  if(ol.status==='rejected'&&gb.status==='rejected'&&!extra.some(x=>x.status==='fulfilled'&&x.value.length))throw ol.reason;
  const list=[],texts=[];
  if(audibleFirst&&extra[0].status==='fulfilled')for(const f of extra[0].value)mergeFound(list,f);
@@ -216,7 +234,7 @@ async function netFindUI(){
  const q=$('sIn').value.trim();if(!q)return;net={q,list:null,busy:true,err:''};anet={q,list:null,busy:true};runSearch();
  const again=()=>{if($('srch').classList.contains('on')&&$('sIn').value.trim()===q)runSearch()};
  netAuthors(q).then(list=>{anet={q,list,busy:false}},()=>{anet={q,list:[],busy:false}}).then(again);
- try{net={q,list:await netFind(q),busy:false,err:''}}catch(e){net={q,list:null,busy:false,err:netErr(e)}}
+ try{net={q,list:await netFind(q,'',NET_GRACE),busy:false,err:''}}catch(e){net={q,list:null,busy:false,err:netErr(e)}}
  again();
 }
 // authors anywhere, from Open Library's author index: name, life years, best-known book, how many works
@@ -225,7 +243,7 @@ async function netAuthors(q){
  const words=nrm(q).split(/\s+/).filter(w=>w.length>1);
  const nameFits=n=>{const x=nrm(n);return words.length&&words.every(w=>x.includes(w))};
  const olURL=`https://openlibrary.org/search/authors.json?q=${encodeURIComponent(q)}&limit=12`;
- const [ol,gb]=await Promise.allSettled([netCall('web_fetch',{url:olURL,objective:`Return the raw JSON list of authors matching "${q}"`}),gbAuthorBooks(q)]);
+ const [ol,gb]=await Promise.allSettled([netCall('web_fetch',{url:olURL,wait:NET_WAIT,objective:`Return the raw JSON list of authors matching "${q}"`}),gbAuthorBooks(q)]);
  const out=new Map();
  const keyOf=n=>{const p=nameParts(n);return p?p.first+'|'+p.last:entKey(n)};
  if(ol.status==='fulfilled'){const j=jsonIn(textOf(ol.value),'docs');
@@ -263,7 +281,7 @@ function nameSim(a,b){a=nrm(a);b=nrm(b);if(!a||!b)return 0;const m=a.length,n=b.
 async function nearAuthors(q){
  const ws=nrm(q).split(/\s+/).filter(Boolean),last=ws[ws.length-1],first=ws.slice(0,-1).join(' ');
  const olq=[`${first} ${last.slice(0,2)}*`.trim(),`${last}~`,`${first} ${last}~`.trim()].filter((x,i,a)=>x&&a.indexOf(x)===i);
- const reqs=olq.map(x=>netCall('web_fetch',{url:`https://openlibrary.org/search/authors.json?q=${encodeURIComponent(x)}&limit=40`,objective:`Return the raw JSON list of authors matching "${x}"`}));
+ const reqs=olq.map(x=>netCall('web_fetch',{url:`https://openlibrary.org/search/authors.json?q=${encodeURIComponent(x)}&limit=40`,wait:NET_WAIT,objective:`Return the raw JSON list of authors matching "${x}"`}));
  reqs.push(webGet(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=30&printType=books&fields=items(volumeInfo(title,authors,publishedDate,categories))`,`Return the raw JSON book search results for ${q}`));
  const res=await Promise.allSettled(reqs),cand=new Map();
  const add=(name,extra)=>{const sim=nameSim(name,q);if(sim<0.72)return;const k=entKey(name),c=cand.get(k);
@@ -308,7 +326,7 @@ async function netFillBook(){
  const t=$('title').value.trim(),a=$('author').value.trim(),isbn=$('isbn').value.trim(),kind=$('format').value==='Audiobook'?'audio':$('format').value==='Comic'?'comic':'book';
  if(!t&&!isbnOK(isbn)){$('webMsg').textContent='Type a title or ISBN first.';return}
  $('webMsg').textContent='Looking it up online…';$('netFill').disabled=true;const no=editNo; // (closed, or another book opened, before the answer came: it's not for that one)
- try{const f=await bestFind({title:t,author:a,isbn:isbnOK(isbn)},kind);if(no!==editNo)return;
+ try{const f=await bestFind({title:t,author:a,isbn:isbnOK(isbn)},kind,NET_GRACE);if(no!==editNo)return;
   if(!f){$('webMsg').textContent='Couldn’t find a confident match online. Check the title and author.';return}
   let n=0;for(const [k,v] of [['title',f.title],['author',f.author],['isbn',f.isbn],['year',f.year],['pages',f.pages],['publisher',f.publisher],['genre',f.genre],['desc',f.description],['series',f.series],['seriesN',f.series?f.seriesN:null],['narrator',f.narrator]])
    if(v!=null&&v!==''&&!$(k).value.trim()){$(k).value=String(v);n++}

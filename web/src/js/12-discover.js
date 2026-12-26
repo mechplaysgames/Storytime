@@ -5,8 +5,8 @@
    - Picks for you: the best-known books you don't have by authors you rated highly; inside Claude, Claude's picks too
    Authors are looked up on Open Library, one at a time, and kept (new books for a day, the rest for two weeks). */
 const DISC_DAY=864e5,DISC_NEW=DISC_DAY,DISC_OLD=14*DISC_DAY;
-let DISC={};try{DISC=JSON.parse(localStorage.getItem(LS+'-disc1')||'{}')||{}}catch(e){}
-const discSave=()=>{try{localStorage.setItem(LS+'-disc1',JSON.stringify(DISC))}catch(e){}};
+let DISC={};try{DISC=JSON.parse(localStorage.getItem(LS+'-disc2')||'{}')||{};localStorage.removeItem(LS+'-disc1')}catch(e){} // (disc1 could hold books by someone else of the same name)
+const discSave=()=>{try{localStorage.setItem(LS+'-disc2',JSON.stringify(DISC))}catch(e){}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let discBusy=false,discNote='';const discQueue=[],discTried=new Set();let discDay='';
 
@@ -24,7 +24,7 @@ function newGenre(genre,cats,text){
 async function patientGet(url,obj){
  let last=null;
  for(const wait of [0,1500]){if(wait)await sleep(wait);
-  try{return await webGet(url,obj)}catch(e){last=e;if(e&&/HTTP 4(0[0-4])/.test(String(e.message||'')))break}}
+  try{return await webGet(url,obj)}catch(e){last=e;if(e&&/HTTP (40[0-4]|504)/.test(String(e.message||'')))break}}
  throw last||new Error('no answer');
 }
 
@@ -42,6 +42,26 @@ function olDate(x){
 const discBase=t=>normT(String(t||'').replace(/\s*[([].*$/,'').replace(/\s*[:;].*$/,'')||t);
 // sets, samplers and placeholders aren't new books
 const DISC_JUNK=/\b(box(ed)? ?set|collection set|books? collection|omnibus|bundle|sampler|excerpt|untitled|slipcase|\d+ books?|books? \d+\s*[-–&]\s*\d+|(collector|anniversary|special|deluxe|signed|exclusive|limited|illustrated)\S* edition)\b/i;
+/* Several authors can share a name ("David Mitchell" the novelist, the comedian, the mushroom expert). Open Library
+   keeps each under a key of their own. Yours are the ones who wrote a book you have; a second record of the same person
+   (Open Library has those too) is told by a book it shares with the first. With nothing to go by, the first one listed */
+const keysOf=(d,me)=>(d.author_name||[]).map((x,i)=>entKey(x)===me?(d.author_key||[])[i]:'').filter(Boolean);
+function authorKeys(docs,name,own){
+ const me=entKey(name),by=new Map();
+ for(const d of docs||[])if(d&&d.title)for(const k of keysOf(d,me)){if(!by.has(k))by.set(k,new Set());by.get(k).add(discBase(d.title))}
+ if(by.size<2)return [...by.keys()];
+ const mine=new Set([...by].filter(([,ts])=>[...ts].some(t=>own.has(t))).map(x=>x[0]));
+ if(!mine.size)return null;
+ const theirs=new Set([...mine].flatMap(k=>[...by.get(k)]));
+ for(const [k,ts] of by)if([...ts].some(t=>theirs.has(t)))mine.add(k);
+ return [...mine];
+}
+// the books of the right one: by keys when they're known (a record without keys is left in), or of the first one listed
+function byAuthor(docs,name,own,keys){
+ const me=entKey(name);let ks=keys;
+ if(!ks){const f=(docs||[]).find(d=>d&&keysOf(d,me).length);ks=f?keysOf(f,me):[]}
+ return ks.length?(docs||[]).filter(d=>{const k=d?keysOf(d,me):[];return !k.length||k.some(x=>ks.includes(x))}):docs||[];
+}
 function discDocs(docs,name){
  const me=entKey(name);
  return (docs||[]).filter(d=>d&&d.title&&(d.author_name||[]).some(x=>entKey(x)===me)&&!JUNK.test(d.title)&&!/ \/ /.test(d.title)&&!DISC_JUNK.test(d.title+' '+(d.subtitle||''))); // (“A / B / C” is several books in one)
@@ -103,14 +123,41 @@ const discParts=t=>[t,...String(t).split(/\s*[:(–—]\s*|\)\s*/)].map(normT).f
 function discHave(a){const e=entIndex('authors').get(a.key),own=new Set(((e&&e.books)||[]).flatMap(id=>books.has(id)?discParts(books.get(id).title):[]));
  return t=>own.has(normT(t))||own.has(discBase(t))||!!inLibrary({title:t,author:a.name})}
 const discAge=x=>x?Date.now()-new Date(x):Infinity;
-const discURL=(name,sort,n)=>`https://openlibrary.org/search.json?author=${encodeURIComponent(name)}&sort=${sort}&limit=${n}&language=eng&fields=title,subtitle,author_name,first_publish_year,publish_date,cover_i,number_of_pages_median,subject,${OL_ED}`;
+const discURL=(name,sort,n)=>`https://openlibrary.org/search.json?author=${encodeURIComponent(name)}&sort=${sort}&limit=${n}&language=eng&fields=title,subtitle,author_name,author_key,first_publish_year,publish_date,cover_i,number_of_pages_median,subject,${OL_ED}`;
+// the titles you have by an author, and which of the people with that name they are
+const ownTitles=key=>{const e=entIndex('authors').get(key);return new Set(((e&&e.books)||[]).flatMap(id=>books.has(id)?[...discParts(books.get(id).title),discBase(books.get(id).title)]:[]).filter(Boolean))};
+async function discWho(a,docs,own){
+ const ks=authorKeys(docs,a.name,own);if(ks||!own.size)return ks;
+ // none of the books just listed is one of yours: ask for yours by name (the best known first, a few at most)
+ const e=entIndex('authors').get(a.key),ts=((e&&e.books)||[]).map(id=>books.get(id)).filter(Boolean).sort((x,y)=>(y.rating||0)-(x.rating||0)).slice(0,4)
+  .map(b=>String(titleHead(b.title)||b.title).replace(/["\\]/g,' ').trim()).filter(Boolean);
+ const q=`author:"${a.name.replace(/["\\]/g,' ')}" AND (${ts.map(t=>`title:"${t}"`).join(' OR ')})`;
+ const j=jsonIn(textOf(await patientGet(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=20&fields=title,author_name,author_key`,`Return the raw JSON list of books by ${a.name}`)),'docs');
+ await sleep(1100);
+ const d2=((j&&j.docs)||[]),k2=authorKeys(d2.filter(d=>own.has(discBase(d.title))),a.name,own);
+ return k2&&k2.length?authorKeys([...docs,...d2],a.name,own)||k2:null;
+}
 async function discAuthor(a){
  const cur={...(DISC[a.key]||{}),name:a.name};
  const get=async(sort,n)=>{const j=jsonIn(textOf(await patientGet(discURL(a.name,sort,n),`Return the raw JSON list of books by ${a.name}`)),'docs');if(!j||!Array.isArray(j.docs))throw new Error('no answer');return j.docs};
- // each answer is kept as it comes, so one that fails doesn't lose the other. A second between questions is what Open Library asks for
- const keep=()=>{DISC[a.key]=cur;discSave();return sleep(1100)};let err=null;
- if(discAge(cur.newAt)>DISC_NEW||a.force)try{cur.fresh=discNew(await get('new',100),a.name,new Date(),discOld(a));cur.newAt=new Date().toISOString();await keep()}catch(e){err=e}
- if(discAge(cur.oldAt)>DISC_OLD)try{cur.best=discBest(await get('readinglog',40),a.name);cur.oldAt=new Date().toISOString();await keep()}catch(e){err=e}
+ // what came is kept even when the other question failed. A second between questions is what Open Library asks for
+ const keep=()=>{DISC[a.key]=cur;discSave()};let err=null;
+ // both lists are asked for before either is read: together they say which people share this name (the best-known
+ // books alone when there are no new ones to look for)
+ let fresh=null,best=null;const own=ownTitles(a.key);
+ if(discAge(cur.oldAt)>DISC_OLD||!cur.who)try{best=await get('readinglog',40);await sleep(1100)}catch(e){err=e}
+ if(discAge(cur.newAt)>DISC_NEW||a.force)try{fresh=await get('new',100);await sleep(1100)}catch(e){err=e}
+ const docs=[...(best||[]),...(fresh||[])];if(!docs.length){if(err)throw err;if(best||fresh){cur.fresh=cur.fresh||[];cur.best=cur.best||[]}}
+ // (which one it is is worked out anew with every new list of best-known books, as your library grows)
+ let who=best||!cur.who?null:cur.who;
+ if(docs.length&&!who)try{who=await discWho(a,docs,own)}catch(e){if(!cur.who)throw e;err=e;who=cur.who} // (not a guess that would stay for weeks)
+ if(who&&who.length)who=[...new Set([...who,...(authorKeys(docs.filter(d=>keysOf(d,entKey(a.name)).length),a.name,new Set([...own,...docs.filter(d=>keysOf(d,entKey(a.name)).some(k=>who.includes(k))).map(d=>discBase(d.title))]))||[])])];
+ // with nothing to go by, the best-known of them
+ if(!who||!who.length){const f=docs.find(d=>keysOf(d,entKey(a.name)).length);who=f?keysOf(f,entKey(a.name)):[]}
+ const mine=ds=>byAuthor(ds,a.name,own,who);cur.who=who;
+ if(fresh){cur.fresh=discNew(mine(fresh),a.name,new Date(),discOld(a));cur.newAt=new Date().toISOString()}
+ if(best&&discAge(cur.oldAt)>DISC_OLD){cur.best=discBest(mine(best),a.name);cur.oldAt=new Date().toISOString()}
+ keep();
  if(err)throw err;
 }
 // series you've started that nobody has looked up, or that look finished and may have a new book since

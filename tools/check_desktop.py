@@ -403,7 +403,7 @@ async def main(url, home):
             check(not a, "the player passes the accessibility checks (%s)" % json.dumps(a)[:300])
             await pg.select_option("#audSleep", "ch")
             check("end of chapter" in await pg.text_content("#audSleepLeft"), "the sleep timer can stop at the end of the chapter")
-            await pg.keyboard.press("Escape")
+            await pg.click("#audClose")
             await pg.wait_for_selector("#aud", state="hidden")
             await pg.wait_for_timeout(800)
             b = [x for x in await pg.evaluate(books_q) if x["id"] == mp3][0]
@@ -413,7 +413,7 @@ async def main(url, home):
             await pg.click("#bookPage [data-bpread]")  # (still on its page after closing the player)
             await pg.wait_for_function("document.getElementById('audEl').currentTime>=129", timeout=10000)
             check(await pg.evaluate("document.getElementById('audEl').playbackRate") == 1.5, "it opens where you stopped, at your speed")
-            await pg.keyboard.press("Escape")
+            await pg.click("#audClose")
             await pg.wait_for_selector("#aud", state="hidden")
             # saving the book's details keeps the place
             await pg.click("#bookPage [data-bpedit]")
@@ -427,7 +427,7 @@ async def main(url, home):
             await pg.wait_for_function("document.getElementById('audEl').currentTime>=129", timeout=10000)
             await pg.evaluate("(()=>{const s=document.getElementById('audSeek');s.value=1000;s.dispatchEvent(new Event('change'))})()")
             await pg.wait_for_timeout(600)
-            await pg.keyboard.press("Escape")
+            await pg.click("#audClose")
             await pg.wait_for_timeout(800)
             b = [x for x in await pg.evaluate(books_q) if x["id"] == mp3][0]
             check(b["st"] == "reading", "jumping to the end doesn't mark it read (%s)" % b["st"])
@@ -795,10 +795,6 @@ async def main(url, home):
             f.write(png(10, 10, 1))
         with open(os.path.join(top, ".hidden", "x.epub"), "wb") as f:
             f.write(b"not really")
-        os.makedirs(os.path.join(top, "An Audiobook in Parts"))
-        for n in (1, 2, 3):   # one audiobook in three files: left out, not three audiobooks
-            with open(os.path.join(top, "An Audiobook in Parts", "%02d - Chapter.mp3" % n), "wb") as f:
-                f.write(b"ID3" + b"\0" * 64)
         before = await pg.evaluate("(async()=>(await (await claude.use('db')).collection('books').get()).docs.length)()")
         await pg.evaluate("document.getElementById('moreMenu').open=true;0")
         check(await pg.is_visible("#ebDirMi"), "More has Add a folder")
@@ -813,7 +809,7 @@ async def main(url, home):
             await pg.wait_for_timeout(500)
         check(got["inv"] == [[1, 2003, "Comic"], [2, 2003, "Comic"], [10, 2003, "Comic"]],
               "Add a folder brings in every comic in its folders, with the series and year from the folder's name and the issue from the file's (%s)" % got)
-        check(got["nov"] >= 1 and got["n"] - before == 4, "…and the book beside them, but not the readme, the picture, the hidden folder or an audiobook in parts (%d added)" % (got["n"] - before))
+        check(got["nov"] >= 1 and got["n"] - before == 4, "…and the book beside them, but not the readme, the picture or the hidden folder (%d added)" % (got["n"] - before))
         # the same folder again: nothing is opened again; a new comic in it is all that's added
         await pg.wait_for_timeout(1500)
         await pg.evaluate("document.getElementById('moreMenu').open=true;0")

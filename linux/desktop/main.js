@@ -48,6 +48,9 @@ delete process.env.STORYTIME_X11_RESTART; // so a later restart (after an update
 // pictures drawn in the page (cover colours, resized covers) are worked out on the processor, not the graphics
 // card: asking the graphics card for them can wait forever while the window isn't on screen
 app.commandLine.appendSwitch('disable-accelerated-2d-canvas');
+// read aloud: on Linux the voices come from the computer's speech service (Speech Dispatcher), which is only
+// looked for when asked
+if (process.platform === 'linux') app.commandLine.appendSwitch('enable-speech-dispatcher');
 
 app.setName('Storytime');
 let win = null, child = null, server = null, tray = null, watching = false, quitting = false;

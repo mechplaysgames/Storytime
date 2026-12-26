@@ -58,6 +58,10 @@ Storytime should work with only a keyboard and with a screen reader. `python3 to
 
 `xvfb-run -a python3 tools/check_window.py` opens the Desktop app's own window with a real Electron and a library of its own, and checks restarting after an update, closing the window with Use away from home on, and downloads. It runs on every push.
 
+## Audiobooks
+
+`python3 tools/check_audiobooks.py` makes audiobooks in several files, adds them, plays across the files, and checks the small player at the bottom, bookmarks and keeping a book on the device. It needs ffmpeg and runs on every push.
+
 ## Switching and phones
 
 `python3 tools/check_switch.py` makes an ebook and has espeak-ng read it out as an audiobook, so it knows which second goes with which sentence, and checks how close switching between them lands. It then keeps both on a pretend phone, stops the server, and checks they still open. It needs ffmpeg and espeak-ng.

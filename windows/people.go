@@ -27,7 +27,7 @@ import (
 
 var (
 	personalField = setOf("status", "rating", "started", "finished", "progress", "log", "reads", "sessions", "pos", "apos",
-		"adev", "bm", "hl", "thoughts", "queue", "dnfWhy", "mode")
+		"adev", "bm", "abm", "hl", "thoughts", "queue", "dnfWhy", "mode")
 	houseStatus   = setOf("wishlist", "interested", "lent")
 	personalMeta  = setOf("reader", "look", "goals", "top5", "recs")
 	sharedMetaFor = setOf("reader", "look") // a new person starts with the library's look
@@ -513,7 +513,7 @@ func whoOf(r *http.Request) string {
 // a kids' profile (or someone who hasn't chosen yet) can't reach the computer's settings
 func kidBlocked(r *http.Request, p string) bool {
 	switch p {
-	case "/api/library", "/api/backups", "/api/update", "/api/phone", "/api/inbox", "/api/inbox/file", "/api/inbox/done", "/api/abs", "/api/away":
+	case "/api/library", "/api/backups", "/api/backups/days", "/api/backups/open", "/api/update", "/api/phone", "/api/inbox", "/api/inbox/file", "/api/inbox/done", "/api/abs", "/api/away":
 	default:
 		return false
 	}
@@ -542,7 +542,7 @@ func stampOne(path string, deleted bool) { // call with mu held
 	if deleted {
 		d = 1
 	}
-	marks[path] = syncMark{time.Now().UnixMilli(), d}
+	marks[path] = syncMark{T: time.Now().UnixMilli(), Del: d}
 	db[syncKey], _ = json.Marshal(marks)
 }
 

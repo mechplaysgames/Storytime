@@ -247,13 +247,13 @@ function kindGuess(subj){const s=subj.join(' | ').toLowerCase();
   :/fiction|novel/.test(s)?'novel':/biograph|history|essays|criticism|philosophy|memoir|nonfiction|non-fiction|politic|science\b/.test(s)?'nonfiction':'novel'}
 async function netWorks(name,s){
  const enc=encodeURIComponent(name);
- const url=`https://openlibrary.org/search.json?author=${enc}&language=eng&sort=editions&limit=150&fields=title,subtitle,first_publish_year,number_of_pages_median,subject,author_name,edition_count,${OL_ED}`;
- const r=await netCall('web_fetch',{url,objective:`Return the raw JSON search results listing books by ${name}`});
+ const url=`https://openlibrary.org/search.json?author=${enc}&language=eng&sort=editions&limit=150&fields=title,subtitle,first_publish_year,number_of_pages_median,subject,author_name,author_key,edition_count,${OL_ED}`;
+ const r=await netCall('web_fetch',{url,wait:NET_WAIT*2,objective:`Return the raw JSON search results listing books by ${name}`});
  const text=textOf(r),j=jsonIn(text,'docs');
  const ak=entKey(name),last=nrm(name).split(/\s+/).pop();
  let list=[];
  if(j){const seen=new Map();
-  for(const d of j.docs||[]){const au=d.author_name||[];if(!au.length||!(entKey(au[0])===ak||(au.length<=2&&au.some(a=>entKey(a)===ak))||(nrm(au[0]).endsWith(' '+last)&&au.length===1)))continue;
+  for(const d of byAuthor(j.docs||[],name,ownTitles(ak),authorKeys(j.docs||[],name,ownTitles(ak))||[])){const au=d.author_name||[];if(!au.length||!(entKey(au[0])===ak||(au.length<=2&&au.some(a=>entKey(a)===ak))||(nrm(au[0]).endsWith(' '+last)&&au.length===1)))continue;
    const t=strip(d.title);if(!t||JUNK.test(t+' '+(d.subtitle||'')))continue;const nk=normT(t);
    const isbns=olISBNs(d);
    const w={title:t,year:yr(d.first_publish_year),pages:num(d.number_of_pages_median)||null,isbn:isbns.find(x=>x.length===13)||isbns[0]||'',kind:kindGuess(d.subject||[]),ed:d.edition_count||0};

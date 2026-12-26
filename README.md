@@ -59,8 +59,8 @@ Each download's SHA-256 checksum is in `SHA256SUMS.txt` on the release page.
 - **Books, Comics and Audiobooks:** switch between the kinds of book in your library, or see them all together.
 - **Authors and publishers.** Author pages show bibliographies and details filled in automatically. Search for any author, even one you don't own yet, to see what they've written. "King, Stephen" and "Stephen King" are understood as the same author.
 - **Adding books:** type them in, drop in ebook files, paste a list, or search online. Details, genres and covers are filled in for you, and **Find covers** lets you pick from several cover options.
-- **Bring your library from Goodreads, StoryGraph, Calibre or other apps:** choose your export under **More → Import a list**. Shelves, ratings, reviews and reading dates come across. (Goodreads: My Books → Import and export → Export library. StoryGraph: Manage account → Export StoryGraph library. Calibre: Convert books → Create a catalog for the books in your calibre library → CSV. Exports from other apps, such as Pagebound, work too when they're CSV files.)
-- **Discover:** what to read next, worked out from your own library: the next book in each series you've started, new and announced books by authors you follow or have enjoyed, and more by the ones you rated highest, each saying why it's there.
+- **Bring your library from Goodreads, StoryGraph, Calibre or other apps:** choose your export under **More → Import a list**. Shelves, ratings, reviews and reading dates come across. (Goodreads: My Books → Import and export → Export library. StoryGraph: Manage account → Export StoryGraph library. Calibre: Convert books → Create a catalog for the books in your calibre library → CSV. Exports from other apps, such as Pagebound, work too when they're CSV files.) Lists saved by Excel with semicolons or tabs are fine too. **Import a newer export later** and Storytime shows what it adds to books you already have, such as ones finished or read again since, and updates them if you say so. Your own notes stay, and your ratings change only if you tick the box.
+- **Discover:** what to read next, worked out from your own library: the next book in each series you've started, new and announced books by authors you follow or have enjoyed, (told apart from others of the same name by the books you have), and more by the ones you rated highest, each saying why it's there.
 - **A cover library** that keeps one cover per book for the whole app.
 - **Reading timer, challenges, moods and pace:** time your reading sessions and see your speed, set challenges like "5 classics this year", and describe books by mood.
 - **Tidy up:** find and merge duplicates, change many books at once, and print a list of any shelf.
@@ -98,7 +98,7 @@ In the desktop apps, EPUBs from download sites that stamp their name on every ch
 - **Equations, drawings and tables** are shown as the book has them; a table wider than the page moves sideways.
 - **Highlights** in four colours, with notes, and an export of them all as Markdown or text.
 - **Look up a word** by selecting it: offline in the desktop apps (an English dictionary of 126,000 words from Open English WordNet), and on Wiktionary for other languages.
-- **Read aloud**, using your computer's voices, with each word highlighted as it's spoken and a sleep timer.
+- **Read aloud**, using your computer's voices, with each word highlighted as it's spoken and a sleep timer. On Linux the voices come from Speech Dispatcher, which most desktops include. If Storytime finds none, install `speech-dispatcher` and `espeak-ng`. With the Flatpak, it may also need turning on once: `systemctl --user enable --now speech-dispatcher.socket`.
 - **Comics and PDFs** in their own viewer: zoom and pan (zoomed in, the arrow keys and side taps look along the page in reading order, then turn it and stay zoomed in), right-to-left manga, two-page spreads with the cover on its own (wide pages, pages a comic's ComicInfo.xml calls double pages, and pictures scanned in two halves each get the spread to themselves), a webtoon strip, fit page or width, trimmed scan borders and a grid of page pictures. A PDF's own outline becomes its contents, and PDFs with text can be searched, highlighted and read aloud. Big comics (over 32 MB) are read page by page from the file in the desktop apps, so they open straight away.
 - **Next in the series** is offered at the end of a book.
 - **Auto-scroll**, a choice of which side of the page turns forward, and keyboard shortcuts for everything (press ?).
@@ -110,6 +110,10 @@ Kindle files can be added to the catalog but not read in the app. CBR (RAR) and 
 
 ### Audiobooks (desktop apps)
 Add MP3, M4B or M4A files like ebooks and press **Listen**. The player reads the file's chapters, jumps back 15 seconds or forward 30, plays at 0.75× to 3×, has a sleep timer that can stop at the end of a chapter, and works with headphone and lock-screen buttons. Your place is kept to the second, and the book's progress follows it in time.
+
+- **Audiobooks in several files:** a folder of numbered MP3s becomes one audiobook that plays from one file into the next, with a chapter for each. Files without numbers in their names are joined too if their tags give one album and their place in it. Choose More → Add a folder, or pick or drop the files together. A folder for each disc works too, and a picture in the folder becomes the cover. A folder of whole books stays separate books. (The inbox folder still takes one-file audiobooks only.)
+- **Keep listening while you look around:** ← or Esc leaves the player as a small bar at the bottom, with pause and 15 seconds back. ✕ stops it. Opening an ebook pauses it.
+- **Bookmarks:** 🔖 Bookmark, or B, marks the place, with a note if you like. The 🔖 button at the top lists them.
 
 **Have the ebook too?** With an EPUB or text ebook of the same title and author in your library, **Read from here** in the player and 🎧 in the reader switch between the two at about the same sentence. Storytime lines up the chapters both have and estimates in between, so it can be a little off (more so without matching chapters). Select the sentence you last heard and choose **I was here**, or choose **Match to the page** in the player, and that spot is exact from then on.
 
@@ -125,7 +129,7 @@ Add MP3, M4B or M4A files like ebooks and press **Listen**. The player reads the
 - **Seven animated themes:** Beach, Forest, Mountains, Volcano, Patio, Campfire and Galaxy, each with day and night scenes. Or keep the plain Classic look.
 - **Shelves:** in Covers view, stand your books on wooden shelves.
 - **In twelve languages:** chosen automatically from your computer's language, or under More → Language. More languages are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md#translations).
-- **Back up or restore** everything in one file.
+- **Back up or restore** everything in one file: in the desktop apps, every profile’s reading, and your covers and book files however big they are.
 
 ![Covers on Shelves in the Galaxy theme at night](docs/shelves.png)
 
@@ -142,7 +146,7 @@ Storytime is in English, Español, Русский, Français, Deutsch, Portuguê
   - **Windows:** `%LOCALAPPDATA%\Storytime`
   - **Mac:** `~/Library/Application Support/Storytime`
   - Or in a folder you choose (**More → Library folder**), for example one a sync app shares with your other computers. The library then goes wherever that sync service keeps it.
-- A dated copy is kept each day for a week, always on the computer itself.
+- A dated copy is kept each day it’s used: the last 14, and one from each month for a year, on the computer or in a folder you choose. **More → Back up or restore** goes back to any of them (with the profiles and PINs of that day).
 - **Scan barcodes** uses your camera only while the scanner is open, and the picture never leaves your computer: Storytime reads the barcode itself.
 - The app runs a small server that only your own computer can reach, unless you turn on **Use on your phone**: then phones on your Wi-Fi that scan its pairing code can reach it too, until you turn it off. With **Use away from home** on, your devices can also reach it through Tailscale, or over HTTPS at your own DuckDNS address after pairing or signing in with the library password. A private key per user account keeps one person's library hidden from other accounts on the same computer.
 - Lookups go to **Open Library**, **Google Books**, **Wikipedia** and **Wikidata** (for series). Only what you search for or the books you add are sent.

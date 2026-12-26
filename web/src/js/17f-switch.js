@@ -58,7 +58,7 @@ const swX=o=>Math.min(1,(RD.cum[RD.s]+Math.min(1,o/(RD.chLen||1))*RD.doc.sizes[R
 function swListen(off){const id=RD.id,b=rdBook(),tw=twinOf(id);if(!tw||!RD.doc||RD.cv)return;
  const [a]=swSentence(RD.chText,off??rdPageStartOffset()),sync={x:swX(a),toc:swToc(),fid:b.file.id};closeReader();openAudio(tw,sync)}
 // listening → reading
-function swRead(){const id=AU.id,tw=twinOf(id);if(!tw)return;const heard={id,t:audEl().currentTime||0,ch:AU.ch,dur:AU.dur};closeAudio();openReader(tw,heard)}
+function swRead(){const id=AU.id,tw=twinOf(id);if(!tw)return;const heard={id,t:audPos(),ch:AU.ch,dur:AU.dur};closeAudio();openReader(tw,heard)}
 // in the reader, once the book is loaded: the place that was being listened to
 function swPlace(h){const b=rdBook(),r=swPoints(swToc(),h.ch,h.dur,swHand(books.get(h.id),b.file.id));RD.heard={id:h.id,t:h.t};return rdFromOverall(swAcross(r.pts,h.t,1))}
 // (a few characters on, so a place matched to a sentence's first letter isn't rounded into the one before)
@@ -69,8 +69,8 @@ async function swMatch(aid,fid,x,t){const ab=books.get(aid);if(!ab||!canEdit)ret
  try{await put(aid,clean({...ab,sync:{f:fid,p:swAdd(swHand(ab,fid),x,t)}}));toast('Matched. Switching near here will be closer from now on.')}catch(e){toast('Could not save. Please try again.')}}
 // in the player: go to the place that was being read, once the audiobook's length and chapters are known
 function swSeek(sync){const r=swPoints(sync.toc,AU.ch,AU.dur,swHand(audBook(),sync.fid)),t=Math.max(0,swAcross(r.pts,sync.x,0)-2);
- AU.from=sync;audEl().currentTime=t;$('audMatch').hidden=!canEdit;
+ AU.from=sync;audSeekTo(t);$('audMatch').hidden=!canEdit;
  toast('This is about where you were. If it’s off, find the sentence and choose “Match to the page”.')}
 $('audRead').onclick=swRead;
-$('audMatch').onclick=()=>{const s=AU.from;if(!s)return;$('audMatch').hidden=true;swMatch(AU.id,s.fid,s.x,audEl().currentTime||0)};
+$('audMatch').onclick=()=>{const s=AU.from;if(!s)return;$('audMatch').hidden=true;swMatch(AU.id,s.fid,s.x,audPos())};
 $('rdListen').onclick=()=>swListen();

@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -23,9 +24,13 @@ func testLibrary(t *testing.T) {
 	lastMerge = time.Time{}
 }
 
-func postOps(t *testing.T, ops string) int {
+func postOps(t *testing.T, ops string) int { return postAs(t, "", ops) }
+
+// …from an open page with this name
+func postAs(t *testing.T, page, ops string) int {
 	r := httptest.NewRequest("POST", "http://127.0.0.1:"+strconv.Itoa(port)+"/api/db", strings.NewReader(ops))
 	r.Header.Set("X-Storytime", "1")
+	r.Header.Set("X-Storytime-Page", page)
 	r.AddCookie(cookieFor())
 	w := httptest.NewRecorder()
 	handler(w, r)
@@ -89,15 +94,15 @@ func TestBackupsLeaveOtherFilesAlone(t *testing.T) {
 	dir := t.TempDir()
 	os.WriteFile(backupPtr(), []byte(dir), 0o600)
 	os.WriteFile(filepath.Join(dir, "db-1-of-my-own.json"), []byte("{}"), 0o600)
-	for i := 1; i <= 9; i++ {
-		os.WriteFile(filepath.Join(dir, "db-2026-01-0"+strconv.Itoa(i)+".json"), []byte("{}"), 0o600)
+	for i := 1; i <= 20; i++ {
+		os.WriteFile(filepath.Join(dir, fmt.Sprintf("db-2026-01-%02d.json", i)), []byte("{}"), 0o600)
 	}
 	saveDB()
 	if _, err := os.Stat(filepath.Join(dir, "db-1-of-my-own.json")); err != nil {
 		t.Error("someone else's file was deleted from the backup folder")
 	}
-	if m, _ := filepath.Glob(filepath.Join(dir, "db-20*.json")); len(m) != 7 {
-		t.Errorf("%d daily copies kept, want 7", len(m))
+	if m, _ := filepath.Glob(filepath.Join(dir, "db-20*.json")); len(m) != 15 {
+		t.Errorf("%d daily copies kept, want 15 (14, and the first of January)", len(m))
 	}
 }
 

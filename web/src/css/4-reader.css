@@ -177,6 +177,16 @@ body.reading .toast{z-index:70;bottom:78px}
 .audlist button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}.audlist button[aria-current]{font-weight:600;background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .audlist small{color:var(--mut);font-variant-numeric:tabular-nums}
 body.listening .toast{z-index:70;bottom:20px}
+.audlist ul{list-style:none;margin:0;padding:0}.aubm{padding:2px 0 6px;border-bottom:1px solid var(--line)}.aubm>small{display:block;padding:0 10px}.aubm>div{display:flex;gap:12px;padding:0 10px}.audlist .aubm .lnk{width:auto;padding:4px 0}
+.aubnote{display:grid;gap:8px;padding:10px}.aubnote label{display:grid;gap:6px}.aubnote textarea{width:100%;box-sizing:border-box}.audlist .aubnote .row{display:flex;gap:8px;justify-content:flex-end}.audlist .aubnote button{width:auto;border:1px solid var(--line)}.audlist .aubnote button.pri{background:var(--acc);color:var(--accInk)}
+/* the audiobook goes on in a bar at the bottom while you look around the library */
+.audbarm{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(620px,calc(100vw - 24px));z-index:16;display:flex;align-items:center;gap:4px;padding:6px 8px;box-sizing:border-box;background:var(--card,var(--bg));color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 34px -14px rgba(0,0,0,.5);overflow:hidden}
+.audbarm[hidden]{display:none}.audbarm>i{position:absolute;left:0;top:0;height:3px;background:var(--acc)}
+.audbarm .rdib{color:inherit;flex:none;min-width:44px;min-height:44px}
+.aubopen{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;color:inherit;text-align:left;padding:2px 4px;cursor:pointer;font:inherit}
+#aubArt{flex:none;width:34px;height:48px;display:grid;overflow:hidden;border-radius:5px}#aubArt>*{width:100%;height:100%;object-fit:cover}
+.aubt{min-width:0;display:grid}.aubt b,.aubt small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.aubt small{color:var(--mut);font-variant-numeric:tabular-nums}
+body.audbarred{padding-bottom:92px}body.audbarred .toast{bottom:92px}
 /* comics: the page you'd land on, above the slider; panel view */
 .rdbot{position:relative}
 .rdpeek{position:absolute;bottom:calc(100% + 6px);width:110px;padding:5px;border-radius:8px;background:var(--rd-bg,var(--bg));box-shadow:0 6px 24px #0004;display:grid;gap:3px;justify-items:center;pointer-events:none;z-index:5}
