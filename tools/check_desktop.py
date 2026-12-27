@@ -504,6 +504,7 @@ async def main(url, home):
         await pg.evaluate("document.getElementById('moreMenu').open=true;0")
         await pg.click("#cdbMenu")
         await pg.wait_for_selector("#cdbDlg.on")
+        await pg.wait_for_function("document.activeElement.id==='cdbCv'")   # (it takes the focus a moment later: typed before that, the next box's text landed in this one)
         a = {k: v for k, v in (await pg.evaluate(AUDIT)).items() if v}
         check(not a, "the comic databases window passes the accessibility checks (%s)" % json.dumps(a)[:300])
         await pg.fill("#cdbCv", "0123456789abcdef0123456789abcdef01234567")
